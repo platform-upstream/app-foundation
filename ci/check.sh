@@ -8,8 +8,7 @@ echo "== gofmt"; test -z "$(gofmt -l $(git ls-files '*.go'))" || { gofmt -l $(gi
 echo "== vet";   go vet ./...
 echo "== tests (race; includes the scaffolded app's own vet and tests)"; go test -race ./...
 echo "== govulncheck"; go run golang.org/x/vuln/cmd/govulncheck@latest ./...
-echo "== no platform or personal names"
-if git grep -niE 'jprinzbach|castillo|niiku|prinzbach|nikolas|philips|freiburg|baloise|primeo|sympany|waldorf|gmail\.com|\blina\b|\bkimi\b' -- . ':!frontendregistry/sources/template/pnpm-lock.yaml' ':!MIGRATING.md' ':!ci/check.sh'; then
-  echo "platform or personal names in upstream code"; exit 1
-fi
+echo "== no platform or personal names (ci/nameguard.go: the words only as hashes)"
+go run ci/nameguard.go -- . ':!frontendregistry/sources/template/pnpm-lock.yaml' ':!MIGRATING.md' \
+  || { echo "platform or personal names in upstream code"; exit 1; }
 echo "all checks passed"
