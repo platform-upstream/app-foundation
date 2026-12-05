@@ -156,6 +156,16 @@ func TestPhoneAuditImports(t *testing.T) {
 	}
 }
 
+// pwa-shell hides the nav only for a real soft keyboard: a typing field has focus and the visible
+// height shrank by a keyboard's height. Focus alone (iOS keeps it after the keyboard is gone) does not.
+func TestShellKeyboard(t *testing.T) {
+	node := nodeTS(t)
+	out, err := exec.Command(node, filepath.Join("testdata", "shell_keyboard_test.mjs"), filepath.Join("sources", "pwa-shell", "viewport.ts")).CombinedOutput()
+	if err != nil {
+		t.Fatalf("viewport.ts: %v\n%s", err, out)
+	}
+}
+
 func TestMotion(t *testing.T) {
 	node := nodeTS(t)
 	out, err := exec.Command(node, filepath.Join("testdata", "motion_test.mjs"), filepath.Join("sources", "motion", "motion.ts")).CombinedOutput()

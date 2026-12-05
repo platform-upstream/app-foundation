@@ -64,7 +64,9 @@ are a starting point, not a shared theme.
   or `100lvh` in a standalone app when `index.html` sets the `black-translucent` status bar (only
   then does the web view cover the status bar; with the default bar, or in a browser tab where `lvh`
   is the height without the URL bar, `lvh` pushes the nav off the screen), and follows the visual viewport while the keyboard is open; `viewport.ts` (`useVisualViewport`)
-  mirrors `visualViewport` into `--app-height`/`--vv-offset-top` and toggles `keyboard-open`;
+  mirrors `visualViewport` into `--app-height`/`--vv-offset-top` and toggles `keyboard-open` only for a
+  real soft keyboard (a text field has focus and the visible height shrank by at least 150px against
+  the height without a keyboard; focus alone never counts, iOS keeps it after the keyboard is gone);
   `AppShell.tsx` renders shell > sidebar + column (top bar, scrolling `<main>`, nav as the last
   flex child), drops the nav while the keyboard is open and publishes `--shell-nav-height`.
   The application owns the top bar (it pads `env(safe-area-inset-top)`), the nav (its background
@@ -125,7 +127,8 @@ are a starting point, not a shared theme.
   `.hit-target`, are not measured), `number-split`, `tap-target` (44px, counting an invisible
   `::before`/`::after` against its containing block, so a stretched link's `::after` with
   `inset: 0` counts as its card; inline links in text exempt), `input-font` (16px), `small-text`
-  (14px), `autofocus`, `covered-target` (a visible control a tap cannot reach: at two of its
+  (14px), `autofocus`, `nav-on-focus` (focusing a text field drops the nav without a keyboard),
+  `covered-target` (a visible control a tap cannot reach: at two of its
   centre and two inset corners `elementFromPoint` finds something else, an overlay, a sticky bar, a
   neighbour's hit area; the page, else its scroller or `main`, is scrolled in up to `coverSteps`
   (8) steps and a control counts only when it is covered at every step it was on screen, so

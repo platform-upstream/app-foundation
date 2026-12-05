@@ -79,6 +79,13 @@ assert.ok(!skipped.some((f) => ['small-text', 'layout-shift', 'sideways-pan'].in
 const ignoring = await run('defects.html', phone, {}, { ignore: '#tiny, #fine-print', skip: ['layout-shift', 'sideways-pan'] });
 assert.ok(!ignoring.some((f) => /#tiny|#fine-print/.test(f.selector ?? '')), audit.formatFindings(ignoring));
 
+// nav-on-focus: only the field whose focus drops the nav, never a checkbox; the focus is restored.
+{
+  const navFocus = await run('nav-focus.html', phone, {}, { skip: ['layout-shift', 'sideways-pan', 'covered-target'] });
+  const ids = navFocus.filter((f) => f.check === 'nav-on-focus').map((f) => f.selector);
+  assert.deepEqual(ids, ['input#hides'], audit.formatFindings(navFocus));
+}
+
 // covered-target: a veil over a button and a fixed nav over the page's last button are covers; a
 // button the sticky header passes over while scrolling and a pointer-events: none icon are not.
 // The error gate (watchErrors) sees the console error, the exception and the failed request, not

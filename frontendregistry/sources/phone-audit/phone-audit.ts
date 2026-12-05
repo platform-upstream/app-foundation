@@ -28,6 +28,9 @@
  *   small-text         text under 14px
  *   autofocus          a field is focused right after load (on touch the keyboard opens and
  *                      `pwa-shell` drops the nav)
+ *   nav-on-focus       focusing a text field drops the shell's nav (`.app-shell-nav`) although no
+ *                      keyboard came up: only a real keyboard may hide it (iOS keeps a field focused
+ *                      after the keyboard is gone, and the nav stayed away)
  *   layout-shift       something moves during a refetch window (Layout Instability API, Chromium
  *                      only; needs installLayoutShiftObserver before page.goto)
  *   axe                axe-core violations of wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa
@@ -424,6 +427,36 @@ function focusedField(ignore: string): Finding[] {
   return [{ check: 'autofocus', selector: el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (el.getAttribute('name') ? `[name="${el.getAttribute('name')}"]` : ''), detail: 'a field has focus after load: the keyboard opens and the nav goes' }];
 }
 
+/**
+ * Focuses up to six visible text fields outside dialogs, one at a time, and reports each after which
+ * the shell's nav is gone or the document is marked keyboard-open. Chromium shows no soft keyboard,
+ * so a hidden nav here is focus alone deciding. Restores the focus and scroll position afterwards.
+ */
+async function navOnFocus(ignore: string): Promise<Finding[]> {
+  const nav = () => document.querySelector('.app-shell-nav');
+  if (!nav()) return [];
+  const frames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 30))));
+  const before = document.activeElement as HTMLElement | null;
+  const scroller = document.querySelector('.app-shell-main');
+  const scrollTop = scroller?.scrollTop ?? 0;
+  const fields = [...document.querySelectorAll<HTMLElement>('input:not([type=checkbox], [type=radio], [type=range], [type=button], [type=submit], [type=reset], [type=file], [type=color], [type=date], [type=time], [type=hidden], [readonly], [disabled]), textarea:not([readonly], [disabled]), [contenteditable=""], [contenteditable=true]')]
+    .filter((el) => !el.closest('dialog, [role=dialog]') && !(ignore && el.closest(ignore)) && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden')
+    .slice(0, 6);
+  const findings: Finding[] = [];
+  for (const field of fields) {
+    field.focus({ preventScroll: true });
+    await frames();
+    if (!nav() || document.documentElement.classList.contains('keyboard-open')) {
+      findings.push({ check: 'nav-on-focus', selector: field.tagName.toLowerCase() + (field.id ? '#' + field.id : '') + (field.getAttribute('name') ? `[name="${field.getAttribute('name')}"]` : ''), detail: 'focusing this field hides the nav without a keyboard' });
+    }
+    field.blur();
+    await frames();
+  }
+  before?.focus?.({ preventScroll: true });
+  if (scroller) scroller.scrollTop = scrollTop;
+  return findings;
+}
+
 interface CoverOptions {
   ignore: string;
   controls: string;
@@ -693,6 +726,7 @@ export async function auditPage(page: Page, options: AuditOptions = {}): Promise
   const skip = new Set(options.skip ?? []);
   const findings: Finding[] = [];
   if (!skip.has('autofocus')) findings.push(...await page.evaluate(focusedField, options.ignore ?? ''));
+  if (!skip.has('nav-on-focus')) findings.push(...await page.evaluate(navOnFocus, options.ignore ?? ''));
   findings.push(...await page.evaluate(domChecks, {
     ignore: options.ignore ?? '',
     controls: options.controls ?? '',

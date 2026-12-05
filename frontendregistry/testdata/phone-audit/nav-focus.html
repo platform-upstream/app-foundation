@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nav und Fokus</title>
+<style>
+  body { margin: 0; font: 16px/1.4 sans-serif; }
+  .app-shell { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+  .app-shell-main { flex: 1; overflow-y: auto; padding: 16px; }
+  .app-shell-nav { height: 64px; }
+  input { font-size: 16px; min-height: 44px; }
+</style></head><body>
+<div class="app-shell">
+  <main class="app-shell-main">
+    <input id="hides" type="search" aria-label="Suche">
+    <input id="stays" type="text" aria-label="Name">
+    <input id="box" type="checkbox" aria-label="Erinnern">
+  </main>
+  <div class="app-shell-nav" id="nav"><a href="/">Start</a></div>
+</div>
+<script>
+  // The old pwa-shell behaviour, for #hides only: focus alone drops the nav.
+  const nav = document.getElementById('nav');
+  document.getElementById('hides').addEventListener('focus', () => nav.remove());
+  document.getElementById('hides').addEventListener('blur', () => document.querySelector('.app-shell').append(nav));
+</script>
+</body></html>

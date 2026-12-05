@@ -1,3 +1,20 @@
+# Migrating to v1.22.0
+
+Compatible for the code. Registry file changes in `pwa-shell` and `phone-audit`: `go tool
+frontend-registry sync` after the pin bump.
+
+- `pwa-shell`: the nav no longer goes while a field merely has focus. `keyboard-open` (and the
+  hidden nav) now needs a field that takes typing (text-like inputs, textarea, contenteditable;
+  not checkboxes, pickers, read-only or `inputmode=none`) and a visible height at least 150px below
+  the height without a keyboard. Before, focus alone decided on touch: iOS keeps a field focused
+  after the keyboard is gone (scrolling, a tap on plain content, resuming the app), and `focus()`
+  without a gesture opens no keyboard, so the nav vanished with no keyboard in sight. Nothing to
+  change in the app; workarounds such as "no autofocus so the nav stays" may stay (autofocus still
+  opens the keyboard on load).
+- `phone-audit`: new check `nav-on-focus`. It focuses up to six visible text fields outside
+  dialogs and fails when the nav (`.app-shell-nav`) goes or the document turns `keyboard-open`.
+  It finds an app that still hides its nav on focus by itself.
+
 # Migrating to v1.21.1
 
 The module is public now: no `GOPRIVATE`, no git credential, no `vendor/`. Compatible for the code;

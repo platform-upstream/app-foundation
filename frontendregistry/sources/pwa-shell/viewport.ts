@@ -2,14 +2,57 @@
 // edit in an application.
 import { useEffect, useState } from 'react';
 
+/** A soft keyboard takes at least this much height (iPhone ~290px, a hardware keyboard's
+ *  suggestion bar ~55px); Safari's toolbars change the visible height by less than this. */
+export const KEYBOARD_MIN_HEIGHT = 150;
+
+const NO_KEYBOARD_INPUTS = new Set([
+  'button', 'checkbox', 'color', 'date', 'datetime-local', 'file', 'hidden', 'image', 'month',
+  'radio', 'range', 'reset', 'submit', 'time', 'week',
+]);
+
+/** Whether focusing el brings up the soft keyboard: a writable text field or contenteditable. */
+export function takesTyping(el: Element | null): boolean {
+  if (!el || !(el instanceof HTMLElement)) return false;
+  if (el.isContentEditable) return true;
+  if (el.getAttribute('inputmode') === 'none') return false;
+  if (el instanceof HTMLTextAreaElement) return !el.readOnly && !el.disabled;
+  if (el instanceof HTMLInputElement) return !NO_KEYBOARD_INPUTS.has(el.type) && !el.readOnly && !el.disabled;
+  return false;
+}
+
+export interface KeyboardSignals {
+  /** A field that takes typing has focus. */
+  typing: boolean;
+  /** visualViewport.height × scale now (a pinch zoom shrinks the height, not the screen). */
+  height: number;
+  /** The tallest such height seen at this width, i.e. the visible height without a keyboard. */
+  baseline: number;
+  /** No visualViewport (old browsers): only focus and the pointer can decide. */
+  noViewport?: boolean;
+  coarse?: boolean;
+}
+
+/**
+ * Whether the soft keyboard is up. Focus alone is not enough: iOS keeps a field focused after the
+ * keyboard is gone (scrolling, a tap on plain content, resuming the app) and focus() without a
+ * gesture opens no keyboard, so the nav vanished with no keyboard in sight. The visible height must
+ * also have shrunk against the height without a keyboard. Compared with that remembered baseline,
+ * not with innerHeight, because iOS standalone shrinks innerHeight and the visual viewport together.
+ */
+export function keyboardIsOpen({ typing, height, baseline, noViewport, coarse }: KeyboardSignals): boolean {
+  if (!typing) return false;
+  if (noViewport) return !!coarse;
+  return baseline - height >= KEYBOARD_MIN_HEIGHT;
+}
+
 /**
  * Mirrors window.visualViewport into CSS custom properties so the shell can follow the soft
  * keyboard. iOS standalone PWAs ignore `interactive-widget=resizes-content` and Safari has no
  * VirtualKeyboard API, so the shell shrinks to the visible viewport instead.
  *
  * On <html>: --app-height, --vv-offset-top, --vv-bottom (px), and the `keyboard-open` class while
- * an editable element has focus (touch devices) or the viewport shrank by more than 60px (others).
- * Returns whether the keyboard is open.
+ * the soft keyboard is up (see keyboardIsOpen). Returns whether the keyboard is open.
  */
 export function useVisualViewport(): boolean {
   const [keyboardOpen, setKeyboardOpen] = useState(false);
@@ -18,13 +61,9 @@ export function useVisualViewport(): boolean {
     const root = document.documentElement;
     const viewport = window.visualViewport;
     let frame = 0;
-    const editableFocused = () => {
-      const element = document.activeElement as HTMLElement | null;
-      return (
-        !!element &&
-        (element.tagName === 'TEXTAREA' || element.tagName === 'INPUT' || element.isContentEditable)
-      );
-    };
+    // Visible height without a keyboard, per layout width (a rotation starts a new one).
+    let baselineWidth = -1;
+    let baseline = 0;
     const apply = () => {
       frame = 0;
       const layoutHeight = window.innerHeight;
@@ -33,11 +72,23 @@ export function useVisualViewport(): boolean {
       root.style.setProperty('--app-height', `${height}px`);
       root.style.setProperty('--vv-offset-top', `${top}px`);
       root.style.setProperty('--vv-bottom', `${Math.max(0, layoutHeight - height - top)}px`);
-      // On touch devices focus alone decides: iOS standalone may shrink innerHeight and the visual
-      // viewport together, so the height difference can read ~0 while the keyboard is up.
+      const typing = takesTyping(document.activeElement);
+      const screenHeight = height * (viewport?.scale || 1);
+      const width = window.innerWidth;
+      if (width !== baselineWidth) {
+        baselineWidth = width;
+        // Rotated with the keyboard up: the screen's long or short side stands in until it closes.
+        const screen = window.screen;
+        const guess = screen ? (width <= Math.min(screen.width, screen.height) ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height)) : 0;
+        baseline = typing ? Math.max(screenHeight, guess) : screenHeight;
+      } else {
+        // Without a typing field there is no keyboard: the height now is the baseline (Safari's
+        // toolbars move it a little). With one, only growth counts.
+        baseline = typing ? Math.max(baseline, screenHeight) : screenHeight;
+      }
       const coarse =
         typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
-      const open = editableFocused() && (coarse || layoutHeight - height > 60);
+      const open = keyboardIsOpen({ typing, height: screenHeight, baseline, noViewport: !viewport, coarse });
       root.classList.toggle('keyboard-open', open);
       setKeyboardOpen(open);
     };
