@@ -47,10 +47,23 @@ export function keyboardIsOpen({ typing, height, baseline, noViewport, coarse }:
 }
 
 /**
+ * Whether the document has to be scrolled back to the top. The shell is one screen high and <main>
+ * scrolls inside it, so the document itself never scrolls. iOS standalone still leaves it scrolled
+ * at times: after the keyboard closes it keeps the offset it scrolled to keep the field visible,
+ * and a drag that starts on the top bar can move it when the shell is a little taller than the web
+ * view. The top bar is then gone and a gap opens under the nav (seen in Finance, iOS 27,
+ * 2026-12-05). While the keyboard is up the offset belongs to iOS and stays.
+ */
+export function documentNeedsReset({ open, scrollY }: { open: boolean; scrollY: number }): boolean {
+  return !open && Math.abs(scrollY) >= 1;
+}
+
+/**
  * Mirrors window.visualViewport into CSS custom properties so the shell can follow the soft
  * keyboard. iOS standalone PWAs ignore `interactive-widget=resizes-content` and Safari has no
  * VirtualKeyboard API, so the shell shrinks to the visible viewport instead.
  *
+ * Scrolls a document iOS left scrolled back to the top (documentNeedsReset).
  * On <html>: --app-height, --vv-offset-top, --vv-bottom (px), and the `keyboard-open` class while
  * the soft keyboard is up (see keyboardIsOpen). Returns whether the keyboard is open.
  */
@@ -90,13 +103,14 @@ export function useVisualViewport(): boolean {
         typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
       const open = keyboardIsOpen({ typing, height: screenHeight, baseline, noViewport: !viewport, coarse });
       root.classList.toggle('keyboard-open', open);
+      if (documentNeedsReset({ open, scrollY: window.scrollY })) window.scrollTo(0, 0);
       setKeyboardOpen(open);
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(apply);
     };
     apply();
-    const windowEvents = ['resize', 'orientationchange', 'focusin', 'focusout', 'pageshow'];
+    const windowEvents = ['resize', 'orientationchange', 'focusin', 'focusout', 'pageshow', 'scroll'];
     viewport?.addEventListener('resize', schedule);
     viewport?.addEventListener('scroll', schedule);
     for (const name of windowEvents) window.addEventListener(name, schedule);

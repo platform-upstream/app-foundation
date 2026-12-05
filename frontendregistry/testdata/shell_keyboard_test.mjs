@@ -24,7 +24,7 @@ class HTMLInputElement extends HTMLElement { constructor(attrs) { super({ type: 
 class HTMLTextAreaElement extends HTMLElement {}
 Object.assign(globalThis, { HTMLElement, HTMLInputElement, HTMLTextAreaElement });
 
-const { takesTyping, keyboardIsOpen, KEYBOARD_MIN_HEIGHT } = await import(pathToFileURL(process.argv[2]).href);
+const { takesTyping, keyboardIsOpen, documentNeedsReset, KEYBOARD_MIN_HEIGHT } = await import(pathToFileURL(process.argv[2]).href);
 
 // takesTyping
 assert.equal(takesTyping(null), false);
@@ -51,5 +51,11 @@ assert.equal(keyboardIsOpen({ ...base, height: 500 }), true, 'an iPhone keyboard
 assert.equal(keyboardIsOpen({ ...base, typing: false, height: 500 }), false, 'no typing field, no keyboard (a pinch zoom, a picker)');
 assert.equal(keyboardIsOpen({ typing: true, height: 0, baseline: 0, noViewport: true, coarse: true }), true, 'no visualViewport: touch focus decides');
 assert.equal(keyboardIsOpen({ typing: true, height: 0, baseline: 0, noViewport: true, coarse: false }), false, 'no visualViewport on desktop');
+
+// documentNeedsReset
+assert.equal(documentNeedsReset({ open: false, scrollY: 0 }), false, 'document at the top');
+assert.equal(documentNeedsReset({ open: false, scrollY: 62 }), true, 'left scrolled after the keyboard closed: top bar gone, gap under the nav');
+assert.equal(documentNeedsReset({ open: false, scrollY: 0.4 }), false, 'sub-pixel rounding');
+assert.equal(documentNeedsReset({ open: true, scrollY: 120 }), false, 'keyboard up: the offset belongs to iOS');
 
 console.log('shell keyboard ok');
