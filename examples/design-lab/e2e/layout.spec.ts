@@ -332,6 +332,36 @@ test.describe('navigation', () => {
 });
 
 test.describe('top bar and detail head', () => {
+  test('audit ds-head-actions finds actions under the line and short of the column edge', async ({ page }, info) => {
+    test.skip((info.project.use.viewport?.width ?? 0) < 1200, 'beside the sidebar');
+    await open(page, 'brand=paper&route=detail&theme=light');
+    await page.addStyleTag({ content: '.ds-hero__actions { margin-block: 12px 0; margin-inline-end: 40px; }' });
+    const found = (await auditPage(page, designAudit({ axe: false, skip: ['tap-target', 'layout-shift', 'covered-target', 'ds-small-text', 'ds-text-inset', 'ds-contrast', 'ds-overlap', 'ds-page-margin', 'ds-overlay'] }))).filter((f) => f.check === 'ds-head-actions');
+    expect(found.map((f) => f.detail).join(' | ')).toMatch(/first line.*right content edge|right content edge.*first line/);
+  });
+
+  test('title actions: centred on the title\'s first line (one line and wrapped) and ending on the panel\'s right content edge, at 820, 1180, 1440 and 2560; audit ds-head-actions', async ({ page }, info) => {
+    // One project per engine runs the four widths (the sizes are set here, not by the project)
+    test.skip(!['ipad-820-portrait', 'desktop-chromium-1440', 'desktop-firefox-1440'].includes(info.project.name), 'one project per engine');
+    test.setTimeout(300_000);
+    const only = (found: Awaited<ReturnType<typeof auditPage>>) => found.filter((f) => f.check === 'ds-head-actions');
+    const opts = designAudit({ axe: false, skip: ['tap-target', 'layout-shift', 'covered-target', 'ds-small-text', 'ds-text-inset', 'ds-contrast', 'ds-overlap', 'ds-page-margin', 'ds-overlay'] });
+    for (const width of [820, 1180, 1440, 2560]) {
+      await page.setViewportSize({ width, height: 1000 });
+      // Finance: a one-line title; Paper: a detail title that wraps; the lists: a page head with a
+      // count and the detail beside the list
+      for (const q of ['brand=finance&route=detail', 'brand=paper&route=detail', 'brand=paper&route=list', 'brand=finance&route=list', 'brand=omni&route=list', 'brand=omni&route=detail', 'brand=acme&route=home']) {
+        await open(page, `${q}&theme=light`);
+        expect(only(await auditPage(page, opts)), `${q} at ${width}`).toEqual([]);
+      }
+      // A page title that wraps: logo and actions stay on its first line
+      await open(page, 'brand=finance&route=list&theme=light');
+      await page.locator('.ds-largetitle h1 > span').first().evaluate((el) => { el.textContent = 'Verträge, Abos und wiederkehrende Zahlungen im Überblick'; });
+      await page.waitForTimeout(50);
+      expect(only(await auditPage(page, opts)), `wrapped page title at ${width}`).toEqual([]);
+    }
+  });
+
   test('phone: a bar title is centred where it fits, else it fills the room between Back and the actions; never under a button', async ({ page }, info) => {
     test.skip(width(info) >= 744, 'the phone bar (the finance detail does not scroll on a tablet)');
     for (const text of ['normal', 'large'] as const) {
@@ -438,7 +468,7 @@ test.describe('top bar and detail head', () => {
       const month = document.querySelector('.ds-split__list .ds-monthhead')!;
       const group = month.nextElementSibling!;
       return {
-        heroL: hero.left, heroR: hero.right, heroW: hero.width, measure, titleBottom: document.querySelector('.ds-split__detail .ds-hero__title')!.getBoundingClientRect().bottom,
+        heroL: hero.left, heroR: hero.right, heroW: hero.width, titleW: title.width, measure, titleBottom: document.querySelector('.ds-split__detail .ds-hero__title')!.getBoundingClientRect().bottom,
         end: d.right - parseFloat(dcs.paddingRight), acts: acts.map((a) => ({ r: a.right, l: a.left, h: a.height, t: a.top })), titleLeft: title.right, titleTop: title.top,
         search: document.querySelector('.ds-largetitle__actions .ds-btn')!.getBoundingClientRect().height,
         dot: { l: dot.left, r: dot.right }, lead: lead.left, ringColor: after.boxShadow,
@@ -449,9 +479,10 @@ test.describe('top bar and detail head', () => {
     expect(r.acts.length).toBe(2);
     // Abnahme Fund 5: the head ends on the box edge or at the reading measure, never further
     expect(r.heroR, 'head within the detail box').toBeLessThanOrEqual(r.end + 1);
-    expect(r.heroW, 'head at most the measure').toBeLessThanOrEqual(r.measure + 1);
+    // The title keeps the reading measure; the actions end on the detail's content edge
+    expect(r.titleW, 'title at most the measure').toBeLessThanOrEqual(r.measure + 1);
     const beside = r.heroW >= 584; // --ds-cq-hero: title at its minimum + gap + actions
-    if (beside) expect(Math.abs(r.acts[r.acts.length - 1].r - r.heroR), 'actions end on the head edge').toBeLessThanOrEqual(1);
+    if (beside) expect(Math.abs(r.acts[r.acts.length - 1].r - r.end), 'actions end on the detail\'s content edge').toBeLessThanOrEqual(2);
     else expect(Math.abs(Math.min(...r.acts.map((a) => a.l)) - r.heroL), 'actions under the head, on its left').toBeLessThanOrEqual(1);
     for (const a of r.acts) {
       expect(Math.abs(a.h - r.search), 'standard (page-head) height').toBeLessThanOrEqual(1);

@@ -419,6 +419,61 @@ export function designRules(ignore?: string): PlatformRule[] {
       }
       return out;
     }),
+    rule('ds-head-actions', ({ name, ignore }) => {
+      // Actions beside a title (page head, detail head) sit centred on the title's first line (a
+      // wrapped title keeps them there), and end on the right content edge of their column or
+      // panel, where its boxes and tables end; only running text may end earlier.
+      const out: Finding[] = [];
+      // The first line of a title from its text (an element's own box spans every line)
+      const firstLine = (el: Element) => {
+        const rects: DOMRect[] = [];
+        const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+          if (!n.textContent?.trim()) continue;
+          const range = document.createRange();
+          range.selectNodeContents(n);
+          rects.push(...[...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0));
+        }
+        if (!rects.length) return null;
+        const top = Math.min(...rects.map((r) => r.top));
+        const line = rects.filter((r) => r.top < top + 4);
+        return { top, bottom: Math.max(...line.map((r) => r.bottom)) };
+      };
+      for (const head of document.querySelectorAll<HTMLElement>('.ds-largetitle, .ds-hero')) {
+        const title = head.querySelector<HTMLElement>(':scope > h1, :scope > .ds-hero__title');
+        const actions = head.querySelector<HTMLElement>(':scope > .ds-largetitle__actions, :scope > .ds-hero__actions');
+        if (!title || !actions || head.closest(ignore) || !actions.checkVisibility() || !title.checkVisibility()) continue;
+        const items = [...actions.children].filter((c) => (c as HTMLElement).checkVisibility?.());
+        if (!items.length) continue;
+        const line = firstLine(title);
+        const a = items[0]!.getBoundingClientRect();
+        if (!line || a.top >= line.bottom) continue; // the actions under the title (narrow): no line to share
+        const mid = (line.top + line.bottom) / 2;
+        const amid = (a.top + a.bottom) / 2;
+        const sel = head.classList.contains('ds-hero') ? '.ds-hero__actions' : '.ds-largetitle__actions';
+        if (Math.abs(mid - amid) > 2) out.push({ check: name, selector: sel, text: title.textContent?.trim().slice(0, 40), detail: `actions centred ${Math.round(amid - mid)}px off the title's first line` });
+        // The right edge: where the panel's boxes and tables end. A detail head (in a column, a
+        // split detail, a sheet) measures its own column; a page head the whole content (its
+        // columns, side column, list and detail). Running text may end earlier and is not counted.
+        // Round head buttons keep their icon on the edge (their box reaches 4 past it): text buttons only.
+        if (!items.every((i) => i.matches('.ds-btn'))) continue;
+        const columns = '.ds-layout__main, .ds-layout__aside, .ds-layout__extra, .ds-split__detail, .ds-sheet__body, .ds-content';
+        const boxSel = '.ds-group, .ds-kv, .ds-table-wrap, .ds-pane, .ds-split__detail';
+        const page = head.classList.contains('ds-largetitle');
+        const panel = page
+          ? (head.closest<HTMLElement>('.ds-content') ?? (head.nextElementSibling?.matches('.ds-content') ? (head.nextElementSibling as HTMLElement) : null))
+          : head.closest<HTMLElement>(columns);
+        if (!panel) continue;
+        const blocks = page ? `${boxSel}, .ds-cols, .ds-layout, .ds-split, .ds-tabs-wrap` : boxSel;
+        const boxes = [...panel.querySelectorAll<HTMLElement>(blocks)]
+          .filter((b) => b.checkVisibility() && !b.parentElement?.closest(boxSel) && (page || b.closest(columns) === panel));
+        if (!boxes.length) continue;
+        const edge = Math.max(...boxes.map((b) => b.getBoundingClientRect().right));
+        const right = Math.max(...items.map((i) => i.getBoundingClientRect().right));
+        if (Math.abs(edge - right) > 2) out.push({ check: name, selector: sel, text: title.textContent?.trim().slice(0, 40), detail: `actions end ${Math.round(right - edge)}px from the panel's right content edge` });
+      }
+      return out;
+    }),
     rule('ds-overlay', ({ name, ignore }) => {
       // An open overlay (dialog, [aria-modal], role=dialog) lies above the shell: where a part of
       // the head, the tab bar, the sidebar or the footer meets it, the overlay is on top.

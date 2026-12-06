@@ -262,6 +262,17 @@ the option off for the registry code may switch it on again.
     their own `details`/`summary` styles and accordions (Finance pension "Grundlagen und
     Grenzen") with it. New audit rule `ds-hover-radius`: a hover or selection surface near a box
     corner whose radius is not the box's minus its inset (±2).
+  - Title actions: in a page head (`LargeTitle`, `PageHead`) and a detail head (`Hero` with
+    actions) the actions centre on the title's first line, also when the title wraps (before, a
+    wrapped page title pulled them and the logo to its middle, and a count moved them 2 px); the
+    logo sits on that line too. A detail head's actions end on the right content edge of their
+    column, where its boxes and tables end; only the title keeps the reading measure (before, the
+    whole head did, so the actions stopped short of the boxes). Under `--ds-cq-hero` they go
+    under the title as before. An app's own offsets for head actions go. New audit rule
+    `ds-head-actions`: actions off the title's first line by more than 2 px, or text-button
+    actions that end more than 2 px from the panel's content edge (a page head: its content's
+    boxes, columns, split and tabs; a detail head: its column). Round head buttons are exempt
+    from the edge (their icon is the edge).
   - Phone audit: `designAudit({ ignore })` now leaves the ignored elements out of the `ds-*` rules
     too (an initial in a small circle of the app's own).
   - Breakpoints: an app's own breakpoints for "the shell has a sidebar" move to 900 (or

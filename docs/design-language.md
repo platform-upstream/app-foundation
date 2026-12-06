@@ -318,6 +318,10 @@ Rules the components keep:
 - Disclosures: a box that opens in place (icon chip, title, summary while closed, a turning
   chevron); several are one box with separators. Every hover or selection surface near a box
   corner is concentric with it; audit `ds-hover-radius`.
+- Title actions: centred on the title's first line, also when it wraps (page head and detail
+  head; the page head's logo too); under the title only when it is too narrow. They end on the
+  panel's right content edge with its boxes and tables (a page head: the content; a detail head:
+  its column or pane); only running text ends earlier. Audit `ds-head-actions` (±2).
 - Long lists: `Group long` skips rows off screen until they come near (`content-visibility`,
   `--ds-row-estimate`); a sticky head inside the page sits at `top: var(--ds-sticky-top)`.
 - `LargeTitle lead`: a sentence that explains the page, under the title on a reading measure.
@@ -554,9 +558,9 @@ measured against the current apps):
   split detail is a `ds-content` query container, so a `PageLayout variant="detail"` inside it
   gets its columns from the detail's width.
 - **Detail page** (round 2): the page's actions sit at the title block (`Hero actions`, standard
-  height `--ds-control-lg`; beside the sidebar the head is at most the measure wide and the
-  actions end on its edge, on the title's line; where the head is narrower than `--ds-cq-hero`,
-  584 = title minimum + gap + actions, they go under the title); `PageLayout variant="detail"`
+  height `--ds-control-lg`; beside the sidebar the title keeps the measure and the actions end on
+  the column's content edge, centred on the title's first line; where the head is narrower than
+  `--ds-cq-hero`, 584 = title minimum + gap + actions, they go under the title); `PageLayout variant="detail"`
   gives a reading column (`--ds-measure`) and a wider facts column (360 to `--ds-aside-detail-max`
   520). `extra` (history, links) stands under the facts, and from `--ds-cq-detail-3` (1400) in a
   third column, so a 27" detail has no empty half; the state as `Status pill`.

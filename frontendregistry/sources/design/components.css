@@ -147,14 +147,22 @@
   .ds-back > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .ds-back .ds-i { width: var(--ds-icon-back); height: var(--ds-icon-back); stroke-width: var(--ds-stroke-firm); color: var(--ds-color-text-accent); }
 
-  .ds-largetitle { container: ds-largetitle / inline-size; display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--ds-space-8); min-height: var(--ds-largetitle-min); padding: var(--ds-largetitle-top) calc(var(--ds-page-margin) - var(--ds-space-4)) var(--ds-space-4) var(--ds-page-margin); }
+  .ds-largetitle { container: ds-largetitle / inline-size; display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: var(--ds-space-8); min-height: var(--ds-largetitle-min); padding: var(--ds-largetitle-top) calc(var(--ds-page-margin) - var(--ds-space-4)) var(--ds-space-4) var(--ds-page-margin); }
+  /* Logo, title and actions share the title's first line: the row is as high as the tallest of
+     them (one title line, the logo, the actions), the title's first line is centred in it and the
+     logo and actions centre on that line, also when the title wraps */
+  .ds-largetitle { --ds-largetitle-line: calc(min(var(--ds-largetitle-size), var(--ds-largetitle-fit)) * var(--ds-largetitle-leading)); --ds-largetitle-logo-row: var(--ds-space-0); --ds-largetitle-action-row: var(--ds-space-0); --ds-largetitle-row: max(var(--ds-largetitle-line), var(--ds-largetitle-logo-row), var(--ds-largetitle-action-row)); }
+  .ds-largetitle:has(> .ds-logo) { --ds-largetitle-logo-row: var(--ds-logo-size); }
+  .ds-largetitle:has(> .ds-largetitle__actions) { --ds-largetitle-action-row: var(--ds-control-lg); }
+  .ds-largetitle > .ds-logo { margin-top: calc((var(--ds-largetitle-row) - var(--ds-logo-size)) / 2); }
   .ds-largetitle h1 { display: flex; flex: 1; align-items: baseline; gap: var(--ds-space-8); min-width: 0; margin: 0; font-family: var(--ds-font-display); font-size: min(var(--ds-largetitle-size), var(--ds-largetitle-fit)); line-height: var(--ds-largetitle-leading); font-weight: var(--ds-weight-bold); letter-spacing: var(--ds-tracking-title); text-wrap: balance; hyphens: manual; -webkit-hyphens: manual; }
+  .ds-largetitle > h1 { margin-top: calc((var(--ds-largetitle-row) - var(--ds-largetitle-line)) / 2); }
   .ds-largetitle h1:focus { outline: none; }
   /* lead: an explaining sentence under the title (16, ink-muted, a reading measure) */
   .ds-largetitle__lead { flex-basis: 100%; max-inline-size: var(--ds-measure); margin: var(--ds-largetitle-lead-gap) var(--ds-space-0) var(--ds-space-0); color: var(--ds-color-text-muted); font-size: var(--ds-type-16); line-height: var(--ds-leading-16); text-wrap: pretty; }
   .ds-largetitle__sub { flex-basis: 100%; margin-top: var(--ds-space-2); color: var(--ds-color-text-muted); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); }
   .ds-count { color: var(--ds-color-text-accent); font-family: var(--ds-font-numeric); font-size: var(--ds-type-16); font-weight: var(--ds-weight-medium); letter-spacing: var(--ds-tracking-none); font-variant-numeric: tabular-nums; }
-  .ds-largetitle__actions { display: flex; align-items: center; flex: none; margin-left: auto; }
+  .ds-largetitle__actions { display: flex; align-items: center; flex: none; height: var(--ds-largetitle-row); margin-left: auto; }
   /* Buttons in a page head, the top bar and a detail head share the head's height (--ds-control-lg),
      never the action foot's --ds-control-xl */
   :is(.ds-largetitle__actions, .ds-topbar, .ds-hero__actions) { --ds-button-height: var(--ds-control-lg); --ds-button-height-small: var(--ds-control-lg); }
@@ -963,11 +971,13 @@
   .ds-hero__title { hyphens: manual; -webkit-hyphens: manual; }
   /* Page actions keep the head's standard height, a small button too */
   .ds-hero__actions > .ds-btn { min-height: var(--ds-control-lg); }
-  /* Beside the sidebar the head is as wide as the reading column: the actions end on its edge
-     (never in the gutter over the facts), on the title's line */
-  @media (width >= 900px) { .ds-hero:has(> .ds-hero__actions) { max-inline-size: var(--ds-measure); column-gap: var(--ds-space-24); } }
+  /* The actions end on the panel's right content edge (with its tables and boxes); only the title
+     keeps a reading measure */
+  @media (width >= 900px) { .ds-hero:has(> .ds-hero__actions) { column-gap: var(--ds-space-24); } .ds-hero__title { max-inline-size: var(--ds-measure); } }
   .ds-hero:has(> .ds-hero__actions) > :not(.ds-hero__actions) { grid-column: 1; }
-  .ds-hero__actions { grid-column: 2; grid-row: 1; align-self: center; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--ds-action-gap); }
+  /* Beside the title the actions centre on its first line (a wrapped title keeps them there): the
+     negative block margin folds the 44 button into the 28 line box */
+  .ds-hero__actions { grid-column: 2; grid-row: 1; align-self: start; margin-block: calc((var(--ds-leading-22) - var(--ds-control-lg)) / 2); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--ds-action-gap); }
   .ds-hero:has(> .ds-hero__over) > .ds-hero__actions { grid-row: 2; }
   .ds-hero:has(> .ds-hero__actions) { container: ds-hero / inline-size; }
   .ds-hero:has(> .ds-hero__actions) > .ds-hero__over { grid-column: 1 / -1; }
@@ -976,7 +986,7 @@
   @container ds-hero (width < 584px) {
     .ds-hero:has(> .ds-hero__actions) > * { grid-column: 1 / -1; }
     .ds-hero:has(> .ds-hero__actions) > :not(.ds-hero__actions) { grid-column: 1 / -1; }
-    .ds-hero:has(> .ds-hero__actions) > .ds-hero__actions { order: 1; grid-row: auto; justify-content: start; max-inline-size: none; }
+    .ds-hero:has(> .ds-hero__actions) > .ds-hero__actions { order: 1; grid-row: auto; justify-content: start; max-inline-size: none; margin-block: var(--ds-space-0); }
   }
   /* A hero amount under the title is a figure in ink, not muted text */
   .ds-hero__sub > .ds-amount--hero { color: var(--ds-color-text); }
@@ -1141,7 +1151,9 @@
     .ds-content > .ds-largetitle + :not(.ds-search, .ds-chips-wrap, .ds-tabs-wrap) { margin-top: var(--ds-space-20); }
     .ds-form-col { max-width: var(--ds-form-max); }
     .ds-largetitle h1 { font-size: var(--ds-largetitle-size-desk); line-height: var(--ds-leading-28); }
+    .ds-largetitle { --ds-largetitle-line: var(--ds-leading-28); }
     .ds-largetitle .ds-logo { display: none; }
+    .ds-largetitle:has(> .ds-logo) { --ds-largetitle-logo-row: var(--ds-space-0); }
     .ds-topbar__tools { display: flex; align-items: center; gap: var(--ds-action-gap); margin-left: auto; }
     /* Only where the tools show: below the desk breakpoint the actions keep margin-left: auto (right) */
     .ds-topbar__tools + .ds-topbar__actions { margin-left: var(--ds-action-gap); }
@@ -1203,7 +1215,7 @@
     :root { --ds-content-max-desk: max(var(--brand-content-max), var(--ds-content-max-huge)); --ds-content-max-wide: var(--ds-content-max-desk); }
     /* A box, table or head on its own line stops at --ds-group-max; the extra width is for columns
        (.ds-cols, PageLayout, SplitView), not for 2000 px wide rows */
-    .ds-content :is(.ds-group, .ds-kv, .ds-table-wrap, .ds-section, .ds-pane, .ds-stack, .ds-search, .ds-chips-wrap, .ds-tabs-wrap, .ds-fieldrow, .ds-ki, .ds-suggest) { max-inline-size: var(--ds-group-max); }
+    .ds-content :is(.ds-group, .ds-kv, .ds-table-wrap, .ds-section, .ds-pane, .ds-stack, .ds-search, .ds-chips-wrap, .ds-tabs-wrap, .ds-fieldrow, .ds-ki, .ds-suggest, .ds-hero) { max-inline-size: var(--ds-group-max); }
     /* Above columns of boxes (an overview) the figures and the AI place end with the columns, not
        at --ds-group-max: one right edge for the main column */
     .ds-layout__main:has(> .ds-cols) > :is(.ds-ki, .ds-suggest, .ds-stats) { max-inline-size: none; }
