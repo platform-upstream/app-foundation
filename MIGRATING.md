@@ -168,6 +168,10 @@ the option off for the registry code may switch it on again.
     pill named `dx-tab` covers its label during the fade). Page fades run 140 ms
     (`--ds-duration-fast`, root and groups); a router skips the transition for changes from
     inside a page (`from?.closest(IN_PAGE_SWITCH)`).
+  - Overlays: an app's own overlay (viewer, lightbox) is a `<dialog>` with `showModal()` (or a
+    popover), or a body portal with `--ds-z-overlay`; never a fixed layer inside the page. The
+    new audit rule `ds-overlay` fails when the head, tab bar, sidebar or footer lies on top of an
+    open dialog or `[aria-modal]` layer. Layer order: docs/design-language.md, "Layers".
   - Phone audit: `designAudit({ ignore })` now leaves the ignored elements out of the `ds-*` rules
     too (an initial in a small circle of the app's own).
   - Breakpoints: an app's own breakpoints for "the shell has a sidebar" move to 900 (or

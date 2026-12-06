@@ -15,6 +15,8 @@
  *                    bar and sticky heads cover the content by design)
  *   ds-contrast      text against its opaque background under WCAG AA (4.5:1, 3:1 from 24 px or
  *                    19 px bold); text over images, gradients or glass is left to axe
+ *   ds-overlay       an open dialog or [aria-modal] layer with a shell part (head, tab bar,
+ *                    sidebar, footer) on top of it (elementFromPoint at the shell's parts)
  *   ds-page-margin   page content (groups, sections, search, figures, panes) closer than 20 px
  *                    to the window side on a phone (under 900 px), and a chip row whose first
  *                    chip does not start on the content's text edge (20 px on a phone)
@@ -244,6 +246,36 @@ export function designRules(ignore?: string): PlatformRule[] {
         const content = row.closest<HTMLElement>('.ds-content');
         const edge = content ? content.getBoundingClientRect().left + parseFloat(getComputedStyle(content).paddingLeft) : 20;
         if (first && Math.abs(first.left - edge) > 0.5) out.push({ check: name, selector: '.' + row.className.trim().split(/\s+/)[0], detail: `first item at ${Math.round(first.left)}px (${Math.round(edge)}px)` });
+      }
+      return out;
+    }),
+    rule('ds-overlay', ({ name, ignore }) => {
+      // An open overlay (dialog, [aria-modal], role=dialog) lies above the shell: where a part of
+      // the head, the tab bar, the sidebar or the footer meets it, the overlay is on top.
+      const out: Finding[] = [];
+      const shell = '.ds-topbar, .app-shell-nav, .ds-dock, .ds-sidebar, .app-shell-footer';
+      const layers = [...document.querySelectorAll<HTMLElement>('dialog[open], [aria-modal="true"], [role="dialog"], [role="alertdialog"]')]
+        .filter((el) => !el.closest(ignore) && !el.closest(shell) && el.checkVisibility({ visibilityProperty: true, opacityProperty: true }));
+      const vw = document.documentElement.clientWidth;
+      const vh = document.documentElement.clientHeight;
+      for (const layer of layers) {
+        const r = layer.getBoundingClientRect();
+        const box = { left: Math.max(r.left, 0), right: Math.min(r.right, vw), top: Math.max(r.top, 0), bottom: Math.min(r.bottom, vh) };
+        if (box.right - box.left < 2 || box.bottom - box.top < 2) continue;
+        const hits = new Set<string>();
+        // Points on each visible shell part where it meets the overlay: the part must not be on top
+        for (const part of document.querySelectorAll<HTMLElement>(shell)) {
+          if (layer.contains(part) || !part.checkVisibility({ visibilityProperty: true })) continue;
+          for (const el of [part, ...part.querySelectorAll<HTMLElement>('*')].slice(0, 80)) {
+            const p = el.getBoundingClientRect();
+            const x = (p.left + p.right) / 2;
+            const y = (p.top + p.bottom) / 2;
+            if (p.width < 1 || p.height < 1 || x < box.left || x > box.right || y < box.top || y > box.bottom) continue;
+            const top = document.elementFromPoint(x, y);
+            if (top && !layer.contains(top) && part.contains(top)) { hits.add(part.tagName.toLowerCase() + '.' + (part.className.toString().trim().split(/\s+/)[0] ?? '')); break; }
+          }
+        }
+        for (const hit of hits) out.push({ check: name, selector: layer.tagName.toLowerCase() + (layer.className && typeof layer.className === 'string' ? '.' + layer.className.trim().split(/\s+/)[0] : ''), detail: `${hit} lies over the open overlay (use <dialog>.showModal() or a body portal with --ds-z-overlay)` });
       }
       return out;
     }),

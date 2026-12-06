@@ -202,6 +202,43 @@ test('design rules keep to the audit\'s ignore: an app\'s own mark (an initial i
   expect(ours(await auditPage(page, designAudit({ ...options, ignore: '.app-mark' }))), 'left out with ignore').toEqual([]);
 });
 
+test('an app\'s own overlay under the shell is caught (ds-overlay); a top-layer dialog or a body portal passes', async ({ page }, info) => {
+  await page.goto('./?brand=paper&route=list&theme=light');
+  await page.waitForSelector('.app-shell-main');
+  const options = { axe: false as const, skip: ['tap-target', 'layout-shift', 'covered-target', 'ds-small-text', 'ds-text-inset', 'ds-contrast', 'ds-overlap', 'ds-page-margin'] };
+  const overlay = (fs: Finding[]) => fs.filter((f) => f.check === 'ds-overlay');
+  // A viewer as apps built it: fixed inside the page, a low z-index
+  await page.evaluate(() => {
+    const v = document.createElement('div');
+    v.className = 'app-viewer';
+    v.setAttribute('role', 'dialog');
+    v.setAttribute('aria-modal', 'true');
+    v.setAttribute('aria-label', 'Schnellansicht');
+    v.setAttribute('style', 'position:fixed;inset:0;z-index:1;background:#fff');
+    v.textContent = 'Vorschau';
+    document.querySelector('.ds-content')!.append(v);
+  });
+  // A phone or tablet: the tab bar lies over it (beside a sidebar nothing of the shell does)
+  if ((info.project.use.viewport?.width ?? 0) < 900) expect(overlay(await auditPage(page, designAudit(options))).length, 'the nav over the viewer').toBeGreaterThan(0);
+  // The same layer as a body portal with --ds-z-overlay, then as a modal dialog
+  await page.evaluate(() => {
+    const v = document.querySelector<HTMLElement>('.app-viewer')!;
+    v.style.zIndex = 'var(--ds-z-overlay)';
+    document.body.append(v);
+  });
+  expect(overlay(await auditPage(page, designAudit(options)))).toEqual([]);
+  await page.evaluate(() => {
+    document.querySelector('.app-viewer')!.remove();
+    const d = document.createElement('dialog');
+    d.className = 'app-viewer';
+    d.setAttribute('style', 'width:100vw;height:100vh;max-width:none;max-height:none;margin:0;border:0');
+    d.textContent = 'Vorschau';
+    document.querySelector('.ds-content')!.append(d);
+    d.showModal();
+  });
+  expect(overlay(await auditPage(page, designAudit(options)))).toEqual([]);
+});
+
 test('single choice sheet closes on pick and shows the choice', async ({ page }) => {
   await open(page, 'brand=omni&route=sheets&theme=dark');
   await page.locator('.ds-row', { hasText: 'Auswahl' }).first().click();

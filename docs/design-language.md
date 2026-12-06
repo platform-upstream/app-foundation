@@ -445,6 +445,25 @@ bottom navigation (56 dp bar, 24 dp icons, labels always for 3–5 targets)
 https://m1.material.io/components/bottom-navigation.html ; Material 3 navigation bar (80/64 dp,
 active indicator) https://m3.material.io/components/navigation-bar/specs .
 
+### Layers: what lies over what
+
+| Layer | Token | Who |
+|---|---|---|
+| page content | `--ds-z-base` 0, `--ds-z-raised` 1, `--ds-z-above` 2 | rows, thumbs, a control over its neighbour |
+| sticky inside the page | `--ds-z-sticky` 5 | sticky search, month heads |
+| shell head | `--ds-z-header` 10 | `TopBar` band |
+| shell nav and foot | `--ds-z-nav` 20, `--ds-z-footer` 21 | tab bar, sidebar, `ActionBar` slot |
+| overlays | top layer (`<dialog>.showModal()`, popover), else `--ds-z-overlay` 1000 | `Sheet`, `ListSheet`, `ContextMenu`, toasts, profile menu |
+
+An app's own overlay (a document viewer, a lightbox, a camera layer) is a `<dialog>` opened with
+`showModal()` (the `sheet` module's `useSheet` does focus, scroll lock and Escape) or a popover:
+the top layer lies above the whole shell wherever the element sits. A `position: fixed` layer
+inside the page is fragile: any ancestor that becomes a stacking context (a transform, a filter,
+`contain`, a view-transition name, an entrance animation) keeps it under the head and the tab bar,
+whatever its `z-index`, and a low `z-index` loses anyway. If it must be a plain fixed layer, render it into
+`document.body` (a portal) with `--ds-z-overlay`. The design audit checks every open dialog and
+`[aria-modal]` layer: no shell part may lie on top of it (`ds-overlay`).
+
 ### Desktop layout
 
 Owner: the desktop must look good without much empty space. Rules (spec of the fix round,
