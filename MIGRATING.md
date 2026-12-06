@@ -3,7 +3,8 @@
 Compatible. New registry module `design` (handbook 0006): the shared design language as tokens,
 components, React building blocks, a kit page, `scripts/design-check.mjs` and phone-audit rules;
 contract in docs/design-language.md, reference app `examples/design-lab/`. Registry file changes
-in `pwa-shell`, `toast` and `phone-audit`: `go tool frontend-registry sync` after the pin bump.
+in `pwa-shell`, `toast`, `profile` and `phone-audit`: `go tool frontend-registry sync` after the
+pin bump.
 
 - `pwa-shell`: `AppShell` also publishes the footer slot's height as `--shell-footer-height` on
   `<html>` (0px without a footer).
@@ -12,8 +13,64 @@ in `pwa-shell`, `toast` and `phone-audit`: `go tool frontend-registry sync` afte
 - `phone-audit`: covered-target scrolls half the scroller per step (up to 24 steps, `coverSteps`)
   and no longer reports a control first seen at the last step when the steps ran out before the
   end; WebKit's console notice about the template's `interactive-widget` viewport key is not a
-  console error any more.
-- Adopting `design` is per app and optional: docs/design-language.md, "Migrating an app".
+  console error any more. `nav-on-focus` keeps the scroll position after each focus (WebKit
+  ignores `preventScroll`) and waits until finite animations have run out before the next check,
+  so axe no longer catches a large title half-way through its fade.
+- `profile`: `profile-theme.js` is the one place that sets the inline `color-scheme` of `<html>`;
+  it follows `data-theme` whoever writes it, and `profile.tsx` no longer sets it. An app with
+  `themes` that does not load `profile-theme.js` loses the inline value: load it (index.html, in
+  `<head>` before the stylesheets). New in the script: a `data-theme` already on `<html>` in
+  index.html is the app's default while the person has not chosen (no light flash for a dark app;
+  `profile.tsx` shows and keeps it and stores nothing until a choice is made);
+  `data-theme="system"` resolves through `prefers-color-scheme` for the theme-color and follows
+  the system live; `data-from="body"` on the theme-color meta takes the page's computed background
+  (the design module's page token, a run-time brand with `data-brand`) instead of the fixed
+  `data-light`/`data-dark`; `data-query-key="theme"` on the script tag lets `?theme=dark` override
+  the stored choice for that page (previews, screenshots, tests). `profile.css` reads the design
+  tokens with its old look as fallback: an app on `design` gets the menu in its look, light and
+  dark; an app without it sees no change (the other-apps tiles keep their colours).
+- Adopting `design` is per app and optional: docs/design-language.md, "Migrating an app". What an
+  app on it does once:
+  - Dockerfile: add `design` to the `frontend-registry check -target … -modules …` line.
+    `scripts/foundation-sync.sh` reads the modules from that line; without it Renovate never
+    syncs the design files and `check` does not cover them.
+  - CSS layers: the design CSS declares `@layer theme, base, foundation, design.tokens,
+    design.brand, design.a11y, design.components;`. Tailwind v4 (`@import 'tailwindcss'`) fills
+    `theme` and `base` (its preflight) below the design layers and appends `components` and
+    `utilities` after them, so the preflight no longer resets `.ds-*`. Import the design CSS
+    before Tailwind; map Tailwind's `@theme` onto `--ds-*` where the app keeps utilities. The
+    brand file wraps its values in `@layer design.brand { :root { … } }`: unlayered overrides
+    would beat the `prefers-contrast`, reduced-transparency and reduced-motion rules in
+    `design.a11y`.
+  - Old global CSS (`button {…}`, `h1 {…}`, resets) beats every layered rule while it is
+    unlayered. During the migration import it into a layer below the design layers: put
+    `@layer legacy;` before the design imports and `@import './legacy.css' layer(legacy);`.
+  - Build target: `light-dark()` must reach the browser, or `data-theme` on an element (a dark
+    preview, the kit) has no effect. In `vite.config.ts`: `build: { cssTarget: ['safari17.5',
+    'chrome123', 'firefox120'] }` (the lab's config is the reference).
+  - Look presets: sharp corners and flat lists with hairlines are the default; the softer look is
+    `data-ds-shape="soft"`, `data-ds-list="grouped"` (also `data-ds-chip`, `data-ds-density`) on
+    `<html>` in index.html, or the brand keys `--brand-shape`, `--brand-list`, `--brand-chip`,
+    `--brand-density` for a platform at run time (`applyBrand` maps them to the attributes).
+  - Page and box: the page has a light tint (`--ds-page`, per app `--brand-page` and
+    `--brand-page-dark`), boxes are white with a hairline (in dark lighter than the page). Control
+    heights come from `--ds-control-lg` and `--ds-control-sm`; controls on one page share one.
+  - theme-color: `<meta name="theme-color" content="…" data-light="…" data-dark="…"
+    data-from="body">` before `profile-theme.js`, with `data-light`/`data-dark` the app's
+    `--brand-page`/`--brand-page-dark` (the colours of the first paint). The manifest's
+    `background_color` is the light page.
+  - App icons in the shell (tab bar, more sheet, sidebar, head buttons): `registerIcons({ name:
+    path })` once at start-up; an unknown name warns in development.
+  - Sheets and toasts: `design` requires `sheet`, `toast` and `scroll-edges`. An app with its own
+    sheets, dialogs or toasts (Omni) moves them onto `useSheet` and the toast store; two
+    mechanisms side by side fight over focus, scroll lock and the toast region.
+  - design-check: `node scripts/design-check.mjs --root web` (or `--dir web/src` from the
+    repository root) in CI. It now also finds sizes, borders, outlines and transforms in px,
+    easing curves, `font-weight: bold`, raw values in `var()` fallbacks and inline style values
+    (width, height, z-index, colours, shadows, transitions); shadows built from tokens and
+    fragment links (`href="#feed"`) pass. Expect more findings than with the first draft.
+  - The device matrix of `examples/design-lab` (`pnpm test:matrix`) is the release gate of a
+    change to `design`; CI runs the lab's registry check, typecheck, design-check and build.
 
 # Migrating to v1.22.0
 

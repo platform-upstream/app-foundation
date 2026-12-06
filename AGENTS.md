@@ -31,6 +31,9 @@ UI mechanics `sheet`, `toast`, `pull-refresh`, `busy` (handbook ADR 0005): behav
 Look-bearing module `design` (handbook 0006, docs/design-language.md): the shared design language; values only in
 `tokens.css` (four levels, every number once), components read tokens only (tests check); reference app and device
 matrix in `examples/design-lab/` (`pnpm check`, `pnpm test:matrix`; `TestDesignLab` fails until `pnpm registry-sync` there).
+`ci/check.sh` runs the lab's `pnpm check`; the matrix is the manual gate before a release of `design`. A new rule in
+`design-check.mjs` gets a case in `testdata/design_check_test.mjs` and must leave the lab clean. `profile-theme.js` is
+the only writer of `<html>`'s inline `color-scheme`; `profile.css` reads `--ds-*` with its old look as fallback.
 UI mechanics modules (`touch`, `motion`, `phone-audit`) carry behaviour only, never look values (colours, radii,
 shadows, fonts, durations, nav look); CSS in `@layer foundation`, no `!important`. Their TS/JS tests run on Node with
 type stripping; `PHONE_AUDIT_PLAYWRIGHT=<path to the playwright package>` (and `CHROME`) runs the phone audit.

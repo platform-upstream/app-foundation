@@ -221,13 +221,23 @@ are a starting point, not a shared theme.
   `profile` also installs `public/profile-theme.js`, for an app with a dark look
   (`ProfileProvider themes`). `index.html` loads it in `<head>` before any stylesheet, as a file
   because the CSP blocks inline scripts: `<script src="/profile-theme.js"></script>`. It sets
-  `<html data-theme>` and `color-scheme` from the stored appearance (`profile.theme`; auto follows
-  the system) before the first paint, so a dark app never flashes light; `data-legacy-key` on the
-  script tag names an app's older key, read while `profile.theme` is unset. Each
-  `<meta name="theme-color">` placed before the script with `data-light` and `data-dark` (the app's
-  colours) follows `data-theme` from then on; its `media` attribute is dropped. The template
-  worker does not cache the file: an offline launch paints with the CSS default until the profile
-  module runs.
+  `<html data-theme>` from the stored appearance (`profile.theme`; auto follows the system) before
+  the first paint, so a dark app never flashes light. Without a stored choice a `data-theme`
+  already on `<html>` in index.html is the app's default (kept in `data-theme-default`, which
+  `profile.tsx` shows until the person chooses). It is the only writer of the inline
+  `color-scheme` of `<html>` and keeps it in step with `data-theme` whoever changes it;
+  `data-theme="system"` resolves through `prefers-color-scheme` and follows the system live.
+  `data-legacy-key` on the script tag names an app's older key, read while `profile.theme` is
+  unset; `data-query-key="theme"` lets `?theme=light|dark|auto|system` override the stored choice
+  for one page (previews, tests), never stored. Each `<meta name="theme-color">` placed before the
+  script with `data-light` and `data-dark` (the app's colours) follows the effective mode; its
+  `media` attribute is dropped. With `data-from="body"` it takes that element's computed
+  background once the styles apply (the design module's page token, a run-time brand when
+  `data-brand` changes). The template worker does not cache the file: an offline launch paints
+  with the CSS default until the profile module runs. `profile.css` reads the design module's
+  tokens (`--ds-*`) with its own look as the fallback, so the menu matches an app on `design` and
+  stays as it was elsewhere; `--pf-accent`, `--pf-surface`, `--pf-text`, `--pf-line` and
+  `--pf-muted` still win.
 - `pwa-shell` also has a nav badge: `NavBadge({ count, label, dot?, tone? })` inside an element
   with class `nav-badge-anchor` around the icon. Nothing at 0, `99+` above 99, `dot` for a dot
   without the number; `label` is the accessible text in the app's words. `shell.css` places it
@@ -490,3 +500,20 @@ migration, checks) is docs/design-language.md.
 `examples/design-lab/` is the reference app built from `template` and the modules; its
 Playwright device matrix (WebKit iPhone and iPad, Chromium and Firefox desktop) is how a module
 change is tested end to end, and `TestDesignLab` keeps the lab in step with the registry.
+`ci/check.sh` runs the lab's `pnpm check` (registry check, typecheck, design-check, build) and
+`ci/Dockerfile` the design audit rules in Chromium (`testdata/design_audit_test.mjs`); the device
+matrix needs three browser engines and stays the manual gate before a release of `design`.
+
+An app adds `design` to the `frontend-registry check … -modules` line of its Dockerfile (the
+modules `foundation-sync.sh` keeps in step) and runs `scripts/design-check.mjs` in CI. `--root`
+names the app (its `package.json` `designCheck.allow`, the allow globs); `--dir` (default `src`)
+is scanned under it, and the globs also match relative to the parent of each `--dir`, so
+`--dir web/src` from a repository root skips `web/src/foundation/**` and `web/src/brand.css`
+like an app root would. It reports raw colours (also in `var()` fallbacks), lengths for spacing,
+sizes, borders, outlines, transforms, radii and type, weights (`bold` and numbers), line heights,
+shadows with a raw length or colour, durations, easing curves, z-index, glass and gradients in CSS,
+and in TS/TSX hex and rgb strings, inline style values in `style={{ … }}` and `el.style.x =`
+(lengths, z-index, named colours, shadows, transitions, weights) and Tailwind arbitrary, palette
+and look-scale classes. Media and container query widths, shadows built from tokens, fragment
+links such as `href="#feed"` and geometry outside a style object pass. The rules are tested in
+`frontendregistry/testdata/design_check_test.mjs`.
