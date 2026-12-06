@@ -74,6 +74,18 @@
     --ds-nav-active-bg: var(--ds-color-text);
     --ds-nav-active-fg: var(--ds-color-bg-surface);
     --ds-nav-active-icon: light-dark(var(--ds-color-accent), var(--ds-color-text-on-accent));
+    /* Rows as in the app: titles 700, sub-lines and meta 600; Manrope keeps its own spacing
+       (tracking 0: the module's tight tracking runs words together at 100 % zoom); the chosen
+       entry with an ink ring */
+    --brand-tracking: var(--ds-tracking-none);
+    --ds-row-title-weight: var(--ds-weight-bold);
+    --ds-row-title-weight-unread: var(--ds-weight-bold);
+    --ds-row-subtitle-weight: var(--ds-weight-semibold);
+    --ds-row-meta-weight: var(--ds-weight-semibold);
+    --ds-selected-ring: var(--ds-border-mark);
+    /* Panels as in the app: 20 inside the box's sides (the unread dot clears the selection ring) */
+    --ds-row-pad: var(--ds-space-20);
+    --ds-selected-ring-color: var(--ds-color-text);
   }
   /* An example brand with its own fonts: a humanist text face, a serif for titles and hero
      figures, monospaced figures. Fonts the device lacks fall back to the system stack. */

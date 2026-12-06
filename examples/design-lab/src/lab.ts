@@ -19,8 +19,8 @@ export const BRAND_LOGOS: Record<BrandId, string> = { paper: 'file', finance: 'c
 
 /** Titles and icons of the brand's own screens; the shared situations carry the same names everywhere. */
 export const SCREEN_NAMES: Record<BrandId, Record<'home' | 'list' | 'detail', { title: string; icon: string }>> = {
-  paper: { home: { title: 'Start', icon: 'inbox' }, list: { title: 'Ablage', icon: 'grid' }, detail: { title: 'Stromrechnung Dezember', icon: 'file' } },
-  finance: { home: { title: 'Übersicht', icon: 'house' }, list: { title: 'Monat', icon: 'calendar' }, detail: { title: 'Privatkonto', icon: 'wallet' } },
+  paper: { home: { title: 'Start', icon: 'inbox' }, list: { title: 'Ablage', icon: 'archive' }, detail: { title: 'Stromrechnung Dezember', icon: 'file' } },
+  finance: { home: { title: 'Übersicht', icon: 'house' }, list: { title: 'Monat', icon: 'calendar' }, detail: { title: 'Privatkonto', icon: 'landmark' } },
   omni: { home: { title: 'Heute', icon: 'sun' }, list: { title: 'Mail', icon: 'mail' }, detail: { title: 'Steuererklärung abgeben', icon: 'listChecks' } },
   acme: { home: { title: 'Projekte', icon: 'briefcase' }, list: { title: 'Aufgaben', icon: 'inbox' }, detail: { title: 'Website-Relaunch', icon: 'rocket' } },
 };

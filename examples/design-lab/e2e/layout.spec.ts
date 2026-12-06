@@ -1,7 +1,9 @@
 // Layout rules of the design language over the device matrix (one test per visible rule): one right
-// edge per page, lead and text edges, separators, the inset hover, control heights, section heads,
-// one button kind per level, box over page, layers against a preflight, the kit's dark preview in
-// the build, the docked tab bar, the desktop column, split view, table, the upright tablet, 320.
+// edge per page, lead and text edges, separators, the inset hover, control heights (buttons
+// included), section heads, one button kind per level, the top bar and detail head, own icons per
+// destination, row weights and tracking, box over page, the layer order of the build and a
+// preflight, the kit's dark preview, the docked tab bar, the desktop column, split view, tables,
+// figures, the upright tablet, 320, the toast's fade.
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 
 const BRANDS = ['paper', 'finance', 'omni', 'acme'] as const;
@@ -129,6 +131,28 @@ test.describe('controls', () => {
     else expect(Math.abs(l.search - l.chip)).toBeLessThanOrEqual(1);
   });
 
+  test('buttons share the page\'s control height: page head, form save, and beside the sidebar every default button (iPad touch too); 50 only in the phone action foot', async ({ page }, info) => {
+    await open(page, 'brand=paper&route=list&theme=light');
+    const l = await page.evaluate(() => ({
+      search: Math.round(document.querySelector('.ds-search__field')!.getBoundingClientRect().height),
+      buttons: [...document.querySelectorAll('.ds-largetitle__actions .ds-btn')].map((b) => Math.round(b.getBoundingClientRect().height)),
+    }));
+    for (const b of l.buttons) expect(Math.abs(b - l.search), `head buttons ${l.buttons} vs search ${l.search}`).toBeLessThanOrEqual(1);
+    if (!narrow(info)) expect(l.buttons.length).toBeGreaterThan(0);
+    await open(page, 'brand=finance&route=form&theme=light');
+    const f = await page.evaluate(() => {
+      const field = Math.round(document.querySelector('.ds-field input:not([type=range])')!.getBoundingClientRect().height);
+      const sel = (s: string) => [...document.querySelectorAll<HTMLElement>(s)].filter((b) => b.checkVisibility()).map((b) => Math.round(b.getBoundingClientRect().height));
+      return { field, head: sel('.ds-largetitle__actions .ds-btn'), content: sel('.ds-content .ds-btn:not(.ds-btn--small)'), foot: sel('.ds-actionbar .ds-btn') };
+    });
+    if (narrow(info)) {
+      for (const b of f.foot) expect(b, 'action foot keeps the larger button').toBeGreaterThanOrEqual(f.field);
+    } else {
+      expect(f.head.length).toBeGreaterThan(0);
+      for (const b of [...f.head, ...f.content]) expect(Math.abs(b - f.field), `buttons ${f.head} ${f.content} vs field ${f.field}`).toBeLessThanOrEqual(1);
+    }
+  });
+
   test('views: a segment on a phone, text tabs beside the sidebar; the period inline at the figure', async ({ page }, info) => {
     await open(page, 'brand=finance&route=home&theme=light');
     const switcher = await page.evaluate(() => (document.querySelector('.ds-content > .ds-segment') ? 'segment' : document.querySelector('.ds-content > .ds-tabs-wrap') ? 'tabs' : 'none'));
@@ -136,6 +160,25 @@ test.describe('controls', () => {
     const inline = await page.locator('.ds-figure__head .ds-segment--inline').boundingBox();
     const head = await page.locator('.ds-figure__head').boundingBox();
     expect(inline!.width).toBeLessThan(head!.width);
+  });
+});
+
+test.describe('type', () => {
+  test('row weights and tracking are tokens: Omni 700 / 600 with tracking 0, the default 500 / 400 tight', async ({ page }) => {
+    const read = () => page.evaluate(() => {
+      const row = [...document.querySelectorAll('.ds-row')].find((r) => r.querySelector('.ds-row__subtitle') && !r.classList.contains('ds-row--unread'))!;
+      return {
+        title: getComputedStyle(row.querySelector('.ds-row__title')!).fontWeight,
+        sub: getComputedStyle(row.querySelector('.ds-row__subtitle')!).fontWeight,
+        tracking: parseFloat(getComputedStyle(document.documentElement).letterSpacing) || 0,
+      };
+    });
+    await open(page, 'brand=omni&route=home&theme=light');
+    expect(await read()).toEqual({ title: '700', sub: '600', tracking: 0 });
+    await open(page, 'brand=paper&route=home&theme=light');
+    const p = await read();
+    expect([p.title, p.sub]).toEqual(['500', '400']);
+    expect(p.tracking).toBeLessThan(0);
   });
 });
 
@@ -169,6 +212,33 @@ test.describe('colour', () => {
     expect(r + g + b).toBeLessThan(120);
   });
 
+  test('the built CSS declares the layers in order: theme, base, foundation, design.tokens, design.brand, design.a11y, design.components', async ({ page }) => {
+    await open(page, 'brand=paper&route=home&theme=light');
+    const order = await page.evaluate(() => {
+      const seen: string[] = [];
+      const add = (n: string) => { if (!seen.includes(n)) seen.push(n); };
+      const walk = (rules: CSSRuleList, prefix: string) => {
+        for (const r of rules) {
+          if (r instanceof CSSLayerStatementRule) r.nameList.forEach((n) => { if (prefix) add(prefix.slice(0, -1)); add(prefix + n); });
+          else if (r instanceof CSSLayerBlockRule) { if (prefix) add(prefix.slice(0, -1)); add(prefix + r.name); walk(r.cssRules, `${prefix}${r.name}.`); }
+          else if ('cssRules' in r && !(r instanceof CSSLayerBlockRule)) walk((r as CSSGroupingRule).cssRules, prefix);
+        }
+      };
+      for (const sheet of document.styleSheets) walk(sheet.cssRules, '');
+      return seen;
+    });
+    const want = ['theme', 'base', 'foundation', 'design.tokens', 'design.brand', 'design.a11y', 'design.components'];
+    expect(order.filter((n) => want.includes(n))).toEqual(want);
+  });
+
+  test('a preflight in @layer base loses against the foundation (shell) as well', async ({ page }) => {
+    await open(page, 'brand=paper&route=home&theme=light');
+    await page.addStyleTag({ content: '@layer base { body { margin: 30px; } .app-shell { display: block; } }' });
+    const r = await page.evaluate(() => ({ margin: getComputedStyle(document.body).marginTop, display: getComputedStyle(document.querySelector('.app-shell')!).display }));
+    expect(r.margin).toBe('0px');
+    expect(r.display).toBe('flex');
+  });
+
   test('a preflight in @layer base loses against the components', async ({ page }) => {
     await open(page, 'brand=finance&route=form&theme=light');
     await page.addStyleTag({ content: '@layer base { button { background: rgb(255, 0, 0); padding: 30px; border-radius: 0; } }' });
@@ -193,8 +263,8 @@ test.describe('tab bar (docked)', () => {
           const last = tabs[tabs.length - 1].getBoundingClientRect();
           const counts = [...dock.querySelectorAll('.nav-badge, .ds-tab__count')].map((b) => {
             const icon = b.closest('.ds-tab__icon')!.querySelector('svg')!.getBoundingClientRect();
-            const ring = parseFloat(getComputedStyle(b).boxShadow.match(/0px 0px 0px ([\d.]+)px/)?.[1] ?? '0');
-            return { left: b.getBoundingClientRect().left - ring, stroke: icon.left + (icon.width * 22) / 24 };
+            const box = b.getBoundingClientRect();
+            return { gap: box.left - icon.right, below: box.top < icon.bottom };
           });
           return { style: dock.getAttribute('data-style'), bg, labels, firstLeft: tabs[0].getBoundingClientRect().left, lastRight: last.right, vw: innerWidth, icon: first, counts };
         });
@@ -203,10 +273,107 @@ test.describe('tab bar (docked)', () => {
         for (const l of r.labels) { expect(l.s, 'label not cut').toBeLessThanOrEqual(l.c + 1); expect(l.size).toBeGreaterThanOrEqual(11); }
         expect(r.firstLeft).toBeGreaterThanOrEqual(8);
         expect(r.vw - r.lastRight).toBeGreaterThanOrEqual(8);
-        for (const c of r.counts) expect(c.left, 'count beside the icon, not on a stroke').toBeGreaterThanOrEqual(c.stroke - 0.5);
+        expect(r.counts.length).toBeGreaterThan(0);
+        for (const c of r.counts) expect(c.gap, 'badge and count 2 px clear of the icon box, never touching').toBeGreaterThanOrEqual(1.5);
       }
     });
   }
+});
+
+test.describe('navigation', () => {
+  test('every destination has its own icon (tab bar and More, sidebar)', async ({ page }) => {
+    for (const brand of BRANDS) {
+      await open(page, `brand=${brand}&route=home&theme=light`);
+      const icons = await page.evaluate(() => [...document.querySelectorAll('.ds-dock .ds-tab, .ds-sidebar__item')]
+        .filter((e) => (e as HTMLElement).checkVisibility()).map((e) => e.querySelector('svg')?.innerHTML ?? ''));
+      expect(icons.length).toBeGreaterThan(3);
+      expect(new Set(icons).size, `${brand}: two destinations share an icon`).toBe(icons.length);
+    }
+  });
+});
+
+test.describe('top bar and detail head', () => {
+  test('phone: the head action sits at the right, not beside Back', async ({ page }, info) => {
+    test.skip(!narrow(info), 'phone and tablet');
+    for (const brand of BRANDS) {
+      await open(page, `brand=${brand}&route=detail&theme=light`);
+      const r = await page.evaluate(() => {
+        const bar = document.querySelector('.ds-topbar__bar')!;
+        const cs = getComputedStyle(bar);
+        const a = document.querySelector('.ds-topbar__actions')!.getBoundingClientRect();
+        return { right: a.right, end: bar.getBoundingClientRect().right - parseFloat(cs.paddingRight), back: document.querySelector('.ds-back')!.getBoundingClientRect().right };
+      });
+      expect(Math.abs(r.right - r.end), `${brand}: head action at the bar's end`).toBeLessThanOrEqual(1);
+      expect(r.right - r.back).toBeGreaterThan(100);
+    }
+  });
+
+  for (const brand of ['paper', 'omni'] as const) {
+    test(`${brand} beside the sidebar: back and top-bar tools on the content edges, buttons as high as the page head's`, async ({ page }, info) => {
+      test.skip(narrow(info), 'desktop only');
+      await open(page, `brand=${brand}&route=list&theme=light`);
+      const head = await page.$$eval('.ds-largetitle__actions .ds-btn', (bs) => bs.map((b) => Math.round(b.getBoundingClientRect().height)));
+      await open(page, `brand=${brand}&route=detail&theme=light`);
+      const r = await page.evaluate(() => {
+        const c = document.querySelector('.ds-content')!;
+        const cs = getComputedStyle(c);
+        const box = c.getBoundingClientRect();
+        return {
+          a: box.left + parseFloat(cs.paddingLeft), end: box.right - parseFloat(cs.paddingRight),
+          back: document.querySelector('.ds-back')!.getBoundingClientRect().left,
+          tools: document.querySelector('.ds-topbar__tools')!.getBoundingClientRect().right,
+          heights: [...document.querySelectorAll('.ds-topbar__tools .ds-btn')].map((b) => Math.round(b.getBoundingClientRect().height)),
+        };
+      });
+      expect(Math.abs(r.tools - r.end), 'tools end on the content edge').toBeLessThanOrEqual(1);
+      expect(Math.abs(r.back - r.a), 'back starts on the content edge').toBeLessThanOrEqual(1);
+      expect(head.length).toBeGreaterThan(0);
+      for (const h of [...r.heights, ...head]) expect(Math.abs(h - head[0]), `top bar ${r.heights} and page head ${head}`).toBeLessThanOrEqual(1);
+    });
+  }
+
+  test('Omni mail beside the list: actions on the right of the detail head, page-head height; the unread dot clear of the ink ring; month heads in the box', async ({ page }, info) => {
+    test.skip(width(info) < 1024, 'split only');
+    await open(page, 'brand=omni&route=list&theme=light');
+    const r = await page.evaluate(() => {
+      const detail = document.querySelector('.ds-split__detail')!;
+      const dcs = getComputedStyle(detail);
+      const d = detail.getBoundingClientRect();
+      const title = document.querySelector('.ds-split__detail .ds-hero__title')!.getBoundingClientRect();
+      const acts = [...document.querySelectorAll('.ds-hero__actions .ds-btn')].map((b) => b.getBoundingClientRect());
+      const li = document.querySelector('.ds-row[aria-current]')!.closest('li')!;
+      const after = getComputedStyle(li, '::after');
+      const ring = parseFloat(after.boxShadow.match(/([\d.]+)px inset/)?.[1] ?? '0');
+      const ringIn = li.getBoundingClientRect().left + parseFloat(after.left) + ring;
+      const dot = li.querySelector('.ds-dot')!.getBoundingClientRect();
+      const lead = li.querySelector('.ds-row__lead > *')!.getBoundingClientRect();
+      const probe = document.createElement('div');
+      probe.style.cssText = 'color:var(--ds-color-text)';
+      document.body.append(probe);
+      const ink = getComputedStyle(probe).color;
+      probe.remove();
+      const month = document.querySelector('.ds-split__list .ds-monthhead')!;
+      const group = month.nextElementSibling!;
+      return {
+        end: d.right - parseFloat(dcs.paddingRight), acts: acts.map((a) => ({ r: a.right, l: a.left, h: a.height, t: a.top })), titleLeft: title.right, titleTop: title.top,
+        search: document.querySelector('.ds-largetitle__actions .ds-btn')!.getBoundingClientRect().height,
+        ringIn, dot: { l: dot.left, r: dot.right }, lead: lead.left, ringColor: after.boxShadow, ink,
+        monthBg: getComputedStyle(month).backgroundColor, groupBg: getComputedStyle(group).backgroundColor,
+        joined: Math.abs(month.getBoundingClientRect().bottom - group.getBoundingClientRect().top),
+      };
+    });
+    expect(r.acts.length).toBe(2);
+    expect(Math.abs(r.acts[r.acts.length - 1].r - r.end), 'actions end on the detail box edge').toBeLessThanOrEqual(1);
+    for (const a of r.acts) {
+      expect(Math.abs(a.h - r.search), 'standard (page-head) height').toBeLessThanOrEqual(1);
+      expect(a.t, 'in the head, not under the title').toBeLessThan(r.titleTop + 8);
+    }
+    expect(r.dot.l - r.ringIn, 'dot clear of the selection ring').toBeGreaterThanOrEqual(2);
+    expect(r.lead - r.dot.r, 'dot clear of the lead').toBeGreaterThanOrEqual(2);
+    expect(r.ringColor.startsWith(r.ink), `ring in ink: ${r.ringColor}`).toBe(true);
+    expect(r.monthBg).toBe(r.groupBg);
+    expect(r.joined).toBeLessThanOrEqual(1);
+  });
 });
 
 test.describe('layout', () => {
@@ -386,7 +553,9 @@ test.describe('layout', () => {
 
   test('a table beside the sidebar, rows on a phone', async ({ page }, info) => {
     await open(page, 'brand=finance&route=list&theme=light');
-    expect(await page.locator('.ds-table').count()).toBe(narrow(info) ? 0 : 1);
+    const tables = await page.locator('.ds-table').count();
+    if (narrow(info)) expect(tables).toBe(0);
+    else expect(tables).toBeGreaterThan(0);
   });
 
   test('detail actions: in the foot on a phone, in the head beside the sidebar', async ({ page }, info) => {
@@ -422,7 +591,116 @@ test.describe('layout', () => {
   });
 });
 
+test.describe('figures, tables and heads', () => {
+  test('finance month beside the sidebar: one presentation (tables only), the same unit everywhere; hover an inset rounded surface like a row', async ({ page }, info) => {
+    test.skip(narrow(info), 'tables beside the sidebar');
+    await open(page, 'brand=finance&route=list&theme=light');
+    const r = await page.evaluate(() => ({
+      tables: document.querySelectorAll('.ds-content .ds-table').length,
+      groups: document.querySelectorAll('.ds-content .ds-group').length,
+      noUnit: [...document.querySelectorAll('.ds-content .ds-table td[data-num] .ds-amount, .ds-monthhead__side .ds-amount')].filter((a) => !a.querySelector('.ds-amount__unit')).length,
+    }));
+    expect(r.tables).toBeGreaterThan(1);
+    expect(r.groups).toBe(0);
+    expect(r.noUnit, 'every amount with its unit').toBe(0);
+    if (touch(info)) return; // hover is for a mouse
+    const row = page.locator('.ds-table tbody tr[data-clickable]').first();
+    await row.hover();
+    const h = await row.evaluate((tr) => {
+      const wrap = tr.closest('.ds-table-wrap')!.getBoundingClientRect();
+      const cell = (td: Element) => { const cs = getComputedStyle(td, '::after'); const b = td.getBoundingClientRect(); return { l: b.left + parseFloat(cs.left), r: b.right - parseFloat(cs.right), t: b.top + parseFloat(cs.top), rowTop: b.top, bg: cs.backgroundColor, radius: cs.borderTopLeftRadius, radiusR: cs.borderTopRightRadius }; };
+      return { wrap: { l: wrap.left, r: wrap.right }, first: cell(tr.firstElementChild!), last: cell(tr.lastElementChild!) };
+    });
+    expect(h.first.bg).not.toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
+    expect(h.first.l - h.wrap.l, 'inset from the box side').toBeGreaterThanOrEqual(3);
+    expect(h.wrap.r - h.last.r, 'inset from the box side').toBeGreaterThanOrEqual(3);
+    expect(h.first.t - h.first.rowTop, 'inset from the row line').toBeGreaterThanOrEqual(1);
+    expect(parseFloat(h.first.radius)).toBeGreaterThan(0);
+    expect(parseFloat(h.last.radiusR)).toBeGreaterThan(0);
+  });
+
+  test('finance overview: the period ends on the amount edge with the section heads; the spark keeps its end dot inside', async ({ page }, info) => {
+    await open(page, 'brand=finance&route=home&theme=light');
+    const r = await page.evaluate(() => {
+      const seg = document.querySelector('.ds-figure__head .ds-segment--inline')!.getBoundingClientRect().right;
+      const head = document.querySelector('.ds-layout__main .ds-section__end')!.getBoundingClientRect().right;
+      const spark = document.querySelector('.ds-spark')!.getBoundingClientRect();
+      const dot = document.querySelector('.ds-spark__dot')!;
+      const ring = parseFloat(getComputedStyle(dot).boxShadow.match(/0px 0px 0px ([\d.]+)px/)?.[1] ?? '0');
+      return { seg, head, spark: spark.right, dot: dot.getBoundingClientRect().right + ring };
+    });
+    if (width(info) >= 400) expect(Math.abs(r.seg - r.head), 'one right edge').toBeLessThanOrEqual(1.5); // a small phone stacks the period under the figure
+    expect(r.dot, 'end dot and ring inside the spark').toBeLessThanOrEqual(r.spark + 0.5);
+  });
+
+  test('finance detail: the fold chevron after the title (title on the box edge), the side column from the title, the hero amount in ink', async ({ page }, info) => {
+    await open(page, 'brand=finance&route=detail&theme=light');
+    const r = await page.evaluate(() => {
+      const fold = document.querySelector('.ds-section__fold')!;
+      const range = document.createRange();
+      range.selectNodeContents(fold.querySelector('span')!);
+      const probe = document.createElement('div');
+      probe.style.cssText = 'color:var(--ds-color-text)';
+      document.body.append(probe);
+      const ink = getComputedStyle(probe).color;
+      probe.remove();
+      return {
+        title: range.getBoundingClientRect().left, chev: fold.querySelector('svg')!.getBoundingClientRect().left,
+        group: document.querySelector('#lab-fin-rows .ds-group')!.getBoundingClientRect().left,
+        hero: document.querySelector('.ds-hero')!.getBoundingClientRect().top,
+        aside: document.querySelector('.ds-layout__aside')!.getBoundingClientRect(),
+        main: document.querySelector('.ds-layout__main')!.getBoundingClientRect(),
+        amount: getComputedStyle(document.querySelector('.ds-hero__sub .ds-amount')!).color, ink,
+      };
+    });
+    expect(Math.abs(r.title - r.group), 'section title on the box edge').toBeLessThanOrEqual(1);
+    expect(r.chev).toBeGreaterThan(r.title);
+    expect(r.amount).toBe(r.ink);
+    if (r.aside.left > r.main.right) expect(Math.abs(r.aside.top - r.hero), 'side column starts with the title block').toBeLessThanOrEqual(1);
+  });
+
+  test('stat labels never hyphenate; sub-lines keep their first part whole', async ({ page }) => {
+    await open(page, 'brand=paper&route=home&theme=light');
+    const r = await page.evaluate(() => ({
+      hyphens: [...document.querySelectorAll('.ds-stat__label')].map((l) => getComputedStyle(l).hyphens),
+      // a leading date is short and must stay whole; a long sender may be cut on a phone
+      cut: [...document.querySelectorAll<HTMLElement>('.ds-row__subtitle > span:first-child')].filter((s) => /^\d/.test(s.textContent ?? '') && s.checkVisibility() && s.scrollWidth > s.clientWidth + 1).map((s) => s.textContent),
+    }));
+    for (const h of r.hyphens) expect(h).toBe('manual');
+    expect(r.cut).toEqual([]);
+  });
+
+  test('320: a row title wraps (three lines) before it is cut', async ({ page }, info) => {
+    test.skip(width(info) >= 360, 'narrow phone');
+    await open(page, 'brand=paper&route=home&theme=light');
+    const cut = await page.$$eval('.ds-cols .ds-row__title > span:last-child', (ts) => ts.filter((t) => t.scrollHeight > t.clientHeight + 1).map((t) => t.textContent));
+    expect(cut).toEqual([]);
+  });
+});
+
 test.describe('behaviour', () => {
+  test('a toast fades out before it goes', async ({ page }) => {
+    await open(page, 'brand=finance&route=home&theme=light');
+    await page.locator('.ds-textaction', { hasText: 'Alle gelesen' }).first().click();
+    await expect(page.locator('.ds-toast')).toHaveCount(1);
+    // The leave phase is short: catch it in the page the moment the toast is marked.
+    const leaving = await page.evaluate(() => new Promise<{ name: string; running: number; hidden: string | null } | null>((res) => {
+      const mo = new MutationObserver(() => {
+        const t = document.querySelector('.ds-toast[data-leaving]');
+        if (!t) return;
+        mo.disconnect();
+        res({ name: getComputedStyle(t).animationName, running: t.getAnimations().length, hidden: t.getAttribute('aria-hidden') });
+      });
+      mo.observe(document.body, { subtree: true, childList: true, attributes: true });
+      setTimeout(() => res(null), 8000);
+    }));
+    expect(leaving, 'a dismissed toast stays for its exit').not.toBeNull();
+    expect(leaving!.name, 'fading').toBe('ds-toast-out');
+    expect(leaving!.running).toBeGreaterThan(0);
+    expect(leaving!.hidden).toBe('true');
+    await expect(page.locator('.ds-toast')).toHaveCount(0, { timeout: 3000 });
+  });
+
   test('the large title follows after detail and back (callback ref)', async ({ page }) => {
     await open(page, 'brand=paper&route=list&theme=light');
     await page.evaluate(() => { const u = new URL(location.href); u.searchParams.set('route', 'detail'); history.pushState(null, '', u); dispatchEvent(new PopStateEvent('popstate')); });

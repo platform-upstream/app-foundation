@@ -118,7 +118,7 @@ export function App() {
         topBar={isDetail
           ? <TopBar mode="bar" title={title} titleFollows collapsed={past} back={{ label: routeTitle(brand, 'list'), onClick: () => (history.length > 1 ? history.back() : go('list')) }} actions={desk ? undefined : <HeadButton label="Teilen" icon="share" onClick={() => toast('Geteilt')} />}
               // Desktop: all actions as text buttons on the right edge (one kind per level)
-              tools={<><Button variant="secondary" size="small" icon="share" onClick={() => toast('Geteilt')}>Teilen</Button><Button variant="secondary" size="small" onClick={() => toast('Später')}>Später</Button><Button variant="primary" size="small" icon="check" onClick={() => toast('Erledigt')}>Erledigt</Button></>} />
+              tools={<><Button variant="secondary" icon="share" onClick={() => toast('Geteilt')}>Teilen</Button><Button variant="secondary" onClick={() => toast('Später')}>Später</Button><Button variant="primary" icon="check" onClick={() => toast('Erledigt')}>Erledigt</Button></>} />
           : <TopBar title={title} collapsed={collapsed} />}
         nav={<TabBar label="Navigation" items={tabs} current={current} more={{ label: 'Mehr', icon: 'grid', onClick: () => setMore(true), badge: { count: 3, label: '3 neu' } }} />}
         footer={isDetail ? (

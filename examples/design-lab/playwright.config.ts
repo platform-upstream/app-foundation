@@ -45,7 +45,7 @@ export default defineConfig({
   },
   projects: DEVICES,
   webServer: {
-    command: `pnpm build && pnpm preview --port ${port}`,
+    command: `pnpm registry-check && pnpm build && pnpm preview --port ${port}`,
     url: `http://127.0.0.1:${port}/`,
     reuseExistingServer: false,
     timeout: 120_000,
