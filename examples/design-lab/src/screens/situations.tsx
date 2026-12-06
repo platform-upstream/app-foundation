@@ -1,0 +1,142 @@
+// The shared situations every app meets: a form with the keyboard, sheets of every kind with
+// toasts, and the empty, error, loading and AI states. The same in every brand.
+import { useEffect, useState } from 'react';
+import { toast } from '../foundation/toast.js';
+import {
+  Group, Row, SectionHead, KiPlace, IconChip, Button, TextAction, Segment, Field, TextArea, SelectField, Slider, Sheet, ListSheet,
+  EmptyState, SkeletonGroup, ContextMenu, InfoTip, Status, Stamp, KeyValue, ChipRow, Chip,
+} from '../foundation/Design.js';
+
+const CATEGORIES = [
+  { value: 'wohnen', label: 'Wohnen', count: 12 },
+  { value: 'mobil', label: 'Mobilität', count: 7 },
+  { value: 'gesund', label: 'Gesundheit', count: 4 },
+  { value: 'freizeit', label: 'Freizeit', count: 9 },
+  { value: 'steuer', label: 'Steuern', count: 2 },
+];
+
+/** A form: text, number with unit, multi-line, a choice in a sheet, a slider, a segment; checks
+ *  on save. The footer bar holds the save button (nav and footer step aside for the keyboard). */
+export function FormScreen({ saveRef }: { saveRef: (save: () => void) => void }) {
+  const [name, setName] = useState('');
+  const [amount, setAmount] = useState('84.60');
+  const [mail, setMail] = useState('');
+  const [note, setNote] = useState('');
+  const [category, setCategory] = useState('wohnen');
+  const [picking, setPicking] = useState(false);
+  const [share, setShare] = useState(50);
+  const [repeat, setRepeat] = useState('monat');
+  const [tried, setTried] = useState(false);
+  const nameError = tried && !name.trim() ? 'Bitte einen Namen eingeben.' : undefined;
+  const mailError = tried && mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail) ? 'Das sieht nicht wie eine Mail-Adresse aus.' : undefined;
+  useEffect(() => {
+    saveRef(() => {
+      setTried(true);
+      if (!name.trim() || (mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail))) toast('Bitte die markierten Felder prüfen.', { tone: 'error' });
+      else toast('Gespeichert', { tone: 'success', undo: () => toast('Rückgängig gemacht') });
+    });
+  }, [name, mail, saveRef]);
+  return (
+    <>
+      <SectionHead title="Ausgabe" />
+      <div className="lab-form">
+        <Field label="Name" value={name} onChange={(e) => setName(e.target.value)} placeholder="z. B. Stromrechnung" error={nameError} autoComplete="off" enterKeyHint="next" />
+        <Field label="Betrag" type="number" value={amount} onChange={(e) => setAmount(e.target.value)} unit="CHF" help="Mit Punkt als Dezimalzeichen." />
+        <Field label="Mail für die Quittung" type="email" value={mail} onChange={(e) => setMail(e.target.value)} placeholder="name@example.org" error={mailError} autoComplete="email" />
+        <SelectField label="Kategorie" value={CATEGORIES.find((c) => c.value === category)?.label} onOpen={() => setPicking(true)} />
+        <Slider label="Anteil für mich" value={share} min={0} max={100} step={5} onChange={setShare} valueText={`${share} %`} help={`${share} % der Ausgabe`} />
+        <div>
+          <SectionHead title="Wiederholen" info={<InfoTip label="Was heisst Wiederholen?" title="Wiederholen">Legt die Ausgabe nach dem Speichern im gewählten Takt neu an.</InfoTip>} />
+          <Segment label="Wiederholen" value={repeat} onChange={setRepeat} options={[{ value: 'nie', label: 'Nie' }, { value: 'monat', label: 'Monatlich' }, { value: 'jahr', label: 'Jährlich' }]} />
+        </div>
+        <TextArea label="Notiz" value={note} onChange={(e) => setNote(e.target.value)} rows={4} placeholder="Was soll man später noch wissen?" />
+      </div>
+      <ListSheet open={picking} onClose={() => setPicking(false)} title="Kategorie" closeLabel="Schliessen" options={CATEGORIES} value={category} onChange={(v) => setCategory(v as string)} />
+    </>
+  );
+}
+
+/** Every sheet and transient message: small and tall sheet, single and multiple choice, a field
+ *  inside a sheet (keyboard over a sheet), toasts with and without undo, menu and info popover. */
+export function SheetsScreen() {
+  const [small, setSmall] = useState(false);
+  const [tall, setTall] = useState(false);
+  const [single, setSingle] = useState(false);
+  const [multi, setMulti] = useState(false);
+  const [one, setOne] = useState('wohnen');
+  const [many, setMany] = useState<string[]>(['mobil']);
+  const [title, setTitle] = useState('');
+  return (
+    <>
+      <SectionHead title="Sheets" />
+      <Group>
+        <Row title="Kleines Sheet" subtitle="eine Frage, zwei Knöpfe" lead={<IconChip icon="info" color={4} />} onClick={() => setSmall(true)} />
+        <Row title="Grosses Sheet" subtitle="lang, mit Textfeld" lead={<IconChip icon="maximize" color={5} />} onClick={() => setTall(true)} />
+        <Row title="Auswahl" subtitle={CATEGORIES.find((c) => c.value === one)?.label} lead={<IconChip icon="check" color={6} />} onClick={() => setSingle(true)} />
+        <Row title="Mehrfachauswahl" subtitle={`${many.length} gewählt`} lead={<IconChip icon="listChecks" color={7} />} onClick={() => setMulti(true)} />
+      </Group>
+      <SectionHead title="Meldungen" />
+      <Group>
+        <Row title="Kurze Meldung" lead={<IconChip icon="bell" color="neutral" />} onClick={() => toast('Abgelegt')} />
+        <Row title="Mit Rückgängig" lead={<IconChip icon="undo" color="neutral" />} onClick={() => toast('Archiviert', { undo: () => toast('Zurückgeholt') })} />
+        <Row title="Fehler" lead={<IconChip icon="alert" color="neutral" />} onClick={() => toast('Speichern fehlgeschlagen', { tone: 'error', detail: 'Keine Verbindung. Wird später erneut versucht.' })} />
+      </Group>
+      <SectionHead title="Menü und Erklärung" action={<ContextMenu label="Aktionen" groups={[[{ label: 'Teilen', icon: 'share', onSelect: () => toast('Geteilt') }, { label: 'Umbenennen', icon: 'pencil', onSelect: () => toast('Umbenannt') }], [{ label: 'Löschen', icon: 'trash', tone: 'negative', onSelect: () => toast('Gelöscht', { undo: () => toast('Wiederhergestellt') }) }]]} />}
+        info={<InfoTip label="Was ist das?" title="Menü">Die drei Punkte öffnen ein Menü am Knopf, die Erklärung steht hinter dem Info-Knopf.</InfoTip>} />
+      <Sheet open={small} onClose={() => setSmall(false)} title="Dokument ablegen?" closeLabel="Schliessen"
+        foot={<><Button variant="primary" block onClick={() => { setSmall(false); toast('Abgelegt'); }}>Ablegen</Button><Button variant="quiet" block onClick={() => setSmall(false)}>Abbrechen</Button></>}>
+        <p>Paper legt die Rechnung unter Geld & Verträge › Strom ab.</p>
+      </Sheet>
+      <Sheet open={tall} onClose={() => setTall(false)} title="Neue Mappe" closeLabel="Schliessen" tall
+        foot={<Button variant="primary" block onClick={() => { setTall(false); toast(title ? `Mappe „${title}“ angelegt` : 'Mappe angelegt'); }}>Anlegen</Button>}>
+        <Field label="Titel" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="z. B. Umzug 2027" />
+        <SectionHead title="Vorlagen" />
+        <Group>
+          {['Umzug', 'Steuer 2026', 'Auto', 'Kinder', 'Garten', 'Reisen', 'Versicherungen', 'Gesundheit', 'Haus', 'Arbeit', 'Verein', 'Archiv'].map((t, i) => (
+            <Row key={t} title={t} lead={<IconChip icon="folder" color={((i % 8) + 1) as 1} />} onClick={() => setTitle(t)} />
+          ))}
+        </Group>
+      </Sheet>
+      <ListSheet open={single} onClose={() => setSingle(false)} title="Kategorie" closeLabel="Schliessen" options={CATEGORIES} value={one} onChange={(v) => setOne(v as string)} />
+      <ListSheet open={multi} onClose={() => setMulti(false)} title="Kategorien" closeLabel="Schliessen" options={CATEGORIES} value={many} onChange={(v) => setMany(v as string[])} multiple doneLabel="Fertig" />
+    </>
+  );
+}
+
+/** Empty, error, loading and the AI place working and done. */
+export function StatesScreen() {
+  const [loading, setLoading] = useState(false);
+  const [kiBusy, setKiBusy] = useState(true);
+  const [attempt, setAttempt] = useState(0);
+  const [filter, setFilter] = useState<string[]>(['Archiv']);
+  const reload = () => {
+    setLoading(true);
+    setTimeout(() => { setLoading(false); setAttempt((a) => a + 1); }, 1200);
+  };
+  return (
+    <>
+      <SectionHead title="KI am Werk" action={<TextAction onClick={() => setKiBusy((b) => !b)}>{kiBusy ? 'Fertig zeigen' : 'Arbeiten zeigen'}</TextAction>} />
+      <KiPlace busy={kiBusy} busyText={kiBusy ? 'Liest 3 neue Dokumente …' : undefined}>3 Vorschläge zum Ablegen</KiPlace>
+      <SectionHead title="Laden" action={<Button size="compact" variant="secondary" icon="refresh" busy={loading} onClick={reload}>Neu laden</Button>} />
+      {loading ? <SkeletonGroup rows={3} label="Buchungen werden geladen" /> : (
+        <Group>
+          <Row title="Supermarkt Beispiel" subtitle={`geladen (${attempt + 1}. Mal)`} lead={<IconChip icon="cart" color={3} />} end={<Status tone="positive">aktuell</Status>} />
+          <Row title="Bahn" subtitle="Mobilität" lead={<IconChip icon="ticket" color={4} />} />
+        </Group>
+      )}
+      <SectionHead title="Leer" />
+      <ChipRow label="Filter">
+        {['Archiv', 'Entwürfe'].map((c) => <Chip key={c} selected={filter.includes(c)} onRemove={filter.includes(c) ? () => setFilter((f) => f.filter((x) => x !== c)) : undefined} removeLabel={`${c} entfernen`} onClick={() => setFilter((f) => (f.includes(c) ? f : [...f, c]))}>{c}</Chip>)}
+      </ChipRow>
+      <EmptyState icon="inbox" title="Alles erledigt" text="Im Eingang liegt nichts mehr. Neue Dokumente erscheinen hier." action={<Button variant="tinted" icon="upload" onClick={() => toast('Hochladen')}>Dokument hochladen</Button>} />
+      <SectionHead title="Fehler" />
+      <EmptyState icon="alert" title="Konnte nicht laden" text="Der Server antwortet gerade nicht. Die zuletzt geladenen Daten bleiben stehen." action={<Button variant="secondary" icon="refresh" onClick={() => toast('Erneut versucht', { tone: 'warning' })}>Erneut versuchen</Button>} />
+      <SectionHead title="Markierungen" />
+      <KeyValue items={[
+        { label: 'Status', value: <Status tone="warning" icon="clock">2 Tage</Status> },
+        { label: 'Stempel', value: <Stamp tone="positive">bezahlt</Stamp> },
+        { label: 'Ohne Ton', value: <Status>Entwurf</Status> },
+      ]} />
+    </>
+  );
+}

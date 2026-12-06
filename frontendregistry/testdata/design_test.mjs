@@ -45,6 +45,7 @@ const { formatAmount, amountTone, MASKED_AMOUNT, sanitizeBrand, applyBrand, BRAN
     '--brand-soft': 'color-mix(in oklab, #d9381e 13%, #fff)',
     '--brand-font': "'Example Sans', system-ui, sans-serif",
   });
+  assert.deepEqual(sanitizeBrand({ '--brand-tabbar-style': 'docked' }), { '--brand-tabbar-style': 'docked' }, 'a platform picks the tab bar');
   assert.deepEqual(sanitizeBrand(null), {});
   assert.deepEqual(sanitizeBrand(['--brand-core']), {});
   assert.ok(BRAND_KEYS.includes('--brand-text-dark') && BRAND_KEYS.includes('--brand-font-numeric'));

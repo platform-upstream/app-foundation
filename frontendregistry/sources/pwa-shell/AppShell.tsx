@@ -25,25 +25,20 @@ export interface AppShellProps {
 /**
  * Shell > sidebar + column; column = top bar, scrolling <main>, optional footer, nav as the last flex child. The
  * nav is left out while the soft keyboard is open. The nav slot's height is published as
- * --shell-nav-height on <html> (0px without a visible nav) for toasts and floating buttons.
+ * --shell-nav-height on <html> (0px without a visible nav), the footer's as --shell-footer-height
+ * (0px without one), for toasts and floating buttons.
  * Overlays, dialogs and skip links belong outside, as siblings of <AppShell>.
  */
 export function AppShell({ topBar, nav, footer, sidebar, className, mainProps, children }: AppShellProps) {
   const keyboardOpen = useVisualViewport();
   useNoShellRubberBand();
   const navSlot = useRef<HTMLDivElement>(null);
+  const footerSlot = useRef<HTMLDivElement>(null);
   const showNav = nav != null && !keyboardOpen;
+  const showFooter = footer != null;
 
-  useEffect(() => {
-    const root = document.documentElement;
-    const slot = navSlot.current;
-    const publish = () => root.style.setProperty('--shell-nav-height', `${slot?.offsetHeight ?? 0}px`);
-    publish();
-    if (!slot || typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(publish);
-    observer.observe(slot);
-    return () => observer.disconnect();
-  }, [showNav]);
+  useEffect(() => publishHeight(navSlot.current, '--shell-nav-height'), [showNav]);
+  useEffect(() => publishHeight(footerSlot.current, '--shell-footer-height'), [showFooter]);
 
   const { className: mainClassName, ...main } = mainProps ?? {};
   return (
@@ -54,7 +49,7 @@ export function AppShell({ topBar, nav, footer, sidebar, className, mainProps, c
         <main {...main} className={classes('app-shell-main', mainClassName)}>
           {children}
         </main>
-        {footer != null && <div className="app-shell-footer">{footer}</div>}
+        {showFooter && <div ref={footerSlot} className="app-shell-footer">{footer}</div>}
         {showNav && (
           <div ref={navSlot} className="app-shell-nav">
             {nav}
@@ -63,6 +58,17 @@ export function AppShell({ topBar, nav, footer, sidebar, className, mainProps, c
       </div>
     </div>
   );
+}
+
+/** Keeps a slot's height on <html> as `name` (0px while the slot is not rendered). */
+function publishHeight(slot: HTMLElement | null, name: string): (() => void) | undefined {
+  const root = document.documentElement;
+  const publish = () => root.style.setProperty(name, `${slot?.offsetHeight ?? 0}px`);
+  publish();
+  if (!slot || typeof ResizeObserver === 'undefined') return undefined;
+  const observer = new ResizeObserver(publish);
+  observer.observe(slot);
+  return () => observer.disconnect();
 }
 
 function classes(...names: Array<string | undefined>): string {

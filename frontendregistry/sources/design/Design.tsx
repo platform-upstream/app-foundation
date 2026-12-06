@@ -585,7 +585,7 @@ export function Segment<T extends string>({ options, value, onChange, label, sma
     <div className={cx('ds-segment', small && 'ds-segment--sm', wide && 'ds-segment--wide', className)} role="group" aria-label={label} style={style}>
       <span className="ds-segment__thumb" aria-hidden="true" />
       {options.map((o) => (
-        <button key={o.value} type="button" className="ds-segment__option" aria-pressed={o.value === value} onClick={() => onChange(o.value)}>{o.label}</button>
+        <button key={o.value} type="button" className="ds-segment__option" aria-pressed={o.value === value} onClick={() => onChange(o.value)}><span className="ds-segment__label">{o.label}</span></button>
       ))}
     </div>
   );

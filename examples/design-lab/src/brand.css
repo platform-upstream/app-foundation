@@ -1,0 +1,52 @@
+/* The lab's brands: one block of brand inputs per app on :root[data-brand]. A real app has one
+   block on :root (or its platform sets /brand.json at run time). Only brand files may carry raw
+   colours and font names (design-check). Dark tones come from the module unless a brand sets
+   the -dark keys. */
+:root[data-brand='paper'] {
+  --brand-core: #d9381e;
+  --brand-partner: #ff8a7a;
+  --brand-partner-end: #fc619e;
+  --brand-text: #b42a12;
+  --brand-soft: #fbe7e2;
+  --brand-negative: #8f001c;
+  --brand-surface: #fdfbf6;
+}
+:root[data-brand='finance'] {
+  --brand-core: #1f6feb;
+  --brand-partner: #9aa6ff;
+  --brand-partner-end: #6fd3ff;
+  --brand-text: #1557c9;
+  --brand-soft: #e3edfd;
+}
+/* A light core: dark glyphs on it, a darker text tone and a darker indicator (3:1 for dots,
+   progress and the tab underline). */
+:root[data-brand='omni'] {
+  --brand-core: #e9a114;
+  --brand-partner: #ffc46b;
+  --brand-partner-end: #ffb98a;
+  --brand-text: #986100;
+  --brand-on-core: #1e1915;
+  --brand-indicator: #bf8200;
+  --brand-soft: #fcf1dc;
+  /* App look over component tokens (no raw values): 40 px icon tiles with the big radius. */
+  --ds-ichip-size: var(--ds-ichip-size-md);
+  --ds-ichip-radius: var(--ds-radius-max);
+}
+/* An example brand with its own fonts: a humanist text face, a serif for titles and hero
+   figures, monospaced figures. Fonts the device lacks fall back to the system stack. */
+:root[data-brand='acme'] {
+  --brand-core: #0f7b6c;
+  --brand-partner: #7fd6c2;
+  --brand-partner-end: #9fc3ff;
+  --brand-text: #0b6457;
+  --brand-soft: #dcf1ec;
+  --brand-font: 'Avenir Next', Avenir, 'Nunito Sans', 'Segoe UI', system-ui, sans-serif;
+  --brand-font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --brand-font-numeric: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+  /* The docked tab bar, its mark in the brand colour instead of ink. */
+  --brand-tabbar-style: docked;
+  --ds-tab-docked-mark: var(--ds-color-indicator);
+}
+/* The lab's tab-bar switch (Mehr › Tab-Leiste): the component token wins over the brand's choice. */
+:root[data-tabbar='capsule'] { --ds-tabbar-style: capsule; }
+:root[data-tabbar='docked'] { --ds-tabbar-style: docked; }

@@ -1,0 +1,351 @@
+// End-to-end over the device matrix (playwright.config.ts): every brand, route and theme through
+// the phone audit with the design rules (overlap, 44 px targets on touch, 8 px text inset, page
+// margin, sideways overflow, AA contrast, console errors), then the behaviour: sheets (button,
+// Escape, drag), the soft keyboard (pwa-shell), keyboard navigation, back, reduced motion, text +2.
+import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { auditPage, auditReducedMotion, formatFindings, installLayoutShiftObserver, settle, watchErrors, type Finding } from './foundation/phone-audit.ts';
+import { designAudit } from './foundation/design-audit.ts';
+
+const BRANDS = ['paper', 'finance', 'omni', 'acme'] as const;
+const ROUTES = ['home', 'list', 'detail', 'form', 'sheets', 'states', 'kit'] as const;
+// axe is slow; it runs on one phone and one desktop project, the layout rules run everywhere.
+const AXE_PROJECTS = new Set(['iphone-402', 'desktop-chromium-1440']);
+
+const touch = (info: TestInfo) => Boolean(info.project.use.hasTouch);
+const width = (info: TestInfo) => info.project.use.viewport?.width ?? 0;
+/** Phone layout: tab bar and bottom sheets below the wide breakpoint (900 px), sidebar above. */
+const narrow = (info: TestInfo) => width(info) < 900;
+
+async function open(page: Page, query: string) {
+  await installLayoutShiftObserver(page);
+  await page.goto(`./?${query}`);
+  await page.waitForSelector('.app-shell-main');
+  await settle(page);
+}
+
+async function report(findings: Finding[]) {
+  await test.info().attach('findings.json', { body: JSON.stringify(findings, null, 2), contentType: 'application/json' });
+  expect(findings, formatFindings(findings)).toEqual([]);
+}
+
+async function audit(page: Page, info: TestInfo, query: string) {
+  const errors = watchErrors(page);
+  await open(page, query);
+  const found = await auditPage(page, designAudit({ axe: AXE_PROJECTS.has(info.project.name) ? {} : false, skip: touch(info) ? [] : ['tap-target'] }));
+  await report([...found, ...errors()]);
+}
+
+const isOpen = (page: Page) => page.evaluate(() => !!document.querySelector('dialog[open]'));
+async function closed(page: Page, how: string) {
+  await expect.poll(() => isOpen(page), { message: `${how} closes the sheet`, timeout: 3000 }).toBe(false);
+}
+
+/** A touch drag on the sheet's grabber, as pointer events (WebKit has no touch input API). */
+async function dragDown(page: Page) {
+  await page.evaluate(async () => {
+    Element.prototype.setPointerCapture = () => {};
+    const grab = document.querySelector('dialog[open] [data-sheet-handle]') as HTMLElement;
+    const r = grab.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    let y = r.top + r.height / 2;
+    const fire = (type: string) => grab.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y }));
+    fire('pointerdown');
+    for (let i = 0; i < 12; i++) { y += 30; fire('pointermove'); await new Promise((r2) => setTimeout(r2, 16)); }
+    fire('pointerup');
+  });
+}
+
+const moreOpener = (page: Page, info: TestInfo) =>
+  narrow(info) ? page.locator('.ds-tab[aria-haspopup="dialog"]') : page.getByRole('button', { name: 'Mehr und Anzeige' });
+
+// ------------------------------------------------------------------------------- audit pass
+
+for (const brand of BRANDS) {
+  for (const route of ROUTES) {
+    for (const theme of ['light', 'dark'] as const) {
+      test(`audit ${brand}/${route}/${theme}`, async ({ page }, info) => {
+        await audit(page, info, `brand=${brand}&route=${route}&theme=${theme}`);
+      });
+    }
+  }
+  test(`audit ${brand}/more sheet`, async ({ page }, info) => {
+    await audit(page, info, `brand=${brand}&route=home&theme=light&sheet=more`);
+  });
+}
+
+// The tab bar variants: every brand in the other variant (Acme's own is docked), light and dark.
+for (const brand of BRANDS) {
+  const bar = brand === 'acme' ? 'capsule' : 'docked';
+  for (const route of ['home', 'list', 'form'] as const) {
+    for (const theme of ['light', 'dark'] as const) {
+      test(`audit bar=${bar} ${brand}/${route}/${theme}`, async ({ page }, info) => {
+        await audit(page, info, `brand=${brand}&route=${route}&theme=${theme}&bar=${bar}`);
+      });
+    }
+  }
+}
+test('audit bar=docked text+2 paper/list', async ({ page }, info) => audit(page, info, 'brand=paper&route=list&theme=light&bar=docked&text=large'));
+
+for (const route of ROUTES) {
+  test(`audit text+2 paper/${route}`, async ({ page }, info) => {
+    await audit(page, info, `brand=paper&route=${route}&theme=light&text=large`);
+  });
+}
+test('audit text+2 omni/home/dark', async ({ page }, info) => audit(page, info, 'brand=omni&route=home&theme=dark&text=large'));
+test('audit text+2 acme/list/light', async ({ page }, info) => audit(page, info, 'brand=acme&route=list&theme=light&text=large'));
+
+for (const scheme of ['light', 'dark'] as const) {
+  test(`audit theme system follows ${scheme}`, async ({ page }, info) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    await audit(page, info, 'brand=finance&route=home&theme=system');
+    const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    const [r] = bg.match(/\d+/g)!.map(Number);
+    expect(scheme === 'dark' ? r < 60 : r > 200, `page colour ${bg} follows the system's ${scheme}`).toBe(true);
+  });
+}
+
+// ------------------------------------------------------------------------------- reduced motion
+
+test.describe('reduced motion', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+  for (const query of ['brand=finance&route=home&theme=light', 'brand=paper&route=states&theme=dark', 'brand=omni&route=home&theme=dark&sheet=more']) {
+    test(`nothing keeps moving: ${query}`, async ({ page }) => {
+      const errors = watchErrors(page);
+      await page.goto(`./?${query}`);
+      await page.waitForSelector('.app-shell-main');
+      await settle(page, { animations: false });
+      await report([...(await auditReducedMotion(page)), ...errors()]);
+    });
+  }
+});
+
+// ------------------------------------------------------------------------------- sheets
+
+test('more sheet: opens from the tab or sidebar and the avatar, closes by button, Escape and drag; focus returns', async ({ page }, info) => {
+  const errors = watchErrors(page);
+  await open(page, 'brand=paper&route=home&theme=light');
+  const opener = moreOpener(page, info);
+  await opener.click();
+  expect(await isOpen(page), 'the opener opens the sheet').toBe(true);
+  await page.getByRole('button', { name: 'Schliessen' }).click();
+  await closed(page, 'the close button');
+  await expect(opener, 'focus goes back to the opener').toBeFocused();
+  await page.getByRole('button', { name: 'Profil und Mehr' }).click();
+  expect(await isOpen(page), 'the avatar opens the sheet').toBe(true);
+  await page.keyboard.press('Escape');
+  await closed(page, 'Escape');
+  if (touch(info) && narrow(info)) {
+    await opener.click();
+    await page.waitForTimeout(450);
+    await dragDown(page);
+    await closed(page, 'a drag down on the grabber');
+  }
+  await report(errors());
+});
+
+test('more sheet: brand, mode and text size switch the whole app', async ({ page }, info) => {
+  const errors = watchErrors(page);
+  await open(page, 'brand=paper&route=home&theme=light');
+  await moreOpener(page, info).click();
+  const dialog = page.locator('dialog[open]');
+  for (const name of ['Omni', 'Dunkel', 'Text +2']) await dialog.getByRole('button', { name, exact: true }).click();
+  const root = await page.evaluate(() => ({ ...document.documentElement.dataset }));
+  expect(root).toMatchObject({ brand: 'omni', theme: 'dark', textSize: 'large' });
+  expect(page.url()).toContain('brand=omni');
+  expect(await page.evaluate(() => localStorage.getItem('profile.theme')), 'the theme is stored for profile-theme.js').toBe('dark');
+  await report(errors());
+});
+
+for (const which of ['Kleines Sheet', 'Grosses Sheet', 'Auswahl', 'Mehrfachauswahl']) {
+  test(`sheet "${which}": opens, audits clean, closes by button, Escape and drag`, async ({ page }, info) => {
+    const errors = watchErrors(page);
+    await open(page, 'brand=finance&route=sheets&theme=light');
+    const row = page.locator('.ds-row', { hasText: which }).first();
+    await row.click();
+    expect(await isOpen(page), `${which} opens`).toBe(true);
+    await page.waitForTimeout(450);
+    const found = await auditPage(page, designAudit({ axe: false, skip: touch(info) ? ['layout-shift'] : ['tap-target', 'layout-shift'] }));
+    await page.getByRole('button', { name: 'Schliessen' }).click();
+    await closed(page, 'the close button');
+    await expect(row, 'focus goes back to the row').toBeFocused();
+    await row.click();
+    await page.keyboard.press('Escape');
+    await closed(page, 'Escape');
+    if (touch(info) && narrow(info)) {
+      await row.click();
+      await page.waitForTimeout(450);
+      await dragDown(page);
+      await closed(page, 'a drag down');
+    }
+    await report([...found, ...errors()]);
+  });
+}
+
+test('single choice sheet closes on pick and shows the choice', async ({ page }) => {
+  await open(page, 'brand=omni&route=sheets&theme=dark');
+  await page.locator('.ds-row', { hasText: 'Auswahl' }).first().click();
+  await page.getByRole('option', { name: /Freizeit/ }).click();
+  await closed(page, 'a pick');
+  await expect(page.locator('.ds-row', { hasText: 'Auswahl' }).first()).toContainText('Freizeit');
+});
+
+test('toasts: message, undo and error sit above the nav and do not cover the tab bar', async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page, 'brand=paper&route=sheets&theme=light');
+  await page.locator('.ds-row', { hasText: 'Mit Rückgängig' }).click();
+  const t = page.locator('.ds-toast').first();
+  await expect(t).toBeVisible();
+  await t.getByRole('button', { name: /Rückgängig/ }).click();
+  await expect(page.locator('.ds-toast', { hasText: 'Zurückgeholt' })).toBeVisible();
+  const overlap = await page.evaluate(() => {
+    const toastBox = document.querySelector('.ds-toast')!.getBoundingClientRect();
+    const nav = document.querySelector('.ds-dock');
+    if (!nav || !(nav as HTMLElement).offsetParent) return false;
+    const n = nav.getBoundingClientRect();
+    return toastBox.bottom > n.top && toastBox.top < n.bottom && toastBox.right > n.left && toastBox.left < n.right;
+  });
+  expect(overlap, 'the toast stays clear of the tab bar').toBe(false);
+  await report(errors());
+});
+
+// ------------------------------------------------------------------------------- keyboard and nav
+
+test('soft keyboard (pwa-shell): focus alone keeps the nav; a keyboard hides it and keeps the field in view', async ({ page }, info) => {
+  test.skip(!touch(info) || !narrow(info), 'a soft keyboard only on phones');
+  const errors = watchErrors(page);
+  await open(page, 'brand=paper&route=form&theme=light');
+  const field = page.getByLabel('Mail für die Quittung');
+  await field.focus();
+  await page.waitForTimeout(200);
+  await expect(page.locator('.ds-dock'), 'focus without a keyboard keeps the nav').toBeVisible();
+  // The keyboard: the visible height shrinks by an iPhone keyboard's height at the same width.
+  const vp = info.project.use.viewport!;
+  await page.setViewportSize({ width: vp.width, height: vp.height - 300 });
+  await field.scrollIntoViewIfNeeded();
+  await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains('keyboard-open')), { message: 'html.keyboard-open while the keyboard is up' }).toBe(true);
+  await expect(page.locator('.ds-dock'), 'the nav steps aside for the keyboard').toBeHidden();
+  const box = await field.boundingBox();
+  expect(box && box.y >= 0 && box.y + box.height <= vp.height - 300, 'the focused field is above the keyboard').toBe(true);
+  await page.setViewportSize(vp);
+  await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains('keyboard-open'))).toBe(false);
+  await expect(page.locator('.ds-dock'), 'the nav is back when the keyboard closes').toBeVisible();
+  await report(errors());
+});
+
+test('form: save checks the fields and announces the result', async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page, 'brand=acme&route=form&theme=light');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByText('Bitte einen Namen eingeben.')).toBeVisible();
+  await expect(page.getByLabel('Name')).toHaveAttribute('aria-invalid', 'true');
+  await page.getByLabel('Name').fill('Stromrechnung');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.locator('.ds-toast', { hasText: 'Gespeichert' })).toBeVisible();
+  await report(errors());
+});
+
+test('keyboard: every tab is reached by Tab and switches with Enter; the sidebar on wide screens', async ({ page }, info) => {
+  const errors = watchErrors(page);
+  await open(page, 'brand=paper&route=list&theme=light');
+  if (narrow(info)) {
+    const tab = page.locator('.ds-tab', { hasText: 'Kit' });
+    await tab.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.ds-kit__h').first()).toBeVisible();
+    await expect(tab).toHaveAttribute('aria-current', 'page');
+  } else {
+    await expect(page.locator('.ds-dock'), 'no tab bar beside the sidebar').toBeHidden();
+    await page.locator('.ds-sidebar').getByRole('button', { name: 'Kit' }).click();
+    await expect(page.locator('.ds-kit__h').first()).toBeVisible();
+  }
+  await report(errors());
+});
+
+test('detail: opens from a row, back button and browser back return to the list', async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page, 'brand=omni&route=list&theme=dark');
+  await page.locator('.ds-group .ds-row').first().click();
+  await expect(page).toHaveURL(/route=detail/);
+  await expect(page.locator('.ds-actionbar')).toBeVisible();
+  await page.locator('.ds-topbar').getByRole('button', { name: /Mail/ }).click();
+  await expect(page).toHaveURL(/route=list/);
+  await page.locator('.ds-group .ds-row').first().click();
+  await page.goBack();
+  await expect(page).toHaveURL(/route=list/);
+  await report(errors());
+});
+
+test('large title collapses into the bar when scrolled', async ({ page }) => {
+  await open(page, 'brand=finance&route=list&theme=light');
+  await page.locator('.app-shell-main').evaluate((m) => m.scrollTo(0, 400));
+  await expect(page.locator('.ds-topbar')).toHaveAttribute('data-collapsed', '');
+});
+
+// ------------------------------------------------------------------------------- tab bar variants
+
+test('docked tab bar: in the flow, opaque, full width, mark over the active icon, stays when scrolled', async ({ page }, info) => {
+  test.skip(!narrow(info), 'the tab bar shows below the wide breakpoint');
+  const errors = watchErrors(page);
+  await open(page, 'brand=finance&route=list&theme=light&bar=docked');
+  const m = async () => page.evaluate(() => {
+    const dock = document.querySelector('.ds-dock') as HTMLElement;
+    const bar = dock.querySelector('.ds-tabbar') as HTMLElement;
+    const main = document.querySelector('.app-shell-main') as HTMLElement;
+    const active = dock.querySelector('.ds-tab[aria-current]') as HTMLElement;
+    const icon = active.querySelector('.ds-i') as SVGElement;
+    const mark = getComputedStyle(active, '::before');
+    const d = dock.getBoundingClientRect();
+    const tabs = [...dock.querySelectorAll('.ds-tab')].map((t) => t.getBoundingClientRect());
+    return {
+      style: dock.dataset.style,
+      position: getComputedStyle(dock.parentElement!).position,
+      fixed: [dock, dock.parentElement!].some((e) => getComputedStyle(e).position === 'fixed'),
+      bg: getComputedStyle(dock).backgroundColor,
+      filter: getComputedStyle(bar).backdropFilter || (getComputedStyle(bar) as unknown as Record<string, string>).webkitBackdropFilter || 'none',
+      left: d.left, right: d.right, top: d.top, bottom: d.bottom, vw: innerWidth, vh: innerHeight,
+      mainBottom: main.getBoundingClientRect().bottom,
+      navVar: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--shell-nav-height')),
+      slot: dock.parentElement!.offsetHeight,
+      mark: { content: mark.content, h: parseFloat(mark.height), w: parseFloat(mark.width), top: parseFloat(mark.top), bg: mark.backgroundColor },
+      iconW: icon.getBoundingClientRect().width,
+      iconFill: getComputedStyle(icon).fill,
+      minTab: Math.min(...tabs.map((t) => t.height)),
+      tabsCover: Math.abs(tabs.reduce((sum, t) => sum + t.width, 0) - d.width) < 2,
+      lens: !!dock.querySelector('.ds-tabbar__lens'),
+    };
+  });
+  const a = await m();
+  expect(a.style).toBe('docked');
+  expect(a.fixed, 'never position: fixed').toBe(false);
+  expect(a.bg, 'opaque surface').toMatch(/^rgb\(/);
+  expect(a.filter, 'no glass').toBe('none');
+  expect(a.left <= 0.5 && Math.abs(a.right - a.vw) <= 0.5, 'full width').toBe(true);
+  expect(Math.abs(a.bottom - a.vh) <= 0.5, 'at the bottom edge').toBe(true);
+  expect(a.mainBottom <= a.top + 0.5, 'the scroller ends above the bar (no overlap)').toBe(true);
+  expect(Math.abs(a.navVar - a.slot) <= 0.5, '--shell-nav-height is the bar height').toBe(true);
+  expect(a.mark.content !== 'none' && a.mark.h >= 2.5 && a.mark.h <= 3.5 && a.mark.top === 0, `a 3 px mark at the top edge (${JSON.stringify(a.mark)})`).toBe(true);
+  expect(a.mark.w >= a.iconW && a.mark.w <= a.iconW * 1.6, 'the mark is about as wide as the icon').toBe(true);
+  expect(a.iconFill, 'the active icon stays outlined').toBe('none');
+  expect(a.minTab >= 56, 'each tab is a full-height target').toBe(true);
+  expect(a.tabsCover, 'the tabs share the full width').toBe(true);
+  expect(a.lens, 'no lens').toBe(false);
+  await page.locator('.app-shell-main').evaluate((el) => el.scrollTo(0, 1500));
+  await page.waitForTimeout(200);
+  const b = await m();
+  expect(b.top, 'the bar stays put while scrolling').toBeCloseTo(a.top, 0);
+  await report(errors());
+});
+
+test('tab bar variant follows the token at run time (brand file and switch)', async ({ page }, info) => {
+  test.skip(!narrow(info), 'the tab bar shows below the wide breakpoint');
+  await open(page, 'brand=acme&route=home&theme=dark');
+  await expect(page.locator('.ds-dock')).toHaveAttribute('data-style', 'docked');
+  await page.evaluate(() => document.documentElement.style.setProperty('--brand-tabbar-style', 'capsule'));
+  await expect(page.locator('.ds-dock'), 'a platform override (applyBrand) switches it').toHaveAttribute('data-style', 'capsule');
+  await page.evaluate(() => document.documentElement.style.removeProperty('--brand-tabbar-style'));
+  await moreOpener(page, info).click();
+  await page.locator('dialog[open]').getByRole('button', { name: 'Kapsel', exact: true }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.ds-dock')).toHaveAttribute('data-style', 'capsule');
+  await expect(page.locator('.ds-tabbar__lens')).toHaveCount(1);
+});

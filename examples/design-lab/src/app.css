@@ -1,0 +1,7 @@
+/* The lab's own few classes, tokens only (design-check). Everything else is the module's. */
+.lab-hero { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-space-16); padding-block: var(--ds-space-16); }
+.lab-hero .ds-spark { inline-size: var(--ds-size-112); }
+.lab-over, .lab-muted { color: var(--ds-color-text-muted); font-size: var(--ds-type-16); }
+.lab-pad { padding: var(--ds-space-12) var(--ds-row-pad); }
+.lab-switch { display: grid; gap: var(--ds-space-8); }
+.lab-form { display: grid; gap: var(--ds-space-16); }

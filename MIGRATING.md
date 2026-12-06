@@ -1,3 +1,20 @@
+# Migrating to v1.23.0
+
+Compatible. New registry module `design` (handbook 0006): the shared design language as tokens,
+components, React building blocks, a kit page, `scripts/design-check.mjs` and phone-audit rules;
+contract in docs/design-language.md, reference app `examples/design-lab/`. Registry file changes
+in `pwa-shell`, `toast` and `phone-audit`: `go tool frontend-registry sync` after the pin bump.
+
+- `pwa-shell`: `AppShell` also publishes the footer slot's height as `--shell-footer-height` on
+  `<html>` (0px without a footer).
+- `toast`: the region sits above the nav and the footer, so an action bar under a toast stays
+  tappable. Nothing to change unless the app placed toasts itself.
+- `phone-audit`: covered-target scrolls half the scroller per step (up to 24 steps, `coverSteps`)
+  and no longer reports a control first seen at the last step when the steps ran out before the
+  end; WebKit's console notice about the template's `interactive-widget` viewport key is not a
+  console error any more.
+- Adopting `design` is per app and optional: docs/design-language.md, "Migrating an app".
+
 # Migrating to v1.22.0
 
 Compatible for the code. Registry file changes in `pwa-shell` and `phone-audit`: `go tool

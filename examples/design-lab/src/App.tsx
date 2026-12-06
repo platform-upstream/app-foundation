@@ -1,0 +1,133 @@
+// The design lab: one app shell with every building block in the situations real apps meet,
+// switchable between four brands, light, dark and system, and text size +2.
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { AppShell } from './foundation/AppShell.js';
+import { toast } from './foundation/toast.js';
+import { TopBar, LargeTitle, Logo, HeadButton, TabBar, MoreSheet, Sidebar, useLargeTitle, type TabItem, type MoreTile } from './foundation/DesignShell.js';
+import { DesignKit } from './foundation/DesignKit.js';
+import { Group, Row, SectionHead, Button, Initials, Icon, Segment, Avatar, ActionBar, Toasts } from './foundation/Design.js';
+import { BRAND_NAMES, BRAND_LOGOS, ROUTES, routeTitle, routeIcon, useLab, type BrandId, type Route } from './lab.js';
+import { PaperHome, PaperList, PaperDetail, FinanceHome, FinanceList, FinanceDetail, OmniHome, OmniList, OmniDetail, AcmeHome, AcmeList, AcmeDetail, type HeroRef } from './screens/brands.js';
+import { FormScreen, SheetsScreen, StatesScreen } from './screens/situations.js';
+
+const SCREENS: Record<BrandId, { home: (p: { open: () => void }) => ReactNode; list: (p: { open: () => void }) => ReactNode; detail: (p: { titleRef: HeroRef }) => ReactNode }> = {
+  paper: { home: PaperHome, list: PaperList, detail: PaperDetail },
+  finance: { home: FinanceHome, list: FinanceList, detail: FinanceDetail },
+  omni: { home: OmniHome, list: OmniList, detail: OmniDetail },
+  acme: { home: AcmeHome, list: AcmeList, detail: AcmeDetail },
+};
+const TAB_ROUTES = ['home', 'list', 'form', 'kit'] as const;
+const LIST_COUNT: Partial<Record<BrandId, number>> = { omni: 5 };
+
+/** True once the scroller is past `px` (the detail bar shows its title then). */
+function useScrolledPast(px: number, key: unknown) {
+  const [past, setPast] = useState(false);
+  useEffect(() => {
+    const main = document.querySelector('.app-shell-main');
+    if (!main) return;
+    const on = () => setPast(main.scrollTop > px);
+    on();
+    main.addEventListener('scroll', on, { passive: true });
+    return () => main.removeEventListener('scroll', on);
+  }, [px, key]);
+  return past;
+}
+
+export function App() {
+  const lab = useLab();
+  const { brand, route, go } = lab;
+  const [more, setMore] = useState(lab.more);
+  const { titleRef, collapsed } = useLargeTitle();
+  const heroRef = useRef<HTMLHeadingElement>(null);
+  const past = useScrolledPast(60, route);
+  const save = useRef<() => void>(() => {});
+  const setSave = useCallback((fn: () => void) => { save.current = fn; }, []);
+  const logo = <Logo label={BRAND_NAMES[brand]}><Icon name={BRAND_LOGOS[brand]} /></Logo>;
+  const open = () => go('detail');
+  const title = routeTitle(brand, route);
+  const isDetail = route === 'detail';
+  const isForm = route === 'form';
+  const current = isDetail ? 'list' : route;
+  const listBadge = LIST_COUNT[brand];
+
+  const tabs: TabItem[] = TAB_ROUTES.map((id) => ({
+    id, label: routeTitle(brand, id), icon: routeIcon(brand, id), onClick: () => go(id),
+    // Acme shows its count inside the icon (docked bar), the others as a badge.
+    iconCount: id === 'list' && brand === 'acme' ? { count: 2, label: '2 heute fällig' } : undefined,
+    badge: id === 'home' && brand === 'paper' ? { count: 8, label: '8 neue' } : id === 'list' && listBadge ? { count: listBadge, label: `${listBadge} ungelesen` } : undefined,
+  }));
+  const tiles: MoreTile[] = [
+    { id: 'detail', label: 'Detail', icon: routeIcon(brand, 'detail'), onClick: () => { setMore(false); go('detail'); } },
+    { id: 'sheets', label: 'Sheets', icon: routeIcon(brand, 'sheets'), onClick: () => { setMore(false); go('sheets'); } },
+    { id: 'states', label: 'Zustände', icon: routeIcon(brand, 'states'), badge: { count: 2, label: '2 neu' }, onClick: () => { setMore(false); go('states'); } },
+    { id: 'kit', label: 'Kit', icon: 'sliders', onClick: () => { setMore(false); go('kit'); } },
+    { id: 'wallet', label: 'Wallet', icon: 'wallet', onClick: () => toast('Wallet') },
+    { id: 'folders', label: 'Mappen', icon: 'folder', onClick: () => toast('Mappen') },
+    { id: 'senders', label: 'Absender', icon: 'building', onClick: () => toast('Absender') },
+    { id: 'contracts', label: 'Verträge', icon: 'fileCheck', badge: { count: 3, label: '3 fällig' }, onClick: () => toast('Verträge') },
+  ];
+
+  // Components, not calls: each screen keeps its own hooks.
+  const { home: Home, list: List, detail: Detail } = SCREENS[brand];
+  let body: ReactNode;
+  if (route === 'home') body = <Home open={open} />;
+  else if (route === 'list') body = <List open={open} />;
+  else if (route === 'detail') body = <Detail titleRef={heroRef} />;
+  else if (route === 'form') body = <FormScreen saveRef={setSave} />;
+  else if (route === 'sheets') body = <SheetsScreen />;
+  else if (route === 'states') body = <StatesScreen />;
+
+  const content = route === 'kit' ? <DesignKit logo={logo} titleRef={titleRef} /> : (
+    <>
+      {!isDetail && (
+        <LargeTitle ref={titleRef} title={title} logo={logo} count={route === 'list' ? 24 : undefined}
+          actions={<><HeadButton label="Suchen" icon="search" onClick={() => toast('Suche')} /><HeadButton label="Profil und Mehr" onClick={() => setMore(true)}><Avatar name="Sam Lee" /></HeadButton></>} />
+      )}
+      {/* key: a brand switch starts each screen fresh (its own filters and tabs). */}
+      <div className="ds-content" key={`${brand}-${route}`}>{body}</div>
+    </>
+  );
+
+  return (
+    <>
+      <AppShell
+        topBar={isDetail
+          ? <TopBar mode="bar" title={title} titleFollows collapsed={past} back={{ label: routeTitle(brand, 'list'), onClick: () => (history.length > 1 ? history.back() : go('list')) }} actions={<HeadButton label="Teilen" icon="share" onClick={() => toast('Geteilt')} />} />
+          : <TopBar title={title} collapsed={collapsed} />}
+        nav={<TabBar label="Navigation" items={tabs} current={current} more={{ label: 'Mehr', icon: 'ellipsis', onClick: () => setMore(true), badge: { count: 3, label: '3 neu' } }} />}
+        footer={isDetail ? (
+          <ActionBar>
+            <Button variant="secondary" onClick={() => toast('Später')}>Später</Button>
+            <Button variant="primary" icon="check" onClick={() => toast('Erledigt')}>Erledigt</Button>
+          </ActionBar>
+        ) : isForm ? (
+          <ActionBar>
+            <Button variant="primary" icon="check" block onClick={() => save.current()}>Speichern</Button>
+          </ActionBar>
+        ) : undefined}
+        sidebar={(
+          <Sidebar label="Seiten" brand={{ logo, name: BRAND_NAMES[brand] }}
+            sections={[
+              { id: 'app', items: (['home', 'list', 'detail'] as const).map((id) => ({ id, label: routeTitle(brand, id), icon: routeIcon(brand, id), current: route === id, onClick: () => go(id), count: id === 'list' ? listBadge : undefined, countTone: 'badge' as const, countLabel: listBadge ? `${listBadge} ungelesen` : undefined })) },
+              { id: 'lab', title: 'Situationen', items: ROUTES.filter((id): id is Exclude<Route, 'home' | 'list' | 'detail'> => !['home', 'list', 'detail'].includes(id)).map((id) => ({ id, label: routeTitle(brand, id), icon: routeIcon(brand, id), current: route === id, onClick: () => go(id) })) },
+            ]}
+            foot={<Button variant="secondary" icon="ellipsis" block onClick={() => setMore(true)}>Mehr und Anzeige</Button>} />
+        )}
+        mainProps={{ id: 'main-content', tabIndex: -1, className: 'no-pan-x' }}
+      >
+        {content}
+      </AppShell>
+      <MoreSheet open={more} onClose={() => setMore(false)} title="Mehr" closeLabel="Schliessen" tiles={tiles}
+        top={(
+          <div className="lab-switch">
+            <Segment label="Marke" value={brand} onChange={(b) => lab.set({ brand: b })} options={[{ value: 'paper', label: 'Paper' }, { value: 'finance', label: 'Finance' }, { value: 'omni', label: 'Omni' }, { value: 'acme', label: 'Acme' }]} />
+            <Segment label="Modus" value={lab.theme} onChange={(theme) => lab.set({ theme })} options={[{ value: 'light', label: 'Hell' }, { value: 'dark', label: 'Dunkel' }, { value: 'system', label: 'System' }]} />
+            <Segment label="Tab-Leiste" value={lab.bar} onChange={(bar) => lab.set({ bar })} options={[{ value: 'brand', label: 'Wie Marke' }, { value: 'capsule', label: 'Kapsel' }, { value: 'docked', label: 'Fest' }]} />
+            <Segment label="Textgrösse" value={lab.large ? 'large' : 'normal'} onChange={(v) => lab.set({ large: v === 'large' })} options={[{ value: 'normal', label: 'Text normal' }, { value: 'large', label: 'Text +2' }]} />
+          </div>
+        )}
+        extra={<><SectionHead title="Personen" /><Group><Row title="Sam Lee" lead={<Initials name="Sam Lee" />} value="3" /><Row title="Kim Muster" lead={<Initials name="Kim Muster" />} value="4" /><Row title="Alex Beispiel" lead={<Initials name="Alex Beispiel" />} value="4" /></Group></>} />
+      <Toasts label="Meldungen" />
+    </>
+  );
+}

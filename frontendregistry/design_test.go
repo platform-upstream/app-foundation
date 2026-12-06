@@ -244,3 +244,42 @@ func TestDesignAudit(t *testing.T) {
 		t.Fatalf("design audit: %v\n%s", err, out)
 	}
 }
+
+// The design lab (examples/design-lab) is a real app on the registry: it fails here as soon as a
+// module changes without `pnpm registry-sync` there, and its own code passes the design check.
+// The device matrix (Playwright: WebKit, Chromium, Firefox) runs with DESIGN_LAB_MATRIX=1 and the
+// lab's dependencies installed (pnpm install; browsers from `pnpm exec playwright install`).
+func TestDesignLab(t *testing.T) {
+	registry, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	lab := filepath.Join("..", "examples", "design-lab")
+	differences, err := registry.Check(lab, "design", "profile", "pwa")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, difference := range differences {
+		t.Errorf("examples/design-lab/%s: %s (run `pnpm registry-sync` in examples/design-lab)", difference.Target, difference.Reason)
+	}
+	node := nodeTS(t)
+	command := exec.Command(node, filepath.Join("scripts", "design-check.mjs"), "--dir", "src")
+	command.Dir = lab
+	if out, err := command.CombinedOutput(); err != nil {
+		t.Fatalf("design check of the lab: %v\n%s", err, out)
+	}
+	if os.Getenv("DESIGN_LAB_MATRIX") == "" {
+		t.Log("device matrix skipped (DESIGN_LAB_MATRIX not set)")
+		return
+	}
+	pnpm, err := exec.LookPath("pnpm")
+	if err != nil {
+		t.Fatal("DESIGN_LAB_MATRIX needs pnpm")
+	}
+	matrix := exec.Command(pnpm, "test:matrix")
+	matrix.Dir = lab
+	matrix.Env = append(os.Environ(), "CI=1")
+	if out, err := matrix.CombinedOutput(); err != nil {
+		t.Fatalf("device matrix: %v\n%s", err, out)
+	}
+}

@@ -284,9 +284,10 @@ are a starting point, not a shared theme.
 
 - Query stale times, retries, invalidation, polling, and streaming are application policy. Read and
   Console already differ, so the registry pins the library but provides no shared query wrapper.
-- Shell mechanics are shared (`pwa-shell`, ADR-021); color values, typography, components, page
-  layout, the top bar, navigation items and their look, empty states, and interaction design are
-  not. Existing apps have distinct identities; there is no token package or design system.
+- Shell mechanics are shared (`pwa-shell`, ADR-021). The look is shared only through the one
+  look-bearing module `design` (handbook decision 0006, below): an app that adopts it keeps its
+  brand inputs, content, copy and information architecture; an app that does not keeps its own
+  look, and every other module stays look-neutral (handbook 0005).
 - Cloudflare identity, authorization, signed-out pages, CSP, and security-header policy remain at
   the edge or in each application. The API source accepts only an expiry hook.
 - Runtime API schemas stay app-owned following the FND-007 generation rejection.
@@ -473,3 +474,19 @@ import './foundation/busy.css';
   without it), `--busy-pending-opacity` (1) and `--busy-pending-filter` (none). Sweep and fades
   run only under `prefers-reduced-motion: no-preference`; under `reduce` the bar is still and full
   width while busy.
+
+## The design language: `design`
+
+The one look-bearing module (handbook decision 0006, accepted 2026-12-06; the mechanics modules
+stay look-neutral under 0005). Tokens in four levels (brand, base, semantic, component; light and
+dark), components in `@layer design.components` usable without React, React building blocks and
+the shell parts for `AppShell`'s slots (large title, tab bar as glass capsule or docked bar, more
+sheet, sidebar), a kit page, `scripts/design-check.mjs` for the app's CI and `designAudit()` for
+the phone audit. It requires `pwa-shell`, `sheet`, `toast`, `motion`, `touch`, `scroll-edges` and
+`phone-audit`. The contract (token levels, brand API with the run-time `/brand.json` override,
+dark mode, text size, components, app look over component tokens, what stays in the app,
+migration, checks) is docs/design-language.md.
+
+`examples/design-lab/` is the reference app built from `template` and the modules; its
+Playwright device matrix (WebKit iPhone and iPad, Chromium and Firefox desktop) is how a module
+change is tested end to end, and `TestDesignLab` keeps the lab in step with the registry.

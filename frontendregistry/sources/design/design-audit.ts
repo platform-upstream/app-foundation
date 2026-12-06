@@ -22,7 +22,7 @@
 import type { AuditOptions, Finding, PlatformRule } from './phone-audit.js';
 
 /** Where 12 px text is part of the design (the audit's 14 px floor does not apply). */
-export const DESIGN_SMALL_TEXT_OK = '.ds-tab__label, .ds-badge, .nav-badge, .ds-sidebar__count, .ds-swatch, .ds-ichip';
+export const DESIGN_SMALL_TEXT_OK = '.ds-tab__label, .ds-tab__count, .ds-badge, .nav-badge, .ds-sidebar__count, .ds-swatch, .ds-ichip';
 /** Controls of the module judged like buttons (tap targets, text overflow). */
 export const DESIGN_CONTROLS = '.ds-chip, .ds-segment__option, .ds-tabs__tab, .ds-tab, .ds-tile, .ds-row, .ds-option, .ds-menu__item, .ds-textaction, .ds-headbtn';
 /** Round marks and the inside of fields: no text-inset rule. */
@@ -30,7 +30,7 @@ const INSET_SKIP = '.ds-ichip, .ds-avatar, .ds-initials, .ds-badge, .nav-badge, 
 /** Layers that float over or stick above the content and cover it by design. */
 const FLOATING = '.ds-dock, .app-shell-nav, .ds-topbar, .ds-monthhead, .ds-actionbar, .ds-toasts, .ds-search--sticky';
 /** Content that must keep the page margin; full-bleed rows (chips, tabs, month head) are separate. */
-const MARGIN_BLOCKS = '.ds-content > :is(.ds-group, .ds-kv, .ds-section, .ds-search, .ds-stats, .ds-pane, .ds-suggest, .ds-ki, .ds-stack, .ds-empty, .ds-hero, .ds-dayhead, .ds-prose, .ds-table-wrap, .ds-actions)';
+const MARGIN_BLOCKS = '.ds-content > :is(.ds-group, .ds-kv, .ds-section, .ds-search:not(.ds-search--sticky), .ds-search--sticky > .ds-search__box, .ds-stats, .ds-pane, .ds-suggest, .ds-ki, .ds-stack, .ds-empty, .ds-hero, .ds-dayhead, .ds-prose, .ds-table-wrap, .ds-actions)';
 
 function rule(name: string, fn: (args: { name: string; ok: string; insetSkip: string; blocks: string; floating: string }) => Finding[]): PlatformRule {
   return {
@@ -75,6 +75,7 @@ export function designRules(): PlatformRule[] {
       };
       for (const el of document.querySelectorAll<HTMLElement>('body *')) {
         if (el.closest(insetSkip) || el.closest('[aria-hidden="true"], .ds-sr')) continue;
+        if (!el.checkVisibility({ visibilityProperty: true })) continue;
         const s = getComputedStyle(el);
         if (!visibleBox(s)) continue;
         const r = el.getBoundingClientRect();
@@ -117,7 +118,7 @@ export function designRules(): PlatformRule[] {
     }),
     rule('ds-overlap', ({ name, floating }) => {
       const out: Finding[] = [];
-      const boxes: Array<{ el: Element; r: { left: number; right: number; top: number; bottom: number }; text: string; layer: boolean }> = [];
+      const boxes: Array<{ el: Element; r: { left: number; right: number; top: number; bottom: number }; text: string; layer: Element | null }> = [];
       // The part of the window where an element's content shows: its overflow ancestors clip it.
       const clip = (el: Element) => {
         let c = { left: -Infinity, right: Infinity, top: -Infinity, bottom: Infinity };
@@ -140,7 +141,9 @@ export function designRules(): PlatformRule[] {
         if (s.visibility === 'hidden' || parseFloat(s.opacity) === 0) continue;
         range.selectNodeContents(n);
         const c = clip(el);
-        const layer = el.closest(floating) != null;
+        // The floating layer the text is in (null: the content). Different layers cover each other
+        // by design (a sticky month head passes under the tab capsule); within one layer they may not.
+        const layer = el.closest(floating);
         for (const t of range.getClientRects()) {
           const r = { left: Math.max(t.left, c.left), right: Math.min(t.right, c.right), top: Math.max(t.top, c.top), bottom: Math.min(t.bottom, c.bottom) };
           if (r.right - r.left >= 1 && r.bottom - r.top >= 1) boxes.push({ el, r, text: n.textContent.trim().slice(0, 30), layer });

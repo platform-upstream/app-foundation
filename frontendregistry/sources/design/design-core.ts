@@ -28,6 +28,7 @@ export const BRAND_KEYS = [
   '--brand-font-numeric',
   '--brand-font-adjust',
   '--brand-logo-radius',
+  '--brand-tabbar-style',
 ] as const;
 export type BrandKey = (typeof BRAND_KEYS)[number];
 export type Brand = Partial<Record<BrandKey, string>>;

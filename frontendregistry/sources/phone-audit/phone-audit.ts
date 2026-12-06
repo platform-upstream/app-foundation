@@ -16,7 +16,7 @@
  *   covered-target     a visible control a tap cannot reach: at two of three points (centre, two
  *                      inset corners) elementFromPoint finds something else on top (an overlay,
  *                      a sticky bar, a neighbour's hit area), at every scroll step it was on screen
- *                      (the document or the scroller is scrolled in up to 8 steps)
+ *                      (the document or the scroller is scrolled in up to 24 steps)
  *   page-error,        with phoneAudit (or watchErrors): an uncaught exception, a console error or
  *   console-error,     a failed request while the route was open; `allowErrors` accepts the
  *   request-failed     application's documented noise
@@ -110,7 +110,7 @@ export interface AuditOptions {
   /** The largest summed layout-shift score allowed in that window (default 0.001: none). */
   maxLayoutShift?: number;
   platformRules?: PlatformRule[];
-  /** Scroll steps of covered-target after the first look (default 8, each 80 % of the scroller). */
+  /** Scroll steps of covered-target after the first look (default 24, each half the scroller). */
   coverSteps?: number;
   /**
    * Page errors the application accepts (phoneAudit's error gate, watchErrors): return true for
@@ -543,7 +543,7 @@ async function coveredTargets(options: CoverOptions): Promise<Finding[]> {
     await frames();
   };
 
-  const state = new Map<Element, { clear: boolean; finding?: Finding }>();
+  const state = new Map<Element, { clear: boolean; step?: number; finding?: Finding }>();
   const probe = (step: number) => {
     for (const el of document.querySelectorAll(selector)) {
       if (state.get(el)?.clear || skipped(el)) continue;
@@ -567,6 +567,7 @@ async function coveredTargets(options: CoverOptions): Promise<Finding[]> {
       const coverText = label(cover);
       state.set(el, {
         clear: false,
+        step,
         finding: {
           check: 'covered-target',
           selector: describe(el),
@@ -580,18 +581,25 @@ async function coveredTargets(options: CoverOptions): Promise<Finding[]> {
   await quiet();
   probe(0);
   const max = box.scrollHeight - box.clientHeight;
-  const stride = Math.max(1, Math.round(box.clientHeight * 0.8));
+  // Half the scroller per step: a control at the bottom edge under the nav shows again above it
+  // at the next step even with a tall top bar and nav on a small phone.
+  const stride = Math.max(1, Math.round(box.clientHeight * 0.5));
+  let last = 0;
   for (let step = 1; step <= options.maxSteps && box.scrollTop < max - 1; step++) {
     box.scrollTo({ top: Math.min(max, box.scrollTop + stride), behavior: 'instant' });
     await quiet();
     probe(step);
+    last = step;
   }
+  // The steps ran out before the end: a control first seen at the last step (at the bottom edge,
+  // under the nav) was never seen again higher up, so it is unknown, not covered.
+  const cut = box.scrollTop < max - 1;
   // Back where it was, and quiet again: a title that fades with the scroll must not be caught
   // half-way by the checks after this one.
   box.scrollTo({ top: start, behavior: 'instant' });
   await quiet();
   const findings: Finding[] = [];
-  for (const entry of state.values()) if (!entry.clear && entry.finding) findings.push(entry.finding);
+  for (const entry of state.values()) if (!entry.clear && entry.finding && !(cut && entry.step === last)) findings.push(entry.finding);
   return findings;
 }
 
@@ -607,14 +615,18 @@ export interface PageError {
  * Collects page errors from now on: uncaught exceptions (`pageerror`), console messages of type
  * error and failed requests. Call before page.goto; the returned function gives the findings so far
  * (checks `page-error`, `console-error`, `request-failed`). Not counted: requests the page aborted
- * itself (net::ERR_ABORTED: a navigation, a cancelled fetch) and whatever `allow` accepts, the
+ * itself (net::ERR_ABORTED: a navigation, a cancelled fetch), WebKit's notice about the template's
+ * interactive-widget viewport key, and whatever `allow` accepts, the
  * application's documented noise (a request its mocks fail on purpose, a third-party warning).
  */
 export function watchErrors(page: Page, allow?: (error: PageError) => boolean): () => Finding[] {
   const errors: PageError[] = [];
+  // WebKit logs the template's viewport key interactive-widget (read by Chrome on Android, the
+  // keyboard resizes the content there) as an error; it is ignored there by design.
+  const engineNoise = /^Viewport argument key "interactive-widget" not recognized/;
   page.on('pageerror', (error) => errors.push({ kind: 'page-error', text: String(error?.stack ?? error).split('\n').slice(0, 3).join(' | ') }));
   page.on('console', (message) => {
-    if (message.type() !== 'error') return;
+    if (message.type() !== 'error' || engineNoise.test(message.text())) return;
     errors.push({ kind: 'console-error', text: message.text(), url: message.location()?.url || undefined });
   });
   page.on('requestfailed', (request) => {
@@ -743,7 +755,7 @@ export async function auditPage(page: Page, options: AuditOptions = {}): Promise
     ignore: options.ignore ?? '',
     controls: options.controls ?? '',
     scroller: options.scroller ?? '.app-shell-main',
-    maxSteps: options.coverSteps ?? 8,
+    maxSteps: options.coverSteps ?? 24,
   }));
   if (!skip.has('layout-shift')) findings.push(...await layoutShift(page, options));
   if (!skip.has('sideways-pan')) findings.push(...await sidewaysPan(page, options));

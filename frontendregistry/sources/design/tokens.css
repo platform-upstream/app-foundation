@@ -66,6 +66,7 @@
     --brand-font-numeric: var(--brand-font);  /* amounts and figures (always tabular) */
     --brand-font-adjust: none;                /* font-size-adjust for a font with a small x-height */
     --brand-logo-radius: min(22%, 10px);
+    --brand-tabbar-style: capsule;    /* the tab bar: capsule (floating glass) or docked (opaque, full width) */
 
     /* ================= 1. Base: the only literal values ================= */
     /* Length scale (px). The name is the value; nothing else in the module writes a length. */
@@ -227,6 +228,8 @@
     --ds-ratio-unit: 0.65;
     --ds-ratio-unit-gap: 0.2em;
     --ds-ratio-sweep: 1.5;
+    --ds-ratio-text: 1;
+    --ds-ratio-text-large: 1.1875; /* text size +2 steps: 19 instead of 16 */
     --ds-stroke-light: 1.5;
     --ds-stroke-thin: 1.6;
     --ds-stroke-regular: 1.75;
@@ -306,18 +309,21 @@
     --ds-font-numeric: var(--brand-font-numeric);
     --ds-font-adjust: var(--brand-font-adjust);
     --ds-font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
-    --ds-type-34: var(--ds-size-34);
-    --ds-type-22: var(--ds-size-22);
-    --ds-type-17: var(--ds-size-17);
-    --ds-type-16: var(--ds-size-16);
-    --ds-type-14: var(--ds-size-14);
-    --ds-type-12: var(--ds-size-12);
-    --ds-leading-34: var(--ds-size-41);
-    --ds-leading-22: var(--ds-size-28);
-    --ds-leading-17: var(--ds-size-22);
-    --ds-leading-16: var(--ds-size-22);
-    --ds-leading-14: var(--ds-size-20);
-    --ds-leading-12: var(--ds-size-16);
+    /* Type scales with --ds-text-scale (1; a text-size setting sets data-text-size="large" on <html>
+       or its own factor), independent of the root font size: lengths stay px. */
+    --ds-text-scale: var(--ds-ratio-text);
+    --ds-type-34: calc(var(--ds-size-34) * var(--ds-text-scale));
+    --ds-type-22: calc(var(--ds-size-22) * var(--ds-text-scale));
+    --ds-type-17: calc(var(--ds-size-17) * var(--ds-text-scale));
+    --ds-type-16: calc(var(--ds-size-16) * var(--ds-text-scale));
+    --ds-type-14: calc(var(--ds-size-14) * var(--ds-text-scale));
+    --ds-type-12: calc(var(--ds-size-12) * var(--ds-text-scale));
+    --ds-leading-34: calc(var(--ds-size-41) * var(--ds-text-scale));
+    --ds-leading-22: calc(var(--ds-size-28) * var(--ds-text-scale));
+    --ds-leading-17: calc(var(--ds-size-22) * var(--ds-text-scale));
+    --ds-leading-16: calc(var(--ds-size-22) * var(--ds-text-scale));
+    --ds-leading-14: calc(var(--ds-size-20) * var(--ds-text-scale));
+    --ds-leading-12: calc(var(--ds-size-16) * var(--ds-text-scale));
     --ds-leading-prose: var(--ds-size-26);
     --ds-weight-regular: 400;
     --ds-weight-medium: 500;
@@ -587,6 +593,16 @@
     --ds-tab-lens: var(--ds-lens);
     --ds-tab-lens-edge: var(--ds-lens-edge);
     --ds-tab-fill-active: var(--ds-ratio-icon-fill);
+    /* Tab bar variant: capsule | docked, read by TabBar (data-style on .ds-dock). A platform sets
+       --brand-tabbar-style, an app may set this on :root. */
+    --ds-tabbar-style: var(--brand-tabbar-style);
+    /* Docked bar: opaque surface over the full width, a hairline on top, the active tab marked by a
+       short bar at the top edge over its icon; icons stay outlined */
+    --ds-tabbar-docked-bg: var(--ds-color-bg-surface);
+    --ds-tabbar-docked-line: var(--ds-color-line);
+    --ds-tab-docked-ink: var(--ds-color-text-muted);
+    --ds-tab-docked-ink-active: var(--ds-color-text);
+    --ds-tab-docked-mark: var(--ds-color-text);
     --ds-chip-bg: var(--ds-color-bg-surface);
     --ds-chip-ring: var(--ds-color-line);
     --ds-chip-radius: var(--ds-radius-control);
@@ -601,10 +617,19 @@
        icon 24, label 12/600 */
     --ds-tabbar-height: var(--ds-size-62);
     --ds-tabbar-pad: var(--ds-size-3);
+    --ds-tabbar-pad-inline: var(--ds-space-4);   /* with the tab's own 4: a label stays 8 from the capsule's side */
+    --ds-tab-pad-inline: var(--ds-space-4);
     --ds-tab-icon: var(--ds-size-24);
     --ds-tab-label: var(--ds-type-12);
     --ds-tab-accent-width: var(--ds-size-56);
     --ds-tab-accent-height: var(--ds-size-32);
+    /* Docked bar: 56 high plus the home indicator, icon 28, label 12/600, mark 3 high and a bit
+       wider than the icon */
+    --ds-tabbar-docked-height: var(--ds-size-56);
+    --ds-tab-docked-icon: var(--ds-size-28);
+    --ds-tab-docked-label: var(--ds-type-12);
+    --ds-tab-docked-mark-height: var(--ds-size-3);
+    --ds-tab-docked-mark-width: calc(var(--ds-tab-docked-icon) + var(--ds-space-12));
     --ds-float-x: var(--ds-page-margin);
     --ds-float-bottom: max(var(--ds-size-12), calc(env(safe-area-inset-bottom, 0px) - var(--ds-size-13)));
     --ds-float-clear: calc(var(--ds-tabbar-height) + var(--ds-float-bottom));
@@ -615,6 +640,9 @@
     --ds-sheet-tall: 92dvh;
     --ds-dialog-max: 80dvh;
   }
+
+  /* Larger text (an app's text-size setting): type and line heights grow, spacing stays */
+  :root[data-text-size='large'] { --ds-text-scale: var(--ds-ratio-text-large); }
 
   /* Hairline = one device pixel on 3x screens */
   @media (min-resolution: 3dppx) and (not (prefers-contrast: more)) {

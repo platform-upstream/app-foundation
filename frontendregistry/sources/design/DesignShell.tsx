@@ -12,8 +12,9 @@
 //   </AppShell>
 //   <MoreSheet open={more} onClose={…} title="More" closeLabel="Close" tiles={…} top={…} extra={…} />
 //
-// The nav is never position: fixed: .ds-dock overlaps the scroller with a negative margin in the
-// nav slot, so --shell-nav-height stays right for toasts. Copy (labels) is the app's.
+// The nav is never position: fixed: the capsule (.ds-dock) overlaps the scroller with a negative
+// margin in the nav slot, the docked bar sits in the flow below it; --shell-nav-height stays right
+// for toasts either way. Copy (labels) is the app's.
 import { forwardRef, useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { NavBadge } from './NavBadge.js';
 import { useSlidingIndicator } from './motion.js';
@@ -166,7 +167,7 @@ export function HeadButton({ label, icon, children, onClick, href, pressed, badg
   return <button type="button" className="ds-headbtn" aria-label={label} aria-pressed={pressed} onClick={onClick}>{inner}</button>;
 }
 
-// ================================================================ Tab capsule
+// ================================================================ Tab bar (capsule or docked)
 
 export interface TabItem {
   id: string;
@@ -175,8 +176,31 @@ export interface TabItem {
   href?: string;
   onClick?: () => void;
   badge?: { count: number; label: string; dot?: boolean };
+  /** A count inside the icon instead of a badge (a cart's "0"); `label` is its spoken text. */
+  iconCount?: { count: number; label: string };
   /** Optional: one main action as a filled field in the app colour. */
   accent?: boolean;
+}
+
+export type TabBarStyle = 'capsule' | 'docked';
+
+/** The tab bar variant from the tokens (--ds-tabbar-style, from --brand-tabbar-style), followed
+ *  while a platform or app changes the brand on <html> at run time. */
+function useTokenTabbarStyle(el: RefObject<HTMLElement | null>, fixed?: TabBarStyle): TabBarStyle {
+  const [style, setStyle] = useState<TabBarStyle>(fixed ?? 'capsule');
+  useEffect(() => {
+    if (fixed) { setStyle(fixed); return; }
+    const read = () => {
+      const node = el.current ?? document.documentElement;
+      setStyle(getComputedStyle(node).getPropertyValue('--ds-tabbar-style').trim() === 'docked' ? 'docked' : 'capsule');
+    };
+    read();
+    if (typeof MutationObserver === 'undefined') return;
+    const observer = new MutationObserver(read);
+    observer.observe(document.documentElement, { attributes: true });
+    return () => observer.disconnect();
+  }, [el, fixed]);
+  return style;
 }
 
 export interface TabBarProps {
@@ -189,15 +213,20 @@ export interface TabBarProps {
   more?: { label: string; icon?: IconName | string; onClick: () => void; active?: boolean; badge?: { count: number; label: string; dot?: boolean } };
   /** A tap on the tab that is already active (scroll to top, back to the list root). */
   onReselect?: (id: string) => void;
+  /** capsule (floating glass, default) or docked (opaque, full width, a mark over the active
+   *  icon). Without it the tokens decide (--ds-tabbar-style). */
+  variant?: TabBarStyle;
   link?: LinkComponent;
   className?: string;
 }
 
-export function TabBar({ label, items, current, more, onReselect, link, className }: TabBarProps) {
+export function TabBar({ label, items, current, more, onReselect, variant, link, className }: TabBarProps) {
+  const nav = useRef<HTMLElement>(null);
   const bar = useRef<HTMLDivElement>(null);
+  const barStyle = useTokenTabbarStyle(nav, variant);
   const activeKey = more?.active ? '__more' : current;
-  const { style, instant } = useSlidingIndicator(bar, '.ds-tab[aria-current="page"], .ds-tab[data-active]', activeKey);
-  const hasLens = style.width != null;
+  const { style, instant } = useSlidingIndicator(bar, '.ds-tab[aria-current="page"], .ds-tab[data-active]', barStyle === 'docked' ? null : activeKey);
+  const hasLens = barStyle !== 'docked' && style.width != null;
   const tab = (t: TabItem) => {
     const active = t.id === current && !more?.active;
     const inner = (
@@ -205,8 +234,10 @@ export function TabBar({ label, items, current, more, onReselect, link, classNam
         <span className="ds-tab__icon nav-badge-anchor">
           <Icon name={t.icon} />
           {t.badge && <NavBadge count={t.badge.count} label={t.badge.label} dot={t.badge.dot} />}
+          {t.iconCount && <span className="ds-tab__count" aria-hidden="true">{t.iconCount.count}</span>}
         </span>
         <span className="ds-tab__label">{t.label}</span>
+        {t.iconCount && <span className="ds-sr">{t.iconCount.label}</span>}
       </>
     );
     const cls = cx('ds-tab', t.accent && 'ds-tab--accent');
@@ -221,10 +252,10 @@ export function TabBar({ label, items, current, more, onReselect, link, classNam
         <a key={t.id} href={t.href} className={cls} aria-current={active ? 'page' : undefined} onClick={click}>{inner}</a>
       );
     }
-    return <button key={t.id} type="button" className={cls} data-active={active ? '' : undefined} aria-pressed={active} onClick={click}>{inner}</button>;
+    return <button key={t.id} type="button" className={cls} data-active={active ? '' : undefined} aria-current={active ? 'page' : undefined} onClick={click}>{inner}</button>;
   };
   return (
-    <nav className={cx('ds-dock', className)} aria-label={label}>
+    <nav ref={nav} className={cx('ds-dock', className)} data-style={barStyle} aria-label={label}>
       <div ref={bar} className="ds-tabbar" data-lens={hasLens ? '' : undefined}>
         {hasLens && <span className="ds-tabbar__lens" style={style} data-instant={instant ? '' : undefined} aria-hidden="true" />}
         {items.map(tab)}

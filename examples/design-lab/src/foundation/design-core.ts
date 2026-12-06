@@ -1,0 +1,335 @@
+// Logic of the design language without React (app-foundation registry module `design`).
+// Registry-owned: do not edit in an application; `frontend-registry check` fails on any change.
+// Brand override at runtime, contrast checks, amounts, swipe and popover geometry, token reading
+// for canvas charts. Pure functions first; the few DOM helpers say so.
+
+/** The brand variables an app's brand file or a platform may set (docs/design-language.md). */
+export const BRAND_KEYS = [
+  '--brand-core',
+  '--brand-partner',
+  '--brand-partner-end',
+  '--brand-text',
+  '--brand-indicator',
+  '--brand-on-core',
+  '--brand-soft',
+  '--brand-negative',
+  '--brand-surface',
+  '--brand-page',
+  '--brand-core-dark',
+  '--brand-on-core-dark',
+  '--brand-text-dark',
+  '--brand-indicator-dark',
+  '--brand-soft-dark',
+  '--brand-negative-dark',
+  '--brand-surface-dark',
+  '--brand-page-dark',
+  '--brand-font',
+  '--brand-font-display',
+  '--brand-font-numeric',
+  '--brand-font-adjust',
+  '--brand-logo-radius',
+  '--brand-tabbar-style',
+] as const;
+export type BrandKey = (typeof BRAND_KEYS)[number];
+export type Brand = Partial<Record<BrandKey, string>>;
+
+const MAX_VALUE = 240;
+// A value is a colour, a font list, a length or a color-mix of those: no declarations, blocks,
+// URLs, imports or escapes can pass.
+const SAFE_VALUE = /^[\w\s#%.,'"()+\-*/]+$/;
+
+/**
+ * The entries of `input` that are known brand variables with a harmless value. Anything else
+ * (unknown keys, objects, url(), semicolons, braces, overlong strings) is dropped, so a brand
+ * file served by a platform cannot inject CSS.
+ */
+export function sanitizeBrand(input: unknown): Brand {
+  const out: Brand = {};
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return out;
+  for (const key of BRAND_KEYS) {
+    const value = (input as Record<string, unknown>)[key];
+    if (typeof value !== 'string') continue;
+    const v = value.trim();
+    if (!v || v.length > MAX_VALUE || !SAFE_VALUE.test(v) || /url\s*\(|expression\s*\(|\/\*/i.test(v)) continue;
+    out[key] = v;
+  }
+  return out;
+}
+
+/** DOM: sets the sanitized brand as inline custom properties on `root` (they win over the brand
+ *  file). Returns the keys set. */
+export function applyBrand(input: unknown, root: HTMLElement = document.documentElement): BrandKey[] {
+  const brand = sanitizeBrand(input);
+  const keys = Object.keys(brand) as BrandKey[];
+  for (const key of keys) root.style.setProperty(key, brand[key] as string);
+  return keys;
+}
+
+/**
+ * DOM: fetches the platform brand (a JSON object of --brand-* values; the app's server answers
+ * 200 with `{}` when the platform sets none, never 404) and applies it. Failures leave the
+ * built-in brand: the page never breaks over its colours.
+ */
+export async function loadBrand(url = '/brand.json', root?: HTMLElement): Promise<BrandKey[]> {
+  try {
+    const res = await fetch(url, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+    if (!res.ok) return [];
+    return applyBrand(await res.json(), root);
+  } catch {
+    return [];
+  }
+}
+
+// ---------------------------------------------------------------- colour and contrast
+
+export interface RGBA { r: number; g: number; b: number; a: number }
+
+/** #rgb, #rgba, #rrggbb, #rrggbbaa, rgb()/rgba() (comma or space syntax); null otherwise. */
+export function parseColor(input: string): RGBA | null {
+  const s = input.trim().toLowerCase();
+  const hex = /^#([0-9a-f]{3,8})$/.exec(s);
+  if (hex) {
+    let h = hex[1];
+    if (h.length === 3 || h.length === 4) h = [...h].map((c) => c + c).join('');
+    if (h.length !== 6 && h.length !== 8) return null;
+    const n = (i: number) => parseInt(h.slice(i, i + 2), 16);
+    return { r: n(0), g: n(2), b: n(4), a: h.length === 8 ? n(6) / 255 : 1 };
+  }
+  const fn = /^rgba?\(([^)]+)\)$/.exec(s);
+  if (fn) {
+    const parts = fn[1].split(/[\s,/]+/).filter(Boolean);
+    if (parts.length < 3) return null;
+    const ch = (p: string) => (p.endsWith('%') ? (parseFloat(p) * 255) / 100 : parseFloat(p));
+    const alpha = parts[3] === undefined ? 1 : parts[3].endsWith('%') ? parseFloat(parts[3]) / 100 : parseFloat(parts[3]);
+    const c = { r: ch(parts[0]), g: ch(parts[1]), b: ch(parts[2]), a: alpha };
+    return [c.r, c.g, c.b, c.a].every((x) => Number.isFinite(x)) ? c : null;
+  }
+  return null;
+}
+
+/** `top` drawn over an opaque `bottom`. */
+export function composite(top: RGBA, bottom: RGBA): RGBA {
+  const a = top.a;
+  return { r: top.r * a + bottom.r * (1 - a), g: top.g * a + bottom.g * (1 - a), b: top.b * a + bottom.b * (1 - a), a: 1 };
+}
+
+/** WCAG relative luminance of an opaque colour. */
+export function luminance({ r, g, b }: RGBA): number {
+  const lin = (v: number) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+/** WCAG contrast ratio (1 to 21) of a foreground over a background; a translucent foreground is
+ *  composited over the background first. */
+export function contrastRatio(fg: string | RGBA, bg: string | RGBA): number {
+  const b = typeof bg === 'string' ? parseColor(bg) : bg;
+  let f = typeof fg === 'string' ? parseColor(fg) : fg;
+  if (!f || !b) return NaN;
+  if (f.a < 1) f = composite(f, b);
+  const l1 = luminance(f);
+  const l2 = luminance(b);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+/** The contrast pairs of a palette, resolved to colours (light or dark mode). */
+export interface PaletteColours {
+  core: string;
+  /** The app colour as a mark (active underline, progress, dot); defaults to core. */
+  indicator?: string;
+  onCore: string;
+  text: string;
+  soft: string;
+  page: string;
+  surface: string;
+}
+
+export interface ContrastCheck { pair: string; ratio: number; min: number; ok: boolean }
+
+/**
+ * The checks the design language promises for a brand (both modes, see docs): the text tone on
+ * page, surface and soft at 4.5:1, glyphs on the core at 4.5:1, the indicator (the core unless the
+ * brand sets --brand-indicator) against page and surface at 3:1: it draws marks such as the
+ * active underline, progress and unread dots (WCAG 1.4.11).
+ */
+export function checkPalette(p: PaletteColours): ContrastCheck[] {
+  const checks: Array<[string, string, string, number]> = [
+    ['text on page', p.text, p.page, 4.5],
+    ['text on surface', p.text, p.surface, 4.5],
+    ['text on soft', p.text, p.soft, 4.5],
+    ['on-core on core', p.onCore, p.core, 4.5],
+    ['indicator on page', p.indicator ?? p.core, p.page, 3],
+    ['indicator on surface', p.indicator ?? p.core, p.surface, 3],
+  ];
+  return checks.map(([pair, fg, bg, min]) => {
+    const ratio = Math.round(contrastRatio(fg, bg) * 100) / 100;
+    return { pair, ratio, min, ok: ratio >= min };
+  });
+}
+
+/**
+ * DOM: the computed colour of a token as rgba(), for canvas and chart libraries that cannot read
+ * CSS variables (ECharts). `scope` decides the mode: pass an element inside a dark subtree to read
+ * the dark value. color-mix and light-dark are resolved by the browser.
+ */
+export function resolveColor(token: string, scope: Element = document.documentElement): string {
+  const probe = document.createElement('span');
+  probe.style.color = `var(${token})`;
+  probe.style.display = 'none';
+  scope.appendChild(probe);
+  const computed = getComputedStyle(probe).color;
+  probe.remove();
+  return normalizeColor(computed);
+}
+
+/** DOM: several tokens at once (see resolveColor). */
+export function resolveTokens<T extends string>(tokens: readonly T[], scope?: Element): Record<T, string> {
+  const out = {} as Record<T, string>;
+  for (const t of tokens) out[t] = resolveColor(t, scope);
+  return out;
+}
+
+/** DOM: a length token in px (e.g. --ds-row-height). */
+export function resolveLength(token: string, scope: Element = document.documentElement): number {
+  const probe = document.createElement('span');
+  probe.style.position = 'absolute';
+  probe.style.width = `var(${token})`;
+  probe.style.visibility = 'hidden';
+  scope.appendChild(probe);
+  const px = probe.getBoundingClientRect().width;
+  probe.remove();
+  return px;
+}
+
+let canvas: HTMLCanvasElement | null = null;
+/** DOM: any CSS colour string (oklab(), color(srgb …)) to rgba() through a 1 px canvas. */
+export function normalizeColor(css: string): string {
+  const direct = parseColor(css);
+  if (direct) return `rgba(${Math.round(direct.r)}, ${Math.round(direct.g)}, ${Math.round(direct.b)}, ${direct.a})`;
+  canvas ??= document.createElement('canvas');
+  canvas.width = canvas.height = 1;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return css;
+  ctx.clearRect(0, 0, 1, 1);
+  ctx.fillStyle = css;
+  ctx.fillRect(0, 0, 1, 1);
+  const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+  return `rgba(${r}, ${g}, ${b}, ${Math.round((a / 255) * 1000) / 1000})`;
+}
+
+// ---------------------------------------------------------------- amounts
+
+export interface AmountFormat {
+  /** BCP 47 locale (default de-CH: 1’234.50). */
+  locale?: string;
+  /** Fraction digits (default 2). */
+  decimals?: number;
+  /** A plus sign before positive values (changes, transfers in). */
+  signed?: boolean;
+}
+
+/** The number of an amount: grouped, fixed decimals, a real minus (U+2212) and no unit. The Swiss
+ *  group mark is the typographic apostrophe (U+2019) whatever the engine's ICU says. */
+export function formatAmount(value: number, { locale = 'de-CH', decimals = 2, signed = false }: AmountFormat = {}): string {
+  if (!Number.isFinite(value)) return '–';
+  const abs = new Intl.NumberFormat(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(Math.abs(value)).replace(/'/g, '\u2019');
+  const zero = Number(Math.abs(value).toFixed(decimals)) === 0;
+  if (value < 0 && !zero) return `−${abs}`;
+  if (signed && value > 0 && !zero) return `+${abs}`;
+  return abs;
+}
+
+export type AmountTone = 'positive' | 'negative' | 'neutral' | 'accent';
+
+/** The tone an amount takes from its sign: money in positive, out stays ink (undefined). */
+export function amountTone(value: number, { inPositive = true }: { inPositive?: boolean } = {}): AmountTone | undefined {
+  if (!Number.isFinite(value) || value === 0) return undefined;
+  if (value > 0) return inPositive ? 'positive' : undefined;
+  return undefined;
+}
+
+/** What a hidden amount shows (privacy mode): the same character count class, no digits. */
+export const MASKED_AMOUNT = '•••••';
+
+// ---------------------------------------------------------------- swipe
+
+/** Movement in px before a touch counts as a swipe or a scroll (behaviour, not look). */
+export const SWIPE_SLOP = 8;
+/** A long press opens the context menu after this many ms. */
+export const LONG_PRESS_MS = 500;
+
+export type SwipeSide = 'start' | 'end';
+
+/**
+ * Where a row settles when the finger lifts. `dx` is the drag (negative: to the left, which
+ * reveals the end actions), `velocity` px/ms, `reveal` the width of the actions on that side.
+ * Past half the actions or on a flick it opens; past `commit` (fraction of the row width, a full
+ * swipe) it runs the first action of that side.
+ */
+export function swipeRelease(
+  dx: number,
+  velocity: number,
+  { startWidth, endWidth, rowWidth, commit = 0.6 }: { startWidth: number; endWidth: number; rowWidth: number; commit?: number },
+): { open: SwipeSide | null; commit: SwipeSide | null } {
+  const side: SwipeSide | null = dx < 0 && endWidth > 0 ? 'end' : dx > 0 && startWidth > 0 ? 'start' : null;
+  if (!side) return { open: null, commit: null };
+  const width = side === 'end' ? endWidth : startWidth;
+  const dist = Math.abs(dx);
+  if (rowWidth > 0 && dist > rowWidth * commit) return { open: null, commit: side };
+  const flick = Math.abs(velocity) > 0.5 && Math.sign(velocity) === Math.sign(dx);
+  return { open: dist > width / 2 || flick ? side : null, commit: null };
+}
+
+/** The drawn offset: free up to the actions, then resisting (a third of the rest). */
+export function swipeOffset(dx: number, { startWidth, endWidth }: { startWidth: number; endWidth: number }): number {
+  const limit = dx < 0 ? endWidth : startWidth;
+  if (limit === 0) return 0;
+  const dist = Math.abs(dx);
+  const drawn = dist <= limit ? dist : limit + (dist - limit) / 3;
+  return Math.sign(dx) * drawn;
+}
+
+// ---------------------------------------------------------------- popover geometry
+
+export interface Box { top: number; left: number; width: number; height: number }
+
+/**
+ * Where a popover or menu goes: below the anchor (above if there is no room), aligned to the
+ * anchor's end or start, always `margin` inside the viewport.
+ */
+export function placeAt(
+  anchor: Box,
+  pop: { width: number; height: number },
+  viewport: { width: number; height: number },
+  { margin = 8, gap = 8, align = 'end' }: { margin?: number; gap?: number; align?: 'start' | 'end' } = {},
+): { top: number; left: number } {
+  const below = anchor.top + anchor.height + gap;
+  const above = anchor.top - gap - pop.height;
+  let top = below + pop.height <= viewport.height - margin || above < margin ? below : above;
+  top = Math.max(margin, Math.min(top, viewport.height - margin - pop.height));
+  let left = align === 'end' ? anchor.left + anchor.width - pop.width : anchor.left;
+  left = Math.max(margin, Math.min(left, viewport.width - margin - pop.width));
+  return { top: Math.round(top), left: Math.round(left) };
+}
+
+// ---------------------------------------------------------------- stored toggles
+
+/** DOM: a remembered open/closed state (folded section heads, sidebar groups). */
+export function readToggle(key: string, fallback: boolean): boolean {
+  try {
+    const v = localStorage.getItem(`ds.fold.${key}`);
+    return v === null ? fallback : v === '1';
+  } catch {
+    return fallback;
+  }
+}
+
+export function writeToggle(key: string, open: boolean): void {
+  try {
+    localStorage.setItem(`ds.fold.${key}`, open ? '1' : '0');
+  } catch {
+    // storage blocked: the state lasts for the page
+  }
+}
