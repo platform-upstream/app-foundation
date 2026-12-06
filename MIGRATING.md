@@ -168,6 +168,15 @@ the option off for the registry code may switch it on again.
     pill named `dx-tab` covers its label during the fade). Page fades run 140 ms
     (`--ds-duration-fast`, root and groups); a router skips the transition for changes from
     inside a page (`from?.closest(IN_PAGE_SWITCH)`).
+  - Top bar title: centred where it fits, else from Back's end to the actions with an ellipsis;
+    an app's own title inset can go. Audit `ds-head-overlap`.
+  - Tab bar (docked): the mark slides between tabs (`.ds-tabbar__mark`); apps with their own
+    `::before` marks on `.ds-tab` drop them.
+  - Sheets: `Sheet` takes `lead` and `subtitle`; the foot has no band, no line until the body
+    scrolls, one bottom space. An app's own sheet with a grey foot, a "Cancel" button beside the
+    ×, or an extra safe-area pad moves onto `Sheet`. Audit `ds-sheet-foot`.
+  - Dialogs: `:where(dialog):focus { outline: none }` (no ring round a dialog). Date fields in
+    `.ds-field` no longer grow past their box on iOS; audit `ds-field-overflow`.
   - Overlays: an app's own overlay (viewer, lightbox) is a `<dialog>` with `showModal()` (or a
     popover), or a body portal with `--ds-z-overlay`; never a fixed layer inside the page. The
     new audit rule `ds-overlay` fails when the head, tab bar, sidebar or footer lies on top of an

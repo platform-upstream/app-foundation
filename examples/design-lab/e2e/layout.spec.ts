@@ -5,6 +5,8 @@
 // preflight, the kit's dark preview, the docked tab bar, the desktop column, split view, tables,
 // figures, the upright tablet, 320, the toast's fade.
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { auditPage } from './foundation/phone-audit.ts';
+import { designAudit } from './foundation/design-audit.ts';
 
 type Shot = Awaited<ReturnType<Page['screenshot']>>;
 
@@ -330,25 +332,46 @@ test.describe('navigation', () => {
 });
 
 test.describe('top bar and detail head', () => {
-  test('phone: a long title in the bar ends before Back and the actions (centred between them)', async ({ page }, info) => {
+  test('phone: a bar title is centred where it fits, else it fills the room between Back and the actions; never under a button', async ({ page }, info) => {
     test.skip(width(info) >= 744, 'the phone bar (the finance detail does not scroll on a tablet)');
-    for (const brand of ['paper', 'finance'] as const) {
-      await open(page, `brand=${brand}&route=detail&theme=light`);
-      await page.locator('.app-shell-main').evaluate((m) => m.scrollTo(0, 600));
-      await expect(page.locator('.ds-topbar')).toHaveAttribute('data-collapsed', '');
-      const r = await page.evaluate(() => {
-        const title = document.querySelector<HTMLElement>('.ds-topbar__title')!;
-        title.textContent = 'Eine sehr lange Überschrift für dieses Dokument mit Anhang und noch einer zweiten Hälfte, die auch auf einem Tablet nicht mehr in die Leiste passt';
-        const t = title.getBoundingClientRect();
-        const back = document.querySelector('.ds-topbar .ds-back')!.getBoundingClientRect();
-        const acts = document.querySelector('.ds-topbar .ds-topbar__actions')!.getBoundingClientRect();
-        return { tl: t.left, tr: t.right, back: back.right, act: acts.left, cut: title.scrollWidth > title.clientWidth, bar: document.querySelector('.ds-topbar__bar')!.getBoundingClientRect() };
-      });
-      expect(r.tl, `${brand}: title clear of Back`).toBeGreaterThanOrEqual(r.back);
-      expect(r.tr, `${brand}: title clear of the actions`).toBeLessThanOrEqual(r.act);
-      expect(Math.abs((r.tl + r.tr) / 2 - (r.bar.left + r.bar.right) / 2), `${brand}: centred`).toBeLessThanOrEqual(1);
-      expect(r.cut, 'the long title ends in an ellipsis').toBe(true);
+    for (const text of ['normal', 'large'] as const) {
+      for (const brand of ['paper', 'finance'] as const) {
+        await open(page, `brand=${brand}&route=detail&theme=light${text === 'large' ? '&text=large' : ''}`);
+        await page.locator('.app-shell-main').evaluate((m) => m.scrollTo(0, 600));
+        await expect(page.locator('.ds-topbar')).toHaveAttribute('data-collapsed', '');
+        const measure = () => page.evaluate(() => {
+          const title = document.querySelector<HTMLElement>('.ds-topbar__title')!;
+          const range = document.createRange();
+          range.selectNodeContents(title);
+          const t = title.getBoundingClientRect();
+          const ink = range.getBoundingClientRect();
+          const back = document.querySelector('.ds-topbar .ds-back')!.getBoundingClientRect();
+          const acts = document.querySelector('.ds-topbar .ds-topbar__actions')!.getBoundingClientRect();
+          const bar = document.querySelector('.ds-topbar__bar')!;
+          return { tl: t.left, tr: t.right, inkL: ink.left, back: back.right, act: acts.left, cut: title.scrollWidth > title.clientWidth, fill: bar.hasAttribute('data-title-fill'), mid: (bar.getBoundingClientRect().left + bar.getBoundingClientRect().right) / 2 };
+        });
+        // A short title: centred on the bar
+        await page.evaluate(() => { document.querySelector('.ds-topbar__title')!.textContent = 'Kurz'; });
+        await page.waitForTimeout(100);
+        const short = await measure();
+        expect(short.fill, `${brand}/${text}: a short title is centred`).toBe(false);
+        expect(Math.abs((short.tl + short.tr) / 2 - short.mid)).toBeLessThanOrEqual(1);
+        // A long one: from the end of Back to the actions, with an ellipsis
+        await page.evaluate(() => { document.querySelector('.ds-topbar__title')!.textContent = 'Bericht November 2026 mit allen Konten, Karten und dem Depot'; });
+        await page.waitForTimeout(100);
+        const long = await measure();
+        expect(long.tl, `${brand}/${text}: title clear of Back`).toBeGreaterThanOrEqual(long.back);
+        expect(long.tr, `${brand}/${text}: title clear of the actions`).toBeLessThanOrEqual(long.act);
+        expect(long.cut, 'the long title ends in an ellipsis').toBe(true);
+        if (long.fill) expect(long.inkL - long.back, 'the text starts beside Back').toBeLessThanOrEqual(12);
+        const found = await auditPage(page, designAudit({ axe: false, skip: ['tap-target', 'layout-shift', 'covered-target', 'ds-small-text', 'ds-text-inset', 'ds-contrast', 'ds-overlap', 'ds-page-margin', 'ds-overlay'] }));
+        expect(found.filter((f) => f.check === 'ds-head-overlap')).toEqual([]);
+      }
     }
+    // The rule sees a title forced under the buttons
+    await page.addStyleTag({ content: '.ds-topbar__title { left: 0 !important; right: 0 !important; }' });
+    const found = await auditPage(page, designAudit({ axe: false, skip: ['tap-target', 'layout-shift', 'covered-target', 'ds-small-text', 'ds-text-inset', 'ds-contrast', 'ds-overlap', 'ds-page-margin', 'ds-overlay'] }));
+    expect(found.filter((f) => f.check === 'ds-head-overlap').length).toBeGreaterThan(0);
   });
   test('phone: the head action sits at the right, not beside Back', async ({ page }, info) => {
     test.skip(!narrow(info), 'phone and tablet');
@@ -879,7 +902,10 @@ test.describe('behaviour', () => {
     // Hold the transition in its middle
     await page.waitForFunction(() => document.getAnimations().some((a) => (a.effect as KeyframeEffect | null)?.pseudoElement?.startsWith('::view-transition')));
     const mid = await page.evaluate((sel) => {
-      for (const a of document.getAnimations()) { a.pause(); a.currentTime = 120; }
+      // Hold the view transition; shell motion of its own (the sliding tab mark) runs to its end
+      for (const a of document.getAnimations()) {
+        if ((a.effect as KeyframeEffect | null)?.pseudoElement?.startsWith('::view-transition')) { a.pause(); a.currentTime = 120; } else a.finish();
+      }
       const html = document.documentElement;
       const name = (s: string) => getComputedStyle(document.querySelector(s)!).viewTransitionName;
       return {
@@ -934,6 +960,27 @@ test.describe('behaviour', () => {
     expect(label.text).toBe('Archiv');
     expect(label.opacity).toBe('1');
     expect(label.color).not.toBe('rgba(0, 0, 0, 0)');
+  });
+
+  test('docked tab bar: the mark slides to the new tab (transform only) and ends on its centre', async ({ page }, info) => {
+    test.skip(!narrow(info), 'the tab bar');
+    await open(page, 'brand=paper&route=home&theme=light&bar=docked&tabaccent=on');
+    const mark = page.locator('.ds-tabbar__mark');
+    await expect(mark).toHaveCount(1);
+    const centre = () => page.evaluate(() => {
+      const m = document.querySelector('.ds-tabbar__mark')!.getBoundingClientRect();
+      const t = document.querySelector('.ds-dock .ds-tab[aria-current]')!.getBoundingClientRect();
+      return { mark: (m.left + m.right) / 2, tab: (t.left + t.right) / 2, top: Math.round(m.top - t.top) };
+    });
+    const start = await centre();
+    expect(Math.abs(start.mark - start.tab)).toBeLessThanOrEqual(1);
+    await page.locator('.ds-dock .ds-tab').filter({ hasText: 'Ablage' }).click();
+    const props = await page.evaluate(() => document.querySelector('.ds-tabbar__mark')!.getAnimations().map((a) => (a as CSSTransition).transitionProperty));
+    if (props.length) expect(props.every((p) => p === 'transform'), 'only transform moves').toBe(true);
+    await page.waitForFunction(() => document.querySelector('.ds-tabbar__mark')!.getAnimations().length === 0);
+    const end = await centre();
+    expect(Math.abs(end.mark - end.tab), 'the mark on the new tab').toBeLessThanOrEqual(1);
+    expect(end.top, 'at the top of the tab').toBe(0);
   });
 
   test('a toast fades out before it goes', async ({ page }) => {

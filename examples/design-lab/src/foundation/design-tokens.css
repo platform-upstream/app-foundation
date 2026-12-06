@@ -667,6 +667,8 @@
     --ds-largetitle-fit: 9.5cqi;            /* the title shrinks before it wraps on narrow phones */
     --ds-topbar-title-inset: var(--ds-size-60);
     --ds-topbar-need: var(--ds-size-0);           /* written by TopBar: how far Back and the actions reach in */
+    --ds-topbar-start: var(--ds-size-0);          /* written by TopBar: Back's end from the bar's start */
+    --ds-topbar-end: var(--ds-size-0);            /* written by TopBar: the actions' start from the bar's end */
     --ds-logo-size: var(--ds-size-36);
     --ds-logo-size-sm: var(--ds-size-28);
     --ds-avatar-size: var(--ds-size-36);

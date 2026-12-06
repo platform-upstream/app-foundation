@@ -93,28 +93,52 @@ function useTitleRoom(): RefCallback<HTMLDivElement> {
   const [bar, setBar] = useState<HTMLDivElement | null>(null);
   useLayoutEffect(() => {
     if (!bar) return;
+    const visible = (e: Element) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
     const measure = () => {
       const box = bar.getBoundingClientRect();
-      const back = bar.querySelector('.ds-back');
-      const ends = [...bar.querySelectorAll(':scope > .ds-topbar__tools, :scope > .ds-topbar__actions')];
-      const start = back ? back.getBoundingClientRect().right - box.left : 0;
+      const title = bar.querySelector<HTMLElement>(':scope > .ds-topbar__title');
+      const back = [...bar.querySelectorAll(':scope > .ds-back')].filter(visible);
+      const ends = [...bar.querySelectorAll(':scope > .ds-topbar__tools, :scope > .ds-topbar__actions')].filter(visible);
+      const start = back.length ? Math.max(...back.map((e) => e.getBoundingClientRect().right)) - box.left : 0;
       const end = ends.length ? box.right - Math.min(...ends.map((e) => e.getBoundingClientRect().left)) : 0;
-      const need = `${Math.ceil(Math.max(start, end, 0))}px`;
-      if (bar.style.getPropertyValue('--ds-topbar-need') !== need) bar.style.setProperty('--ds-topbar-need', need);
+      const set = (k: string, v: string) => { if (bar.style.getPropertyValue(k) !== v) bar.style.setProperty(k, v); };
+      set('--ds-topbar-need', `${Math.ceil(Math.max(start, end, 0))}px`);
+      set('--ds-topbar-start', `${Math.ceil(Math.max(start, 0))}px`);
+      set('--ds-topbar-end', `${Math.ceil(Math.max(end, 0))}px`);
+      // Centred only where it fits between equal margins; else it fills the room between Back and
+      // the actions, from the start, with an ellipsis
+      if (!title) return;
+      const inset = parseFloat(getComputedStyle(bar).getPropertyValue('--ds-topbar-title-inset')) || 0;
+      const centred = box.width - 2 * Math.max(inset, Math.max(start, end) + 8);
+      // The text's own width (scrollWidth is at least the box, which is wider in fill mode)
+      const range = document.createRange();
+      range.selectNodeContents(title);
+      const fill = range.getBoundingClientRect().width > Math.floor(centred) + 1 && Math.abs(start - end) > 1;
+      if (fill !== bar.hasAttribute('data-title-fill')) bar.toggleAttribute('data-title-fill', fill);
     };
     measure();
-    // Written in the next frame, and the title (which the value resizes) is not observed: no
-    // ResizeObserver loop
+    // Written in the next frame, and the title (which the values resize) is not observed: no
+    // ResizeObserver loop. Children that come later (actions after load) and a new title text are
+    // picked up by the MutationObserver; fonts may widen the title once loaded.
     let frame = 0;
-    const observer = new ResizeObserver(() => {
+    const later = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(measure);
-    });
-    observer.observe(bar);
-    for (const child of bar.children) if (!child.classList.contains('ds-topbar__title')) observer.observe(child);
+    };
+    const resize = new ResizeObserver(later);
+    const watch = () => {
+      resize.disconnect();
+      resize.observe(bar);
+      for (const child of bar.children) if (!child.classList.contains('ds-topbar__title')) resize.observe(child);
+    };
+    watch();
+    const mutate = new MutationObserver(() => { watch(); later(); });
+    mutate.observe(bar, { childList: true, subtree: true, characterData: true });
+    void document.fonts?.ready.then(later);
     return () => {
       cancelAnimationFrame(frame);
-      observer.disconnect();
+      resize.disconnect();
+      mutate.disconnect();
     };
   }, [bar]);
   return useCallback((el: HTMLDivElement | null) => setBar(el), []);
@@ -377,8 +401,13 @@ export function TabBar({ label, items, current, more, onReselect, variant, link,
   // A page from the More sheet (no tab of its own): More is the active tab
   const moreActive = Boolean(more && (more.active ?? !items.some((t) => t.id === current)));
   const activeKey = moreActive ? '__more' : current;
-  const { style, instant } = useSlidingIndicator(bar, '.ds-tab[aria-current="page"], .ds-tab[data-active]', barStyle === 'docked' ? null : activeKey);
+  const { style, instant } = useSlidingIndicator(bar, '.ds-tab[aria-current="page"], .ds-tab[data-active]', activeKey);
   const hasLens = barStyle !== 'docked' && style.width != null;
+  // Docked: the mark on top of the chosen tab slides to the next (a transform only, no layout);
+  // the accent tab carries its own pill and no mark
+  const activeAccent = !moreActive && items.some((t) => t.id === current && t.accent);
+  const markX = barStyle === 'docked' && typeof style.width === 'number' && typeof style.transform === 'string'
+    ? parseFloat(style.transform.slice('translateX('.length)) + style.width / 2 : null;
   const tab = (t: TabItem) => {
     const active = t.id === current && !moreActive;
     const inner = (
@@ -408,8 +437,9 @@ export function TabBar({ label, items, current, more, onReselect, variant, link,
   };
   return (
     <nav ref={nav} className={cx('ds-dock', className)} data-style={barStyle} aria-label={label}>
-      <div ref={bar} className="ds-tabbar" data-tabs={items.length + (more ? 1 : 0)} data-lens={hasLens ? '' : undefined}>
+      <div ref={bar} className="ds-tabbar" data-tabs={items.length + (more ? 1 : 0)} data-lens={hasLens ? '' : undefined} data-mark={markX != null ? '' : undefined}>
         {hasLens && <span className="ds-tabbar__lens" style={style} data-instant={instant ? '' : undefined} aria-hidden="true" />}
+        {markX != null && !activeAccent && <span className="ds-tabbar__mark" style={{ transform: `translateX(${markX}px)` }} data-instant={instant ? '' : undefined} aria-hidden="true" />}
         {items.map(tab)}
         {more && (
           <button type="button" className="ds-tab ds-tab--more" data-active={moreActive ? '' : undefined} aria-current={moreActive ? 'page' : undefined} aria-haspopup="dialog" onClick={more.onClick}>

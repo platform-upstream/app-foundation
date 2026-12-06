@@ -125,6 +125,8 @@
   .ds-topbar__bar { position: relative; display: flex; align-items: center; gap: var(--ds-space-4); min-height: var(--ds-topbar-height); padding: var(--ds-space-0) calc(var(--ds-page-margin) - var(--ds-space-12)) var(--ds-space-0) var(--ds-page-margin); opacity: 0; }
   /* The title centred, clear of Back and the actions (--ds-topbar-need, measured by TopBar) */
   .ds-topbar__title { position: absolute; left: max(var(--ds-topbar-title-inset), var(--ds-topbar-need) + var(--ds-space-8)); pointer-events: none; right: max(var(--ds-topbar-title-inset), var(--ds-topbar-need) + var(--ds-space-8)); overflow: hidden; text-align: center; white-space: nowrap; text-overflow: ellipsis; font-size: var(--ds-type-17); font-weight: var(--ds-weight-semibold); letter-spacing: var(--ds-tracking-label); line-height: var(--ds-leading-17); }
+  /* Too long to centre: the room between Back and the actions, from the start (TopBar sets it) */
+  .ds-topbar__bar[data-title-fill] > .ds-topbar__title { left: max(var(--ds-space-16), var(--ds-topbar-start) + var(--ds-space-8)); right: max(var(--ds-space-16), var(--ds-topbar-end) + var(--ds-space-8)); text-align: start; }
   .ds-topbar__actions { display: flex; align-items: center; margin-left: auto; }
   .ds-topbar__tools { display: none; }
   .ds-topbar[data-collapsed] { background: transparent; }
@@ -262,12 +264,23 @@
   .ds-dock[data-style='docked'] .ds-tab--accent .ds-tab__icon { height: var(--ds-tab-docked-accent-height); margin: calc(-1 * var(--ds-space-4)) var(--ds-space-0) var(--ds-space-0); color: var(--ds-color-text-on-accent); }
   .ds-dock[data-style='docked'] .ds-tab--accent .ds-i { width: var(--ds-icon-lg); height: var(--ds-icon-lg); }
   .ds-dock[data-style='docked'] .ds-tab--accent:is([aria-current], [data-active])::before { display: none; }
+  /* The mark as one element that slides (TabBar sets its centre as a transform): the tab's own
+     mark goes once it is placed */
+  .ds-tabbar__mark { display: none; }
+  .ds-dock[data-style='docked'] .ds-tabbar[data-mark] > .ds-tab:is([aria-current], [data-active])::before,
+  .ds-dock[data-style='docked'] .ds-tabbar[data-mark] > .ds-tab-link > .ds-tab:is([aria-current], [data-active])::before { display: none; }
+  .ds-dock[data-style='docked'] .ds-tabbar__mark {
+    display: block; position: absolute; top: var(--ds-space-0); left: var(--ds-space-0); z-index: var(--ds-z-raised); width: var(--ds-tab-docked-mark-width); height: var(--ds-tab-docked-mark-height);
+    margin-left: calc(-0.5 * var(--ds-tab-docked-mark-width)); border-radius: 0 0 var(--ds-size-2) var(--ds-size-2); background: var(--ds-tab-docked-mark); pointer-events: none;
+  }
+  .ds-dock[data-style='docked'] .ds-tab { transition: color var(--ds-duration-fast) var(--ds-ease-standard); }
   .ds-dock[data-style='docked'] .nav-badge { --nav-badge-overlap: var(--ds-tab-docked-badge-overlap); box-shadow: 0 0 0 var(--ds-badge-ring) var(--ds-tabbar-docked-bg); }
   /* A count at the icon (a cart's "2"): a neutral pill where a badge sits, beside the glyph's top
      end, so it never covers a stroke */
   .ds-tab__count { position: absolute; top: calc(-1 * var(--ds-space-4)); inset-inline-start: calc(100% - var(--ds-tab-docked-badge-overlap)); display: grid; place-items: center; min-width: var(--ds-badge-size); height: var(--ds-badge-size); padding: var(--ds-space-0) var(--ds-size-5); border-radius: var(--ds-radius-full); background: var(--ds-color-bg-fill); color: var(--ds-color-text); font-family: var(--ds-font-numeric); font-size: var(--ds-type-12); font-weight: var(--ds-weight-semibold); line-height: var(--ds-leading-none); font-variant-numeric: tabular-nums; }
 
   @media (prefers-reduced-motion: no-preference) {
+    .ds-dock[data-style='docked'] .ds-tabbar__mark:not([data-instant]) { transition: transform var(--ds-duration-spatial) var(--ds-ease-spatial); }
     .ds-tabbar__lens:not([data-instant]) { transition: transform var(--ds-duration-lens) var(--ds-ease-lens), width var(--ds-duration-lens) var(--ds-ease-lens); }
     .ds-tab { transition: transform var(--ds-duration-tap) var(--ds-ease-standard); }
     .ds-tab:active { transform: scale(var(--ds-ratio-tap)); }
@@ -287,6 +300,9 @@
   }
   dialog.ds-sheet[open] { display: flex; }
   dialog.ds-sheet:focus { outline: none; } /* the sheet itself takes focus on open; its controls show the ring */
+  /* Any dialog (an app's own too) takes focus on showModal(): no ring round the dialog itself, only
+     on its controls (:focus-visible) */
+  :where(dialog):focus { outline: none; }
   dialog.ds-sheet::after { content: none; }
   dialog.ds-sheet::backdrop { background: var(--ds-color-scrim); }
   .ds-sheet--tall { height: calc(var(--ds-sheet-tall) - var(--ds-sheet-gap)); }
@@ -301,7 +317,18 @@
   .ds-sheet__top { margin-bottom: var(--ds-space-16); }
   .ds-sheet__extra { display: grid; gap: var(--ds-space-16); margin-top: var(--ds-space-8); }
   .ds-sheet__extra > .ds-section:first-child, .ds-sheet__extra > * > .ds-section:first-child { margin-top: var(--ds-space-0); }
-  .ds-sheet__foot { display: grid; gap: var(--ds-space-8); flex: none; padding: var(--ds-space-8) var(--ds-space-16) var(--ds-space-16); }
+  /* The foot is the sheet's own surface (no band, no line); a line under the head and over the foot
+     only while the body scrolls under them (Sheet marks data-more-start/-end). The bottom space
+     once: the safe area or 16, whichever is more. */
+  .ds-sheet__foot { display: grid; gap: var(--ds-space-8); flex: none; padding: var(--ds-space-8) var(--ds-space-16) max(var(--ds-space-16), env(safe-area-inset-bottom, 0px)); background: none; }
+  .ds-sheet__foot .ds-btn { box-shadow: none; }
+  .ds-sheet__foot > .ds-buttonrow { margin-top: var(--ds-space-0); }
+  .ds-sheet[data-more-start] .ds-sheet__head { box-shadow: 0 var(--ds-border-hair) 0 var(--ds-color-line); }
+  .ds-sheet[data-more-end] .ds-sheet__foot { box-shadow: 0 calc(-1 * var(--ds-border-hair)) 0 var(--ds-color-line); }
+  .ds-sheet__lead { display: grid; flex: none; }
+  .ds-sheet__titles { flex: 1; min-width: 0; }
+  .ds-sheet__titles > h2 { flex: none; }
+  .ds-sheet__sub { margin-top: var(--ds-space-2); color: var(--ds-color-text-muted); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); }
   .ds-tiles { display: grid; grid-template-columns: repeat(var(--ds-tiles-columns), minmax(0, 1fr)); gap: var(--ds-space-4); }
   .ds-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--ds-space-8); width: 100%; min-width: 0; min-height: var(--ds-tile-min); padding: var(--ds-space-12) var(--ds-space-0) var(--ds-space-8); border-radius: var(--ds-tile-radius); background: var(--ds-tile-bg); color: var(--ds-color-text); }
   .ds-tile:active { background: var(--ds-color-bg-pressed); }
@@ -732,6 +759,11 @@
   /* Slider: track 4, thumb 28, the filled part in the app colour (--ds-range 0..1 set by Slider) */
   /* Number fields without the desktop spin buttons (iOS has none; the unit sits at the end). */
   .ds-field input[type='number'] { -moz-appearance: textfield; appearance: textfield; }
+  /* Date and time on iOS Safari: the native control ignores width and grows past its box; without
+     the native look it keeps the field's width, height and start-aligned text */
+  .ds-field :is(input[type='date'], input[type='time'], input[type='datetime-local'], input[type='month'], input[type='week']) { min-width: 0; max-width: 100%; height: var(--ds-field-height); -webkit-appearance: none; appearance: none; text-align: start; }
+  .ds-field :is(input[type='date'], input[type='time'], input[type='datetime-local'], input[type='month'], input[type='week'])::-webkit-date-and-time-value { text-align: start; }
+  .ds-field__control, .ds-field { min-width: 0; }
   .ds-field input[type='number']::-webkit-inner-spin-button, .ds-field input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   .ds-field input[type='range'] { --ds-fill-to: calc(var(--ds-range, 0) * 100%); display: block; width: 100%; height: var(--ds-target); margin: 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer; }
   .ds-field input[type='range']::-webkit-slider-runnable-track { height: var(--ds-slider-track); border-radius: var(--ds-radius-full); background: linear-gradient(to right, var(--ds-color-indicator) var(--ds-fill-to), var(--ds-color-bg-fill) var(--ds-fill-to)); }

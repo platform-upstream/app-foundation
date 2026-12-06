@@ -1198,15 +1198,42 @@ export interface SheetProps {
   /** Opens in the large stop (92 % of the screen). */
   tall?: boolean;
   children: ReactNode;
-  /** Fixed buttons under the scrolling body. */
+  /** Fixed buttons under the scrolling body, on the sheet's own surface. On a phone one main
+   *  action, full width (`<Button variant="primary" block>`); the × in the head is the way out, so
+   *  no second "Cancel" button. Several buttons: a `ButtonRow` (right-aligned by content from 744). */
   foot?: ReactNode;
+  /** A mark before the title (an IconChip, a logo). */
+  lead?: ReactNode;
+  /** One line under the title. */
+  subtitle?: ReactNode;
   className?: string;
 }
 
 /** The glass sheet on the sheet module's <dialog> (focus, scroll lock, Escape, drag to close). */
-export function Sheet({ open, onClose, title, closeLabel, tall, children, foot, className }: SheetProps) {
+export function Sheet({ open, onClose, title, closeLabel, tall, children, foot, lead, subtitle, className }: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  const body = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  // A line under the head and over the foot only while the body scrolls under them; written to the
+  // dialog, so scrolling never re-renders
+  useEffect(() => {
+    const dialog = ref.current;
+    const el = body.current;
+    if (!open || !dialog || !el) return undefined;
+    let frame = 0;
+    const mark = () => {
+      frame = 0;
+      dialog.toggleAttribute('data-more-start', el.scrollTop > 2);
+      dialog.toggleAttribute('data-more-end', el.scrollTop + el.clientHeight < el.scrollHeight - 2);
+    };
+    const later = () => { if (!frame) frame = requestAnimationFrame(mark); };
+    mark();
+    el.addEventListener('scroll', later, { passive: true });
+    const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(later);
+    resize?.observe(el);
+    if (el.firstElementChild) resize?.observe(el.firstElementChild);
+    return () => { cancelAnimationFrame(frame); el.removeEventListener('scroll', later); resize?.disconnect(); };
+  }, [open]);
   // Drag to close where the sheet sits at the bottom (below the tablet breakpoint; above it the
   // sheet is a centred dialog).
   const [below] = useState(() => (typeof document === 'undefined' ? undefined : resolveLength('--ds-bp-tablet') || BREAKPOINTS.tablet));
@@ -1216,10 +1243,13 @@ export function Sheet({ open, onClose, title, closeLabel, tall, children, foot, 
     <dialog ref={ref} className={cx('ds-sheet', tall && 'ds-sheet--tall', className)} data-sheet="" aria-labelledby={titleId}>
       <div className="ds-sheet__grab" data-sheet-handle="" aria-hidden="true"><span /></div>
       <header className="ds-sheet__head" data-sheet-handle="">
-        <h2 id={titleId} tabIndex={-1}>{title}</h2>
+        {lead != null && <span className="ds-sheet__lead">{lead}</span>}
+        {subtitle != null ? (
+          <div className="ds-sheet__titles"><h2 id={titleId} tabIndex={-1}>{title}</h2><p className="ds-sheet__sub">{subtitle}</p></div>
+        ) : <h2 id={titleId} tabIndex={-1}>{title}</h2>}
         <button type="button" className="ds-sheet__close" aria-label={closeLabel} onClick={onClose}><Icon name="x" /></button>
       </header>
-      <div className="ds-sheet__body">{children}</div>
+      <div ref={body} className="ds-sheet__body">{children}</div>
       {foot != null && <div className="ds-sheet__foot">{foot}</div>}
     </dialog>
   );

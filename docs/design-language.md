@@ -295,8 +295,26 @@ Rules the components keep:
   and reads them again when mode or brand change; `chartPalette(scope)` and `toHex()` in
   `design-core.ts` are the same without React. No app keeps its own copy of the hex values; a
   brand moves a series with `--brand-data-N`. The kit shows the series as the chart gets them.
-- Top bar on a phone: the band's title stays centred and ends in an ellipsis before Back and the
-  actions (`TopBar` measures them into `--ds-topbar-need`); nothing to do in the app.
+- Top bar on a phone: the band's title is centred where it fits between equal margins; a longer
+  one fills the room between Back and the actions from the start and ends in an ellipsis
+  (`TopBar` measures them, also when actions or the title change later, into `--ds-topbar-need`,
+  `-start`, `-end` and `data-title-fill`); it never runs under a button (audit `ds-head-overlap`).
+  Nothing to do in the app.
+- Tab bar (docked): the mark on top of the chosen tab is one element that slides to the next tab
+  (a transform, `--ds-duration-spatial`, none under reduced motion), the tab's colour follows in
+  `--ds-duration-fast`; the accent tab carries its own pill and no mark. The bar belongs to the
+  shell that stays during a page transition.
+- Sheets: the foot is the sheet's own surface (no band in another tone, no button shadow); a line
+  under the head and over the foot only while the body scrolls under them; the bottom space once
+  (16 or the safe area). On a phone one main action, full width (`<Button variant="primary"
+  block>`), the × in the head cancels, so no second "Cancel" button; several actions are a
+  `ButtonRow` (right-aligned by content from 744). The height follows the content (`tall` for the
+  large stop). `lead` (an IconChip) and `subtitle` (one line) go in the head. Audit
+  `ds-sheet-foot`. Lab: `sheets`, "Formular-Sheet" and "Info-Sheet".
+- Dialogs (the module's and an app's own) show no focus ring round themselves when they take focus
+  on open; the ring is on their controls (`:focus-visible`).
+- Date and time fields keep the field's width and height on iOS Safari (no native look, text from
+  the start); audit `ds-field-overflow` catches any field wider than its box.
 - Logo (`LargeTitle logo`, `Sidebar brand.logo`): decoration, not a link (36 px, below the 44 px
   target); the way home is the first tab or sidebar entry.
 - Top bar instead of the sidebar (`--brand-nav: top`, Omni): the same `Sidebar` component renders

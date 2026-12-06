@@ -160,7 +160,7 @@ test('more sheet: brand, mode and text size switch the whole app', async ({ page
   await report(errors());
 });
 
-for (const which of ['Kleines Sheet', 'Grosses Sheet', 'Auswahl', 'Mehrfachauswahl']) {
+for (const which of ['Kleines Sheet', 'Grosses Sheet', 'Auswahl', 'Mehrfachauswahl', 'Formular-Sheet', 'Info-Sheet']) {
   test(`sheet "${which}": opens, audits clean, closes by button, Escape and drag`, async ({ page }, info) => {
     const errors = watchErrors(page);
     await open(page, 'brand=finance&route=sheets&theme=light');
@@ -237,6 +237,28 @@ test('an app\'s own overlay under the shell is caught (ds-overlay); a top-layer 
     d.showModal();
   });
   expect(overlay(await auditPage(page, designAudit(options)))).toEqual([]);
+});
+
+test('form sheet: no ring round the dialog, date fields inside their box, the foot on the sheet\'s surface; the rules catch a grey band and a wide field', async ({ page }) => {
+  await page.goto('./?brand=finance&route=sheets&theme=light');
+  await page.waitForSelector('.app-shell-main');
+  await page.locator('.ds-row', { hasText: 'Formular-Sheet' }).click();
+  await page.waitForTimeout(450);
+  const dialog = page.locator('dialog.ds-sheet[open]');
+  expect(await dialog.evaluate((d) => { d.focus(); return getComputedStyle(d).outlineStyle; })).toBe('none');
+  const fit = await dialog.evaluate((d) => [...d.querySelectorAll('input[type=date]')].map((i) => {
+    const f = i.getBoundingClientRect();
+    const b = i.closest('.ds-field')!.getBoundingClientRect();
+    return f.right <= b.right + 1 && f.left >= b.left - 1;
+  }));
+  expect(fit).toEqual([true, true]);
+  const rules = (fs: Finding[]) => fs.filter((f) => f.check === 'ds-sheet-foot' || f.check === 'ds-field-overflow').map((f) => f.check);
+  const options = { axe: false as const, skip: ['tap-target', 'layout-shift', 'covered-target', 'ds-small-text', 'ds-text-inset', 'ds-contrast', 'ds-overlap', 'ds-page-margin'] };
+  expect(rules(await auditPage(page, designAudit(options)))).toEqual([]);
+  await page.addStyleTag({ content: '.ds-sheet__foot { background: #eee !important; padding-bottom: 80px !important; } .ds-sheet input[type=date] { min-width: 600px !important; max-width: none !important; }' });
+  const caught = rules(await auditPage(page, designAudit(options)));
+  expect(caught).toContain('ds-sheet-foot');
+  expect(caught).toContain('ds-field-overflow');
 });
 
 test('single choice sheet closes on pick and shows the choice', async ({ page }) => {

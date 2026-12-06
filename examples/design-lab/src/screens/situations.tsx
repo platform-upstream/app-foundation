@@ -116,6 +116,9 @@ export function SheetsScreen() {
   const [one, setOne] = useState('wohnen');
   const [many, setMany] = useState<string[]>(['mobil']);
   const [title, setTitle] = useState('');
+  const [form, setForm] = useState(false);
+  const [info, setInfo] = useState(false);
+  const [paid, setPaid] = useState('2026-11-06');
   return (
     // The cases in columns: one on a phone, several on a wide screen (no 2000 px list)
     <>
@@ -127,6 +130,8 @@ export function SheetsScreen() {
         <Row title="Grosses Sheet" subtitle="lang, mit Textfeld" lead={<IconChip icon="maximize" color={5} />} onClick={() => setTall(true)} />
         <Row title="Auswahl" subtitle={CATEGORIES.find((c) => c.value === one)?.label} lead={<IconChip icon="check" color={6} />} onClick={() => setSingle(true)} />
         <Row title="Mehrfachauswahl" subtitle={`${many.length} gewählt`} lead={<IconChip icon="listChecks" color={7} />} onClick={() => setMulti(true)} />
+        <Row title="Formular-Sheet" subtitle="Kopf mit Zeichen, Felder, eine Hauptaktion" lead={<IconChip icon="pencil" color={2} />} onClick={() => setForm(true)} />
+        <Row title="Info-Sheet" subtitle="nur lesen, ohne Fuss" lead={<IconChip icon="info" color={3} />} onClick={() => setInfo(true)} />
       </Group>
       </section>
       <section>
@@ -143,7 +148,7 @@ export function SheetsScreen() {
       </section>
       </div>
       <Sheet open={small} onClose={() => setSmall(false)} title="Dokument ablegen?" closeLabel="Schliessen"
-        foot={<><Button variant="primary" block onClick={() => { setSmall(false); toast('Abgelegt'); }}>Ablegen</Button><Button variant="quiet" block onClick={() => setSmall(false)}>Abbrechen</Button></>}>
+        foot={<Button variant="primary" block onClick={() => { setSmall(false); toast('Abgelegt'); }}>Ablegen</Button>}>
         <p>Paper legt die Rechnung unter Geld & Verträge › Strom ab.</p>
       </Sheet>
       <Sheet open={tall} onClose={() => setTall(false)} title="Neue Mappe" closeLabel="Schliessen" tall
@@ -155,6 +160,17 @@ export function SheetsScreen() {
             <Row key={t} title={t} lead={<IconChip icon="folder" color={((i % 8) + 1) as 1} />} onClick={() => setTitle(t)} />
           ))}
         </Group>
+      </Sheet>
+      {/* A form: the lead and a sub-line in the head, the fields, one main action (the × cancels) */}
+      <Sheet open={form} onClose={() => setForm(false)} title="Darlehen: Konditionen" subtitle="Die Kontonummer in jeder Rate ordnet sie zu" lead={<IconChip icon="wallet" color={4} />} closeLabel="Schliessen"
+        foot={<Button variant="primary" block onClick={() => { setForm(false); toast('Gespeichert'); }}>Speichern</Button>}>
+        <Field label="Name" defaultValue="Hausbank" />
+        <Field label="Ausgezahlt am" type="date" value={paid} onChange={(e) => setPaid(e.target.value)} />
+        <Field label="Zinsbindung bis" type="date" defaultValue="2031-05-30" />
+        <Field label="Sollzins in %" inputMode="decimal" defaultValue="0.9" />
+      </Sheet>
+      <Sheet open={info} onClose={() => setInfo(false)} title="So ordnet Paper zu" closeLabel="Schliessen">
+        <p>Paper liest Absender, Datum und Betrag und legt das Dokument in die passende Mappe. Was unsicher ist, bleibt im Eingang.</p>
       </Sheet>
       <ListSheet open={single} onClose={() => setSingle(false)} title="Kategorie" closeLabel="Schliessen" options={CATEGORIES} value={one} onChange={(v) => setOne(v as string)} />
       <ListSheet open={multi} onClose={() => setMulti(false)} title="Kategorien" closeLabel="Schliessen" options={CATEGORIES} value={many} onChange={(v) => setMany(v as string[])} multiple doneLabel="Fertig" />

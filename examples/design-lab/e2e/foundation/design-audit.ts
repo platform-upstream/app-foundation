@@ -15,6 +15,10 @@
  *                    bar and sticky heads cover the content by design)
  *   ds-contrast      text against its opaque background under WCAG AA (4.5:1, 3:1 from 24 px or
  *                    19 px bold); text over images, gradients or glass is left to axe
+ *   ds-head-overlap  the top bar's title text under Back or a head button
+ *   ds-sheet-foot    a sheet's foot in another tone than the sheet, or more room under its last
+ *                    button than the bottom space once
+ *   ds-field-overflow a form field wider than its box (iOS date inputs)
  *   ds-overlay       an open dialog or [aria-modal] layer with a shell part (head, tab bar,
  *                    sidebar, footer) on top of it (elementFromPoint at the shell's parts)
  *   ds-page-margin   page content (groups, sections, search, figures, panes) closer than 20 px
@@ -246,6 +250,60 @@ export function designRules(ignore?: string): PlatformRule[] {
         const content = row.closest<HTMLElement>('.ds-content');
         const edge = content ? content.getBoundingClientRect().left + parseFloat(getComputedStyle(content).paddingLeft) : 20;
         if (first && Math.abs(first.left - edge) > 0.5) out.push({ check: name, selector: '.' + row.className.trim().split(/\s+/)[0], detail: `first item at ${Math.round(first.left)}px (${Math.round(edge)}px)` });
+      }
+      return out;
+    }),
+    rule('ds-head-overlap', ({ name, ignore }) => {
+      // The top bar's title text keeps clear of Back and the head buttons (a title under a button
+      // has no text of its own to collide with, so ds-overlap does not see it)
+      const out: Finding[] = [];
+      for (const bar of document.querySelectorAll<HTMLElement>('.ds-topbar')) {
+        if (bar.closest(ignore)) continue;
+        const title = bar.querySelector<HTMLElement>('.ds-topbar__title');
+        if (!title || !title.textContent?.trim() || !title.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+        const range = document.createRange();
+        range.selectNodeContents(title);
+        const clip = title.getBoundingClientRect();
+        const texts = [...range.getClientRects()].map((t) => ({ left: Math.max(t.left, clip.left), right: Math.min(t.right, clip.right), top: t.top, bottom: t.bottom })).filter((t) => t.right - t.left > 1);
+        for (const control of bar.querySelectorAll<HTMLElement>('a, button, [role="button"], input')) {
+          if (title.contains(control) || !control.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+          const c = control.getBoundingClientRect();
+          if (c.width < 1 || c.height < 1) continue;
+          const hit = texts.some((t) => Math.min(t.right, c.right) - Math.max(t.left, c.left) > 1 && Math.min(t.bottom, c.bottom) - Math.max(t.top, c.top) > 1);
+          if (hit) out.push({ check: name, selector: '.ds-topbar__title', text: title.textContent.trim().slice(0, 40), detail: `the title runs under ${control.getAttribute('aria-label') ?? control.textContent?.trim().slice(0, 20) ?? control.tagName.toLowerCase()}` });
+        }
+      }
+      return out;
+    }),
+    rule('ds-sheet-foot', ({ name, ignore }) => {
+      // A sheet's foot is its own surface (no band in another tone), and under its last button there
+      // is no more room than the bottom space once (16 or the safe area, plus 1 px slack)
+      const out: Finding[] = [];
+      for (const sheet of document.querySelectorAll<HTMLElement>('dialog.ds-sheet[open]')) {
+        const foot = sheet.querySelector<HTMLElement>(':scope > .ds-sheet__foot');
+        if (!foot || sheet.closest(ignore)) continue;
+        const bg = getComputedStyle(foot).backgroundColor;
+        if (bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent' && bg !== getComputedStyle(sheet).backgroundColor) out.push({ check: name, selector: '.ds-sheet__foot', detail: `foot background ${bg} differs from the sheet` });
+        const buttons = [...foot.querySelectorAll<HTMLElement>('button, a')].filter((b) => b.checkVisibility());
+        if (!buttons.length) continue;
+        const last = Math.max(...buttons.map((b) => b.getBoundingClientRect().bottom));
+        const space = sheet.getBoundingClientRect().bottom - last;
+        const allowed = Math.max(16, parseFloat(getComputedStyle(foot).paddingBottom) || 0) + 1;
+        if (space > allowed) out.push({ check: name, selector: '.ds-sheet__foot', detail: `${Math.round(space)}px under the last button (${Math.round(allowed)}px)` });
+      }
+      return out;
+    }),
+    rule('ds-field-overflow', ({ name, ignore }) => {
+      // A form field stays inside its box (iOS date inputs ignore width and grow past it)
+      const out: Finding[] = [];
+      for (const field of document.querySelectorAll<HTMLElement>('input:not([type="hidden"], [type="checkbox"], [type="radio"]), select, textarea')) {
+        if (field.closest(ignore) || !field.checkVisibility({ visibilityProperty: true })) continue;
+        const box = field.parentElement?.closest<HTMLElement>('.ds-field, .ds-sheet__body, .ds-group, form, .ds-content');
+        if (!box) continue;
+        const f = field.getBoundingClientRect();
+        const b = box.getBoundingClientRect();
+        if (f.width < 1) continue;
+        if (f.right > b.right + 1 || f.left < b.left - 1) out.push({ check: name, selector: field.tagName.toLowerCase() + (field.getAttribute('type') ? `[type=${field.getAttribute('type')}]` : ''), detail: `${Math.round(Math.max(f.right - b.right, b.left - f.left))}px outside its box` });
       }
       return out;
     }),
