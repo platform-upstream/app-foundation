@@ -119,6 +119,7 @@ test.describe('surfaces', () => {
     for (const route of ['kit', 'home']) {
       await open(page, `brand=omni&route=${route}&theme=light`);
       await page.evaluate(() => document.querySelector('.app-shell-main')!.scrollTo(0, 600));
+      await page.waitForSelector('.ds-topbar[data-collapsed]', { timeout: 3000 }).catch(() => {});
       await page.waitForTimeout(300);
       const band = await page.evaluate((fn) => {
         const color = eval(fn);

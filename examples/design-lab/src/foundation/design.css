@@ -643,7 +643,12 @@
   .ds-segment__option:focus-visible { outline-offset: calc(-1 * var(--ds-border-2)); }
   .ds-segment--wide .ds-segment__option { padding: var(--ds-space-0) var(--ds-space-2); }
   /* On a phone the options share the width: little side padding, so "Übersicht" fits four to a 375 row */
-  @media (width < 744px) { .ds-segment__option { padding-inline: var(--ds-space-4); } }
+  /* A phone: options size closer to their words (no "Übersi…" at 375), the outer text keeps 8 to the box */
+  @media (width < 744px) {
+    .ds-segment__option { padding-inline: var(--ds-space-4); }
+    .ds-segment__option:nth-child(1 of .ds-segment__option) { padding-inline-start: calc(var(--ds-space-8) - var(--ds-segment-inset)); }
+    .ds-segment__option:nth-last-child(1 of .ds-segment__option) { padding-inline-end: calc(var(--ds-space-8) - var(--ds-segment-inset)); }
+  }
   @media (width < 360px) { .ds-segment--wide { margin: var(--ds-space-0) calc(var(--ds-space-8) - var(--ds-page-margin)); } }
   /* Inline (a period at a figure, a tool in a section head): --ds-control-sm, as wide as its words,
      on the phone too; it wraps under the label instead of filling. */
@@ -807,7 +812,9 @@
   .ds-hero__actions > .ds-btn { min-height: var(--ds-control-lg); }
   /* Beside the sidebar the actions stay at the title block: the title column is as wide as the
      title (at most the reading measure), the actions follow it, not the far window edge */
-  @media (width >= 900px) { .ds-hero:has(> .ds-hero__actions) { grid-template-columns: fit-content(var(--ds-measure)) auto; justify-content: start; column-gap: var(--ds-space-24); } }
+  /* A detail page: the actions follow the title (at most the measure wide), not the window edge;
+     in a split detail they keep the box edge */
+  @media (width >= 900px) { .ds-hero:has(> .ds-hero__actions):not(.ds-split__detail .ds-hero) { grid-template-columns: fit-content(var(--ds-measure)) auto; justify-content: start; column-gap: var(--ds-space-24); } }
   .ds-hero:has(> .ds-hero__actions) > :not(.ds-hero__actions) { grid-column: 1; }
   .ds-hero__actions { grid-column: 2; grid-row: 1 / span 2; align-self: start; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--ds-action-gap); }
   /* A hero amount under the title is a figure in ink, not muted text */
