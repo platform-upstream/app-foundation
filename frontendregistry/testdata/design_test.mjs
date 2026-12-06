@@ -53,6 +53,28 @@ const { formatAmount, amountTone, MASKED_AMOUNT, sanitizeBrand, applyBrand, BRAN
   const root = { style: { setProperty: (k, v) => set.set(k, v) } };
   assert.deepEqual(applyBrand({ '--brand-core': '#1f6feb', '--brand-text': 'expression(alert(1))' }, root), ['--brand-core']);
   assert.deepEqual([...set], [['--brand-core', '#1f6feb']]);
+  // Presets: a brand's shape, list and density become data-ds-* on <html>; the standard removes it
+  const attrs = new Map([['data-ds-list', 'grouped']]);
+  const root2 = { style: { setProperty() {} }, setAttribute: (k, v) => attrs.set(k, v), removeAttribute: (k) => attrs.delete(k) };
+  applyBrand({ '--brand-shape': 'soft', '--brand-list': 'flat', '--brand-density': 'huge' }, root2);
+  assert.deepEqual([...attrs], [['data-ds-shape', 'soft']]);
+}
+
+// Breakpoints and the box-over-page lightness step (Kit and matrix check)
+{
+  const { BREAKPOINTS, breakpointOf, lightness, lightnessGap, BOX_GAP } = core;
+  assert.deepEqual(BREAKPOINTS, { narrow: 360, tablet: 744, desk: 900, split: 1024, wide: 1240 });
+  assert.equal(breakpointOf(320), 'phone');
+  assert.equal(breakpointOf(820), 'tablet');
+  assert.equal(breakpointOf(1180), 'split');
+  assert.equal(breakpointOf(1440), 'wide');
+  assert.equal(Math.round(lightness('#ffffff')), 100);
+  assert.equal(Math.round(lightness('#000000')), 0);
+  assert.ok(lightnessGap('#ffffff', '#f6f7f9') >= BOX_GAP.light, 'white box on the default page');
+  assert.ok(lightnessGap('#ffffff', '#f7f6f2') >= BOX_GAP.light, 'white box on the warm page');
+  assert.ok(lightnessGap('#1a1b1f', '#0d0e11') >= BOX_GAP.dark, 'dark box over the dark page');
+  assert.ok(lightnessGap('#31312f', '#262624') >= BOX_GAP.dark, 'warm dark box');
+  assert.ok(lightnessGap('#30302e', '#262624') < BOX_GAP.dark, 'the old warm dark box was too close');
 }
 
 // Contrast: WCAG ratios and the palette promise of the docs (Paper, Finance, Omni in light).

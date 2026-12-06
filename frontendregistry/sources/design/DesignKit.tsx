@@ -8,9 +8,9 @@
 //     const { titleRef, collapsed } = useLargeTitle();
 //     return <AppShell topBar={<TopBar title="Kit" collapsed={collapsed} />}><DesignKit titleRef={titleRef} logo={…} /></AppShell>;
 //   }
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref, type RefObject } from 'react';
 import { toast } from './toast.js';
-import { checkPalette, contrastRatio, resolveColor, type ContrastCheck } from './design-core.js';
+import { BOX_GAP, checkPalette, contrastRatio, lightnessGap, resolveColor, type ContrastCheck } from './design-core.js';
 import {
   Amount, Badge, Button, Chip, ChipRow, ContextMenu, DayHead, EmptyState, Field, Group, Hero, Icon, IconChip, InfoTip,
   Initials, KeyValue, KiPlace, ListSheet, MonthHead, Progress, Row, Search, SectionHead, Segment, SelectField, SkeletonGroup,
@@ -30,7 +30,7 @@ const PALETTE_TOKENS = {
   surface: '--ds-color-bg-surface',
 } as const;
 
-function useContrast(scope: RefObject<HTMLElement | null>, key: unknown): ContrastCheck[] {
+function useContrast(scope: RefObject<HTMLElement | null>, key: unknown, mode: 'light' | 'dark'): ContrastCheck[] {
   const [checks, setChecks] = useState<ContrastCheck[]>([]);
   useEffect(() => {
     const el = scope.current;
@@ -48,8 +48,11 @@ function useContrast(scope: RefObject<HTMLElement | null>, key: unknown): Contra
       const ratio = Math.round(contrastRatio(c(fg as string), c(bg as string)) * 100) / 100;
       return { pair: pair as string, ratio, min: min as number, ok: ratio >= (min as number) };
     });
-    setChecks([...checkPalette(p), ...extra]);
-  }, [scope, key]);
+    // Box over page: the box lighter by at least 2.5 L* (light) or 5 L* (dark), never the same tone
+    const gap = Math.round(lightnessGap(p.surface, p.page) * 10) / 10;
+    const box: ContrastCheck = { pair: 'surface over page (ΔL*)', ratio: gap, min: BOX_GAP[mode], ok: gap >= BOX_GAP[mode] };
+    setChecks([...checkPalette(p), ...extra, box]);
+  }, [scope, key, mode]);
   return checks;
 }
 
@@ -60,7 +63,7 @@ function ContrastTable({ checks, label }: { checks: ContrastCheck[]; label: stri
       {checks.map((c) => (
         <div key={c.pair} className="ds-kv__row">
           <span className="ds-kv__label">{c.pair}</span>
-          <span className="ds-kv__value"><Status tone={c.ok ? 'positive' : 'negative'} icon={c.ok ? 'check' : 'x'}>{c.ratio.toFixed(2)} / {c.min}</Status></span>
+          <span className="ds-kv__value"><Status tone={c.ok ? 'positive' : 'negative'} icon={c.ok ? 'check' : 'x'}>{c.ratio.toFixed(c.pair.includes('ΔL*') ? 1 : 2)} / {c.min}</Status></span>
         </div>
       ))}
       <div className="ds-kv__row"><span className="ds-kv__label">{label}</span><span className="ds-kv__value">{failed === 0 ? 'AA ok' : `${failed} unter AA`}</span></div>
@@ -106,16 +109,30 @@ export interface DesignKitProps {
   /** The sample brand that proves the font override (no font is loaded: local fonts only). */
   fontSample?: { display: string; body?: string; numeric?: string };
   /** From useLargeTitle(): the top bar shows the title once the large title scrolls away. */
-  titleRef?: RefObject<HTMLDivElement | null>;
+  titleRef?: Ref<HTMLDivElement>;
 }
 
 export function DesignKit({ logo, title = 'Kit', titleRef, fontSample = { display: "'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif", numeric: "ui-monospace, 'SF Mono', Menlo, monospace" } }: DesignKitProps) {
   const lightRef = useRef<HTMLDivElement>(null);
   const darkRef = useRef<HTMLDivElement>(null);
   const [theme, setTheme] = useState<'light' | 'dark' | 'system'>(() => (document.documentElement.dataset.theme as 'light' | 'dark' | 'system') ?? 'light');
-  useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
-  const lightChecks = useContrast(lightRef, theme);
-  const darkChecks = useContrast(darkRef, theme);
+  // The mode switch sets data-theme and color-scheme together (an inline color-scheme from a
+  // pre-paint script would otherwise win over data-theme); both go back on leaving the kit.
+  useEffect(() => {
+    const root = document.documentElement;
+    const before = { theme: root.dataset.theme, scheme: root.style.colorScheme };
+    return () => {
+      if (before.theme == null) delete root.dataset.theme; else root.dataset.theme = before.theme;
+      root.style.colorScheme = before.scheme;
+    };
+  }, []);
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.theme = theme;
+    root.style.colorScheme = theme === 'system' ? '' : theme;
+  }, [theme]);
+  const lightChecks = useContrast(lightRef, theme, 'light');
+  const darkChecks = useContrast(darkRef, theme, 'dark');
   const [busy, setBusy] = useState(true);
   const [tab, setTab] = useState('alle');
   const [query, setQuery] = useState('');
@@ -187,7 +204,7 @@ export function DesignKit({ logo, title = 'Kit', titleRef, fontSample = { displa
           <div id="kit-accounts">
             <Group lead40>
               <Row lead={<IconChip size="md" logo={<Icon name="landmark" />} label="Bank" />} title="Privatkonto" subtitle={['Bank', 'CH93 …']} value={<Amount value={8240.1} />} href="#" />
-              <Row lead={<Initials name="Lena Muster" />} title="Lena" subtitle="Gemeinsam" value={<Amount value={10000} />} end={<ContextMenu label="Aktionen für Lena" groups={[[{ label: 'Umbenennen', icon: 'pencil', onSelect: () => toast('Umbenennen') }], [{ label: 'Entfernen', icon: 'trash', tone: 'negative', onSelect: () => toast('Entfernt') }]]} />} />
+              <Row lead={<Initials name="Alex Beispiel" />} title="Alex" subtitle="Gemeinsam" value={<Amount value={10000} />} end={<ContextMenu label="Aktionen für Alex" groups={[[{ label: 'Umbenennen', icon: 'pencil', onSelect: () => toast('Umbenennen') }], [{ label: 'Entfernen', icon: 'trash', tone: 'negative', onSelect: () => toast('Entfernt') }]]} />} />
               <Row title="Wischen (links und rechts)" subtitle="Touch: Zeile ziehen" swipe={{ start: [{ label: 'Erledigt', icon: 'check', tone: 'positive', onAction: () => toast('Erledigt') }], end: [{ label: 'Morgen', icon: 'clock', tone: 'warning', onAction: () => toast('Morgen') }, { label: 'Löschen', icon: 'trash', tone: 'negative', onAction: () => toast('Gelöscht') }] }} />
               <Row title="Rechnung Strom" subtitle="fällig in 3 Tagen" metaLine={<span>Energie AG · 4. Jan.</span>} value={<Amount value={-142.3} />} actions={<><TextAction inline>Bezahlt</TextAction><TextAction inline muted>Später</TextAction></>} />
             </Group>

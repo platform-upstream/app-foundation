@@ -3,6 +3,7 @@
 // classes of design.css and hold no look values: sizes, colours and timing are tokens. Copy is the
 // app's: every visible or accessible word comes in as a prop.
 import {
+  isValidElement,
   useCallback,
   useEffect,
   useId,
@@ -14,13 +15,16 @@ import {
   type CSSProperties,
   type InputHTMLAttributes,
   type KeyboardEvent as ReactKeyboardEvent,
+  type ReactElement,
   type ReactNode,
   type RefObject,
   type TextareaHTMLAttributes,
 } from 'react';
 import { ICONS, type IconName } from './design-icons.js';
 import {
+  BREAKPOINTS,
   LONG_PRESS_MS,
+  breakpointOf,
   MASKED_AMOUNT,
   SWIPE_SLOP,
   formatAmount,
@@ -31,6 +35,7 @@ import {
   swipeRelease,
   writeToggle,
   type AmountTone,
+  type Breakpoint,
 } from './design-core.js';
 import { useScrollEdges } from './scroll-edges.js';
 import { useSheet, useSheetDrag } from './useSheet.js';
@@ -51,9 +56,28 @@ export interface IconProps {
   extra?: Record<string, string>;
 }
 
-/** A Lucide stroke icon (design-icons.ts). Markup is from the static set, never from data. */
+const registered: Record<string, string> = {};
+/** Adds app-owned glyphs (24-grid stroke SVG inner markup, from the app's code, never from data)
+ *  to every Icon, so a row, tab or chip can name them like the built-in set. Call once at start. */
+export function registerIcons(glyphs: Record<string, string>): void {
+  Object.assign(registered, glyphs);
+}
+
+/** What an icon prop takes: a name (built-in or registered) or a ready element (an app's own SVG
+ *  component); an element is rendered as it is. */
+export type IconLike = IconName | string | ReactElement;
+/** Renders an icon prop: a name as <Icon>, an element unchanged. */
+export function renderIcon(icon: IconLike | undefined, className?: string): ReactNode {
+  if (icon == null || icon === '') return null;
+  if (isValidElement(icon)) return icon;
+  return <Icon name={icon as string} className={className} />;
+}
+
+/** A Lucide stroke icon (design-icons.ts) or a registered glyph. Markup is from the static set,
+ *  never from data. An unknown name renders empty (and warns in development). */
 export function Icon({ name, className, label, extra }: IconProps) {
-  const inner = extra?.[name] ?? (ICONS as Record<string, string>)[name] ?? '';
+  const inner = extra?.[name] ?? registered[name] ?? (ICONS as Record<string, string>)[name] ?? '';
+  if (!inner && typeof console !== 'undefined' && (import.meta as { env?: { DEV?: boolean } }).env?.DEV) console.warn(`design: unknown icon "${name}" (registerIcons or a ReactElement)`);
   return (
     <svg
       className={cx('ds-i', className)}
@@ -110,7 +134,7 @@ export function Amount({ value, unit, unitFirst, tone, masked = false, alt, hero
 export type ChipColor = 'accent' | 'neutral' | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
 export interface IconChipProps {
-  icon?: IconName | string;
+  icon?: IconLike;
   /** Text instead of an icon (initials, a number); white on the fill. */
   text?: string;
   /** A data slot, accent or neutral; or `fill` (a CSS colour token, e.g. var(--area-3)) with `on`. */
@@ -142,7 +166,7 @@ export function IconChip({ icon, text, color, fill, on, size, round, outline, lo
       aria-label={label}
       aria-hidden={label ? undefined : true}
     >
-      {logo ?? (icon ? <Icon name={icon} extra={extraIcons} /> : text)}
+      {logo ?? (icon ? (isValidElement(icon) ? icon : <Icon name={icon as string} extra={extraIcons} />) : text)}
     </span>
   );
 }
@@ -180,7 +204,7 @@ export interface GroupProps {
   children: ReactNode;
   /** Separators from the row edge (rows without a lead). */
   flush?: boolean;
-  /** Lead column 40 (people, logos) instead of 44. */
+  /** No longer changes anything: every lead sits in the one 44 column (kept for old call sites). */
   lead40?: boolean;
   /** Rows at least 60 high. */
   tall?: boolean;
@@ -191,7 +215,7 @@ export interface GroupProps {
 /** A calm surface of rows (a <ul>; Row renders the <li>). Nothing in a group is a card again. */
 export function Group({ children, flush, lead40, tall, label, className }: GroupProps) {
   return (
-    <ul className={cx('ds-group', flush && 'ds-group--flush', lead40 && 'ds-group--lead-40', tall && 'ds-group--60', className)} aria-label={label}>
+    <ul className={cx('ds-group', flush && 'ds-group--flush', tall && 'ds-group--60', className)} aria-label={label} data-lead40={lead40 ? '' : undefined}>
       {children}
     </ul>
   );
@@ -199,7 +223,7 @@ export function Group({ children, flush, lead40, tall, label, className }: Group
 
 export interface SwipeAction {
   label: string;
-  icon?: IconName | string;
+  icon?: IconLike;
   tone?: 'negative' | 'positive' | 'accent' | 'warning' | 'neutral';
   onAction: () => void;
 }
@@ -219,8 +243,16 @@ export interface RowProps {
   end?: ReactNode;
   href?: string;
   onClick?: () => void;
-  /** A chevron at the end; default on for links and buttons, off when `end` is given. */
+  /** A chevron at the end: only where it says "more of this" (the show-all row, a row that opens a
+   *  list); off by default, on for `more`. */
   chevron?: boolean;
+  /** One button at the row's end (a sibling of the row, never nested; same look in every group):
+   *  a Button with size="small", variant secondary. The entry's hover covers it. */
+  endAction?: ReactNode;
+  /** A check row: the row is a checkbox with the check in the lead column. */
+  check?: { checked: boolean; onChange: (checked: boolean) => void };
+  /** A switch row: the row is a switch with the switch at the end. */
+  toggle?: { checked: boolean; onChange: (checked: boolean) => void };
   /** Bold title and a dot before it. */
   unread?: boolean;
   /** Title over up to three lines. */
@@ -248,9 +280,11 @@ export interface RowProps {
 }
 
 export function Row(props: RowProps) {
-  const { title, subtitle, lead, value, valueTone, meta, metaTone, end, href, onClick, unread, wrap, size, metaLine, expanded, actions, after, swipe, flush, more, link, className, id } = props;
-  const interactive = href != null || onClick != null;
-  const chevron = props.chevron ?? (interactive && end == null && expanded == null);
+  const { title, subtitle, value, valueTone, meta, metaTone, href, unread, wrap, size, metaLine, expanded, actions, after, swipe, flush, more, link, className, id, endAction, check, toggle } = props;
+  const lead = check ? <span className="ds-check" aria-hidden="true"><Icon name="check" /></span> : props.lead;
+  const end = toggle ? <span className="ds-switch" aria-hidden="true"><span /></span> : props.end;
+  const onClick = check ? () => check.onChange(!check.checked) : toggle ? () => toggle.onChange(!toggle.checked) : props.onClick;
+  const chevron = props.chevron ?? more === true;
   const subtitleParts = Array.isArray(subtitle) ? subtitle.filter((p) => p != null && p !== '') : subtitle != null ? [subtitle] : [];
   const rowClass = cx('ds-row', lead == null && 'ds-row--nolead', size && `ds-row--${size}`, metaLine != null && 'ds-row--grid', unread && 'ds-row--unread', more && 'ds-row--more', className);
   const content = (
@@ -280,16 +314,18 @@ export function Row(props: RowProps) {
   let row: ReactNode;
   if (href != null && link) row = link({ href, className: rowClass, children: content });
   else if (href != null) row = <a href={href} className={rowClass} id={id} onClick={onClick}>{content}</a>;
+  else if (check || toggle) row = <button type="button" className={rowClass} id={id} role={check ? 'checkbox' : 'switch'} aria-checked={(check ?? toggle)!.checked} onClick={onClick}>{content}</button>;
   else if (onClick != null) row = <button type="button" className={rowClass} id={id} onClick={onClick} aria-expanded={expanded}>{content}</button>;
   else row = <div className={rowClass} id={id}>{content}</div>;
 
   const swipeRef = useRef<HTMLLIElement>(null);
   useSwipe(swipeRef, swipe);
   return (
-    <li ref={swipeRef} className={cx(flush && 'ds-li--flush', swipe && 'ds-li--swipe')}>
+    <li ref={swipeRef} className={cx(flush && 'ds-li--flush', swipe && 'ds-li--swipe', endAction != null && 'ds-li--action')}>
       {swipe?.start && swipe.start.length > 0 && <SwipeActs side="start" actions={swipe.start} />}
       {swipe?.end && swipe.end.length > 0 && <SwipeActs side="end" actions={swipe.end} />}
       {row}
+      {endAction != null && <div className="ds-row__action">{endAction}</div>}
       {(actions != null || after != null) && (
         <div className="ds-row-after">
           {actions != null && <div className="ds-row-actions">{actions}</div>}
@@ -305,7 +341,7 @@ function SwipeActs({ side, actions }: { side: 'start' | 'end'; actions: SwipeAct
     <div className={cx('ds-swipe__acts', side === 'start' && 'ds-swipe__acts--start')} data-side={side}>
       {actions.map((a) => (
         <button key={a.label} type="button" className="ds-swipe__btn" data-tone={a.tone} tabIndex={-1} onClick={a.onAction}>
-          {a.icon && <Icon name={a.icon} />}
+          {renderIcon(a.icon)}
           <span>{a.label}</span>
         </button>
       ))}
@@ -328,6 +364,7 @@ export function useSwipe(ref: RefObject<HTMLLIElement | null>, swipe: RowProps['
     let start: { x: number; y: number; t: number; id: number; base: number } | null = null;
     let decided: 'x' | 'y' | null = null;
     let offset = 0;
+    let raw = 0;
     let last = { x: 0, t: 0 };
     const widths = () => {
       const s = li.querySelector<HTMLElement>('[data-side="start"]');
@@ -358,7 +395,8 @@ export function useSwipe(ref: RefObject<HTMLLIElement | null>, swipe: RowProps['
         }
       }
       if (decided !== 'x') return;
-      set(swipeOffset(start.base + dx, widths()));
+      raw = start.base + dx;
+      set(swipeOffset(raw, widths()));
       last = { x: e.clientX, t: e.timeStamp };
     };
     const up = (e: PointerEvent) => {
@@ -370,7 +408,8 @@ export function useSwipe(ref: RefObject<HTMLLIElement | null>, swipe: RowProps['
       li.removeAttribute('data-swiping');
       if (!wasX) return;
       const w = widths();
-      const result = swipeRelease(offset, velocity, { ...w, rowWidth: li.offsetWidth });
+      // The release decides on the finger's real path, not the damped offset (a long pull commits)
+      const result = swipeRelease(raw, velocity, { ...w, rowWidth: li.offsetWidth });
       if (result.commit) {
         set(0);
         const list = result.commit === 'end' ? actions.current?.end : actions.current?.start;
@@ -387,6 +426,13 @@ export function useSwipe(ref: RefObject<HTMLLIElement | null>, swipe: RowProps['
         set(0);
       }
     };
+    // An open row closes when the page scrolls or a finger goes down anywhere else
+    const elsewhere = (e: Event) => {
+      if (offset !== 0 && !(e.target instanceof Node && li.contains(e.target))) set(0);
+    };
+    const scrolled = () => { if (offset !== 0 && !start) set(0); };
+    document.addEventListener('pointerdown', elsewhere, true);
+    document.addEventListener('scroll', scrolled, true);
     li.addEventListener('pointerdown', down);
     li.addEventListener('pointermove', move);
     li.addEventListener('pointerup', up);
@@ -398,6 +444,8 @@ export function useSwipe(ref: RefObject<HTMLLIElement | null>, swipe: RowProps['
       li.removeEventListener('pointerup', up);
       li.removeEventListener('pointercancel', up);
       li.removeEventListener('click', clickCapture, true);
+      document.removeEventListener('pointerdown', elsewhere, true);
+      document.removeEventListener('scroll', scrolled, true);
     };
   }, [ref, enabled]);
 }
@@ -492,7 +540,7 @@ export interface ChipProps {
   children: ReactNode;
   selected?: boolean;
   count?: ReactNode;
-  icon?: IconName | string;
+  icon?: IconLike;
   /** Opens a choice (a list sheet): a chevron after the text. */
   menu?: boolean;
   /** A removable chip (a recognised search word); the label names the action. */
@@ -514,7 +562,7 @@ export function Chip({ children, selected, count, icon, menu, onRemove, removeLa
       onClick={removable ? onRemove : onClick}
     >
       <span className="ds-chip__pill">
-        {icon && <Icon name={icon} />}
+        {renderIcon(icon)}
         <span>{children}</span>
         {count != null && <span className="ds-chip__count">{count}</span>}
         {menu && <Icon name="chevD" />}
@@ -557,8 +605,10 @@ export function Tabs({ items, value, onChange, label, idBase }: { items: TabsIte
       <div ref={ref} className="ds-tabs edge-fade" role="tablist" aria-label={label} onKeyDown={key}>
         {items.map((t) => (
           <button key={t.id} id={`${base}-${t.id}`} type="button" role="tab" className="ds-tabs__tab" aria-selected={t.id === value} tabIndex={t.id === value ? 0 : -1} onClick={() => onChange(t.id)}>
-            <span>{t.label}</span>
-            {t.count != null && <span className="ds-tabs__count">{t.count}</span>}
+            <span className="ds-tabs__label">
+              <span data-label={typeof t.label === 'string' ? t.label : undefined}>{t.label}</span>
+              {t.count != null && <span className="ds-tabs__count">{t.count}</span>}
+            </span>
           </button>
         ))}
       </div>
@@ -573,16 +623,19 @@ export interface SegmentProps<T extends string> {
   label: string;
   /** In a section head: smaller pill, same 44 target. */
   small?: boolean;
+  /** Beside a label (a figure's period): --ds-control-sm high and as wide as its words, on the
+   *  phone too. */
+  inline?: boolean;
   /** Many options (up to 7): tighter, almost edge to edge below 360. */
   wide?: boolean;
   className?: string;
 }
 
-export function Segment<T extends string>({ options, value, onChange, label, small, wide, className }: SegmentProps<T>) {
+export function Segment<T extends string>({ options, value, onChange, label, small, inline, wide, className }: SegmentProps<T>) {
   const index = Math.max(0, options.findIndex((o) => o.value === value));
   const style: Vars = { '--ds-seg-n': options.length, '--ds-seg-i': index };
   return (
-    <div className={cx('ds-segment', small && 'ds-segment--sm', wide && 'ds-segment--wide', className)} role="group" aria-label={label} style={style}>
+    <div className={cx('ds-segment', small && 'ds-segment--sm', inline && 'ds-segment--inline', wide && 'ds-segment--wide', className)} role="group" aria-label={label} style={style}>
       <span className="ds-segment__thumb" aria-hidden="true" />
       {options.map((o) => (
         <button key={o.value} type="button" className="ds-segment__option" aria-pressed={o.value === value} onClick={() => onChange(o.value)}><span className="ds-segment__label">{o.label}</span></button>
@@ -715,12 +768,12 @@ export function Slider({ label, value, min, max, step, onChange, valueText, help
 
 export type ButtonVariant = 'primary' | 'ink' | 'secondary' | 'tinted' | 'quiet' | 'danger' | 'danger-quiet';
 
-type ButtonOwn = { variant?: ButtonVariant; size?: 'compact' | 'small'; block?: boolean; icon?: IconName | string; busy?: boolean; children?: ReactNode };
+type ButtonOwn = { variant?: ButtonVariant; size?: 'compact' | 'small'; block?: boolean; icon?: IconLike; busy?: boolean; children?: ReactNode };
 
 export function Button({ variant = 'secondary', size, block, icon, busy, className, children, type = 'button', ...rest }: ButtonOwn & ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button type={type} className={cx('ds-btn', `ds-btn--${variant}`, size && `ds-btn--${size}`, block && 'ds-btn--block', className)} aria-busy={busy || undefined} {...rest}>
-      {busy ? <Icon name="loader" className="ds-spin" /> : icon && <Icon name={icon} />}
+      {busy ? <Icon name="loader" className="ds-spin" /> : renderIcon(icon)}
       {children}
     </button>
   );
@@ -729,22 +782,24 @@ export function Button({ variant = 'secondary', size, block, icon, busy, classNa
 export function ButtonLink({ variant = 'secondary', size, block, icon, className, children, ...rest }: Omit<ButtonOwn, 'busy'> & AnchorHTMLAttributes<HTMLAnchorElement>) {
   return (
     <a className={cx('ds-btn', `ds-btn--${variant}`, size && `ds-btn--${size}`, block && 'ds-btn--block', className)} {...rest}>
-      {icon && <Icon name={icon} />}
+      {renderIcon(icon)}
       {children}
     </a>
   );
 }
 
-export function TextAction({ icon, muted, inline, className, children, href, onClick }: { icon?: IconName | string; muted?: boolean; inline?: boolean; className?: string; children: ReactNode; href?: string; onClick?: () => void }) {
+export function TextAction({ icon, muted, inline, className, children, href, onClick }: { icon?: IconLike; muted?: boolean; inline?: boolean; className?: string; children: ReactNode; href?: string; onClick?: () => void }) {
   const cls = cx('ds-textaction', muted && 'ds-textaction--muted', inline && 'ds-textaction--inline', className);
-  const inner = <>{icon && <Icon name={icon} />}<span>{children}</span></>;
+  const inner = <>{renderIcon(icon)}<span>{children}</span></>;
   return href != null ? <a className={cls} href={href} onClick={onClick}>{inner}</a> : <button type="button" className={cls} onClick={onClick}>{inner}</button>;
 }
 
-/** Detail pages: a slot above (what comes next) and two or three buttons, in the AppShell footer. */
-export function ActionBar({ above, children, className }: { above?: ReactNode; children: ReactNode; className?: string }) {
+/** Detail pages: a slot above (what comes next) and two or three buttons, in the AppShell footer.
+ *  `phoneOnly`: from the desk breakpoint the foot disappears; the page shows the same actions in
+ *  its head (TopBar `tools`, Hero `actions`). */
+export function ActionBar({ above, children, phoneOnly, className }: { above?: ReactNode; children: ReactNode; phoneOnly?: boolean; className?: string }) {
   return (
-    <div className={cx('ds-actionbar', className)}>
+    <div className={cx('ds-actionbar', phoneOnly && 'ds-actionbar--phone', className)}>
       {above != null && <div className="ds-actionbar__above">{above}</div>}
       <div className="ds-actionbar__buttons">{children}</div>
     </div>
@@ -758,8 +813,8 @@ export function Badge({ count, label, tone }: { count: number; label: string; to
   return <span className={cx('ds-badge', tone && `ds-badge--${tone}`)} role="img" aria-label={label}>{count > 99 ? '99+' : count}</span>;
 }
 
-export function Status({ tone, icon, children }: { tone?: 'accent' | Tone; icon?: IconName | string; children: ReactNode }) {
-  return <span className="ds-status" data-tone={tone}>{icon && <Icon name={icon} />}{children}</span>;
+export function Status({ tone, icon, children }: { tone?: 'accent' | Tone; icon?: IconLike; children: ReactNode }) {
+  return <span className="ds-status" data-tone={tone}>{renderIcon(icon)}{children}</span>;
 }
 
 export function Stamp({ tone, children }: { tone?: 'accent' | Tone; children: ReactNode }) {
@@ -855,10 +910,10 @@ export function KeyValue({ items, label, className }: { items: KeyValueItem[]; l
 
 // ================================================================ Empty, loading
 
-export function EmptyState({ icon = 'inbox', title, text, action }: { icon?: IconName | string; title?: ReactNode; text: ReactNode; action?: ReactNode }) {
+export function EmptyState({ icon = 'inbox', title, text, action }: { icon?: IconLike; title?: ReactNode; text: ReactNode; action?: ReactNode }) {
   return (
     <div className="ds-empty">
-      <Icon name={icon} />
+      {renderIcon(icon)}
       {title != null && <p className="ds-empty__title">{title}</p>}
       <p className="ds-empty__text">{text}</p>
       {action}
@@ -947,7 +1002,7 @@ export function InfoTip({ label, title, children }: { label: string; title?: Rea
 
 export interface MenuItem {
   label: string;
-  icon?: IconName | string;
+  icon?: IconLike;
   /** negative for a destructive entry (red, at the end). */
   tone?: 'negative';
   disabled?: boolean;
@@ -1045,7 +1100,7 @@ export function ContextMenu({ label, groups, target, trigger, className }: Conte
             {g.map((it) => (
               <button key={it.label} type="button" role="menuitem" className="ds-menu__item" data-tone={it.tone} aria-disabled={it.disabled || undefined} tabIndex={-1} onClick={() => { close(); it.onSelect(); }}>
                 <span>{it.label}</span>
-                {it.icon && <Icon name={it.icon} />}
+                {renderIcon(it.icon)}
               </button>
             ))}
           </div>
@@ -1074,8 +1129,9 @@ export interface SheetProps {
 export function Sheet({ open, onClose, title, closeLabel, tall, children, foot, className }: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  // Drag to close where the sheet sits at the bottom (below the wide breakpoint token).
-  const [below] = useState(() => (typeof document === 'undefined' ? undefined : resolveLength('--ds-bp-wide') || undefined));
+  // Drag to close where the sheet sits at the bottom (below the tablet breakpoint; above it the
+  // sheet is a centred dialog).
+  const [below] = useState(() => (typeof document === 'undefined' ? undefined : resolveLength('--ds-bp-tablet') || BREAKPOINTS.tablet));
   useSheet(ref, open, onClose);
   useSheetDrag(ref, { onClose, below });
   return (
@@ -1130,7 +1186,7 @@ export interface KiPlaceProps {
   busyText?: ReactNode;
   /** Words when done (the result or the way in). */
   children: ReactNode;
-  icon?: IconName | string;
+  icon?: IconLike;
   href?: string;
   onClick?: () => void;
   /** A slim pill (an input or a link) instead of a card. */
@@ -1141,7 +1197,7 @@ export interface KiPlaceProps {
 export function KiPlace({ busy, busyText, children, icon = 'zap', href, onClick, pill, className }: KiPlaceProps) {
   const inner = (
     <>
-      <Icon name={icon} />
+      {renderIcon(icon)}
       {busyText != null && <span data-ki-busy="">{busyText}</span>}
       <span data-ki-done={busyText != null ? '' : undefined}>{children}</span>
     </>
@@ -1185,4 +1241,110 @@ export function Prose({ children, className }: { children: ReactNode; className?
 /** The toast module's region in this look. */
 export function Toasts({ label }: { label: string }) {
   return <ToastRegion className="ds-toasts" toastClassName="ds-toast" label={label} />;
+}
+
+// ================================================================ Leads drawn by the module
+
+/** A calendar sheet as a row lead (a date: appointment, due date): the month small in the app
+ *  colour, the day under it; fits the 44 lead column. */
+export function CalendarLead({ month, day, label }: { month: ReactNode; day: ReactNode; label?: string }) {
+  return (
+    <span className="ds-datelead" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
+      <span className="ds-datelead__month">{month}</span>
+      <span className="ds-datelead__day">{day}</span>
+    </span>
+  );
+}
+
+/** A page preview as a row lead (a document): a thumbnail when there is one, else drawn lines. */
+export function PageLead({ src, label }: { src?: string; label?: string }) {
+  return (
+    <span className="ds-pagelead" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
+      {src ? <img src={src} alt="" /> : <><span /><span /><span /><span /><span /></>}
+    </span>
+  );
+}
+
+// ================================================================ Layout: breakpoint, figure, views, table, split
+
+/** The current layout breakpoint (BREAKPOINTS in design-core, the --ds-bp-* tokens), followed on
+ *  resize. Layout itself is CSS; this is for what CSS cannot switch (segment or tabs, list or
+ *  list with detail). */
+export function useBreakpoint(): Breakpoint {
+  const [bp, setBp] = useState<Breakpoint>(() => (typeof window === 'undefined' ? 'phone' : breakpointOf(window.innerWidth)));
+  useLayoutEffect(() => {
+    const read = () => setBp(breakpointOf(window.innerWidth));
+    read();
+    window.addEventListener('resize', read);
+    return () => window.removeEventListener('resize', read);
+  }, []);
+  return bp;
+}
+
+/** A figure: its label with tools on one line (an inline Segment for the period), the value, a
+ *  change and a course (Spark) under it. */
+export function Figure({ label, tools, value, delta, children, className }: { label: ReactNode; tools?: ReactNode; value: ReactNode; delta?: ReactNode; children?: ReactNode; className?: string }) {
+  return (
+    <section className={cx('ds-figure', className)}>
+      <div className="ds-figure__head">
+        <h2 className="ds-figure__label">{label}</h2>
+        {tools}
+      </div>
+      <div>{value}</div>
+      {delta != null && <p className="ds-figure__delta">{delta}</p>}
+      {children}
+    </section>
+  );
+}
+
+/** Views of one page: a segment on a phone and an upright tablet, text tabs from the desk
+ *  breakpoint (a segment wider than its words looks lost there). */
+export function ViewSwitch({ items, value, onChange, label, idBase }: { items: Array<{ id: string; label: string; count?: ReactNode }>; value: string; onChange: (id: string) => void; label: string; idBase?: string }) {
+  const bp = useBreakpoint();
+  if (bp === 'phone' || bp === 'tablet') {
+    return <Segment label={label} value={value} onChange={onChange} options={items.map((i) => ({ value: i.id, label: i.label }))} wide={items.length > 4} />;
+  }
+  return <Tabs label={label} value={value} onChange={onChange} items={items} idBase={idBase} />;
+}
+
+export interface TableColumn<R> {
+  id: string;
+  head: ReactNode;
+  cell: (row: R) => ReactNode;
+  /** Figures: right aligned, numeric font. */
+  num?: boolean;
+  /** Text that may wrap (a description). */
+  wrap?: boolean;
+}
+
+/** A table in a box (wide screens; a phone shows the same data as rows). The head stays in view
+ *  while the page scrolls. */
+export function Table<R>({ columns, rows, rowKey, label, onRow, className }: { columns: TableColumn<R>[]; rows: R[]; rowKey: (row: R) => string; label: string; onRow?: (row: R) => void; className?: string }) {
+  return (
+    <div className={cx('ds-table-wrap', className)}>
+      <table className="ds-table" aria-label={label}>
+        <thead>
+          <tr>{columns.map((c) => <th key={c.id} scope="col" data-num={c.num ? '' : undefined}>{c.head}</th>)}</tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={rowKey(r)} data-clickable={onRow ? '' : undefined} onClick={onRow ? () => onRow(r) : undefined}>
+              {columns.map((c) => <td key={c.id} data-num={c.num ? '' : undefined} className={c.wrap ? 'ds-table__wrap' : undefined}>{c.cell(r)}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** List and detail side by side from the split breakpoint; below it the list alone, or the detail
+ *  alone when `detailOnly` (the app's route opened one entry). */
+export function SplitView({ list, detail, detailOnly, label, className }: { list: ReactNode; detail: ReactNode; detailOnly?: boolean; label?: string; className?: string }) {
+  return (
+    <div className={cx('ds-split', className)}>
+      <div className="ds-split__list">{list}</div>
+      <section className="ds-split__detail" aria-label={label} data-alone={detailOnly ? '' : undefined}>{detail}</section>
+    </div>
+  );
 }

@@ -15,8 +15,10 @@ import (
 func TestDesignLayers(t *testing.T) {
 	tokens := stripComments(readSource(t, "sources/design/tokens.css"))
 	components := stripComments(readSource(t, "sources/design/components.css"))
-	if !strings.HasPrefix(strings.TrimSpace(tokens), "@layer foundation, design.tokens, design.components;") {
-		t.Fatal("tokens.css must declare the layer order foundation, design.tokens, design.components first")
+	// theme and base first: a Tailwind preflight (@layer base) loses against the components;
+	// design.brand between tokens and a11y: a brand file wins over defaults, user settings win over it.
+	if !strings.HasPrefix(strings.TrimSpace(tokens), "@layer theme, base, foundation, design.tokens, design.brand, design.a11y, design.components;") {
+		t.Fatal("tokens.css must declare the layer order theme, base, foundation, design.tokens, design.brand, design.a11y, design.components first")
 	}
 	if !strings.Contains(tokens, "@layer design.tokens {") || !strings.HasPrefix(strings.TrimSpace(components), "@layer design.components {") {
 		t.Fatal("tokens.css and components.css must sit wholly in their layers")
@@ -63,12 +65,19 @@ func TestDesignComponentsUseTokensOnly(t *testing.T) {
 	for _, m := range regexp.MustCompile(`--ds-bp-(\w+):\s*(\d+)px;`).FindAllStringSubmatch(tokens, -1) {
 		bp[m[2]] = m[1]
 	}
-	if len(bp) != 2 {
-		t.Fatalf("expected two breakpoint tokens, got %v", bp)
+	if len(bp) != 5 {
+		t.Fatalf("expected five breakpoint tokens (narrow, tablet, desk, split, wide), got %v", bp)
 	}
-	for _, m := range regexp.MustCompile(`@(?:media|container)[^{]*?\(width\s*[<>]=?\s*(\d+)px\)`).FindAllStringSubmatch(css, -1) {
+	for _, m := range regexp.MustCompile(`\((?:min-|max-)?width\s*(?:[<>]=?|:)\s*(\d+)px\)`).FindAllStringSubmatch(css, -1) {
 		if _, ok := bp[m[1]]; !ok {
 			t.Errorf("components.css: condition width %spx is not a --ds-bp-* token", m[1])
+		}
+	}
+	// The JS constants (useBreakpoint, Sheet) carry the same numbers.
+	core := readSource(t, "sources/design/design-core.ts")
+	for value, name := range bp {
+		if !regexp.MustCompile(`\b` + name + `:\s*` + value + `\b`).MatchString(core) {
+			t.Errorf("design-core.ts BREAKPOINTS lacks %s: %s", name, value)
 		}
 	}
 }
