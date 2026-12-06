@@ -36,6 +36,11 @@ import {
   placeAt,
   readToggle,
   resolveLength,
+  sliderFraction,
+  sliderKey,
+  sliderTicks,
+  sliderValueAt,
+  snapValue,
   swipeOffset,
   swipeRelease,
   writeToggle,
@@ -819,13 +824,183 @@ export function SelectField({ label, value, placeholder, onOpen, help, error, cl
   );
 }
 
-export function Slider({ label, value, min, max, step, onChange, valueText, help, className }: FieldFrame & { value: number; min: number; max: number; step?: number; onChange: (v: number) => void; valueText?: string }) {
-  const fid = useId();
-  const style: Vars = { '--ds-range': max > min ? (value - min) / (max - min) : 0 };
+export interface SliderProps extends FieldFrame {
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+  /** Every move while dragging or stepping (the value the slider shows). */
+  onChange?: (v: number) => void;
+  /** Once the gesture ends: on release, after the keys or −/+ rest, on blur. Save here. */
+  onCommit?: (v: number) => void;
+  /** The value as words (the big value next to the label and aria-valuetext); default `format`. */
+  valueText?: string;
+  /** Formats a value for the value and the scale ("2 %", "CHF 500"). */
+  format?: (v: number) => string;
+  /** Scale values under the track: true for round ones from min to max, or the values. */
+  scale?: boolean | number[];
+  /** A marked value on the track and the scale (the standard or the advice). */
+  mark?: number;
+  /** −/+ buttons for fine steps, with their spoken names. */
+  stepper?: { less: string; more: string };
+  disabled?: boolean;
+  id?: string;
+}
+
+/** Commit after the keys or the −/+ buttons rest this long. */
+export const SLIDER_COMMIT_MS = 400;
+/** How long a committed value stays shown when `value` does not follow (a save that failed). */
+export const SLIDER_HOLD_MS = 4000;
+
+/**
+ * A slider with its value next to the label and a scale under the track. The value lives in the
+ * slider while it moves and is committed when the gesture ends; it stays shown until `value`
+ * follows, so a save that answers later never jumps back. A tap on the track sets the value once;
+ * on touch, a gesture the page takes for scrolling sets nothing.
+ */
+export function Slider({ label, value, min, max, step = 1, onChange, onCommit, valueText, format, scale, mark, stepper, help, error, className, disabled, id }: SliderProps) {
+  const auto = useId();
+  const fid = id ?? auto;
+  const [draft, setDraft] = useState<number | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const live = useRef({ draft, value, onChange, onCommit });
+  live.current = { draft, value, onChange, onCommit };
+  const gesture = useRef<{ pointer: number; touch: boolean; start: number | null } | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const hold = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const knob = useRef<HTMLDivElement>(null);
+  const sent = useRef<number | null>(null);
+  const shown = draft ?? value;
+  const fmt = (v: number) => (format ? format(v) : String(v));
+  const text = draft == null && valueText != null ? valueText : fmt(shown);
+
+  // The parent's value followed (or changed from elsewhere): show it, unless a gesture runs.
+  useEffect(() => {
+    sent.current = null;
+    if (!gesture.current) setDraft(null);
+  }, [value]);
+  useEffect(() => () => (clearTimeout(timer.current), clearTimeout(hold.current)), []);
+
+  const move = (v: number) => {
+    if (v === (live.current.draft ?? live.current.value)) return;
+    live.current.draft = v;
+    setDraft(v);
+    live.current.onChange?.(v);
+  };
+  const commit = () => {
+    clearTimeout(timer.current);
+    const v = live.current.draft;
+    if (v == null) return;
+    if (v !== live.current.value && v !== sent.current) {
+      sent.current = v;
+      live.current.onCommit?.(v);
+    }
+    clearTimeout(hold.current);
+    hold.current = setTimeout(() => { if (!gesture.current) setDraft(null); }, SLIDER_HOLD_MS);
+    if (v === live.current.value) setDraft(null);
+  };
+  const later = () => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(commit, SLIDER_COMMIT_MS);
+  };
+  const at = (x: number) => {
+    const el = knob.current!;
+    const r = el.getBoundingClientRect();
+    const thumb = el.querySelector<HTMLElement>('.ds-slider__thumb')?.offsetWidth ?? 0;
+    return sliderValueAt(x, r.left, r.width, thumb, min, max, step);
+  };
+
+  const style: Vars = { '--ds-range': sliderFraction(shown, min, max) };
+  const ticks = scale === true ? sliderTicks(min, max) : Array.isArray(scale) ? scale : null;
+  const described = error ? `${fid}-error` : help ? `${fid}-help` : undefined;
+  const nudge = (dir: 1 | -1) => {
+    const v = snapValue(shown + dir * step, min, max, step);
+    move(v);
+    later();
+  };
   return (
-    <FieldShell id={fid} label={label} help={help} className={className}>
-      <input id={fid} type="range" min={min} max={max} step={step} value={value} aria-valuetext={valueText} style={style} onChange={(e) => onChange(Number(e.target.value))} />
-    </FieldShell>
+    <div className={cx('ds-field', 'ds-slider-field', className)} data-disabled={disabled || undefined}>
+      <div className="ds-slider-field__head">
+        <span className="ds-field__label" id={`${fid}-label`}>{label}</span>
+        <span className="ds-slider-field__value" aria-hidden="true">{text}</span>
+      </div>
+      <div className="ds-slider-field__row">
+        {stepper && (
+          <button type="button" className="ds-slider-field__step" aria-label={stepper.less} disabled={disabled || shown <= min} onClick={() => nudge(-1)}><Icon name="minus" /></button>
+        )}
+        <div className="ds-slider-field__track">
+          <div
+            ref={knob}
+            id={fid}
+            className="ds-slider"
+            role="slider"
+            tabIndex={disabled ? -1 : 0}
+            aria-labelledby={`${fid}-label`}
+            aria-describedby={described}
+            aria-valuemin={min}
+            aria-valuemax={max}
+            aria-valuenow={shown}
+            aria-valuetext={text}
+            aria-disabled={disabled || undefined}
+            aria-invalid={error ? true : undefined}
+            data-dragging={dragging ? '' : undefined}
+            style={style}
+            onPointerDown={(e) => {
+              if (disabled || e.button !== 0) return;
+              e.currentTarget.focus({ preventScroll: true });
+              try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* a synthetic pointer */ }
+              gesture.current = { pointer: e.pointerId, touch: e.pointerType !== 'mouse', start: live.current.draft };
+              clearTimeout(timer.current);
+              setDragging(true);
+              move(at(e.clientX));
+            }}
+            onPointerMove={(e) => {
+              if (gesture.current?.pointer === e.pointerId) move(at(e.clientX));
+            }}
+            onPointerUp={(e) => {
+              if (gesture.current?.pointer !== e.pointerId) return;
+              gesture.current = null;
+              setDragging(false);
+              commit();
+            }}
+            onPointerCancel={(e) => {
+              const g = gesture.current;
+              if (g?.pointer !== e.pointerId) return;
+              gesture.current = null;
+              setDragging(false);
+              // The page took the touch for a scroll: the tap sets nothing.
+              setDraft(g.start);
+              if (g.start == null) live.current.onChange?.(live.current.value);
+            }}
+            onKeyDown={(e) => {
+              if (disabled) return;
+              const v = sliderKey(e.key, shown, min, max, step);
+              if (v == null) return;
+              e.preventDefault();
+              move(v);
+              later();
+            }}
+            onBlur={commit}
+          >
+            <span className="ds-slider__track"><span className="ds-slider__fill" /></span>
+            {mark != null && <span className="ds-slider__mark" style={{ '--ds-range': sliderFraction(mark, min, max) } as Vars} />}
+            <span className="ds-slider__thumb" />
+          </div>
+          {ticks && (
+            <div className="ds-slider__scale" aria-hidden="true">
+              {ticks.map((t, i) => (
+                <span key={t} style={{ '--ds-range': sliderFraction(t, min, max) } as Vars} data-edge={i === 0 ? 'start' : i === ticks.length - 1 ? 'end' : undefined} data-mark={t === mark || undefined}>{fmt(t)}</span>
+              ))}
+            </div>
+          )}
+        </div>
+        {stepper && (
+          <button type="button" className="ds-slider-field__step" aria-label={stepper.more} disabled={disabled || shown >= max} onClick={() => nudge(1)}><Icon name="plus" /></button>
+        )}
+      </div>
+      {help != null && !error && <p className="ds-field__help" id={`${fid}-help`}>{help}</p>}
+      {error != null && error !== false && <p className="ds-field__error" id={`${fid}-error`}><Icon name="alert" />{error}</p>}
+    </div>
   );
 }
 

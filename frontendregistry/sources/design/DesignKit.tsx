@@ -149,6 +149,8 @@ export function DesignKit({ logo, title = 'Kit', titleRef, theme, onThemeChange,
   const [sheet, setSheet] = useState(false);
   const [kind, setKind] = useState('rechnung');
   const [rate, setRate] = useState(40);
+  const [wage, setWage] = useState(1.5);
+  const [wageSaves, setWageSaves] = useState(0);
   const [fold, toggleFold] = useStoredToggle('kit-accounts', true);
   const chipColors: ChipColor[] = [1, 2, 3, 4, 5, 6, 7, 8];
   const fontStyle: Vars = { '--ds-font-display': fontSample.display, ...(fontSample.body ? { '--ds-font': fontSample.body, fontFamily: fontSample.body } : {}), ...(fontSample.numeric ? { '--ds-font-numeric': fontSample.numeric } : {}) };
@@ -257,6 +259,13 @@ export function DesignKit({ logo, title = 'Kit', titleRef, theme, onThemeChange,
           <Field label="IBAN" error="Die Prüfziffer stimmt nicht." defaultValue="CH00" />
           <SelectField label="Art" value={kind} onOpen={() => setSheet(true)} />
           <Slider label="Sparquote" min={0} max={100} value={rate} onChange={setRate} valueText={`${rate} %`} />
+          {/* A save that answers late (600 ms): the slider keeps the value, nothing jumps back */}
+          <Slider
+            label="Lohnentwicklung pro Jahr" min={0} max={4} step={0.1} value={wage} format={(v) => `${v.toFixed(1)} %`} scale mark={1}
+            stepper={{ less: 'Lohnentwicklung tiefer', more: 'Lohnentwicklung höher' }}
+            help={<>Standard 1 %. Gespeichert beim Loslassen: <span data-testid="slider-saves">{wageSaves}</span></>}
+            onCommit={(v) => setTimeout(() => { setWage(v); setWageSaves((n) => n + 1); }, 600)}
+          />
         </div>
 
         <H>Knöpfe</H>

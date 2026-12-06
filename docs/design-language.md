@@ -312,6 +312,9 @@ Rules the components keep:
 - Sheets never scroll sideways; audit `ds-sheet-overflow`.
 - Menus, popovers and sheets close on a second tap on their trigger, on Escape and on a tap
   outside, without reopening.
+- Sliders: the value large next to the label, a scale under the track (min, max and round steps
+  under the thumb's centre, a marked standard in bold), −/+ for fine steps. The value moves
+  locally and is saved once when the gesture ends; nothing jumps back while the save answers.
 - Long lists: `Group long` skips rows off screen until they come near (`content-visibility`,
   `--ds-row-estimate`); a sticky head inside the page sits at `top: var(--ds-sticky-top)`.
 - `LargeTitle lead`: a sentence that explains the page, under the title on a reading measure.

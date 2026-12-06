@@ -11,6 +11,30 @@ import { load, source } from './ts.mjs';
 const core = await load('design/design-core.ts');
 const { formatAmount, amountTone, MASKED_AMOUNT, sanitizeBrand, applyBrand, BRAND_KEYS, parseColor, toHex, contrastRatio, checkPalette, swipeRelease, swipeOffset, placeAt } = core;
 
+// Slider: values snap to steps from min without float noise, a pointer maps through the thumb's
+// travel, keys step, the scale takes round values with both ends.
+{
+  const { snapValue, sliderValueAt, sliderKey, sliderTicks, sliderFraction } = core;
+  assert.equal(snapValue(0.30000000004, 0, 3, 0.1), 0.3);
+  assert.equal(snapValue(0.123, 0, 1, 0.05), 0.1);
+  assert.equal(snapValue(9, 0, 4, 0.1), 4);
+  assert.equal(snapValue(61.4, 60, 67, 1), 61);
+  assert.equal(sliderValueAt(14, 0, 128, 28, 0, 100), 0, 'the thumb centre at the start is min');
+  assert.equal(sliderValueAt(114, 0, 128, 28, 0, 100), 100);
+  assert.equal(sliderValueAt(64, 0, 128, 28, 0, 100), 50);
+  assert.equal(sliderValueAt(-40, 0, 128, 28, 0, 100), 0, 'outside the track: the end');
+  assert.equal(sliderKey('ArrowRight', 1.5, 0, 4, 0.1), 1.6);
+  assert.equal(sliderKey('PageDown', 4, 0, 4, 0.1), 3.6);
+  assert.equal(sliderKey('Home', 2, 0, 4, 0.1), 0);
+  assert.equal(sliderKey('End', 2, 0, 4, 0.1), 4);
+  assert.equal(sliderKey('a', 2, 0, 4, 0.1), undefined);
+  assert.deepEqual(sliderTicks(0, 3), [0, 1, 2, 3]);
+  assert.deepEqual(sliderTicks(0, 4), [0, 1, 2, 3, 4]);
+  assert.deepEqual(sliderTicks(0, 100), [0, 25, 50, 75, 100]);
+  assert.deepEqual(sliderTicks(-2, 5), [-2, 0, 2, 4, 5]);
+  assert.equal(sliderFraction(5, 0, 4), 1);
+}
+
 // Amounts: Swiss grouping with the typographic apostrophe, a real minus, fixed decimals.
 {
   assert.equal(formatAmount(1234567.5), '1’234’567.50');

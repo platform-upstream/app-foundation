@@ -240,6 +240,19 @@ the option off for the registry code may switch it on again.
   - On a desktop with top navigation (`data-ds-nav='top'`, 900 and wider) `--ds-sticky-top` is 0.
   - Profile menu: a second tap on its trigger closes it on touch too (the scrim no longer closes
     it on pointerdown so that the tap reopens it).
+  - `Slider` is a building block of its own (no native range input): the value next to the
+    label, large and live while dragging (`format`), a scale under the track (`scale`: true for
+    round values with both ends, or the values), a marked value (`mark`), −/+ buttons
+    (`stepper={{ less, more }}`, their spoken names), a 44 target on touch, keys (arrows, Page
+    Up/Down a tenth, Home/End). New `onCommit`: called once when the gesture ends (release, keys
+    or −/+ resting 400 ms, blur); save there, not in `onChange`. The slider keeps the committed
+    value until `value` follows, so a save that answers late never jumps back. A tap on the
+    track sets one value; on touch a gesture the page takes for a scroll sets nothing. The old
+    props (`label`, `value`, `min`, `max`, `step`, `onChange`, `valueText`, `help`) keep working.
+    Apps replace their own range inputs and draft hooks (Finance: `RangeInput`,
+    `useSliderDraft`, the sliders in pension and investments) with `Slider` and `onCommit`.
+    Cause of the jump in the own versions: the draft was dropped on release before the saved
+    value came back, so the slider showed the old value for a moment.
   - Phone audit: `designAudit({ ignore })` now leaves the ignored elements out of the `ds-*` rules
     too (an initial in a small circle of the app's own).
   - Breakpoints: an app's own breakpoints for "the shell has a sidebar" move to 900 (or

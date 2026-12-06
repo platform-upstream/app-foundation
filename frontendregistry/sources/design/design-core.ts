@@ -509,3 +509,65 @@ export function writeToggle(key: string, open: boolean): void {
     // storage blocked: the state lasts for the page
   }
 }
+
+// ---------------------------------------------------------------- Slider
+
+/** Decimals a step needs (0.25 → 2), so snapped values print without float noise. */
+export function stepDecimals(step: number): number {
+  const s = String(step);
+  const e = /e-(\d+)$/.exec(s);
+  if (e) return Number(e[1]);
+  const dot = s.indexOf('.');
+  return dot < 0 ? 0 : s.length - dot - 1;
+}
+
+/** A raw value snapped to the slider's steps (counted from min) and kept within min and max. */
+export function snapValue(raw: number, min: number, max: number, step = 1): number {
+  if (!(max > min)) return min;
+  const clamped = Math.min(max, Math.max(min, raw));
+  const s = step > 0 ? step : 1;
+  const snapped = min + Math.round((clamped - min) / s) * s;
+  return Number(Math.min(max, Math.max(min, snapped)).toFixed(stepDecimals(s)));
+}
+
+/** The value under a pointer at `x` on a track from `left` of `width`, whose thumb (`thumb` wide)
+ *  centres travel from left + thumb/2 to left + width − thumb/2. */
+export function sliderValueAt(x: number, left: number, width: number, thumb: number, min: number, max: number, step = 1): number {
+  const span = width - thumb;
+  const f = span > 0 ? (x - left - thumb / 2) / span : 0;
+  return snapValue(min + f * (max - min), min, max, step);
+}
+
+/** A slider's position (0 to 1) for a value. */
+export function sliderFraction(value: number, min: number, max: number): number {
+  return max > min ? Math.min(1, Math.max(0, (value - min) / (max - min))) : 0;
+}
+
+/** A key's new value: arrows one step, Page Up/Down a tenth of the range (at least a step), Home
+ *  and End the ends; undefined for other keys. */
+export function sliderKey(key: string, value: number, min: number, max: number, step = 1): number | undefined {
+  const s = step > 0 ? step : 1;
+  const page = Math.max(s, Math.round((max - min) / 10 / s) * s);
+  const to: Record<string, number> = {
+    ArrowRight: value + s, ArrowUp: value + s, ArrowLeft: value - s, ArrowDown: value - s,
+    PageUp: value + page, PageDown: value - page, Home: min, End: max,
+  };
+  return key in to ? snapValue(to[key]!, min, max, s) : undefined;
+}
+
+/** Up to `count` round scale values from min to max, both ends included (0, 1, 2, 3 % for 0–3;
+ *  0, 25, 50, 75, 100 for 0–100). */
+export function sliderTicks(min: number, max: number, count = 5): number[] {
+  if (!(max > min) || count < 2) return [min];
+  const raw = (max - min) / (count - 1);
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const nice = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((m) => m >= raw - 1e-9) ?? raw;
+  const dec = Math.max(0, -Math.floor(Math.log10(nice)) + 1);
+  const out = [min];
+  for (let v = Math.ceil((min + 1e-9) / nice) * nice; v < max - nice / 2 + 1e-9; v += nice) {
+    const r = Number(v.toFixed(dec));
+    if (r > min + nice / 2 - 1e-9) out.push(r);
+  }
+  out.push(max);
+  return out;
+}
