@@ -6,12 +6,14 @@
 .lab-switch { display: grid; gap: var(--ds-space-8); }
 .lab-form { display: grid; gap: var(--ds-space-16); }
 .lab-prose { max-width: var(--ds-measure); font-size: var(--ds-type-16); line-height: var(--ds-leading-prose); }
-/* Forms: two field columns once the column holds two 360 fields (desktop form 760); long fields span */
-.lab-form { grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ds-measure-min)), 1fr)); column-gap: var(--ds-gutter); }
-.lab-form > :is(:has(textarea), :has(input[type='range']), :has(.ds-segment)) { grid-column: 1 / -1; }
+.lab-form { align-items: start; }
+/* The module's .ds-field + .ds-field margin is for a column of fields; in the grid it pushed the second
+   field of a row down (owner point 6) */
+.lab-form > * { margin-block: 0; }
 /* Omni "Der Tag": a time column instead of the lead (a wider lead column, the time muted, now in
    the accent with a line), the weather (big figure, four days) and the week strip */
 .lab-daygroup { --ds-row-lead: var(--ds-size-84); }
+@media (max-width: 359px) { .lab-daygroup { --ds-row-lead: var(--ds-size-72); } }
 .lab-time { color: var(--ds-color-text-muted); font-size: var(--ds-type-14); font-weight: var(--ds-weight-medium); font-variant-numeric: tabular-nums; }
 .lab-time--now, .lab-now { color: var(--ds-color-text-accent); font-weight: var(--ds-weight-semibold); }
 .lab-now { display: flex; align-items: center; gap: var(--ds-space-12); }
@@ -21,17 +23,56 @@
 .lab-weather > span:last-child { display: grid; }
 .lab-weather .lab-muted { font-size: var(--ds-type-14); }
 .lab-weather__temp { font-family: var(--ds-font-display); font-size: var(--ds-type-34); line-height: var(--ds-leading-none); font-weight: var(--ds-weight-bold); font-variant-numeric: tabular-nums; }
-.lab-days, .lab-week { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ds-space-8); margin: var(--ds-space-12) var(--ds-space-0) var(--ds-space-0); padding: 0; list-style: none; }
-.lab-week { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--ds-space-4); margin-block: var(--ds-space-0) var(--ds-space-8); }
 /* Days without a box (a 320 phone leaves no 8 px inside one); today in the accent with a mark */
-.lab-days > li, .lab-week > li { display: grid; justify-items: center; gap: var(--ds-space-4); padding: var(--ds-space-8) var(--ds-space-0); border-radius: var(--ds-radius-control); font-size: var(--ds-type-14); font-variant-numeric: tabular-nums; }
-.lab-days > li > span:first-child, .lab-week > li > span:first-child { color: var(--ds-color-text-muted); }
 .lab-days > li > span:last-child { display: flex; align-items: center; gap: var(--ds-space-4); font-weight: var(--ds-weight-semibold); }
+.lab-days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ds-space-8); margin: var(--ds-space-12) var(--ds-space-0) var(--ds-space-0); padding: 0; list-style: none; }
+/* Days without a box (a 320 phone leaves no 8 px inside one); today in the accent with a mark */
+.lab-days > li { display: grid; justify-items: center; gap: var(--ds-space-4); padding: var(--ds-space-8) var(--ds-space-0); border-radius: var(--ds-radius-control); font-size: var(--ds-type-14); font-variant-numeric: tabular-nums; }
+.lab-days > li > span:first-child { color: var(--ds-color-text-muted); }
 .lab-days .ds-i { width: var(--ds-icon-sm); height: var(--ds-icon-sm); }
-.lab-week > li > span:last-child { font-weight: var(--ds-weight-semibold); }
-.lab-week > li { position: relative; }
-.lab-week > li[aria-current] { color: var(--ds-color-text-accent); }
-.lab-week > li[aria-current] > span:first-child { color: inherit; font-weight: var(--ds-weight-semibold); }
-.lab-week > li[aria-current]::after { content: ''; position: absolute; bottom: var(--ds-space-0); left: 25%; right: 25%; height: var(--ds-border-2); border-radius: var(--ds-radius-full); background: var(--ds-color-accent); }
 .lab-budget { display: grid; gap: var(--ds-space-4); }
 .lab-budget .ds-progress { margin-top: var(--ds-space-8); }
+/* Omni's week strip: seven day buttons (weekday, date, number of entries, marks); the chosen day
+   a quiet fill in ink, today's date underlined in the accent; a legend under it. The cells reach
+   44 with an invisible edge (a 320 phone has 39 per day). */
+.lab-weekpad { padding-inline: var(--ds-space-8); }
+.lab-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.lab-week__day { position: relative; display: grid; justify-items: center; gap: var(--ds-space-2); min-height: var(--ds-target); padding: var(--ds-space-8) var(--ds-space-0) var(--ds-space-6); border: 0; border-radius: var(--ds-radius-control); background: transparent; color: var(--ds-color-text); font: inherit; font-size: var(--ds-type-14); font-variant-numeric: tabular-nums; cursor: pointer; }
+.lab-week__day::before { content: ''; position: absolute; inset: var(--ds-space-0) calc(-1 * var(--ds-space-4)); }
+.lab-week__day > span:first-child { color: var(--ds-color-text-muted); }
+.lab-week__day > b { font-size: var(--ds-type-16); font-weight: var(--ds-weight-semibold); text-underline-offset: var(--ds-space-4); }
+.lab-week__day[aria-current] > b { text-decoration: underline var(--ds-border-2) var(--ds-color-indicator); }
+.lab-week__day[aria-pressed='true'] { background: var(--ds-color-bg-fill); }
+.lab-week__day[aria-pressed='true'] > span:first-child { color: var(--ds-color-text); }
+.lab-week__day:focus-visible { outline: var(--ds-border-2) solid var(--ds-color-focus); outline-offset: calc(-1 * var(--ds-border-2)); }
+@media (hover: hover) and (pointer: fine) { .lab-week__day:hover:not([aria-pressed='true']) { background: color-mix(in srgb, var(--ds-color-bg-fill) 60%, transparent); } }
+.lab-week__count { color: var(--ds-color-text-muted); font-size: var(--ds-type-14); font-weight: var(--ds-weight-semibold); }
+.lab-week__marks { display: flex; gap: var(--ds-space-2); height: var(--ds-size-6); }
+.lab-week__marks i, .lab-week__legend i { display: inline-block; width: var(--ds-size-6); height: var(--ds-size-6); border-radius: var(--ds-radius-full); background: var(--ds-color-indicator); }
+:is(.lab-week__marks, .lab-week__legend) i[data-due] { background: var(--ds-color-negative); }
+.lab-week__legend { display: flex; flex-wrap: wrap; gap: var(--ds-space-4) var(--ds-space-16); margin: var(--ds-space-12) var(--ds-space-8) var(--ds-space-0); color: var(--ds-color-text-muted); font-size: var(--ds-type-14); }
+.lab-week__legend > span { display: inline-flex; align-items: center; gap: var(--ds-space-6); }
+/* "Kein Fokus diese Woche": the text and two buttons after it, by content (never full width) */
+.lab-empty { display: grid; gap: var(--ds-space-12); }
+.lab-empty > p { margin: 0; max-width: var(--ds-measure); }
+.lab-actions { display: flex; flex-wrap: wrap; gap: var(--ds-space-8); }
+/* A box's foot (the module's .ds-group__foot from round 2; until the rebase the lab lays it out):
+   the actions at the text edge in one row, a count on the right */
+.lab-boxfoot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-8); padding: var(--ds-space-12) var(--ds-row-pad) var(--ds-space-16); }
+.lab-boxfoot__count { margin-inline-start: auto; font-size: var(--ds-type-14); font-variant-numeric: tabular-nums; }
+/* Omni's head tools on a desktop: the AI button beside the profile */
+.lab-headtools { display: flex; align-items: center; gap: var(--ds-space-8); }
+/* The round-2 switches: a label over each segment; two or three columns where there is room */
+.lab-variants { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ds-size-320)), 1fr)); gap: var(--ds-space-12) var(--ds-gutter); }
+.lab-variant { display: grid; gap: var(--ds-space-4); }
+.lab-variant__label { color: var(--ds-color-text-muted); font-size: var(--ds-type-14); font-weight: var(--ds-weight-semibold); }
+.lab-kit-variants { padding-bottom: var(--ds-space-24); }
+/* Until the rebase on the round-2 module: FieldRow and ButtonRow laid out here, in the brand layer
+   (under design.components), so the module's own rules win once they are there */
+@layer design.brand {
+  .ds-fieldrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ds-size-220)), 1fr)); align-items: start; gap: var(--ds-space-16) var(--ds-gutter); margin-block: var(--ds-space-16); }
+  .ds-buttonrow { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--ds-space-8); margin-top: var(--ds-space-24); }
+}
+/* The module's .ds-field + .ds-field margin is for a column of fields; in a row it pushed the
+   second field down (owner point 6) */
+.ds-fieldrow > .ds-field { margin-top: 0; }

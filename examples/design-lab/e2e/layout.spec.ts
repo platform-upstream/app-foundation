@@ -131,7 +131,7 @@ test.describe('controls', () => {
     else expect(Math.abs(l.search - l.chip)).toBeLessThanOrEqual(1);
   });
 
-  test('buttons share the page\'s control height: page head, form save, and beside the sidebar every default button (iPad touch too); 50 only in the phone action foot', async ({ page }, info) => {
+  test('buttons share the page\'s control height: page head, the form\'s action row, and beside the sidebar every default button (iPad touch too); 50 only in the phone action foot', async ({ page }, info) => {
     await open(page, 'brand=paper&route=list&theme=light');
     const l = await page.evaluate(() => ({
       search: Math.round(document.querySelector('.ds-search__field')!.getBoundingClientRect().height),
@@ -148,7 +148,7 @@ test.describe('controls', () => {
     if (narrow(info)) {
       for (const b of f.foot) expect(b, 'action foot keeps the larger button').toBeGreaterThanOrEqual(f.field);
     } else {
-      expect(f.head.length).toBeGreaterThan(0);
+      expect(f.content.length, 'the form\'s own action row').toBeGreaterThan(0);
       for (const b of [...f.head, ...f.content]) expect(Math.abs(b - f.field), `buttons ${f.head} ${f.content} vs field ${f.field}`).toBeLessThanOrEqual(1);
     }
   });
@@ -164,7 +164,7 @@ test.describe('controls', () => {
 });
 
 test.describe('type', () => {
-  test('row weights and tracking are tokens: Omni 700 / 600 with tracking 0, the default 500 / 400 tight', async ({ page }) => {
+  test('row weights and tracking are tokens: Omni 600 / 500 with tracking 0 (as Omni today), the default 500 / 400 tight', async ({ page }) => {
     const read = () => page.evaluate(() => {
       const row = [...document.querySelectorAll('.ds-row')].find((r) => r.querySelector('.ds-row__subtitle') && !r.classList.contains('ds-row--unread'))!;
       return {
@@ -174,7 +174,7 @@ test.describe('type', () => {
       };
     });
     await open(page, 'brand=omni&route=home&theme=light');
-    expect(await read()).toEqual({ title: '700', sub: '600', tracking: 0 });
+    expect(await read()).toEqual({ title: '600', sub: '500', tracking: 0 });
     await open(page, 'brand=paper&route=home&theme=light');
     const p = await read();
     expect([p.title, p.sub]).toEqual(['500', '400']);
@@ -184,7 +184,7 @@ test.describe('type', () => {
 
 test.describe('colour', () => {
   for (const brand of BRANDS) for (const theme of ['light', 'dark'] as const) {
-    test(`${brand} ${theme}: the box is lighter than the page (ΔL* ≥ ${theme === 'light' ? 2.5 : 5})`, async ({ page }) => {
+    test(`${brand} ${theme}: the box is lighter than the page (ΔL* ≥ ${theme === 'light' ? 3.5 : 6})`, async ({ page }) => {
       await open(page, `brand=${brand}&route=home&theme=${theme}`);
       const gap = await page.evaluate(() => {
         const rgb = (s: string) => s.match(/[\d.]+/g)!.slice(0, 3).map(Number);
@@ -201,7 +201,7 @@ test.describe('colour', () => {
         probe.remove();
         return out;
       });
-      expect(gap).toBeGreaterThanOrEqual(theme === 'light' ? 2.5 : 5);
+      expect(gap).toBeGreaterThanOrEqual(theme === 'light' ? 3.5 : 6);
     });
   }
 
@@ -309,7 +309,7 @@ test.describe('top bar and detail head', () => {
   });
 
   for (const brand of ['paper', 'omni'] as const) {
-    test(`${brand} beside the sidebar: back and top-bar tools on the content edges, buttons as high as the page head's`, async ({ page }, info) => {
+    test(`${brand} beside the sidebar: back on the content edge, the page's actions at the title block in the page head's height`, async ({ page }, info) => {
       test.skip(narrow(info), 'desktop only');
       await open(page, `brand=${brand}&route=list&theme=light`);
       const head = await page.$$eval('.ds-largetitle__actions .ds-btn', (bs) => bs.map((b) => Math.round(b.getBoundingClientRect().height)));
@@ -318,21 +318,26 @@ test.describe('top bar and detail head', () => {
         const c = document.querySelector('.ds-content')!;
         const cs = getComputedStyle(c);
         const box = c.getBoundingClientRect();
+        const title = document.querySelector('.ds-hero__title')!.getBoundingClientRect();
+        const acts = [...document.querySelectorAll('.ds-hero__actions .ds-btn')].map((b) => b.getBoundingClientRect());
         return {
-          a: box.left + parseFloat(cs.paddingLeft), end: box.right - parseFloat(cs.paddingRight),
+          a: box.left + parseFloat(cs.paddingLeft),
           back: document.querySelector('.ds-back')!.getBoundingClientRect().left,
-          tools: document.querySelector('.ds-topbar__tools')!.getBoundingClientRect().right,
-          heights: [...document.querySelectorAll('.ds-topbar__tools .ds-btn')].map((b) => Math.round(b.getBoundingClientRect().height)),
+          tools: document.querySelectorAll('.ds-topbar__tools .ds-btn').length,
+          heights: acts.map((b) => Math.round(b.height)),
+          titleBottom: title.bottom, actsTop: Math.min(...acts.map((b) => b.top)),
         };
       });
-      expect(Math.abs(r.tools - r.end), 'tools end on the content edge').toBeLessThanOrEqual(1);
       expect(Math.abs(r.back - r.a), 'back starts on the content edge').toBeLessThanOrEqual(1);
+      expect(r.tools, 'no buttons at the window edge of the top bar').toBe(0);
+      expect(r.heights.length, 'Teilen, Später, Erledigt').toBe(3);
+      expect(r.actsTop, 'actions at the title block, not above it').toBeLessThan(r.titleBottom);
       expect(head.length).toBeGreaterThan(0);
-      for (const h of [...r.heights, ...head]) expect(Math.abs(h - head[0]), `top bar ${r.heights} and page head ${head}`).toBeLessThanOrEqual(1);
+      for (const h of [...r.heights, ...head]) expect(Math.abs(h - head[0]), `detail actions ${r.heights} and page head ${head}`).toBeLessThanOrEqual(1);
     });
   }
 
-  test('Omni mail beside the list: actions on the right of the detail head, page-head height; the unread dot clear of the ink ring; month heads in the box', async ({ page }, info) => {
+  test('Omni mail beside the list: actions on the right of the detail head, page-head height; the choice a tint without a ring, the unread dot clear of the lead; month heads in the box', async ({ page }, info) => {
     test.skip(width(info) < 1024, 'split only');
     await open(page, 'brand=omni&route=list&theme=light');
     const r = await page.evaluate(() => {
@@ -343,21 +348,14 @@ test.describe('top bar and detail head', () => {
       const acts = [...document.querySelectorAll('.ds-hero__actions .ds-btn')].map((b) => b.getBoundingClientRect());
       const li = document.querySelector('.ds-row[aria-current]')!.closest('li')!;
       const after = getComputedStyle(li, '::after');
-      const ring = parseFloat(after.boxShadow.match(/([\d.]+)px inset/)?.[1] ?? '0');
-      const ringIn = li.getBoundingClientRect().left + parseFloat(after.left) + ring;
       const dot = li.querySelector('.ds-dot')!.getBoundingClientRect();
       const lead = li.querySelector('.ds-row__lead > *')!.getBoundingClientRect();
-      const probe = document.createElement('div');
-      probe.style.cssText = 'color:var(--ds-color-text)';
-      document.body.append(probe);
-      const ink = getComputedStyle(probe).color;
-      probe.remove();
       const month = document.querySelector('.ds-split__list .ds-monthhead')!;
       const group = month.nextElementSibling!;
       return {
         end: d.right - parseFloat(dcs.paddingRight), acts: acts.map((a) => ({ r: a.right, l: a.left, h: a.height, t: a.top })), titleLeft: title.right, titleTop: title.top,
         search: document.querySelector('.ds-largetitle__actions .ds-btn')!.getBoundingClientRect().height,
-        ringIn, dot: { l: dot.left, r: dot.right }, lead: lead.left, ringColor: after.boxShadow, ink,
+        dot: { l: dot.left, r: dot.right }, lead: lead.left, ringColor: after.boxShadow,
         monthBg: getComputedStyle(month).backgroundColor, groupBg: getComputedStyle(group).backgroundColor,
         joined: Math.abs(month.getBoundingClientRect().bottom - group.getBoundingClientRect().top),
       };
@@ -368,9 +366,10 @@ test.describe('top bar and detail head', () => {
       expect(Math.abs(a.h - r.search), 'standard (page-head) height').toBeLessThanOrEqual(1);
       expect(a.t, 'in the head, not under the title').toBeLessThan(r.titleTop + 8);
     }
-    expect(r.dot.l - r.ringIn, 'dot clear of the selection ring').toBeGreaterThanOrEqual(2);
+    // Round 2: the chosen entry is a quiet tint, the ink ring (2 px) only for the keyboard (:focus-visible)
+    const ring = parseFloat(r.ringColor.match(/([\d.]+)px inset/)?.[1] ?? '0');
+    expect(ring, `no ink ring on the choice: ${r.ringColor}`).toBeLessThan(1);
     expect(r.lead - r.dot.r, 'dot clear of the lead').toBeGreaterThanOrEqual(2);
-    expect(r.ringColor.startsWith(r.ink), `ring in ink: ${r.ringColor}`).toBe(true);
     expect(r.monthBg).toBe(r.groupBg);
     expect(r.joined).toBeLessThanOrEqual(1);
   });
@@ -540,7 +539,7 @@ test.describe('layout', () => {
     expect(d!.width / l!.width).toBeLessThan(1.2);
   });
 
-  test('form: 760 from the content edge on a desktop, save in the page head', async ({ page }, info) => {
+  test('form: 760 from the content edge on a desktop, save in the form\'s own action row (buttons by content)', async ({ page }, info) => {
     await open(page, 'brand=finance&route=form&theme=light');
     const col = await page.locator('.ds-form-col').boundingBox();
     if (narrow(info)) {
@@ -548,7 +547,8 @@ test.describe('layout', () => {
       return;
     }
     expect(col!.width).toBeLessThanOrEqual(761);
-    await expect(page.locator('.ds-largetitle__actions').getByRole('button', { name: 'Speichern' })).toBeVisible();
+    await expect(page.locator('.ds-form-col .ds-buttonrow').getByRole('button', { name: 'Speichern' })).toBeVisible();
+    expect(await page.locator('.ds-largetitle__actions .ds-btn').count(), 'one save per page').toBe(0);
   });
 
   test('a table beside the sidebar, rows on a phone', async ({ page }, info) => {
@@ -558,10 +558,10 @@ test.describe('layout', () => {
     else expect(tables).toBeGreaterThan(0);
   });
 
-  test('detail actions: in the foot on a phone, in the head beside the sidebar', async ({ page }, info) => {
+  test('detail actions: in the foot on a phone, at the title block beside the sidebar', async ({ page }, info) => {
     await open(page, 'brand=paper&route=detail&theme=light');
     expect(await page.locator('.ds-actionbar').isVisible()).toBe(narrow(info));
-    expect(await page.locator('.ds-topbar__tools').isVisible()).toBe(!narrow(info));
+    expect(await page.locator('.ds-content .ds-hero__actions').isVisible()).toBe(!narrow(info));
   });
 
   test('upright tablet: a centred column, the sheet as a dialog', async ({ page }, info) => {

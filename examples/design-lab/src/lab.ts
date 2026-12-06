@@ -14,6 +14,37 @@ export type Route = (typeof ROUTES)[number];
 export type Theme = (typeof THEMES)[number];
 export type Bar = (typeof BARS)[number];
 
+/** The round-2 alternatives the owner compares on a phone, a tablet and a desktop: only in the URL
+ *  (no storage), set as attributes on <html> that the module's tokens read (runde2-api). The first
+ *  value of each is the module's default and leaves the attribute off. */
+export const VARIANTS = {
+  shape: ['medium', 'sharp', 'soft'],
+  surface: ['v1', 'v2'],
+  sel: ['tint', 'bar'],
+  accent2: ['off', 'on'],
+  shadow: ['off', 'on'],
+  omnifilter: ['chips', 'tabs'],
+} as const;
+export type VariantKey = keyof typeof VARIANTS;
+export type Variants = { [K in VariantKey]: (typeof VARIANTS)[K][number] };
+/** The attribute on <html> for each switch (omnifilter is the lab's own: Omni's demo reads it). */
+export const VARIANT_ATTR: Record<Exclude<VariantKey, 'omnifilter'>, { attr: string; value?: (v: string) => string }> = {
+  shape: { attr: 'data-ds-shape' },
+  surface: { attr: 'data-ds-surface' },
+  sel: { attr: 'data-ds-sel' },
+  accent2: { attr: 'data-ds-accent2' },
+  // The lab says shadow=on, the module's preset is elevation (flat | raised)
+  shadow: { attr: 'data-ds-elevation', value: (v) => (v === 'on' ? 'raised' : 'flat') },
+};
+export const VARIANT_LABELS: { [K in VariantKey]: { title: string; options: Record<(typeof VARIANTS)[K][number], string> } } = {
+  shape: { title: 'Rundung', options: { medium: 'Mittel', sharp: 'Scharf', soft: 'Weich' } },
+  surface: { title: 'Flächen', options: { v1: 'Seite getönt', v2: 'Sidebar getönt' } },
+  sel: { title: 'Auswahl', options: { tint: 'Fläche', bar: 'Fläche + Strich' } },
+  accent2: { title: 'Zweiter Akzent', options: { off: 'Aus', on: 'An' } },
+  shadow: { title: 'Box-Schatten', options: { off: 'Aus', on: 'An' } },
+  omnifilter: { title: 'Omni-Filter', options: { chips: 'Chips', tabs: 'Reiter' } },
+};
+
 export const BRAND_NAMES: Record<BrandId, string> = { paper: 'Paper', finance: 'Finance', omni: 'Omni', acme: 'Acme' };
 export const BRAND_LOGOS: Record<BrandId, string> = { paper: 'file', finance: 'chart', omni: 'sun', acme: 'leaf' };
 
@@ -61,7 +92,7 @@ function storeTheme(theme: Theme) {
   }
 }
 
-interface LabState { brand: BrandId; route: Route; theme: Theme; bar: Bar; large: boolean; more: boolean }
+interface LabState { brand: BrandId; route: Route; theme: Theme; bar: Bar; large: boolean; more: boolean; v: Variants; set: ReadonlySet<VariantKey> }
 
 function read(): LabState {
   const q = new URLSearchParams(location.search);
@@ -72,6 +103,8 @@ function read(): LabState {
     bar: pick(q.get('bar'), BARS, 'brand'),
     large: q.get('text') === 'large',
     more: q.get('sheet') === 'more',
+    v: Object.fromEntries((Object.keys(VARIANTS) as VariantKey[]).map((k) => [k, pick(q.get(k), VARIANTS[k], VARIANTS[k][0])])) as Variants,
+    set: new Set((Object.keys(VARIANTS) as VariantKey[]).filter((k) => (VARIANTS[k] as readonly string[]).includes(q.get(k) ?? ''))),
   };
 }
 
@@ -79,6 +112,8 @@ function write(s: LabState, push: boolean) {
   const q = new URLSearchParams({ brand: s.brand, route: s.route, theme: s.theme });
   if (s.bar !== 'brand') q.set('bar', s.bar);
   if (s.large) q.set('text', 'large');
+  for (const k of Object.keys(VARIANTS) as VariantKey[]) if (s.v[k] !== VARIANTS[k][0]) q.set(k, s.v[k]);
+  for (const k of Object.keys(VARIANT_ATTR) as (keyof typeof VARIANT_ATTR)[]) if (s.v[k] === VARIANTS[k][0] && s.set.has(k)) q.set(k, s.v[k]);
   const url = `${location.pathname}?${q}`;
   if (push) history.pushState(null, '', url);
   else history.replaceState(null, '', url);
@@ -98,6 +133,16 @@ export function useLab() {
     if (state.bar !== 'brand') root.dataset.tabbar = state.bar;
     else delete root.dataset.tabbar;
   }, [state.brand, state.theme, state.large, state.bar]);
+  useLayoutEffect(() => {
+    // After the brand's presets (applyPresets above): a switch in the URL wins over the brand file,
+    // its default written out (the module reads a missing and a default attribute the same).
+    const root = document.documentElement;
+    for (const [k, { attr, value: map }] of Object.entries(VARIANT_ATTR) as [keyof typeof VARIANT_ATTR, (typeof VARIANT_ATTR)[keyof typeof VARIANT_ATTR]][]) {
+      const value = state.v[k];
+      if (!state.set.has(k)) continue;
+      root.setAttribute(attr, map ? map(value) : value);
+    }
+  }, [state.v, state.set, state.brand]);
   useEffect(() => {
     // Browser back closes the More sheet (it has no history entry of its own) and follows the URL
     const back = () => setState(() => ({ ...read(), more: false }));
@@ -113,6 +158,13 @@ export function useLab() {
     });
     document.querySelector('.app-shell-main')?.scrollTo(0, 0);
   }, []);
+  const setVariant = useCallback(<K extends VariantKey>(key: K, value: Variants[K]) => {
+    setState((s) => {
+      const next = { ...s, v: { ...s.v, [key]: value }, set: new Set([...s.set, key]) };
+      write(next, false);
+      return next;
+    });
+  }, []);
   const set = useCallback((patch: Partial<Omit<LabState, 'route'>>) => {
     setState((s) => {
       const next = { ...s, ...patch };
@@ -121,7 +173,7 @@ export function useLab() {
       return next;
     });
   }, []);
-  return { ...state, go, set };
+  return { ...state, go, set, setVariant };
 }
 
 /** Plain made-up rows for the long lists: deterministic, so screenshots and tests stay stable. */

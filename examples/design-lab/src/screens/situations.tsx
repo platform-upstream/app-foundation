@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { toast } from '../foundation/toast.js';
 import {
   Group, Row, SectionHead, KiPlace, IconChip, Button, TextAction, Segment, Field, TextArea, SelectField, Slider, Sheet, ListSheet,
-  EmptyState, SkeletonGroup, ContextMenu, InfoTip, Status, Stamp, KeyValue, ChipRow, Chip,
+  EmptyState, SkeletonGroup, ContextMenu, InfoTip, Status, Stamp, KeyValue, ChipRow, Chip, useBreakpoint,
 } from '../foundation/Design.js';
 
 const CATEGORIES = [
@@ -22,6 +22,11 @@ export function FormScreen({ saveRef }: { saveRef: (save: () => void) => void })
   const [amount, setAmount] = useState('84.60');
   const [mail, setMail] = useState('');
   const [note, setNote] = useState('');
+  const [date, setDate] = useState('06.12.2026');
+  const [account, setAccount] = useState('Privatkonto');
+  const [pickAccount, setPickAccount] = useState(false);
+  const bp = useBreakpoint();
+  const desk = bp === 'desk' || bp === 'split' || bp === 'wide';
   const [category, setCategory] = useState('wohnen');
   const [picking, setPicking] = useState(false);
   const [share, setShare] = useState(50);
@@ -43,11 +48,21 @@ export function FormScreen({ saveRef }: { saveRef: (save: () => void) => void })
     // Forms keep 760 from the content edge on a desktop; save sits in the page head there.
     <div className="ds-form-col">
       <SectionHead title="Ausgabe" />
-      <div className="lab-form">
+      {/* Fields side by side (the module's FieldRow from round 2): label, field and help each on their
+          own grid line, so a help text under one field moves nothing beside it */}
+      <div className="ds-fieldrow">
         <Field label="Name" value={name} onChange={(e) => setName(e.target.value)} placeholder="z. B. Stromrechnung" error={nameError} autoComplete="off" enterKeyHint="next" />
         <Field label="Betrag" type="number" value={amount} onChange={(e) => setAmount(e.target.value)} unit="CHF" help="Mit Punkt als Dezimalzeichen." />
+      </div>
+      <div className="ds-fieldrow">
         <Field label="Mail für die Quittung" type="email" value={mail} onChange={(e) => setMail(e.target.value)} placeholder="name@example.org" error={mailError} autoComplete="email" />
         <SelectField label="Kategorie" value={CATEGORIES.find((c) => c.value === category)?.label} onOpen={() => setPicking(true)} />
+      </div>
+      <div className="ds-fieldrow">
+        <Field label="Datum" value={date} onChange={(e) => setDate(e.target.value)} inputMode="numeric" help="Tag, Monat und Jahr, z. B. 06.12.2026" />
+        <SelectField label="Konto" value={account} onOpen={() => setPickAccount(true)} />
+      </div>
+      <div className="lab-form">
         <Slider label="Anteil für mich" value={share} min={0} max={100} step={5} onChange={setShare} valueText={`${share} %`} help={`${share} % der Ausgabe`} />
         <div>
           <SectionHead title="Wiederholen" info={<InfoTip label="Was heisst Wiederholen?" title="Wiederholen">Legt die Ausgabe nach dem Speichern im gewählten Takt neu an.</InfoTip>} />
@@ -64,6 +79,14 @@ export function FormScreen({ saveRef }: { saveRef: (save: () => void) => void })
         <Row title="Erinnern vor Fälligkeit" subtitle="3 Tage vorher" toggle={{ checked: remind, onChange: setRemind }} />
         <Row title="Automatisch ablegen" toggle={{ checked: auto, onChange: setAuto }} />
       </Group>
+      {desk && (
+        // The form's own action row on a desktop, buttons by content at the right (never full width)
+        <div className="ds-buttonrow">
+          <Button variant="secondary" onClick={() => toast('Verworfen')}>Abbrechen</Button>
+          <Button variant="primary" icon="check" onClick={save}>Speichern</Button>
+        </div>
+      )}
+      <ListSheet open={pickAccount} onClose={() => setPickAccount(false)} title="Konto" closeLabel="Schliessen" options={['Privatkonto', 'Gemeinschaftskonto', 'Kreditkarte'].map((a) => ({ value: a, label: a }))} value={account} onChange={(v) => setAccount(v as string)} />
       <ListSheet open={picking} onClose={() => setPicking(false)} title="Kategorie" closeLabel="Schliessen" options={CATEGORIES} value={category} onChange={(v) => setCategory(v as string)} />
     </div>
   );

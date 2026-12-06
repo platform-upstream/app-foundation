@@ -1,6 +1,6 @@
 // The brands' own screens (start, list, detail) with made-up data: each looks like its app, all
 // use only module building blocks. Names, banks and amounts are invented.
-import { useState, type RefObject } from 'react';
+import { useState, type ReactNode, type RefObject } from 'react';
 import { toast } from '../foundation/toast.js';
 import {
   Group, Row, SectionHead, StatBand, KiPlace, IconChip, Amount, Spark, Button, TextAction, Initials, ChipRow, Chip, Tabs,
@@ -9,13 +9,16 @@ import {
 } from '../foundation/Design.js';
 import { madeUpRows } from '../lab.js';
 
-// Two weather glyphs the module does not ship (Lucide, ISC, like the module's set)
+// The AI mark and two weather glyphs the module does not ship (Lucide, ISC, like the module's set)
 registerIcons({
+  sparkles: '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/>',
   cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
   cloudRain: '<path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/>',
 });
 
 export type HeroRef = RefObject<HTMLHeadingElement | null>;
+/** A detail: the title takes the focus; on a desktop the page's actions sit at the title block. */
+interface DetailProps { titleRef: HeroRef; actions?: ReactNode }
 interface ListProps { open: () => void }
 
 /** A long tail under every list: month heads and 30 rows, so scrolling, sticky heads and the
@@ -81,7 +84,24 @@ export function PaperHome({ open }: ListProps) {
               <Row title="Mietvertrag Nachtrag" subtitle={['11.10.', 'Beispiel Immobilien']} unread lead={<PageLead />} onClick={open}
                 endAction={<Button variant="secondary" size="small" onClick={() => toast('Abgelegt')}>Ablegen</Button>} />
               <Row title="Krankenkasse Prämie" subtitle={['10.10.', 'Beispiel Versicherung']} lead={<PageLead />} value={<Amount value={-412.3} unit="CHF" />} onClick={open}
-                after={<SuggestCard kind="Ablage" to="Geld & Verträge › Versicherungen" actions={<><TextAction onClick={() => toast('Abgelegt')}>Ablegen</TextAction><TextAction muted>Ändern</TextAction></>} />} />
+                after={<SuggestCard kind="Ablage" to="Geld & Verträge › Versicherungen" actions={<><Button variant="primary" size="small" onClick={() => toast('Abgelegt')}>Ablegen</Button><Button variant="quiet" size="small" onClick={() => toast('Ändern')}>Ändern</Button></>} />} />
+            </Group>
+          </section>
+          {/* Two more blocks: a wide screen (27") shows four columns instead of empty space */}
+          <section>
+            <SectionHead title="Zu prüfen" count={3} large />
+            <Group>
+              <Row title="Steuerbescheid 2025" subtitle={['Steueramt Beispiel', 'Betrag weicht ab']} lead={<IconChip icon="landmark" color={8} />} meta="seit 2 Tagen" metaTone="warning" onClick={open} />
+              <Row title="Nebenkosten 2025" subtitle={['Beispiel Immobilien', 'Nachzahlung']} lead={<IconChip icon="house" color={5} />} value={<Amount value={-218.4} unit="CHF" />} onClick={open} />
+              <Row title="Zahnarzt Rechnung" subtitle={['Praxis Beispiel', 'an die Kasse?']} lead={<IconChip icon="heart" color={4} />} value={<Amount value={-180} unit="CHF" />} onClick={open} />
+            </Group>
+          </section>
+          <section>
+            <SectionHead title="Zuletzt abgelegt" large />
+            <Group>
+              <Row title="Lohnausweis 2025" subtitle={['Steuern › 2025', 'vor 1 Std.']} lead={<IconChip icon="receipt" color={7} />} onClick={open} />
+              <Row title="Hausrat-Police" subtitle={['Versicherungen', 'gestern']} lead={<IconChip icon="shield" color={2} />} onClick={open} />
+              <Row title="Mietvertrag Wohnung" subtitle={['Wohnen › Miete', 'Mo']} lead={<IconChip icon="house" color={5} />} onClick={open} />
             </Group>
           </section>
         </div>
@@ -105,6 +125,17 @@ export function PaperHome({ open }: ListProps) {
   );
 }
 
+const PAPER_DOCS = [
+  { t: 'Stromrechnung Dezember', s: ['Example Energie AG', 'Rechnung'], v: -142.3, c: 3 as const, i: 'zap', in: '2. Dez.', via: 'per Mail', due: '4. Jan. 2027', folder: 'Geld & Verträge › Strom', pages: 2, status: { tone: 'warning' as const, text: 'offen' },
+    summary: 'Abschlag für Dezember, Zähler 7. Der Betrag ist gleich wie im November; die Zahlung ist bis 4. Januar fällig und noch nicht im Konto gebucht.' },
+  { t: 'Mietvertrag Wohnung', s: ['Beispiel Immobilien', 'Vertrag'], c: 5 as const, i: 'house', in: '14. Nov.', via: 'gescannt', folder: 'Wohnen › Miete', pages: 12, status: { tone: 'positive' as const, text: 'gültig' },
+    summary: 'Unbefristeter Vertrag für die 3½-Zimmer-Wohnung, Kündigungsfrist drei Monate auf Ende März, Juni oder September. Nebenkosten pauschal.' },
+  { t: 'Lohnausweis 2025', s: ['Acme AG', 'Steuer'], c: 7 as const, i: 'receipt', in: '28. Nov.', via: 'per Mail', folder: 'Steuern › 2025', pages: 1,
+    summary: 'Jahreslohn mit Spesen und Pensionskassen-Beiträgen. Paper hat ihn der Steuererklärung 2025 zugeordnet.' },
+  { t: 'Hausrat-Police', s: ['Beispiel Versicherung', 'Versicherung'], v: -386, c: 2 as const, i: 'shield', in: '3. Nov.', via: 'gescannt', due: '31. Dez. 2026', folder: 'Versicherungen › Hausrat', pages: 4, status: { tone: 'warning' as const, text: 'endet bald' },
+    summary: 'Hausrat und Privathaftpflicht, Versicherungssumme 80’000. Der Vertrag endet am 31. Dezember, wenn er nicht verlängert wird.' },
+];
+
 export function PaperList({ open }: ListProps) {
   const bp = useBreakpoint();
   const split = bp === 'split' || bp === 'wide';
@@ -112,12 +143,8 @@ export function PaperList({ open }: ListProps) {
   const [q, setQ] = useState('');
   const [chips, setChips] = useState(['offen']);
   const toggle = (c: string) => setChips((cs) => (cs.includes(c) ? cs.filter((x) => x !== c) : [...cs, c]));
-  const docs = [
-    { t: 'Stromrechnung Dezember', s: ['Example Energie AG', 'Rechnung'], v: -142.3, c: 3 as const, i: 'zap' },
-    { t: 'Mietvertrag Wohnung', s: ['Beispiel Immobilien', 'Vertrag'], c: 5 as const, i: 'house' },
-    { t: 'Lohnausweis 2025', s: ['Acme AG', 'Steuer'], c: 7 as const, i: 'receipt' },
-    { t: 'Hausrat-Police', s: ['Beispiel Versicherung', 'Versicherung'], c: 2 as const, i: 'shield' },
-  ].filter((d) => d.t.toLowerCase().includes(q.toLowerCase()));
+  const docs = PAPER_DOCS.filter((d) => d.t.toLowerCase().includes(q.toLowerCase()));
+  const doc = PAPER_DOCS.find((d) => d.t === picked) ?? PAPER_DOCS[0];
   const pick = (t: string) => (split ? setPicked(t) : open());
   const list = (
     <>
@@ -146,23 +173,46 @@ export function PaperList({ open }: ListProps) {
   return (
     <SplitView label="Gewähltes Dokument" list={list} detail={(
       <>
-        <Hero over={<><IconChip icon="file" color={3} size="sm" /> Dokument</>} title={picked} sub="eingegangen am 2. Dez." />
-        <KeyValue items={[{ label: 'Absender', value: 'Example Energie AG' }, { label: 'Art', value: 'Rechnung' }, { label: 'Ablage', value: 'Geld & Verträge › Strom' }]} />
+        <Hero over={<><IconChip icon={doc.i} color={doc.c} size="sm" /> {doc.s[1]}</>} title={doc.t} sub={`eingegangen am ${doc.in}`} tags={doc.status ? <Status tone={doc.status.tone}>{doc.status.text}</Status> : undefined}
+          actions={<><Button variant="secondary" icon="share" onClick={() => toast('Geteilt')}>Teilen</Button><Button variant="primary" icon="check" onClick={() => toast('Erledigt')}>Erledigt</Button></>} />
+        <p className="lab-prose">{doc.summary}</p>
+        <SectionHead title="Angaben" />
+        <KeyValue items={[
+          { label: 'Absender', value: doc.s[0] },
+          { label: 'Art', value: doc.s[1] },
+          ...(doc.v != null ? [{ label: 'Betrag', value: <Amount value={doc.v} unit="CHF" /> }] : []),
+          ...(doc.due ? [{ label: 'Fällig', value: doc.due }] : []),
+          { label: 'Ablage', value: doc.folder },
+          { label: 'Seiten', value: String(doc.pages) },
+        ]} />
+        <SectionHead title="Verlauf" />
+        <Group>
+          <Row title="Eingegangen" subtitle={[doc.in, doc.via]} lead={<IconChip icon={doc.via === 'per Mail' ? 'mail' : 'scan'} color="neutral" />} />
+          <Row title="Von Paper abgelegt" subtitle={doc.folder} lead={<IconChip icon="folder" color="neutral" />} />
+        </Group>
       </>
     )} />
   );
 }
 
-export function PaperDetail({ titleRef }: { titleRef: HeroRef }) {
+export function PaperDetail({ titleRef, actions }: DetailProps) {
   // Detail alone: the document and its history in the main column, the facts beside it.
   return (
     <>
-      <Hero titleRef={titleRef} over={<><IconChip icon="file" color={3} size="sm" /> Rechnung · Example Energie AG</>} title="Stromrechnung Dezember" sub="fällig am 4. Januar" tags={<Stamp tone="warning">offen</Stamp>} />
+      <Hero titleRef={titleRef} over={<><IconChip icon="file" color={3} size="sm" /> Rechnung · Example Energie AG</>} title="Stromrechnung Dezember" sub="fällig am 4. Januar" tags={<Status tone="warning">offen</Status>} actions={actions} />
       <PageLayout
         main={<>
           <section>
             <SectionHead title="Zusammenfassung" />
-            <Group><li className="lab-pad lab-prose">Abschlag für Dezember, Zähler 7. Der Betrag ist gleich wie im November; die Zahlung ist bis 4. Januar fällig und noch nicht im Konto gebucht.</li></Group>
+            <Group><li className="lab-pad lab-prose">Abschlag für Dezember, Zähler 7. Der Betrag ist gleich wie im November; die Zahlung ist bis 4. Januar fällig und noch nicht im Konto gebucht. Paper hat die Rechnung dem Vertrag „Strom Wohnung“ zugeordnet.</li></Group>
+          </section>
+          <section>
+            <SectionHead title="Rechnungen davor" count={3} action={<TextAction onClick={() => toast('Vergleich')}>Vergleichen</TextAction>} />
+            <Group>
+              <Row title="Stromrechnung November" subtitle={['2. Nov.', 'bezahlt']} lead={<PageLead />} value={<Amount value={-142.3} unit="CHF" />} onClick={() => toast('November')} />
+              <Row title="Stromrechnung Oktober" subtitle={['1. Okt.', 'bezahlt']} lead={<PageLead />} value={<Amount value={-138.9} unit="CHF" />} onClick={() => toast('Oktober')} />
+              <Row title="Jahresabrechnung 2025" subtitle={['15. Jan.', 'Gutschrift']} lead={<PageLead />} value={<Amount value={64.2} unit="CHF" tone="positive" />} onClick={() => toast('Jahresabrechnung')} />
+            </Group>
           </section>
           <section>
             <SectionHead title="Verlauf" />
@@ -172,16 +222,26 @@ export function PaperDetail({ titleRef }: { titleRef: HeroRef }) {
             </Group>
           </section>
         </>}
-        aside={(
+        aside={(<>
           <section>
             <SectionHead title="Angaben" />
             <KeyValue items={[
+              { label: 'Absender', value: 'Example Energie AG' },
               { label: 'Betrag', value: <Amount value={142.3} unit="CHF" /> },
               { label: 'Fällig', value: '4. Jan. 2027', edit: true, onClick: () => toast('Datum ändern') },
+              { label: 'Ablage', value: 'Geld & Verträge › Strom' },
+              { label: 'Konto', value: 'Privatkonto' },
               { label: 'Zahlungszweck', value: 'Kundennummer 18 4402 991, Rechnung Dezember 2026 für Zähler 7', stack: true },
             ]} />
           </section>
-        )} />
+          <section>
+            <SectionHead title="Verknüpft" count={2} />
+            <Group>
+              <Row title="Strom Wohnung" subtitle="Vertrag, monatlich" lead={<IconChip icon="fileCheck" color="neutral" />} onClick={() => toast('Vertrag')} />
+              <Row title="Dauerauftrag Strom" subtitle="Privatkonto, am 3." lead={<IconChip icon="repeat" color="neutral" />} onClick={() => toast('Dauerauftrag')} />
+            </Group>
+          </section>
+        </>)} />
     </>
   );
 }
@@ -217,7 +277,7 @@ export function FinanceHome({ open }: ListProps) {
   // pension), the month's free budget and the next payments beside it.
   return (
     <>
-      <ViewSwitch label="Sichten" value={view} onChange={setView} items={[{ id: 'uebersicht', label: 'Übersicht' }, { id: 'konten', label: 'Konten' }, { id: 'depot', label: 'Depot' }, { id: 'plan', label: 'Plan' }]} />
+      <ViewSwitch label="Sichten" value={view} onChange={setView} items={[{ id: 'uebersicht', label: 'Gesamt' }, { id: 'konten', label: 'Konten' }, { id: 'depot', label: 'Depot' }, { id: 'plan', label: 'Plan' }]} />
       <PageLayout
         main={<>
           <Figure label="Nettovermögen" tools={<Segment inline label="Zeitraum" value={period} onChange={setPeriod} options={PERIODS} />}
@@ -235,6 +295,8 @@ export function FinanceHome({ open }: ListProps) {
               ))}
             </Group>
           </section>
+          {/* Savings and depot side by side once the column holds two (27": more columns, no empty space) */}
+          <div className="ds-cols">
           <section>
             <SectionHead title="Sparen" total={<Amount value={9058} decimals={0} />} />
             <Group>
@@ -249,6 +311,13 @@ export function FinanceHome({ open }: ListProps) {
               <Row title="Säule 3a Beispiel" subtitle="2 Konten" lead={<IconChip icon="piggy" color="neutral" size="md" />} value={<Amount value={10263} decimals={0} />} onClick={open} />
             </Group>
           </section>
+          <section>
+            <SectionHead title="Kredite" total={<Amount value={-12400} decimals={0} />} />
+            <Group>
+              <Row title="Autokredit Beispiel" subtitle="noch 31 Raten" lead={<IconChip icon="fuel" color="neutral" size="md" />} value={<Amount value={-12400} decimals={0} />} onClick={open} />
+            </Group>
+          </section>
+          </div>
         </>}
         aside={<>
           <section>
@@ -323,14 +392,14 @@ export function FinanceList({ open }: ListProps) {
   );
 }
 
-export function FinanceDetail({ titleRef }: { titleRef: HeroRef }) {
+export function FinanceDetail({ titleRef, actions }: DetailProps) {
   const [open, toggle] = useStoredToggle('lab-fin-detail', true);
   const [masked, setMasked] = useState(false);
   return (
     // The title in the main column: the side column starts at the title's height
     <PageLayout
         main={<>
-          <Hero titleRef={titleRef} over="Beispielbank · CH93 0000 0000 0000 0" title="Privatkonto" sub={<Amount value={8240.1} unit="€" hero masked={masked} />}
+          <Hero titleRef={titleRef} over="Beispielbank · CH93 0000 0000 0000 0" title="Privatkonto" sub={<Amount value={8240.1} unit="€" hero masked={masked} />} actions={actions}
             jumps={<Button size="small" variant="secondary" icon="eyeOff" onClick={() => setMasked((m) => !m)}>{masked ? 'Zeigen' : 'Tarnen'}</Button>} />
           <Spark values={[8, 7.6, 8.1, 7.9, 8.4, 8.2, 8.9, 8.24]} area label="Saldo 8 Wochen" />
           <section>
@@ -357,26 +426,134 @@ export function FinanceDetail({ titleRef }: { titleRef: HeroRef }) {
 
 // ---------------------------------------------------------------- Omni
 
-const WEEK = [['Mo', '30'], ['Di', '1'], ['Mi', '2'], ['Do', '3'], ['Fr', '4'], ['Sa', '5'], ['So', '6']] as const;
+// Omni's week: Monday 30 Nov to Sunday 6 Dec, today Sunday. Each day its timed entries (the free
+// windows between them follow), the all-day ones and whether a focus step or something due is on it.
+interface OmniEntry { time?: string; until?: string; title: string; where?: string }
+interface OmniDay { id: string; short: string; long: string; n: string; entries: OmniEntry[]; step?: boolean; due?: boolean }
+const OMNI_WEEK: OmniDay[] = [
+  { id: 'mo', short: 'Mo', long: 'Montag, 30. Nov.', n: '30', step: true, entries: [{ time: '08:30', until: '09:15', title: 'Elterngespräch', where: 'Schule Beispiel' }, { time: '17:00', until: '18:00', title: 'Lauftreff', where: 'Sportplatz' }] },
+  { id: 'di', short: 'Di', long: 'Dienstag, 1. Dez.', n: '1', entries: [{ time: '12:00', until: '13:00', title: 'Mittag mit Alex' }] },
+  { id: 'mi', short: 'Mi', long: 'Mittwoch, 2. Dez.', n: '2', due: true, entries: [{ title: 'Kehrichtabfuhr' }, { time: '19:00', until: '21:00', title: 'Chorprobe', where: 'Gemeindesaal' }] },
+  { id: 'do', short: 'Do', long: 'Donnerstag, 3. Dez.', n: '3', entries: [] },
+  { id: 'fr', short: 'Fr', long: 'Freitag, 4. Dez.', n: '4', step: true, entries: [{ time: '09:30', until: '10:15', title: 'Zahnarzt', where: 'Praxis Beispiel' }, { time: '16:00', until: '16:30', title: 'Paket abholen', where: 'Post Beispielstrasse' }] },
+  { id: 'sa', short: 'Sa', long: 'Samstag, 5. Dez.', n: '5', entries: [{ time: '10:00', until: '12:00', title: 'Markt' }] },
+  { id: 'so', short: 'So', long: 'Sonntag, 6. Dez.', n: '6', due: true, entries: [{ title: 'Teamsitzung Quartalsplanung' }, { title: 'Schwimmkurs' }, { time: '11:09', title: 'Jetzt' }, { time: '15:30', until: '18:00', title: 'Elternabend', where: 'Schule Beispiel' }] },
+];
+const OMNI_TODAY = 'so';
+
+/** The day as a time line: all-day entries, then the timed ones with the free windows between them
+ *  (from 08:00 to 21:00), today with a Now line. */
+function DayLine({ day, open }: { day: OmniDay; open: () => void }) {
+  const allDay = day.entries.filter((e) => !e.time);
+  const timed = day.entries.filter((e) => e.time);
+  const rows: Array<{ key: string; time: string; kind: 'entry' | 'now' | 'free'; e?: OmniEntry; until?: string; text?: string }> = [];
+  const mins = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+  const fmt = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  const span = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} Std${m % 60 ? ` ${m % 60} Min` : ''}` : `${m} Min`);
+  let at = mins(timed[0]?.title === 'Jetzt' ? timed[0].time! : '08:00');
+  for (const e of timed) {
+    const from = mins(e.time!);
+    if (from - at >= 60) rows.push({ key: `f${at}`, time: fmt(at), kind: 'free', text: `${span(from - at)} frei`, until: fmt(from) });
+    // Now: the free time starts at the next half hour (Omni rounds the same way)
+    if (e.title === 'Jetzt') { rows.push({ key: 'now', time: e.time!, kind: 'now' }); at = Math.ceil(from / 30) * 30; continue; }
+    rows.push({ key: e.title, time: e.time!, kind: 'entry', e });
+    at = Math.max(at, mins(e.until ?? e.time!));
+  }
+  if (21 * 60 - at >= 60) rows.push({ key: 'fend', time: fmt(at), kind: 'free', text: `${span(21 * 60 - at)} frei`, until: '21:00' });
+  return (
+    <Group className="lab-daygroup" label={day.long}>
+      {allDay.map((e) => <Row key={e.title} title={e.title} lead={<span className="lab-time">Ganztägig</span>} onClick={open} />)}
+      {rows.map((r) => r.kind === 'now' ? <Row key={r.key} title={<span className="lab-now">Jetzt</span>} lead={<span className="lab-time lab-time--now">{r.time}</span>} />
+        : r.kind === 'free' ? <Row key={r.key} title={r.text} lead={<span className="lab-time">{r.time}</span>} meta={`bis ${r.until}`} metaTone="warning" />
+          : <Row key={r.key} title={r.e!.title} subtitle={[r.e!.until ? `bis ${r.e!.until}` : null, r.e!.where].filter(Boolean)} lead={<span className="lab-time">{r.time}</span>} onClick={open} />)}
+      {!allDay.length && !timed.length && <li className="lab-pad lab-muted">Keine Termine, der ganze Tag ist frei.</li>}
+    </Group>
+  );
+}
+
+/** Monday to Sunday as buttons: the weekday, the date, the number of entries and the marks (focus
+ *  step, something due); the chosen day shows in the day line, today in the accent. */
+function WeekStrip({ value, onChange }: { value: string; onChange: (id: string) => void }) {
+  return (
+    <>
+      <div className="lab-week" role="group" aria-label="Woche wählen">
+        {OMNI_WEEK.map((d) => {
+          const n = d.entries.filter((e) => e.title !== 'Jetzt').length;
+          return (
+            // The name starts with the visible text (Mo 30 2), the rest for screen readers
+            <button key={d.id} type="button" className="lab-week__day" aria-pressed={d.id === value} aria-current={d.id === OMNI_TODAY ? 'date' : undefined} onClick={() => onChange(d.id)}>
+              <span>{d.short}</span>
+              <b>{d.n}</b>
+              <span className="lab-week__count">{n || '–'}</span>
+              <span className="lab-week__marks" aria-hidden="true">{d.step && <i />}{d.due && <i data-due="" />}</span>
+              <span className="ds-sr">{`: ${d.long}, ${n === 1 ? '1 Termin' : `${n} Termine`}${d.step ? ', Fokus-Schritt' : ''}${d.due ? ', etwas fällig' : ''}`}</span>
+            </button>
+          );
+        })}
+      </div>
+      <p className="lab-week__legend"><span><span className="lab-week__count">2</span>Termine</span><span><i />Fokus-Schritt</span><span><i data-due="" />Fällig</span></p>
+    </>
+  );
+}
+
+// Who a task is for: the filter Alle / Ich / Familie / Arbeit / Haus / Auto counts and filters these
+const OMNI_REVIEW = [
+  { id: 'steuer', title: 'Steuererklärung 2025 einreichen', sub: 'Belege für die Nebenkosten fehlen', icon: 'file', meta: 'Frist Freitag', area: 'ich' },
+  { id: 'auto', title: 'Autoservice-Termin vereinbaren', sub: 'Garage Beispiel', icon: 'fuel', area: 'auto' },
+  { id: 'dach', title: 'Offerte für die Dachrinne einholen', sub: 'zwei Firmen angefragt', icon: 'house', area: 'haus' },
+] as const;
+const OMNI_NEXT = [
+  { id: 'strom', title: 'Stromanbieter wechseln', sub: 'Drei Offerten vergleichen', area: 'haus' },
+  { id: 'geschenke', title: 'Weihnachtsgeschenke planen', sub: 'Liste für die Familie schreiben', area: 'fam' },
+  { id: 'winter', title: 'Winter vorbereiten', sub: 'Heizung entlüften, Gartenschlauch versorgen', area: 'haus' },
+  { id: 'velo', title: 'Velo in den Service bringen', sub: 'aus KW 48', area: 'ich' },
+  { id: 'abschluss', title: 'Jahresabschluss vorbereiten', sub: 'Belege an die Treuhand', area: 'arbeit' },
+] as const;
+const OMNI_AREAS = [
+  { id: 'alle', label: 'Alle' }, { id: 'ich', label: 'Ich' }, { id: 'fam', label: 'Familie' }, { id: 'arbeit', label: 'Arbeit' }, { id: 'haus', label: 'Haus' }, { id: 'auto', label: 'Auto' },
+] as const;
+
+/** The filter over Today: chips (a clear filter, the default) or text tabs with counts (?omnifilter=tabs). */
+function OmniFilter({ value, onChange }: { value: string; onChange: (id: string) => void }) {
+  const kind = new URLSearchParams(location.search).get('omnifilter') === 'tabs' ? 'tabs' : 'chips';
+  const all = [...OMNI_REVIEW, ...OMNI_NEXT];
+  const count = (id: string) => (id === 'alle' ? all.length : all.filter((t) => t.area === id).length);
+  return kind === 'tabs' ? (
+    <Tabs label="Für wen" value={value} onChange={onChange} items={OMNI_AREAS.map((a) => ({ id: a.id, label: a.label, count: count(a.id) }))} />
+  ) : (
+    <ChipRow label="Für wen">
+      {OMNI_AREAS.map((a) => <Chip key={a.id} selected={value === a.id} count={count(a.id)} icon={a.id === 'alle' ? 'listChecks' : undefined} onClick={() => onChange(a.id)}>{a.label}</Chip>)}
+    </ChipRow>
+  );
+}
 
 export function OmniHome({ open }: ListProps) {
-  const [tab, setTab] = useState('alle');
+  const [area, setArea] = useState('alle');
+  const [day, setDay] = useState(OMNI_TODAY);
   const [done, setDone] = useState<Record<string, boolean>>({ strom: true, geschenke: true });
   const flip = (k: string) => (v: boolean) => setDone((d) => ({ ...d, [k]: v }));
-  // Like the app today: the day on the left (372: the day's timeline, weather, the week), the rest
-  // on the right (review, next week, agenda, mail); neutral icon tiles. Made-up data only.
+  const shown = <T extends { area: string }>(list: readonly T[]) => list.filter((t) => area === 'alle' || t.area === area);
+  const review = shown(OMNI_REVIEW);
+  const next = shown(OMNI_NEXT);
+  const picked = OMNI_NEXT.filter((t) => done[t.id]).length;
+  const d = OMNI_WEEK.find((x) => x.id === day) ?? OMNI_WEEK[6];
+  // The day column on the left from the split breakpoint; on a phone after the week's blocks (Omni)
+  const bp = useBreakpoint();
+  const beside = bp === 'split' || bp === 'wide';
+  // Like the app today: the day on the left (372: the chosen day's time line, weather, the week
+  // strip), the rest on the right (no focus yet, review, next week, agenda, mail). Made-up data.
   return (
-    <PageLayout start
+    <PageLayout start={beside}
       aside={<>
         <section>
-          <SectionHead title="Der Tag" count="jetzt 11:09" />
-          <Group className="lab-daygroup">
-            <Row title="Teamsitzung Quartalsplanung" subtitle="Büro" lead={<span className="lab-time">Ganztägig</span>} onClick={open} />
-            <Row title="Schwimmkurs" subtitle="Hallenbad Beispiel" lead={<span className="lab-time">Ganztägig</span>} onClick={open} />
-            <Row title={<span className="lab-now">Jetzt</span>} lead={<span className="lab-time lab-time--now">11:09</span>} />
-            <Row title="2 Std 30 Min frei" lead={<span className="lab-time">13:00</span>} meta="bis 15:30" metaTone="warning" />
-            <Row title="Elternabend" subtitle="Schule Beispiel" lead={<span className="lab-time">18:00</span>} onClick={open} />
-            <Row title="1 Std 30 Min frei" lead={<span className="lab-time">19:30</span>} meta="bis 21:00" metaTone="warning" />
+          <SectionHead title={day === OMNI_TODAY ? 'Der Tag' : d.long} count={day === OMNI_TODAY ? 'jetzt 11:09' : undefined}
+            action={day !== OMNI_TODAY ? <TextAction onClick={() => setDay(OMNI_TODAY)}>Heute</TextAction> : undefined} />
+          <DayLine day={d} open={open} />
+        </section>
+        <section>
+          <SectionHead title="KW 49" count="30. Nov – 6. Dez" />
+          <Group>
+            <li className="lab-pad lab-weekpad"><WeekStrip value={day} onChange={setDay} /></li>
           </Group>
         </section>
         <section>
@@ -385,52 +562,58 @@ export function OmniHome({ open }: ListProps) {
             <li className="lab-pad">
               <div className="lab-weather"><Icon name="cloudRain" /><span className="lab-weather__temp">7°</span><span><strong>Regen</strong><span className="lab-muted">11° / 3°, Regen 60 %</span></span></div>
               <ol className="lab-days" aria-label="Die nächsten Tage">
-                {[['Mo', 'cloud', '10°'], ['Di', 'cloudRain', '9°'], ['Mi', 'cloud', '8°'], ['Do', 'sun', '6°']].map(([d, i, t]) => (
-                  <li key={d}><span>{d}</span><span><Icon name={i} />{t}</span></li>
+                {[['Mo', 'cloud', '10°'], ['Di', 'cloudRain', '9°'], ['Mi', 'cloud', '8°'], ['Do', 'sun', '6°']].map(([dd, i, t]) => (
+                  <li key={dd}><span>{dd}</span><span><Icon name={i} />{t}</span></li>
                 ))}
               </ol>
             </li>
           </Group>
         </section>
+      </>}
+      main={<>
+        <OmniFilter value={area} onChange={setArea} />
+        {review.length > 0 && (
+          <section>
+            <SectionHead title="Rückblick KW 49" count={`${review.length} offen`} action={<Button variant="secondary" size="small" onClick={() => toast('Durchgehen')}>Durchgehen</Button>} />
+            <Group>
+              {review.map((t) => <Row key={t.id} title={t.title} subtitle={t.sub} lead={<IconChip icon={t.icon} color="neutral" />} meta={'meta' in t ? t.meta : undefined} metaTone="warning" onClick={open} />)}
+            </Group>
+          </section>
+        )}
+        {next.length > 0 && (
+          <section>
+            {/* The actions do not fit beside the head on a phone: they are the box's foot (Omni today) */}
+            <SectionHead title="Deine nächste Woche" count="7.–13. Dez" />
+            <Group>
+              {next.map((t) => <Row key={t.id} title={t.title} subtitle={t.sub} check={{ checked: !!done[t.id], onChange: flip(t.id) }} />)}
+              <li className="ds-group__foot lab-boxfoot">
+                <Button variant="primary" size="small" icon="target" onClick={() => toast('Als Fokus übernommen')}>Als Fokus übernehmen</Button>
+                <Button variant="quiet" size="small" onClick={() => toast('Anpassen')}>Anpassen</Button>
+                <span className="lab-muted lab-boxfoot__count">{Math.min(picked, 3)} von 3</span>
+              </li>
+            </Group>
+          </section>
+        )}
         <section>
-          <SectionHead title="KW 49" count="30. Nov – 6. Dez" />
+          <SectionHead title="Kein Fokus diese Woche" />
           <Group>
-            <li className="lab-pad">
-              <ol className="lab-week" aria-label="Diese Woche">
-                {WEEK.map(([d, n]) => <li key={d} aria-current={n === '6' ? 'date' : undefined}><span>{d}</span><span>{n}</span></li>)}
-              </ol>
-              <p className="lab-muted">4 Termine, 6 Aufgaben, 2 erledigt</p>
+            <li className="lab-pad lab-empty">
+              <p className="lab-muted">Wähle bis zu drei Aufgaben für die Woche, und ein Agent bereitet für jede den nächsten Schritt vor.</p>
+              <div className="lab-actions">
+                <Button variant="primary" icon="target" onClick={() => toast('Fokus wählen')}>Fokus wählen</Button>
+                <Button variant="secondary" icon="sparkles" onClick={() => toast('Woche wird geplant')}>Meine Woche planen</Button>
+              </div>
             </li>
           </Group>
         </section>
-      </>}
-      main={<>
-        <Tabs label="Sichten" value={tab} onChange={setTab} items={[{ id: 'alle', label: 'Alle', count: 12 }, { id: 'ich', label: 'Ich' }, { id: 'fam', label: 'Familie' }, { id: 'arbeit', label: 'Arbeit' }, { id: 'haus', label: 'Haus' }, { id: 'auto', label: 'Auto' }]} />
-        <KiPlace busy={false} onClick={() => toast('Vorschläge')}>Omni hat 3 Vorschläge für heute</KiPlace>
-        <section>
-          <SectionHead title="Rückblick KW 49" count="3 offen" action={<Button variant="secondary" size="small" onClick={() => toast('Durchgehen')}>Durchgehen</Button>} />
-          <Group>
-            <Row title="Steuererklärung 2025 einreichen" subtitle="Belege für die Nebenkosten fehlen" lead={<IconChip icon="file" color="neutral" />} meta="Frist Freitag" metaTone="warning" onClick={open} />
-            <Row title="Autoservice-Termin vereinbaren" subtitle="Garage Beispiel" lead={<IconChip icon="fuel" color="neutral" />} onClick={open} />
-            <Row title="Offerte für die Dachrinne einholen" subtitle="zwei Firmen angefragt" lead={<IconChip icon="house" color="neutral" />} onClick={open} />
-          </Group>
-        </section>
-        <section>
-          <SectionHead title="Deine nächste Woche" count="7.–13. Dez" action={<Button variant="primary" size="small" icon="target" onClick={() => toast('Als Fokus')}>Als Fokus</Button>} />
-          <Group>
-            <Row title="Stromanbieter wechseln" subtitle="Drei Offerten vergleichen" check={{ checked: !!done.strom, onChange: flip('strom') }} />
-            <Row title="Weihnachtsgeschenke planen" subtitle="Liste für die Familie schreiben" check={{ checked: !!done.geschenke, onChange: flip('geschenke') }} />
-            <Row title="Winter vorbereiten" subtitle="Heizung entlüften, Gartenschlauch versorgen" check={{ checked: !!done.winter, onChange: flip('winter') }} />
-            <Row title="Velo in den Service bringen" subtitle="aus KW 48" check={{ checked: !!done.velo, onChange: flip('velo') }} />
-          </Group>
-        </section>
+        {!review.length && !next.length && <EmptyState icon="check" title="Nichts für diese Auswahl" text="Für diesen Filter ist diese Woche nichts offen." />}
         <div className="ds-cols">
           <section>
             <SectionHead title="Agenda" count={3} />
             <Group>
-              <Row title="Zahnarzt" subtitle={['09:30', 'Praxis Beispiel']} lead={<IconChip icon="calendar" color="neutral" />} end={<Status tone="warning">bald</Status>} onClick={open} />
-              <Row title="Paket abholen" subtitle="Post Beispielstrasse" lead={<IconChip icon="basket" color="neutral" />} onClick={open} />
-              <Row title="Elternabend" subtitle={['18:00', 'Schule Beispiel']} lead={<IconChip icon="users" color="neutral" />} onClick={open} />
+              <Row title="Zahnarzt" subtitle={['Fr 09:30', 'Praxis Beispiel']} lead={<IconChip icon="calendar" color="neutral" />} end={<Status tone="warning">bald</Status>} onClick={open} />
+              <Row title="Paket abholen" subtitle={['Fr 16:00', 'Post Beispielstrasse']} lead={<IconChip icon="basket" color="neutral" />} onClick={open} />
+              <Row title="Elternabend" subtitle={['15:30', 'Schule Beispiel']} lead={<IconChip icon="users" color="neutral" />} onClick={open} />
             </Group>
           </section>
           <section>
@@ -439,6 +622,13 @@ export function OmniHome({ open }: ListProps) {
               <Row title="Example Verein" subtitle="Einladung zur Versammlung" unread lead={<Initials name="Example Verein" />} meta="08:12" onClick={open} />
               <Row title="Acme AG" subtitle="Ihre Bestellung ist unterwegs" lead={<Initials name="Acme AG" />} meta="gestern" onClick={open} />
               <Row title="Beispiel Schule" subtitle="Elternbrief Dezember" unread lead={<Initials name="Beispiel Schule" />} meta="Mo" onClick={open} />
+            </Group>
+          </section>
+          <section>
+            <SectionHead title="Agents" count="letzte Runs" />
+            <Group>
+              <Row title="Planner" subtitle="Schritt für den Autoservice vorbereitet" lead={<IconChip icon="sparkles" color="neutral" />} meta="08:09" onClick={open} />
+              <Row title="Mail-Sortierer" subtitle="7 Mails als Vorschlag abgelegt" lead={<IconChip icon="mail" color="neutral" />} meta="07:30" onClick={open} />
             </Group>
           </section>
         </div>
@@ -486,12 +676,12 @@ export function OmniList({ open }: ListProps) {
   );
 }
 
-export function OmniDetail({ titleRef }: { titleRef: HeroRef }) {
+export function OmniDetail({ titleRef, actions }: DetailProps) {
   const [who, setWho] = useState('ich');
   const [note, setNote] = useState('');
   return (
     <>
-      <Hero titleRef={titleRef} over="Aufgabe · Haushalt" title="Steuererklärung abgeben" sub="Frist Freitag, 12. Dezember" tags={<Status tone="warning" icon="clock">2 Tage</Status>} />
+      <Hero titleRef={titleRef} over="Aufgabe · Haushalt" title="Steuererklärung abgeben" sub="Frist Freitag, 12. Dezember" tags={<Status tone="warning" icon="clock">2 Tage</Status>} actions={actions} />
       <PageLayout
         main={<>
           <section>
@@ -528,6 +718,24 @@ export function AcmeHome({ open }: ListProps) {
             <Row title="Katalog 2027" subtitle={['Druckerei Beispiel', 'Entwurf']} lead={<IconChip icon="book" color={7} size="md" />} end={<Status>Entwurf</Status>} onClick={open} />
           </Group>
         </section>
+        <div className="ds-cols">
+          <section>
+            <SectionHead title="Diese Woche" count={3} />
+            <Group>
+              <Row title="Startseite abnehmen" subtitle={['Website-Relaunch', 'Kim']} lead={<CalendarLead month="Dez" day="8" label="8. Dezember" />} meta="Di" onClick={open} />
+              <Row title="Standplan an die Messe" subtitle={['Messestand Frühjahr', 'Alex']} lead={<CalendarLead month="Dez" day="10" label="10. Dezember" />} meta="Do" onClick={open} />
+              <Row title="Druckfreigabe Umschlag" subtitle={['Katalog 2027', 'Sam']} lead={<CalendarLead month="Dez" day="11" label="11. Dezember" />} meta="Fr" onClick={open} />
+            </Group>
+          </section>
+          <section>
+            <SectionHead title="Team" count={3} />
+            <Group>
+              <Row title="Kim Muster" subtitle="Website-Relaunch" lead={<Initials name="Kim Muster" />} meta="6 offen" onClick={open} />
+              <Row title="Alex Beispiel" subtitle="Messestand Frühjahr" lead={<Initials name="Alex Beispiel" />} meta="4 offen" onClick={open} />
+              <Row title="Sam Lee" subtitle="Katalog 2027" lead={<Initials name="Sam Lee" />} meta="3 offen" onClick={open} />
+            </Group>
+          </section>
+        </div>
       </>}
       aside={(
         <section>
@@ -562,10 +770,10 @@ export function AcmeList({ open }: ListProps) {
   );
 }
 
-export function AcmeDetail({ titleRef }: { titleRef: HeroRef }) {
+export function AcmeDetail({ titleRef, actions }: DetailProps) {
   return (
     <>
-      <Hero titleRef={titleRef} over="Projekt · Acme Studio" title="Website-Relaunch" sub="Abgabe 30. Januar" tags={<Status tone="positive">im Plan</Status>} />
+      <Hero titleRef={titleRef} over="Projekt · Acme Studio" title="Website-Relaunch" sub="Abgabe 30. Januar" tags={<Status tone="positive">im Plan</Status>} actions={actions} />
       <StatBand items={[{ label: 'Erledigt', value: '62 %' }, { label: 'Offen', value: 14 }, { label: 'Budget', value: <Amount value={21400} unit="€" decimals={0} /> }]} />
       <KeyValue items={[{ label: 'Leitung', value: 'Kim Muster' }, { label: 'Kunde', value: 'Example Holding' }, { label: 'Ziel', value: 'Neue Startseite, Shop und Hilfe in einem Auftritt', stack: true }]} />
     </>

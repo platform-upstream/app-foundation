@@ -9,8 +9,9 @@ import { Group, Row, SectionHead, Button, Initials, Icon, Segment, Avatar, Actio
 import { BRAND_NAMES, BRAND_LOGOS, ROUTES, routeTitle, routeIcon, useLab, type BrandId, type Route } from './lab.js';
 import { PaperHome, PaperList, PaperDetail, FinanceHome, FinanceList, FinanceDetail, OmniHome, OmniList, OmniDetail, AcmeHome, AcmeList, AcmeDetail, type HeroRef } from './screens/brands.js';
 import { FormScreen, SheetsScreen, StatesScreen } from './screens/situations.js';
+import { LabVariants } from './screens/variants.js';
 
-const SCREENS: Record<BrandId, { home: (p: { open: () => void }) => ReactNode; list: (p: { open: () => void }) => ReactNode; detail: (p: { titleRef: HeroRef }) => ReactNode }> = {
+const SCREENS: Record<BrandId, { home: (p: { open: () => void }) => ReactNode; list: (p: { open: () => void }) => ReactNode; detail: (p: { titleRef: HeroRef; actions?: ReactNode }) => ReactNode }> = {
   paper: { home: PaperHome, list: PaperList, detail: PaperDetail },
   finance: { home: FinanceHome, list: FinanceList, detail: FinanceDetail },
   omni: { home: OmniHome, list: OmniList, detail: OmniDetail },
@@ -87,25 +88,41 @@ export function App() {
     ...MORE_PLACES.map((p) => ({ id: p.id, label: p.label, icon: p.icon, badge: 'count' in p ? { count: p.count, label: p.countLabel } : undefined, onClick: () => toast(p.label) })),
   ];
 
+  const detailActions = <><Button variant="secondary" icon="share" onClick={() => toast('Geteilt')}>Teilen</Button><Button variant="secondary" onClick={() => toast('Später')}>Später</Button><Button variant="primary" icon="check" onClick={() => toast('Erledigt')}>Erledigt</Button></>;
+  // Pages reached from the More sheet (not a tab): More is the active tab
+  const fromMore = !(TAB_ROUTES as readonly string[]).includes(current);
+  // Omni's AI button in the head, as in the app today (top bar on a desktop, head buttons on a phone)
+  const kiButton = brand === 'omni' ? <Button variant="secondary" icon="sparkles" onClick={() => toast('KI fragen')}>KI</Button> : null;
   // Components, not calls: each screen keeps its own hooks.
   const { home: Home, list: List, detail: Detail } = SCREENS[brand];
   let body: ReactNode;
   if (route === 'home') body = <Home open={open} />;
   else if (route === 'list') body = <List open={open} />;
-  else if (route === 'detail') body = <Detail titleRef={heroRef} />;
+  // Desktop: the page's actions at the title block in the standard height (Hero), not at the window edge
+  else if (route === 'detail') body = <Detail titleRef={heroRef} actions={desk ? detailActions : undefined} />;
   else if (route === 'form') body = <FormScreen saveRef={setSave} />;
   else if (route === 'sheets') body = <SheetsScreen />;
   else if (route === 'states') body = <StatesScreen />;
 
-  const content = route === 'kit' ? <DesignKit logo={logo} titleRef={titleRef} theme={lab.theme} onThemeChange={(theme) => lab.set({ theme })} /> : (
+  const content = route === 'kit' ? (
+    <>
+      <DesignKit logo={logo} titleRef={titleRef} theme={lab.theme} onThemeChange={(theme) => lab.set({ theme })} />
+      {/* The round-2 alternatives, switchable here too (URL only) */}
+      <div className="ds-content lab-kit-variants">
+        <SectionHead title="Varianten zum Vergleich" />
+        <LabVariants value={lab.v} onChange={lab.setVariant} />
+      </div>
+    </>
+  ) : (
     <>
       {!isDetail && (
         <LargeTitle ref={titleRef} title={title} logo={logo} count={route === 'list' ? 24 : undefined}
           actions={desk ? (
             // Desktop: the page's actions on the right of the head, all text buttons (one kind per level)
-            isForm ? <><Button variant="secondary" onClick={() => toast('Verworfen')}>Abbrechen</Button><Button variant="primary" icon="check" onClick={() => save.current()}>Speichern</Button></>
+            // A form saves in its own action row at the form's end (one save per page)
+            isForm ? undefined
               : <><Button variant="secondary" icon="search" onClick={() => toast('Suche')}>Suchen</Button><Button variant="primary" icon={NEW_ACTION[brand].icon} onClick={() => toast(NEW_ACTION[brand].label)}>{NEW_ACTION[brand].label}</Button></>
-          ) : <><HeadButton label="Suchen" icon="search" onClick={() => toast('Suche')} /><HeadButton label="Profil und Mehr" onClick={() => setMore(true)}><Avatar name="Sam Lee" /></HeadButton></>} />
+          ) : <>{brand === 'omni' && <HeadButton label="KI fragen" icon="sparkles" onClick={() => toast('KI fragen')} />}<HeadButton label="Suchen" icon="search" onClick={() => toast('Suche')} /><HeadButton label="Profil und Mehr" onClick={() => setMore(true)}><Avatar name="Sam Lee" /></HeadButton></>} />
       )}
       {/* key: a brand switch starts each screen fresh (its own filters and tabs). */}
       <div className="ds-content" key={`${brand}-${route}`}>{body}</div>
@@ -116,11 +133,9 @@ export function App() {
     <>
       <AppShell
         topBar={isDetail
-          ? <TopBar mode="bar" title={title} titleFollows collapsed={past} back={{ label: routeTitle(brand, 'list'), onClick: () => (history.length > 1 ? history.back() : go('list')) }} actions={desk ? undefined : <HeadButton label="Teilen" icon="share" onClick={() => toast('Geteilt')} />}
-              // Desktop: all actions as text buttons on the right edge (one kind per level)
-              tools={<><Button variant="secondary" icon="share" onClick={() => toast('Geteilt')}>Teilen</Button><Button variant="secondary" onClick={() => toast('Später')}>Später</Button><Button variant="primary" icon="check" onClick={() => toast('Erledigt')}>Erledigt</Button></>} />
+          ? <TopBar mode="bar" title={title} titleFollows collapsed={past} back={{ label: routeTitle(brand, 'list'), onClick: () => (history.length > 1 ? history.back() : go('list')) }} actions={desk ? undefined : <HeadButton label="Teilen" icon="share" onClick={() => toast('Geteilt')} />} />
           : <TopBar title={title} collapsed={collapsed} />}
-        nav={<TabBar label="Navigation" items={tabs} current={current} more={{ label: 'Mehr', icon: 'grid', onClick: () => setMore(true), badge: { count: 3, label: '3 neu' } }} />}
+        nav={<TabBar label="Navigation" items={tabs} current={fromMore ? null : current} more={{ label: 'Mehr', icon: 'grid', onClick: () => setMore(true), active: fromMore, badge: { count: 3, label: '3 neu' } }} />}
         footer={isDetail ? (
           <ActionBar phoneOnly>
             <Button variant="secondary" onClick={() => toast('Später')}>Später</Button>
@@ -140,10 +155,11 @@ export function App() {
               { id: 'app', items: (['home', 'list', 'form', 'sheets', 'states', 'kit'] as const).map((id) => ({ id, label: routeTitle(brand, id), icon: routeIcon(brand, id), current: route === id || (id === 'list' && isDetail), onClick: () => go(id), ...sideCount(id) })) },
             ] : [
               { id: 'app', items: (['home', 'list', 'detail'] as const).map((id) => ({ id, label: routeTitle(brand, id), icon: routeIcon(brand, id), current: route === id, onClick: () => go(id), ...sideCount(id) })) },
-              { id: 'places', title: 'Ablage', items: MORE_PLACES.map((p) => ({ id: p.id, label: p.label, icon: p.icon, onClick: () => toast(p.label), ...('count' in p ? { count: p.count, countLabel: p.countLabel } : {}) })) },
+              // Not "Ablage": Paper's list is called that (owner point 32)
+              { id: 'places', title: 'Bereiche', items: MORE_PLACES.map((p) => ({ id: p.id, label: p.label, icon: p.icon, onClick: () => toast(p.label), ...('count' in p ? { count: p.count, countLabel: p.countLabel } : {}) })) },
               { id: 'lab', title: 'Situationen', items: ROUTES.filter((id): id is Exclude<Route, 'home' | 'list' | 'detail'> => !['home', 'list', 'detail'].includes(id)).map((id) => ({ id, label: routeTitle(brand, id), icon: routeIcon(brand, id), current: route === id, onClick: () => go(id) })) },
             ]}
-            foot={<SidebarProfile name="Sam Lee" detail="Profil und Anzeige" onClick={() => setMore(true)} />} />
+            foot={kiButton ? <span className="lab-headtools">{kiButton}<SidebarProfile name="Sam Lee" detail="Profil und Anzeige" onClick={() => setMore(true)} /></span> : <SidebarProfile name="Sam Lee" detail="Profil und Anzeige" onClick={() => setMore(true)} />} />
         )}
         mainProps={{ id: 'main-content', tabIndex: -1, className: 'no-pan-x' }}
       >
@@ -156,6 +172,7 @@ export function App() {
             <Segment label="Modus" value={lab.theme} onChange={(theme) => lab.set({ theme })} options={[{ value: 'light', label: 'Hell' }, { value: 'dark', label: 'Dunkel' }, { value: 'system', label: 'System' }]} />
             <Segment label="Tab-Leiste" value={lab.bar} onChange={(bar) => lab.set({ bar })} options={[{ value: 'brand', label: 'Wie Marke' }, { value: 'capsule', label: 'Kapsel' }, { value: 'docked', label: 'Fest' }]} />
             <Segment label="Textgrösse" value={lab.large ? 'large' : 'normal'} onChange={(v) => lab.set({ large: v === 'large' })} options={[{ value: 'normal', label: 'Text normal' }, { value: 'large', label: 'Text +2' }]} />
+            <LabVariants value={lab.v} onChange={lab.setVariant} />
           </div>
         )}
         extra={<><SectionHead title="Personen" /><Group><Row title="Sam Lee" lead={<Initials name="Sam Lee" />} value="3" /><Row title="Kim Muster" lead={<Initials name="Kim Muster" />} value="4" /><Row title="Alex Beispiel" lead={<Initials name="Alex Beispiel" />} value="4" /></Group></>} />

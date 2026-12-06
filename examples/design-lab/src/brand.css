@@ -4,7 +4,7 @@
    may carry raw colours and font names (design-check). Dark tones come from the module unless a
    brand sets the -dark keys; the lab brands set them where their colour needs a lighter tone. */
 @layer design.brand {
-  /* Paper: a warm page tone with white boxes (box ≥ 2.5 L* over the page). */
+  /* Paper: a warm page tone with white boxes (box ≥ 3.5 L* over the page: 4.2). */
   :root[data-brand='paper'] {
     --brand-core: #d9381e;
     --brand-partner: #ff8a7a;
@@ -12,7 +12,7 @@
     --brand-text: #b42a12;
     --brand-soft: #fbe7e2;
     --brand-negative: #8f001c;
-    --brand-page: #f7f6f2;
+    --brand-page: #f4f3ee;
     --brand-surface: #ffffff;
     /* Dark: the core stays (white on it 4.6:1), the indicator and text get lighter tones. */
     --brand-text-dark: #ff8f7c;
@@ -49,8 +49,9 @@
     --brand-on-core-dark: #1e1915;
     --brand-soft-dark: #3f372a;
     --brand-page-dark: #262624;
-    --brand-surface-dark: #31312f;
-    --brand-raised-dark: #3a3a37;
+    /* The box 7 L* over the dark page (round 2: ≥ 6) */
+    --brand-surface-dark: #353533;
+    --brand-raised-dark: #3e3e3b;
     --brand-ink-dark: #ecebe6;
     --brand-ink-muted-dark: #b1aea5;
     --brand-ink-subtle-dark: #8c8a83;
@@ -74,18 +75,16 @@
     --ds-nav-active-bg: var(--ds-color-text);
     --ds-nav-active-fg: var(--ds-color-bg-surface);
     --ds-nav-active-icon: light-dark(var(--ds-color-accent), var(--ds-color-text-on-accent));
-    /* Rows as in the app: titles 700, sub-lines and meta 600; Manrope keeps its own spacing
-       (tracking 0: the module's tight tracking runs words together at 100 % zoom); the chosen
-       entry with an ink ring */
+    /* Rows as Omni today looks (desktop-ref shots): titles 600, unread 700, sub-lines 500, meta
+       600; Manrope keeps its own spacing (tracking 0: the module's tight tracking runs words
+       together at 100 % zoom). The chosen entry as everywhere (a quiet tint, no ring). */
     --brand-tracking: var(--ds-tracking-none);
-    --ds-row-title-weight: var(--ds-weight-bold);
+    --ds-row-title-weight: var(--ds-weight-semibold);
     --ds-row-title-weight-unread: var(--ds-weight-bold);
-    --ds-row-subtitle-weight: var(--ds-weight-semibold);
+    --ds-row-subtitle-weight: var(--ds-weight-medium);
     --ds-row-meta-weight: var(--ds-weight-semibold);
-    --ds-selected-ring: var(--ds-border-mark);
-    /* Panels as in the app: 20 inside the box's sides (the unread dot clears the selection ring) */
+    /* Panels as in the app: 20 inside the box's sides */
     --ds-row-pad: var(--ds-space-20);
-    --ds-selected-ring-color: var(--ds-color-text);
   }
   /* An example brand with its own fonts: a humanist text face, a serif for titles and hero
      figures, monospaced figures. Fonts the device lacks fall back to the system stack. */
