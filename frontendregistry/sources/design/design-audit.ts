@@ -1,0 +1,246 @@
+/**
+ * Design-language rules for the phone audit (app-foundation registry module `design`).
+ * Registry-owned: do not edit in an application; `frontend-registry check` fails on any change.
+ * Run with the `phone-audit` module:
+ *
+ *   import { designAudit } from './design-audit.js';
+ *   const findings = await auditPage(page, designAudit({ skip: ['…app skips'] }));
+ *
+ *   ds-small-text    text under 14 px, except the module's 12 px places (tab labels, badges,
+ *                    sidebar counts); replaces the built-in small-text check
+ *   ds-text-inset    text closer than 8 px to the side of its visible box (filled, framed or
+ *                    ringed; a line under a band is not a box); round marks (badges, chips with initials, avatars) are left out
+ *   ds-overlap       the visible text of two elements overlaps (text clipped by an overflow box
+ *                    counts only where it shows; floating layers such as the tab capsule, the top
+ *                    bar and sticky heads cover the content by design)
+ *   ds-contrast      text against its opaque background under WCAG AA (4.5:1, 3:1 from 24 px or
+ *                    19 px bold); text over images, gradients or glass is left to axe
+ *   ds-page-margin   page content (groups, sections, search, figures, panes) closer than 20 px
+ *                    to the window side on a phone (under 900 px), and a chip row whose first
+ *                    chip does not start at 20 px
+ */
+import type { AuditOptions, Finding, PlatformRule } from './phone-audit.js';
+
+/** Where 12 px text is part of the design (the audit's 14 px floor does not apply). */
+export const DESIGN_SMALL_TEXT_OK = '.ds-tab__label, .ds-badge, .nav-badge, .ds-sidebar__count, .ds-swatch, .ds-ichip';
+/** Controls of the module judged like buttons (tap targets, text overflow). */
+export const DESIGN_CONTROLS = '.ds-chip, .ds-segment__option, .ds-tabs__tab, .ds-tab, .ds-tile, .ds-row, .ds-option, .ds-menu__item, .ds-textaction, .ds-headbtn';
+/** Round marks and the inside of fields: no text-inset rule. */
+const INSET_SKIP = '.ds-ichip, .ds-avatar, .ds-initials, .ds-badge, .nav-badge, .ds-sidebar__count, .ds-logo, .ds-check, .ds-switch, .ds-dot, input, textarea, select, .ds-swatch, .ds-skel';
+/** Layers that float over or stick above the content and cover it by design. */
+const FLOATING = '.ds-dock, .app-shell-nav, .ds-topbar, .ds-monthhead, .ds-actionbar, .ds-toasts, .ds-search--sticky';
+/** Content that must keep the page margin; full-bleed rows (chips, tabs, month head) are separate. */
+const MARGIN_BLOCKS = '.ds-content > :is(.ds-group, .ds-kv, .ds-section, .ds-search, .ds-stats, .ds-pane, .ds-suggest, .ds-ki, .ds-stack, .ds-empty, .ds-hero, .ds-dayhead, .ds-prose, .ds-table-wrap, .ds-actions)';
+
+function rule(name: string, fn: (args: { name: string; ok: string; insetSkip: string; blocks: string; floating: string }) => Finding[]): PlatformRule {
+  return {
+    name,
+    run: (page) => page.evaluate(fn, { name, ok: DESIGN_SMALL_TEXT_OK, insetSkip: INSET_SKIP, blocks: MARGIN_BLOCKS, floating: FLOATING }),
+  };
+}
+
+/** The rules alone (for apps that compose their own options). */
+export function designRules(): PlatformRule[] {
+  return [
+    rule('ds-small-text', ({ name, ok }) => {
+      const out: Finding[] = [];
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      const seen = new Set<Element>();
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const el = n.parentElement;
+        if (!el || seen.has(el) || !n.textContent?.trim()) continue;
+        seen.add(el);
+        if (el.closest(ok) || el.closest('[aria-hidden="true"], .ds-sr, script, style, noscript')) continue;
+        if (!el.checkVisibility({ visibilityProperty: true })) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width < 1 || r.height < 1) continue;
+        const size = parseFloat(getComputedStyle(el).fontSize);
+        if (size < 13.99) out.push({ check: name, selector: el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/)[0] : ''), text: n.textContent.trim().slice(0, 40), detail: `font-size ${size}px under 14px` });
+      }
+      return out;
+    }),
+    rule('ds-text-inset', ({ name, insetSkip }) => {
+      const out: Finding[] = [];
+      const vw = window.innerWidth;
+      const visibleBox = (s: CSSStyleDeclaration) => {
+        const bg = s.backgroundColor;
+        const filled = bg && bg !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(bg) && !/\/\s*0\)$/.test(bg);
+        const framed = parseFloat(s.borderLeftWidth) > 0 && s.borderLeftStyle !== 'none';
+        // A ring is a shadow without offset that spreads (a frame); a line under a band is not.
+        const ring = s.boxShadow !== 'none' && s.boxShadow.split(/,(?![^(]*\))/).some((shadow) => {
+          const n = (shadow.replace(/(rgba?|color|oklab|oklch|lab|lch|hsla?)\([^)]*\)/g, '').match(/-?[\d.]+px/g) ?? []).map(parseFloat);
+          return n.length >= 4 && n[0] === 0 && n[1] === 0 && n[3] > 0;
+        });
+        return filled || framed || ring;
+      };
+      for (const el of document.querySelectorAll<HTMLElement>('body *')) {
+        if (el.closest(insetSkip) || el.closest('[aria-hidden="true"], .ds-sr')) continue;
+        const s = getComputedStyle(el);
+        if (!visibleBox(s)) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width < 1 || r.height < 1 || r.width >= vw - 1) continue;
+        const range = document.createRange();
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          if (!n.textContent?.trim()) continue;
+          const owner = n.parentElement;
+          if (!owner || owner.closest(insetSkip)) continue;
+          // The nearest visible box owns this text; deeper boxes are checked on their own.
+          let box: HTMLElement | null = owner;
+          while (box && box !== el && !visibleBox(getComputedStyle(box))) box = box.parentElement;
+          if (box !== el) continue;
+          range.selectNodeContents(n);
+          // Only the part that shows: an overflow box between the text and `el` clips it.
+          let clipLeft = -Infinity;
+          let clipRight = Infinity;
+          for (let e: HTMLElement | null = owner; e && e !== el; e = e.parentElement) {
+            const cs = getComputedStyle(e);
+            if (cs.overflowX === 'visible') continue;
+            const cr = e.getBoundingClientRect();
+            clipLeft = Math.max(clipLeft, cr.left);
+            clipRight = Math.min(clipRight, cr.right);
+          }
+          for (const t of range.getClientRects()) {
+            const tl = Math.max(t.left, clipLeft);
+            const tr = Math.min(t.right, clipRight);
+            if (tr - tl < 1) continue;
+            const left = tl - r.left;
+            const right = r.right - tr;
+            if (left < 7.5 || right < 7.5) {
+              out.push({ check: name, selector: el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/)[0] : ''), text: n.textContent.trim().slice(0, 40), detail: `text ${Math.round(Math.min(left, right))}px from the box side (8px)` });
+              break;
+            }
+          }
+        }
+      }
+      return out;
+    }),
+    rule('ds-overlap', ({ name, floating }) => {
+      const out: Finding[] = [];
+      const boxes: Array<{ el: Element; r: { left: number; right: number; top: number; bottom: number }; text: string; layer: boolean }> = [];
+      // The part of the window where an element's content shows: its overflow ancestors clip it.
+      const clip = (el: Element) => {
+        let c = { left: -Infinity, right: Infinity, top: -Infinity, bottom: Infinity };
+        for (let e: Element | null = el; e && e !== document.documentElement; e = e.parentElement) {
+          const s = getComputedStyle(e);
+          if (s.overflowX === 'visible' && s.overflowY === 'visible') continue;
+          const r = e.getBoundingClientRect();
+          c = { left: Math.max(c.left, r.left), right: Math.min(c.right, r.right), top: Math.max(c.top, r.top), bottom: Math.min(c.bottom, r.bottom) };
+        }
+        return c;
+      };
+      // With a modal open, the rest of the page is inert under its backdrop: judge the modal only.
+      const modal = [...document.querySelectorAll('dialog[open]')].find((d) => d.matches(':modal'));
+      const walker = document.createTreeWalker(modal ?? document.body, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      for (let n = walker.nextNode(); n && boxes.length < 600; n = walker.nextNode()) {
+        const el = n.parentElement;
+        if (!el || !n.textContent?.trim() || el.closest('[aria-hidden="true"], .ds-sr, dialog:not([open]), [popover]:not(:popover-open)')) continue;
+        const s = getComputedStyle(el);
+        if (s.visibility === 'hidden' || parseFloat(s.opacity) === 0) continue;
+        range.selectNodeContents(n);
+        const c = clip(el);
+        const layer = el.closest(floating) != null;
+        for (const t of range.getClientRects()) {
+          const r = { left: Math.max(t.left, c.left), right: Math.min(t.right, c.right), top: Math.max(t.top, c.top), bottom: Math.min(t.bottom, c.bottom) };
+          if (r.right - r.left >= 1 && r.bottom - r.top >= 1) boxes.push({ el, r, text: n.textContent.trim().slice(0, 30), layer });
+        }
+      }
+      for (let i = 0; i < boxes.length; i++) {
+        for (let j = i + 1; j < boxes.length; j++) {
+          const a = boxes[i];
+          const b = boxes[j];
+          if (a.el === b.el || a.el.contains(b.el) || b.el.contains(a.el) || a.layer !== b.layer) continue;
+          const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+          const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+          if (w > 2 && h > 2) out.push({ check: name, detail: `"${a.text}" overlaps "${b.text}"` });
+        }
+      }
+      return out.slice(0, 20);
+    }),
+    rule('ds-contrast', ({ name }) => {
+      const out: Finding[] = [];
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 1;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+      const rgba = (css: string): [number, number, number, number] => {
+        ctx.clearRect(0, 0, 1, 1);
+        ctx.fillStyle = '#000';
+        ctx.fillStyle = css;
+        ctx.fillRect(0, 0, 1, 1);
+        const d = ctx.getImageData(0, 0, 1, 1).data;
+        return [d[0], d[1], d[2], d[3] / 255];
+      };
+      const lum = ([r, g, b]: number[]) => {
+        const f = (v: number) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+      };
+      const over = (top: number[], bottom: number[]) => top.slice(0, 3).map((v, i) => v * top[3] + bottom[i] * (1 - top[3]));
+      const background = (el: Element | null): number[] | null => {
+        const layers: number[][] = [];
+        for (let e = el; e; e = e.parentElement) {
+          const s = getComputedStyle(e);
+          if (s.backgroundImage !== 'none' || (s.backdropFilter && s.backdropFilter !== 'none') || parseFloat(s.opacity) < 1) return null;
+          const c = rgba(s.backgroundColor);
+          if (c[3] > 0) layers.push(c);
+          if (c[3] >= 0.999) break;
+        }
+        let base = [255, 255, 255];
+        for (let i = layers.length - 1; i >= 0; i--) base = over(layers[i], base);
+        return base;
+      };
+      const seen = new Set<Element>();
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const el = n.parentElement;
+        if (!el || seen.has(el) || !n.textContent?.trim()) continue;
+        seen.add(el);
+        if (el.closest('[aria-hidden="true"], .ds-sr, [disabled], [aria-disabled="true"], dialog:not([open]), [popover]:not(:popover-open)')) continue;
+        if (!el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width < 1 || r.height < 1) continue;
+        const s = getComputedStyle(el);
+        const bg = background(el);
+        if (!bg) continue;
+        const fg = rgba(s.color);
+        const f = fg[3] < 1 ? over(fg, bg) : fg.slice(0, 3);
+        const l1 = lum(f);
+        const l2 = lum(bg);
+        const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+        const size = parseFloat(s.fontSize);
+        const large = size >= 24 || (size >= 18.66 && Number(s.fontWeight) >= 700);
+        const min = large ? 3 : 4.5;
+        if (ratio < min - 0.005) out.push({ check: name, selector: el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/)[0] : ''), text: n.textContent.trim().slice(0, 40), detail: `contrast ${ratio.toFixed(2)}:1 under ${min}:1` });
+      }
+      return out;
+    }),
+    rule('ds-page-margin', ({ name, blocks }) => {
+      const out: Finding[] = [];
+      const vw = document.documentElement.clientWidth;
+      if (vw >= 900) return out;
+      for (const el of document.querySelectorAll<HTMLElement>(blocks)) {
+        if (el.closest('dialog, .ds-sidebar, .ds-kit-mode')) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width < 1 || r.height < 1) continue;
+        if (r.left < 19.5 || vw - r.right < 19.5) out.push({ check: name, selector: el.tagName.toLowerCase() + '.' + el.className.trim().split(/\s+/)[0], detail: `${Math.round(Math.min(r.left, vw - r.right))}px from the window side (20px)` });
+      }
+      for (const row of document.querySelectorAll<HTMLElement>('.ds-chips, .ds-tabs')) {
+        if (row.closest('dialog') || row.scrollLeft > 0) continue;
+        const first = row.firstElementChild?.getBoundingClientRect();
+        if (first && Math.abs(first.left - 20) > 0.5) out.push({ check: name, selector: '.' + row.className.trim().split(/\s+/)[0], detail: `first item at ${Math.round(first.left)}px (20px)` });
+      }
+      return out;
+    }),
+  ];
+}
+
+/** Audit options with the design rules: the built-in small-text gives way to ds-small-text,
+ *  the module's controls are judged like buttons. The app's own options are merged in. */
+export function designAudit(options: AuditOptions = {}): AuditOptions {
+  return {
+    ...options,
+    skip: [...new Set(['small-text', ...(options.skip ?? [])])],
+    controls: [DESIGN_CONTROLS, options.controls].filter(Boolean).join(', '),
+    platformRules: [...designRules().filter((r) => !(options.skip ?? []).includes(r.name)), ...(options.platformRules ?? [])],
+  };
+}

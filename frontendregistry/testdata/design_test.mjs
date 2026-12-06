@@ -1,0 +1,162 @@
+// Module `design`: the plain logic of design-core.ts (amounts, the brand API, contrast, swipe,
+// popover placement) and the design check (scripts/design-check.mjs) against clean and faulty
+// app sources. Started by TestFrontendModuleLogic.
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { load, source } from './ts.mjs';
+
+const core = await load('design/design-core.ts');
+const { formatAmount, amountTone, MASKED_AMOUNT, sanitizeBrand, applyBrand, BRAND_KEYS, parseColor, contrastRatio, checkPalette, swipeRelease, swipeOffset, placeAt } = core;
+
+// Amounts: Swiss grouping with the typographic apostrophe, a real minus, fixed decimals.
+{
+  assert.equal(formatAmount(1234567.5), '1’234’567.50');
+  assert.equal(formatAmount(-84.6), '−84.60');
+  assert.equal(formatAmount(24489, { decimals: 0, signed: true }), '+24’489');
+  assert.equal(formatAmount(-0.001), '0.00', 'a negative zero shows no minus');
+  assert.equal(formatAmount(0, { signed: true }), '0.00', 'zero gets no plus');
+  assert.equal(formatAmount(Number.NaN), '–');
+  assert.equal(formatAmount(1234.5, { locale: 'de-DE' }), '1.234,50');
+  assert.equal(amountTone(10), 'positive');
+  assert.equal(amountTone(-10), undefined);
+  assert.equal(amountTone(10, { inPositive: false }), undefined);
+  assert.ok(!/\d/.test(MASKED_AMOUNT));
+}
+
+// Brand API: only known keys with harmless values pass; applyBrand sets them on the element.
+{
+  const brand = sanitizeBrand({
+    '--brand-core': ' #d9381e ',
+    '--brand-soft': 'color-mix(in oklab, #d9381e 13%, #fff)',
+    '--brand-font': "'Example Sans', system-ui, sans-serif",
+    '--brand-text': 'red; } body { display: none',
+    '--brand-page': 'url(https://evil.example.org/x.png)',
+    '--brand-surface': '#fff /* x */',
+    '--brand-partner': 'x'.repeat(241),
+    '--brand-negative': 42,
+    '--ds-row-height': '10px',
+    color: 'red',
+  });
+  assert.deepEqual(brand, {
+    '--brand-core': '#d9381e',
+    '--brand-soft': 'color-mix(in oklab, #d9381e 13%, #fff)',
+    '--brand-font': "'Example Sans', system-ui, sans-serif",
+  });
+  assert.deepEqual(sanitizeBrand(null), {});
+  assert.deepEqual(sanitizeBrand(['--brand-core']), {});
+  assert.ok(BRAND_KEYS.includes('--brand-text-dark') && BRAND_KEYS.includes('--brand-font-numeric'));
+  const set = new Map();
+  const root = { style: { setProperty: (k, v) => set.set(k, v) } };
+  assert.deepEqual(applyBrand({ '--brand-core': '#1f6feb', '--brand-text': 'expression(alert(1))' }, root), ['--brand-core']);
+  assert.deepEqual([...set], [['--brand-core', '#1f6feb']]);
+}
+
+// Contrast: WCAG ratios and the palette promise of the docs (Paper, Finance, Omni in light).
+{
+  assert.deepEqual(parseColor('#fff'), { r: 255, g: 255, b: 255, a: 1 });
+  assert.deepEqual(parseColor('rgb(0 0 0 / 50%)'), { r: 0, g: 0, b: 0, a: 0.5 });
+  assert.equal(parseColor('nonsense'), null);
+  assert.equal(Math.round(contrastRatio('#000', '#fff') * 10) / 10, 21);
+  assert.equal(Math.round(contrastRatio('#fff', '#fff') * 10) / 10, 1);
+  const page = '#f4f5f7';
+  const brands = {
+    paper: { core: '#d9381e', onCore: '#ffffff', text: '#b42a12', soft: '#fbe7e2', page, surface: '#fdfbf6' },
+    finance: { core: '#1f6feb', onCore: '#ffffff', text: '#1557c9', soft: '#e3edfd', page, surface: '#ffffff' },
+    omni: { core: '#e9a114', indicator: '#bf8200', onCore: '#1e1915', text: '#986100', soft: '#fcf1dc', page, surface: '#ffffff' },
+  };
+  for (const [name, p] of Object.entries(brands)) {
+    const failed = checkPalette(p).filter((c) => !c.ok);
+    assert.deepEqual(failed, [], `${name} palette`);
+  }
+  // A light core needs a darker text tone, dark glyphs and a darker indicator.
+  const bad = checkPalette({ ...brands.omni, indicator: undefined, onCore: '#ffffff', text: '#e9a114' });
+  assert.deepEqual(bad.filter((c) => !c.ok).map((c) => c.pair).sort(), ['indicator on page', 'indicator on surface', 'on-core on core', 'text on page', 'text on soft', 'text on surface']);
+}
+
+// Swipe: open past half the actions or on a flick, run the first action past the commit line,
+// resist beyond the actions, nothing on a side without actions.
+{
+  const w = { startWidth: 80, endWidth: 160, rowWidth: 360 };
+  assert.deepEqual(swipeRelease(-90, 0, w), { open: 'end', commit: null });
+  assert.deepEqual(swipeRelease(-60, 0, w), { open: null, commit: null });
+  assert.deepEqual(swipeRelease(-30, -0.8, w), { open: 'end', commit: null }, 'flick');
+  assert.deepEqual(swipeRelease(-30, 0.8, w), { open: null, commit: null }, 'a flick back closes');
+  assert.deepEqual(swipeRelease(-230, 0, w), { open: null, commit: 'end' });
+  assert.deepEqual(swipeRelease(50, 0, w), { open: 'start', commit: null });
+  assert.deepEqual(swipeRelease(50, 0, { ...w, startWidth: 0 }), { open: null, commit: null });
+  assert.equal(swipeOffset(-100, w), -100);
+  assert.equal(swipeOffset(-190, w), -170);
+  assert.equal(swipeOffset(110, w), 90);
+  assert.equal(swipeOffset(40, { startWidth: 0, endWidth: 160 }), 0);
+}
+
+// Popover placement: below and end-aligned, above when there is no room, inside the margins.
+{
+  const vp = { width: 390, height: 844 };
+  assert.deepEqual(placeAt({ top: 100, left: 300, width: 44, height: 44 }, { width: 240, height: 200 }, vp), { top: 152, left: 104 });
+  assert.deepEqual(placeAt({ top: 700, left: 20, width: 44, height: 44 }, { width: 240, height: 200 }, vp, { align: 'start' }), { top: 492, left: 20 });
+  assert.deepEqual(placeAt({ top: 100, left: 0, width: 20, height: 20 }, { width: 240, height: 100 }, vp), { top: 128, left: 8 });
+  assert.deepEqual(placeAt({ top: 10, left: 10, width: 20, height: 20 }, { width: 500, height: 1000 }, vp), { top: 8, left: 8 }, 'too big: pinned to the margin');
+}
+
+// The design check: raw look values in app code are found, tokens, brand files, foundation files
+// and marked exceptions pass.
+{
+  const { checkCss, checkTs, scan, globToRegExp } = await import(pathToFileURL(resolve(source('design/design-check.mjs'))).href);
+  const rules = (found) => found.map((f) => f.rule);
+
+  assert.deepEqual(checkCss(`.a { padding: var(--ds-space-16); color: var(--ds-color-text); border-radius: var(--ds-radius-surface); margin: 0; z-index: 1; line-height: 1; transition: opacity var(--ds-duration-fast) var(--ds-ease-standard); }
+@media (width >= 900px) { .a { width: 50%; } }
+.b:hover { box-shadow: var(--ds-shadow-raised); }`), []);
+  assert.deepEqual(rules(checkCss(`.a {
+  color: #333;
+  padding: 12px 16px;
+  font-size: 0.875rem;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 20%);
+  font-weight: 600;
+  line-height: 1.4;
+  transition: opacity 200ms;
+  z-index: 50;
+  backdrop-filter: blur(20px);
+  background: linear-gradient(red, blue);
+  --my-gap: 10px;
+}`)), ['raw colour', 'raw length', 'raw length', 'raw length', 'raw colour', 'raw shadow', 'raw font weight', 'raw line height', 'raw duration', 'raw z-index', 'backdrop-filter (glass only in the design module)', 'raw colour', 'gradient', 'raw length']);
+  assert.deepEqual(checkCss(`.a { mask-image: linear-gradient(black, transparent); }`), [], 'a mask gradient is a mechanism, not a look');
+  assert.deepEqual(checkCss(`/* design-allow: the camera frame follows the sensor ratio */\n.a { padding: 13px; }`), []);
+  assert.deepEqual(rules(checkCss(`.a { padding: 13px; } /* design-allow: trailing only covers this line */\n.b { padding: 14px; }`)), ['raw length']);
+  assert.deepEqual(rules(checkCss(`/* design-allow: */\n.a { padding: 13px; }`)), ['raw length'], 'an empty reason does not count');
+  assert.deepEqual(checkCss(`/* design-allow-file: printed A4 page, millimetre layout */\n.a { padding: 13px; color: #000; }`), []);
+
+  assert.deepEqual(checkTs(`export const A = () => <div className="ds-row" style={{ '--ds-progress': 0.4 }} />;\nconst x = 'Kontostand #1';`), []);
+  assert.deepEqual(rules(checkTs(`const a = '#ff0000';
+const b = { padding: 12 };
+const c = <div className="p-[13px] bg-blue-500 rounded-lg" />;
+const d = 'rgb(1, 2, 3)';
+const e = { backdropFilter: 'blur(4px)' };`)), ['raw colour', 'inline style value', 'tailwind arbitrary value', 'tailwind palette colour', 'tailwind look scale', 'raw colour', 'backdrop-filter (glass only in the design module)']);
+  assert.deepEqual(checkTs(`// design-allow: chart library needs a literal series colour\nconst series = '#1f6feb';`), []);
+
+  assert.ok(globToRegExp('src/foundation/**').test('src/foundation/design.css'));
+  assert.ok(globToRegExp('src/brand/**').test('src/brand/omni.css'));
+  assert.ok(!globToRegExp('src/*.css').test('src/a/b.css'));
+
+  const root = mkdtempSync(join(tmpdir(), 'design-check-'));
+  try {
+    mkdirSync(join(root, 'src/foundation'), { recursive: true });
+    mkdirSync(join(root, 'src/legacy'), { recursive: true });
+    writeFileSync(join(root, 'src/foundation/design.css'), '.x { color: #fff; }');
+    writeFileSync(join(root, 'src/brand.css'), ':root { --brand-core: #d9381e; --ds-ichip-size: var(--ds-ichip-size-md); }');
+    writeFileSync(join(root, 'src/app.css'), '.ok { gap: var(--ds-space-8); }\n.bad { gap: 6px; }');
+    writeFileSync(join(root, 'src/legacy/old.css'), '.old { color: #123456; }');
+    writeFileSync(join(root, 'src/App.test.tsx'), "const c = '#ffffff';");
+    writeFileSync(join(root, 'package.json'), JSON.stringify({ designCheck: { allow: ['src/legacy/**'] } }));
+    const found = scan({ root, allow: ['src/legacy/**'] });
+    assert.deepEqual(found.map((f) => `${f.file}:${f.line}:${f.rule}`), ['src/app.css:2:raw length']);
+    assert.equal(scan({ root }).length, 2, 'without the allow glob the legacy file counts');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}

@@ -1,0 +1,652 @@
+/* Design language tokens (app-foundation registry module `design`). Registry-owned: do not edit in
+   an application; `frontend-registry check` fails on any change. The contract is
+   docs/design-language.md in app-foundation.
+
+   Every look value of the design language is a variable here, and every number appears once.
+   Four levels, each reads only the levels before it:
+     0. Brand (--brand-*): the inputs an app (its brand file) or a platform (at runtime) sets. Every
+        --brand-* has a default, so a page without a brand file still renders.
+     1. Base (--ds-size-*, --ds-gray-*, --ds-night-*, --ds-hue-*, --ds-ms-*, --ds-curve-*,
+        --ds-ratio-*, --ds-raw-*): the only place with literal numbers and colours.
+     2. Semantic (--ds-space-*, --ds-radius-*, --ds-type-*, --ds-color-*, --ds-duration-*,
+        --ds-ease-*, --ds-z-*, --ds-shadow-*, --ds-glass-*): roles, read by components and apps.
+     3. Component (--ds-<component>-*): sizes of the shell and the building blocks, from level 2
+        (or level 1 where no role fits).
+   components.css and the React components read levels 2 and 3 only (a test checks that they hold
+   no literal length, duration, colour or decimal); apps read the same (scripts/design-check.mjs).
+
+   Lengths are px, not rem: the design must not change when an app's root font size differs.
+   Browser zoom scales px as well.
+
+   Light and dark: every semantic colour is light-dark(light, dark). The mode follows color-scheme:
+   light by default; dark with data-theme="dark" on <html> (what the profile module and its
+   pre-paint script profile-theme.js set when the app passes ProfileProvider `themes`) or on any
+   element (a dark preview), or with data-theme="system" while the system is dark. An app without
+   data-theme stays light. light-dark() resolves where a colour is used, so a subtree follows its
+   own color-scheme.
+
+   Layers: foundation (mechanics modules) < design.tokens < design.components. The app's own CSS
+   stays unlayered or in a later layer, so it wins. */
+@layer foundation, design.tokens, design.components;
+
+@layer design.tokens {
+  :root, [data-theme='light'] { color-scheme: light; }
+  [data-theme='dark'] { color-scheme: dark; }
+  @media (prefers-color-scheme: dark) {
+    [data-theme='system'] { color-scheme: dark; }
+  }
+
+  /* Brand and component overrides belong on :root: custom properties resolve var() where they are
+     declared, so a --brand-* set on a lower element would not reach the derived tokens. */
+  :root {
+    /* ================= 0. Brand: defaults. The app's brand file overrides these on :root. ================= */
+    --brand-core: #1f4fc1;            /* the app colour: logo, active tab icon, primary button, chips */
+    --brand-partner: #9aa6ff;         /* light partner with a hue shift: logo gradient, AI edge */
+    --brand-partner-end: var(--brand-partner); /* optional second partner, end of the gradient */
+    --brand-text: var(--brand-core);  /* the app colour as text: at least 4.5:1 on page, surface and soft */
+    --brand-indicator: var(--brand-core); /* optional: the app colour as a mark (underline, progress, dot), 3:1 on page and surface; a light core sets a darker one */
+    --brand-on-core: #ffffff;         /* text and glyphs on --brand-core, at least 4.5:1 */
+    --brand-soft: color-mix(in oklab, var(--brand-core) 13%, #ffffff); /* optional: container tone (lens, tinted) */
+    --brand-negative: #c8102e;        /* optional: an app whose core is red sets a darker red */
+    --brand-surface: #ffffff;         /* optional: group surface (a paper white) */
+    --brand-page: #f4f5f7;            /* optional: page colour */
+    /* Dark counterparts: derived from the light inputs, each optional to override. */
+    --brand-core-dark: var(--brand-core);
+    --brand-on-core-dark: var(--brand-on-core);
+    --brand-indicator-dark: var(--brand-core-dark);
+    --brand-text-dark: color-mix(in oklab, var(--brand-core), #ffffff 45%);
+    --brand-soft-dark: color-mix(in oklab, var(--brand-core) 30%, #1c1d21);
+    --brand-negative-dark: #ff6961;
+    --brand-surface-dark: #1c1d21;
+    --brand-page-dark: #0d0e11;
+    /* Fonts: platform and app level. System font by default; an app may load its own (@font-face in
+       its brand file) and name it here. Line heights are fixed px per size, not tied to a font. */
+    --brand-font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro', 'Segoe UI Variable', 'Segoe UI', Roboto, 'Helvetica Neue', 'Inter', sans-serif;
+    --brand-font-display: var(--brand-font);  /* large title, sheet title, hero figures */
+    --brand-font-numeric: var(--brand-font);  /* amounts and figures (always tabular) */
+    --brand-font-adjust: none;                /* font-size-adjust for a font with a small x-height */
+    --brand-logo-radius: min(22%, 10px);
+
+    /* ================= 1. Base: the only literal values ================= */
+    /* Length scale (px). The name is the value; nothing else in the module writes a length. */
+    --ds-size-0: 0px;
+    --ds-size-0_5: 0.5px;
+    --ds-size-1: 1px;
+    --ds-size-1_5: 1.5px;
+    --ds-size-2: 2px;
+    --ds-size-3: 3px;
+    --ds-size-4: 4px;
+    --ds-size-5: 5px;
+    --ds-size-6: 6px;
+    --ds-size-8: 8px;
+    --ds-size-10: 10px;
+    --ds-size-12: 12px;
+    --ds-size-13: 13px;
+    --ds-size-14: 14px;
+    --ds-size-15: 15px;
+    --ds-size-16: 16px;
+    --ds-size-17: 17px;
+    --ds-size-18: 18px;
+    --ds-size-20: 20px;
+    --ds-size-22: 22px;
+    --ds-size-24: 24px;
+    --ds-size-26: 26px;
+    --ds-size-27: 27px;
+    --ds-size-28: 28px;
+    --ds-size-31: 31px;
+    --ds-size-32: 32px;
+    --ds-size-34: 34px;
+    --ds-size-36: 36px;
+    --ds-size-40: 40px;
+    --ds-size-41: 41px;
+    --ds-size-44: 44px;
+    --ds-size-46: 46px;
+    --ds-size-48: 48px;
+    --ds-size-50: 50px;
+    --ds-size-51: 51px;
+    --ds-size-52: 52px;
+    --ds-size-56: 56px;
+    --ds-size-60: 60px;
+    --ds-size-62: 62px;
+    --ds-size-64: 64px;
+    --ds-size-72: 72px;
+    --ds-size-84: 84px;
+    --ds-size-92: 92px;
+    --ds-size-112: 112px;
+    --ds-size-248: 248px;
+    --ds-size-360: 360px;
+    --ds-size-440: 440px;
+    --ds-size-460: 460px;
+    --ds-size-720: 720px;
+    --ds-size-1120: 1120px;
+    --ds-size-full: 999px;
+
+    /* Neutrals: light ramp (gray) and dark ramp (night) */
+    --ds-gray-0: #ffffff;
+    --ds-gray-25: #fafafc;
+    --ds-gray-50: #f9fafb;
+    --ds-gray-200: #e3e5e9;
+    --ds-gray-450: #80868f;
+    --ds-gray-500: #7c828b;
+    --ds-gray-600: #555b65;
+    --ds-gray-750: #3c3c43;
+    --ds-gray-850: #1d1d1f;
+    --ds-gray-900: #121418;
+    --ds-gray-1000: #000000;
+    --ds-gray-fill: rgb(118 118 128 / 0.12);
+    --ds-gray-handle: rgb(60 60 67 / 0.3);
+    --ds-night-1000: var(--ds-gray-0);
+    --ds-night-text: #f2f3f5;
+    --ds-night-muted: #a7adb6;
+    --ds-night-subtle: #858b94;
+    --ds-night-input: #6f757e;
+    --ds-night-line: #31333a;
+    --ds-night-chrome: #16181d;
+    --ds-night-glass: #23252b;
+    --ds-night-ink: #f5f5f7;
+    --ds-night-ink-2: #d1d1d6;
+    --ds-night-fill: rgb(118 118 128 / 0.26);
+    --ds-night-handle: rgb(235 235 245 / 0.3);
+    /* Hues (status) */
+    --ds-hue-red: #c8102e;
+    --ds-hue-red-night: #ff453a;
+    --ds-hue-green: #17733a;
+    --ds-hue-green-night: #4cc76b;
+    --ds-hue-green-mark: #1a7f37;
+    --ds-hue-amber: #8a5c00;
+    --ds-hue-amber-night: #f0b43c;
+    /* Opacity steps for tints */
+    --ds-alpha-4: 4%;
+    --ds-alpha-6: 6%;
+    --ds-alpha-8: 8%;
+    --ds-alpha-10: 10%;
+    --ds-alpha-11: 11%;
+    --ds-alpha-13: 13%;
+    --ds-alpha-14: 14%;
+    --ds-alpha-20: 20%;
+    --ds-alpha-24: 24%;
+    --ds-alpha-30: 30%;
+    --ds-alpha-50: 50%;
+    --ds-alpha-55: 55%;
+    --ds-alpha-60: 60%;
+    --ds-alpha-70: 70%;
+    --ds-alpha-72: 72%;
+    --ds-alpha-80: 80%;
+    --ds-alpha-84: 84%;
+    --ds-alpha-86: 86%;
+    --ds-alpha-92: 92%;
+    --ds-alpha-94: 94%;
+    --ds-alpha-97: 97%;
+    --ds-alpha-100: 100%;
+
+    /* Data colours (categories, people, charts): fill (white glyph at 3:1 or more) and text tone
+       (4.5:1 on white); the dark text tone is derived */
+    --ds-hue-data-1: #2a80e2; --ds-hue-data-1-text: #146fd1;
+    --ds-hue-data-2: #25984d; --ds-hue-data-2-text: #00813a;
+    --ds-hue-data-3: #cb5a00; --ds-hue-data-3-text: #b95200;
+    --ds-hue-data-4: #d63f71; --ds-hue-data-4-text: #cb3368;
+    --ds-hue-data-5: #8460d2; --ds-hue-data-5-text: #7e5acc;
+    --ds-hue-data-6: #00999f; --ds-hue-data-6-text: #007d82;
+    --ds-hue-data-7: #a28137; --ds-hue-data-7-text: #8a6a1d;
+    --ds-hue-data-8: #667383; --ds-hue-data-8-text: #647081;
+
+    /* Durations (ms) and curves */
+    --ds-ms-1: 1ms;
+    --ds-ms-60: 60ms;
+    --ds-ms-120: 120ms;
+    --ds-ms-140: 140ms;
+    --ds-ms-150: 150ms;
+    --ds-ms-160: 160ms;
+    --ds-ms-210: 210ms;
+    --ds-ms-220: 220ms;
+    --ds-ms-300: 300ms;
+    --ds-ms-500: 500ms;
+    --ds-ms-520: 520ms;
+    --ds-ms-600: 600ms;
+    --ds-ms-800: 800ms;
+    --ds-ms-3200: 3200ms;
+    --ds-curve-standard: cubic-bezier(0.32, 0.72, 0, 1);
+    --ds-curve-exit: cubic-bezier(0.4, 0, 1, 1);
+    --ds-curve-press: cubic-bezier(0.16, 1, 0.3, 1);
+    /* Springs sampled as linear(): spatial (no bounce), effects, lens (slight overshoot) */
+    --ds-curve-spring-spatial: linear(0, 0.025, 0.087, 0.171, 0.264, 0.358, 0.45, 0.535, 0.612, 0.68, 0.739, 0.79, 0.833, 0.868, 0.897, 0.921, 0.94, 0.955, 0.967, 0.976, 0.984, 0.989, 0.993, 0.996, 1);
+    --ds-curve-spring-effects: linear(0, 0.049, 0.157, 0.284, 0.41, 0.525, 0.623, 0.705, 0.771, 0.824, 0.866, 0.898, 0.923, 0.942, 0.957, 0.968, 0.976, 0.982, 0.987, 0.99, 0.993, 0.995, 0.996, 0.997, 1);
+    --ds-curve-spring-lens: linear(0, 0.21 6%, 0.58 14%, 0.88 23%, 1.04 33%, 1.07 40%, 1.04 50%, 1.005 62%, 0.996 75%, 1);
+
+    /* Numbers without a unit */
+    --ds-ratio-press: 0.97;
+    --ds-ratio-tap: 1.08;
+    --ds-ratio-chip-press: 0.96;
+    --ds-ratio-disabled: 0.45;
+    --ds-ratio-count: 0.78;
+    --ds-ratio-icon-fill: 0.32;
+    --ds-ratio-glyph: 0.56;
+    --ds-ratio-logo: 0.64;
+    --ds-ratio-logo-glyph: 0.61;
+    --ds-ratio-initials: 0.38;
+    --ds-ratio-unit: 0.65;
+    --ds-ratio-unit-gap: 0.2em;
+    --ds-ratio-sweep: 1.5;
+    --ds-stroke-light: 1.5;
+    --ds-stroke-thin: 1.6;
+    --ds-stroke-regular: 1.75;
+    --ds-stroke-medium: 2;
+    --ds-stroke-firm: 2.2;
+    --ds-stroke-active: 2.25;
+    --ds-stroke-bold: 2.6;
+    --ds-stroke-heavy: 3;
+    --ds-tracking-tight: -0.03em;
+    --ds-tracking-title: -0.022em;
+    --ds-tracking-head: -0.015em;
+    --ds-tracking-body: -0.011em;
+    --ds-tracking-label: -0.01em;
+    --ds-tracking-none: 0em;
+    --ds-leading-tight: 1.17;
+    --ds-leading-snug: 1.2;
+    --ds-leading-none: 1;
+    --ds-rotate-quarter: 90deg;
+    --ds-rotate-back: -90deg;
+    --ds-rotate-full: 360deg;
+
+    /* Raw shadows, glass and gradients (light, dark) */
+    --ds-raw-shadow-float: 0 10px 24px -10px light-dark(rgb(0 0 0 / 0.32), rgb(0 0 0 / 0.6));
+    --ds-raw-shadow-md: 0 4px 12px light-dark(rgb(16 24 40 / 0.08), rgb(0 0 0 / 0.4)), 0 1px 2px light-dark(rgb(16 24 40 / 0.04), rgb(0 0 0 / 0.3));
+    --ds-raw-shadow-switch: 0 2px 4px rgb(0 0 0 / 0.16), 0 0 0 0.5px rgb(0 0 0 / 0.08);
+    --ds-raw-shadow-sheet: 0 12px 28px -12px light-dark(rgb(0 0 0 / 0.32), rgb(0 0 0 / 0.7)), 0 2px 6px -2px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.4));
+    --ds-raw-glass-edge: inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.16)), inset 0 -1px 0 0 light-dark(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.05)), inset 0 0 0 0.5px light-dark(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.1)), 0 0 0 0.5px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.6));
+    --ds-raw-glass-sheen: inset 0 40px 40px -40px light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.08));
+    --ds-raw-glass-rim: linear-gradient(to bottom, light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.22)), transparent 35%) border-box,
+      linear-gradient(140deg, light-dark(rgb(255 255 255 / 1), rgb(255 255 255 / 0.3)), light-dark(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.12)) 18%, light-dark(rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.03)) 40%, transparent 58%, light-dark(rgb(255 255 255 / 0.45), rgb(255 255 255 / 0.08)) 84%, light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.2))) border-box,
+      linear-gradient(light-dark(rgb(0 0 0 / 0.13), rgb(0 0 0 / 0.5)), light-dark(rgb(0 0 0 / 0.13), rgb(0 0 0 / 0.5))) border-box;
+    --ds-raw-lens-edge: inset 0 0 0 0.5px light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.1));
+    --ds-raw-glass-filter: blur(14px) saturate(190%) brightness(1.04);
+    --ds-raw-glass-filter-sheet: blur(22px) saturate(170%) brightness(1.04);
+    --ds-raw-band-fade: linear-gradient(black calc(100% - 10px), rgb(0 0 0 / 0.6));
+    --ds-raw-logo-angle: 160deg;
+
+    /* ================= 2. Semantic ================= */
+    /* Spacing (4 grid; 2 and 6 only for icon-to-text gaps) */
+    --ds-space-0: var(--ds-size-0);
+    --ds-space-2: var(--ds-size-2);
+    --ds-space-4: var(--ds-size-4);
+    --ds-space-6: var(--ds-size-6);
+    --ds-space-8: var(--ds-size-8);
+    --ds-space-12: var(--ds-size-12);
+    --ds-space-16: var(--ds-size-16);
+    --ds-space-20: var(--ds-size-20);
+    --ds-space-24: var(--ds-size-24);
+    --ds-space-32: var(--ds-size-32);
+    --ds-space-40: var(--ds-size-40);
+    --ds-space-48: var(--ds-size-48);
+    --ds-page-margin: var(--ds-space-20);
+    --ds-target: var(--ds-size-44);         /* the smallest touch target */
+    --ds-text-inset: var(--ds-space-8);     /* text at least this far from a visible box edge */
+
+    /* Borders */
+    --ds-border-hair: var(--ds-size-0_5);   /* one device pixel on 2x; a third on 3x (below) */
+    --ds-border-1: var(--ds-size-1);
+    --ds-border-mark: var(--ds-size-1_5);
+    --ds-border-2: var(--ds-size-2);
+
+    /* Radii: 0 lists, 4 tags and stamps, 6 controls, 8 segment, 10 groups, 12 the most for a
+       surface; 46 only the floating sheet; full only for capsule, badge and switch; round for faces */
+    --ds-radius-0: var(--ds-size-0);
+    --ds-radius-tag: var(--ds-size-4);
+    --ds-radius-control: var(--ds-size-6);
+    --ds-radius-segment: var(--ds-size-8);
+    --ds-radius-surface: var(--ds-size-10);
+    --ds-radius-max: var(--ds-size-12);
+    --ds-radius-sheet: var(--ds-size-46);
+    --ds-radius-full: var(--ds-size-full);
+    --ds-radius-round: 50%;
+
+    /* Type: 34 · 22 · 17 · 16 · 14; 12 only for tab labels and badges. At most four sizes in a view. */
+    --ds-font: var(--brand-font);
+    --ds-font-display: var(--brand-font-display);
+    --ds-font-numeric: var(--brand-font-numeric);
+    --ds-font-adjust: var(--brand-font-adjust);
+    --ds-font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+    --ds-type-34: var(--ds-size-34);
+    --ds-type-22: var(--ds-size-22);
+    --ds-type-17: var(--ds-size-17);
+    --ds-type-16: var(--ds-size-16);
+    --ds-type-14: var(--ds-size-14);
+    --ds-type-12: var(--ds-size-12);
+    --ds-leading-34: var(--ds-size-41);
+    --ds-leading-22: var(--ds-size-28);
+    --ds-leading-17: var(--ds-size-22);
+    --ds-leading-16: var(--ds-size-22);
+    --ds-leading-14: var(--ds-size-20);
+    --ds-leading-12: var(--ds-size-16);
+    --ds-leading-prose: var(--ds-size-26);
+    --ds-weight-regular: 400;
+    --ds-weight-medium: 500;
+    --ds-weight-semibold: 600;
+    --ds-weight-bold: 700;
+
+    /* Colours: backgrounds */
+    --ds-color-bg-page: light-dark(var(--brand-page), var(--brand-page-dark));
+    --ds-color-bg-surface: light-dark(var(--brand-surface), var(--brand-surface-dark));
+    --ds-color-bg-chrome: light-dark(var(--ds-gray-50), var(--ds-night-chrome));
+    --ds-color-bg-fill: light-dark(var(--ds-gray-fill), var(--ds-night-fill));
+    --ds-color-bg-hover: light-dark(color-mix(in srgb, var(--ds-gray-1000) var(--ds-alpha-4), transparent), color-mix(in srgb, var(--ds-night-1000) var(--ds-alpha-6), transparent));
+    --ds-color-bg-pressed: light-dark(color-mix(in srgb, var(--ds-gray-1000) var(--ds-alpha-11), transparent), color-mix(in srgb, var(--ds-night-1000) var(--ds-alpha-14), transparent));
+    --ds-color-bg-skeleton: light-dark(color-mix(in srgb, var(--ds-gray-1000) var(--ds-alpha-6), transparent), color-mix(in srgb, var(--ds-night-1000) var(--ds-alpha-8), transparent));
+    --ds-color-bg-white: var(--ds-gray-0);       /* stays white in dark: switch knob, logo slot */
+    --ds-color-bg-raised: light-dark(var(--ds-gray-0), var(--ds-night-glass)); /* toast, popover, menu */
+    --ds-color-scrim: light-dark(color-mix(in srgb, var(--ds-gray-1000) var(--ds-alpha-20), transparent), color-mix(in srgb, var(--ds-gray-1000) var(--ds-alpha-50), transparent));
+    /* text */
+    --ds-color-text: light-dark(var(--ds-gray-900), var(--ds-night-text));
+    --ds-color-text-muted: light-dark(var(--ds-gray-600), var(--ds-night-muted));
+    --ds-color-text-subtle: light-dark(var(--ds-gray-450), var(--ds-night-subtle));
+    --ds-color-text-accent: light-dark(var(--brand-text), var(--brand-text-dark));
+    --ds-color-text-link: var(--ds-color-text-accent);
+    --ds-color-text-positive: light-dark(var(--ds-hue-green), var(--ds-hue-green-night));
+    --ds-color-text-negative: var(--ds-color-negative);
+    --ds-color-text-warning: light-dark(var(--ds-hue-amber), var(--ds-hue-amber-night));
+    --ds-color-text-on-accent: light-dark(var(--brand-on-core), var(--brand-on-core-dark));
+    --ds-color-text-on-strong: light-dark(var(--ds-gray-0), var(--ds-gray-900));
+    --ds-color-text-on-color: var(--ds-gray-0);   /* glyphs on data and badge fills, both modes */
+    /* lines */
+    --ds-color-line: light-dark(var(--ds-gray-200), var(--ds-night-line));
+    --ds-color-line-input: light-dark(var(--ds-gray-500), var(--ds-night-input));
+    --ds-color-line-mark: light-dark(color-mix(in srgb, var(--ds-gray-1000) var(--ds-alpha-8), transparent), color-mix(in srgb, var(--ds-night-1000) var(--ds-alpha-10), transparent));
+    --ds-color-handle: light-dark(var(--ds-gray-handle), var(--ds-night-handle));
+    /* status (the same in every app) */
+    --ds-color-positive: light-dark(var(--ds-hue-green), var(--ds-hue-green-night));
+    --ds-color-positive-mark: var(--ds-hue-green-mark);
+    --ds-color-negative: light-dark(var(--brand-negative), var(--brand-negative-dark));
+    --ds-color-negative-soft: color-mix(in srgb, var(--ds-color-negative) var(--ds-alpha-10), transparent);
+    --ds-color-warning: var(--ds-color-text-warning);
+    /* Fills under white text keep one value in both modes: the light night hues fail 4.5:1 there */
+    --ds-color-negative-strong: var(--ds-hue-red);
+    --ds-color-positive-strong: var(--ds-hue-green);
+    --ds-color-badge: var(--ds-color-negative-strong);
+    --ds-color-strong: var(--ds-color-text);   /* money confirmations: ink, never the app colour */
+    --ds-color-focus: var(--ds-color-text-accent);
+    /* accent, all from the brand */
+    --ds-color-accent: light-dark(var(--brand-core), var(--brand-core-dark));
+    --ds-color-indicator: light-dark(var(--brand-indicator), var(--brand-indicator-dark));
+    --ds-color-accent-hover: color-mix(in oklab, var(--ds-color-accent) var(--ds-alpha-92), light-dark(var(--ds-gray-1000), var(--ds-night-1000)));
+    --ds-color-accent-strong: light-dark(color-mix(in oklab, var(--brand-text) var(--ds-alpha-55), var(--ds-gray-1000)), var(--brand-text-dark));
+    --ds-color-accent-soft: light-dark(var(--brand-soft), var(--brand-soft-dark));
+    --ds-color-accent-wash: light-dark(color-mix(in oklab, var(--brand-soft) var(--ds-alpha-55), var(--ds-gray-0)), color-mix(in oklab, var(--brand-soft-dark) var(--ds-alpha-55), var(--brand-surface-dark)));
+    --ds-color-energy-core: var(--brand-core);
+    --ds-color-energy-1: var(--brand-partner);
+    --ds-color-energy-2: var(--brand-partner-end);
+    /* data: an app whose core sits near a slot overrides that slot in its brand file */
+    --ds-color-data-1: var(--ds-hue-data-1); --ds-color-data-1-text: light-dark(var(--ds-hue-data-1-text), color-mix(in oklab, var(--ds-hue-data-1), var(--ds-night-1000) var(--ds-alpha-30))); --ds-color-data-1-on: var(--ds-color-text-on-color);
+    --ds-color-data-2: var(--ds-hue-data-2); --ds-color-data-2-text: light-dark(var(--ds-hue-data-2-text), color-mix(in oklab, var(--ds-hue-data-2), var(--ds-night-1000) var(--ds-alpha-30))); --ds-color-data-2-on: var(--ds-color-text-on-color);
+    --ds-color-data-3: var(--ds-hue-data-3); --ds-color-data-3-text: light-dark(var(--ds-hue-data-3-text), color-mix(in oklab, var(--ds-hue-data-3), var(--ds-night-1000) var(--ds-alpha-30))); --ds-color-data-3-on: var(--ds-color-text-on-color);
+    --ds-color-data-4: var(--ds-hue-data-4); --ds-color-data-4-text: light-dark(var(--ds-hue-data-4-text), color-mix(in oklab, var(--ds-hue-data-4), var(--ds-night-1000) var(--ds-alpha-30))); --ds-color-data-4-on: var(--ds-color-text-on-color);
+    --ds-color-data-5: var(--ds-hue-data-5); --ds-color-data-5-text: light-dark(var(--ds-hue-data-5-text), color-mix(in oklab, var(--ds-hue-data-5), var(--ds-night-1000) var(--ds-alpha-30))); --ds-color-data-5-on: var(--ds-color-text-on-color);
+    --ds-color-data-6: var(--ds-hue-data-6); --ds-color-data-6-text: light-dark(var(--ds-hue-data-6-text), color-mix(in oklab, var(--ds-hue-data-6), var(--ds-night-1000) var(--ds-alpha-30))); --ds-color-data-6-on: var(--ds-color-text-on-color);
+    --ds-color-data-7: var(--ds-hue-data-7); --ds-color-data-7-text: light-dark(var(--ds-hue-data-7-text), color-mix(in oklab, var(--ds-hue-data-7), var(--ds-night-1000) var(--ds-alpha-30))); --ds-color-data-7-on: var(--ds-color-text-on-color);
+    --ds-color-data-8: var(--ds-hue-data-8); --ds-color-data-8-text: light-dark(var(--ds-hue-data-8-text), color-mix(in oklab, var(--ds-hue-data-8), var(--ds-night-1000) var(--ds-alpha-30))); --ds-color-data-8-on: var(--ds-color-text-on-color);
+    --ds-color-data-0: var(--ds-color-text-subtle); --ds-color-data-0-text: var(--ds-color-text-muted); --ds-color-data-0-on: var(--ds-color-text-on-color);
+    /* charts (ECharts and canvas read these through resolveTokens in design-brand.ts) */
+    --ds-chart-axis: var(--ds-color-text-subtle);
+    --ds-chart-label: var(--ds-color-text-muted);
+    --ds-chart-grid: var(--ds-color-line);
+    --ds-chart-zero: var(--ds-color-line-input);
+    --ds-chart-cursor: var(--ds-color-text-muted);
+    --ds-chart-legend-bg: var(--ds-color-bg-fill);
+    --ds-chart-series: var(--ds-color-indicator);
+    --ds-chart-area: color-mix(in srgb, var(--ds-color-indicator) var(--ds-alpha-13), transparent);
+
+    /* Motion */
+    --ds-ease-standard: var(--ds-curve-standard);
+    --ds-ease-exit: var(--ds-curve-exit);
+    --ds-ease-press: var(--ds-curve-press);
+    --ds-ease-spatial: var(--ds-curve-spring-spatial);
+    --ds-ease-effects: var(--ds-curve-spring-effects);
+    --ds-ease-lens: var(--ds-curve-spring-lens);
+    --ds-duration-instant: var(--ds-ms-1);
+    --ds-duration-press: var(--ds-ms-60);
+    --ds-duration-tap: var(--ds-ms-120);
+    --ds-duration-fast: var(--ds-ms-140);
+    --ds-duration-release: var(--ds-ms-150);
+    --ds-duration-button: var(--ds-ms-160);
+    --ds-duration-effects: var(--ds-ms-210);
+    --ds-duration-spatial: var(--ds-ms-220);
+    --ds-duration-slow: var(--ds-ms-300);
+    --ds-duration-sheet: var(--ds-ms-500);
+    --ds-duration-lens: var(--ds-ms-520);
+    --ds-duration-fade-out: var(--ds-ms-600);
+    --ds-duration-spin: var(--ds-ms-800);
+    --ds-duration-ki: var(--ds-ms-3200);
+    --ds-press-scale: var(--ds-ratio-press);
+
+    /* Layers (z-index) */
+    --ds-z-behind: -1;
+    --ds-z-base: 0;
+    --ds-z-raised: 1;
+    --ds-z-above: 2;
+    --ds-z-sticky: 5;
+    --ds-z-header: 10;
+    --ds-z-nav: 20;
+    --ds-z-footer: 21;
+
+    /* Shadows (toast, popover, switch knob; groups have none) */
+    --ds-shadow-md: var(--ds-raw-shadow-md);
+    --ds-shadow-switch: var(--ds-raw-shadow-switch);
+    --ds-shadow-float: var(--ds-raw-shadow-float);
+
+    /* Glass: only on the floating layer (tab capsule, collapsed header band, sheet) */
+    --ds-glass-alpha: var(--ds-alpha-72);
+    --ds-glass-alpha-band: var(--ds-alpha-86);
+    --ds-glass-alpha-sheet: var(--ds-alpha-84);
+    --ds-glass-filter: var(--ds-raw-glass-filter);
+    --ds-glass-filter-sheet: var(--ds-raw-glass-filter-sheet);
+    --ds-glass-tint: light-dark(var(--ds-gray-0), var(--ds-night-glass));
+    --ds-glass: color-mix(in srgb, var(--ds-glass-tint) var(--ds-glass-alpha), transparent);
+    --ds-glass-band: color-mix(in srgb, var(--ds-color-bg-page) var(--ds-glass-alpha-band), transparent);
+    --ds-glass-sheet: color-mix(in srgb, var(--ds-glass-tint) var(--ds-glass-alpha-sheet), transparent);
+    --ds-glass-solid: light-dark(var(--ds-gray-25), var(--ds-night-glass));
+    --ds-glass-ink: light-dark(var(--ds-gray-850), var(--ds-night-ink));
+    --ds-glass-ink-2: light-dark(var(--ds-gray-750), var(--ds-night-ink-2));
+    --ds-glass-float: var(--ds-raw-shadow-float);
+    --ds-glass-sheet-shadow: var(--ds-raw-glass-sheen), var(--ds-raw-glass-edge), var(--ds-raw-shadow-sheet);
+    --ds-glass-rim: var(--ds-raw-glass-rim);
+    --ds-lens: color-mix(in srgb, var(--ds-color-accent-soft) var(--ds-alpha-94), transparent);
+    --ds-lens-edge: var(--ds-raw-lens-edge);
+    --ds-scroll-edge: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--ds-color-bg-page) var(--ds-alpha-70), transparent) 50%, color-mix(in srgb, var(--ds-color-bg-page) var(--ds-alpha-94), transparent));
+    --ds-band-fade: var(--ds-raw-band-fade);
+
+    /* Logo: the app colour, from 55 % in oklch to the light partner */
+    --ds-logo-fill: linear-gradient(var(--ds-raw-logo-angle) in oklch, var(--ds-color-energy-core) 55%, var(--ds-color-energy-1) 80%, var(--ds-color-energy-2));
+    /* AI place: 1.5 px light edge in core and partner, only while the AI works */
+    --ds-ki-ring: var(--ds-border-mark);
+    --ds-ki-light: conic-gradient(var(--ds-color-energy-core), var(--ds-color-energy-1) 18%, transparent 36%, transparent 52%, var(--ds-color-energy-2) 70%, var(--ds-color-energy-core));
+
+    /* Breakpoints. CSS media queries cannot read variables: components.css writes these values
+       literally in its @media rules (a test checks they match), scripts read them here. */
+    --ds-bp-narrow: 360px;
+    --ds-bp-wide: 900px;
+
+    /* ================= 3. Component ================= */
+    /* Icons */
+    --ds-icon-stroke: var(--ds-stroke-regular);
+    --ds-icon-sm: var(--ds-size-16);
+    --ds-icon-md: var(--ds-size-18);
+    --ds-icon: var(--ds-size-20);
+    --ds-icon-lg: var(--ds-size-22);
+    --ds-icon-back: var(--ds-size-26);
+    --ds-icon-xl: var(--ds-size-28);
+    --ds-icon-empty: var(--ds-size-40);
+    /* Header: large title 34 with logo 36, header buttons 44 (36 visible), avatar 36 */
+    --ds-topbar-height: var(--ds-size-44);
+    --ds-largetitle-min: var(--ds-size-52);
+    --ds-largetitle-top: var(--ds-space-20);
+    --ds-largetitle-gap: var(--ds-space-16);
+    --ds-largetitle-fit: 9.5cqi;            /* the title shrinks before it wraps on narrow phones */
+    --ds-topbar-title-inset: var(--ds-size-60);
+    --ds-logo-size: var(--ds-size-36);
+    --ds-logo-size-sm: var(--ds-size-28);
+    --ds-avatar-size: var(--ds-size-36);
+    --ds-avatar-size-lg: var(--ds-size-72);
+    --ds-initials-size: var(--ds-size-40);
+    --ds-headbtn-size: var(--ds-target);
+    --ds-capsule-height: var(--ds-size-36);
+    /* Rows: 48 single, 56 double, 64 media, 72 tall; inner pad 16, gap 12, lead column 44 */
+    --ds-row-height: var(--ds-size-48);
+    --ds-row-height-double: var(--ds-size-56);
+    --ds-row-height-60: var(--ds-size-60);
+    --ds-row-height-media: var(--ds-size-64);
+    --ds-row-height-tall: var(--ds-size-72);
+    --ds-row-pad: var(--ds-space-16);
+    --ds-row-gap: var(--ds-space-12);
+    --ds-row-lead: var(--ds-size-44);
+    --ds-row-lead-40: var(--ds-size-40);
+    --ds-row-chevron: var(--ds-size-13);
+    --ds-row-value-min: 7ch;
+    --ds-row-title-lines: 3;
+    --ds-dot-size: var(--ds-size-8);
+    --ds-swipe-action: var(--ds-size-84);
+    --ds-month-height: var(--ds-size-44);
+    /* Icon chip: filled, 28, radius 22 % up to the surface maximum, glyph 0.56 at stroke 2 */
+    --ds-ichip-size: var(--ds-size-28);
+    --ds-ichip-size-sm: var(--ds-size-22);
+    --ds-ichip-size-md: var(--ds-size-40);
+    --ds-ichip-size-lg: var(--ds-size-56);
+    --ds-ichip-radius: min(22%, var(--ds-radius-max));
+    --ds-ichip-glyph: var(--ds-ratio-glyph);
+    --ds-ichip-logo: var(--ds-ratio-logo);
+    --ds-mark-size: var(--ds-size-40);
+    /* Controls */
+    --ds-button-height: var(--ds-size-50);
+    --ds-button-height-compact: var(--ds-target);
+    --ds-button-height-small: var(--ds-size-36);
+    --ds-chip-height: var(--ds-size-36);
+    --ds-search-height: var(--ds-target);
+    --ds-search-field: var(--ds-size-36);
+    --ds-field-height: var(--ds-size-48);
+    --ds-field-area: var(--ds-size-112);
+    --ds-check-size: var(--ds-size-24);
+    --ds-check-glyph: var(--ds-size-15);
+    --ds-switch-width: var(--ds-size-51);
+    --ds-switch-height: var(--ds-size-31);
+    --ds-switch-knob: var(--ds-size-27);
+    --ds-switch-travel: var(--ds-size-20);
+    --ds-badge-size: var(--ds-size-18);
+    --ds-badge-ring: var(--ds-border-2);
+    --ds-badge-overlap: var(--ds-size-10);
+    --ds-progress-height: var(--ds-size-6);
+    --ds-progress-thin: var(--ds-size-2);
+    --ds-slider-track: var(--ds-size-4);
+    --ds-slider-thumb: var(--ds-size-28);
+    --ds-stamp-height: var(--ds-size-32);
+    --ds-status-dot: var(--ds-size-8);
+    --ds-status-height: var(--ds-size-24);
+    --ds-loading-height: var(--ds-size-28);
+    --ds-tabs-underline: var(--ds-border-2);
+    --ds-segment-inset: var(--ds-size-6);
+    --ds-tile-min: var(--ds-size-92);
+    --ds-tile-glyph: var(--ds-icon-xl);
+    --ds-tile-label-lines: 2;
+    --ds-tiles-columns: 4;
+    --ds-handle-width: var(--ds-size-36);
+    --ds-handle-height: var(--ds-size-5);
+    --ds-grab-height: var(--ds-size-22);
+    --ds-sheet-head: var(--ds-size-52);
+    --ds-menu-width: var(--ds-size-360);
+    --ds-popover-width: var(--ds-size-360);
+    --ds-toast-width: var(--ds-size-440);
+    --ds-toast-height: var(--ds-size-48);
+    --ds-dialog-width: var(--ds-size-460);
+    --ds-content-max: var(--ds-size-720);
+    --ds-content-max-wide: var(--ds-size-1120);
+    --ds-sidebar-width: var(--ds-size-248);
+    --ds-sidebar-item: var(--ds-size-36);
+    --ds-sidebar-count: var(--ds-size-22);
+    --ds-spark-height: var(--ds-size-32);
+    --ds-spark-stroke: var(--ds-stroke-medium);
+    --ds-spark-dot: var(--ds-size-6);
+    --ds-swatch-min: var(--ds-size-64);
+    --ds-swatch-height: var(--ds-size-56);
+    --ds-text-measure: 30ch;
+    /* App look (an app may override any component token on :root in its brand file, with tokens,
+       never raw values; docs: "App-Anmutung über Komponenten-Tokens") */
+    --ds-group-bg: var(--ds-color-bg-surface);
+    --ds-group-radius: var(--ds-radius-surface);
+    --ds-group-ring: none;
+    --ds-group-gap: var(--ds-space-8);
+    --ds-section-color: var(--ds-color-text-accent);
+    --ds-section-size: var(--ds-type-16);
+    --ds-section-gap: var(--ds-space-32);
+    --ds-figure-color: var(--ds-color-text-accent);
+    --ds-largetitle-size: var(--ds-type-34);
+    --ds-tabbar-bg: var(--ds-glass);
+    --ds-tabbar-filter: var(--ds-glass-filter);
+    --ds-tabbar-radius: var(--ds-radius-full);
+    --ds-tabbar-shadow: var(--ds-glass-float);
+    --ds-tabbar-rim: var(--ds-glass-rim);
+    --ds-tab-ink: var(--ds-glass-ink);
+    --ds-tab-ink-active: var(--ds-color-accent-strong);
+    --ds-tab-label-active: var(--ds-glass-ink);
+    --ds-tab-lens: var(--ds-lens);
+    --ds-tab-lens-edge: var(--ds-lens-edge);
+    --ds-tab-fill-active: var(--ds-ratio-icon-fill);
+    --ds-chip-bg: var(--ds-color-bg-surface);
+    --ds-chip-ring: var(--ds-color-line);
+    --ds-chip-radius: var(--ds-radius-control);
+    --ds-chip-bg-selected: var(--ds-color-accent);
+    --ds-chip-text-selected: var(--ds-color-text-on-accent);
+    --ds-tile-radius: var(--ds-radius-max);
+    --ds-tile-bg: transparent;
+    --ds-segment-thumb: var(--ds-color-accent-soft);
+    --ds-segment-text: var(--ds-color-text-accent);
+    --ds-button-radius: var(--ds-radius-control);
+    /* Tab capsule: 62 high, 20 from the sides like the content, floating above the home indicator;
+       icon 24, label 12/600 */
+    --ds-tabbar-height: var(--ds-size-62);
+    --ds-tabbar-pad: var(--ds-size-3);
+    --ds-tab-icon: var(--ds-size-24);
+    --ds-tab-label: var(--ds-type-12);
+    --ds-tab-accent-width: var(--ds-size-56);
+    --ds-tab-accent-height: var(--ds-size-32);
+    --ds-float-x: var(--ds-page-margin);
+    --ds-float-bottom: max(var(--ds-size-12), calc(env(safe-area-inset-bottom, 0px) - var(--ds-size-13)));
+    --ds-float-clear: calc(var(--ds-tabbar-height) + var(--ds-float-bottom));
+    /* Sheet: floating, 16 from the sides, corners concentric to the display */
+    --ds-sheet-inset: var(--ds-space-16);
+    --ds-sheet-gap: max(env(safe-area-inset-bottom, 0px), var(--ds-space-16));
+    --ds-sheet-radius: var(--ds-radius-sheet);
+    --ds-sheet-tall: 92dvh;
+    --ds-dialog-max: 80dvh;
+  }
+
+  /* Hairline = one device pixel on 3x screens */
+  @media (min-resolution: 3dppx) and (not (prefers-contrast: more)) {
+    :root { --ds-border-hair: calc(var(--ds-size-1) / 3); }
+  }
+
+  /* More contrast (system setting): darker secondary text, stronger lines, opaque glass */
+  @media (prefers-contrast: more) {
+    :root {
+      --ds-color-text-muted: light-dark(color-mix(in oklab, var(--ds-gray-600), var(--ds-gray-900) var(--ds-alpha-55)), var(--ds-night-text));
+      --ds-color-text-subtle: light-dark(color-mix(in oklab, var(--ds-gray-450), var(--ds-gray-900) var(--ds-alpha-50)), var(--ds-night-muted));
+      --ds-color-line: light-dark(color-mix(in oklab, var(--ds-gray-200), var(--ds-gray-900) var(--ds-alpha-30)), var(--ds-night-input));
+      --ds-color-line-input: light-dark(var(--ds-gray-600), var(--ds-night-muted));
+      --ds-color-line-mark: light-dark(color-mix(in srgb, var(--ds-gray-1000) var(--ds-alpha-20), transparent), color-mix(in srgb, var(--ds-night-1000) var(--ds-alpha-24), transparent));
+      --ds-border-hair: var(--ds-size-1);
+    }
+  }
+
+  /* Glass falls back to opaque: no backdrop-filter, reduced transparency, more contrast */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :root { --ds-glass-alpha: var(--ds-alpha-97); --ds-glass-alpha-band: var(--ds-alpha-100); --ds-glass-alpha-sheet: var(--ds-alpha-100); --ds-glass-filter: none; --ds-glass-filter-sheet: none; }
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    :root { --ds-glass-alpha: var(--ds-alpha-100); --ds-glass-alpha-band: var(--ds-alpha-100); --ds-glass-alpha-sheet: var(--ds-alpha-100); --ds-glass-filter: none; --ds-glass-filter-sheet: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --ds-duration-spatial: var(--ds-duration-instant);
+      --ds-duration-lens: var(--ds-duration-instant);
+      --ds-duration-sheet: var(--ds-duration-release);
+      --ds-press-scale: 1;
+    }
+  }
+}

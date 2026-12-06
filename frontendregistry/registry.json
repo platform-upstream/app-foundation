@@ -49,6 +49,10 @@
     },
     "phone-audit": {
       "description": "Playwright phone audit at 375x667 and 390x844 (touch): sideways pan, text and number overflow, 44px targets, 16px fields, 14px text, axe, autofocus, refetch layout shift, reduced motion, platform rules."
+    },
+    "design": {
+      "description": "The shared design language (look-bearing, handbook 0006): tokens in four levels (brand, base, semantic, component; light and dark), components in @layer design.components, React building blocks and shell (large title, glass tab capsule, more sheet, sidebar), a kit page, design-check for app CI and phone-audit rules.",
+      "requires": ["pwa-shell", "sheet", "toast", "motion", "touch", "scroll-edges", "phone-audit"]
     }
   },
   "files": [
@@ -97,6 +101,15 @@
     { "module": "kids", "source": "sources/kids/Kids.tsx", "target": "src/foundation/Kids.tsx" },
     { "module": "kids", "source": "sources/kids/kids.css", "target": "src/foundation/kids.css" },
     { "module": "phone-audit", "source": "sources/phone-audit/phone-audit.ts", "target": "e2e/foundation/phone-audit.ts" },
-    { "module": "phone-audit", "source": "sources/phone-audit/phone-audit-tests.ts", "target": "e2e/foundation/phone-audit-tests.ts" }
+    { "module": "phone-audit", "source": "sources/phone-audit/phone-audit-tests.ts", "target": "e2e/foundation/phone-audit-tests.ts" },
+    { "module": "design", "source": "sources/design/tokens.css", "target": "src/foundation/design-tokens.css" },
+    { "module": "design", "source": "sources/design/components.css", "target": "src/foundation/design.css" },
+    { "module": "design", "source": "sources/design/design-core.ts", "target": "src/foundation/design-core.ts" },
+    { "module": "design", "source": "sources/design/icons.ts", "target": "src/foundation/design-icons.ts" },
+    { "module": "design", "source": "sources/design/Design.tsx", "target": "src/foundation/Design.tsx" },
+    { "module": "design", "source": "sources/design/DesignShell.tsx", "target": "src/foundation/DesignShell.tsx" },
+    { "module": "design", "source": "sources/design/DesignKit.tsx", "target": "src/foundation/DesignKit.tsx" },
+    { "module": "design", "source": "sources/design/design-check.mjs", "target": "scripts/design-check.mjs" },
+    { "module": "design", "source": "sources/design/design-audit.ts", "target": "e2e/foundation/design-audit.ts" }
   ]
 }

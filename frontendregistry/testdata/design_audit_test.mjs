@@ -1,0 +1,82 @@
+// Module `design` in a real Chromium: the design rules of the phone audit (design-audit.ts) pass a
+// page built from the module's own classes, in light and dark, and trip on each defect. Needs the
+// Playwright library (PHONE_AUDIT_PLAYWRIGHT) and a Chromium (CHROME, or Playwright's own).
+// Started by TestDesignAudit with the sources directory as argument.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const sources = resolve(process.argv[2]);
+const audit = await import(pathToFileURL(join(sources, 'phone-audit', 'phone-audit.ts')).href);
+const design = await import(pathToFileURL(join(sources, 'design', 'design-audit.ts')).href);
+const playwright = await import(pathToFileURL(join(process.env.PHONE_AUDIT_PLAYWRIGHT, 'index.mjs')).href);
+const { chromium } = playwright.default ?? playwright;
+const ORIGIN = 'https://app.example.org';
+const css = ['design/tokens.css', 'design/components.css'].map((f) => readFileSync(join(sources, f), 'utf8')).join('\n');
+
+const page = (theme, body) => `<!doctype html><html lang="de" data-theme="${theme}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><style>${css}
+body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-text); font-family: var(--ds-font); }</style></head>
+<body><main class="ds-content">${body}</main></body></html>`;
+
+const clean = `
+<div class="ds-section ds-section--lg"><h2><span>Demnächst</span><span class="ds-count">3</span></h2></div>
+<dl class="ds-stats"><div class="ds-stat"><dt class="ds-stat__label">Im Eingang</dt><dd class="ds-stat__value">8</dd></div>
+<div class="ds-stat"><dt class="ds-stat__label">Überfällig</dt><dd class="ds-stat__value" data-tone="negative">1</dd></div></dl>
+<ul class="ds-group">
+  <li><a class="ds-row" href="#a"><span class="ds-row__lead"><span class="ds-ichip" data-color="1" aria-hidden="true"></span></span>
+    <span class="ds-row__body"><span class="ds-row__title"><span>Rechnung Strom mit einem sehr langen Titel, der gekürzt wird</span></span>
+    <span class="ds-row__subtitle"><span>Example Energie AG</span><span>12.10.2026</span></span></span>
+    <span class="ds-row__end"><span class="ds-row__value"><span class="ds-amount"><span class="ds-amount__unit ds-amount__unit--first">CHF</span><span class="ds-amount__value">−84.60</span></span></span></span></a></li>
+  <li><div class="ds-row"><span class="ds-row__body"><span class="ds-row__title"><span>Miete</span></span></span>
+    <span class="ds-row__end"><span class="ds-row__meta" data-tone="warning">in 3 Tagen</span></span></div></li>
+</ul>
+<div class="ds-ki" aria-busy="false"><span class="ds-ki__edge" aria-hidden="true"></span><div class="ds-ki__card"><span data-ki-done="">3 Vorschläge</span></div></div>
+<p class="ds-note">Leise Notiz in gedämpfter Farbe.</p>
+<div class="ds-actions"><button class="ds-btn ds-btn--primary" type="button">Speichern</button><button class="ds-btn ds-btn--tinted" type="button">Annehmen</button></div>`;
+
+const defects = `
+<p id="fine" style="font-size: 11px">Kleingedrucktes</p>
+<div id="tight" style="background: var(--ds-color-bg-surface); width: 200px">Text am Rand</div>
+<div style="position: relative; height: 40px"><span id="o1" style="position: absolute; left: 20px">Überlappung eins</span><span id="o2" style="position: absolute; left: 40px">Überlappung zwei</span></div>
+<p id="faint" style="color: var(--ds-gray-200)">Kaum lesbar</p>
+<ul class="ds-group" id="edge" style="margin-inline: -16px"><li><div class="ds-row"><span class="ds-row__body"><span class="ds-row__title"><span>Zu nah am Rand</span></span></span></div></li></ul>`;
+
+const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+async function run(html, viewport) {
+  const context = await browser.newContext({ ...audit.phoneContextOptions(viewport), baseURL: ORIGIN });
+  await context.route(ORIGIN + '/**', (route) => route.fulfill({ contentType: 'text/html', body: html }));
+  const p = await context.newPage();
+  await audit.installLayoutShiftObserver(p);
+  await audit.openRoute(p, '/');
+  const findings = await audit.auditPage(p, design.designAudit({ axe: false }));
+  await context.close();
+  return findings;
+}
+
+const options = design.designAudit({ skip: ['layout-shift'], controls: '.app-button' });
+assert.ok(options.skip.includes('small-text') && options.skip.includes('layout-shift'), 'the built-in small-text gives way to ds-small-text');
+assert.ok(options.controls.includes('.ds-chip') && options.controls.includes('.app-button'));
+assert.deepEqual(design.designRules().map((r) => r.name), ['ds-small-text', 'ds-text-inset', 'ds-overlap', 'ds-contrast', 'ds-page-margin']);
+assert.ok(!design.designAudit({ skip: ['ds-overlap'] }).platformRules.some((r) => r.name === 'ds-overlap'));
+
+for (const viewport of audit.PHONE_VIEWPORTS) {
+  for (const theme of ['light', 'dark']) {
+    const found = await run(page(theme, clean), viewport);
+    assert.deepEqual(found, [], `clean page (${theme}) at ${viewport.name}:\n${audit.formatFindings(found)}`);
+  }
+}
+
+const found = await run(page('light', defects), audit.PHONE_VIEWPORTS[1]);
+const report = audit.formatFindings(found);
+const has = (check, needle) => found.some((f) => f.check === check && `${f.selector ?? ''} ${f.text ?? ''} ${f.detail}`.includes(needle));
+for (const [check, needle] of [
+  ['ds-small-text', 'Kleingedrucktes'],
+  ['ds-text-inset', 'Text am Rand'],
+  ['ds-overlap', 'Überlappung eins'],
+  ['ds-contrast', 'Kaum lesbar'],
+  ['ds-page-margin', 'ul.ds-group'],
+]) assert.ok(has(check, needle), `defects: expected ${check} (${needle})\n${report}`);
+
+await browser.close();
