@@ -430,22 +430,39 @@ function focusedField(ignore: string): Finding[] {
 /**
  * Focuses up to six visible text fields outside dialogs, one at a time, and reports each after which
  * the shell's nav is gone or the document is marked keyboard-open. Chromium shows no soft keyboard,
- * so a hidden nav here is focus alone deciding. Restores the focus and scroll position afterwards.
+ * so a hidden nav here is focus alone deciding. Keeps the scroll position after every focus (WebKit
+ * ignores preventScroll and scrolls to the field, which would collapse a large title or hide a
+ * nav that goes on scroll), restores the focus afterwards and waits until finite animations have
+ * run out, so the checks after it read the page as loaded.
  */
 async function navOnFocus(ignore: string): Promise<Finding[]> {
   const nav = () => document.querySelector('.app-shell-nav');
   if (!nav()) return [];
   const frames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 30))));
+  const quiet = async () => {
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const finite = document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity);
+    if (finite.length) await Promise.race([Promise.allSettled(finite.map((a) => a.finished)), new Promise((resolve) => setTimeout(resolve, 800))]);
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  };
   const before = document.activeElement as HTMLElement | null;
   const scroller = document.querySelector('.app-shell-main');
+  const page = document.scrollingElement;
   const scrollTop = scroller?.scrollTop ?? 0;
+  const pageTop = page?.scrollTop ?? 0;
+  const hold = () => {
+    if (scroller && scroller.scrollTop !== scrollTop) scroller.scrollTop = scrollTop;
+    if (page && page.scrollTop !== pageTop) page.scrollTop = pageTop;
+  };
   const fields = [...document.querySelectorAll<HTMLElement>('input:not([type=checkbox], [type=radio], [type=range], [type=button], [type=submit], [type=reset], [type=file], [type=color], [type=date], [type=time], [type=hidden], [readonly], [disabled]), textarea:not([readonly], [disabled]), [contenteditable=""], [contenteditable=true]')]
     .filter((el) => !el.closest('dialog, [role=dialog]') && !(ignore && el.closest(ignore)) && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden')
     .slice(0, 6);
   const findings: Finding[] = [];
   for (const field of fields) {
     field.focus({ preventScroll: true });
+    hold();
     await frames();
+    hold();
     if (!nav() || document.documentElement.classList.contains('keyboard-open')) {
       findings.push({ check: 'nav-on-focus', selector: field.tagName.toLowerCase() + (field.id ? '#' + field.id : '') + (field.getAttribute('name') ? `[name="${field.getAttribute('name')}"]` : ''), detail: 'focusing this field hides the nav without a keyboard' });
     }
@@ -453,7 +470,8 @@ async function navOnFocus(ignore: string): Promise<Finding[]> {
     await frames();
   }
   before?.focus?.({ preventScroll: true });
-  if (scroller) scroller.scrollTop = scrollTop;
+  hold();
+  await quiet();
   return findings;
 }
 

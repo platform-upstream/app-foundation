@@ -7,12 +7,18 @@
   .app-shell-main { flex: 1; overflow-y: auto; padding: 16px; }
   .app-shell-nav { height: 64px; }
   input { font-size: 16px; min-height: 44px; }
+  .spacer { height: 3000px; }
+  h1 { margin: 0; transition: opacity 400ms linear; }
+  .collapsed h1 { opacity: 0; }
 </style></head><body>
 <div class="app-shell">
   <main class="app-shell-main">
+    <h1>Titel</h1>
     <input id="hides" type="search" aria-label="Suche">
     <input id="stays" type="text" aria-label="Name">
     <input id="box" type="checkbox" aria-label="Erinnern">
+    <div class="spacer"></div>
+    <input id="deep" type="text" aria-label="Notiz">
   </main>
   <div class="app-shell-nav" id="nav"><a href="/">Start</a></div>
 </div>
@@ -21,5 +27,11 @@
   const nav = document.getElementById('nav');
   document.getElementById('hides').addEventListener('focus', () => nav.remove());
   document.getElementById('hides').addEventListener('blur', () => document.querySelector('.app-shell').append(nav));
+  // WebKit ignores focus({ preventScroll: true }) and scrolls to a field below the fold; the title
+  // fades with the scroll, as a large title does.
+  const main = document.querySelector('.app-shell-main');
+  const deep = document.getElementById('deep');
+  deep.addEventListener('focus', () => { main.scrollTop = deep.offsetTop; });
+  main.addEventListener('scroll', () => document.body.classList.toggle('collapsed', main.scrollTop > 50));
 </script>
 </body></html>

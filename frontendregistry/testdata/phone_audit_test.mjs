@@ -80,10 +80,21 @@ const ignoring = await run('defects.html', phone, {}, { ignore: '#tiny, #fine-pr
 assert.ok(!ignoring.some((f) => /#tiny|#fine-print/.test(f.selector ?? '')), audit.formatFindings(ignoring));
 
 // nav-on-focus: only the field whose focus drops the nav, never a checkbox; the focus is restored.
+// A field whose focus scrolls the page anyway (WebKit ignores preventScroll) leaves the page where
+// it was and calm: the checks after it (axe) must not catch a title half-way through its fade.
 {
-  const navFocus = await run('nav-focus.html', phone, {}, { skip: ['layout-shift', 'sideways-pan', 'covered-target'] });
+  const calm = {
+    name: 'calm-after-focus',
+    run: (page) => page.evaluate(() => {
+      const main = document.querySelector('.app-shell-main');
+      const running = document.getAnimations().filter((a) => a.playState === 'running').length;
+      return running || main.scrollTop ? [{ check: 'calm-after-focus', detail: `scrollTop ${main.scrollTop}, ${running} running` }] : [];
+    }),
+  };
+  const navFocus = await run('nav-focus.html', phone, {}, { skip: ['layout-shift', 'sideways-pan', 'covered-target'], platformRules: [calm] });
   const ids = navFocus.filter((f) => f.check === 'nav-on-focus').map((f) => f.selector);
   assert.deepEqual(ids, ['input#hides'], audit.formatFindings(navFocus));
+  assert.deepEqual(navFocus.filter((f) => f.check === 'calm-after-focus'), [], audit.formatFindings(navFocus));
 }
 
 // covered-target: a veil over a button and a fixed nav over the page's last button are covers; a
