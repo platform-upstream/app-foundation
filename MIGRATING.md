@@ -44,7 +44,11 @@ the option off for the registry code may switch it on again.
     `scripts/foundation-sync.sh` reads the modules from that line; without it Renovate never
     syncs the design files and `check` does not cover them. The modules `design` requires
     (`sheet`, `toast`, `motion`, `touch`, `scroll-edges`, `pwa-shell`, `phone-audit`) are
-    installed and checked with it; listing them is not needed.
+    installed and checked with it; listing them is not needed. `design` also installs
+    `scripts/design-check.mjs` and `scripts/design-codemod.mjs` into the target: a Dockerfile
+    whose check stage copies only some folders (`src/foundation`, `e2e/foundation`) must copy
+    `scripts/` too, or `check` fails in the image build. Run the real `docker build` once after
+    the switch; a local `check` does not show it.
   - Brand file: start from the lab's block of the app's brand (`examples/design-lab/src/brand.css`,
     fonts in `src/fonts.css`) and put it on `:root` in `src/brand.css`. Presets the brand sets
     (`--brand-shape`, `--brand-head`, `--brand-nav` …) also go on `<html>` in `index.html` as

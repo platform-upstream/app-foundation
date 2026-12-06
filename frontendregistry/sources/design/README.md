@@ -17,6 +17,9 @@ Moving an app onto it: `docs/design-language.md` "Migrating an app" and the v1.2
 | `design-check.mjs`, `design-codemod.mjs` | `scripts/design-check.mjs`, `scripts/design-codemod.mjs` |
 | `design-audit.ts` | `e2e/foundation/design-audit.ts` |
 
+The files land in three folders (`src/foundation`, `scripts`, `e2e/foundation`): an image build
+that runs `frontend-registry check` needs all three in its context.
+
 Apps build with `build.cssTarget: ['safari17.5', 'chrome123', 'firefox120']` (keeps `light-dark()`),
 put their brand file in `@layer design.brand` and pick presets with `--brand-shape/-list/-density/
 -head/-nav/-surfaces/-sel/-accent2/-elevation` (attributes `data-ds-*`, see the docs).
