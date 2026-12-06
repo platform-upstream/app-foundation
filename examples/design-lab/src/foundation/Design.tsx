@@ -581,6 +581,12 @@ export function Chip({ children, selected, count, icon, menu, onRemove, removeLa
   );
 }
 
+/** Controls that switch within a page (a segment, tabs, chips, the search): an app router that
+ *  runs page changes in a view transition skips it when the change comes from inside one of these
+ *  (`if (from?.closest(IN_PAGE_SWITCH)) update(); else viewTransition(update)`). Head, segment and
+ *  search stay; the list changes at once. */
+export const IN_PAGE_SWITCH = '.ds-segment, .ds-tabs-wrap, .ds-chips-wrap, .ds-search';
+
 export interface TabsItem { id: string; label: ReactNode; count?: ReactNode; href?: string }
 
 /** A link component of the app's router (the same shape as DesignShell's LinkComponent). */

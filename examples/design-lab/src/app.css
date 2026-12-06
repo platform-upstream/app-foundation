@@ -68,7 +68,7 @@
 :root[data-lab-vt='page']:active-view-transition .app-shell-main > .ds-content { view-transition-name: lab-page; }
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-old(lab-page) { animation: lab-vt-out var(--ds-duration-fast) var(--ds-ease-standard) both; }
-  ::view-transition-new(lab-page) { animation: lab-vt-in var(--ds-duration-spatial) var(--ds-ease-standard) both; }
+  ::view-transition-new(lab-page) { animation: lab-vt-in var(--ds-duration-fast) var(--ds-ease-standard) both; }
 }
 @keyframes lab-vt-out { to { opacity: 0; } }
 @keyframes lab-vt-in { from { opacity: 0; translate: 0 var(--ds-space-16); } }

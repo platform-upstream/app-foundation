@@ -4,9 +4,17 @@ import { useState } from 'react';
 import { toast } from '../foundation/toast.js';
 import {
   Group, Row, SectionHead, KiPlace, IconChip, Button, TextAction, Segment, Field, TextArea, SelectField, Slider, Sheet, ListSheet,
-  EmptyState, SkeletonGroup, ContextMenu, InfoTip, Status, Stamp, KeyValue, ChipRow, Chip, useBreakpoint, FieldRow, ButtonRow, ActionBar, Tabs,
+  EmptyState, SkeletonGroup, ContextMenu, InfoTip, Status, Stamp, KeyValue, ChipRow, Chip, useBreakpoint, FieldRow, ButtonRow, ActionBar, Tabs, IN_PAGE_SWITCH,
 } from '../foundation/Design.js';
 import { PageFooter } from '../foundation/DesignShell.js';
+import { viewTransition } from '../foundation/motion.js';
+
+/** As an app router does it: page changes in a view transition (?vt=page), a switch inside the
+ *  page (IN_PAGE_SWITCH) at once. */
+function navigate(update: () => void, from: Element | null) {
+  if (document.documentElement.dataset.labVt !== 'page' || from?.closest(IN_PAGE_SWITCH)) update();
+  else void viewTransition(update);
+}
 
 const CATEGORIES = [
   { value: 'wohnen', label: 'Wohnen', count: 12 },
@@ -195,7 +203,7 @@ export function StatesScreen() {
       <section>
       <SectionHead title="Sichten als Routen" />
       {/* Every item has an href: a nav of links, the current one aria-current="page" (no tablist) */}
-      <Tabs label="Ansicht" value={route} onChange={setRoute} items={[
+      <Tabs label="Ansicht" value={route} onChange={(id) => navigate(() => setRoute(id), document.activeElement)} items={[
         { id: 'offen', label: 'Offen', count: 4, href: '#offen' },
         { id: 'erledigt', label: 'Erledigt', href: '#erledigt' },
         { id: 'archiv', label: 'Archiv', href: '#archiv' },

@@ -280,7 +280,12 @@ Rules the components keep:
   { view-transition-name: page }`, never the scroller, motion rule 5) and animates that. It does
   not name, fade or morph the shell parts itself (an old `rail` or `nav` group goes), and does not
   give a selection mark inside the page a standing name (a named pill becomes its own group above
-  the page and covers its own label while the page fades). Lab: `?vt=page`.
+  the page and covers its own label while the page fades). The module keeps the root cross-fade
+  and every group's move at `--ds-duration-fast` (140 ms); an app's content animation stays as
+  short. A switch inside a page (segment, route tabs, chips, search) starts no transition: the
+  router checks where the change came from, `from?.closest(IN_PAGE_SWITCH) ? update() :
+  viewTransition(update)` (`IN_PAGE_SWITCH` from `Design.tsx`); head, segment and search stay
+  and the list changes at once. Lab: `?vt=page`.
 - Views that are routes: `Tabs` whose items all carry `href` render a `nav` of links (the current
   one `aria-current="page"`, the same underline) instead of a tablist; pass `link` for the app's
   router link (`({ href, className, children, 'aria-current', onClick }) => <Link …/>`).

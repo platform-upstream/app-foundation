@@ -1187,4 +1187,9 @@
   ::view-transition-group(ds-sidebar), ::view-transition-group(ds-topbar), ::view-transition-group(ds-footer), ::view-transition-group(ds-nav), ::view-transition-group(ds-title) { z-index: var(--ds-z-nav); animation: none; }
   ::view-transition-old(ds-sidebar), ::view-transition-old(ds-topbar), ::view-transition-old(ds-footer), ::view-transition-old(ds-nav), ::view-transition-old(ds-title) { display: none; }
   ::view-transition-new(ds-sidebar), ::view-transition-new(ds-topbar), ::view-transition-new(ds-footer), ::view-transition-new(ds-nav), ::view-transition-new(ds-title) { animation: none; }
+  /* The page's own cross-fade and every group's move are short (a tab change, not a scene
+     change); an app's named content takes the same token, its own unlayered rules still win. Switches inside a page (segment, tabs, chips, search) start none. */
+  @media (prefers-reduced-motion: no-preference) {
+    ::view-transition-group(*), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--ds-duration-fast); }
+  }
 }

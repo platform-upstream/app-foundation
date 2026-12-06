@@ -913,6 +913,29 @@ test.describe('behaviour', () => {
     }
   });
 
+  test('page changes are short (≤ 200 ms) and a switch inside a page starts none: the chosen label stays visible', async ({ page }) => {
+    await open(page, 'brand=paper&route=home&theme=light&bar=docked&vt=page');
+    const ok = await page.evaluate(() => typeof document.startViewTransition === 'function' && CSS.supports('selector(:active-view-transition)'));
+    test.skip(!ok, 'no view transitions here');
+    const vtLongest = () => page.evaluate(() => Math.max(0, ...document.getAnimations()
+      .filter((a) => (a.effect as KeyframeEffect | null)?.pseudoElement?.startsWith('::view-transition'))
+      .map((a) => Number(a.effect!.getComputedTiming().endTime))));
+    const nav = page.locator('.ds-dock .ds-tab, .ds-sidebar__item').filter({ visible: true });
+    await nav.nth(1).click();
+    await page.waitForFunction(() => document.getAnimations().some((a) => (a.effect as KeyframeEffect | null)?.pseudoElement?.startsWith('::view-transition')));
+    expect(await vtLongest(), 'the longest part of a tab change (ms)').toBeLessThanOrEqual(200);
+    await page.waitForFunction(() => !document.documentElement.matches(':active-view-transition'));
+    // Inside a page: route tabs and a segment switch at once
+    await open(page, 'brand=paper&route=states&theme=light&vt=page');
+    const tabs = page.getByRole('navigation', { name: 'Ansicht' });
+    await tabs.getByRole('link', { name: 'Archiv' }).click();
+    expect(await page.evaluate(() => document.documentElement.matches(':active-view-transition')), 'no transition inside a page').toBe(false);
+    const label = await tabs.locator('a[aria-current="page"]').evaluate((a) => ({ text: a.textContent, opacity: getComputedStyle(a).opacity, color: getComputedStyle(a).color }));
+    expect(label.text).toBe('Archiv');
+    expect(label.opacity).toBe('1');
+    expect(label.color).not.toBe('rgba(0, 0, 0, 0)');
+  });
+
   test('a toast fades out before it goes', async ({ page }) => {
     await open(page, 'brand=finance&route=home&theme=light');
     await page.locator('.ds-textaction', { hasText: 'Alle gelesen' }).first().click();
