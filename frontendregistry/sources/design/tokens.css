@@ -89,8 +89,9 @@
     --brand-font-display: var(--brand-font);  /* large title, sheet title, hero figures */
     --brand-font-numeric: var(--brand-font);  /* amounts and figures (always tabular) */
     --brand-font-adjust: none;                /* font-size-adjust for a font with a small x-height */
+    --brand-tracking: var(--ds-tracking-body); /* letter spacing of text: tight for SF and Inter, 0 for a face drawn with its own spacing (Manrope) */
     --brand-logo-radius: min(22%, 10px);
-    --brand-tabbar-style: docked;     /* the tab bar: docked (opaque, full width; the standard) or capsule (floating glass, not documented) */
+    --brand-tabbar-style: docked;     /* the tab bar: docked (opaque, full width; the standard) or capsule (floating glass, an option no lab brand uses) */
     /* Presets, read by applyBrand (a platform) and written as data-ds-* on <html>; an app writes the
        attributes in index.html. Words only. */
     --brand-shape: sharp;             /* sharp (radii 6/4) | soft (10/6) */
@@ -327,8 +328,9 @@
     --ds-page-margin: var(--ds-space-20);
     --ds-target: var(--ds-size-44);         /* the smallest touch target; 36 with a mouse */
     /* Control heights (one per level, so the controls of a page line up): lg for search, field,
-       segment, tabs and buttons; sm for chips' compact kin, buttons in a section head or a row, the
-       inline segment; xl only for the phone's action foot. Mouse: 36 / 28 / 36 (below). */
+       segment, tabs and buttons (page head, top bar, detail head, and every button beside the
+       sidebar); sm for chips' compact kin, buttons in a section head or a row, the inline segment;
+       xl only for the phone's action foot. Mouse: 36 / 28 / 36 (below). */
     --ds-control-xl: var(--ds-size-50);
     --ds-control-lg: var(--ds-size-44);
     --ds-control-sm: var(--ds-size-36);
@@ -361,6 +363,7 @@
     --ds-font-numeric: var(--brand-font-numeric);
     --ds-font-adjust: var(--brand-font-adjust);
     --ds-font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+    --ds-text-tracking: var(--brand-tracking); /* body text, fields, buttons */
     /* Type scales with --ds-text-scale (1; a text-size setting sets data-text-size="large" on <html>
        or its own factor), independent of the root font size: lengths stay px. */
     --ds-text-scale: var(--ds-ratio-text);
@@ -588,8 +591,16 @@
     --ds-row-title-lines: 2;
     --ds-row-title-lines-wrap: 3;
     --ds-row-end-max: 50%;               /* an end column never takes more than half the row */
+    --ds-row-end-max-narrow: 33%;        /* below 360 a third: a long meta wraps before the title is cut */
+    /* Weights of a row's lines (Omni: 700 / 600 / 600) */
+    --ds-row-title-weight: var(--ds-weight-medium);
+    --ds-row-title-weight-unread: var(--ds-weight-semibold);
+    --ds-row-subtitle-weight: var(--ds-weight-regular);
+    --ds-row-meta-weight: var(--ds-weight-regular);
     --ds-hover-inset: var(--ds-space-4);
     --ds-hover-inset-block: var(--ds-size-2);
+    --ds-selected-ring: var(--ds-border-hair);       /* the chosen entry: a ring inside the hover surface (Omni: ink, 1.5) */
+    --ds-selected-ring-color: var(--ds-color-line-input);
     --ds-stack-gap: var(--ds-space-12);    /* between items of a plain vertical stack */
     --ds-action-gap: var(--ds-space-8);     /* between buttons of one level (head, row, action line) */
     /* Leads drawn by the module: a calendar sheet (date) and a page preview (document), both fit
@@ -692,6 +703,7 @@
     --ds-spark-height: var(--ds-size-32);
     --ds-spark-stroke: var(--ds-stroke-medium);
     --ds-spark-dot: var(--ds-size-6);
+    --ds-spark-end: calc(var(--ds-spark-dot) / 2 + var(--ds-border-2)); /* the line ends this far inside, so the end dot and its ring stay in the box */
     --ds-swatch-min: var(--ds-size-64);
     --ds-swatch-height: var(--ds-size-56);
     --ds-text-measure: 30ch;
@@ -757,8 +769,8 @@
        (env(safe-area-inset-bottom)), icon 26 (iOS 25, Material 24), label 11/600 not scaled with
        the text size, the mark 3 high and a bit wider than the icon in the brand colour. The first
        and last tab keep at least 8 from the side, more where the display corner or a notch in
-       landscape needs it (env(safe-area-inset-left/right)). A badge or count sits beside the
-       icon's top end without overlapping it: its ring then only covers the glyph's own padding. */
+       landscape needs it (env(safe-area-inset-left/right)). A badge (red, new items) or a count
+       (neutral) sits beside the icon's top end, 2 px clear of the icon's box: it never touches it. */
     --ds-tabbar-docked-height: var(--ds-size-50);
     --ds-tabbar-docked-pad-inline: var(--ds-space-8);
     --ds-tab-docked-icon: var(--ds-size-26);
@@ -767,7 +779,7 @@
     --ds-tab-docked-pad-inline: var(--ds-space-0); /* the label may use the whole tab: "Formular" at 11 px on a 320 phone */
     --ds-tab-docked-mark-height: var(--ds-size-3);
     --ds-tab-docked-mark-width: calc(var(--ds-tab-docked-icon) + var(--ds-space-12));
-    --ds-tab-docked-badge-overlap: var(--ds-space-0);
+    --ds-tab-docked-badge-overlap: calc(-1 * var(--ds-space-2)); /* negative: a 2 px gap between the icon and the badge */
     --ds-float-x: var(--ds-page-margin);
     --ds-float-bottom: max(var(--ds-size-12), calc(env(safe-area-inset-bottom, 0px) - var(--ds-size-13)));
     --ds-float-clear: calc(var(--ds-tabbar-height) + var(--ds-float-bottom));
@@ -777,6 +789,12 @@
     --ds-sheet-radius: var(--ds-radius-sheet);
     --ds-sheet-tall: 92dvh;
     --ds-dialog-max: 80dvh;
+  }
+
+  /* A narrow phone: the end column of a row takes a third (its meta wraps) and a title gets three
+     lines, so it wraps before it is cut */
+  @media (width < 360px) {
+    :root { --ds-row-end-max: var(--ds-row-end-max-narrow); --ds-row-title-lines: var(--ds-row-title-lines-wrap); }
   }
 
   /* Larger text (an app's text-size setting): type and line heights grow, spacing stays */

@@ -19,7 +19,7 @@
     font-family: var(--ds-font);
     font-size-adjust: var(--ds-font-adjust);
     line-height: var(--ds-leading-16);
-    letter-spacing: var(--ds-tracking-body);
+    letter-spacing: var(--ds-text-tracking);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     /* A word longer than its box (long German compounds, larger text) breaks instead of pushing out. */
@@ -103,7 +103,6 @@
   .ds-topbar__bar { position: relative; display: flex; align-items: center; gap: var(--ds-space-4); min-height: var(--ds-topbar-height); padding: var(--ds-space-0) calc(var(--ds-page-margin) - var(--ds-space-12)) var(--ds-space-0) var(--ds-page-margin); opacity: 0; }
   .ds-topbar__title { position: absolute; left: var(--ds-topbar-title-inset); pointer-events: none; right: var(--ds-topbar-title-inset); overflow: hidden; text-align: center; white-space: nowrap; text-overflow: ellipsis; font-size: var(--ds-type-17); font-weight: var(--ds-weight-semibold); letter-spacing: var(--ds-tracking-label); line-height: var(--ds-leading-17); }
   .ds-topbar__actions { display: flex; align-items: center; margin-left: auto; }
-  .ds-topbar__tools + .ds-topbar__actions { margin-left: var(--ds-action-gap); }
   .ds-topbar__tools { display: none; }
   .ds-topbar[data-collapsed] { background: transparent; }
   .ds-topbar[data-collapsed] .ds-topbar__band {
@@ -129,6 +128,10 @@
   .ds-largetitle__sub { flex-basis: 100%; margin-top: var(--ds-space-2); color: var(--ds-color-text-muted); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); }
   .ds-count { color: var(--ds-color-text-accent); font-family: var(--ds-font-numeric); font-size: var(--ds-type-16); font-weight: var(--ds-weight-medium); letter-spacing: var(--ds-tracking-none); font-variant-numeric: tabular-nums; }
   .ds-largetitle__actions { display: flex; align-items: center; flex: none; margin-left: auto; }
+  /* Buttons in a page head, the top bar and a detail head share the head's height (--ds-control-lg),
+     never the action foot's --ds-control-xl */
+  :is(.ds-largetitle__actions, .ds-topbar, .ds-hero__actions) { --ds-button-height: var(--ds-control-lg); --ds-button-height-small: var(--ds-control-lg); }
+  .ds-actionbar { --ds-button-height: var(--ds-control-xl); }
   /* Text buttons in the head (desktop page actions) keep the action gap; round head buttons sit edge to edge */
   .ds-largetitle__actions:has(> .ds-btn) { gap: var(--ds-action-gap); }
 
@@ -342,7 +345,8 @@
   .ds-section__total[data-tone='negative'] { color: var(--ds-color-text-negative); }
   .ds-section__total[data-tone='positive'] { color: var(--ds-color-text-positive); }
   .ds-section__fold { display: flex; align-items: center; gap: var(--ds-space-6); min-height: var(--ds-target); margin: calc((var(--ds-section-head) - var(--ds-target)) / 2) calc(-1 * var(--ds-space-8)); padding: var(--ds-space-0) var(--ds-space-8); border-radius: var(--ds-radius-control); color: inherit; font: inherit; }
-  .ds-section__fold .ds-i { width: var(--ds-icon-sm); height: var(--ds-icon-sm); stroke-width: var(--ds-stroke-firm); color: var(--ds-color-text-muted); }
+  /* The chevron after the title: the title stays on the content edge (no third left edge) */
+  .ds-section__fold .ds-i { order: 1; width: var(--ds-icon-sm); height: var(--ds-icon-sm); stroke-width: var(--ds-stroke-firm); color: var(--ds-color-text-muted); }
   .ds-section__fold[aria-expanded='false'] .ds-i { rotate: var(--ds-rotate-back); }
   /* A text action: words in the link colour, a hover pill around them, a 44 target */
   .ds-textaction { position: relative; display: inline-flex; align-items: center; justify-content: flex-end; gap: var(--ds-space-6); min-width: var(--ds-target); min-height: var(--ds-target); padding: var(--ds-space-0) var(--ds-space-8); border-radius: var(--ds-radius-control); color: var(--ds-color-text-link); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); font-weight: var(--ds-weight-semibold); white-space: nowrap; }
@@ -371,7 +375,7 @@
   .ds-group > li > :is(.ds-row, .ds-row-after, .ds-row__action) { position: relative; z-index: var(--ds-z-raised); }
   .ds-group > li:has(> :is(a, button).ds-row:active)::after { background: var(--ds-color-bg-pressed); }
   .ds-group > li:has(> .ds-row:focus-visible)::after { box-shadow: inset 0 0 0 var(--ds-border-2) var(--ds-color-focus); }
-  .ds-group > li:has(> .ds-row[aria-current])::after { background: var(--ds-color-bg-selected); box-shadow: inset 0 0 0 var(--ds-border-hair) var(--ds-color-line-input); }
+  .ds-group > li:has(> .ds-row[aria-current])::after { background: var(--ds-color-bg-selected); box-shadow: inset 0 0 0 var(--ds-selected-ring) var(--ds-selected-ring-color); }
   .ds-group > li > .ds-row:focus-visible { outline: none; }
   .ds-group--60 { --ds-row-height: var(--ds-row-height-60); }
   /* The grid gets a column only for what is there: lead and body are declared, the end (value or
@@ -391,28 +395,29 @@
      lead inset, left aligned, centred in the height with at least --ds-lead-block above and below. */
   .ds-row__lead { display: grid; justify-items: start; align-items: center; width: 100%; }
   .ds-row__body { display: block; min-width: 0; }
-  .ds-row__title { display: flex; align-items: center; gap: var(--ds-space-6); min-width: 0; font-size: var(--ds-type-16); line-height: var(--ds-leading-17); font-weight: var(--ds-weight-medium); }
+  .ds-row__title { display: flex; align-items: center; gap: var(--ds-space-6); min-width: 0; font-size: var(--ds-type-16); line-height: var(--ds-leading-17); font-weight: var(--ds-row-title-weight); }
   /* A title wraps to two lines (three with `wrap`) before it shortens: on a 320 phone it stays readable. */
   .ds-row__title > span:last-child { display: -webkit-box; overflow: hidden; text-wrap: pretty; hyphens: auto; -webkit-hyphens: auto; -webkit-box-orient: vertical; -webkit-line-clamp: var(--ds-row-title-lines); }
   .ds-row__title--wrap > span:last-child { -webkit-line-clamp: var(--ds-row-title-lines-wrap); }
-  .ds-row--unread .ds-row__title { font-weight: var(--ds-weight-semibold); }
+  .ds-row--unread .ds-row__title { font-weight: var(--ds-row-title-weight-unread); }
   /* The unread dot sits in the inset before the lead (as in Mail), so the title keeps the text edge */
-  .ds-row__title > .ds-dot { position: absolute; left: calc((var(--ds-lead-inset) - var(--ds-dot-size)) / 2); }
-  .ds-row--nolead .ds-row__title > .ds-dot { left: calc((var(--ds-row-text, var(--ds-row-pad)) - var(--ds-dot-size)) / 2); }
+  /* centred between the hover surface's edge (and the selection ring on it) and the lead */
+  .ds-row__title > .ds-dot { position: absolute; left: calc(var(--ds-hover-inset) + var(--ds-selected-ring) + (var(--ds-lead-inset) - var(--ds-hover-inset) - var(--ds-selected-ring) - var(--ds-dot-size)) / 2); }
+  .ds-row--nolead .ds-row__title > .ds-dot { left: calc(var(--ds-hover-inset) + var(--ds-selected-ring) + (var(--ds-row-text, var(--ds-row-pad)) - var(--ds-hover-inset) - var(--ds-selected-ring) - var(--ds-dot-size)) / 2); }
   .ds-row--more .ds-row__title { color: var(--ds-color-text-link); font-weight: var(--ds-weight-semibold); }
-  .ds-row__subtitle, .ds-row__meta-line { display: flex; align-items: center; gap: var(--ds-space-6); min-width: 0; margin-top: var(--ds-size-1); overflow: hidden; font-size: var(--ds-type-14); line-height: var(--ds-leading-14); color: var(--ds-color-text-muted); white-space: nowrap; }
+  .ds-row__subtitle, .ds-row__meta-line { display: flex; align-items: center; gap: var(--ds-space-6); min-width: 0; margin-top: var(--ds-size-1); overflow: hidden; font-size: var(--ds-type-14); line-height: var(--ds-leading-14); font-weight: var(--ds-row-subtitle-weight); color: var(--ds-color-text-muted); white-space: nowrap; }
   .ds-row__subtitle > span, .ds-row__meta-line > span { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
   .ds-row__subtitle > span:last-child:not(:first-child) { flex: 0 1 auto; min-width: 0; }
   .ds-row__subtitle > span + span::before, .ds-row__meta-line > span + span::before { content: '·'; margin-right: var(--ds-space-6); }
   .ds-row__meta-line > span:last-child:not(:first-child) { flex: 0 1 auto; min-width: 0; }
   .ds-row__subtitle .ds-i { width: var(--ds-icon-sm); height: var(--ds-icon-sm); }
-  .ds-row__end { display: flex; flex-direction: column; align-items: flex-end; min-width: 0; text-align: right; }
+  .ds-row__end { display: flex; flex-direction: column; align-items: flex-end; min-width: min-content; text-align: right; /* a cap never cuts a word or an amount */ }
   .ds-row__value { min-width: var(--ds-row-value-min); font-family: var(--ds-font-numeric); font-size: var(--ds-type-16); font-weight: var(--ds-weight-medium); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
   .ds-row__value[data-tone='positive'] { color: var(--ds-color-text-positive); }
   .ds-row__value[data-tone='negative'] { color: var(--ds-color-text-negative); }
   .ds-row__value[data-tone='warning'] { color: var(--ds-color-text-warning); }
   .ds-row__value[data-tone='neutral'] { color: var(--ds-color-text-muted); }
-  .ds-row__meta { font-size: var(--ds-type-14); line-height: var(--ds-leading-14); color: var(--ds-color-text-muted); font-variant-numeric: tabular-nums; text-wrap: balance; }
+  .ds-row__meta { font-size: var(--ds-type-14); line-height: var(--ds-leading-14); font-weight: var(--ds-row-meta-weight); color: var(--ds-color-text-muted); font-variant-numeric: tabular-nums; text-wrap: balance; }
   .ds-row__meta[data-tone='negative'] { color: var(--ds-color-text-negative); }
   .ds-row__meta[data-tone='warning'] { color: var(--ds-color-text-warning); }
   .ds-row__meta[data-tone='positive'] { color: var(--ds-color-text-positive); }
@@ -533,16 +538,16 @@
   .ds-stat__value[data-tone='warning'] { color: var(--ds-color-text-warning); }
   .ds-stat__value[data-tone='positive'] { color: var(--ds-color-text-positive); }
   .ds-stat__value[data-tone='neutral'] { color: var(--ds-color-text); }
-  .ds-stat__label { margin-top: var(--ds-space-2); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); font-weight: var(--ds-weight-medium); color: var(--ds-color-text-muted); text-wrap: balance; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+  .ds-stat__label { margin-top: var(--ds-space-2); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); font-weight: var(--ds-weight-medium); color: var(--ds-color-text-muted); text-wrap: balance; overflow-wrap: break-word; hyphens: manual; -webkit-hyphens: manual; }
   .ds-stat__delta { margin: var(--ds-space-2) var(--ds-space-0) var(--ds-space-0); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); font-weight: var(--ds-weight-medium); }
   .ds-stats--hero .ds-stat__value { font-family: var(--ds-font-display); font-size: var(--ds-type-34); line-height: var(--ds-leading-34); font-weight: var(--ds-weight-bold); letter-spacing: var(--ds-tracking-title); }
   /* Spark: a line (and area) for a figure's course; the app draws charts, the look is shared */
-  .ds-spark { position: relative; display: block; width: 100%; height: var(--ds-spark-height); color: var(--ds-chart-series); }
+  .ds-spark { position: relative; display: block; width: 100%; height: var(--ds-spark-height); padding-inline-end: var(--ds-spark-end); color: var(--ds-chart-series); }
   .ds-spark > svg { display: block; width: 100%; height: 100%; overflow: visible; }
   .ds-spark__line { fill: none; stroke: currentColor; stroke-width: var(--ds-spark-stroke); stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
   .ds-spark__area { fill: var(--ds-chart-area); stroke: none; }
   .ds-spark__zero { stroke: var(--ds-chart-zero); stroke-width: var(--ds-border-1); stroke-dasharray: var(--ds-size-2) var(--ds-size-3); vector-effect: non-scaling-stroke; }
-  .ds-spark__dot { position: absolute; width: var(--ds-spark-dot); height: var(--ds-spark-dot); border-radius: var(--ds-radius-round); background: currentColor; box-shadow: 0 0 0 var(--ds-border-2) var(--ds-group-bg); translate: -50% -50%; }
+  .ds-spark__dot { position: absolute; width: var(--ds-spark-dot); height: var(--ds-spark-dot); border-radius: var(--ds-radius-round); background: currentColor; box-shadow: 0 0 0 var(--ds-border-2) var(--ds-group-bg); left: calc(100% - var(--ds-spark-end)); translate: -50% -50%; }
   /* Progress: 6 px bar in the app colour (role=progressbar), or a 2 px line under "1 of 8" */
   .ds-progress { display: block; width: 100%; height: var(--ds-progress-height); overflow: hidden; border-radius: var(--ds-radius-full); background: var(--ds-color-bg-fill); }
   .ds-progress > span { display: block; width: calc(var(--ds-progress, 0) * 100%); height: 100%; border-radius: inherit; background: var(--ds-progress-color, var(--ds-color-indicator)); }
@@ -565,7 +570,7 @@
   .ds-search__field::before { content: ''; position: absolute; inset: 0; z-index: var(--ds-z-behind); border-radius: var(--ds-radius-field); background: var(--ds-color-bg-fill); }
   .ds-search__field:focus-within::before { box-shadow: 0 0 0 var(--ds-border-2) var(--ds-color-focus); }
   .ds-search__field .ds-i { width: var(--ds-icon-md); height: var(--ds-icon-md); color: var(--ds-color-text-muted); stroke-width: var(--ds-stroke-firm); }
-  .ds-search input { flex: 1; align-self: stretch; min-width: 0; min-height: var(--ds-search-height); border: 0; outline: 0; background: transparent; color: inherit; font: inherit; font-size: var(--ds-type-16); letter-spacing: var(--ds-tracking-body); text-overflow: ellipsis; -webkit-appearance: none; appearance: none; }
+  .ds-search input { flex: 1; align-self: stretch; min-width: 0; min-height: var(--ds-search-height); border: 0; outline: 0; background: transparent; color: inherit; font: inherit; font-size: var(--ds-type-16); letter-spacing: var(--ds-text-tracking); text-overflow: ellipsis; -webkit-appearance: none; appearance: none; }
   .ds-search input::placeholder { color: var(--ds-color-text-muted); opacity: 1; }
   .ds-search input::-webkit-search-cancel-button { display: none; }
   .ds-search__clear { position: absolute; top: 50%; right: 0; display: grid; place-items: center; width: var(--ds-target); height: var(--ds-target); translate: 0 -50%; border-radius: var(--ds-radius-round); color: var(--ds-color-text-muted); }
@@ -629,6 +634,8 @@
      change and a course under it */
   .ds-figure { display: grid; gap: var(--ds-space-4); }
   .ds-figure__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-space-8) var(--ds-space-12); min-height: var(--ds-section-head); }
+  /* Its tools end on the amount edge like section heads (one right edge per column) */
+  .ds-figure__head > :last-child:not(:first-child) { margin-right: var(--ds-row-pad); }
   .ds-figure__label { color: var(--ds-color-text-muted); font-size: var(--ds-type-16); font-weight: var(--ds-weight-medium); }
   .ds-figure__delta { color: var(--ds-color-text-muted); font-size: var(--ds-type-14); }
   .ds-figure > .ds-spark { margin-top: var(--ds-space-8); }
@@ -663,7 +670,7 @@
   .ds-field__error .ds-i { width: var(--ds-icon-sm); height: var(--ds-icon-sm); }
 
   /* ================= Buttons ================= */
-  .ds-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--ds-space-8); min-height: var(--ds-button-height); padding: var(--ds-space-6) var(--ds-space-20); border-radius: var(--ds-button-radius); font-size: var(--ds-type-16); font-weight: var(--ds-weight-semibold); letter-spacing: var(--ds-tracking-body); white-space: nowrap; text-decoration: none; }
+  .ds-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--ds-space-8); min-height: var(--ds-button-height); padding: var(--ds-space-6) var(--ds-space-20); border-radius: var(--ds-button-radius); font-size: var(--ds-type-16); font-weight: var(--ds-weight-semibold); letter-spacing: var(--ds-text-tracking); white-space: nowrap; text-decoration: none; }
   /* A button lower than the touch target keeps a 44 (36 with a mouse) target beyond its edge */
   :is(.ds-btn, .ds-textaction, .ds-headbtn, .ds-back, .ds-capsule, .ds-search__cancel, .ds-row__action, .ds-sidebar__profile)::before { content: ''; position: absolute; inset: min(0px, calc((100% - var(--ds-target)) / 2)); }
   .ds-btn .ds-i { width: var(--ds-icon-md); height: var(--ds-icon-md); stroke-width: var(--ds-stroke-medium); }
@@ -729,8 +736,11 @@
   .ds-toast[data-tone='error'] { color: var(--ds-color-text-negative); }
   @media (prefers-reduced-motion: no-preference) {
     .ds-toast { animation: ds-toast-in var(--ds-duration-slow) var(--ds-ease-standard); }
+    /* Leaving (the toast module keeps it until this has run): fades and sinks */
+    .ds-toast[data-leaving] { animation: ds-toast-out var(--ds-duration-slow) var(--ds-ease-exit) forwards; }
   }
   @keyframes ds-toast-in { from { opacity: 0; transform: translateY(var(--ds-space-12)); } }
+  @keyframes ds-toast-out { to { opacity: 0; transform: translateY(var(--ds-space-12)); } }
 
   /* ================= Detail head (push pages) ================= */
   .ds-hero { display: grid; justify-items: start; gap: var(--ds-space-8); padding: var(--ds-space-8) var(--ds-space-0) var(--ds-space-16); }
@@ -739,6 +749,12 @@
   .ds-hero__title:focus { outline: none; }
   .ds-hero__sub { color: var(--ds-color-text-muted); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); }
   .ds-hero__tags { display: flex; flex-wrap: wrap; gap: var(--ds-space-8); }
+  /* Actions of a detail: on the right of the head, top-aligned with the title block */
+  .ds-hero:has(> .ds-hero__actions) { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--ds-space-16); }
+  .ds-hero:has(> .ds-hero__actions) > :not(.ds-hero__actions) { grid-column: 1; }
+  .ds-hero__actions { grid-column: 2; grid-row: 1 / span 2; align-self: start; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--ds-action-gap); }
+  /* A hero amount under the title is a figure in ink, not muted text */
+  .ds-hero__sub > .ds-amount--hero { color: var(--ds-color-text); }
   .ds-hero__jumps { display: flex; flex-wrap: wrap; gap: var(--ds-space-8); margin-top: var(--ds-space-8); }
 
   /* ================= Suggestion (AI or rule): proposal, from → to, source, accept/change/dismiss ================= */
@@ -793,6 +809,14 @@
   .ds-table tbody tr:first-child > *, .ds-table thead + tbody tr:first-child > * { border-top: var(--ds-border-hair) solid var(--ds-color-line); }
   .ds-table tr + tr > :is(td, th) { border-top: var(--ds-border-hair) solid var(--ds-color-line); }
   .ds-table [data-num] { font-family: var(--ds-font-numeric); text-align: right; }
+  /* Hover and pressed of a clickable row: one surface inset like a row's (2 above and below, 4 at
+     the box's sides, the hover radius), drawn per cell so every engine positions it */
+  .ds-table tr[data-clickable] > td { position: relative; isolation: isolate; }
+  .ds-table tr[data-clickable] > td::after { content: ''; position: absolute; inset: var(--ds-hover-inset-block) 0; z-index: var(--ds-z-behind); pointer-events: none; }
+  .ds-table tr[data-clickable] > td:first-child::after { left: var(--ds-hover-inset); border-radius: var(--ds-radius-hover) 0 0 var(--ds-radius-hover); }
+  .ds-table tr[data-clickable] > td:last-child::after { right: var(--ds-hover-inset); border-radius: 0 var(--ds-radius-hover) var(--ds-radius-hover) 0; }
+  .ds-table tr[data-clickable] > td:only-child::after { border-radius: var(--ds-radius-hover); }
+  .ds-table tr[data-clickable]:active > td::after { background: var(--ds-color-bg-pressed); }
 
   /* ================= Kit page ================= */
   .ds-kit__h { margin: var(--ds-space-24) var(--ds-space-0) var(--ds-space-8); font-size: var(--ds-type-14); font-weight: var(--ds-weight-semibold); color: var(--ds-color-text-muted); }
@@ -864,6 +888,15 @@
     .ds-largetitle h1 { font-size: var(--ds-largetitle-size-desk); line-height: var(--ds-leading-28); }
     .ds-largetitle .ds-logo { display: none; }
     .ds-topbar__tools { display: flex; align-items: center; gap: var(--ds-action-gap); margin-left: auto; }
+    /* Only where the tools show: below the desk breakpoint the actions keep margin-left: auto (right) */
+    .ds-topbar__tools + .ds-topbar__actions { margin-left: var(--ds-action-gap); }
+    /* The bar's actions end on the content edge like the page head's (no room for round buttons) */
+    .ds-topbar__bar { padding-right: var(--ds-page-margin); }
+    /* The back button's box starts on the content edge (its hover surface does not stick out) */
+    .ds-back { margin-left: var(--ds-space-0); }
+    /* One control height per page: buttons beside the sidebar are --ds-control-lg like search,
+       field and segment (36 with a mouse, 44 on an iPad); only the action foot keeps --ds-control-xl */
+    :root { --ds-button-height: var(--ds-control-lg); }
     /* Actions belong in the head: a phone-only action foot is left out */
     .app-shell-footer:has(> .ds-actionbar--phone) { display: none; }
     /* Text tabs on the content edge, 14, no bleed */
@@ -879,9 +912,12 @@
 
     /* Section heads inside the box (--brand-head: inside, a panel head as in Omni): the head and
        the box below it are one surface with one hairline */
-    :root[data-ds-head='inside'] .ds-section:has(+ :is(.ds-group, .ds-kv)) { margin-bottom: var(--ds-space-0); padding: var(--ds-space-12) var(--ds-row-pad) var(--ds-space-4); border-radius: var(--ds-group-radius) var(--ds-group-radius) 0 0; background: var(--ds-group-bg); box-shadow: inset 0 var(--ds-border-hair) 0 var(--ds-color-line), inset var(--ds-border-hair) 0 0 var(--ds-color-line), inset calc(-1 * var(--ds-border-hair)) 0 0 var(--ds-color-line); }
-    :root[data-ds-head='inside'] .ds-section:has(+ :is(.ds-group, .ds-kv)) .ds-section__end { margin-right: var(--ds-space-0); }
-    :root[data-ds-head='inside'] .ds-section + :is(.ds-group, .ds-kv) { margin-top: var(--ds-space-0); border-radius: 0 0 var(--ds-group-radius) var(--ds-group-radius); box-shadow: inset var(--ds-border-hair) 0 0 var(--ds-color-line), inset calc(-1 * var(--ds-border-hair)) 0 0 var(--ds-color-line), inset 0 calc(-1 * var(--ds-border-hair)) 0 var(--ds-color-line); }
+    :root[data-ds-head='inside'] :is(.ds-section, .ds-monthhead):has(+ :is(.ds-group, .ds-kv)) { margin-bottom: var(--ds-space-0); padding: var(--ds-space-12) var(--ds-row-pad) var(--ds-space-4); border-radius: var(--ds-group-radius) var(--ds-group-radius) 0 0; background: var(--ds-group-bg); box-shadow: inset 0 var(--ds-border-hair) 0 var(--ds-color-line), inset var(--ds-border-hair) 0 0 var(--ds-color-line), inset calc(-1 * var(--ds-border-hair)) 0 0 var(--ds-color-line); }
+    :root[data-ds-head='inside'] :is(.ds-section, .ds-monthhead):has(+ :is(.ds-group, .ds-kv)) :is(.ds-section__end, .ds-monthhead__side) { margin-right: var(--ds-space-0); }
+    /* A month head in the box reads as a panel head: the section head's size and weight */
+    :root[data-ds-head='inside'] .ds-monthhead:has(+ :is(.ds-group, .ds-kv)) { align-items: center; min-height: var(--ds-section-head); }
+    :root[data-ds-head='inside'] .ds-monthhead:has(+ :is(.ds-group, .ds-kv)) h2 { font-size: var(--ds-section-size); line-height: var(--ds-leading-14); font-weight: var(--ds-section-weight); letter-spacing: var(--ds-tracking-label); }
+    :root[data-ds-head='inside'] :is(.ds-section, .ds-monthhead) + :is(.ds-group, .ds-kv) { margin-top: var(--ds-space-0); border-radius: 0 0 var(--ds-group-radius) var(--ds-group-radius); box-shadow: inset var(--ds-border-hair) 0 0 var(--ds-color-line), inset calc(-1 * var(--ds-border-hair)) 0 0 var(--ds-color-line), inset 0 calc(-1 * var(--ds-border-hair)) 0 var(--ds-color-line); }
 
     /* Navigation on top (--brand-nav: top, Omni): the sidebar becomes a floating bar over the
        content, as wide as the content and centred with it */
@@ -946,7 +982,8 @@
   /* ================= Hover (mouse only), then pressed over it ================= */
   @media (hover: hover) and (pointer: fine) {
     .ds-group > li:has(> :is(a, button).ds-row:hover)::after, :is(button, a).ds-kv__row:hover::after { background: var(--ds-color-bg-hover); }
-    .ds-table tr[data-clickable]:hover > td { background: var(--ds-color-bg-hover); }
+    .ds-table tr[data-clickable]:hover > td::after { background: var(--ds-color-bg-hover); }
+    .ds-table tr[data-clickable]:active > td::after { background: var(--ds-color-bg-pressed); }
     .ds-option:hover, .ds-tile:hover, .ds-headbtn:hover, .ds-back:hover, .ds-btn--quiet:hover, .ds-btn--danger-quiet:hover, .ds-textaction:hover, .ds-search__cancel:hover, .ds-sidebar__item:not([aria-current]):hover, .ds-sidebar__head:hover, .ds-sidebar__profile:hover, .ds-sheet__close:hover, .ds-menu__item:hover, .ds-fold:hover { background: var(--ds-color-bg-hover); }
     .ds-tabs__tab:not([aria-selected='true'], [aria-current]):hover, .ds-segment__option:not([aria-pressed='true'], [aria-checked='true']):hover { color: var(--ds-color-text); }
     .ds-btn--primary:hover { background: var(--ds-color-accent-hover); }

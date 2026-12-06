@@ -7,9 +7,16 @@ in `pwa-shell`, `toast`, `profile` and `phone-audit`: `go tool frontend-registry
 pin bump.
 
 - `pwa-shell`: `AppShell` also publishes the footer slot's height as `--shell-footer-height` on
-  `<html>` (0px without a footer).
+  `<html>` (0px without a footer). `shell.css` starts with the full layer order `@layer theme,
+  base, foundation, design.tokens, design.brand, design.a11y, design.components;` (names only):
+  as the first import it fixes the order in a merged bundle, so Tailwind's preflight in `base`
+  sits below `foundation` as well. An app that imports another CSS file before `shell.css` moves
+  `shell.css` first or puts the same statement at the top of that file.
 - `toast`: the region sits above the nav and the footer, so an action bar under a toast stays
-  tappable. Nothing to change unless the app placed toasts itself.
+  tappable. A dismissed toast stays with `data-leaving` (inert, `aria-hidden`, no role) while a
+  finite animation runs on its element, then goes; without such an animation it goes at once as
+  before. An app with its own toast CSS may add an exit animation on `[data-leaving]`. Nothing to
+  change unless the app placed toasts itself.
 - `phone-audit`: covered-target scrolls half the scroller per step (up to 24 steps, `coverSteps`)
   and no longer reports a control first seen at the last step when the steps ran out before the
   end; WebKit's console notice about the template's `interactive-widget` viewport key is not a
@@ -35,10 +42,11 @@ pin bump.
     `scripts/foundation-sync.sh` reads the modules from that line; without it Renovate never
     syncs the design files and `check` does not cover them.
   - CSS layers: the design CSS declares `@layer theme, base, foundation, design.tokens,
-    design.brand, design.a11y, design.components;`. Tailwind v4 (`@import 'tailwindcss'`) fills
-    `theme` and `base` (its preflight) below the design layers and appends `components` and
-    `utilities` after them, so the preflight no longer resets `.ds-*`. Import the design CSS
-    before Tailwind; map Tailwind's `@theme` onto `--ds-*` where the app keeps utilities. The
+    design.brand, design.a11y, design.components;` (in `design-tokens.css` and at the top of
+    `shell.css`). Tailwind v4 (`@import 'tailwindcss'`) fills `theme` and `base` (its preflight)
+    below the foundation and design layers and appends `components` and `utilities` after them,
+    so the preflight resets neither `.ds-*` nor the shell, sheet and toast mechanics. Import
+    `shell.css` first and the design CSS before Tailwind; map Tailwind's `@theme` onto `--ds-*` where the app keeps utilities. The
     brand file wraps its values in `@layer design.brand { :root { … } }`: unlayered overrides
     would beat the `prefers-contrast`, reduced-transparency and reduced-motion rules in
     `design.a11y`.
@@ -49,18 +57,35 @@ pin bump.
     preview, the kit) has no effect. In `vite.config.ts`: `build: { cssTarget: ['safari17.5',
     'chrome123', 'firefox120'] }` (the lab's config is the reference).
   - Look presets: sharp corners and flat lists with hairlines are the default; the softer look is
-    `data-ds-shape="soft"`, `data-ds-list="grouped"` (also `data-ds-chip`, `data-ds-density`) on
-    `<html>` in index.html, or the brand keys `--brand-shape`, `--brand-list`, `--brand-chip`,
-    `--brand-density` for a platform at run time (`applyBrand` maps them to the attributes).
-  - Page and box: the page has a light tint (`--ds-page`, per app `--brand-page` and
-    `--brand-page-dark`), boxes are white with a hairline (in dark lighter than the page). Control
-    heights come from `--ds-control-lg` and `--ds-control-sm`; controls on one page share one.
+    `data-ds-shape="soft"`, `data-ds-list="grouped"` (also `data-ds-density="compact"`) on
+    `<html>` in index.html, or the brand keys `--brand-shape`, `--brand-list`, `--brand-density`
+    for a platform at run time (`applyBrand` maps them to the attributes; `applyPresets()` reads
+    them from the brand file). There is no chip preset: chips follow the `--ds-chip-*` tokens.
+  - Desktop presets: `--brand-head: inside` (`data-ds-head`, section heads inside their box from
+    900 px), `--brand-nav: top` (`data-ds-nav`, a top bar instead of the sidebar) and
+    `--brand-content-max` (the content width beside the sidebar, default 1360). Omni sets `inside`,
+    `top` and 1376 px.
+  - Page and box: the page has a light tint (`--ds-color-bg-page`, per app `--brand-page` and
+    `--brand-page-dark`), boxes are white with a hairline (`--ds-color-bg-surface`, in dark lighter
+    than the page). Control heights come from `--ds-control-lg` and `--ds-control-sm`; controls on
+    one page share one, buttons included (page head, top bar, detail head and everything beside
+    the sidebar `lg`; only the phone's `ActionBar` keeps `--ds-control-xl`).
+  - Type: `--brand-tracking` (default -0.011em) is the body letter spacing; a face with its own
+    spacing sets 0 (Omni, Manrope). Row weights are component tokens: `--ds-row-title-weight`,
+    `--ds-row-title-weight-unread`, `--ds-row-subtitle-weight`, `--ds-row-meta-weight` (Omni
+    700 / 700 / 600 / 600); the chosen entry's ring is `--ds-selected-ring` and
+    `--ds-selected-ring-color` (Omni: `--ds-border-mark` in `--ds-color-text`).
+  - Section heads are in ink by default (`--ds-section-color: var(--ds-color-text)`); an app that
+    wants them in its colour sets `var(--ds-color-text-accent)`.
   - theme-color: `<meta name="theme-color" content="…" data-light="…" data-dark="…"
     data-from="body">` before `profile-theme.js`, with `data-light`/`data-dark` the app's
     `--brand-page`/`--brand-page-dark` (the colours of the first paint). The manifest's
     `background_color` is the light page.
   - App icons in the shell (tab bar, more sheet, sidebar, head buttons): `registerIcons({ name:
-    path })` once at start-up; an unknown name warns in development.
+    '<path d="…"/>' })` once at start-up. The value is the SVG's inner markup on the 24 grid
+    (whole elements such as `<path d="…"/>`, `<circle …/>`), not a bare `d` string: a bare path
+    draws nothing. An unknown name warns in development; every `icon` prop also takes a React
+    element.
   - Sheets and toasts: `design` requires `sheet`, `toast` and `scroll-edges`. An app with its own
     sheets, dialogs or toasts (Omni) moves them onto `useSheet` and the toast store; two
     mechanisms side by side fight over focus, scroll lock and the toast region.

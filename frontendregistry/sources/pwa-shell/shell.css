@@ -3,7 +3,14 @@
    nav background and safe-area padding stay application-owned.
 
    Everything sits in the `foundation` layer. Import this file before the application's own CSS,
-   so Tailwind utilities (`md:flex-row`, `md:hidden`) and unlayered application rules still win. */
+   so Tailwind utilities (`md:flex-row`, `md:hidden`) and unlayered application rules still win.
+
+   The first import of an app declares the order of every layer: a build that merges layer
+   statements (Lightning CSS in Vite) keeps the first one it meets. Tailwind's theme and base (its
+   preflight) come first, then this layer, then the design module's; Tailwind's components and
+   utilities and the app's unlayered CSS come after and win. Names only, no look. */
+@layer theme, base, foundation, design.tokens, design.brand, design.a11y, design.components;
+
 @layer foundation {
   /* min-height, not height:100% + overflow:hidden: a locked document makes iOS standalone resolve
      the bottom against the small viewport. Overscroll stays off: no rubber-banding of the shell. */

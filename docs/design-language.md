@@ -38,7 +38,9 @@ Layers, in this order (declared at the top of `design-tokens.css`):
 `design.brand` holds the app's brand file (wrap `brand.css` in `@layer design.brand { … }`),
 `design.a11y` the module's media overrides (more contrast, text size). The app's own CSS stays
 unlayered and wins. A build that merges layer statements (Lightning CSS) keeps the first
-declaration: `shell.css` should declare the full order too (wish to `pwa-shell`).
+declaration, so `shell.css` (pwa-shell), the first import, declares the same full order; an app
+that imports something else first puts this statement at the top of that file. The matrix checks
+the order in the built CSS.
 
 **Build target (required).** The colours use `light-dark()`. Vite's default CSS target lowers it to
 a fallback that ignores `data-theme` on an element, so a dark preview inside a light page (the kit)
@@ -100,6 +102,7 @@ and font names):
 | `--brand-shape`, `--brand-list`, `--brand-density` | `sharp`, `flat`, `regular` | presets (below) |
 | `--brand-head`, `--brand-nav`, `--brand-content-max` | `outside`, `side`, 1360 px | desktop presets (below) |
 | `--brand-font`, `--brand-font-display`, `--brand-font-numeric`, `--brand-font-adjust` | system stack | text, titles and hero figures, amounts (always tabular), `font-size-adjust` |
+| `--brand-tracking` | `-0.011em` | letter spacing of body text, fields and buttons (`--ds-text-tracking`): tight for SF and Inter; a face drawn with its own spacing sets `0` (Omni with Manrope, else words run together at 100 % zoom) |
 | `--brand-logo-radius` | `min(22%, 10px)` | |
 | `--brand-tabbar-style` | `docked` | `docked` (default) or `capsule` (tab bar below) |
 
@@ -163,10 +166,10 @@ There is no chip preset: chips follow `--ds-chip-*` tokens and the shape.
 ### Palette choice
 
 Each app keeps its own colour (Paper red-orange, Finance blue, Omni amber …) at the balanced
-level: accent on the large title, section heads, active tab, primary actions and marks; neutral
-surfaces elsewhere. Section heads are in the accent colour (`--ds-section-color`) because the
-balanced level gives each app a recognisable rhythm; an app that wants them neutral sets
-`--ds-section-color: var(--ds-color-text)`. Kids' games are excluded: they keep their own playful
+level: accent on the active tab, primary actions, marks (indicator, progress, dots), counts and
+links; neutral surfaces and ink elsewhere. Section heads are in ink (`--ds-section-color`, default
+`var(--ds-color-text)`, owner decision); only their count is in the accent. An app that wants
+coloured heads sets `--ds-section-color: var(--ds-color-text-accent)` in its brand file. Kids' games are excluded: they keep their own playful
 look and use only the look-neutral modules.
 
 ## Light, dark and text size
@@ -232,7 +235,19 @@ Rules the components keep:
 - Rows: the lead starts at `--ds-lead-inset`, every row of a group shares one text edge, separators
   start there; hover, pressed and focus are one inset surface over the whole entry (row, action
   line, end button), hover only with a mouse; a chevron only with `more` or `chevron`.
-- Section heads are 28 px high with or without an action (`--ds-section-head`).
+- Section heads are 28 px high with or without an action (`--ds-section-head`). A fold chevron
+  follows the title, so the title stays on the content edge.
+- Row weights are tokens: `--ds-row-title-weight` (500), `--ds-row-title-weight-unread` (600),
+  `--ds-row-subtitle-weight` and `--ds-row-meta-weight` (400); Omni sets 700 / 600. The chosen
+  entry (`selected`) is the soft tone with a ring inside the hover surface (`--ds-selected-ring`,
+  `--ds-selected-ring-color`; Omni: 1.5 px ink); an unread dot sits between that ring and the lead.
+- Below 360 px a row's end column takes a third (`--ds-row-end-max-narrow`) and a title gets three
+  lines, so a title wraps before it is cut.
+- Figures: a stat label never hyphenates (`hyphens: manual`); a figure's tools (inline segment)
+  end on the amount edge like section heads; a spark ends `--ds-spark-end` inside its box, so the
+  end dot stays whole.
+- Toasts fade out: the toast module keeps a dismissed toast with `data-leaving` while an animation
+  runs on it; `.ds-toast[data-leaving]` fades it (none with reduced motion).
 
 ### Buttons: one right edge, one kind per level
 
@@ -244,9 +259,15 @@ Owner rule: buttons are not lined up in different ways.
 - **One button kind per level.** The page head holds round head buttons (phone) or text buttons
   (desktop), never both; end buttons in a list are one kind and one size (`secondary`, small);
   an action line under a row holds text actions only.
+- **One height per page.** Buttons in the page head, the top bar (`TopBar tools`, `actions`) and
+  a detail head (`Hero actions`), and beside the sidebar every default button, are
+  `--ds-control-lg` like search, field and segment (36 with a mouse, 44 on touch, also on an iPad
+  with the sidebar); only the phone's action foot (`ActionBar`) keeps `--ds-control-xl` (50).
 - **One gap.** Buttons in a row keep `--ds-action-gap` (8): page head, top-bar tools, action bar,
   section head, action line.
-- The matrix checks the edges (±1.5) and the kinds (`e2e/layout.spec.ts`).
+- Top bar: on a phone the bar keeps 8 px for round head buttons and its actions sit at the right;
+  beside the sidebar its tools end on the content edge and the back button starts on it.
+- The matrix checks the edges (±1.5), the heights and the kinds (`e2e/layout.spec.ts`).
 
 ### Tab bar: docked (default) or capsule
 
@@ -259,9 +280,13 @@ glass capsule stays available as an option but is not used.
   not grow with text +2), inactive muted, active in the brand's text tone with a 3 px mark at the
   top edge over the icon (`--ds-tab-docked-mark-height`, colour `--ds-tab-docked-mark` = the
   indicator); the label may use the whole tab width. Side padding is
-  `max(--ds-tabbar-docked-pad-inline, env(safe-area-inset-left/right))`. A count is a neutral pill
-  beside the icon (`--ds-tab-docked-badge-overlap: 0`), never on an icon stroke. The scroller ends
-  above the bar; nothing is `position: fixed`.
+  `max(--ds-tabbar-docked-pad-inline, env(safe-area-inset-left/right))`. Two marks at an icon,
+  both beside its top end and 2 px clear of the icon's box (`--ds-tab-docked-badge-overlap`, a
+  negative overlap), so they never touch the icon: a badge (`TabItem.badge`, pwa-shell
+  `NavBadge`) is a red pill (`--ds-color-badge`) for new items, as iOS does; a count
+  (`TabItem.iconCount`, e.g. items in a cart) is a neutral pill. In the sidebar the same numbers
+  are small pills in the brand's soft tone (`countTone: 'badge'`) or neutral, never red. The
+  scroller ends above the bar; nothing is `position: fixed`.
 - `capsule`: the floating glass capsule of direction F with the sliding lens.
 
 Choose with `--brand-tabbar-style` (platform, `/brand.json`), `--ds-tabbar-style` on `:root`
@@ -270,7 +295,7 @@ Choose with `--brand-tabbar-style` (platform, `/brand.json`), `--ds-tabbar-style
 `viewport-fit=cover` in the viewport meta, else `env(safe-area-inset-*)` is 0 on iOS.
 
 The matrix checks at 320 and with text +2: labels not cut, side padding kept, bar opaque, counts
-clear of the icon strokes.
+clear of the icon's box.
 
 Sources: Apple HIG, tab bars (iOS bar 49 pt, labels under the icons, a badge for counts)
 https://developer.apple.com/design/human-interface-guidelines/tab-bars ; MDN, `env()` and the
@@ -306,7 +331,10 @@ measured against the current apps):
   `1fr : 1.12fr`. The detail is a box beside the list, the shown entry carries `selected`; below
   1024 the detail is a pushed page.
 - **Table**: from three comparable columns a list becomes a `Table` beside the sidebar (row 40,
-  head 36, sticky head).
+  head 36, sticky head); a clickable row hovers like a list row (inset surface with the hover
+  radius). One presentation per page: a month shown as a table shows its older months as tables
+  too, with the same unit.
+- **Detail in a split**: `Hero actions` puts the detail's buttons on the right of its head.
 - **Form**: `.ds-form-col` 760 from A; save in the page head on a desktop, in the action bar on a
   phone.
 - **Sidebar**: 240 (220 at 900–1239), on the page tone with a hairline; the chosen entry is a white

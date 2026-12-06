@@ -198,6 +198,14 @@ func TestShellViewportByStatusBarAndNoContainingBlock(t *testing.T) {
 	if !strings.Contains(css, "@layer foundation {") {
 		t.Fatal("shell.css must stay in @layer foundation so app utilities win")
 	}
+	// The first import declares every layer in order (a merging build keeps the first statement):
+	// otherwise foundation would come before Tailwind's base and lose against its preflight.
+	if first := regexp.MustCompile(`@layer [^{;]+;`).FindString(css); first != "@layer theme, base, foundation, design.tokens, design.brand, design.a11y, design.components;" {
+		t.Fatalf("shell.css must declare the full layer order before its first rule, got %q", first)
+	}
+	if strings.Index(css, "@layer theme, base,") > strings.Index(css, "@layer foundation {") {
+		t.Fatal("shell.css: the layer order comes before the foundation block")
+	}
 	rule := func(selector string) string {
 		match := regexp.MustCompile(`(?m)^\s*` + regexp.QuoteMeta(selector) + `\s*\{([^}]*)\}`).FindStringSubmatch(css)
 		if match == nil {

@@ -39,6 +39,7 @@ export const BRAND_KEYS = [
   '--brand-font-display',
   '--brand-font-numeric',
   '--brand-font-adjust',
+  '--brand-tracking',
   '--brand-logo-radius',
   '--brand-tabbar-style',
   '--brand-shape',

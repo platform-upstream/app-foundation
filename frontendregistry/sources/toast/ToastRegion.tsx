@@ -20,6 +20,12 @@ export interface ToastRegionProps {
   children?: (toast: Toast) => ReactNode;
 }
 
+/** A finite animation of a leaving toast: it goes once that has run (an app's exit style). */
+function finiteAnimations(element: Element): Animation[] {
+  if (typeof element.getAnimations !== 'function') return [];
+  return element.getAnimations().filter((animation) => Number.isFinite(Number(animation.effect?.getComputedTiming().endTime)));
+}
+
 /**
  * Mount once, anywhere (outside <AppShell> is fine): it renders into the top layer above the nav,
  * and into the topmost open modal dialog while there is one, so its buttons stay pressable.
@@ -28,6 +34,32 @@ export function ToastRegion({ className, toastClassName, label, children }: Toas
   const toasts = useToasts();
   const [host, setHost] = useState<HTMLElement | null>(null);
   const region = useRef<HTMLDivElement>(null);
+  // A dismissed toast stays as long as an animation the app gives `[data-leaving]` runs (a fade
+  // out); without one it goes at once. It is inert and without its role meanwhile.
+  const [shown, setShown] = useState(toasts);
+  const [leaving, setLeaving] = useState<readonly Toast[]>([]);
+  if (shown !== toasts) {
+    const gone = shown.filter((old) => !toasts.some((now) => now.id === old.id));
+    setShown(toasts);
+    if (gone.length) setLeaving((current) => [...current, ...gone]);
+  }
+  useEffect(() => {
+    if (!leaving.length || !region.current) return;
+    let live = true;
+    for (const toast of leaving) {
+      const element = region.current.querySelector(`[data-toast-id="${toast.id}"]`);
+      const runs = element ? finiteAnimations(element) : [];
+      const drop = () => {
+        if (live) setLeaving((current) => current.filter((other) => other.id !== toast.id));
+      };
+      if (!runs.length) drop();
+      else void Promise.allSettled(runs.map((animation) => animation.finished)).then(drop);
+    }
+    return () => {
+      live = false;
+    };
+  }, [leaving]);
+  const all = [...toasts, ...leaving].sort((a, b) => a.id - b.id);
 
   useEffect(() => watchTopModal((dialog) => setHost(dialog ?? document.body)), []);
   useEffect(() => {
@@ -40,8 +72,11 @@ export function ToastRegion({ className, toastClassName, label, children }: Toas
   return createPortal(
     // A name needs a role: aria-label on a plain div is prohibited (axe aria-prohibited-attr).
     <div ref={region} className={['toast-region', className].filter(Boolean).join(' ')} role={label ? 'region' : undefined} aria-label={label}>
-      {toasts.map((toast) => (
-        <div key={toast.id} role={toast.role} aria-atomic="true" data-tone={toast.tone} className={toastClassName}>
+      {all.map((toast) => {
+        const gone = !toasts.includes(toast);
+        return (
+        <div key={toast.id} role={gone ? undefined : toast.role} aria-atomic={gone ? undefined : true} aria-hidden={gone || undefined} inert={gone || undefined}
+          data-tone={toast.tone} data-toast-id={toast.id} data-leaving={gone ? '' : undefined} className={toastClassName}>
           {children ? (
             children(toast)
           ) : (
@@ -56,7 +91,8 @@ export function ToastRegion({ className, toastClassName, label, children }: Toas
             </>
           )}
         </div>
-      ))}
+        );
+      })}
     </div>,
     host,
   );

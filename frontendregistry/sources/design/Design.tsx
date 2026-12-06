@@ -851,7 +851,8 @@ export function Spark({ values, area = false, zero = false, dot = true, label, c
   const x = (i: number) => (i / (values.length - 1)) * 100;
   const y = (v: number) => 100 - ((v - min) / span) * 100;
   const line = values.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(2)},${y(v).toFixed(2)}`).join('');
-  const end: Vars = { left: '100%', top: `${y(values[values.length - 1])}%` };
+  // left comes from the CSS: the line ends --ds-spark-end inside, the dot sits on that end
+  const end: Vars = { top: `${y(values[values.length - 1])}%` };
   return (
     <span className={cx('ds-spark', className)} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -1224,7 +1225,10 @@ export function SuggestCard({ kind, unsure, from, to, source, actions, className
 }
 
 /** The head of a pushed detail page; the title takes the focus after navigation (tabIndex -1). */
-export function Hero({ over, title, sub, tags, jumps, titleRef, className }: { over?: ReactNode; title: ReactNode; sub?: ReactNode; tags?: ReactNode; jumps?: ReactNode; titleRef?: RefObject<HTMLHeadingElement | null>; className?: string }) {
+/** The head of a detail: over-line, title, sub-line, tags, jumps (links under it) and `actions`
+ *  (the detail's buttons, on the right of the head in the head's control height; a split's detail
+ *  has no page head of its own). */
+export function Hero({ over, title, sub, tags, jumps, actions, titleRef, className }: { over?: ReactNode; title: ReactNode; sub?: ReactNode; tags?: ReactNode; jumps?: ReactNode; actions?: ReactNode; titleRef?: RefObject<HTMLHeadingElement | null>; className?: string }) {
   return (
     <header className={cx('ds-hero', className)}>
       {over != null && <div className="ds-hero__over">{over}</div>}
@@ -1232,6 +1236,7 @@ export function Hero({ over, title, sub, tags, jumps, titleRef, className }: { o
       {sub != null && <div className="ds-hero__sub">{sub}</div>}
       {tags != null && <div className="ds-hero__tags">{tags}</div>}
       {jumps != null && <div className="ds-hero__jumps">{jumps}</div>}
+      {actions != null && <div className="ds-hero__actions">{actions}</div>}
     </header>
   );
 }
