@@ -2,13 +2,21 @@
 // Design check (app-foundation registry module `design`). Registry-owned: do not edit in an
 // application; `frontend-registry check` fails on any change. Run in the app's CI:
 //
-//   node scripts/design-check.mjs            # scans src/
+//   node scripts/design-check.mjs                      # scans src/
 //   node scripts/design-check.mjs --dir web/src --allow 'src/legacy/**'
+//   node scripts/design-check.mjs --root web --allow 'src/legacy/**'
 //
-// Fails (exit 1) on raw look values in app code outside the token files: colours, lengths for
-// spacing, radii and type, font weights, line heights, shadows, durations, z-index, backdrop
-// filters and gradients in CSS; hex/rgb colours, inline style lengths, backdropFilter, gradients
-// and Tailwind arbitrary or palette values in TS/TSX. The app reads tokens (var(--ds-*)) instead.
+// Fails (exit 1) on raw look values in app code outside the token files: colours (also as a var()
+// fallback), lengths for spacing, sizes, borders, transforms, radii and type, font weights (bold
+// and numbers), line heights, shadows with a raw length or colour, durations, easing curves,
+// z-index, backdrop filters and gradients in CSS; hex/rgb colours, inline style values (lengths,
+// sizes, z-index, colours, shadows, transitions, weights), backdropFilter, gradients and Tailwind
+// arbitrary or palette values in TS/TSX. The app reads tokens (var(--ds-*)) instead. Media and
+// container queries are layout, not looks: their widths pass.
+//
+// Paths: --root is the app (package.json, the globs below); --dir (repeatable, default src) is
+// scanned under it. Globs match relative to the root and to the parent of each --dir, so
+// --dir web/src from a repository root treats web/src/foundation like src/foundation.
 //
 // Allowed without a mark: src/foundation/** (registry modules) and the brand file(s) src/brand.css,
 // src/brand/** (the app's --brand-* values and component-token overrides). Narrow exceptions:
@@ -18,7 +26,7 @@
 //   --allow <glob> (repeatable) or package.json "designCheck": { "allow": [globs] }
 // A reason is required; an empty one does not count.
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const DEFAULT_ALLOW = ['src/foundation/**', 'src/brand.css', 'src/brand/**', '**/*.test.*', '**/*.spec.*', 'e2e/**'];
@@ -34,7 +42,11 @@ const NONZERO_LENGTH = (v) => {
   return m.some((x) => parseFloat(x) !== 0);
 };
 const DURATION = /(?<![\w.-])(?:\d*\.)?\d+m?s\b/;
+const EASING = /\b(?:cubic-bezier|steps|linear)\(/;
 const SPACING_PROPS = /^(?:margin|padding|gap|row-gap|column-gap|inset|top|right|bottom|left|scroll-margin|scroll-padding)(?:-[\w-]+)?$/;
+// Sizes, borders, outlines and transforms: a width of 37px is as much a look value as a gap.
+const SIZE_PROPS = /^(?:(?:min-|max-)?(?:width|height|inline-size|block-size)|flex(?:-basis)?|grid-(?:template|auto)-(?:columns|rows)|grid-template|grid|column-width|border(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?(?:-width)?|outline(?:-width|-offset)?|transform|translate|perspective|background-size|background-position|text-underline-offset|text-decoration-thickness|stroke-width)$/;
+const WEIGHT_WORD = /^(?:bold|bolder|lighter)$/i;
 const TYPE_PROPS = /^(?:font-size|line-height|letter-spacing|word-spacing|text-indent)$/;
 const RADIUS_PROPS = /^border(?:-[\w]+)*-radius$|^border-radius$/;
 
@@ -79,6 +91,32 @@ function blankComments(text, kind) {
 
 const lineOf = (text, index) => text.slice(0, index).split('\n').length;
 
+/** The fallbacks of every var(--x, fallback) in a value, nested ones included. */
+function varFallbacks(value) {
+  const out = [];
+  const re = /var\(\s*--[\w-]+\s*,/g;
+  let m;
+  while ((m = re.exec(value))) {
+    let depth = 1;
+    let i = m.index + m[0].length;
+    const start = i;
+    for (; i < value.length && depth > 0; i++) {
+      if (value[i] === '(') depth++;
+      else if (value[i] === ')') depth--;
+    }
+    out.push(value.slice(start, i - 1));
+  }
+  return out;
+}
+
+/** A raw look value inside a var() fallback, without the nested var() calls. */
+function rawFallback(value) {
+  return varFallbacks(value).some((fb) => {
+    const plain = fb.replace(/var\([^()]*(?:\([^()]*\)[^()]*)*\)/g, '');
+    return COLOR.test(plain) || NAMED_COLOR.test(plain) || NONZERO_LENGTH(plain) || DURATION.test(plain) || EASING.test(plain);
+  });
+}
+
 /** Findings in one CSS file: [{ line, rule, text }]. */
 export function checkCss(source) {
   const { allowed, fileAllowed } = allowedLines(source);
@@ -88,21 +126,30 @@ export function checkCss(source) {
   const decl = /([-\w]+)\s*:\s*([^;{}]+?)\s*(?=[;}])/g;
   let m;
   while ((m = decl.exec(text))) {
-    // A selector such as a:hover is followed by "{", not by ";" or "}": the lookahead skips it.
+    // A selector such as a:hover is followed by "{", not by ";" or "}": the lookahead skips it, and
+    // so does a media or container query (its width is layout).
     const prop = m[1].toLowerCase();
     const value = m[2];
     const line = lineOf(text, m.index);
     if (allowed.has(line)) continue;
+    const before = findings.length;
     const add = (rule) => findings.push({ line, rule, text: `${prop}: ${value.trim()}`.slice(0, 120) });
-    if (COLOR.test(value) || (COLOR_PROPS.test(prop) && NAMED_COLOR.test(value.replace(/(?:var|url)\([^)]*\)/g, '')))) add('raw colour');
+    const outsideVar = value.replace(/(?:var|url)\([^)]*\)/g, '');
+    if (COLOR.test(value) || (COLOR_PROPS.test(prop) && NAMED_COLOR.test(outsideVar))) add('raw colour');
     if (GRADIENT.test(value) && !/^mask|^-webkit-mask/.test(prop)) add('gradient');
     if (/^-?-?(?:webkit-)?backdrop-filter$/.test(prop) && value.trim() !== 'none') add('backdrop-filter (glass only in the design module)');
-    if (/^(?:box|text)-shadow$/.test(prop) && !/^(?:none|var\([^)]*\))$/.test(value.trim()) && !/^var\(/.test(value.trim())) add('raw shadow');
-    if ((SPACING_PROPS.test(prop) || TYPE_PROPS.test(prop) || RADIUS_PROPS.test(prop) || prop === 'font' || prop.startsWith('--')) && NONZERO_LENGTH(value)) add('raw length');
+    // A shadow built from tokens (inset 0 0 0 var(--ds-border-1) var(--ds-color-line)) passes; a
+    // raw length or colour in it does not.
+    if (/^(?:box|text)-shadow$/.test(prop) && (NONZERO_LENGTH(outsideVar) || COLOR.test(outsideVar) || NAMED_COLOR.test(outsideVar))) add('raw shadow');
+    if ((SPACING_PROPS.test(prop) || SIZE_PROPS.test(prop) || TYPE_PROPS.test(prop) || RADIUS_PROPS.test(prop) || prop === 'font' || prop.startsWith('--')) && NONZERO_LENGTH(value)) add('raw length');
     if (prop === 'line-height' && /^\d*\.?\d+$/.test(value.trim()) && value.trim() !== '1' && value.trim() !== '0') add('raw line height');
-    if (prop === 'font-weight' && /^\d+$/.test(value.trim())) add('raw font weight');
+    if (prop === 'font-weight' && (/^\d+$/.test(value.trim()) || WEIGHT_WORD.test(value.trim()))) add('raw font weight');
+    if (prop === 'font' && /(?:^|\s)(?:bold|bolder|lighter|[1-9]00)(?=\s)/i.test(outsideVar)) add('raw font weight');
     if ((/^(?:transition|animation)(?:-duration|-delay)?$/.test(prop) || prop.startsWith('--')) && DURATION.test(value)) add('raw duration');
+    if (EASING.test(outsideVar)) add('raw easing');
     if (prop === 'z-index' && /^-?\d+$/.test(value.trim()) && !['0', '-1', '1'].includes(value.trim())) add('raw z-index');
+    // var(--x, white): the fallback paints whenever the token is missing.
+    if (findings.length === before && rawFallback(value)) add('raw value in var() fallback');
   }
   return findings;
 }
@@ -111,6 +158,50 @@ const TW_ARBITRARY = /\b(?:-?(?:p|px|py|pt|pb|pl|pr|ps|pe|m|mx|my|mt|mb|ml|mr|ms
 const TW_PALETTE = /\b(?:bg|text|border|ring|fill|stroke|from|via|to|outline|decoration|shadow|accent|caret|divide|placeholder)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|black|white)(?:-\d{2,3})?(?:\/\d+)?\b/;
 const TW_SCALE = /\b(?:rounded(?:-[trblse]{1,2})?-(?:xs|sm|md|lg|xl|2xl|3xl)|shadow-(?:xs|sm|md|lg|xl|2xl|inner)|backdrop-blur(?:-\w+)?|bg-gradient-to-\w+|bg-(?:linear|radial|conic)-\w*)\b/;
 const STYLE_LENGTH = /\b(?:padding|margin|gap|rowGap|columnGap|fontSize|lineHeight|letterSpacing|borderRadius|fontWeight)(?:Top|Right|Bottom|Left|Inline|Block|Start|End|X|Y)?\s*:\s*(?:['"`]-?\d*\.?\d+(?:px|rem|em)?['"`]|-?[1-9]\d*(?:\.\d+)?\b)/;
+// Inside style={{ … }}: every key that takes a length, and the keys that take a colour.
+const STYLE_LENGTH_KEY = /^(?:(?:min|max)?(?:Width|Height)|width|height|(?:min|max)?(?:InlineSize|BlockSize)|inlineSize|blockSize|top|right|bottom|left|inset\w*|flexBasis|flex|padding\w*|margin\w*|gap|rowGap|columnGap|fontSize|lineHeight|letterSpacing|wordSpacing|textIndent|border\w*(?:Radius|Width)|borderRadius|outline(?:Width|Offset)?|border(?:Top|Right|Bottom|Left|Block|Inline)?|translate|transform|gridTemplate\w*|gridAuto\w*|strokeWidth|textUnderlineOffset)$/;
+const STYLE_COLOR_KEY = /^(?:color|background(?:Color|Image)?|border(?:\w*Color)?|border(?:Top|Right|Bottom|Left|Block|Inline)?|outline(?:Color)?|fill|stroke|caretColor|accentColor|textDecorationColor|columnRuleColor)$/;
+// A hex-looking literal that is a fragment or a selector, not a colour: href="#feed", to: '#add',
+// querySelector('#bad').
+const HEX_NOT_COLOUR = /(?:\b(?:href|to|xlinkHref|hash|id|htmlFor|target|for|anchor|fragment)\s*[=:]\s*\{?\s*|(?:querySelector(?:All)?|closest|matches|getElementById|scrollIntoView|startsWith|endsWith|includes|split)\(\s*|location\.hash\s*[=!]==?\s*|\.hash\s*=\s*)$/;
+
+/** The style={{ … }} objects of a TSX file: [{ start, body }] (start = index of the body). */
+function styleObjects(text) {
+  const out = [];
+  const re = /\bstyle=\{\{/g;
+  let m;
+  while ((m = re.exec(text))) {
+    let depth = 2;
+    let i = m.index + m[0].length;
+    const start = i;
+    for (; i < text.length && depth > 0; i++) {
+      if (text[i] === '{') depth++;
+      else if (text[i] === '}') depth--;
+    }
+    out.push({ start, body: text.slice(start, Math.max(start, i - 2)) });
+  }
+  return out;
+}
+
+/** One key and its literal value inside a style object: rules it breaks. */
+function styleValueRules(key, value, isString) {
+  const rules = [];
+  const plain = isString ? value.replace(/var\([^()]*(?:\([^()]*\)[^()]*)*\)/g, '') : value;
+  if (key.startsWith('--')) {
+    if (isString && (NONZERO_LENGTH(plain) || DURATION.test(plain) || EASING.test(plain) || NAMED_COLOR.test(plain))) rules.push('inline style value');
+    return rules;
+  }
+  if (STYLE_LENGTH_KEY.test(key)) {
+    if (isString ? NONZERO_LENGTH(plain) : (key === 'lineHeight' ? !['0', '1'].includes(value) : parseFloat(value) !== 0 && key !== 'flex')) rules.push('inline style value');
+  }
+  if (key === 'zIndex' && !isString && !['0', '1', '-1'].includes(value)) rules.push('inline style value');
+  if (key === 'fontWeight' && (!isString ? true : /^(?:\d+|bold|bolder|lighter)$/i.test(value.trim()))) rules.push('inline style value');
+  if (/^(?:box|text)Shadow$/.test(key) && isString && (NONZERO_LENGTH(plain) || NAMED_COLOR.test(plain))) rules.push('inline style value');
+  if (/^(?:transition|animation)\w*$/.test(key) && isString && (DURATION.test(plain) || EASING.test(plain))) rules.push('inline style value');
+  if (STYLE_COLOR_KEY.test(key) && isString && NAMED_COLOR.test(plain)) rules.push('raw colour');
+  if (isString && !rules.length && rawFallback(value)) rules.push('raw value in var() fallback');
+  return rules;
+}
 
 /** Findings in one TS/TSX/JS file. */
 export function checkTs(source) {
@@ -118,13 +209,20 @@ export function checkTs(source) {
   if (fileAllowed) return [];
   const text = blankComments(source, 'ts');
   const findings = [];
+  const seen = new Set();
+  const push = (line, rule, match) => {
+    const key = `${line}:${rule}:${match}`;
+    if (allowed.has(line) || seen.has(key)) return;
+    seen.add(key);
+    findings.push({ line, rule, text: match.slice(0, 120) });
+  };
   text.split('\n').forEach((l, i) => {
     const line = i + 1;
     if (allowed.has(line)) return;
-    const add = (rule, match) => findings.push({ line, rule, text: (match ?? l.trim()).slice(0, 120) });
+    const add = (rule, match) => push(line, rule, match ?? l.trim());
     for (const lit of l.matchAll(/(['"`])((?:\\.|(?!\1).)*)\1/g)) {
       const body = lit[2];
-      const hexOnly = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(body);
+      const hexOnly = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(body) && !HEX_NOT_COLOUR.test(l.slice(0, lit.index));
       const hexInCss = /[:;(,]/.test(body) && /(?:^|[\s:(,])#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})(?![\w-])/i.test(body);
       if (hexOnly || hexInCss) add('raw colour', lit[0]);
     }
@@ -139,8 +237,21 @@ export function checkTs(source) {
     const sc = TW_SCALE.exec(l);
     if (sc && /className|class=|clsx|cn\(|cx\(|tw`/.test(l)) add('tailwind look scale', sc[0]);
     const st = STYLE_LENGTH.exec(l);
-    if (st) add('inline style value', st[0]);
+    if (st && !/^lineHeight\s*:\s*1$/.test(st[0])) add('inline style value', st[0]);
+    // el.style.width = '12px'
+    const dom = /\.style\.(\w+)\s*=\s*(?:(['"`])((?:\\.|(?!\2).)*)\2|(-?\d*\.?\d+)(?![\w.]))/.exec(l);
+    if (dom) for (const rule of styleValueRules(dom[1], dom[3] ?? dom[4], dom[3] !== undefined)) add(rule, dom[0]);
   });
+  for (const { start, body } of styleObjects(text)) {
+    const pair = /(?:(['"])(--[\w-]+|\w+)\1|(\w+))\s*:\s*(?:(['"`])((?:\\.|(?!\4).)*)\4|(-?\d*\.?\d+)(?=\s*[,}\n]|\s*$))/g;
+    let m;
+    while ((m = pair.exec(body))) {
+      const key = m[2] ?? m[3];
+      const isString = m[5] !== undefined;
+      for (const rule of styleValueRules(key, isString ? m[5] : m[6], isString)) push(lineOf(text, start + m.index), rule, m[0]);
+    }
+  }
+  findings.sort((a, b) => a.line - b.line);
   return findings;
 }
 
@@ -155,16 +266,20 @@ function walk(dir, out = []) {
   return out;
 }
 
-/** Scans `dirs` under `root`; returns findings with paths relative to root. */
+/** Scans `dirs` under `root`; returns findings with paths relative to root. Globs (the defaults,
+ *  `allow`) match the path relative to the root or to the parent of the scanned dir. */
 export function scan({ root = process.cwd(), dirs = ['src'], allow = [] } = {}) {
   const globs = [...DEFAULT_ALLOW, ...allow].map(globToRegExp);
   const results = [];
+  const absRoot = resolve(root);
   for (const d of dirs) {
-    const abs = join(root, d);
+    const abs = resolve(absRoot, d);
     if (!existsSync(abs)) continue;
+    const app = dirname(abs);
     for (const file of walk(abs)) {
-      const rel = relative(root, file).split(sep).join('/');
-      if (globs.some((g) => g.test(rel))) continue;
+      const rel = relative(absRoot, file).split(sep).join('/');
+      const inApp = relative(app, file).split(sep).join('/');
+      if (globs.some((g) => g.test(rel) || g.test(inApp))) continue;
       const source = readFileSync(file, 'utf8');
       const found = file.endsWith('.css') ? checkCss(source) : checkTs(source);
       for (const f of found) results.push({ file: rel, ...f });
@@ -173,7 +288,22 @@ export function scan({ root = process.cwd(), dirs = ['src'], allow = [] } = {}) 
   return results;
 }
 
-function main(argv) {
+/** package.json "designCheck": { "allow": [globs] } of the root and of each dir's parent. */
+function packageAllow(root, dirs) {
+  const allow = [];
+  const places = new Set([resolve(root), ...dirs.map((d) => dirname(resolve(root, d)))]);
+  for (const place of places) {
+    try {
+      const pkg = JSON.parse(readFileSync(join(place, 'package.json'), 'utf8'));
+      if (Array.isArray(pkg.designCheck?.allow)) allow.push(...pkg.designCheck.allow);
+    } catch {
+      // no package.json there: defaults only
+    }
+  }
+  return allow;
+}
+
+export function main(argv, out = process.stdout) {
   const dirs = [];
   const allow = [];
   let root = process.cwd();
@@ -182,24 +312,20 @@ function main(argv) {
     const a = argv[i];
     if (a === '--dir') dirs.push(argv[++i]);
     else if (a === '--allow') allow.push(argv[++i]);
-    else if (a === '--root') root = argv[++i];
+    else if (a === '--root') root = resolve(argv[++i]);
     else if (a === '--json') json = true;
     else if (a === '--help' || a === '-h') {
-      process.stdout.write('design-check [--dir src]... [--allow glob]... [--root .] [--json]\n');
+      out.write('design-check [--root .] [--dir src]... [--allow glob]... [--json]\n');
       return 0;
     }
   }
-  try {
-    const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-    if (Array.isArray(pkg.designCheck?.allow)) allow.push(...pkg.designCheck.allow);
-  } catch {
-    // no package.json: defaults only
-  }
-  const results = scan({ root, dirs: dirs.length ? dirs : ['src'], allow });
-  if (json) process.stdout.write(`${JSON.stringify(results, null, 2)}\n`);
+  const scanned = dirs.length ? dirs : ['src'];
+  allow.push(...packageAllow(root, scanned));
+  const results = scan({ root, dirs: scanned, allow });
+  if (json) out.write(`${JSON.stringify(results, null, 2)}\n`);
   else {
-    for (const r of results) process.stdout.write(`${r.file}:${r.line}: ${r.rule}: ${r.text}\n`);
-    process.stdout.write(results.length ? `design-check: ${results.length} raw look value(s); use tokens (docs/design-language.md) or mark a real exception with "design-allow: <reason>"\n` : 'design-check: ok\n');
+    for (const r of results) out.write(`${r.file}:${r.line}: ${r.rule}: ${r.text}\n`);
+    out.write(results.length ? `design-check: ${results.length} raw look value(s); use tokens (docs/design-language.md) or mark a real exception with "design-allow: <reason>"\n` : 'design-check: ok\n');
   }
   return results.length ? 1 : 0;
 }
