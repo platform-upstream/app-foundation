@@ -203,7 +203,8 @@ in step with `data-theme`, whoever changes it; an app sets neither `color-scheme
 3. `<script src="./profile-theme.js" data-query-key="theme">` in `<head>` before any stylesheet;
    `data-query-key` lets a preview or test open `?theme=dark` without storing it.
 4. Settings write through the profile store (`useTheme()`, `profile.theme`), not `data-theme`.
-   `<DesignKit theme={…} onThemeChange={…} />` shows its mode switch only with these props and
+   `<DesignKit theme={…} onThemeChange={…} extra={…} />` shows its mode switch only with these
+   props (`extra`: the app's own content right after it, e.g. look switches) and
    writes through the app.
 
 Text size: `:root[data-text-size='large']` raises `--ds-text-scale` to `--ds-ratio-text-large`
@@ -250,7 +251,9 @@ Rules the components keep:
   wraps inside itself, the end (count, sum, action) keeps its width; title, count and sum share a
   baseline. An action that does not fit beside title and count goes into the box's foot
   (`Group foot`: e.g. "Take as focus" filled and "Adjust" quiet, Omni today) or becomes a round
-  `HeadButton`. A filled button (`primary`, `ink`, `tinted`) in a section head is drawn as
+  `HeadButton`. The foot's buttons stand in one row by their words, from the text edge; on a
+  phone (under 744) from the row padding, so a longer label keeps its room. A count
+  never makes a head taller (regular and large). A filled button (`primary`, `ink`, `tinted`) in a section head is drawn as
   `secondary`: no main button in a head. A fold chevron follows the title, so the title stays on
   the content edge.
 - Row weights are tokens: `--ds-row-title-weight` (500), `--ds-row-title-weight-unread` (600),
@@ -289,7 +292,9 @@ Rules the components keep:
   https://v5-archive.patternfly.org/components/forms/form/design-guidelines ; Volvo input fields
   (top labels let side-by-side fields line up) https://designsystem.volvocars.com/web/components/input-fields/design/ .
 - Status: `Status pill` is a tinted pill in the status colour without a frame (a detail's state);
-  a frame (`Stamp`) reads as a button and is only for a stamp.
+  a frame (`Stamp`) reads as a button and is only for a stamp. The pill's text is its tone mixed
+  into the ink (`--ds-status-pill-mix`, 72 %), so it keeps AA (4.5:1) on the tint in every brand,
+  light and dark; the matrix checks it.
 - Tables lay out fixed: `TableColumn.width` (`date` 112, `amount` 128, `short` 120, `medium` 180,
   tokens `--ds-col-*`) goes into a `<colgroup>`; two tables of one kind (December, October) line up.
 - Below 360 px a row's end column takes a third (`--ds-row-end-max-narrow`) and a title gets three
@@ -373,14 +378,17 @@ measured against the current apps):
 - **Wide screens** (27", round 2): from 1920 the content grows to `--ds-content-max-huge` (1760),
   from 2400 it takes the whole width beside the sidebar (`--ds-content-max-full`); more width means
   more columns (`.ds-cols` adds a column per 420, an overview's main column grows), reading text
-  keeps its measure (`.ds-measure`, `.ds-prose`). The matrix checks at 2560×1440 that the content
-  takes at least 85 % beside the sidebar.
+  keeps its measure (`.ds-measure`, `.ds-prose`). A box, table, head or split detail stops at
+  `--ds-group-max` (1200) from 1920 on: a single list does not run to 1900 px, the page uses the
+  width for columns and a side column. The matrix checks at 2560×1440 that the content takes at
+  least 85 % beside the sidebar and that no box is wider than 1200.
 - **Page head**: title 28 in a 56 px head, actions on the right (text buttons, one kind).
 - **Overview**: `PageLayout` main `1fr` + side column `--ds-aside-w` (360), gap `--ds-gutter`
   (20, 24 from 1600), from 1024 once the main keeps a 420 column beside it (`.ds-content` is the
   query container: content >= 800, so from 1180 beside the sidebar, from 1024 without one); below,
   the side column follows the main. Without side content the
-  main takes the full width. `start` puts a 372 side column on the left (Omni today).
+  main takes the full width. `start` puts a 372 side column on the left (Omni today) once it
+  stands beside the main; under it (phone, narrow tablet) the main comes first.
 - **Columns of boxes** (`.ds-cols`): a second column only where each keeps `--ds-cols-min` (420),
   so a row keeps its title, meta line and amount on one line each. Beside the sidebar and a side
   column that is from about 1600; at 1440 the main column holds the boxes one under the other

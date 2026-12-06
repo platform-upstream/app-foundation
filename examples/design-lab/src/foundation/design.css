@@ -347,6 +347,8 @@
   .ds-section:has(> .ds-section__end > :is(.ds-btn, .ds-headbtn, .ds-segment)) { align-items: center; }
   .ds-section h2 { display: flex; flex: 1 1 auto; align-items: baseline; gap: var(--ds-space-8); min-width: 0; margin: 0; font-size: var(--ds-section-size); line-height: var(--ds-leading-14); font-weight: var(--ds-section-weight); letter-spacing: var(--ds-tracking-label); color: var(--ds-section-color); text-wrap: balance; hyphens: manual; -webkit-hyphens: manual; }
   .ds-section h2 > span:first-child { min-width: 0; }
+  /* A count never makes a head taller than its title line */
+  .ds-section h2 > .ds-count { line-height: var(--ds-leading-none); }
   .ds-section--lg h2 { font-family: var(--ds-font-display); font-size: var(--ds-type-22); line-height: var(--ds-leading-22); color: var(--ds-color-text); }
   .ds-section__end { display: flex; flex: none; align-items: center; gap: var(--ds-action-gap); margin-left: auto; margin-right: var(--ds-row-pad); }
   /* No filled main button in a section head: it is drawn as a secondary one */
@@ -398,7 +400,9 @@
   .ds-group--60 { --ds-row-height: var(--ds-row-height-60); }
   /* Box foot (Group `foot`): the block's actions in one line under its rows, from the text edge;
      where a section head's action does not fit (Omni: "Take as focus" and "Adjust") */
-  .ds-group__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-action-gap); padding: var(--ds-space-12) var(--ds-row-pad) var(--ds-space-12) var(--ds-row-text, var(--ds-row-pad)); }
+  .ds-group > li.ds-group__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-action-gap); padding: var(--ds-space-12) var(--ds-row-pad) var(--ds-space-12) var(--ds-row-text, var(--ds-row-pad)); }
+  /* A phone: the foot starts on the row padding, so a longer button keeps its room */
+  @media (width < 744px) { .ds-group > li.ds-group__foot { padding-left: var(--ds-row-pad); } }
   .ds-group__foot > .ds-btn, .ds-pane__foot > .ds-btn { min-height: var(--ds-control-sm); padding: var(--ds-space-0) var(--ds-space-12); font-size: var(--ds-type-14); }
   .ds-pane__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-action-gap); margin-top: var(--ds-space-12); }
   /* The grid gets a column only for what is there: lead and body are declared, the end (value or
@@ -679,6 +683,9 @@
   .ds-fieldrow > .ds-field { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: var(--ds-space-0); align-content: start; }
   .ds-fieldrow > .ds-field + .ds-field { margin-top: var(--ds-space-0); }
   .ds-fieldrow > .ds-field > .ds-field__label { align-self: end; }
+  /* Control and help sit at the top of their row: Firefox stretches a control over an empty help
+     row's gap (52 instead of 36) */
+  .ds-fieldrow > .ds-field > :not(.ds-field__label) { align-self: start; }
   * + .ds-fieldrow, .ds-fieldrow + * { margin-top: var(--ds-space-16); }
   .ds-field__label { display: block; margin: var(--ds-space-0) var(--ds-space-0) var(--ds-space-6); font-size: var(--ds-type-14); font-weight: var(--ds-weight-medium); color: var(--ds-color-text-muted); }
   .ds-field__control { position: relative; display: flex; align-items: center; }
@@ -757,7 +764,7 @@
   .ds-status { display: inline-flex; align-items: center; gap: var(--ds-space-6); min-height: var(--ds-status-height); color: var(--ds-status, var(--ds-color-text-accent)); font-size: var(--ds-type-14); font-weight: var(--ds-weight-semibold); }
   .ds-status:not(:has(svg))::before { content: ''; width: var(--ds-status-dot); height: var(--ds-status-dot); border-radius: var(--ds-radius-round); background: currentColor; }
   /* Status as a pill (a detail's state): tinted in the status colour, no frame, never a button's look */
-  .ds-status--pill { min-height: var(--ds-status-height); padding: var(--ds-space-0) var(--ds-space-8); border-radius: var(--ds-radius-full); background: color-mix(in srgb, var(--ds-status, var(--ds-color-text-accent)) var(--ds-alpha-12), transparent); }
+  .ds-status--pill { color: color-mix(in oklab, var(--ds-status, var(--ds-color-text-accent)) var(--ds-status-pill-mix), var(--ds-color-text)); min-height: var(--ds-status-height); padding: var(--ds-space-0) var(--ds-space-8); border-radius: var(--ds-radius-full); background: color-mix(in srgb, var(--ds-status, var(--ds-color-text-accent)) var(--ds-alpha-12), transparent); }
   .ds-status .ds-i { width: var(--ds-check-glyph); height: var(--ds-check-glyph); stroke-width: var(--ds-stroke-firm); }
   :is(.ds-status, .ds-stamp)[data-tone='accent'] { --ds-status: var(--ds-color-text-accent); }
   :is(.ds-status, .ds-stamp)[data-tone='positive'] { --ds-status: var(--ds-color-text-positive); }
@@ -1023,14 +1030,18 @@
   @media (width >= 1600px) { :root { --ds-page-pad: var(--ds-space-40); --ds-gutter: var(--ds-space-24); } }
   /* 27" and up: the content grows with the window (1760 from 1920, the whole width from 2400);
      more width means more columns (.ds-cols, the overview), reading text keeps its measure */
-  @media (width >= 1920px) { :root { --ds-content-max-desk: max(var(--brand-content-max), var(--ds-content-max-huge)); --ds-content-max-wide: var(--ds-content-max-desk); } }
+  @media (width >= 1920px) {
+    :root { --ds-content-max-desk: max(var(--brand-content-max), var(--ds-content-max-huge)); --ds-content-max-wide: var(--ds-content-max-desk); }
+    /* A box, table or head on its own line stops at --ds-group-max; the extra width is for columns
+       (.ds-cols, PageLayout, SplitView), not for 2000 px wide rows */
+    .ds-content :is(.ds-group, .ds-kv, .ds-table-wrap, .ds-section, .ds-pane, .ds-stack, .ds-search, .ds-chips-wrap, .ds-tabs-wrap, .ds-fieldrow, .ds-ki, .ds-suggest, .ds-split__detail) { max-inline-size: var(--ds-group-max); }
+  }
   @media (width >= 2400px) { :root { --ds-content-max-desk: var(--ds-content-max-full); } }
 
   /* ================= Main column and side column (overview, detail with facts) ================= */
   .ds-layout { display: grid; gap: var(--ds-group-gap) var(--ds-gutter); align-items: start; }
   .ds-layout > * { min-width: 0; }
-  /* `start`: the side column comes first, on a phone above the main */
-  .ds-layout--start > .ds-layout__aside { order: -1; }
+  /* `start`: the side column comes first once it stands beside the main; under it (phone) the main comes first */
   .ds-layout > * > .ds-section:first-child, :is(.ds-layout, .ds-cols) > * > section:first-child > .ds-section:first-child { margin-top: var(--ds-space-0); }
   /* Sections stacked in a column keep the group gap between them */
   :is(.ds-layout, .ds-cols) > * > * + *:not(.ds-section + *) { margin-top: var(--ds-group-gap); }
@@ -1045,6 +1056,7 @@
     }
     @container ds-content (width >= 812px) {
       .ds-layout--start:has(> .ds-layout__aside) { grid-template-columns: var(--ds-aside-start-w) minmax(0, 1fr); }
+      .ds-layout--start > .ds-layout__aside { order: -1; }
     }
     /* A detail: the reading column at its measure, the facts column wider (up to 520) */
     @container ds-content (width >= 800px) {

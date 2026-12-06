@@ -115,11 +115,13 @@ export interface DesignKitProps {
    *  never sets data-theme or color-scheme (profile-theme.js keeps color-scheme in step). */
   theme?: KitTheme;
   onThemeChange?: (theme: KitTheme) => void;
+  /** App content shown right after the mode switch (e.g. the app's look switches). */
+  extra?: ReactNode;
 }
 
 export type KitTheme = 'light' | 'dark' | 'system';
 
-export function DesignKit({ logo, title = 'Kit', titleRef, theme, onThemeChange, fontSample = { display: "'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif", numeric: "ui-monospace, 'SF Mono', Menlo, monospace" } }: DesignKitProps) {
+export function DesignKit({ logo, title = 'Kit', titleRef, theme, onThemeChange, extra, fontSample = { display: "'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif", numeric: "ui-monospace, 'SF Mono', Menlo, monospace" } }: DesignKitProps) {
   const lightRef = useRef<HTMLDivElement>(null);
   const darkRef = useRef<HTMLDivElement>(null);
   const lightChecks = useContrast(lightRef, theme, 'light');
@@ -146,6 +148,7 @@ export function DesignKit({ logo, title = 'Kit', titleRef, theme, onThemeChange,
             <Segment label="Modus" value={theme ?? 'system'} onChange={onThemeChange} options={[{ value: 'light', label: 'Hell' }, { value: 'dark', label: 'Dunkel' }, { value: 'system', label: 'System' }]} />
           </>
         )}
+        {extra}
 
         <H>Hell und dunkel nebeneinander</H>
         <div className="ds-kit-modes">

@@ -429,3 +429,87 @@ test.describe('details and leads', () => {
     expect(tops[0]).toBe(tops[1]);
   });
 });
+
+test.describe('round 2, module follow-ups', () => {
+  test('box foot: its buttons side by side by their words, inside the box (320 too)', async ({ page }) => {
+    await open(page, 'brand=omni&route=home&theme=light');
+    const f = await page.evaluate(() => {
+      const foot = document.querySelector('.ds-group__foot');
+      if (!foot) return null;
+      const box = foot.closest('.ds-group')!.getBoundingClientRect();
+      const btns = [...foot.querySelectorAll('.ds-btn')].map((b) => b.getBoundingClientRect());
+      return { display: getComputedStyle(foot).display, tops: btns.map((b) => Math.round(b.top)), widths: btns.map((b) => b.width), right: Math.max(...btns.map((b) => b.right)), boxW: box.width, boxR: box.right };
+    });
+    expect(f, 'Omni home has a box foot').not.toBeNull();
+    expect(f!.display).toBe('flex');
+    if (f!.boxW >= 360) expect(new Set(f!.tops).size, 'one row').toBe(1);
+    for (const w of f!.widths) expect(w, "by its words, not the box width").toBeLessThan(f!.boxW - 32);
+    expect(f!.boxR - f!.right, 'the last button 8 inside the box').toBeGreaterThanOrEqual(8);
+  });
+
+  test('a count never makes a section head taller (regular and large)', async ({ page }) => {
+    await open(page, 'brand=paper&route=home&theme=light');
+    const pairs = await page.evaluate(() => [...document.querySelectorAll('.ds-section:has(.ds-count)')].map((h) => {
+      const twin = h.cloneNode(true) as HTMLElement;
+      twin.querySelectorAll('.ds-count').forEach((c) => c.remove());
+      h.after(twin);
+      const r = [h.getBoundingClientRect().height, twin.getBoundingClientRect().height, h.classList.contains('ds-section--lg')];
+      twin.remove();
+      return r;
+    }));
+    expect(pairs.some((p) => p[2]), 'a large head with a count').toBe(true);
+    for (const [withCount, without] of pairs) expect(Math.abs((withCount as number) - (without as number))).toBeLessThanOrEqual(0.5);
+  });
+
+  test('status pill: text AA (≥ 4.5) on its tint in every brand, light and dark', async ({ page }) => {
+    for (const brand of BRANDS) {
+      for (const theme of ['light', 'dark']) {
+        await open(page, `brand=${brand}&route=detail&theme=${theme}`);
+        const pills = await page.evaluate(([fn, pr]) => {
+          const color = eval(fn);
+          return [...document.querySelectorAll('.ds-status--pill')].map((p) => {
+            const cs = getComputedStyle(p);
+            return { text: p.textContent, fg: color(cs.color), bg: color(cs.backgroundColor), under: color(eval(pr)('--ds-color-bg-page', p.parentElement)) };
+          });
+        }, [COLOR_FN, PROBE]);
+        if (brand === 'omni' || brand === 'paper') expect(pills.length, `${brand} ${theme}: a status pill on the detail`).toBeGreaterThan(0);
+        for (const p of pills) {
+          const a = p.bg[3];
+          const bg = p.bg.slice(0, 3).map((c: number, i: number) => c * a + p.under[i] * (1 - a));
+          expect(ratio(p.fg, bg), `${brand} ${theme} "${p.text}"`).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    }
+  });
+
+  test('PageLayout start: on a phone the main comes first, the side column on the left only beside it', async ({ page }, info) => {
+    await open(page, 'brand=omni&route=home&theme=light');
+    const r = await page.evaluate(() => {
+      const main = document.querySelector('.ds-layout--start > .ds-layout__main')?.getBoundingClientRect();
+      const aside = document.querySelector('.ds-layout--start > .ds-layout__aside')?.getBoundingClientRect();
+      return main && aside ? { mainTop: main.top, asideTop: aside.top, mainLeft: main.left, asideLeft: aside.left } : null;
+    });
+    expect(r, 'Omni home uses PageLayout start').not.toBeNull();
+    if (r!.asideTop === r!.mainTop) expect(r!.asideLeft).toBeLessThan(r!.mainLeft);
+    else expect(r!.mainTop).toBeLessThan(r!.asideTop);
+    if (width(info) < 744) expect(r!.mainTop).toBeLessThan(r!.asideTop);
+  });
+
+  test('2560: a box, a table or the split detail stops at --ds-group-max (1200); the kit too', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop-chromium-1920', 'one desktop run');
+    await page.setViewportSize({ width: 2560, height: 1440 });
+    for (const q of [...BRANDS.map((b) => `brand=${b}&route=list`), 'brand=finance&route=kit', 'brand=paper&route=home']) {
+      await open(page, `${q}&theme=light`);
+      const widths = await page.$$eval('.ds-group, .ds-table-wrap, .ds-split__detail', (els) => els.filter((e) => !e.closest('.ds-kit-mode, .ds-sheet')).map((e) => Math.round(e.getBoundingClientRect().width)));
+      expect(widths.length, q).toBeGreaterThan(0);
+      expect(Math.max(...widths), `${q}: ${widths.join(', ')}`).toBeLessThanOrEqual(1201);
+    }
+  });
+
+  test('kit: the app slot (the lab switches) comes right after the mode switch', async ({ page }) => {
+    await open(page, 'brand=finance&route=kit&theme=light');
+    const r = await page.evaluate(() => ({ slot: document.querySelector('.lab-variants')?.getBoundingClientRect().top, modes: document.querySelector('.ds-kit-modes')?.getBoundingClientRect().top }));
+    expect(r.slot).toBeDefined();
+    expect(r.slot!).toBeLessThan(r.modes!);
+  });
+});

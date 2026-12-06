@@ -88,7 +88,11 @@ pin bump.
     variant="text"`, `Group foot` (an action under the box instead of a crowded head), `Status
     pill`, `PageLayout variant="detail"`, `TableColumn.width` (fixed table layout). A filled button
     in a section head is drawn as secondary; on a `SuggestCard` the main action is
-    `variant="primary"`. Breakpoints `huge` 1920 and `full` 2400 widen the content on large screens.
+    `variant="primary"`. Breakpoints `huge` 1920 and `full` 2400 widen the content on large screens;
+    from 1920 a box, table, head or split detail stops at `--ds-group-max` (1200), so a list page
+    on a large screen wants columns or a side column. `PageLayout start` puts the side column first
+    only once it stands beside the main (an app that passed `start` only from the split breakpoint
+    can pass it always). `DesignKit extra` takes app content after the mode switch.
   - Section heads are in ink by default (`--ds-section-color: var(--ds-color-text)`); an app that
     wants them in its colour sets `var(--ds-color-text-accent)`.
   - theme-color: `<meta name="theme-color" content="…" data-light="…" data-dark="…"
