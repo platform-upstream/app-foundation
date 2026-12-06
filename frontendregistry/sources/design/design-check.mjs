@@ -9,7 +9,8 @@
 // Fails (exit 1) on raw look values in app code outside the token files: colours (also as a var()
 // fallback), lengths for spacing, sizes, borders, transforms, radii and type, font weights (bold
 // and numbers), line heights, shadows with a raw length or colour, durations, easing curves,
-// z-index, backdrop filters and gradients in CSS; hex/rgb colours, inline style values (lengths,
+// z-index, backdrop filters and gradients in CSS, and a :has() on html, :root, body or .app-shell*
+// (an attribute instead: it restyles the whole document on every change below it); hex/rgb colours, inline style values (lengths,
 // sizes, z-index, colours, shadows, transitions, weights), backdropFilter, gradients and Tailwind
 // arbitrary or palette values in TS/TSX. The app reads tokens (var(--ds-*)) instead. Media and
 // container queries are layout, not looks: their widths pass.
@@ -117,12 +118,32 @@ function rawFallback(value) {
   });
 }
 
+// :has() whose subject is the document or the shell (html, :root, body, .app-shell*): every change
+// below it (a badge in the nav, a row in a list) restyles the whole document. The component sets
+// an attribute instead (AppShell data-nav/data-footer/data-sidebar, TabBar data-dock, showSheet
+// data-sheet-open on <html>).
+const SHELL_HAS = /(?:^|[\s>+~,(])(?:html|:root|body|\.app-shell[\w-]*)(?:[.#[:][^\s>+~,{]*?)?:has\(/;
+
+/** Selectors with a :has() on the document or the shell: [{ line, rule, text }]. */
+export function checkShellHas(source) {
+  const text = blankComments(source, 'css');
+  const findings = [];
+  const sel = /([^{};]+)\{/g;
+  let m;
+  while ((m = sel.exec(text))) {
+    const selector = m[1].trim();
+    if (selector.startsWith('@')) continue;
+    if (SHELL_HAS.test(` ${selector}`)) findings.push({ line: lineOf(text, m.index + m[0].indexOf(selector)), rule: 'shell :has() (set an attribute instead)', text: selector.slice(0, 120) });
+  }
+  return findings;
+}
+
 /** Findings in one CSS file: [{ line, rule, text }]. */
 export function checkCss(source) {
   const { allowed, fileAllowed } = allowedLines(source);
   if (fileAllowed) return [];
   const text = blankComments(source, 'css');
-  const findings = [];
+  const findings = checkShellHas(source).filter((f) => !allowed.has(f.line));
   const decl = /([-\w]+)\s*:\s*([^;{}]+?)\s*(?=[;}])/g;
   let m;
   while ((m = decl.exec(text))) {
@@ -317,6 +338,7 @@ export const HINTS = {
   'raw z-index': '--ds-z-* (raised, sticky, header, nav, overlay)',
   'raw value in var() fallback': 'drop the fallback: the module defines every --ds-* token',
   'inline style value': 'a class with tokens, or a --ds-* value in the style object',
+  'shell :has() (set an attribute instead)': 'a class or data-* on the page or <html>, set by the component (AppShell data-nav, TabBar data-dock, showSheet data-sheet-open)',
 };
 const MECHANICAL = new Set(['raw length', 'raw line height', 'raw font weight', 'raw duration', 'raw easing', 'raw z-index']);
 

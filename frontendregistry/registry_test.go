@@ -217,11 +217,11 @@ func TestShellViewportByStatusBarAndNoContainingBlock(t *testing.T) {
 	if !strings.Contains(shell, "height: 100dvh") {
 		t.Fatalf(".app-shell lost 100dvh (exact with the default status bar):%s", shell)
 	}
-	translucent := rule(`:where(html:has(meta[name='apple-mobile-web-app-status-bar-style'][content='black-translucent'])) .app-shell`)
+	translucent := rule(`:where(html[data-shell-statusbar='black-translucent']) .app-shell`)
 	if !strings.Contains(translucent, "height: 100lvh") {
 		t.Fatalf("black-translucent shell lost 100lvh:%s", translucent)
 	}
-	if !regexp.MustCompile(`@media \(display-mode: standalone\) \{\s*:where\(html:has\(meta\[name='apple-mobile-web-app-status-bar-style'\]`).MatchString(css) {
+	if !regexp.MustCompile(`@media \(display-mode: standalone\) \{\s*:where\(html\[data-shell-statusbar='black-translucent'\]\)`).MatchString(css) {
 		t.Fatal("the 100lvh rule must stay inside @media (display-mode: standalone): in a browser tab lvh pushes the nav under the URL bar's height")
 	}
 	if regexp.MustCompile(`(^|[;{\s])position\s*:`).MatchString(shell) {

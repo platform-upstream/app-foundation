@@ -181,6 +181,35 @@ the option off for the registry code may switch it on again.
     popover), or a body portal with `--ds-z-overlay`; never a fixed layer inside the page. The
     new audit rule `ds-overlay` fails when the head, tab bar, sidebar or footer lies on top of an
     open dialog or `[aria-modal]` layer. Layer order: docs/design-language.md, "Layers".
+  - Shell structure as attributes, never `:has()` (a `:has()` on the shell restyled the whole
+    document on every badge or row change; traced: style and layout per page change about
+    halved): `AppShell` sets `data-sidebar` on `.app-shell` and `data-nav`/`data-footer` on
+    `.app-shell-column`, `TabBar` sets `data-dock="docked|floating"` on the column, a phone-only
+    `ActionBar` sets `data-phone-only` on the footer, `showSheet` sets `data-sheet-open` on
+    `<html>`, `AppShell` writes the status bar style to `html[data-shell-statusbar]`. An app's own
+    rules on `html:has(…)`, `:root:has(…)`, `body:has(…)` or `.app-shell…:has(…)` move to a class
+    or attribute that the page or component sets (Paper: `.app-shell-main:has(.askpage)` becomes
+    a class on `main`); design-check now reports them (`shell :has()`). A `:has()` inside the page
+    (a group, a row) stays allowed.
+  - Focus after a sheet: closed after a tap, the focus goes back to the opener without a ring
+    (`data-quiet-focus` until the next key or blur); an app's own `data-pointer` workaround goes.
+  - New tokens: `--ds-sticky-top` (a sticky head inside `.app-shell-main`, under the band; an
+    app's own `safe-area + topbar-height` sum goes), data colours by meaning
+    `--ds-color-data-positive|negative|neutral|muted` (`-text` too; brand keys
+    `--brand-data-positive…`; `chartPalette().data`), fixed to their hue so a slot order never
+    turns income orange; charts of money in and out take these, not slot numbers.
+  - `Group long` (or `long="media"`): rows off screen are skipped until they come near
+    (`content-visibility: auto`, height from `--ds-row-estimate`); an app's own rule on long lists
+    goes.
+  - `LargeTitle lead` (and `PageHead lead`): an explaining sentence under the title, 16 on a
+    reading measure, 8 below the title. A wrapped large title keeps tight lines
+    (`--ds-largetitle-leading`, 1.2 of the fitted size).
+  - `TextAction` takes a button's attributes and a ref (`disabled`, `type="submit"`, `form`, an
+    anchor for a sheet); raw `<button class="ds-textaction">` can go. Row actions start every
+    wrapped line at the text edge and keep their targets apart; a `ButtonRow` with a main button
+    and a text action keeps the button's words.
+  - Fields: a `<select>` in `.ds-field` has the text field's height on iOS too. Logo chips with
+    `data-fill` keep their hairline frame over the picture.
   - Phone audit: `designAudit({ ignore })` now leaves the ignored elements out of the `ds-*` rules
     too (an initial in a small circle of the app's own).
   - Breakpoints: an app's own breakpoints for "the shell has a sidebar" move to 900 (or

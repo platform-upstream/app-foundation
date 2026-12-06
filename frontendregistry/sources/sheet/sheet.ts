@@ -66,6 +66,23 @@ export interface SheetOptions {
 }
 
 const stack: HTMLDialogElement[] = [];
+
+/** `data-sheet-open` on <html> while a sheet is open: styles read it instead of html:has(dialog[open]). */
+function markOpen(): void {
+  document.documentElement.toggleAttribute('data-sheet-open', stack.length > 0);
+}
+
+/** `data-quiet-focus` on `el` until it loses the focus or a key is pressed (sheet.css hides the ring). */
+function quietFocus(el: HTMLElement): void {
+  el.setAttribute('data-quiet-focus', '');
+  const end = () => {
+    el.removeAttribute('data-quiet-focus');
+    el.removeEventListener('blur', end);
+    document.removeEventListener('keydown', end, true);
+  };
+  el.addEventListener('blur', end);
+  document.addEventListener('keydown', end, true);
+}
 const shown = new WeakMap<HTMLDialogElement, () => void>();
 
 /** The sheets opened with showSheet, oldest first; the last one is on top. */
@@ -113,6 +130,7 @@ export function showSheet(dialog: HTMLDialogElement, options: SheetOptions = {})
 
   const unlock = lockScroll(options.scroller);
   stack.push(dialog);
+  markOpen();
   dialog.setAttribute('data-sheet', '');
 
   // showModal focuses the first focusable element. On a touch screen that may be a field (the
@@ -140,9 +158,15 @@ export function showSheet(dialog: HTMLDialogElement, options: SheetOptions = {})
     dialog.removeEventListener('close', onClosed);
     const at = stack.indexOf(dialog);
     if (at >= 0) stack.splice(at, 1);
+    markOpen();
     unlock();
     if (ownFocus && !hadTabIndex) dialog.removeAttribute('tabindex');
-    if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+    if (opener && opener.isConnected) {
+      // Opened by a finger: the focus goes back without a ring (Safari draws one around the whole
+      // row otherwise); the next key press or blur brings the ring back
+      if (touch) quietFocus(opener);
+      opener.focus({ preventScroll: true });
+    }
   }
   function hide() {
     if (done) return;

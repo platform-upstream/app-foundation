@@ -4,6 +4,7 @@
 // app's: every visible or accessible word comes in as a prop.
 import {
   Fragment,
+  forwardRef,
   isValidElement,
   useCallback,
   useEffect,
@@ -16,6 +17,7 @@ import {
   type CSSProperties,
   type InputHTMLAttributes,
   type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEventHandler,
   type ReactElement,
   type ReactNode,
   type RefObject,
@@ -214,14 +216,17 @@ export interface GroupProps {
   /** The block's actions in a foot under the rows (from the text edge), for an action that does
    *  not fit into the section head: e.g. a primary and a quiet button. */
   foot?: ReactNode;
+  /** Hundreds of rows: a row off screen is skipped until it comes near (content-visibility), its
+   *  height taken from --ds-row-estimate ('media': --ds-row-estimate-media) until it was drawn. */
+  long?: boolean | 'media';
   label?: string;
   className?: string;
 }
 
 /** A calm surface of rows (a <ul>; Row renders the <li>). Nothing in a group is a card again. */
-export function Group({ children, flush, lead40, tall, foot, label, className }: GroupProps) {
+export function Group({ children, flush, lead40, tall, foot, long, label, className }: GroupProps) {
   return (
-    <ul className={cx('ds-group', flush && 'ds-group--flush', tall && 'ds-group--60', className)} aria-label={label} data-lead40={lead40 ? '' : undefined}>
+    <ul className={cx('ds-group', flush && 'ds-group--flush', tall && 'ds-group--60', long && 'ds-group--long', className)} aria-label={label} data-lead40={lead40 ? '' : undefined} data-media={long === 'media' ? '' : undefined}>
       {children}
       {foot != null && <li className="ds-group__foot">{foot}</li>}
     </ul>
@@ -850,11 +855,18 @@ export function ButtonLink({ variant = 'secondary', size, block, icon, className
   );
 }
 
-export function TextAction({ icon, muted, inline, className, children, href, onClick }: { icon?: IconLike; muted?: boolean; inline?: boolean; className?: string; children: ReactNode; href?: string; onClick?: () => void }) {
+type TextActionOwn = { icon?: IconLike; muted?: boolean; inline?: boolean; className?: string; children: ReactNode; href?: string };
+
+/** A text button in the brand colour (a link with `href`). Takes a button's attributes (disabled,
+ *  type="submit", form, aria-*) and a ref (an anchor for a sheet or a menu). */
+export const TextAction = forwardRef<HTMLButtonElement & HTMLAnchorElement, TextActionOwn & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'>>(function TextAction({ icon, muted, inline, className, children, href, onClick, type = 'button', ...rest }, ref) {
   const cls = cx('ds-textaction', muted && 'ds-textaction--muted', inline && 'ds-textaction--inline', className);
   const inner = <>{renderIcon(icon)}<span>{children}</span></>;
-  return href != null ? <a className={cls} href={href} onClick={onClick}>{inner}</a> : <button type="button" className={cls} onClick={onClick}>{inner}</button>;
-}
+  if (href != null) {
+    return <a ref={ref} className={cls} href={href} onClick={onClick as unknown as MouseEventHandler<HTMLAnchorElement>} {...(rest as AnchorHTMLAttributes<HTMLAnchorElement>)}>{inner}</a>;
+  }
+  return <button ref={ref} type={type} className={cls} onClick={onClick} {...rest}>{inner}</button>;
+});
 
 /** A form's actions in a row: on a phone they share the width, from the tablet on they are as wide
  *  as their words, at the end (`align="start"`: at the start). */
@@ -873,8 +885,11 @@ export function FieldRow({ children, className }: { children: ReactNode; classNa
  *  `phoneOnly`: from the desk breakpoint the foot disappears; the page shows the same actions in
  *  its head (TopBar `tools`, Hero `actions`). */
 export function ActionBar({ above, children, phoneOnly, className }: { above?: ReactNode; children: ReactNode; phoneOnly?: boolean; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  // The shell footer hides from the desk breakpoint by an attribute, never by :has()
+  useLayoutEffect(() => (phoneOnly ? markAncestor(ref.current, '.app-shell-footer', 'data-phone-only') : undefined), [phoneOnly]);
   return (
-    <div className={cx('ds-actionbar', phoneOnly && 'ds-actionbar--phone', className)}>
+    <div ref={ref} className={cx('ds-actionbar', phoneOnly && 'ds-actionbar--phone', className)}>
       {above != null && <div className="ds-actionbar__above">{above}</div>}
       <div className="ds-actionbar__buttons">{children}</div>
     </div>
@@ -1512,4 +1527,13 @@ export function PageLayout({ main, aside, extra, start, variant = 'overview', cl
       {extra != null && variant === 'detail' && <div className="ds-layout__extra">{extra}</div>}
     </div>
   );
+}
+
+/** Writes `attr` on the closest `selector` above `el` while mounted (structure as an attribute:
+ *  a :has() on the shell restyles the whole document on every change below it). */
+export function markAncestor(el: Element | null, selector: string, attr: string, value = ''): (() => void) | undefined {
+  const host = el?.parentElement?.closest(selector);
+  if (!host) return undefined;
+  host.setAttribute(attr, value);
+  return () => host.removeAttribute(attr);
 }

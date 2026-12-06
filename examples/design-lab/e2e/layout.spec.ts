@@ -880,6 +880,36 @@ test.describe('figures, tables and heads', () => {
 test.describe('behaviour', () => {
   // Playwright's WebKit on Linux paints no live ::view-transition-new() of a named element (only the
   // old images), so it shows neither the page's nor the shell's new state and cannot judge this.
+  test('the shell is styled by attributes, never by :has() on the document or the shell; a sheet marks <html>', async ({ page }, info) => {
+    await open(page, 'brand=paper&route=home&theme=light&bar=docked');
+    const state = await page.evaluate(() => {
+      const shellHas = /(?:^|[\s>+~,(])(?:html|:root|body|\.app-shell[\w-]*)(?:[.#[:][^\s>+~,{]*?)?:has\(/;
+      const found: string[] = [];
+      const walk = (rules: CSSRuleList) => {
+        for (const r of Array.from(rules)) {
+          if (r instanceof CSSStyleRule && shellHas.test(` ${r.selectorText}`)) found.push(r.selectorText);
+          if ('cssRules' in r && (r as CSSGroupingRule).cssRules) walk((r as CSSGroupingRule).cssRules);
+        }
+      };
+      for (const sheet of Array.from(document.styleSheets)) walk(sheet.cssRules);
+      const column = document.querySelector('.app-shell-column')!;
+      return { found, dock: column.getAttribute('data-dock'), nav: column.hasAttribute('data-nav'), sidebar: document.querySelector('.app-shell')!.hasAttribute('data-sidebar') };
+    });
+    expect(state.found, 'no :has() on html, :root, body or .app-shell*').toEqual([]);
+    expect(state.nav).toBe(true);
+    expect(state.sidebar).toBe(true);
+    const wide = (info.project.use.viewport?.width ?? 0) >= 900;
+    // The tab bar is rendered on every width (hidden from 900) and names its style on the column
+    expect(state.dock, 'TabBar marks the column').toBe('docked');
+    if (wide) return;
+    await open(page, 'brand=paper&route=sheets&theme=light');
+    expect(await page.evaluate(() => document.documentElement.hasAttribute('data-sheet-open'))).toBe(false);
+    await page.locator('.ds-row', { hasText: 'Kleines Sheet' }).first().click();
+    await expect(page.locator('html')).toHaveAttribute('data-sheet-open', '');
+    await page.getByRole('button', { name: 'Schliessen' }).click();
+    await expect(page.locator('html')).not.toHaveAttribute('data-sheet-open', '');
+  });
+
   test('a page change in a view transition: the shell stays above the named page, shows the new state at once, no second title', async ({ page }, info) => {
     test.skip(info.project.use.browserName === 'webkit', 'WebKit (Linux build) paints no named new snapshots');
     // Chromium judges both shells: its own width (sidebar) and a phone (dock)

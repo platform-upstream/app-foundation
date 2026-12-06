@@ -9,7 +9,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { source } from './ts.mjs';
 
-const { checkCss, checkTs, scan, main } = await import(pathToFileURL(resolve(source('design/design-check.mjs'))).href);
+const { checkCss, checkTs, checkShellHas, scan, main } = await import(pathToFileURL(resolve(source('design/design-check.mjs'))).href);
 const rules = (found) => found.map((f) => f.rule);
 
 // CSS: sizes, borders, outlines, transforms are lengths too.
@@ -125,6 +125,25 @@ try {
   assert.equal(c.text(), 'design-check: ok\n');
 } finally {
   rmSync(root, { recursive: true, force: true });
+}
+
+// :has() on the document or the shell restyles the whole document: an attribute instead.
+assert.deepEqual(rules(checkCss(`html:has(dialog[open]) .a { opacity: 0; }
+:where(html:has(meta[name='x'])) .b { color: var(--ds-color-text); }
+.app-shell-column:has(> .app-shell-nav > .ds-dock) > .app-shell-main { padding: 0; }
+.app-shell-column:not(:has(> .app-shell-footer)) { padding: 0; }
+:root:has(.x) { color: var(--ds-color-text); }`)), Array(5).fill('shell :has() (set an attribute instead)'));
+assert.deepEqual(checkCss(`.ds-group:not(:has(> li > .lead)) { padding: 0; }
+:root[data-ds-head='inside'] .ds-section:has(+ .ds-group) { padding: 0; }
+.app-shell-main .askpage:has(.x) { padding: 0; }
+html[data-sheet-open] .ds-tabbar { opacity: 0; }
+@media (width >= 900px) { .app-shell[data-sidebar] { flex-direction: row; } }`), [], 'a :has() inside the page and attribute selectors pass');
+// The registry's own CSS keeps to it
+for (const file of ['design/components.css', 'design/tokens.css', 'pwa-shell/shell.css', 'sheet/sheet.css', 'motion/motion.css', 'toast/toast.css', 'touch/touch.css', 'scroll-edges/scroll-edges.css']) {
+  const { readFileSync, existsSync } = await import('node:fs');
+  const path = source(file);
+  if (!existsSync(path)) continue;
+  assert.deepEqual(checkShellHas(readFileSync(path, 'utf8')), [], `${file}: no :has() on the shell`);
 }
 
 console.log('design-check ok');

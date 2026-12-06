@@ -72,6 +72,14 @@ export const BRAND_KEYS = [
   '--brand-data-7-text',
   '--brand-data-8',
   '--brand-data-8-text',
+  '--brand-data-positive',
+  '--brand-data-positive-text',
+  '--brand-data-negative',
+  '--brand-data-negative-text',
+  '--brand-data-neutral',
+  '--brand-data-neutral-text',
+  '--brand-data-muted',
+  '--brand-data-muted-text',
 ] as const;
 export type BrandKey = (typeof BRAND_KEYS)[number];
 export type Brand = Partial<Record<BrandKey, string>>;
@@ -327,6 +335,9 @@ export interface ChartPalette {
   page: string;
   positive: string;
   negative: string;
+  /** Data by meaning, not by slot: money in (green), money out (warm, not the alarm red), a stock
+   *  or net (blue), a debt or rest (grey). Never by colour alone: side, sign or legend too. */
+  data: { positive: string; negative: string; neutral: string; muted: string };
 }
 
 /**
@@ -349,6 +360,10 @@ export function chartPalette(scope?: Element): ChartPalette {
     page: hex('--ds-color-bg-page'),
     positive: hex('--ds-color-positive'),
     negative: hex('--ds-color-negative'),
+    data: {
+      positive: hex('--ds-color-data-positive'), negative: hex('--ds-color-data-negative'),
+      neutral: hex('--ds-color-data-neutral'), muted: hex('--ds-color-data-muted'),
+    },
   };
 }
 

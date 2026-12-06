@@ -112,6 +112,12 @@
     --brand-data-6: var(--ds-hue-data-6); --brand-data-6-text: var(--ds-hue-data-6-text);
     --brand-data-7: var(--ds-hue-data-7); --brand-data-7-text: var(--ds-hue-data-7-text);
     --brand-data-8: var(--ds-hue-data-8); --brand-data-8-text: var(--ds-hue-data-8-text);
+    /* Data by meaning (money in, money out, a stock, a debt or rest): fixed to their hue, so moving
+       a slot never turns income orange; a brand may move them too */
+    --brand-data-positive: var(--ds-hue-data-2); --brand-data-positive-text: var(--ds-hue-data-2-text);
+    --brand-data-negative: var(--ds-hue-data-3); --brand-data-negative-text: var(--ds-hue-data-3-text);
+    --brand-data-neutral: var(--ds-hue-data-1); --brand-data-neutral-text: var(--ds-hue-data-1-text);
+    --brand-data-muted: var(--ds-hue-data-8); --brand-data-muted-text: var(--ds-hue-data-8-text);
     --brand-tabbar-style: docked;     /* the tab bar: docked (opaque, full width; the standard) or capsule (floating glass, an option no lab brand uses) */
     /* Presets, read by applyBrand (a platform) and written as data-ds-* on <html>; an app writes the
        attributes in index.html. Words only. */
@@ -541,6 +547,10 @@
     --ds-color-data-7: var(--brand-data-7); --ds-color-data-7-text: light-dark(var(--brand-data-7-text), color-mix(in oklab, var(--brand-data-7), var(--ds-night-1000) var(--ds-alpha-30))); --ds-color-data-7-on: var(--ds-color-text-on-color);
     --ds-color-data-8: var(--brand-data-8); --ds-color-data-8-text: light-dark(var(--brand-data-8-text), color-mix(in oklab, var(--brand-data-8), var(--ds-night-1000) var(--ds-alpha-30))); --ds-color-data-8-on: var(--ds-color-text-on-color);
     --ds-color-data-0: var(--ds-color-text-subtle); --ds-color-data-0-text: var(--ds-color-text-muted); --ds-color-data-0-on: var(--ds-color-text-on-color);
+    --ds-color-data-positive: var(--brand-data-positive); --ds-color-data-positive-text: light-dark(var(--brand-data-positive-text), color-mix(in oklab, var(--brand-data-positive), var(--ds-night-1000) var(--ds-alpha-30)));
+    --ds-color-data-negative: var(--brand-data-negative); --ds-color-data-negative-text: light-dark(var(--brand-data-negative-text), color-mix(in oklab, var(--brand-data-negative), var(--ds-night-1000) var(--ds-alpha-30)));
+    --ds-color-data-neutral: var(--brand-data-neutral); --ds-color-data-neutral-text: light-dark(var(--brand-data-neutral-text), color-mix(in oklab, var(--brand-data-neutral), var(--ds-night-1000) var(--ds-alpha-30)));
+    --ds-color-data-muted: var(--brand-data-muted); --ds-color-data-muted-text: light-dark(var(--brand-data-muted-text), color-mix(in oklab, var(--brand-data-muted), var(--ds-night-1000) var(--ds-alpha-30)));
     /* charts (ECharts and canvas read these through resolveTokens in design-core.ts) */
     --ds-chart-axis: var(--ds-color-text-subtle);
     --ds-chart-label: var(--ds-color-text-muted);
@@ -661,6 +671,9 @@
     --ds-icon-empty: var(--ds-size-40);
     /* Header: large title 34 with logo 36, header buttons 44 (36 visible), avatar 36 */
     --ds-topbar-height: var(--ds-size-44);
+    --ds-sticky-top: var(--ds-topbar-height);     /* top of a sticky head inside .app-shell-main: under the band (the safe area lies above the scroller) */
+    --ds-largetitle-leading: var(--ds-leading-snug); /* follows the fitted size: a wrapped title keeps tight lines */
+    --ds-largetitle-lead-gap: var(--ds-space-8);
     --ds-largetitle-min: var(--ds-size-52);
     --ds-largetitle-top: var(--ds-space-20);
     --ds-largetitle-gap: var(--ds-space-16);
@@ -686,6 +699,9 @@
     --ds-row-height-60: var(--ds-size-60);
     --ds-row-height-media: var(--ds-size-64);
     --ds-row-height-tall: var(--ds-size-72);
+    /* Group long: the height a row off screen is taken for until it has been drawn once */
+    --ds-row-estimate: var(--ds-size-60);
+    --ds-row-estimate-media: var(--ds-size-76);
     --ds-row-pad: var(--ds-space-16);
     --ds-lead-inset: var(--ds-row-pad);
     --ds-lead-block: var(--ds-size-10);

@@ -32,6 +32,8 @@
   :where(button[class^='ds-'], button[class*=' ds-']) { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: inherit; letter-spacing: inherit; }
   :where(a[class^='ds-'], a[class*=' ds-']) { color: inherit; text-decoration: none; }
   :where(.app-shell, .ds-sheet, .ds-menu, .ds-popover) :focus-visible { outline: var(--ds-border-2) solid var(--ds-color-focus); outline-offset: var(--ds-border-2); }
+  /* The focus a sheet hands back after a tap (showSheet: data-quiet-focus) shows no ring until a key */
+  :where(.app-shell, .ds-sheet, .ds-menu, .ds-popover) [data-quiet-focus]:focus-visible { outline: none; }
   .ds-row:focus-visible, .ds-kv__row:focus-visible, .ds-tab:focus-visible, .ds-tile:focus-visible, .ds-sidebar__item:focus-visible, .ds-menu__item:focus-visible { outline-offset: calc(-1 * var(--ds-border-2)); }
 
   .ds-i { width: var(--ds-icon); height: var(--ds-icon); fill: none; stroke: currentColor; stroke-width: var(--ds-icon-stroke); stroke-linecap: round; stroke-linejoin: round; flex: none; }
@@ -99,16 +101,16 @@
   /* The floating capsule overlaps the scroller: the nav slot pulls itself up by its own height
      (normal flow, never fixed), the scroller ends with room for it. --shell-nav-height stays the
      slot's height, so toasts and floating buttons clear the capsule. */
-  .app-shell-nav:has(> .ds-dock) { position: relative; z-index: var(--ds-z-nav); margin-top: calc(-1 * var(--ds-float-clear)); }
-  .app-shell-column:has(> .app-shell-nav > .ds-dock):not(:has(> .app-shell-footer)) > .app-shell-main { padding-bottom: var(--ds-float-clear); scroll-padding-bottom: var(--ds-float-clear); }
-  .app-shell-column:has(> .app-shell-nav > .ds-dock) > .app-shell-footer { position: relative; z-index: var(--ds-z-footer); margin-bottom: var(--ds-float-clear); }
+  .app-shell-column[data-dock] > .app-shell-nav { position: relative; z-index: var(--ds-z-nav); margin-top: calc(-1 * var(--ds-float-clear)); }
+  .app-shell-column[data-dock]:not([data-footer]) > .app-shell-main { padding-bottom: var(--ds-float-clear); scroll-padding-bottom: var(--ds-float-clear); }
+  .app-shell-column[data-dock] > .app-shell-footer { position: relative; z-index: var(--ds-z-footer); margin-bottom: var(--ds-float-clear); }
 
   /* Action foot (AppShell footer on detail pages): an optional slot above (what comes next), then
      two or three buttons; below 360 px the buttons show words only. From the desk breakpoint the
      actions belong in the head (TopBar `tools`, DetailHead `actions`); ActionBar `phoneOnly`
      then leaves the foot empty. */
   .ds-actionbar { display: grid; gap: var(--ds-space-8); padding: var(--ds-space-8) max(var(--ds-page-margin), env(safe-area-inset-right, 0px)) var(--ds-space-12) max(var(--ds-page-margin), env(safe-area-inset-left, 0px)); background: var(--ds-color-bg-page); box-shadow: 0 calc(-1 * var(--ds-border-hair)) 0 var(--ds-color-line); }
-  .app-shell-column:not(:has(> .app-shell-nav > .ds-dock)) > .app-shell-footer > .ds-actionbar { padding-bottom: max(var(--ds-space-12), env(safe-area-inset-bottom, 0px)); }
+  .app-shell-column:not([data-dock]) > .app-shell-footer > .ds-actionbar { padding-bottom: max(var(--ds-space-12), env(safe-area-inset-bottom, 0px)); }
   .ds-actionbar__above { min-width: 0; }
   .ds-actionbar__buttons { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: var(--ds-action-gap); }
   .ds-actionbar__buttons > .ds-btn { min-width: 0; padding-inline: var(--ds-space-12); }
@@ -146,8 +148,10 @@
   .ds-back .ds-i { width: var(--ds-icon-back); height: var(--ds-icon-back); stroke-width: var(--ds-stroke-firm); color: var(--ds-color-text-accent); }
 
   .ds-largetitle { container: ds-largetitle / inline-size; display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--ds-space-8); min-height: var(--ds-largetitle-min); padding: var(--ds-largetitle-top) calc(var(--ds-page-margin) - var(--ds-space-4)) var(--ds-space-4) var(--ds-page-margin); }
-  .ds-largetitle h1 { display: flex; flex: 1; align-items: baseline; gap: var(--ds-space-8); min-width: 0; margin: 0; font-family: var(--ds-font-display); font-size: min(var(--ds-largetitle-size), var(--ds-largetitle-fit)); line-height: var(--ds-leading-34); font-weight: var(--ds-weight-bold); letter-spacing: var(--ds-tracking-title); text-wrap: balance; hyphens: manual; -webkit-hyphens: manual; }
+  .ds-largetitle h1 { display: flex; flex: 1; align-items: baseline; gap: var(--ds-space-8); min-width: 0; margin: 0; font-family: var(--ds-font-display); font-size: min(var(--ds-largetitle-size), var(--ds-largetitle-fit)); line-height: var(--ds-largetitle-leading); font-weight: var(--ds-weight-bold); letter-spacing: var(--ds-tracking-title); text-wrap: balance; hyphens: manual; -webkit-hyphens: manual; }
   .ds-largetitle h1:focus { outline: none; }
+  /* lead: an explaining sentence under the title (16, ink-muted, a reading measure) */
+  .ds-largetitle__lead { flex-basis: 100%; max-inline-size: var(--ds-measure); margin: var(--ds-largetitle-lead-gap) var(--ds-space-0) var(--ds-space-0); color: var(--ds-color-text-muted); font-size: var(--ds-type-16); line-height: var(--ds-leading-16); text-wrap: pretty; }
   .ds-largetitle__sub { flex-basis: 100%; margin-top: var(--ds-space-2); color: var(--ds-color-text-muted); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); }
   .ds-count { color: var(--ds-color-text-accent); font-family: var(--ds-font-numeric); font-size: var(--ds-type-16); font-weight: var(--ds-weight-medium); letter-spacing: var(--ds-tracking-none); font-variant-numeric: tabular-nums; }
   .ds-largetitle__actions { display: flex; align-items: center; flex: none; margin-left: auto; }
@@ -236,9 +240,9 @@
 
   /* ================= Tab bar, docked variant (opaque, full width) ================= */
   /* In the flow below the scroller like any pwa-shell nav: no overlap, no float clearance. */
-  .app-shell-nav:has(> .ds-dock[data-style='docked']) { margin-top: var(--ds-space-0); }
-  .app-shell-column:has(> .app-shell-nav > .ds-dock[data-style='docked']):not(:has(> .app-shell-footer)) > .app-shell-main { padding-bottom: var(--ds-space-32); scroll-padding-bottom: var(--ds-space-0); }
-  .app-shell-column:has(> .app-shell-nav > .ds-dock[data-style='docked']) > .app-shell-footer { margin-bottom: var(--ds-space-0); }
+  .app-shell-column[data-dock='docked'] > .app-shell-nav { margin-top: var(--ds-space-0); }
+  .app-shell-column[data-dock='docked']:not([data-footer]) > .app-shell-main { padding-bottom: var(--ds-space-32); scroll-padding-bottom: var(--ds-space-0); }
+  .app-shell-column[data-dock='docked'] > .app-shell-footer { margin-bottom: var(--ds-space-0); }
   .ds-dock[data-style='docked'] {
     padding: var(--ds-space-0) max(var(--ds-tabbar-docked-pad-inline), env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(var(--ds-tabbar-docked-pad-inline), env(safe-area-inset-left, 0px));
     border-top: var(--ds-border-hair) solid var(--ds-tabbar-docked-line); background: var(--ds-tabbar-docked-bg);
@@ -328,7 +332,7 @@
   .ds-sheet__lead { display: grid; flex: none; }
   .ds-sheet__titles { flex: 1; min-width: 0; }
   .ds-sheet__titles > h2 { flex: none; }
-  .ds-sheet__sub { margin-top: var(--ds-space-2); color: var(--ds-color-text-muted); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); }
+  .ds-sheet__sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: var(--ds-space-2); color: var(--ds-color-text-muted); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); }
   .ds-tiles { display: grid; grid-template-columns: repeat(var(--ds-tiles-columns), minmax(0, 1fr)); gap: var(--ds-space-4); }
   .ds-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--ds-space-8); width: 100%; min-width: 0; min-height: var(--ds-tile-min); padding: var(--ds-space-12) var(--ds-space-0) var(--ds-space-8); border-radius: var(--ds-tile-radius); background: var(--ds-tile-bg); color: var(--ds-color-text); }
   .ds-tile:active { background: var(--ds-color-bg-pressed); }
@@ -346,7 +350,7 @@
   @keyframes ds-sheet-in { from { transform: translateY(calc(100% + var(--ds-sheet-gap))); } }
   @keyframes ds-fade { from { opacity: 0; } }
   /* While a sheet is open the bars lie under the scrim: their blur would not show (at most three glass layers) */
-  html:has(dialog.ds-sheet[open]) :is(.ds-tabbar, .ds-topbar__band) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html[data-sheet-open] :is(.ds-tabbar, .ds-topbar__band) { -webkit-backdrop-filter: none; backdrop-filter: none; }
 
   /* List sheet options (one or many): check at the end, count before it */
   .ds-option { display: flex; align-items: center; gap: var(--ds-row-gap); width: 100%; min-height: var(--ds-row-height); padding: var(--ds-space-8) var(--ds-row-pad); text-align: left; }
@@ -437,13 +441,17 @@
   .ds-group > li::after { content: ''; position: absolute; inset: var(--ds-hover-inset-block) var(--ds-hover-inset); z-index: var(--ds-z-base); border-radius: var(--ds-radius-hover); pointer-events: none; }
   .ds-group > li > :is(.ds-row, .ds-row-after, .ds-row__action) { position: relative; z-index: var(--ds-z-raised); }
   .ds-group > li:has(> :is(a, button).ds-row:active)::after { background: var(--ds-color-bg-pressed); }
-  .ds-group > li:has(> .ds-row:focus-visible)::after { box-shadow: inset 0 0 0 var(--ds-border-2) var(--ds-color-focus); }
+  .ds-group > li:has(> .ds-row:focus-visible:not([data-quiet-focus]))::after { box-shadow: inset 0 0 0 var(--ds-border-2) var(--ds-color-focus); }
   /* The chosen entry: a soft brand tone, no ring (an app may set --ds-selected-ring), with
      sel="bar" a mark at its start; the separators above and below it step aside */
   .ds-group > li:has(> .ds-row[aria-current])::after { background: var(--ds-color-bg-selected); box-shadow: inset 0 0 0 var(--ds-selected-ring) var(--ds-selected-ring-color), inset var(--ds-selected-bar) 0 0 0 var(--ds-color-indicator); }
   .ds-group > li:has(> .ds-row[aria-current])::before, .ds-group > li:has(> .ds-row[aria-current]) + li::before { border-top-color: transparent; }
   .ds-group > li > .ds-row:focus-visible { outline: none; }
   .ds-group--60 { --ds-row-height: var(--ds-row-height-60); }
+  /* Group long (hundreds of rows): a row off screen is skipped until it comes near (its height is
+     taken from --ds-row-estimate, then remembered); find in page and anchors keep working */
+  .ds-group--long > li { content-visibility: auto; contain-intrinsic-size: auto var(--ds-row-estimate); }
+  .ds-group--long[data-media] > li { contain-intrinsic-size: auto var(--ds-row-estimate-media); }
   /* Box foot (Group `foot`): the block's actions in one line under its rows, from the text edge;
      where a section head's action does not fit (Omni: "Take as focus" and "Adjust") */
   .ds-group > li.ds-group__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-action-gap); padding: var(--ds-space-12) var(--ds-row-pad) var(--ds-space-12) var(--ds-row-text, var(--ds-row-pad)); }
@@ -509,8 +517,10 @@
      text edge, 12 above the row and 12 under the line) or a slot (a suggestion) */
   .ds-row:has(+ .ds-row-after) { padding-top: var(--ds-space-12); padding-bottom: var(--ds-space-0); }
   .ds-row-after { padding: var(--ds-space-4) var(--ds-row-pad) var(--ds-space-12) var(--ds-row-text, var(--ds-row-pad)); }
-  .ds-row-actions { display: flex; flex-wrap: wrap; column-gap: var(--ds-action-gap); margin-left: calc(-1 * var(--ds-space-8)); }
-  .ds-row-actions > .ds-textaction { justify-content: flex-start; margin-block: calc((var(--ds-leading-14) - var(--ds-target)) / 2); }
+  /* Every line of actions starts at the text edge (each action pulls its own 8 back), and a wrapped
+     line keeps its 44 targets apart (row-gap: target - text line) */
+  .ds-row-actions { display: flex; flex-wrap: wrap; column-gap: calc(var(--ds-action-gap) + 2 * var(--ds-space-8)); row-gap: calc(var(--ds-target) - var(--ds-leading-14)); }
+  .ds-row-actions > .ds-textaction { justify-content: flex-start; margin-block: calc((var(--ds-leading-14) - var(--ds-target)) / 2); margin-inline: calc(-1 * var(--ds-space-8)); }
   .ds-dot { display: inline-block; flex: none; width: var(--ds-dot-size); height: var(--ds-dot-size); border-radius: var(--ds-radius-round); background: var(--ds-color-indicator); }
   .ds-dot[data-tone='negative'] { background: var(--ds-color-negative); }
   .ds-dot[data-tone='warning'] { background: var(--ds-color-warning); }
@@ -549,6 +559,8 @@
   .ds-ichip--logo { --ds-ichip-fg: var(--ds-color-text-on-white); background: var(--ds-color-bg-white); box-shadow: inset 0 0 0 var(--ds-border-hair) var(--ds-color-line-mark); }
   .ds-ichip--logo > :is(img, svg) { width: calc(100% * var(--ds-ichip-logo)); height: calc(100% * var(--ds-ichip-logo)); object-fit: contain; }
   .ds-ichip--logo[data-fill] > :is(img, svg) { width: 100%; height: 100%; object-fit: cover; }
+  /* The hairline frame lies over a filling picture too (an inset shadow would sit under it) */
+  .ds-ichip--logo[data-fill]::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 var(--ds-border-hair) var(--ds-color-line-mark); pointer-events: none; }
 
   /* Check and switch */
   .ds-check { display: grid; place-items: center; width: var(--ds-check-size); height: var(--ds-check-size); border-radius: var(--ds-radius-round); box-shadow: inset 0 0 0 var(--ds-border-mark) var(--ds-color-line-input); color: transparent; }
@@ -746,6 +758,8 @@
   .ds-field__label { display: block; margin: var(--ds-space-0) var(--ds-space-0) var(--ds-space-6); font-size: var(--ds-type-14); font-weight: var(--ds-weight-medium); color: var(--ds-color-text-muted); }
   .ds-field__control { position: relative; display: flex; align-items: center; }
   .ds-field :is(input:not([type='range'], [type='checkbox'], [type='radio']), textarea, select), .ds-field__select { display: block; width: 100%; min-height: var(--ds-field-height); padding: var(--ds-space-0) var(--ds-space-12); border: var(--ds-border-1) solid var(--ds-color-line-input); border-radius: var(--ds-radius-field); outline: 0; background: var(--ds-color-bg-surface); color: var(--ds-color-text); font: inherit; font-size: var(--ds-type-16); font-variant-numeric: tabular-nums; text-align: left; }
+  /* iOS draws a select from its own height (min-height is ignored): the same height as a text field */
+  .ds-field select:not([multiple], [size]) { height: var(--ds-field-height); }
   .ds-field :is(textarea:not([hidden])) { min-height: var(--ds-field-area); padding: var(--ds-space-12); line-height: var(--ds-leading-16); resize: vertical; font-variant-numeric: normal; }
   .ds-field :is(input, textarea, select, .ds-field__select):focus-visible { border-color: var(--ds-color-focus); outline: none; box-shadow: 0 0 0 var(--ds-border-1) var(--ds-color-focus); }
   .ds-field [aria-invalid='true'] { border-color: var(--ds-color-negative); box-shadow: 0 0 0 var(--ds-border-1) var(--ds-color-negative); }
@@ -803,6 +817,10 @@
      are as wide as their words, at the end (or the start) */
   .ds-buttonrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-action-gap); }
   .ds-buttonrow > .ds-btn { flex: 1 1 0; min-width: 0; }
+  /* Main button and a text action ("Bestätigen" + "Papier hinzufügen"): the button keeps its words, the
+     text action wraps under it when the row is short */
+  .ds-buttonrow:has(> .ds-textaction) > .ds-btn { flex: 1 0 auto; }
+  .ds-buttonrow > .ds-textaction { flex: none; }
   * + .ds-buttonrow { margin-top: var(--ds-space-24); }
   @media (width >= 744px) {
     .ds-buttonrow { justify-content: flex-end; }
@@ -1008,10 +1026,10 @@
 
   /* ================= Wide: sidebar instead of the tab bar, content on the sidebar's edge ================= */
   @media (width >= 900px) {
-    .app-shell:has(> .ds-sidebar) { flex-direction: row; }
-    .app-shell-nav:has(> .ds-dock) { display: none; }
-    .app-shell-column:has(> .app-shell-nav > .ds-dock) > .app-shell-main { padding-bottom: var(--ds-space-32); }
-    .app-shell-column:has(> .app-shell-nav > .ds-dock) > .app-shell-footer { margin-bottom: 0; }
+    .app-shell[data-sidebar] { flex-direction: row; }
+    .app-shell-column[data-dock] > .app-shell-nav { display: none; }
+    .app-shell-column[data-dock] > .app-shell-main { padding-bottom: var(--ds-space-32); }
+    .app-shell-column[data-dock] > .app-shell-footer { margin-bottom: 0; }
     /* The sidebar (surface v1: white, the box tone, with a clear line; v2: the page tone); the
        chosen item in the soft brand tone. Logo and main action stay on top, the profile at the
        bottom; only the sections between them scroll. */
@@ -1043,7 +1061,7 @@
     :root[data-ds-nav='top'] .ds-sidebar__profile { width: auto; padding: var(--ds-space-0); }
     :root[data-ds-nav='top'] .ds-sidebar__profile > span:last-child { position: absolute; width: var(--ds-size-1); height: var(--ds-size-1); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     /* Surface v2: the main white (the page tone moves to the sidebar); boxes keep their line */
-    :root[data-ds-surface='v2'] .app-shell:has(> .ds-sidebar) > .app-shell-column { --ds-color-bg-page: var(--ds-color-bg-surface); background: var(--ds-color-bg-page); }
+    :root[data-ds-surface='v2'] .app-shell[data-sidebar] > .app-shell-column { --ds-color-bg-page: var(--ds-color-bg-surface); background: var(--ds-color-bg-page); }
     /* Content on the sidebar's edge (not centred), wide; the head on the same edge, title 28 */
     /* Content on edge A (sidebar + page pad), up to --ds-content-max-desk wide; the room beyond it
        stays free on the right (the edge never wanders with the window). One gutter between columns
@@ -1068,7 +1086,7 @@
        field and segment (36 with a mouse, 44 on an iPad); only the action foot keeps --ds-control-xl */
     :root { --ds-button-height: var(--ds-control-lg); }
     /* Actions belong in the head: a phone-only action foot is left out */
-    .app-shell-footer:has(> .ds-actionbar--phone) { display: none; }
+    .app-shell-footer[data-phone-only] { display: none; }
     /* Text tabs on the content edge, 14, no bleed */
     .ds-tabs-wrap { margin-inline: var(--ds-space-0); }
     .ds-tabs { --ds-tabs-gap: var(--ds-space-24); padding-inline: var(--ds-space-0); }
@@ -1091,7 +1109,7 @@
 
     /* Navigation on top (--brand-nav: top, Omni): the sidebar becomes a floating bar over the
        content, as wide as the content and centred with it */
-    :root[data-ds-nav='top'] .app-shell:has(> .ds-sidebar) { flex-direction: column; }
+    :root[data-ds-nav='top'] .app-shell[data-sidebar] { flex-direction: column; }
     :root[data-ds-nav='top'] .ds-sidebar { flex-direction: row; align-items: center; gap: var(--ds-space-4); width: min(var(--ds-content-max-desk), calc(100% - 2 * var(--ds-page-pad))); height: auto; min-height: var(--ds-topnav-height); margin: calc(env(safe-area-inset-top, 0px) + var(--ds-topnav-top)) auto var(--ds-space-0); padding: var(--ds-space-0) var(--ds-space-12); overflow: visible; border-radius: var(--ds-group-radius); background: var(--ds-color-bg-surface); box-shadow: 0 0 0 var(--ds-border-hair) var(--ds-color-line); }
     :root[data-ds-nav='top'] .ds-sidebar > div, :root[data-ds-nav='top'] .ds-sidebar__scroll > div { display: flex; align-items: center; min-width: 0; }
     :root[data-ds-nav='top'] .ds-sidebar__scroll { flex-direction: row; align-items: center; margin: var(--ds-space-0); padding: var(--ds-space-0); overflow: visible; }

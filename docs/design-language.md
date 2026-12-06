@@ -295,6 +295,14 @@ Rules the components keep:
   and reads them again when mode or brand change; `chartPalette(scope)` and `toHex()` in
   `design-core.ts` are the same without React. No app keeps its own copy of the hex values; a
   brand moves a series with `--brand-data-N`. The kit shows the series as the chart gets them.
+- Data by meaning: money in, money out, a stock or net, a debt or rest take
+  `--ds-color-data-positive` (green), `-negative` (warm, not the alarm red), `-neutral` (blue),
+  `-muted` (grey), each with `-text`; `chartPalette().data` gives them as hex. They are fixed to
+  their hue (brand keys `--brand-data-positive…`), so a new slot order never turns income orange.
+  Never by colour alone: side, sign or legend say it too.
+- Long lists: `Group long` skips rows off screen until they come near (`content-visibility`,
+  `--ds-row-estimate`); a sticky head inside the page sits at `top: var(--ds-sticky-top)`.
+- `LargeTitle lead`: a sentence that explains the page, under the title on a reading measure.
 - Top bar on a phone: the band's title is centred where it fits between equal margins; a longer
   one fills the room between Back and the actions from the start and ends in an ellipsis
   (`TopBar` measures them, also when actions or the title change later, into `--ds-topbar-need`,
@@ -651,7 +659,9 @@ match relative to the parent of each `--dir`, so `--dir web/src` from a reposito
 `web/src/foundation/**` and `web/src/brand.css`. It reports in CSS: colours (also as a `var()`
 fallback), lengths for spacing, sizes and widths, borders, outlines, transforms, radii and type,
 weights (`bold` and numbers), line heights, shadows with a raw length or colour, durations, easing
-curves, z-index, `backdrop-filter` and gradients; in TS/TSX: hex and rgb strings, inline style
+curves, z-index, `backdrop-filter` and gradients, and a `:has()` whose subject is `html`, `:root`, `body`
+or `.app-shell*` (the shell takes attributes instead: a `:has()` there makes every change below
+it, a badge or a row, restyle the whole document); in TS/TSX: hex and rgb strings, inline style
 values in `style={{ … }}` and `el.style.x =` (lengths, z-index, named colours, shadows,
 transitions, weights), `backdropFilter`, gradients and Tailwind arbitrary, palette and look-scale
 classes. Media and container query widths, shadows built from tokens and geometry outside a style

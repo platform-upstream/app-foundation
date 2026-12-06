@@ -236,8 +236,8 @@ func TestDesignNavInFlowAndGlassOnlyFloating(t *testing.T) {
 			t.Errorf("%s: glass (backdrop-filter) belongs to the floating layers only", selector)
 		}
 	}
-	if !strings.Contains(css, ".app-shell-nav:has(> .ds-dock)") {
-		t.Fatal("the floating dock must overlap the content from the nav slot (.app-shell-nav:has(> .ds-dock))")
+	if !strings.Contains(css, ".app-shell-column[data-dock] > .app-shell-nav") {
+		t.Fatal("the floating dock must overlap the content from the nav slot (.app-shell-column[data-dock] > .app-shell-nav, set by TabBar)")
 	}
 }
 

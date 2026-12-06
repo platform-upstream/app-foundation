@@ -19,7 +19,7 @@ import { createContext, forwardRef, useCallback, useContext, useEffect, useLayou
 import { createPortal } from 'react-dom';
 import { NavBadge } from './NavBadge.js';
 import { useSlidingIndicator } from './motion.js';
-import { Avatar, Icon, Sheet, renderIcon, type IconLike } from './Design.js';
+import { Avatar, Icon, Sheet, markAncestor, renderIcon, type IconLike } from './Design.js';
 import { applyPresets } from './design-core.js';
 
 const cx = (...parts: Array<string | false | null | undefined>) => parts.filter(Boolean).join(' ');
@@ -172,13 +172,15 @@ export interface LargeTitleProps {
   /** The app logo (Logo) before the title; hidden on wide screens (the sidebar shows it). */
   logo?: ReactNode;
   subtitle?: ReactNode;
+  /** A sentence or two that explain the page, under the title (16, a reading measure, 8 below it). */
+  lead?: ReactNode;
   actions?: ReactNode;
   /** Focus target after navigation. */
   headingId?: string;
   className?: string;
 }
 
-export const LargeTitle = forwardRef<HTMLDivElement, LargeTitleProps>(function LargeTitle({ title, count, logo, subtitle, actions, headingId, className }, ref) {
+export const LargeTitle = forwardRef<HTMLDivElement, LargeTitleProps>(function LargeTitle({ title, count, logo, subtitle, lead, actions, headingId, className }, ref) {
   return (
     <div ref={ref} className={cx('ds-largetitle', className)}>
       {logo}
@@ -188,6 +190,7 @@ export const LargeTitle = forwardRef<HTMLDivElement, LargeTitleProps>(function L
       </h1>
       {actions != null && <div className="ds-largetitle__actions">{actions}</div>}
       {subtitle != null && <p className="ds-largetitle__sub">{subtitle}</p>}
+      {lead != null && <p className="ds-largetitle__lead">{lead}</p>}
     </div>
   );
 });
@@ -398,6 +401,8 @@ export function TabBar({ label, items, current, more, onReselect, variant, link,
   const nav = useRef<HTMLElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const barStyle = useTokenTabbarStyle(nav, variant);
+  // The shell column learns of the dock by an attribute (data-dock), never by :has()
+  useLayoutEffect(() => markAncestor(nav.current, '.app-shell-column', 'data-dock', barStyle), [barStyle]);
   // A page from the More sheet (no tab of its own): More is the active tab
   const moreActive = Boolean(more && (more.active ?? !items.some((t) => t.id === current)));
   const activeKey = moreActive ? '__more' : current;

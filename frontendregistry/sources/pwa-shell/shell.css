@@ -51,7 +51,7 @@
      only exists in a standalone app: in a browser tab lvh is the height with the URL bar
      retracted, so it would push the nav below the bottom edge (Chrome on Android). */
   @media (display-mode: standalone) {
-    :where(html:has(meta[name='apple-mobile-web-app-status-bar-style'][content='black-translucent'])) .app-shell {
+    :where(html[data-shell-statusbar='black-translucent']) .app-shell {
       height: 100lvh;
     }
   }
