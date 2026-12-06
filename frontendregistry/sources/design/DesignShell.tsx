@@ -19,6 +19,7 @@ import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState, 
 import { NavBadge } from './NavBadge.js';
 import { useSlidingIndicator } from './motion.js';
 import { Icon, Sheet, renderIcon, type IconLike } from './Design.js';
+import { applyPresets } from './design-core.js';
 
 const cx = (...parts: Array<string | false | null | undefined>) => parts.filter(Boolean).join(' ');
 
@@ -380,6 +381,8 @@ export interface SidebarProps {
 }
 
 export function Sidebar({ label, brand, primary, sections, foot, link }: SidebarProps) {
+  // The brand file's presets (panel heads inside, navigation on top) as attributes on <html>
+  useLayoutEffect(() => { applyPresets(); }, []);
   return (
     <nav className="ds-sidebar" aria-label={label}>
       <div className="ds-sidebar__brand">{brand.logo}<span>{brand.name}</span></div>

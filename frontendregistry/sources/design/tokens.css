@@ -93,6 +93,9 @@
     --brand-shape: sharp;             /* sharp (radii 6/4) | soft (10/6) */
     --brand-list: flat;               /* flat (white box, hairline ring) | grouped (no ring, more air) */
     --brand-density: regular;         /* regular | compact */
+    --brand-head: outside;            /* section heads beside the sidebar: outside the box (iOS) | inside the box (a panel head) */
+    --brand-nav: side;                /* navigation beside the sidebar breakpoint: side (sidebar) | top (a bar over the content) */
+    --brand-content-max: var(--ds-size-1360); /* the content's width beside the sidebar (Omni 1376) */
 
     /* ================= 1. Base: the only literal values ================= */
     /* Length scale (px). The name is the value; nothing else in the module writes a length. */
@@ -141,14 +144,20 @@
     --ds-size-84: 84px;
     --ds-size-92: 92px;
     --ds-size-112: 112px;
+    --ds-size-220: 220px;
     --ds-size-240: 240px;
     --ds-size-320: 320px;
     --ds-size-360: 360px;
+    --ds-size-372: 372px;
+    --ds-size-380: 380px;
     --ds-size-440: 440px;
     --ds-size-480: 480px;
     --ds-size-640: 640px;
     --ds-size-720: 720px;
-    --ds-size-1200: 1200px;
+    --ds-size-760: 760px;
+    --ds-size-1360: 1360px;
+    --ds-size-1376: 1376px;
+    --ds-size-1600: 1600px;
     --ds-size-full: 999px;
 
     /* Neutrals: light ramp (gray) and dark ramp (night) */
@@ -312,7 +321,6 @@
     --ds-space-40: var(--ds-size-40);
     --ds-space-48: var(--ds-size-48);
     --ds-page-margin: var(--ds-space-20);
-    --ds-page-margin-desk: var(--ds-space-32); /* wide screens: content edge beside the sidebar */
     --ds-target: var(--ds-size-44);         /* the smallest touch target; 36 with a mouse */
     /* Control heights (one per level, so the controls of a page line up): lg for search, field,
        segment, tabs and buttons; sm for chips' compact kin, buttons in a section head or a row, the
@@ -524,6 +532,7 @@
     --ds-bp-desk: 900px;
     --ds-bp-split: 1024px;
     --ds-bp-wide: 1240px;
+    --ds-bp-xwide: 1600px;
 
     /* ================= 3. Component ================= */
     /* Icons */
@@ -636,15 +645,34 @@
     --ds-toast-height: var(--ds-size-48);
     --ds-dialog-width: var(--ds-size-480);
     --ds-content-max: var(--ds-size-720);           /* tablet upright: the column, centred */
-    --ds-content-max-wide: var(--ds-size-1200);     /* wide: lists, columns and tables beside the sidebar */
-    --ds-content-max-desk: var(--ds-content-max-wide); /* beside the sidebar by default; .ds-page--narrow for reading */
-    --ds-measure: var(--ds-size-640);               /* reading text and forms (about 72 characters) */
-    --ds-capsule-max: var(--ds-size-480);           /* the tab capsule on a tablet */
-    --ds-cols-min: var(--ds-size-320);              /* .ds-cols: a column at least this wide */
-    --ds-cols-gap: var(--ds-space-32);
-    --ds-split-list: var(--ds-size-360);            /* list beside the detail */
+    /* Desktop (desktop-spec): content on the sidebar's edge A (sidebar + page pad), as wide as
+       --brand-content-max (1360); a main column with a side column (--ds-aside-w) from the split
+       breakpoint; one gutter between columns and boxes (20, 24 from 1600). Density comes from the
+       grid and the width, never from smaller text. */
+    --ds-content-max-desk: var(--brand-content-max);
+    --ds-content-max-wide: var(--ds-size-1600);     /* table pages and splits from 1600 */
+    --ds-page-pad: var(--ds-space-32);              /* sidebar (or window edge) to edge A; 24 below 1240, 40 from 1600 */
+    --ds-page-top: var(--ds-space-24);
+    --ds-page-head: var(--ds-size-56);              /* the page head beside the sidebar: title 28, actions right */
+    --ds-gutter: var(--ds-space-20);
+    --ds-aside-w: var(--ds-size-360);               /* the side column (Omni focus 400, today 372 at the start) */
+    --ds-aside-start-w: var(--ds-size-372);
+    --ds-form-max: var(--ds-size-760);              /* forms and settings */
+    --ds-measure: var(--ds-size-640);               /* reading text (about 72 characters) */
+    --ds-capsule-max: var(--ds-size-480);           /* the tab bar's items on a tablet */
+    --ds-cols-min: var(--ds-size-360);              /* .ds-cols: a column at least this wide */
+    --ds-cols-gap: var(--ds-gutter);
+    --ds-split-list: var(--ds-size-380);            /* split "narrow": the list beside the detail */
+    --ds-split-ratio: minmax(0, 1fr) minmax(0, 1.12fr); /* split "wide": rich rows (Omni inbox) */
+    --ds-detail-min: var(--ds-size-480);
     --ds-table-row: var(--ds-size-40);
+    --ds-table-head: var(--ds-size-36);
     --ds-sidebar-width: var(--ds-size-240);
+    --ds-sidebar-width-narrow: var(--ds-size-220);  /* 900 to 1239 */
+    --ds-topnav-height: var(--ds-size-64);          /* --brand-nav: top */
+    --ds-topnav-top: var(--ds-space-16);
+    --ds-nav-active-bg: var(--ds-color-bg-selected); /* the chosen item in a top bar (Omni: ink) */
+    --ds-nav-active-fg: var(--ds-color-text);
     --ds-sidebar-item: var(--ds-size-36);
     --ds-sidebar-count: var(--ds-size-22);
     --ds-spark-height: var(--ds-size-32);

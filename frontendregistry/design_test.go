@@ -65,8 +65,8 @@ func TestDesignComponentsUseTokensOnly(t *testing.T) {
 	for _, m := range regexp.MustCompile(`--ds-bp-(\w+):\s*(\d+)px;`).FindAllStringSubmatch(tokens, -1) {
 		bp[m[2]] = m[1]
 	}
-	if len(bp) != 5 {
-		t.Fatalf("expected five breakpoint tokens (narrow, tablet, desk, split, wide), got %v", bp)
+	if len(bp) != 6 {
+		t.Fatalf("expected six breakpoint tokens (narrow, tablet, desk, split, wide, xwide), got %v", bp)
 	}
 	for _, m := range regexp.MustCompile(`\((?:min-|max-)?width\s*(?:[<>]=?|:)\s*(\d+)px\)`).FindAllStringSubmatch(css, -1) {
 		if _, ok := bp[m[1]]; !ok {

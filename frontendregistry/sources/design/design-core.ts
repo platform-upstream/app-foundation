@@ -44,6 +44,9 @@ export const BRAND_KEYS = [
   '--brand-shape',
   '--brand-list',
   '--brand-density',
+  '--brand-head',
+  '--brand-nav',
+  '--brand-content-max',
 ] as const;
 export type BrandKey = (typeof BRAND_KEYS)[number];
 export type Brand = Partial<Record<BrandKey, string>>;
@@ -85,10 +88,10 @@ export function applyBrand(input: unknown, root: HTMLElement = document.document
 }
 
 /** The presets a brand chooses (--brand-shape sharp|soft, --brand-list flat|grouped,
- *  --brand-density regular|compact) as data-ds-* on `root`: CSS cannot switch token blocks on a
+ *  --brand-density regular|compact, --brand-head outside|inside, --brand-nav side|top) as data-ds-* on `root`: CSS cannot switch token blocks on a
  *  variable's value in every browser, an attribute can. An attribute already written in
  *  index.html wins (pass `force` to overwrite it). */
-export const PRESETS = { shape: ['sharp', 'soft'], list: ['flat', 'grouped'], density: ['regular', 'compact'] } as const;
+export const PRESETS = { shape: ['sharp', 'soft'], list: ['flat', 'grouped'], density: ['regular', 'compact'], head: ['outside', 'inside'], nav: ['side', 'top'] } as const;
 function setPreset(root: HTMLElement, name: string, value: string, standard: string): void {
   if (value === standard) root.removeAttribute(`data-ds-${name}`);
   else root.setAttribute(`data-ds-${name}`, value);
@@ -106,8 +109,8 @@ export function applyPresets(root: HTMLElement = document.documentElement, force
 
 /** The layout breakpoints in px, the same numbers as --ds-bp-* in tokens.css (a test checks):
  *  narrow phone below 360, tablet upright from 744, sidebar (desk) from 900, list beside detail
- *  (split) from 1024, wide from 1240. */
-export const BREAKPOINTS = { narrow: 360, tablet: 744, desk: 900, split: 1024, wide: 1240 } as const;
+ *  (split) from 1024, wide from 1240, extra wide (gutter 24) from 1600. */
+export const BREAKPOINTS = { narrow: 360, tablet: 744, desk: 900, split: 1024, wide: 1240, xwide: 1600 } as const;
 export type Breakpoint = 'phone' | 'tablet' | 'desk' | 'split' | 'wide';
 /** The breakpoint a width falls in. */
 export function breakpointOf(width: number): Breakpoint {

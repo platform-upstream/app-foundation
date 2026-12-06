@@ -17,16 +17,16 @@
  *                    19 px bold); text over images, gradients or glass is left to axe
  *   ds-page-margin   page content (groups, sections, search, figures, panes) closer than 20 px
  *                    to the window side on a phone (under 900 px), and a chip row whose first
- *                    chip does not start at 20 px
+ *                    chip does not start on the content's text edge (20 px on a phone)
  */
 import type { AuditOptions, Finding, PlatformRule } from './phone-audit.js';
 
 /** Where 12 px text is part of the design (the audit's 14 px floor does not apply). */
-export const DESIGN_SMALL_TEXT_OK = '.ds-tab__label, .ds-tab__count, .ds-badge, .nav-badge, .ds-sidebar__count, .ds-swatch, .ds-ichip';
+export const DESIGN_SMALL_TEXT_OK = '.ds-datelead__month, .ds-tab__label, .ds-tab__count, .ds-badge, .nav-badge, .ds-sidebar__count, .ds-swatch, .ds-ichip';
 /** Controls of the module judged like buttons (tap targets, text overflow). */
 export const DESIGN_CONTROLS = '.ds-chip, .ds-segment__option, .ds-tabs__tab, .ds-tab, .ds-tile, .ds-row, .ds-option, .ds-menu__item, .ds-textaction, .ds-headbtn';
 /** Round marks and the inside of fields: no text-inset rule. */
-const INSET_SKIP = '.ds-ichip, .ds-avatar, .ds-initials, .ds-badge, .nav-badge, .ds-sidebar__count, .ds-logo, .ds-check, .ds-switch, .ds-dot, input, textarea, select, .ds-swatch, .ds-skel';
+const INSET_SKIP = '.ds-datelead, .ds-pagelead, .ds-ichip, .ds-avatar, .ds-initials, .ds-badge, .nav-badge, .ds-sidebar__count, .ds-logo, .ds-check, .ds-switch, .ds-dot, input, textarea, select, .ds-swatch, .ds-skel';
 /** Layers that float over or stick above the content and cover it by design. */
 const FLOATING = '.ds-dock, .app-shell-nav, .ds-topbar, .ds-monthhead, .ds-actionbar, .ds-toasts, .ds-search--sticky';
 /** Content that must keep the page margin; full-bleed rows (chips, tabs, month head) are separate. */
@@ -230,7 +230,11 @@ export function designRules(): PlatformRule[] {
       for (const row of document.querySelectorAll<HTMLElement>('.ds-chips, .ds-tabs')) {
         if (row.closest('dialog') || row.scrollLeft > 0) continue;
         const first = row.firstElementChild?.getBoundingClientRect();
-        if (first && Math.abs(first.left - 20) > 0.5) out.push({ check: name, selector: '.' + row.className.trim().split(/\s+/)[0], detail: `first item at ${Math.round(first.left)}px (20px)` });
+        // The page's text edge: the content column's left padding (20 on a phone; on an iPad the
+        // column is centred, so its edge moves with it).
+        const content = row.closest<HTMLElement>('.ds-content');
+        const edge = content ? content.getBoundingClientRect().left + parseFloat(getComputedStyle(content).paddingLeft) : 20;
+        if (first && Math.abs(first.left - edge) > 0.5) out.push({ check: name, selector: '.' + row.className.trim().split(/\s+/)[0], detail: `first item at ${Math.round(first.left)}px (${Math.round(edge)}px)` });
       }
       return out;
     }),

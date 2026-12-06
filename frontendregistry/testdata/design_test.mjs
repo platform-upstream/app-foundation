@@ -63,7 +63,7 @@ const { formatAmount, amountTone, MASKED_AMOUNT, sanitizeBrand, applyBrand, BRAN
 // Breakpoints and the box-over-page lightness step (Kit and matrix check)
 {
   const { BREAKPOINTS, breakpointOf, lightness, lightnessGap, BOX_GAP } = core;
-  assert.deepEqual(BREAKPOINTS, { narrow: 360, tablet: 744, desk: 900, split: 1024, wide: 1240 });
+  assert.deepEqual(BREAKPOINTS, { narrow: 360, tablet: 744, desk: 900, split: 1024, wide: 1240, xwide: 1600 });
   assert.equal(breakpointOf(320), 'phone');
   assert.equal(breakpointOf(820), 'tablet');
   assert.equal(breakpointOf(1180), 'split');

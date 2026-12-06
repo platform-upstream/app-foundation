@@ -14,8 +14,9 @@
     --brand-negative: #8f001c;
     --brand-page: #f7f6f2;
     --brand-surface: #ffffff;
+    /* Dark: the core stays (white on it 4.6:1), the indicator and text get lighter tones. */
     --brand-text-dark: #ff8f7c;
-    --brand-core-dark: #f0553b;
+    --brand-indicator-dark: #f0553b;
   }
   :root[data-brand='finance'] {
     --brand-core: #1f6feb;
@@ -55,6 +56,8 @@
     --brand-ink-subtle-dark: #8c8a83;
     --brand-line-dark: #3d3c39;
     --brand-fill-dark: #3a3a37;
+    /* The warm dark box is lighter than the module's: a lighter red keeps 4.5:1 on it. */
+    --brand-negative-dark: #ff7a70;
     /* App look over component tokens (no raw values): 40 px icon tiles. */
     --ds-ichip-size: var(--ds-ichip-size-md);
   }
@@ -66,7 +69,7 @@
     --brand-partner-end: #9fc3ff;
     --brand-text: #0b6457;
     --brand-soft: #dcf1ec;
-    --brand-core-dark: #2fb8a4;
+    --brand-indicator-dark: #2fb8a4;
     --brand-text-dark: #5fd3c0;
     --brand-font: 'Avenir Next', Avenir, 'Nunito Sans', 'Segoe UI', system-ui, sans-serif;
     --brand-font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;

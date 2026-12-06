@@ -326,7 +326,7 @@ test('docked tab bar: in the flow, opaque, full width, mark over the active icon
   expect(a.mark.content !== 'none' && a.mark.h >= 2.5 && a.mark.h <= 3.5 && a.mark.top === 0, `a 3 px mark at the top edge (${JSON.stringify(a.mark)})`).toBe(true);
   expect(a.mark.w >= a.iconW && a.mark.w <= a.iconW * 1.6, 'the mark is about as wide as the icon').toBe(true);
   expect(a.iconFill, 'the active icon stays outlined').toBe('none');
-  expect(a.minTab >= 56, 'each tab is a full-height target').toBe(true);
+  expect(a.minTab >= 49, 'each tab is a full-height target (the bar is 50, iOS 49)').toBe(true);
   expect(a.tabsCover, 'the tabs share the full width').toBe(true);
   expect(a.lens, 'no lens').toBe(false);
   await page.locator('.app-shell-main').evaluate((el) => el.scrollTo(0, 1500));
