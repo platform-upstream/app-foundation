@@ -67,6 +67,11 @@ reads only the levels before it; tests in `frontendregistry/design_test.go` hold
 | 2 Semantic | `--ds-space-*`, `--ds-radius-*`, `--ds-type-*`, `--ds-color-*`, `--ds-duration-*`, `--ds-ease-*`, `--ds-z-*`, `--ds-shadow-*`, `--ds-glass-*`, `--ds-text-scale` | the module; apps read them |
 | 3 Component | `--ds-<component>-*` (`--ds-row-height`, `--ds-ichip-size`, `--ds-tabbar-style` …) | the module; an app may override them with tokens |
 
+The length scale `--ds-size-*` has every whole px from 0 to 64 and every 4 px up to 128 (plus
+the layout widths): an app's own artwork (a week strip, a timeline, a chart) reads the step of its
+value. Spacing between things reads `--ds-space-*` (the 4 px grid), type `--ds-type-*`, radii
+`--ds-radius-*`; a size that is not on the scale is a sign to use the next step, not a `calc()`.
+
 `design.css` and the React code read levels 2 and 3 only: no literal length, duration, colour or
 decimal (breakpoints in `@media` excepted; they cannot read variables and are checked against
 `--ds-bp-*`).
@@ -98,7 +103,8 @@ and font names):
 | `--brand-soft`, `--brand-negative` | derived / neutral | optional |
 | `--brand-page`, `--brand-surface` | `#f2f3f6`, white | the page is a light tint, boxes (and in v1 the sidebar) are white with a line; the box must be at least 3.5 L* lighter than the page (dark: 6 L*; defaults `#0b0c0f` / `#1c1d22`), checked by the kit and the matrix (`lightnessGap`, `BOX_GAP` in `design-core.ts`) |
 | `--brand-accent-2`, `--brand-on-accent-2` (+ `-dark`) | ink, white (dark: light ink, dark text) | second accent: the main action's surface (primary button, chosen chip, the main action on a tinted tile) once `--brand-accent2: on`; the app colour keeps logo, links, counts, marks and the active tab (Paper: black button, red accent) |
-| `--brand-ink`, `--brand-ink-muted`, `--brand-ink-subtle`, `--brand-line`, `--brand-fill`, `--brand-raised` | neutral greys | warm or cool neutrals of a brand (Omni: warm) |
+| `--brand-ink`, `--brand-ink-muted`, `--brand-ink-subtle`, `--brand-line`, `--brand-fill` | neutral greys | warm or cool neutrals of a brand (Omni: warm) |
+| `--brand-raised` (+ `-dark`) | white (dark: lighter than the surface) | the floating layer only: toast, popover, menu, the capsule's lens (`--ds-color-bg-raised`). Not a second box tone: a box in a box takes `--ds-color-bg-nested`, a quiet fill inside a box `--ds-color-bg-fill` (at most two surface tones per screen) |
 | `--brand-*-dark` | derived | `core`, `on-core`, `text`, `indicator`, `soft`, `negative`, `surface`, `page`, `ink*`, `line`, `fill`, `raised` for dark mode. A lighter dark tone for marks goes into `indicator-dark`; `core-dark` keeps white text on it at 4.5:1 |
 | `--brand-shape`, `--brand-list`, `--brand-density` | `medium`, `flat`, `regular` | presets (below) |
 | `--brand-surfaces`, `--brand-sel`, `--brand-accent2`, `--brand-elevation` | `v1`, `tint`, `off`, `flat` | presets (below) |
@@ -206,6 +212,11 @@ in step with `data-theme`, whoever changes it; an app sets neither `color-scheme
    `<DesignKit theme={…} onThemeChange={…} extra={…} />` shows its mode switch only with these
    props (`extra`: the app's own content right after it, e.g. look switches) and
    writes through the app.
+
+**An app with its own theme switch** (no `profile` themes yet, e.g. a stored choice of its own):
+it writes `data-theme` (`light`, `dark` or `system`) on `<html>` before the first paint; that is all
+`design` reads. Keep the theme-color meta in step (or load `profile-theme.js`, which follows
+`data-theme` whoever writes it), and move to the profile store when the app adopts `themes`.
 
 Text size: `:root[data-text-size='large']` raises `--ds-text-scale` to `--ds-ratio-text-large`
 (1.1875, i.e. 16 → 19, roughly two steps of iOS Dynamic Type). Type and line heights grow,
@@ -482,7 +493,15 @@ The module draws the line here; the app keeps:
 
 ## Migrating an app
 
-1. `install -modules design`; add the CSS imports in the order above; add `src/brand.css`.
+1. `install -modules design` (or `sync` with `design` added to the app's module list): the
+   modules it requires (`sheet`, `toast`, `motion`, `touch`, `scroll-edges`, `pwa-shell`,
+   `phone-audit`) come with it, and `check` with the same list covers them. Add the CSS imports in
+   the order above; add `src/brand.css` (start from the lab's block for the brand,
+   `examples/design-lab/src/brand.css`, and its fonts in `src/fonts.css`). The module files compile
+   under `strict` and `noUncheckedIndexedAccess`.
+   Write the presets the brand file sets (`data-ds-shape`, `data-ds-head`, `data-ds-nav` …) also on
+   `<html>` in `index.html`: `applyPresets()` runs only once the `Sidebar` mounts, the attribute in
+   the HTML gives the first paint the right look and wins over the brand key.
 2. Replace the app's shell (top bar, tabs, more menu, sidebar) with `DesignShell` components in
    the `AppShell` slots.
 3. Replace lists, fields, sheets and states screen by screen with the building blocks; delete the

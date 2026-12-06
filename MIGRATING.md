@@ -3,8 +3,10 @@
 Compatible. New registry module `design` (handbook 0006): the shared design language as tokens,
 components, React building blocks, a kit page, `scripts/design-check.mjs` and phone-audit rules;
 contract in docs/design-language.md, reference app `examples/design-lab/`. Registry file changes
-in `pwa-shell`, `toast`, `profile` and `phone-audit`: `go tool frontend-registry sync` after the
-pin bump.
+in `pwa-shell`, `sheet`, `toast`, `pull-refresh`, `profile` and `phone-audit`: `go tool
+frontend-registry sync` after the pin bump. Every module file now compiles under
+`noUncheckedIndexedAccess` (the lab's `tsconfig.foundation.json` checks it): an app that switched
+the option off for the registry code may switch it on again.
 
 - `pwa-shell`: `AppShell` also publishes the footer slot's height as `--shell-footer-height` on
   `<html>` (0px without a footer). `shell.css` starts with the full layer order `@layer theme,
@@ -40,7 +42,16 @@ pin bump.
   app on it does once:
   - Dockerfile: add `design` to the `frontend-registry check -target … -modules …` line.
     `scripts/foundation-sync.sh` reads the modules from that line; without it Renovate never
-    syncs the design files and `check` does not cover them.
+    syncs the design files and `check` does not cover them. The modules `design` requires
+    (`sheet`, `toast`, `motion`, `touch`, `scroll-edges`, `pwa-shell`, `phone-audit`) are
+    installed and checked with it; listing them is not needed.
+  - Brand file: start from the lab's block of the app's brand (`examples/design-lab/src/brand.css`,
+    fonts in `src/fonts.css`) and put it on `:root` in `src/brand.css`. Presets the brand sets
+    (`--brand-shape`, `--brand-head`, `--brand-nav` …) also go on `<html>` in `index.html` as
+    `data-ds-*` attributes: `applyPresets()` runs when the `Sidebar` mounts, so without them the
+    first paint shows the defaults.
+  - Own geometry: `--ds-size-*` has every whole px from 0 to 64 and every 4 px up to 128; spacing
+    reads `--ds-space-*`, type `--ds-type-*`, radii `--ds-radius-*`.
   - CSS layers: the design CSS declares `@layer theme, base, foundation, design.tokens,
     design.brand, design.a11y, design.components;` (in `design-tokens.css` and at the top of
     `shell.css`). Tailwind v4 (`@import 'tailwindcss'`) fills `theme` and `base` (its preflight)

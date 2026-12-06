@@ -125,16 +125,18 @@ export function attachPullToRefresh(
     }
   };
   const start = (event: TouchEvent) => {
-    const ok = scroller.scrollTop <= 0 && event.touches.length === 1 && !busy && !dialogOpen(document);
-    y = ok ? event.touches[0].clientY : -1;
-    x = ok ? event.touches[0].clientX : 0;
+    const touch = event.touches[0];
+    const ok = touch !== undefined && scroller.scrollTop <= 0 && event.touches.length === 1 && !busy && !dialogOpen(document);
+    y = ok ? touch.clientY : -1;
+    x = ok ? touch.clientX : 0;
     intent = 'undecided';
   };
   const move = (event: TouchEvent) => {
     if (y < 0) return;
-    if (event.touches.length !== 1) return stop();
-    const dx = event.touches[0].clientX - x;
-    const dy = event.touches[0].clientY - y;
+    const touch = event.touches[0];
+    if (event.touches.length !== 1 || !touch) return stop();
+    const dx = touch.clientX - x;
+    const dy = touch.clientY - y;
     if (intent === 'undecided') intent = pullIntent(dx, dy, settings);
     if (intent === 'cancel') return stop();
     if (intent !== 'pull') return;

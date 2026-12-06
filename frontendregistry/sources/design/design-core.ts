@@ -165,7 +165,7 @@ export function parseColor(input: string): RGBA | null {
   const s = input.trim().toLowerCase();
   const hex = /^#([0-9a-f]{3,8})$/.exec(s);
   if (hex) {
-    let h = hex[1];
+    let h = hex[1] ?? '';
     if (h.length === 3 || h.length === 4) h = [...h].map((c) => c + c).join('');
     if (h.length !== 6 && h.length !== 8) return null;
     const n = (i: number) => parseInt(h.slice(i, i + 2), 16);
@@ -173,11 +173,12 @@ export function parseColor(input: string): RGBA | null {
   }
   const fn = /^rgba?\(([^)]+)\)$/.exec(s);
   if (fn) {
-    const parts = fn[1].split(/[\s,/]+/).filter(Boolean);
-    if (parts.length < 3) return null;
+    const parts = (fn[1] ?? '').split(/[\s,/]+/).filter(Boolean);
+    const [pr, pg, pb, pa] = parts;
+    if (pr === undefined || pg === undefined || pb === undefined) return null;
     const ch = (p: string) => (p.endsWith('%') ? (parseFloat(p) * 255) / 100 : parseFloat(p));
-    const alpha = parts[3] === undefined ? 1 : parts[3].endsWith('%') ? parseFloat(parts[3]) / 100 : parseFloat(parts[3]);
-    const c = { r: ch(parts[0]), g: ch(parts[1]), b: ch(parts[2]), a: alpha };
+    const alpha = pa === undefined ? 1 : pa.endsWith('%') ? parseFloat(pa) / 100 : parseFloat(pa);
+    const c = { r: ch(pr), g: ch(pg), b: ch(pb), a: alpha };
     return [c.r, c.g, c.b, c.a].every((x) => Number.isFinite(x)) ? c : null;
   }
   return null;
@@ -306,7 +307,7 @@ export function normalizeColor(css: string): string {
   ctx.clearRect(0, 0, 1, 1);
   ctx.fillStyle = css;
   ctx.fillRect(0, 0, 1, 1);
-  const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+  const [r = 0, g = 0, b = 0, a = 0] = ctx.getImageData(0, 0, 1, 1).data;
   return `rgba(${r}, ${g}, ${b}, ${Math.round((a / 255) * 1000) / 1000})`;
 }
 

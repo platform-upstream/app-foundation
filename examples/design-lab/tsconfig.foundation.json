@@ -1,0 +1,6 @@
+{
+  "//": "The module files alone under the strictest index rule an app may use (noUncheckedIndexedAccess): registry code must compile in every app's tsconfig.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noUncheckedIndexedAccess": true },
+  "include": ["src/foundation", "e2e/foundation"]
+}

@@ -85,8 +85,8 @@ export function phoneAudit(config: PhoneAuditConfig): void {
       }
     });
   }
-  if (!reducedMotion) return;
   const last = viewports[viewports.length - 1];
+  if (!reducedMotion || !last) return;
   test.describe(`phone ${last.name} reduced motion`, () => {
     // reducedMotion is a context option, not a test fixture: it goes through contextOptions.
     test.use({ ...phoneContextOptions(last, locale ? { locale } : {}), contextOptions: { reducedMotion: 'reduce' } });

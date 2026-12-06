@@ -172,9 +172,9 @@ export function sheetDragRelease(dy: number, velocity: number, threshold = 80): 
 
 /** Speed in px/ms of the last `window` ms of samples (finger positions over time). */
 export function dragVelocity(samples: ReadonlyArray<{ t: number; y: number }>, window = 100): number {
-  if (samples.length < 2) return 0;
   const last = samples[samples.length - 1];
   let first = samples[0];
+  if (samples.length < 2 || !last || !first) return 0;
   for (const sample of samples) {
     if (last.t - sample.t <= window) {
       first = sample;

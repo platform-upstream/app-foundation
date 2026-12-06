@@ -6,7 +6,7 @@
   "packageManager": "pnpm@12.23.0",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.foundation.json",
     "design-check": "node scripts/design-check.mjs --dir src",
     "registry-check": "cd ../.. && go run ./cmd/frontend-registry check --target examples/design-lab --modules design,profile,pwa",
     "registry-sync": "cd ../.. && go run ./cmd/frontend-registry sync --target examples/design-lab --modules design,profile,pwa",

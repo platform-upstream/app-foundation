@@ -107,7 +107,7 @@ export function toast(text: string, options: ToastOptions = {}): () => void {
   entries = [...entries, entry];
   while (entries.length > Math.max(1, config.max)) {
     const [oldest] = entries;
-    stop(oldest);
+    if (oldest) stop(oldest);
     entries = entries.slice(1);
   }
   start(entry);

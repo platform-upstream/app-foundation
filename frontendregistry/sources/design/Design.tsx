@@ -175,8 +175,8 @@ export function IconChip({ icon, text, color, fill, on, size, round, outline, lo
 export function initialsOf(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return '';
-  const first = [...words[0]][0] ?? '';
-  const last = words.length > 1 ? [...words[words.length - 1]][0] ?? '' : '';
+  const first = [...(words[0] ?? '')][0] ?? '';
+  const last = words.length > 1 ? [...(words[words.length - 1] ?? '')][0] ?? '' : '';
   return (first + last).toUpperCase();
 }
 
@@ -603,6 +603,7 @@ export function Tabs({ items, value, onChange, label, idBase }: { items: TabsIte
     if (next == null) return;
     e.preventDefault();
     const t = items[(next + items.length) % items.length];
+    if (!t) return;
     onChange(t.id);
     requestAnimationFrame(() => document.getElementById(`${base}-${t.id}`)?.focus());
   };
@@ -893,7 +894,7 @@ export function Spark({ values, area = false, zero = false, dot = true, label, c
   const y = (v: number) => 100 - ((v - min) / span) * 100;
   const line = values.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(2)},${y(v).toFixed(2)}`).join('');
   // left comes from the CSS: the line ends --ds-spark-end inside, the dot sits on that end
-  const end: Vars = { top: `${y(values[values.length - 1])}%` };
+  const end: Vars = { top: `${y(values[values.length - 1] ?? 0)}%` };
   return (
     <span className={cx('ds-spark', className)} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -1131,7 +1132,7 @@ export function ContextMenu({ label, groups, target, trigger, className }: Conte
     if (e.key === 'Tab') { close(); return; }
     if (next == null || items.length === 0) return;
     e.preventDefault();
-    items[(next + items.length) % items.length].focus();
+    items[(next + items.length) % items.length]?.focus();
   };
   return (
     <>

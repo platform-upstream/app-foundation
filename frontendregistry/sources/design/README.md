@@ -4,6 +4,10 @@ The shared design language of the first-party apps (direction F Kombi, balanced 
 handbook decision 0006). Contract and usage: `docs/design-language.md`. Reference app and device
 matrix: `examples/design-lab/`.
 
+Moving an app onto it: `docs/design-language.md` "Migrating an app" and the v1.23.0 entry of
+`MIGRATING.md`. The brand blocks to start from (Paper, Finance, Omni, Acme) are in
+`examples/design-lab/src/brand.css` and `src/fonts.css`; the kit (`/_kit`) shows what they give.
+
 | Source | Installed as |
 |---|---|
 | `tokens.css` | `src/foundation/design-tokens.css` |

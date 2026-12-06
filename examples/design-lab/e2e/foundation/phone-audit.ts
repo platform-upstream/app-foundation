@@ -569,7 +569,8 @@ async function coveredTargets(options: CoverOptions): Promise<Finding[]> {
       if (!area) continue;
       const w = area.right - area.left, h = area.bottom - area.top;
       const ix = Math.min(10, w / 4), iy = Math.min(10, h / 4);
-      const points = [[area.left + w / 2, area.top + h / 2], [area.left + ix, area.top + iy], [area.right - ix, area.bottom - iy]];
+      const centre: [number, number] = [area.left + w / 2, area.top + h / 2];
+      const points: Array<[number, number]> = [centre, [area.left + ix, area.top + iy], [area.right - ix, area.bottom - iy]];
       const covers: Element[] = [];
       for (const [x, y] of points) {
         const hit = document.elementFromPoint(x, y);
@@ -579,8 +580,8 @@ async function coveredTargets(options: CoverOptions): Promise<Finding[]> {
         state.set(el, { clear: true });
         continue;
       }
-      if (state.has(el)) continue;
       const cover = covers[0];
+      if (state.has(el) || !cover) continue;
       const where = step === 0 ? 'on load' : `after scrolling ${Math.round(box.scrollTop)}px`;
       const coverText = label(cover);
       state.set(el, {
@@ -590,7 +591,7 @@ async function coveredTargets(options: CoverOptions): Promise<Finding[]> {
           check: 'covered-target',
           selector: describe(el),
           text: label(el),
-          detail: `${where}, a tap at ${Math.round(points[0][0])},${Math.round(points[0][1])} lands on ${describe(cover)}${coverText ? ` ("${coverText}")` : ''}`,
+          detail: `${where}, a tap at ${Math.round(centre[0])},${Math.round(centre[1])} lands on ${describe(cover)}${coverText ? ` ("${coverText}")` : ''}`,
         },
       });
     }
@@ -710,7 +711,7 @@ async function sidewaysPan(page: Page, options: AuditOptions): Promise<Finding[]
   const href = page.url();
   // Swipe across a few rows of the page (upper content, middle, lower), both ways.
   for (const y of [0.35, 0.6, 0.8].map((f) => Math.round(size.height * f))) {
-    for (const [from, to] of [[0.85, 0.15], [0.15, 0.85]]) {
+    for (const [from, to] of [[0.85, 0.15], [0.15, 0.85]] as const) {
       await swipe(Math.round(size.width * from), Math.round(size.width * to), y);
       const after = await state();
       const way = from > to ? 'left' : 'right';

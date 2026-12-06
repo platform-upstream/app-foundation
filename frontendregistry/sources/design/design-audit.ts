@@ -71,7 +71,7 @@ export function designRules(): PlatformRule[] {
         // A ring is a shadow without offset that spreads (a frame); a line under a band is not.
         const ring = s.boxShadow !== 'none' && s.boxShadow.split(/,(?![^(]*\))/).some((shadow) => {
           const n = (shadow.replace(/(rgba?|color|oklab|oklch|lab|lch|hsla?)\([^)]*\)/g, '').match(/-?[\d.]+px/g) ?? []).map(parseFloat);
-          return n.length >= 4 && n[0] === 0 && n[1] === 0 && n[3] > 0;
+          return n.length >= 4 && n[0] === 0 && n[1] === 0 && (n[3] ?? 0) > 0;
         });
         return filled || framed || ring;
       };
@@ -155,6 +155,7 @@ export function designRules(): PlatformRule[] {
         for (let j = i + 1; j < boxes.length; j++) {
           const a = boxes[i];
           const b = boxes[j];
+          if (!a || !b) continue;
           if (a.el === b.el || a.el.contains(b.el) || b.el.contains(a.el) || a.layer !== b.layer) continue;
           const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
           const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
@@ -174,13 +175,13 @@ export function designRules(): PlatformRule[] {
         ctx.fillStyle = css;
         ctx.fillRect(0, 0, 1, 1);
         const d = ctx.getImageData(0, 0, 1, 1).data;
-        return [d[0], d[1], d[2], d[3] / 255];
+        return [d[0] ?? 0, d[1] ?? 0, d[2] ?? 0, (d[3] ?? 0) / 255];
       };
-      const lum = ([r, g, b]: number[]) => {
+      const lum = ([r = 0, g = 0, b = 0]: number[]) => {
         const f = (v: number) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
         return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
       };
-      const over = (top: number[], bottom: number[]) => top.slice(0, 3).map((v, i) => v * top[3] + bottom[i] * (1 - top[3]));
+      const over = (top: number[], bottom: number[]) => { const a = top[3] ?? 1; return top.slice(0, 3).map((v, i) => v * a + (bottom[i] ?? 0) * (1 - a)); };
       const background = (el: Element | null): number[] | null => {
         const layers: number[][] = [];
         for (let e = el; e; e = e.parentElement) {
@@ -191,7 +192,7 @@ export function designRules(): PlatformRule[] {
           if (c[3] >= 0.999) break;
         }
         let base = [255, 255, 255];
-        for (let i = layers.length - 1; i >= 0; i--) base = over(layers[i], base);
+        for (const layer of layers.reverse()) base = over(layer, base);
         return base;
       };
       const seen = new Set<Element>();
