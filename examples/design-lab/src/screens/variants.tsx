@@ -3,7 +3,7 @@
 import { Segment } from '../foundation/Design.js';
 import { VARIANTS, VARIANT_LABELS, type VariantKey, type Variants } from '../lab.js';
 
-export function LabVariants({ value, onChange, keys = (Object.keys(VARIANTS) as VariantKey[]).filter((k) => k !== 'tabaccent') }: {
+export function LabVariants({ value, onChange, keys = (Object.keys(VARIANTS) as VariantKey[]).filter((k) => k !== 'tabaccent' && k !== 'vt') }: {
   value: Variants;
   onChange: <K extends VariantKey>(key: K, v: Variants[K]) => void;
   keys?: VariantKey[];

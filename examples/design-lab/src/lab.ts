@@ -3,6 +3,7 @@
 // entries (the back gesture works); brand, theme and text size replace the current one.
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { applyPresets } from './foundation/design-core.js';
+import { viewTransition } from './foundation/motion.js';
 
 export const BRANDS = ['paper', 'finance', 'omni', 'acme'] as const;
 export const ROUTES = ['home', 'list', 'detail', 'form', 'sheets', 'states', 'kit'] as const;
@@ -25,12 +26,13 @@ export const VARIANTS = {
   shadow: ['off', 'on'],
   omnifilter: ['chips', 'tabs'],
   tabaccent: ['off', 'on'],
+  vt: ['off', 'page'],
 } as const;
 export type VariantKey = keyof typeof VARIANTS;
 export type Variants = { [K in VariantKey]: (typeof VARIANTS)[K][number] };
-/** The attribute on <html> for each switch (omnifilter and tabaccent are the lab's own: Omni's
+/** The attribute on <html> for each switch (omnifilter, tabaccent and vt are the lab's own: Omni's
  *  demo reads the one, the tab bar the other). */
-export const VARIANT_ATTR: Record<Exclude<VariantKey, 'omnifilter' | 'tabaccent'>, { attr: string; value?: (v: string) => string }> = {
+export const VARIANT_ATTR: Record<Exclude<VariantKey, 'omnifilter' | 'tabaccent' | 'vt'>, { attr: string; value?: (v: string) => string }> = {
   shape: { attr: 'data-ds-shape' },
   surface: { attr: 'data-ds-surface' },
   sel: { attr: 'data-ds-sel' },
@@ -46,6 +48,7 @@ export const VARIANT_LABELS: { [K in VariantKey]: { title: string; options: Reco
   shadow: { title: 'Box-Schatten', options: { off: 'Aus', on: 'An' } },
   omnifilter: { title: 'Omni-Filter', options: { chips: 'Chips', tabs: 'Reiter' } },
   tabaccent: { title: 'Akzent-Tab', options: { off: 'Aus', on: 'An' } },
+  vt: { title: 'Seitenübergang', options: { off: 'Aus', page: 'Seite' } },
 };
 
 export const BRAND_NAMES: Record<BrandId, string> = { paper: 'Paper', finance: 'Finance', omni: 'Omni', acme: 'Acme' };
@@ -145,6 +148,8 @@ export function useLab() {
       if (!state.set.has(k)) continue;
       root.setAttribute(attr, map ? map(value) : value);
     }
+    if (state.v.vt === 'page') root.dataset.labVt = 'page';
+    else delete root.dataset.labVt;
   }, [state.v, state.set, state.brand]);
   useEffect(() => {
     // Browser back closes the More sheet (it has no history entry of its own) and follows the URL
@@ -153,13 +158,19 @@ export function useLab() {
     return () => removeEventListener('popstate', back);
   }, []);
   const go = useCallback((route: Route) => {
-    setState((s) => {
-      if (s.route === route) return s;
-      const next = { ...s, route };
-      write(next, true);
-      return next;
-    });
-    document.querySelector('.app-shell-main')?.scrollTo(0, 0);
+    const change = () => {
+      setState((s) => {
+        if (s.route === route) return s;
+        const next = { ...s, route };
+        write(next, true);
+        return next;
+      });
+      document.querySelector('.app-shell-main')?.scrollTo(0, 0);
+    };
+    // ?vt=page: page changes in a view transition, the content named as an app names its page
+    // (Paper: `page`); the shell must stay above it and show the new state at once
+    if (document.documentElement.dataset.labVt === 'page') void viewTransition(change);
+    else change();
   }, []);
   const setVariant = useCallback(<K extends VariantKey>(key: K, value: Variants[K]) => {
     setState((s) => {

@@ -1170,4 +1170,21 @@
   /* Touch: pressed only */
   .ds-btn:is(.ds-btn--quiet, .ds-btn--danger-quiet):active, .ds-textaction:active, .ds-back:active, .ds-search__cancel:active { background: var(--ds-color-bg-pressed); }
   :is(.ds-back, .ds-capsule, .ds-search__cancel) { position: relative; }
+
+  /* Page changes in a view transition (motion viewTransition, or the app's own): the shell stays.
+     While a transition runs, the fixed shell parts get names of their own (only then: a standing
+     name makes them a stacking context, motion.css rule 5), so they leave the root snapshot. Their
+     groups sit above everything the page names (an app's `page` group is not clipped by the
+     scroller and would cover the bars), show the new state at once (no cross-fade: no ghost title,
+     no dock fading) and do not morph. The page's large title (one per page) goes the same way, so
+     the old and the new title never show on top of each other. The page itself may cross-fade
+     below them. */
+  :root:active-view-transition .app-shell > .ds-sidebar { view-transition-name: ds-sidebar; }
+  :root:active-view-transition .app-shell-column > .ds-topbar { view-transition-name: ds-topbar; }
+  :root:active-view-transition .app-shell-footer { view-transition-name: ds-footer; }
+  :root:active-view-transition .app-shell-nav { view-transition-name: ds-nav; }
+  :root:active-view-transition .app-shell-main .ds-largetitle { view-transition-name: ds-title; }
+  ::view-transition-group(ds-sidebar), ::view-transition-group(ds-topbar), ::view-transition-group(ds-footer), ::view-transition-group(ds-nav), ::view-transition-group(ds-title) { z-index: var(--ds-z-nav); animation: none; }
+  ::view-transition-old(ds-sidebar), ::view-transition-old(ds-topbar), ::view-transition-old(ds-footer), ::view-transition-old(ds-nav), ::view-transition-old(ds-title) { display: none; }
+  ::view-transition-new(ds-sidebar), ::view-transition-new(ds-topbar), ::view-transition-new(ds-footer), ::view-transition-new(ds-nav), ::view-transition-new(ds-title) { animation: none; }
 }

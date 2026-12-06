@@ -161,6 +161,11 @@ the option off for the registry code may switch it on again.
   - Segment options that size by their words (inline, small, any from 744) are at least
     `--ds-target` wide (44 on touch); an app's own min-width for "1M"-style labels can go. Own
     icon elements take `className="ds-i"` and are sized by the slot.
+  - View transitions: the shell (sidebar, top bar, footer, tab bar, the page's large title) gets
+    names of its own while a transition runs and shows the new state above the page at once.
+    Apps drop their own names and animations for shell parts (`rail`, `nav` …), keep naming only
+    their content (`page`, `main`), and drop standing names on marks inside the page (a segment
+    pill named `dx-tab` covers its label during the fade).
   - Phone audit: `designAudit({ ignore })` now leaves the ignored elements out of the `ds-*` rules
     too (an initial in a small circle of the app's own).
   - Breakpoints: an app's own breakpoints for "the shell has a sidebar" move to 900 (or

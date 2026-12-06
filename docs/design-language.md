@@ -271,6 +271,16 @@ Rules the components keep:
   `<PageProvider>{({ footer }) => <AppShell footer={footer} topBar={<PageTopBar />} …/>}</PageProvider>`.
   The bar lands in `.app-shell-footer` (above the tab bar, the content clears it), the handlers
   stay in the page: no save refs, no route checks in the shell. The lab's form route does this.
+- Page changes in a view transition (`viewTransition()` from `motion`, or the app's own): the
+  shell stays put. While a transition runs, the module names the sidebar (`ds-sidebar`), the top
+  bar (`ds-topbar`), the footer (`ds-footer`), the tab bar slot (`ds-nav`) and the page's large
+  title (`ds-title`, one per page); their groups sit above everything the page names, show the new
+  state at once and neither fade nor morph, so no old title shows through and no content shows
+  over the bars. An app names only its content (`:root:active-view-transition .frame
+  { view-transition-name: page }`, never the scroller, motion rule 5) and animates that. It does
+  not name, fade or morph the shell parts itself (an old `rail` or `nav` group goes), and does not
+  give a selection mark inside the page a standing name (a named pill becomes its own group above
+  the page and covers its own label while the page fades). Lab: `?vt=page`.
 - Views that are routes: `Tabs` whose items all carry `href` render a `nav` of links (the current
   one `aria-current="page"`, the same underline) instead of a tablist; pass `link` for the app's
   router link (`({ href, className, children, 'aria-current', onClick }) => <Link …/>`).

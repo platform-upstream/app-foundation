@@ -6,6 +6,8 @@
 // figures, the upright tablet, 320, the toast's fade.
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 
+type Shot = Awaited<ReturnType<Page['screenshot']>>;
+
 const BRANDS = ['paper', 'finance', 'omni', 'acme'] as const;
 const width = (info: TestInfo) => info.project.use.viewport?.width ?? 0;
 const touch = (info: TestInfo) => Boolean(info.project.use.hasTouch);
@@ -853,6 +855,64 @@ test.describe('figures, tables and heads', () => {
 });
 
 test.describe('behaviour', () => {
+  // Playwright's WebKit on Linux paints no live ::view-transition-new() of a named element (only the
+  // old images), so it shows neither the page's nor the shell's new state and cannot judge this.
+  test('a page change in a view transition: the shell stays above the named page, shows the new state at once, no second title', async ({ page }, info) => {
+    test.skip(info.project.use.browserName === 'webkit', 'WebKit (Linux build) paints no named new snapshots');
+    // Chromium judges both shells: its own width (sidebar) and a phone (dock)
+    for (const size of [info.project.use.viewport!, { width: 402, height: 874 }]) {
+    await page.setViewportSize(size);
+    const phone = size.width < 900;
+    await open(page, 'brand=paper&route=home&theme=light&bar=docked&vt=page');
+    const ok = await page.evaluate(() => typeof document.startViewTransition === 'function' && CSS.supports('selector(:active-view-transition)'));
+    test.skip(!ok, 'no view transitions here');
+    const shell = phone ? '.app-shell-nav' : '.app-shell > .ds-sidebar';
+    const regions = async () => {
+      // The nav (dock or sidebar) and the head (the large title with the band over it)
+      const boxes = await page.evaluate((sel) => [sel, '.ds-largetitle'].map((s) => {
+        const r = document.querySelector(s)!.getBoundingClientRect();
+        return { x: Math.round(r.x) + 1, y: Math.round(r.y) + 1, width: Math.round(r.width) - 2, height: Math.round(r.height) - 2 };
+      }), shell);
+      return Promise.all(boxes.map((clip) => page.screenshot({ clip, animations: 'allow' })));
+    };
+    await page.locator(phone ? '.ds-dock .ds-tab' : '.ds-sidebar__item').nth(1).click();
+    // Hold the transition in its middle
+    await page.waitForFunction(() => document.getAnimations().some((a) => (a.effect as KeyframeEffect | null)?.pseudoElement?.startsWith('::view-transition')));
+    const mid = await page.evaluate((sel) => {
+      for (const a of document.getAnimations()) { a.pause(); a.currentTime = 120; }
+      const html = document.documentElement;
+      const name = (s: string) => getComputedStyle(document.querySelector(s)!).viewTransitionName;
+      return {
+        active: html.matches(':active-view-transition'),
+        names: [name(sel), name('.app-shell-column > .ds-topbar'), name('.ds-largetitle')],
+        oldShown: ['ds-nav', 'ds-sidebar', 'ds-topbar', 'ds-title'].map((n) => getComputedStyle(html, `::view-transition-old(${n})`).display),
+        page: name('.app-shell-main > .ds-content'),
+      };
+    }, shell);
+    expect(mid.active).toBe(true);
+    expect(mid.names).toEqual([phone ? 'ds-nav' : 'ds-sidebar', 'ds-topbar', 'ds-title']);
+    expect(mid.page, 'the page named as an app names it').toBe('lab-page');
+    expect(mid.oldShown, 'the old shell is not shown').toEqual(['none', 'none', 'none', 'none']);
+    const during = await regions();
+    await page.evaluate(() => { for (const a of document.getAnimations()) a.finish(); });
+    await page.waitForFunction(() => !document.documentElement.matches(':active-view-transition'));
+    await page.waitForTimeout(150);
+    const after = await regions();
+    // Share of pixels that differ (anti-aliasing aside): 0 when the shell shows its new state alone
+    const differ = (a: Shot, b: Shot) => page.evaluate(async ([x, y]) => {
+      const load = async (d: string) => { const i = new Image(); i.src = `data:image/png;base64,${d}`; await i.decode(); return i; };
+      const [i1, i2] = await Promise.all([load(x), load(y)]);
+      const px = (i: HTMLImageElement) => { const c = new OffscreenCanvas(i.width, i.height); const g = c.getContext('2d')!; g.drawImage(i, 0, 0); return g.getImageData(0, 0, i.width, i.height).data; };
+      const [p1, p2] = [px(i1), px(i2)];
+      let n = 0;
+      for (let k = 0; k < p1.length; k += 4) if (Math.abs(p1[k]! - p2[k]!) + Math.abs(p1[k + 1]! - p2[k + 1]!) + Math.abs(p1[k + 2]! - p2[k + 2]!) > 48) n++;
+      return n / (p1.length / 4);
+    }, [a.toString('base64'), b.toString('base64')] as const);
+    expect(await differ(during[0]!, after[0]!), 'the nav shows its new state, opaque over the page').toBeLessThan(0.002);
+    expect(await differ(during[1]!, after[1]!), 'the head shows its new title only').toBeLessThan(0.002);
+    }
+  });
+
   test('a toast fades out before it goes', async ({ page }) => {
     await open(page, 'brand=finance&route=home&theme=light');
     await page.locator('.ds-textaction', { hasText: 'Alle gelesen' }).first().click();
