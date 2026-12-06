@@ -1,0 +1,9 @@
+/* Self-hosted fonts of the lab (not of the module): files come from the @fontsource-variable
+   packages (SIL Open Font License 1.1) and are bundled by Vite as woff2, so nothing loads from a
+   third-party host. Inter stands in for the system font on Linux (the module's stack names it
+   after SF, Segoe and Roboto); Manrope and Bricolage Grotesque are the Omni brand's faces.
+   An app does the same: import the package (or write @font-face with its own woff2) and name the
+   family in --brand-font / --brand-font-display in its brand file. */
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/manrope/wght.css';
+@import '@fontsource-variable/bricolage-grotesque/opsz.css';

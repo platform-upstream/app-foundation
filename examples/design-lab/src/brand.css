@@ -63,10 +63,14 @@
     --brand-nav: top;
     --brand-head: inside;
     --brand-content-max: 1376px;
-    --brand-font: Manrope, 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
-    --brand-font-display: 'Bricolage Grotesque', Manrope, 'Avenir Next', system-ui, sans-serif;
+    /* The app's own faces, self-hosted (src/fonts.css, OFL): Manrope for text, Bricolage
+       Grotesque for titles and figures; the platform stack behind them. */
+    --brand-font: 'Manrope Variable', Manrope, -apple-system, 'Segoe UI', Roboto, 'Inter Variable', 'Liberation Sans', sans-serif;
+    --brand-font-display: 'Bricolage Grotesque Variable', 'Manrope Variable', -apple-system, 'Segoe UI', Roboto, 'Liberation Sans', sans-serif;
+    --brand-font-numeric: var(--brand-font-display);
     /* App look over component tokens (no raw values): 40 px icon tiles, the ink pill. */
     --ds-ichip-size: var(--ds-ichip-size-md);
+    --ds-section-weight: var(--ds-weight-bold);
     --ds-nav-active-bg: var(--ds-color-text);
     --ds-nav-active-fg: var(--ds-color-bg-surface);
     --ds-nav-active-icon: light-dark(var(--ds-color-accent), var(--ds-color-text-on-accent));
@@ -81,8 +85,8 @@
     --brand-soft: #dcf1ec;
     --brand-indicator-dark: #2fb8a4;
     --brand-text-dark: #5fd3c0;
-    --brand-font: 'Avenir Next', Avenir, 'Nunito Sans', 'Segoe UI', system-ui, sans-serif;
-    --brand-font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+    --brand-font: 'Avenir Next', Avenir, 'Nunito Sans', 'Segoe UI', Roboto, 'Inter Variable', 'Liberation Sans', sans-serif;
+    --brand-font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Liberation Serif', serif;
     --brand-font-numeric: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
   }
   /* The lab's tab-bar switch (Mehr › Tab-Leiste): the component token wins over the brand's choice. */

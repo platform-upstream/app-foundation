@@ -61,7 +61,7 @@
   /* Rhythm: boxes (groups, key-value, panes, tables, AI place, figures) keep --ds-group-gap to the
      next box or section head; a head keeps --ds-section-to-group to its box. No component carries
      an outer margin of its own beyond these. */
-  .ds-content { padding: var(--ds-space-0) var(--ds-page-margin) var(--ds-space-32); }
+  .ds-content { container: ds-content / inline-size; padding: var(--ds-space-0) var(--ds-page-margin) var(--ds-space-32); }
   .ds-content > :first-child { margin-top: var(--ds-space-12); }
   .ds-largetitle + .ds-content > :first-child:not(.ds-search, .ds-chips-wrap, .ds-tabs-wrap) { margin-top: var(--ds-largetitle-gap); }
   :is(.ds-group, .ds-kv, .ds-pane, .ds-table-wrap, .ds-ki, .ds-suggest, .ds-figure, .ds-cols, .ds-split, .ds-layout, .ds-stats, .ds-tabs-wrap, .ds-chips-wrap, .ds-search, .ds-segment) + :is(.ds-group, .ds-kv, .ds-pane, .ds-table-wrap, .ds-ki, .ds-figure, .ds-cols, .ds-split, .ds-layout, .ds-stats, .ds-segment, .ds-field) { margin-top: var(--ds-group-gap); }
@@ -69,8 +69,8 @@
   /* Reading text and forms keep a measure on wide screens */
   .ds-measure { max-width: var(--ds-measure); }
 
-  /* Columns: as many as fit at --ds-cols-min (one on a phone, two on a tablet, two or three beside
-     the sidebar); each column holds sections with their boxes. */
+  /* Columns: as many as fit at --ds-cols-min 420 (one on a phone and a tablet; beside the sidebar
+     and a side column two from about 1600, one at 1440); each column holds sections with their boxes. */
   .ds-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ds-cols-min)), 1fr)); gap: var(--ds-group-gap) var(--ds-cols-gap); align-items: start; }
   .ds-cols > * { min-width: 0; }
   .ds-cols > * > .ds-section:first-child { margin-top: var(--ds-space-0); }
@@ -330,7 +330,7 @@
      amount edge of the rows below (the row's inner padding): one right edge for heads, end
      buttons, amounts and chevrons. */
   .ds-section { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: var(--ds-space-12); min-height: var(--ds-section-head); margin: var(--ds-section-gap) var(--ds-space-0) var(--ds-section-to-group); }
-  .ds-section h2 { display: flex; align-items: center; gap: var(--ds-space-8); min-width: 0; margin: 0; font-size: var(--ds-section-size); line-height: var(--ds-leading-14); font-weight: var(--ds-weight-semibold); letter-spacing: var(--ds-tracking-label); color: var(--ds-section-color); text-wrap: balance; }
+  .ds-section h2 { display: flex; align-items: center; gap: var(--ds-space-8); min-width: 0; margin: 0; font-size: var(--ds-section-size); line-height: var(--ds-leading-14); font-weight: var(--ds-section-weight); letter-spacing: var(--ds-tracking-label); color: var(--ds-section-color); text-wrap: balance; }
   .ds-section--lg h2 { font-family: var(--ds-font-display); font-size: var(--ds-type-22); line-height: var(--ds-leading-22); color: var(--ds-color-text); }
   .ds-section__end { display: flex; align-items: center; gap: var(--ds-action-gap); margin-left: auto; margin-right: var(--ds-row-pad); }
   .ds-section__end > :is(.ds-btn, .ds-headbtn, .ds-segment) { margin-block: calc((var(--ds-section-head) - var(--ds-control-sm)) / 2); }
@@ -786,7 +786,7 @@
   .ds-table-wrap { --edge-fade-end: var(--ds-space-32); overflow-x: auto; border-radius: var(--ds-group-radius); background: var(--ds-group-bg); box-shadow: var(--ds-group-ring); }
   .ds-table { width: 100%; border-collapse: collapse; font-size: var(--ds-type-14); font-variant-numeric: tabular-nums; }
   .ds-table :is(th, td) { height: var(--ds-table-row); padding: var(--ds-space-8) var(--ds-space-12); text-align: left; white-space: nowrap; }
-  .ds-table td.ds-table__wrap { white-space: normal; min-width: var(--ds-cols-min); }
+  .ds-table td.ds-table__wrap { white-space: normal; min-width: var(--ds-measure-min); }
   .ds-table :is(th, td):first-child { padding-left: var(--ds-row-pad); }
   .ds-table :is(th, td):last-child { padding-right: var(--ds-row-pad); }
   .ds-table th { color: var(--ds-color-text-muted); font-weight: var(--ds-weight-semibold); background: var(--ds-group-bg); }
@@ -908,10 +908,19 @@
   .ds-layout--start > .ds-layout__aside { order: -1; }
   .ds-layout > * > .ds-section:first-child, :is(.ds-layout, .ds-cols) > * > section:first-child > .ds-section:first-child { margin-top: var(--ds-space-0); }
   /* Sections stacked in a column keep the group gap between them */
-  :is(.ds-layout, .ds-cols) > * > * + * { margin-top: var(--ds-group-gap); }
+  :is(.ds-layout, .ds-cols) > * > * + *:not(.ds-section + *) { margin-top: var(--ds-group-gap); }
+  /* The side column comes beside the main once the main keeps a column of boxes beside it:
+     page width >= 1024 and the content (.ds-content, the query container) >= --ds-cols-min +
+     --ds-gutter + --ds-aside-w (800; 812 for the 372 start column; a test checks the sums). On a
+     1024 iPad beside the sidebar (736) it stays under the main; from 1180 beside the sidebar, from
+     1024 without one. */
   @media (width >= 1024px) {
-    .ds-layout:has(> .ds-layout__aside) { grid-template-columns: minmax(0, 1fr) var(--ds-aside-w); }
-    .ds-layout--start:has(> .ds-layout__aside) { grid-template-columns: var(--ds-aside-start-w) minmax(0, 1fr); }
+    @container ds-content (width >= 800px) {
+      .ds-layout:has(> .ds-layout__aside) { grid-template-columns: minmax(0, 1fr) var(--ds-aside-w); }
+    }
+    @container ds-content (width >= 812px) {
+      .ds-layout--start:has(> .ds-layout__aside) { grid-template-columns: var(--ds-aside-start-w) minmax(0, 1fr); }
+    }
   }
 
   /* ================= Split: list and detail side by side ================= */

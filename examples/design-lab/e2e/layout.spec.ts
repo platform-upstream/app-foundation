@@ -256,15 +256,22 @@ test.describe('layout', () => {
     for (const w of r.counts) expect(w, 'count is a small pill, not stretched').toBeLessThan(40);
   });
 
-  test('overview: main column and a 360 side column from 1024, the side column below on smaller screens', async ({ page }, info) => {
+  test('overview: a 360 side column beside the main once the main keeps a 420 column (content >= 800), else below', async ({ page }, info) => {
     for (const brand of ['paper', 'finance'] as const) {
       await open(page, `brand=${brand}&route=home&theme=light`);
       const r = await page.evaluate(() => {
         const main = document.querySelector('.ds-layout__main')!.getBoundingClientRect();
         const aside = document.querySelector('.ds-layout__aside')!.getBoundingClientRect();
-        return { main: { l: main.left, r: main.right, t: main.top, b: main.bottom }, aside: { l: aside.left, w: aside.width, t: aside.top } };
+        const c = document.querySelector('.ds-content') as HTMLElement;
+        const cs = getComputedStyle(c);
+        const inner = c.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        const v = (n: string) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n));
+        return { inner, sum: v('--ds-cols-min') + v('--ds-gutter') + v('--ds-aside-w'), main: { l: main.left, r: main.right, t: main.top, b: main.bottom }, aside: { l: aside.left, w: aside.width, t: aside.top } };
       });
-      if (width(info) >= 1024) {
+      // The container query's 800 is the token sum (gutter 20 below 1600; at 1600+ the content is far wider)
+      if (r.inner < 1000) expect(r.sum, 'cols-min + gutter + aside = 800').toBe(800);
+      if (width(info) >= 1024 && r.inner >= 800) {
+        expect(r.main.r - r.main.l, `${brand}: the main keeps a 420 column`).toBeGreaterThanOrEqual(419);
         expect(Math.abs(r.aside.w - 360), `${brand}: side column 360`).toBeLessThanOrEqual(1);
         expect(r.aside.l).toBeGreaterThan(r.main.r);
         expect(Math.abs(r.aside.t - r.main.t), 'both columns start at the same height').toBeLessThanOrEqual(1);
@@ -275,8 +282,47 @@ test.describe('layout', () => {
   test('overviews: two columns of boxes in the main column where there is room', async ({ page }, info) => {
     await open(page, 'brand=paper&route=home&theme=light');
     const cols = await page.$eval('.ds-cols', (c) => getComputedStyle(c).gridTemplateColumns.split(' ').length);
-    expect(cols).toBe(width(info) >= 1240 ? 2 : 1);
+    // Two columns only where each keeps 420 (--ds-cols-min): at 1440 the main column and the side column
+    expect(cols).toBe(width(info) >= 1600 ? 2 : 1);
   });
+
+  for (const brand of ['paper', 'finance', 'omni', 'acme']) {
+    test(`overview ${brand}: every section head keeps --ds-section-to-group to its box, with or without an action`, async ({ page }) => {
+      await open(page, `brand=${brand}&route=home&theme=light`);
+      const r = await page.evaluate(() => {
+        const want = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ds-section-to-group'));
+        const gaps: [string, number][] = [];
+        for (const h of document.querySelectorAll<HTMLElement>('.ds-section')) {
+          const next = h.nextElementSibling as HTMLElement | null;
+          if (!h.checkVisibility() || !next?.matches('.ds-group, .ds-kv')) continue;
+          // A head inside the box (Omni desktop) joins it: gap 0
+          const inside = getComputedStyle(h).backgroundColor !== 'rgba(0, 0, 0, 0)';
+          gaps.push([h.textContent ?? '', next.getBoundingClientRect().top - h.getBoundingClientRect().bottom - (inside ? 0 : want)]);
+        }
+        return gaps.filter(([, d]) => Math.abs(d) > 1);
+      });
+      expect(r).toEqual([]);
+    });
+  }
+
+  for (const brand of ['paper', 'finance', 'omni', 'acme']) {
+    test(`overview ${brand}: no cut meta line and no wrapped row title in the demo`, async ({ page }, info) => {
+      test.skip(narrow(info), 'beside the sidebar');
+      await open(page, `brand=${brand}&route=home&theme=light`);
+      const bad = await page.evaluate(() => {
+        const out: string[] = [];
+        for (const s of document.querySelectorAll<HTMLElement>('.ds-row__subtitle > span, .ds-row__meta-line > span')) {
+          if (s.checkVisibility() && s.scrollWidth > s.clientWidth + 1) out.push(`cut: ${s.textContent}`);
+        }
+        for (const t of document.querySelectorAll<HTMLElement>('.ds-row__title > span:last-child')) {
+          const lh = parseFloat(getComputedStyle(t).lineHeight);
+          if (t.checkVisibility() && t.getBoundingClientRect().height > lh * 1.5) out.push(`wraps: ${t.textContent}`);
+        }
+        return out;
+      });
+      expect(bad).toEqual([]);
+    });
+  }
 
   test('section heads inside the box (Omni) and the top bar instead of the sidebar, content centred', async ({ page }, info) => {
     test.skip(narrow(info), 'desktop only');

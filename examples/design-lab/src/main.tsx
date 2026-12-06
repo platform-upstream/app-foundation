@@ -13,6 +13,7 @@ import './foundation/toast.css';
 import './foundation/scroll-edges.css';
 import './foundation/design-tokens.css';
 import './foundation/design.css';
+import './fonts.css';
 import './brand.css';
 import './app.css';
 

@@ -5,9 +5,15 @@ import { toast } from '../foundation/toast.js';
 import {
   Group, Row, SectionHead, StatBand, KiPlace, IconChip, Amount, Spark, Button, TextAction, Initials, ChipRow, Chip, Tabs,
   SuggestCard, MonthHead, DayHead, Status, Segment, Search, Hero, KeyValue, Progress, Field, Stamp, ContextMenu, EmptyState,
-  useStoredToggle, CalendarLead, PageLead, Figure, ViewSwitch, Table, SplitView, PageLayout, useBreakpoint,
+  useStoredToggle, Icon, registerIcons, CalendarLead, PageLead, Figure, ViewSwitch, Table, SplitView, PageLayout, useBreakpoint,
 } from '../foundation/Design.js';
 import { madeUpRows } from '../lab.js';
+
+// Two weather glyphs the module does not ship (Lucide, ISC, like the module's set)
+registerIcons({
+  cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+  cloudRain: '<path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/>',
+});
 
 export type HeroRef = RefObject<HTMLHeadingElement | null>;
 interface ListProps { open: () => void }
@@ -73,7 +79,7 @@ export function PaperHome({ open }: ListProps) {
         <section>
           <SectionHead title="Paper ist aufgefallen" />
           <Group>
-            <Row title="Hausrat-Police endet bald" subtitle="Kündigungsfrist 31. Dezember" lead={<IconChip icon="shield" color={2} />} meta="in 25 Tagen" onClick={open} />
+            <Row title="Hausrat endet bald" subtitle="Frist 31. Dezember" lead={<IconChip icon="shield" color={2} />} meta="in 25 Tagen" onClick={open} />
             <Row title="Zwei Rechnungen doppelt" subtitle="Example Energie AG" lead={<IconChip icon="alert" color={3} />} onClick={open} />
           </Group>
         </section>
@@ -173,9 +179,31 @@ export function PaperDetail({ titleRef }: { titleRef: HeroRef }) {
 
 const PERIODS = [{ value: '1m', label: '1 M' }, { value: '1y', label: '1 J' }, { value: '5y', label: '5 J' }, { value: 'all', label: 'Alles' }];
 
+const DAILY = [
+  { t: 'Alle Buchungen', s: '32 ungelesen', unread: true, icon: 'inbox' },
+  { t: 'Vorgemerkt', s: '2 noch nicht gebucht', v: -255, icon: 'clock' },
+  { t: 'Verrechnungskonto Broker', v: 5470 },
+  { t: 'Beispielbank Giro', v: 3140, unread: true },
+  { t: 'Verrechnungskonto Direktbank', v: 1700 },
+  { t: 'USD-Konto Broker', v: -931 },
+  { t: 'Gemeinschaftskonto', s: 'Stand 30.11.2026', v: 640, unread: true },
+  { t: 'CHF-Konto Direktbank', v: 338 },
+  { t: 'Privatkonto Bergbank', v: 313 },
+  { t: 'USD-Konto Direktbank', v: 272 },
+  { t: 'Kreditkarte Beispiel', s: 'Stand 30.11.2026', v: -125 },
+] as const;
+const SAVINGS = [
+  { t: 'Tagesgeld Beispielbank', s: '2,1 % Zins', v: 4210 },
+  { t: 'Muster P2P Plattform', v: 3133 },
+  { t: 'Sparkonto Kinder', s: 'zwei Konten', v: 1215 },
+  { t: 'Notgroschen', s: 'Ziel 6’000', v: 500 },
+] as const;
+
 export function FinanceHome({ open }: ListProps) {
   const [view, setView] = useState('uebersicht');
   const [period, setPeriod] = useState('1y');
+  // Like the app today: all account groups in the main column (everyday, savings, depot and
+  // pension), the month's free budget and the next payments beside it.
   return (
     <>
       <ViewSwitch label="Sichten" value={view} onChange={setView} items={[{ id: 'uebersicht', label: 'Übersicht' }, { id: 'konten', label: 'Konten' }, { id: 'depot', label: 'Depot' }, { id: 'plan', label: 'Plan' }]} />
@@ -187,30 +215,55 @@ export function FinanceHome({ open }: ListProps) {
             <Spark values={[3, 4, 3.5, 5, 5.5, 6.2, 7, 8.4, 9.6]} area label="Verlauf 12 Monate" />
           </Figure>
           <section>
-            <SectionHead title="Alltagskonten" action={<TextAction icon="check" onClick={() => toast('Alle gelesen')}>Alle gelesen</TextAction>} total={<Amount value={10817} decimals={0} />} />
+            <SectionHead title="Alltagskonten" action={<TextAction icon="check" onClick={() => toast('Alle gelesen')}>Alle gelesen</TextAction>} total={<Amount value={10816} decimals={0} />} />
             <Group>
-              <Row title="Alle Buchungen" subtitle="32 ungelesen" unread lead={<IconChip icon="inbox" color="neutral" size="md" />} onClick={open} />
-              <Row title="Vorgemerkt" subtitle="2 noch nicht gebucht" lead={<IconChip icon="clock" color="neutral" outline size="md" />} value={<Amount value={-255} decimals={0} />} onClick={open} />
-              <Row title="Verrechnungskonto Broker" lead={<IconChip icon="chart" color={8} size="md" />} value={<Amount value={5471} decimals={0} />} onClick={open} />
-              <Row title="Beispielbank" unread lead={<IconChip icon="target" color={5} size="md" />} value={<Amount value={3140} decimals={0} />} onClick={open} />
-              <Row title="USD-Konto Broker" lead={<IconChip icon="chart" color={8} size="md" />} value={<Amount value={-931} decimals={0} tone="negative" />} onClick={open} />
+              {DAILY.map((r) => (
+                <Row key={r.t} title={r.t} subtitle={'s' in r ? r.s : undefined} unread={'unread' in r}
+                  lead={'icon' in r ? <IconChip icon={r.icon} color="neutral" outline={r.icon === 'clock'} size="md" /> : <Initials name={r.t} />}
+                  value={'v' in r ? <Amount value={r.v} decimals={0} tone={r.v < 0 && r.t !== 'Vorgemerkt' ? 'negative' : undefined} /> : undefined} onClick={open} />
+              ))}
+            </Group>
+          </section>
+          <section>
+            <SectionHead title="Sparen" total={<Amount value={9058} decimals={0} />} />
+            <Group>
+              {SAVINGS.map((r) => <Row key={r.t} title={r.t} subtitle={'s' in r ? r.s : undefined} lead={<Initials name={r.t} />} value={<Amount value={r.v} decimals={0} />} onClick={open} />)}
+            </Group>
+          </section>
+          <section>
+            <SectionHead title="Depot und Vorsorge" total={<Amount value={150663} decimals={0} />} />
+            <Group>
+              <Row title="Depot Broker" subtitle="5 ETF · Kurse bis 06.12.2026" lead={<IconChip icon="chart" color={8} size="md" />} value={<Amount value={98420} decimals={0} />} meta="+1,2 % heute" metaTone="positive" onClick={open} />
+              <Row title="Pensionskasse Beispiel" subtitle="Stand 31.12.2025" lead={<IconChip icon="landmark" color="neutral" size="md" />} value={<Amount value={41980} decimals={0} />} onClick={open} />
+              <Row title="Säule 3a Beispiel" subtitle="2 Konten" lead={<IconChip icon="piggy" color="neutral" size="md" />} value={<Amount value={10263} decimals={0} />} onClick={open} />
             </Group>
           </section>
         </>}
         aside={<>
           <section>
-            <SectionHead title="Budget November" />
+            <SectionHead title="Dezember, noch frei" action={<TextAction onClick={() => toast('Monat')}>Monat</TextAction>} />
             <Group>
-              <li className="lab-pad"><Progress value={0.62} label="Budget" text="62 %" /></li>
-              <li className="lab-pad"><Progress value={0.94} tone="warning" label="Essen" text="94 %" /></li>
+              <li className="lab-pad lab-budget">
+                <Amount value={1251} unit="€" hero decimals={0} />
+                <p className="lab-muted">von 1’867 €, Durchschnitt 6 Monate</p>
+                <Progress value={616 / 1867} label="Ausgegeben" text="616 € ausgegeben" />
+              </li>
             </Group>
           </section>
           <section>
-            <SectionHead title="Nächste Zahlungen" count={3} />
+            <SectionHead title="Nächste Zahlungen" count={3} action={<TextAction onClick={() => toast('Verträge')}>Verträge</TextAction>} />
             <Group>
-              <Row title="Miete" subtitle="1. Januar" lead={<CalendarLead month="Jan" day="1" label="1. Januar" />} value={<Amount value={-1850} decimals={0} />} onClick={open} />
-              <Row title="Krankenkasse" subtitle="5. Januar" lead={<CalendarLead month="Jan" day="5" label="5. Januar" />} value={<Amount value={-412} decimals={0} />} onClick={open} />
-              <Row title="Strom" subtitle="10. Januar" lead={<CalendarLead month="Jan" day="10" label="10. Januar" />} value={<Amount value={-86} decimals={0} />} onClick={open} />
+              <Row title="Kita Beispiel" subtitle="monatlich" lead={<CalendarLead month="Dez" day="9" label="9. Dezember" />} value={<Amount value={-180} decimals={0} />} meta="in 3 Tagen" onClick={open} />
+              <Row title="Streamingdienst" subtitle="monatlich" lead={<CalendarLead month="Dez" day="9" label="9. Dezember" />} value={<Amount value={-14} decimals={0} />} meta="in 3 Tagen" onClick={open} />
+              <Row title="Musikschule Beispiel" subtitle="monatlich" lead={<CalendarLead month="Dez" day="11" label="11. Dezember" />} value={<Amount value={-64} decimals={0} />} meta="in 5 Tagen" onClick={open} />
+            </Group>
+          </section>
+          <section>
+            <SectionHead title="Budget Dezember" />
+            <Group>
+              <li className="lab-pad"><Progress value={0.33} label="Lebensmittel" text="Lebensmittel 33 %" /></li>
+              <li className="lab-pad"><Progress value={0.94} tone="warning" label="Ausgehen" text="Ausgehen 94 %" /></li>
+              <li className="lab-pad"><Progress value={0.12} label="Mobilität" text="Mobilität 12 %" /></li>
             </Group>
           </section>
         </>} />
@@ -294,30 +347,80 @@ export function FinanceDetail({ titleRef }: { titleRef: HeroRef }) {
 
 // ---------------------------------------------------------------- Omni
 
+const WEEK = [['Mo', '30'], ['Di', '1'], ['Mi', '2'], ['Do', '3'], ['Fr', '4'], ['Sa', '5'], ['So', '6']] as const;
+
 export function OmniHome({ open }: ListProps) {
   const [tab, setTab] = useState('alle');
-  // Like the app today: the day on the left (372), the rest on the right; neutral icon tiles.
+  const [done, setDone] = useState<Record<string, boolean>>({ strom: true, geschenke: true });
+  const flip = (k: string) => (v: boolean) => setDone((d) => ({ ...d, [k]: v }));
+  // Like the app today: the day on the left (372: the day's timeline, weather, the week), the rest
+  // on the right (review, next week, agenda, mail); neutral icon tiles. Made-up data only.
   return (
     <PageLayout start
       aside={<>
         <section>
-          <SectionHead title="Sonntag, 6. Dezember" />
-          <Group>
-            <Row title="3° bedeckt" subtitle="Nachmittag trocken, abends Regen" lead={<IconChip icon="sun" color="neutral" />} />
-            <Row title="Kalenderwoche 49" subtitle="4 Termine, 6 Aufgaben" lead={<IconChip icon="calendar" color="neutral" />} />
+          <SectionHead title="Der Tag" count="jetzt 11:09" />
+          <Group className="lab-daygroup">
+            <Row title="Teamsitzung Quartalsplanung" subtitle="Büro" lead={<span className="lab-time">Ganztägig</span>} onClick={open} />
+            <Row title="Schwimmkurs" subtitle="Hallenbad Beispiel" lead={<span className="lab-time">Ganztägig</span>} onClick={open} />
+            <Row title={<span className="lab-now">Jetzt</span>} lead={<span className="lab-time lab-time--now">11:09</span>} />
+            <Row title="2 Std 30 Min frei" lead={<span className="lab-time">13:00</span>} meta="bis 15:30" metaTone="warning" />
+            <Row title="Elternabend" subtitle="Schule Beispiel" lead={<span className="lab-time">18:00</span>} onClick={open} />
+            <Row title="1 Std 30 Min frei" lead={<span className="lab-time">19:30</span>} meta="bis 21:00" metaTone="warning" />
           </Group>
         </section>
-        <KiPlace busy={false} onClick={() => toast('Vorschläge')}>Omni hat 3 Vorschläge für heute</KiPlace>
+        <section>
+          <SectionHead title="Wetter" />
+          <Group>
+            <li className="lab-pad">
+              <div className="lab-weather"><Icon name="cloudRain" /><span className="lab-weather__temp">7°</span><span><strong>Regen</strong><span className="lab-muted">11° / 3°, Regen 60 %</span></span></div>
+              <ol className="lab-days" aria-label="Die nächsten Tage">
+                {[['Mo', 'cloud', '10°'], ['Di', 'cloudRain', '9°'], ['Mi', 'cloud', '8°'], ['Do', 'sun', '6°']].map(([d, i, t]) => (
+                  <li key={d}><span>{d}</span><span><Icon name={i} />{t}</span></li>
+                ))}
+              </ol>
+            </li>
+          </Group>
+        </section>
+        <section>
+          <SectionHead title="KW 49" count="30. Nov – 6. Dez" />
+          <Group>
+            <li className="lab-pad">
+              <ol className="lab-week" aria-label="Diese Woche">
+                {WEEK.map(([d, n]) => <li key={d} aria-current={n === '6' ? 'date' : undefined}><span>{d}</span><span>{n}</span></li>)}
+              </ol>
+              <p className="lab-muted">4 Termine, 6 Aufgaben, 2 erledigt</p>
+            </li>
+          </Group>
+        </section>
       </>}
       main={<>
         <Tabs label="Sichten" value={tab} onChange={setTab} items={[{ id: 'alle', label: 'Alle', count: 12 }, { id: 'ich', label: 'Ich' }, { id: 'fam', label: 'Familie' }, { id: 'arbeit', label: 'Arbeit' }, { id: 'haus', label: 'Haus' }, { id: 'auto', label: 'Auto' }]} />
+        <KiPlace busy={false} onClick={() => toast('Vorschläge')}>Omni hat 3 Vorschläge für heute</KiPlace>
+        <section>
+          <SectionHead title="Rückblick KW 49" count="3 offen" action={<Button variant="secondary" size="small" onClick={() => toast('Durchgehen')}>Durchgehen</Button>} />
+          <Group>
+            <Row title="Steuererklärung 2025 einreichen" subtitle="Belege für die Nebenkosten fehlen" lead={<IconChip icon="file" color="neutral" />} meta="Frist Freitag" metaTone="warning" onClick={open} />
+            <Row title="Autoservice-Termin vereinbaren" subtitle="Garage Beispiel" lead={<IconChip icon="fuel" color="neutral" />} onClick={open} />
+            <Row title="Offerte für die Dachrinne einholen" subtitle="zwei Firmen angefragt" lead={<IconChip icon="house" color="neutral" />} onClick={open} />
+          </Group>
+        </section>
+        <section>
+          <SectionHead title="Deine nächste Woche" count="7.–13. Dez" action={<Button variant="primary" size="small" icon="target" onClick={() => toast('Als Fokus')}>Als Fokus</Button>} />
+          <Group>
+            <Row title="Stromanbieter wechseln" subtitle="Drei Offerten vergleichen" check={{ checked: !!done.strom, onChange: flip('strom') }} />
+            <Row title="Weihnachtsgeschenke planen" subtitle="Liste für die Familie schreiben" check={{ checked: !!done.geschenke, onChange: flip('geschenke') }} />
+            <Row title="Winter vorbereiten" subtitle="Heizung entlüften, Gartenschlauch versorgen" check={{ checked: !!done.winter, onChange: flip('winter') }} />
+            <Row title="Velo in den Service bringen" subtitle="aus KW 48" check={{ checked: !!done.velo, onChange: flip('velo') }} />
+          </Group>
+        </section>
         <div className="ds-cols">
           <section>
             <SectionHead title="Agenda" count={3} />
             <Group>
               <Row title="Zahnarzt" subtitle={['09:30', 'Praxis Beispiel']} lead={<IconChip icon="calendar" color="neutral" />} end={<Status tone="warning">bald</Status>} onClick={open} />
-              <Row title="Steuererklärung abgeben" subtitle="Frist Freitag" lead={<IconChip icon="file" color="neutral" />} meta="2 Tage" metaTone="warning" onClick={open} />
               <Row title="Paket abholen" subtitle="Post Beispielstrasse" lead={<IconChip icon="basket" color="neutral" />} onClick={open} />
+              <Row title="Elternabend" subtitle={['18:00', 'Schule Beispiel']} lead={<IconChip icon="users" color="neutral" />} onClick={open} />
             </Group>
           </section>
           <section>
@@ -325,6 +428,7 @@ export function OmniHome({ open }: ListProps) {
             <Group>
               <Row title="Example Verein" subtitle="Einladung zur Versammlung" unread lead={<Initials name="Example Verein" />} meta="08:12" onClick={open} />
               <Row title="Acme AG" subtitle="Ihre Bestellung ist unterwegs" lead={<Initials name="Acme AG" />} meta="gestern" onClick={open} />
+              <Row title="Beispiel Schule" subtitle="Elternbrief Dezember" unread lead={<Initials name="Beispiel Schule" />} meta="Mo" onClick={open} />
             </Group>
           </section>
         </div>

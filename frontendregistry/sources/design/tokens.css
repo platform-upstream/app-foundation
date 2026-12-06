@@ -80,9 +80,12 @@
     --brand-line-dark: var(--ds-night-line);
     --brand-fill-dark: var(--ds-night-fill);
     --brand-raised-dark: var(--ds-night-glass); /* above the surface: lighter than it */
-    /* Fonts: platform and app level. System font by default; an app may load its own (@font-face in
-       its brand file) and name it here. Line heights are fixed px per size, not tied to a font. */
-    --brand-font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro', 'Segoe UI Variable', 'Segoe UI', Roboto, 'Helvetica Neue', 'Inter', sans-serif;
+    /* Fonts: platform and app level. System font by default (SF on Apple, Segoe on Windows, Roboto
+       on Android); on Linux, where none of them exist, Inter if the app ships it, then Noto or
+       Liberation Sans, never the wide DejaVu that a bare sans-serif picks there. An app loads its
+       own font (@font-face in its brand file or a self-hosted package) and names it here.
+       Line heights are fixed px per size, not tied to a font. */
+    --brand-font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro', 'Segoe UI Variable', 'Segoe UI', Roboto, 'Helvetica Neue', 'Inter Variable', Inter, 'Noto Sans', 'Liberation Sans', Arial, sans-serif;
     --brand-font-display: var(--brand-font);  /* large title, sheet title, hero figures */
     --brand-font-numeric: var(--brand-font);  /* amounts and figures (always tabular) */
     --brand-font-adjust: none;                /* font-size-adjust for a font with a small x-height */
@@ -150,6 +153,7 @@
     --ds-size-360: 360px;
     --ds-size-372: 372px;
     --ds-size-380: 380px;
+    --ds-size-420: 420px;
     --ds-size-440: 440px;
     --ds-size-480: 480px;
     --ds-size-640: 640px;
@@ -535,6 +539,10 @@
     --ds-bp-split: 1024px;
     --ds-bp-wide: 1240px;
     --ds-bp-xwide: 1600px;
+    /* Container widths (.ds-content): the side column needs --ds-cols-min + --ds-gutter + --ds-aside-w
+       (420 + 20 + 360), the start column 372 instead of 360 (a test checks both sums) */
+    --ds-cq-aside: 800px;
+    --ds-cq-aside-start: 812px;
 
     /* ================= 3. Component ================= */
     /* Icons */
@@ -662,7 +670,9 @@
     --ds-form-max: var(--ds-size-760);              /* forms and settings */
     --ds-measure: var(--ds-size-640);               /* reading text (about 72 characters) */
     --ds-capsule-max: var(--ds-size-480);           /* the tab bar's items on a tablet */
-    --ds-cols-min: var(--ds-size-360);              /* .ds-cols: a column at least this wide */
+    --ds-cols-min: var(--ds-size-420);              /* .ds-cols: a column of boxes at least this wide (rows keep
+                                                       title, meta and amount on one line each) */
+    --ds-measure-min: var(--ds-size-360);           /* a readable narrow column: wrapping table cell, form field */
     --ds-cols-gap: var(--ds-gutter);
     --ds-split-list: var(--ds-size-380);            /* split "narrow": the list beside the detail */
     --ds-split-ratio: minmax(0, 1fr) minmax(0, 1.12fr); /* split "wide": rich rows (Omni inbox) */
@@ -695,6 +705,7 @@
     --ds-section-to-group: var(--ds-space-8);
     --ds-section-color: var(--ds-color-text);
     --ds-section-size: var(--ds-type-16);
+    --ds-section-weight: var(--ds-weight-semibold);
     --ds-section-gap: var(--ds-group-gap);
     --ds-stats-line: none;                  /* a hairline under the figure band: off */
     --ds-figure-color: var(--ds-color-text-accent);

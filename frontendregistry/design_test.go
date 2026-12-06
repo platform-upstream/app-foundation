@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -68,9 +69,34 @@ func TestDesignComponentsUseTokensOnly(t *testing.T) {
 	if len(bp) != 6 {
 		t.Fatalf("expected six breakpoint tokens (narrow, tablet, desk, split, wide, xwide), got %v", bp)
 	}
+	// Container widths (--ds-cq-*): each is the sum of the columns it makes room for.
+	cq := map[string]bool{}
+	px := func(name string) int {
+		m := regexp.MustCompile(`--ds-` + name + `:\s*var\(--ds-size-(\d+)\)`).FindStringSubmatch(tokens)
+		if m == nil {
+			t.Fatalf("tokens.css: --ds-%s is not a --ds-size-* token", name)
+		}
+		n, _ := strconv.Atoi(m[1])
+		return n
+	}
+	gutter := 20 // --ds-gutter below 1600 (--ds-space-20); the container query only matters there
+	for _, m := range regexp.MustCompile(`--ds-cq-([\w-]+):\s*(\d+)px;`).FindAllStringSubmatch(tokens, -1) {
+		cq[m[2]] = true
+		v, _ := strconv.Atoi(m[2])
+		side := px("aside-w")
+		if m[1] == "aside-start" {
+			side = px("aside-start-w")
+		}
+		if want := px("cols-min") + gutter + side; v != want {
+			t.Errorf("tokens.css: --ds-cq-%s is %d, cols-min + gutter + side column is %d", m[1], v, want)
+		}
+	}
+	if len(cq) != 2 {
+		t.Errorf("expected two container width tokens (--ds-cq-aside, --ds-cq-aside-start), got %v", cq)
+	}
 	for _, m := range regexp.MustCompile(`\((?:min-|max-)?width\s*(?:[<>]=?|:)\s*(\d+)px\)`).FindAllStringSubmatch(css, -1) {
-		if _, ok := bp[m[1]]; !ok {
-			t.Errorf("components.css: condition width %spx is not a --ds-bp-* token", m[1])
+		if _, ok := bp[m[1]]; !ok && !cq[m[1]] {
+			t.Errorf("components.css: condition width %spx is not a --ds-bp-* or --ds-cq-* token", m[1])
 		}
 	}
 	// The JS constants (useBreakpoint, Sheet) carry the same numbers.
@@ -113,8 +139,8 @@ func TestDesignTokenLevels(t *testing.T) {
 	}
 	literal := regexp.MustCompile(`#[0-9a-fA-F]{3,8}\b|(?:^|[^\w-])(?:rgba?|hsla?|oklch)\(|(?:^|[^\w.-])\d*\.?\d+(?:px|rem|ms)\b`)
 	for _, m := range decl.FindAllStringSubmatch(stripComments(raw[semantic:end]), -1) {
-		if strings.HasPrefix(m[1], "--ds-bp-") {
-			continue // media queries cannot read variables; components.css repeats them (tested)
+		if strings.HasPrefix(m[1], "--ds-bp-") || strings.HasPrefix(m[1], "--ds-cq-") {
+			continue // media and container queries cannot read variables; components.css repeats them (tested)
 		}
 		for _, found := range literal.FindAllString(m[2], -1) {
 			if regexp.MustCompile(`^\D*0(px|ms)$`).MatchString(found) {

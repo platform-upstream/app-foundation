@@ -118,6 +118,32 @@ at most); `applyBrand` sets them on `<html>`, writes the presets as attributes a
 because inline style wins. Fonts named there must exist on the device or be served by the
 platform; the module ships none.
 
+### Fonts
+
+The module's stack is the system font: SF on Apple, Segoe on Windows, Roboto on Android; on Linux,
+where none exists, `Inter Variable`/`Inter` if the app ships it, then Noto Sans, Liberation Sans,
+Arial (a bare `sans-serif` there picks the wide DejaVu). An app with its own face self-hosts it
+(no third-party font host) and names it in its brand file:
+
+```css
+/* either a package (bundled by Vite as woff2, OFL fonts from @fontsource-variable/*) */
+@import '@fontsource-variable/manrope/wght.css';
+/* or @font-face with the app's own files */
+@font-face { font-family: 'Example Sans'; src: url('./fonts/example-sans.woff2') format('woff2'); font-weight: 300 800; font-display: swap; }
+
+@layer design.brand {
+  :root[data-brand='omni'] {
+    --brand-font: 'Manrope Variable', -apple-system, 'Segoe UI', Roboto, 'Liberation Sans', sans-serif;
+    --brand-font-display: 'Bricolage Grotesque Variable', 'Manrope Variable', -apple-system, sans-serif;
+    --brand-font-numeric: var(--brand-font-display);
+  }
+}
+```
+
+Keep a platform stack behind the face, use `font-display: swap`, and keep the line heights (fixed
+px per size, not tied to the font). The lab does exactly this in `src/fonts.css` (Inter as the
+Linux stand-in for the system font, Manrope and Bricolage Grotesque for Omni).
+
 ### Presets
 
 Some brand choices switch whole token blocks; CSS cannot switch on a variable's value in every
@@ -261,14 +287,21 @@ measured against the current apps):
 
 - Breakpoints (tokens `--ds-bp-*`, JS `BREAKPOINTS`): 360 narrow, 744 tablet (centred column 720,
   sheets as dialogs), 900 desk (sidebar or top bar, page head with actions, no tab bar), 1024 split
-  (side column, list beside detail), 1240 wide (two columns of boxes in the main column), 1600 xwide.
+  (side column, list beside detail), 1240 wide, 1600 xwide. Container widths `--ds-cq-aside` 800 and `--ds-cq-aside-start` 812 (on `.ds-content`) are the column sums the side column needs.
 - **Content edge A** = sidebar + `--ds-page-pad` (24 at 900–1239, 32, 40 from 1600). Title, tabs,
   figures and boxes all start on A; content up to `--brand-content-max` (1360), the rest of the
   window stays free on the right (not centred, so the edge does not move with the window).
 - **Page head**: title 28 in a 56 px head, actions on the right (text buttons, one kind).
 - **Overview**: `PageLayout` main `1fr` + side column `--ds-aside-w` (360), gap `--ds-gutter`
-  (20, 24 from 1600), from 1024; below, the side column follows the main. Without side content the
+  (20, 24 from 1600), from 1024 once the main keeps a 420 column beside it (`.ds-content` is the
+  query container: content >= 800, so from 1180 beside the sidebar, from 1024 without one); below,
+  the side column follows the main. Without side content the
   main takes the full width. `start` puts a 372 side column on the left (Omni today).
+- **Columns of boxes** (`.ds-cols`): a second column only where each keeps `--ds-cols-min` (420),
+  so a row keeps its title, meta line and amount on one line each. Beside the sidebar and a side
+  column that is from about 1600; at 1440 the main column holds the boxes one under the other
+  (most urgent first) and the side column stays beside it. A matrix test checks the demo
+  overviews at every desktop width: no cut meta line, no wrapped row title.
 - **List and detail**: `SplitView` from 1024; `narrow` = list 380 + detail (min 480; where that leaves the detail less than half, as on a 1024 iPad beside the sidebar, the list gives way), `wide` =
   `1fr : 1.12fr`. The detail is a box beside the list, the shown entry carries `selected`; below
   1024 the detail is a pushed page.
