@@ -56,7 +56,7 @@ test.describe('Omni like the app today', () => {
     else await expect(page.locator('.ds-sidebar').getByRole('button', { name: 'KI', exact: true })).toBeVisible();
   });
 
-  test('"Kein Fokus diese Woche" with "Fokus wählen" and "Meine Woche planen", buttons by content', async ({ page }) => {
+  test('"Kein Fokus diese Woche" with "Fokus wählen" and "Meine Woche planen": by content, stacked full and equal on a phone', async ({ page }, info) => {
     await open(page, 'brand=omni&route=home&theme=light');
     const card = page.locator('section', { has: page.getByText('Kein Fokus diese Woche', { exact: true }) });
     const pick = card.getByRole('button', { name: 'Fokus wählen' });
@@ -65,7 +65,12 @@ test.describe('Omni like the app today', () => {
     await expect(pick).toBeVisible();
     await expect(plan).toBeVisible();
     const [p, box] = await Promise.all([pick.boundingBox(), card.locator('.ds-group').boundingBox()]);
-    expect(p!.width, 'not full width').toBeLessThan(box!.width - 40);
+    const q = await plan.boundingBox();
+    if (width(info) < 744) {
+      // Abnahme Fund 9: stacked buttons on a phone are one width, the box's inner width
+      expect(Math.abs(p!.width - q!.width), 'stacked buttons equal').toBeLessThanOrEqual(1);
+      expect(p!.width, 'full width in the box').toBeGreaterThan(box!.width - 48);
+    } else expect(p!.width, 'not full width').toBeLessThan(box!.width - 40);
   });
 
   test('next week: no filled button in the head, the actions are the box foot', async ({ page }) => {

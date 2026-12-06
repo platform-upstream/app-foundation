@@ -495,12 +495,12 @@ test.describe('round 2, module follow-ups', () => {
     if (width(info) < 744) expect(r!.mainTop).toBeLessThan(r!.asideTop);
   });
 
-  test('2560: a box, a table or the split detail stops at --ds-group-max (1200); the kit too', async ({ page }, info) => {
+  test('2560: a box or a table stops at --ds-group-max (1200); the kit too (the split detail grows: Abnahme Fund 2)', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop-chromium-1920', 'one desktop run');
     await page.setViewportSize({ width: 2560, height: 1440 });
     for (const q of [...BRANDS.map((b) => `brand=${b}&route=list`), 'brand=finance&route=kit', 'brand=paper&route=home']) {
       await open(page, `${q}&theme=light`);
-      const widths = await page.$$eval('.ds-group, .ds-table-wrap, .ds-split__detail', (els) => els.filter((e) => !e.closest('.ds-kit-mode, .ds-sheet')).map((e) => Math.round(e.getBoundingClientRect().width)));
+      const widths = await page.$$eval('.ds-group, .ds-table-wrap', (els) => els.filter((e) => !e.closest('.ds-kit-mode, .ds-sheet')).map((e) => Math.round(e.getBoundingClientRect().width)));
       expect(widths.length, q).toBeGreaterThan(0);
       expect(Math.max(...widths), `${q}: ${widths.join(', ')}`).toBeLessThanOrEqual(1201);
     }

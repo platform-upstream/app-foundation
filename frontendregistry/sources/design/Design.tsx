@@ -640,8 +640,28 @@ export interface SegmentProps<T extends string> {
 export function Segment<T extends string>({ options, value, onChange, label, small, inline, wide, className }: SegmentProps<T>) {
   const index = Math.max(0, options.findIndex((o) => o.value === value));
   const style: Vars = { '--ds-seg-n': options.length, '--ds-seg-i': index };
+  const track = useRef<HTMLDivElement>(null);
+  // Options may differ in width (a phone sizes them by their words): the thumb takes the chosen
+  // option's measured place; without script it falls back to equal parts.
+  useLayoutEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    const place = () => {
+      const btn = el.querySelectorAll<HTMLElement>('.ds-segment__option')[index];
+      if (!btn) return;
+      const inset = parseFloat(getComputedStyle(el).paddingLeft) || 0;
+      el.style.setProperty('--ds-seg-x', `${btn.offsetLeft - inset}px`);
+      el.style.setProperty('--ds-seg-w', `${btn.offsetWidth}px`);
+    };
+    place();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(place);
+    ro.observe(el);
+    for (const b of el.querySelectorAll('.ds-segment__option')) ro.observe(b);
+    return () => ro.disconnect();
+  }, [index, options.length]);
   return (
-    <div className={cx('ds-segment', small && 'ds-segment--sm', inline && 'ds-segment--inline', wide && 'ds-segment--wide', className)} role="group" aria-label={label} style={style}>
+    <div ref={track} className={cx('ds-segment', small && 'ds-segment--sm', inline && 'ds-segment--inline', wide && 'ds-segment--wide', className)} role="group" aria-label={label} style={style}>
       <span className="ds-segment__thumb" aria-hidden="true" />
       {options.map((o) => (
         <button key={o.value} type="button" className="ds-segment__option" aria-pressed={o.value === value} onClick={() => onChange(o.value)}><span className="ds-segment__label">{o.label}</span></button>
@@ -1346,6 +1366,10 @@ export interface TableColumn<R> {
   /** The column's width from the tokens (--ds-col-*); without it the column shares the rest.
    *  Fixed widths make two tables of one kind line up. */
   width?: 'date' | 'amount' | 'short' | 'medium';
+  /** The column steps aside on a narrow table so the title keeps --ds-col-title-min: 1 below
+   *  --ds-cq-table-1 (740), 2 below --ds-cq-table-2 (620). Its data belongs elsewhere too (the
+   *  detail, a side column). */
+  drop?: 1 | 2;
 }
 
 /** A table in a box (wide screens; a phone shows the same data as rows). The head stays in view
@@ -1354,14 +1378,14 @@ export function Table<R>({ columns, rows, rowKey, label, onRow, className }: { c
   return (
     <div className={cx('ds-table-wrap', className)}>
       <table className="ds-table" aria-label={label}>
-        <colgroup>{columns.map((c) => <col key={c.id} data-width={c.width} />)}</colgroup>
+        <colgroup>{columns.map((c) => <col key={c.id} data-width={c.width} data-drop={c.drop} />)}</colgroup>
         <thead>
-          <tr>{columns.map((c) => <th key={c.id} scope="col" data-num={c.num ? '' : undefined}>{c.head}</th>)}</tr>
+          <tr>{columns.map((c) => <th key={c.id} scope="col" data-num={c.num ? '' : undefined} data-drop={c.drop}>{c.head}</th>)}</tr>
         </thead>
         <tbody>
           {rows.map((r) => (
             <tr key={rowKey(r)} data-clickable={onRow ? '' : undefined} onClick={onRow ? () => onRow(r) : undefined}>
-              {columns.map((c) => <td key={c.id} data-num={c.num ? '' : undefined} className={c.wrap ? 'ds-table__wrap' : undefined}>{c.cell(r)}</td>)}
+              {columns.map((c) => <td key={c.id} data-num={c.num ? '' : undefined} data-drop={c.drop} className={c.wrap ? 'ds-table__wrap' : undefined}>{c.cell(r)}</td>)}
             </tr>
           ))}
         </tbody>
@@ -1386,12 +1410,15 @@ export function SplitView({ list, detail, detailOnly, label, variant = 'narrow',
  *  the split breakpoint, one column below it (the side column under the main). Leave `aside` out
  *  when it has nothing: the main column then takes the whole width. `start`: the side column on
  *  the left (372; Omni today). `variant="detail"`: the reading column at its measure (72ch) and a
- *  wider facts column (360 to 520). */
-export function PageLayout({ main, aside, start, variant = 'overview', className }: { main: ReactNode; aside?: ReactNode; start?: boolean; variant?: 'overview' | 'detail'; className?: string }) {
+ *  wider facts column (360 to 520); `extra` (detail only) a third block: under the facts beside
+ *  the main, and a column of its own on a very wide content (--ds-cq-detail-3, 27"): history,
+ *  links, a preview. In a SplitView detail the detail's own width counts. */
+export function PageLayout({ main, aside, extra, start, variant = 'overview', className }: { main: ReactNode; aside?: ReactNode; extra?: ReactNode; start?: boolean; variant?: 'overview' | 'detail'; className?: string }) {
   return (
     <div className={cx('ds-layout', start && 'ds-layout--start', variant === 'detail' && 'ds-layout--detail', className)}>
       <div className="ds-layout__main">{main}</div>
       {aside != null && <aside className="ds-layout__aside">{aside}</aside>}
+      {extra != null && variant === 'detail' && <div className="ds-layout__extra">{extra}</div>}
     </div>
   );
 }

@@ -54,8 +54,8 @@
 .lab-empty { display: grid; gap: var(--ds-space-12); }
 .lab-empty > p { margin: 0; max-width: var(--ds-measure); }
 .lab-actions { display: flex; flex-wrap: wrap; gap: var(--ds-space-8); }
-/* A box's foot (Group foot): a count on the right */
-.lab-boxfoot__count { margin-inline-start: auto; font-size: var(--ds-type-14); font-variant-numeric: tabular-nums; }
+/* A phone: the two buttons one under the other, equally wide */
+@media (max-width: 743px) { .lab-actions { display: grid; } }
 /* Omni's head tools on a desktop: the AI button beside the profile */
 .lab-headtools { display: flex; align-items: center; gap: var(--ds-space-8); }
 /* The round-2 switches: a label over each segment; two or three columns where there is room */

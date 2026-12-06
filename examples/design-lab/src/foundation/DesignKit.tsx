@@ -162,7 +162,9 @@ export function DesignKit({ logo, title = 'Kit', titleRef, theme, onThemeChange,
           <ContrastTable checks={darkChecks} label="Dunkel" />
         </div>
 
+        {/* Swatches and chips stand in a box: on a tinted page (Omni's sand) they keep their edges */}
         <H>Marke und Rollen</H>
+        <div className="ds-pane">
         <ul className="ds-swatches">
           <Swatch token="--ds-color-accent" label="core" />
           <Swatch token="--ds-color-energy-1" label="partner" />
@@ -177,8 +179,9 @@ export function DesignKit({ logo, title = 'Kit', titleRef, theme, onThemeChange,
           <Swatch token="--ds-color-negative" label="negative" />
           <Swatch token="--ds-color-positive" label="positive" />
         </ul>
+        </div>
         <H>Datenfarben und Icon-Chips</H>
-        <div className="ds-actions--row">
+        <div className="ds-pane ds-actions--row">
           {chipColors.map((c) => <IconChip key={c} icon="tag" color={c} label={`data-${c}`} />)}
           <IconChip icon="tag" color="neutral" label="neutral" />
           <IconChip text="AM" color={5} round label="Monogramm" />

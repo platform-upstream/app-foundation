@@ -166,6 +166,7 @@
     --ds-size-120: 120px;
     --ds-size-128: 128px;
     --ds-size-180: 180px;
+    --ds-size-200: 200px;
     --ds-size-220: 220px;
     --ds-size-240: 240px;
     --ds-size-320: 320px;
@@ -589,6 +590,16 @@
        (420 + 20 + 360), the start column 372 instead of 360 (a test checks both sums) */
     --ds-cq-aside: 800px;
     --ds-cq-aside-start: 812px;
+    /* A table (.ds-table-wrap) keeps its title column at --ds-col-title-min: columns with
+       drop="1" step aside below date + medium + short + amount + title (740), drop="2" below that
+       sum without the short column (620) */
+    --ds-cq-table-1: 740px;
+    --ds-cq-table-2: 620px;
+    /* A detail with a third column (PageLayout `extra`): measure + two side columns + two gutters */
+    --ds-cq-detail-3: 1400px;
+    /* A detail head (.ds-hero) with actions: title at --ds-col-title-min + gap + actions at most
+       --ds-aside-w (200 + 24 + 360); narrower, the actions go under the head */
+    --ds-cq-hero: 584px;
 
     /* ================= 3. Component ================= */
     /* Icons */
@@ -655,6 +666,7 @@
     --ds-pagelead-width: var(--ds-size-36);
     --ds-pagelead-height: var(--ds-size-48);
     --ds-pagelead-mark: var(--ds-color-accent); /* the first line of the page preview */
+    --ds-pagelead-bg: light-dark(var(--ds-gray-0), color-mix(in oklab, var(--brand-surface-dark), var(--ds-night-1000) var(--ds-alpha-6))); /* paper white; in dark a dimmed sheet a step over the box */
     --ds-dot-size: var(--ds-size-8);
     --ds-swipe-action: var(--ds-size-84);
     --ds-month-height: var(--ds-size-44);
@@ -735,7 +747,8 @@
                                                        title, meta and amount on one line each) */
     --ds-measure-min: var(--ds-size-360);           /* a readable narrow column: wrapping table cell, form field */
     --ds-cols-gap: var(--ds-gutter);
-    --ds-split-list: var(--ds-size-380);            /* split "narrow": the list beside the detail */
+    --ds-split-list: var(--ds-size-440);            /* split "narrow": the list beside the detail, up to this wide (it gives way first) */
+    --ds-split-list-full: var(--ds-size-480);       /* from 2400: the list a bit wider, the detail takes the rest */
     --ds-split-ratio: minmax(0, 1fr) minmax(0, 1.12fr); /* split "wide": rich rows (Omni inbox) */
     --ds-detail-min: var(--ds-size-480);
     --ds-table-row: var(--ds-size-40);
@@ -745,6 +758,7 @@
     --ds-col-amount: var(--ds-size-128);
     --ds-col-short: var(--ds-size-120);
     --ds-col-medium: var(--ds-size-180);
+    --ds-col-title-min: var(--ds-size-200);         /* the column without a width (the title) never narrower */
     /* Fields side by side (FieldRow): a column at least this wide */
     --ds-fieldrow-min: var(--ds-size-220);
     --ds-sidebar-width: var(--ds-size-240);

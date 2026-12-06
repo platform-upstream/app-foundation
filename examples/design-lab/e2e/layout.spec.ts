@@ -326,12 +326,15 @@ test.describe('top bar and detail head', () => {
           tools: document.querySelectorAll('.ds-topbar__tools .ds-btn').length,
           heights: acts.map((b) => Math.round(b.height)),
           titleBottom: title.bottom, actsTop: Math.min(...acts.map((b) => b.top)),
+          heroW: document.querySelector('.ds-hero')!.getBoundingClientRect().width, titleTop: title.top,
         };
       });
       expect(Math.abs(r.back - r.a), 'back starts on the content edge').toBeLessThanOrEqual(1);
       expect(r.tools, 'no buttons at the window edge of the top bar').toBe(0);
       expect(r.heights.length, 'Teilen, Später, Erledigt').toBe(3);
-      expect(r.actsTop, 'actions at the title block, not above it').toBeLessThan(r.titleBottom);
+      // Beside the title when the head has room (--ds-cq-hero 584), else right under the title block
+      if (r.heroW >= 584) expect(r.actsTop, 'actions at the title block, not above it').toBeLessThan(r.titleBottom);
+      else expect(r.actsTop, 'actions under the title').toBeGreaterThanOrEqual(r.titleBottom);
       expect(head.length).toBeGreaterThan(0);
       for (const h of [...r.heights, ...head]) expect(Math.abs(h - head[0]), `detail actions ${r.heights} and page head ${head}`).toBeLessThanOrEqual(1);
     });
@@ -346,6 +349,8 @@ test.describe('top bar and detail head', () => {
       const d = detail.getBoundingClientRect();
       const title = document.querySelector('.ds-split__detail .ds-hero__title')!.getBoundingClientRect();
       const acts = [...document.querySelectorAll('.ds-hero__actions .ds-btn')].map((b) => b.getBoundingClientRect());
+      const hero = document.querySelector('.ds-split__detail .ds-hero')!.getBoundingClientRect();
+      const measure = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ds-measure')) || 640;
       const li = document.querySelector('.ds-row[aria-current]')!.closest('li')!;
       const after = getComputedStyle(li, '::after');
       const dot = li.querySelector('.ds-dot')!.getBoundingClientRect();
@@ -353,6 +358,7 @@ test.describe('top bar and detail head', () => {
       const month = document.querySelector('.ds-split__list .ds-monthhead')!;
       const group = month.nextElementSibling!;
       return {
+        heroL: hero.left, heroR: hero.right, heroW: hero.width, measure, titleBottom: document.querySelector('.ds-split__detail .ds-hero__title')!.getBoundingClientRect().bottom,
         end: d.right - parseFloat(dcs.paddingRight), acts: acts.map((a) => ({ r: a.right, l: a.left, h: a.height, t: a.top })), titleLeft: title.right, titleTop: title.top,
         search: document.querySelector('.ds-largetitle__actions .ds-btn')!.getBoundingClientRect().height,
         dot: { l: dot.left, r: dot.right }, lead: lead.left, ringColor: after.boxShadow,
@@ -361,10 +367,16 @@ test.describe('top bar and detail head', () => {
       };
     });
     expect(r.acts.length).toBe(2);
-    expect(Math.abs(r.acts[r.acts.length - 1].r - r.end), 'actions end on the detail box edge').toBeLessThanOrEqual(1);
+    // Abnahme Fund 5: the head ends on the box edge or at the reading measure, never further
+    expect(r.heroR, 'head within the detail box').toBeLessThanOrEqual(r.end + 1);
+    expect(r.heroW, 'head at most the measure').toBeLessThanOrEqual(r.measure + 1);
+    const beside = r.heroW >= 584; // --ds-cq-hero: title at its minimum + gap + actions
+    if (beside) expect(Math.abs(r.acts[r.acts.length - 1].r - r.heroR), 'actions end on the head edge').toBeLessThanOrEqual(1);
+    else expect(Math.abs(Math.min(...r.acts.map((a) => a.l)) - r.heroL), 'actions under the head, on its left').toBeLessThanOrEqual(1);
     for (const a of r.acts) {
       expect(Math.abs(a.h - r.search), 'standard (page-head) height').toBeLessThanOrEqual(1);
-      expect(a.t, 'in the head, not under the title').toBeLessThan(r.titleTop + 8);
+      if (beside) expect(a.t, 'on the title row, not under the title').toBeLessThan(r.titleTop + 8);
+      else expect(a.t, 'under the title').toBeGreaterThanOrEqual(r.titleBottom);
     }
     // Round 2: the chosen entry is a quiet tint, the ink ring (2 px) only for the keyboard (:focus-visible)
     const ring = parseFloat(r.ringColor.match(/([\d.]+)px inset/)?.[1] ?? '0');
@@ -524,14 +536,15 @@ test.describe('layout', () => {
     expect(r.dark, 'chosen tab an ink pill').toBe(true);
   });
 
-  test('list and detail side by side from 1024 (narrow: list 380; wide: about 1 : 1.12), the list alone below', async ({ page }, info) => {
+  test('list and detail side by side from 1024 (narrow: list 440; wide: about 1 : 1.12), the list alone below', async ({ page }, info) => {
     await open(page, 'brand=paper&route=list&theme=light');
     const wide = width(info) >= 1024;
     expect(await page.locator('.ds-split__detail').isVisible()).toBe(wide);
     if (!wide) return;
     const [list, detail] = await Promise.all([page.locator('.ds-split__list').boundingBox(), page.locator('.ds-split__detail').boundingBox()]);
-    // A 380 list; where that would leave the detail less than half (a 1024 iPad beside the sidebar) the list gives way
-    if (detail!.width > 480) expect(Math.abs(list!.width - 380), 'narrow split: a 380 list').toBeLessThanOrEqual(1);
+    // A 440 list (Abnahme Fund 7: titles and chips whole at 1440); where that would leave the detail
+    // less than half (an iPad beside the sidebar) the list gives way
+    if (detail!.width > 480) expect(Math.abs(list!.width - 440), 'narrow split: a 440 list').toBeLessThanOrEqual(1);
     else expect(Math.abs(detail!.width - list!.width), 'the detail keeps at least half').toBeLessThanOrEqual(21);
     expect(await page.locator('main#main-content').evaluate((m) => m.scrollWidth <= m.clientWidth + 1), 'no side scroll').toBe(true);
     expect(await page.locator('.ds-split__list .ds-row[aria-current]').count(), 'the shown entry is marked').toBe(1);

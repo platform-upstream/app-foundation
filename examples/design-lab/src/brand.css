@@ -34,7 +34,7 @@
     --brand-partner-end: #ffb98a;
     --brand-text: #986100;
     --brand-on-core: #1e1915;
-    --brand-indicator: #bf8200;
+    --brand-indicator: #b47b00; /* 3.2:1 on the sand page, 3.6:1 on white */
     --brand-soft: #fcf1dc;
     --brand-page: #f3efe7;
     --brand-surface: #ffffff;
@@ -64,6 +64,8 @@
     --brand-nav: top;
     --brand-head: inside;
     --brand-content-max: 1376px;
+    /* Rounder than the others, as the app today (panels 18, buttons 12): the soft preset 14 / 10 */
+    --brand-shape: soft;
     /* The app's own faces, self-hosted (src/fonts.css, OFL): Manrope for text, Bricolage
        Grotesque for titles and figures; the platform stack behind them. */
     --brand-font: 'Manrope Variable', Manrope, -apple-system, 'Segoe UI', Roboto, 'Inter Variable', 'Liberation Sans', sans-serif;

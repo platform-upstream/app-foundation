@@ -6,7 +6,7 @@ import { toast } from './foundation/toast.js';
 import { TopBar, LargeTitle, Logo, HeadButton, TabBar, MoreSheet, Sidebar, SidebarProfile, useLargeTitle, type TabItem, type MoreTile } from './foundation/DesignShell.js';
 import { DesignKit } from './foundation/DesignKit.js';
 import { Group, Row, SectionHead, Button, Initials, Icon, Segment, Avatar, ActionBar, Toasts, useBreakpoint } from './foundation/Design.js';
-import { BRAND_NAMES, BRAND_LOGOS, ROUTES, routeTitle, routeIcon, useLab, type BrandId, type Route } from './lab.js';
+import { BRAND_NAMES, BRAND_LOGOS, ROUTES, SCREEN_NAMES, routeTitle, routeIcon, useLab, type BrandId, type Route } from './lab.js';
 import { PaperHome, PaperList, PaperDetail, FinanceHome, FinanceList, FinanceDetail, OmniHome, OmniList, OmniDetail, AcmeHome, AcmeList, AcmeDetail, type HeroRef } from './screens/brands.js';
 import { FormScreen, SheetsScreen, StatesScreen } from './screens/situations.js';
 import { LabVariants } from './screens/variants.js';
@@ -151,7 +151,8 @@ export function App() {
               // A top bar (Omni) holds the main destinations only, as the app does today
               { id: 'app', items: (['home', 'list', 'form', 'sheets', 'states', 'kit'] as const).map((id) => ({ id, label: routeTitle(brand, id), icon: routeIcon(brand, id), current: route === id || (id === 'list' && isDetail), onClick: () => go(id), ...sideCount(id) })) },
             ] : [
-              { id: 'app', items: (['home', 'list', 'detail'] as const).map((id) => ({ id, label: routeTitle(brand, id), icon: routeIcon(brand, id), current: route === id, onClick: () => go(id), ...sideCount(id) })) },
+              // The detail under a short name (a sidebar entry is never cut: "Stromrechnung", not "Stromrechnung De…")
+              { id: 'app', items: (['home', 'list', 'detail'] as const).map((id) => ({ id, label: id === 'detail' ? SCREEN_NAMES[brand].detail.short ?? routeTitle(brand, id) : routeTitle(brand, id), icon: routeIcon(brand, id), current: route === id, onClick: () => go(id), ...sideCount(id) })) },
               // Not "Ablage": Paper's list is called that (owner point 32)
               { id: 'places', title: 'Bereiche', items: MORE_PLACES.map((p) => ({ id: p.id, label: p.label, icon: p.icon, onClick: () => toast(p.label), ...('count' in p ? { count: p.count, countLabel: p.countLabel } : {}) })) },
               { id: 'lab', title: 'Situationen', items: ROUTES.filter((id): id is Exclude<Route, 'home' | 'list' | 'detail'> => !['home', 'list', 'detail'].includes(id)).map((id) => ({ id, label: routeTitle(brand, id), icon: routeIcon(brand, id), current: route === id, onClick: () => go(id) })) },

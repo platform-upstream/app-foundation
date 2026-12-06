@@ -297,6 +297,10 @@ Rules the components keep:
   light and dark; the matrix checks it.
 - Tables lay out fixed: `TableColumn.width` (`date` 112, `amount` 128, `short` 120, `medium` 180,
   tokens `--ds-col-*`) goes into a `<colgroup>`; two tables of one kind (December, October) line up.
+  The column without a width (the title) never gets narrower than `--ds-col-title-min` (200): a
+  column with `drop: 1` steps aside below `--ds-cq-table-1` (740, the sum of the columns), one with
+  `drop: 2` below `--ds-cq-table-2` (620); `.ds-table-wrap` is the query container (iPad landscape
+  beside the sidebar keeps date, title and amount).
 - Below 360 px a row's end column takes a third (`--ds-row-end-max-narrow`) and a title gets three
   lines, so a title wraps before it is cut.
 - Figures: a stat label never hyphenates (`hyphens: manual`); a figure's tools (inline segment)
@@ -371,17 +375,20 @@ measured against the current apps):
 
 - Breakpoints (tokens `--ds-bp-*`, JS `BREAKPOINTS`): 360 narrow, 744 tablet (centred column 720,
   sheets as dialogs), 900 desk (sidebar or top bar, page head with actions, no tab bar), 1024 split
-  (side column, list beside detail), 1240 wide, 1600 xwide, 1920 huge, 2400 full. Container widths `--ds-cq-aside` 800 and `--ds-cq-aside-start` 812 (on `.ds-content`) are the column sums the side column needs.
+  (side column, list beside detail), 1240 wide, 1600 xwide, 1920 huge, 2400 full. Container widths `--ds-cq-aside` 800 and `--ds-cq-aside-start` 812 (on `.ds-content`) are the column sums the side column needs; `--ds-cq-table-1`/`-2` (tables), `--ds-cq-detail-3` 1400 (third detail column) and `--ds-cq-hero` 584 (detail head actions) are sums too, a test checks each.
 - **Content edge A** = sidebar + `--ds-page-pad` (24 at 900–1239, 32, 40 from 1600). Title, tabs,
   figures and boxes all start on A; content up to `--brand-content-max` (1360), the rest of the
   window stays free on the right (not centred, so the edge does not move with the window).
 - **Wide screens** (27", round 2): from 1920 the content grows to `--ds-content-max-huge` (1760),
   from 2400 it takes the whole width beside the sidebar (`--ds-content-max-full`); more width means
   more columns (`.ds-cols` adds a column per 420, an overview's main column grows), reading text
-  keeps its measure (`.ds-measure`, `.ds-prose`). A box, table, head or split detail stops at
+  keeps its measure (`.ds-measure`, `.ds-prose`). A box, table or head stops at
   `--ds-group-max` (1200) from 1920 on: a single list does not run to 1900 px, the page uses the
-  width for columns and a side column. The matrix checks at 2560×1440 that the content takes at
-  least 85 % beside the sidebar and that no box is wider than 1200.
+  width for columns and a side column. Above columns of boxes the figures and the AI bar end with
+  the columns. The split detail grows with the window (from 2400 the list is 480), and a detail
+  page gets a third column (`PageLayout extra`). The matrix checks at 2560×1440 that the content
+  (overview, list, Ablage, detail page) takes at least 85 % beside the sidebar and that no box is
+  wider than 1200.
 - **Page head**: title 28 in a 56 px head, actions on the right (text buttons, one kind).
 - **Overview**: `PageLayout` main `1fr` + side column `--ds-aside-w` (360), gap `--ds-gutter`
   (20, 24 from 1600), from 1024 once the main keeps a 420 column beside it (`.ds-content` is the
@@ -393,20 +400,26 @@ measured against the current apps):
   so a row keeps its title, meta line and amount on one line each. Beside the sidebar and a side
   column that is from about 1600; at 1440 the main column holds the boxes one under the other
   (most urgent first) and the side column stays beside it. A matrix test checks the demo
-  overviews at every desktop width: no cut meta line, no wrapped row title.
-- **List and detail**: `SplitView` from 1024; `narrow` = list 380 + detail (min 480; where that leaves the detail less than half, as on a 1024 iPad beside the sidebar, the list gives way), `wide` =
+  overviews at every desktop width: no cut meta line, no wrapped row title. Boxes of different
+  height use `.ds-cols--flow` (flowing columns): each column stacks its boxes without the holes a
+  shared row height leaves (at most the group gap between two boxes).
+- **List and detail**: `SplitView` from 1024; `narrow` = list 440 (`--ds-split-list`, 480 from 2400) + detail (min 480; where that leaves the detail less than half, as on a 1024 iPad beside the sidebar, the list gives way), `wide` =
   `1fr : 1.12fr`. The detail is a box beside the list, the shown entry carries `selected`; below
   1024 the detail is a pushed page.
 - **Table**: from three comparable columns a list becomes a `Table` beside the sidebar (row 40,
   head 36, sticky head); a clickable row hovers like a list row (inset surface with the hover
   radius). One presentation per page: a month shown as a table shows its older months as tables
   too, with the same unit.
-- **Detail in a split**: `Hero actions` puts the detail's buttons on the right of its head.
+- **Detail in a split**: `Hero actions` puts the detail's buttons on the right of its head; the
+  split detail is a `ds-content` query container, so a `PageLayout variant="detail"` inside it
+  gets its columns from the detail's width.
 - **Detail page** (round 2): the page's actions sit at the title block (`Hero actions`, standard
-  height `--ds-control-lg`; beside the sidebar the title column is only as wide as the title, at
-  most the measure, so the actions follow it instead of the window edge); `PageLayout
-  variant="detail"` gives a reading column (`--ds-measure`) and a wider facts column (360 to
-  `--ds-aside-detail-max` 520); the state as `Status pill`.
+  height `--ds-control-lg`; beside the sidebar the head is at most the measure wide and the
+  actions end on its edge, on the title's line; where the head is narrower than `--ds-cq-hero`,
+  584 = title minimum + gap + actions, they go under the title); `PageLayout variant="detail"`
+  gives a reading column (`--ds-measure`) and a wider facts column (360 to `--ds-aside-detail-max`
+  520). `extra` (history, links) stands under the facts, and from `--ds-cq-detail-3` (1400) in a
+  third column, so a 27" detail has no empty half; the state as `Status pill`.
 - **Form**: `.ds-form-col` 760 from A; save in the page head on a desktop, in the action bar on a
   phone.
 - **Sidebar**: 240 (220 at 900–1239). Surface v1 (default, owner decision): white (the box tone)

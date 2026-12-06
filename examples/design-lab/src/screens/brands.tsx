@@ -35,8 +35,8 @@ function LongTail({ open, words, unit, icon, neutral, table }: { open: () => voi
             <Table label={`Buchungen ${month}`} rowKey={(r) => r.id} onRow={open} rows={rows.slice(m * 10, m * 10 + 10)} columns={[
               { id: 'day', head: 'Datum', width: 'date', cell: (r) => `${r.day}. ${month.split(' ')[0].slice(0, 3)}.` },
               { id: 'title', head: 'Buchung', cell: (r) => r.title, wrap: true },
-              { id: 'cat', head: 'Kategorie', width: 'medium', cell: () => 'Beispiel' },
-              { id: 'account', head: 'Konto', width: 'short', cell: () => 'Karte' },
+              { id: 'cat', head: 'Kategorie', width: 'medium', drop: 2, cell: () => 'Beispiel' },
+              { id: 'account', head: 'Konto', width: 'short', drop: 1, cell: () => 'Karte' },
               { id: 'value', head: 'Betrag', num: true, width: 'amount', cell: (r) => <Amount value={r.value} unit={unit} /> },
             ]} />
           ) : (
@@ -175,33 +175,41 @@ export function PaperList({ open }: ListProps) {
       <>
         <Hero over={<><IconChip icon={doc.i} color={doc.c} size="sm" /> {doc.s[1]}</>} title={doc.t} sub={`eingegangen am ${doc.in}`} tags={doc.status ? <Status pill tone={doc.status.tone}>{doc.status.text}</Status> : undefined}
           actions={<><Button variant="secondary" icon="share" onClick={() => toast('Geteilt')}>Teilen</Button><Button variant="primary" icon="check" onClick={() => toast('Erledigt')}>Erledigt</Button></>} />
-        <p className="lab-prose">{doc.summary}</p>
-        <SectionHead title="Angaben" />
-        <KeyValue items={[
-          { label: 'Absender', value: doc.s[0] },
-          { label: 'Art', value: doc.s[1] },
-          ...(doc.v != null ? [{ label: 'Betrag', value: <Amount value={doc.v} unit="CHF" /> }] : []),
-          ...(doc.due ? [{ label: 'Fällig', value: doc.due }] : []),
-          { label: 'Ablage', value: doc.folder },
-          { label: 'Seiten', value: String(doc.pages) },
-        ]} />
-        <SectionHead title="Verlauf" />
-        <Group>
-          <Row title="Eingegangen" subtitle={[doc.in, doc.via]} lead={<IconChip icon={doc.via === 'per Mail' ? 'mail' : 'scan'} color="neutral" />} />
-          <Row title="Von Paper abgelegt" subtitle={doc.folder} lead={<IconChip icon="folder" color="neutral" />} />
-        </Group>
+        {/* The detail's own columns by its width: one beside a narrow list, the facts beside the
+            text on a wide screen, the history as a third column on 27" */}
+        <PageLayout variant="detail"
+          main={<p className="lab-prose">{doc.summary}</p>}
+          aside={<section>
+            <SectionHead title="Angaben" />
+            <KeyValue items={[
+              { label: 'Absender', value: doc.s[0] },
+              { label: 'Art', value: doc.s[1] },
+              ...(doc.v != null ? [{ label: 'Betrag', value: <Amount value={doc.v} unit="CHF" /> }] : []),
+              ...(doc.due ? [{ label: 'Fällig', value: doc.due }] : []),
+              { label: 'Ablage', value: doc.folder },
+              { label: 'Seiten', value: String(doc.pages) },
+            ]} />
+          </section>}
+          extra={<section>
+            <SectionHead title="Verlauf" />
+            <Group>
+              <Row title="Eingegangen" subtitle={[doc.in, doc.via]} lead={<IconChip icon={doc.via === 'per Mail' ? 'mail' : 'scan'} color="neutral" />} />
+              <Row title="Von Paper abgelegt" subtitle={doc.folder} lead={<IconChip icon="folder" color="neutral" />} />
+            </Group>
+          </section>} />
       </>
     )} />
   );
 }
 
 export function PaperDetail({ titleRef, actions }: DetailProps) {
-  // Detail alone: the document and its history in the main column, the facts beside it.
+  // Detail alone: the head and the document in the reading column (its actions end on its edge),
+  // the facts beside it, links and history as a third block.
   return (
     <>
-      <Hero titleRef={titleRef} over={<><IconChip icon="file" color={3} size="sm" /> Rechnung · Example Energie AG</>} title="Stromrechnung Dezember" sub="fällig am 4. Januar" tags={<Status pill tone="accent">offen</Status>} actions={actions} />
       <PageLayout variant="detail"
         main={<>
+          <Hero titleRef={titleRef} over={<><IconChip icon="file" color={3} size="sm" /> Rechnung · Example Energie AG</>} title="Stromrechnung Dezember" sub="fällig am 4. Januar" tags={<Status pill tone="accent">offen</Status>} actions={actions} />
           <section>
             <SectionHead title="Zusammenfassung" />
             <Group><li className="lab-pad lab-prose">Abschlag für Dezember, Zähler 7. Der Betrag ist gleich wie im November; die Zahlung ist bis 4. Januar fällig und noch nicht im Konto gebucht. Paper hat die Rechnung dem Vertrag „Strom Wohnung“ zugeordnet.</li></Group>
@@ -212,13 +220,6 @@ export function PaperDetail({ titleRef, actions }: DetailProps) {
               <Row title="Stromrechnung November" subtitle={['2. Nov.', 'bezahlt']} lead={<PageLead />} value={<Amount value={-142.3} unit="CHF" />} onClick={() => toast('November')} />
               <Row title="Stromrechnung Oktober" subtitle={['1. Okt.', 'bezahlt']} lead={<PageLead />} value={<Amount value={-138.9} unit="CHF" />} onClick={() => toast('Oktober')} />
               <Row title="Jahresabrechnung 2025" subtitle={['15. Jan.', 'Gutschrift']} lead={<PageLead />} value={<Amount value={64.2} unit="CHF" tone="positive" />} onClick={() => toast('Jahresabrechnung')} />
-            </Group>
-          </section>
-          <section>
-            <SectionHead title="Verlauf" />
-            <Group>
-              <Row title="Eingegangen" subtitle="per Mail, 2. Dez." lead={<IconChip icon="mail" color="neutral" />} />
-              <Row title="Von Paper abgelegt" subtitle="Geld & Verträge › Strom" lead={<IconChip icon="folder" color="neutral" />} />
             </Group>
           </section>
         </>}
@@ -234,11 +235,21 @@ export function PaperDetail({ titleRef, actions }: DetailProps) {
               { label: 'Zahlungszweck', value: 'Kundennummer 18 4402 991, Rechnung Dezember 2026 für Zähler 7', stack: true },
             ]} />
           </section>
+        </>)}
+        // Links and history: under the facts beside the text, a third column on 27"
+        extra={(<>
           <section>
             <SectionHead title="Verknüpft" count={2} />
             <Group>
               <Row title="Strom Wohnung" subtitle="Vertrag, monatlich" lead={<IconChip icon="fileCheck" color="neutral" />} onClick={() => toast('Vertrag')} />
               <Row title="Dauerauftrag Strom" subtitle="Privatkonto, am 3." lead={<IconChip icon="repeat" color="neutral" />} onClick={() => toast('Dauerauftrag')} />
+            </Group>
+          </section>
+          <section>
+            <SectionHead title="Verlauf" />
+            <Group>
+              <Row title="Eingegangen" subtitle="per Mail, 2. Dez." lead={<IconChip icon="mail" color="neutral" />} />
+              <Row title="Von Paper abgelegt" subtitle="Geld & Verträge › Strom" lead={<IconChip icon="folder" color="neutral" />} />
             </Group>
           </section>
         </>)} />
@@ -395,8 +406,8 @@ export function FinanceList({ open }: ListProps) {
         <Table label="Buchungen Dezember" rowKey={(r) => r.id} onRow={open} rows={BOOKINGS} columns={[
           { id: 'day', head: 'Datum', width: 'date', cell: (r) => r.day },
           { id: 'title', head: 'Buchung', cell: (r) => r.title, wrap: true },
-          { id: 'cat', head: 'Kategorie', width: 'medium', cell: (r) => r.cat },
-          { id: 'account', head: 'Konto', width: 'short', cell: (r) => r.account },
+          { id: 'cat', head: 'Kategorie', width: 'medium', drop: 2, cell: (r) => r.cat },
+          { id: 'account', head: 'Konto', width: 'short', drop: 1, cell: (r) => r.account },
           { id: 'value', head: 'Betrag', num: true, width: 'amount', cell: (r) => <Amount value={r.value} unit="€" tone={r.value > 0 ? 'positive' : undefined} /> },
         ]} />
       ) : <>
@@ -595,8 +606,9 @@ export function OmniHome({ open }: ListProps) {
       </>}
       main={<>
         <OmniFilter value={area} onChange={setArea} />
-        {/* Review and next week side by side once the column holds two (a wide screen: no 2000 px list) */}
-        <div className="ds-cols">
+        {/* All blocks in flowing columns: each column stacks on its own (no hole under a short
+            block beside a tall one), one on a phone, more on a wide screen */}
+        <div className="ds-cols ds-cols--flow">
         {review.length > 0 && (
           <section>
             <SectionHead title="Rückblick KW 49" count={`${review.length} offen`} action={<Button variant="secondary" size="small" onClick={() => toast('Durchgehen')}>Durchgehen</Button>} />
@@ -608,11 +620,11 @@ export function OmniHome({ open }: ListProps) {
         {next.length > 0 && (
           <section>
             {/* The actions do not fit beside the head on a phone: they are the box's foot (Omni today) */}
-            <SectionHead title="Deine nächste Woche" count="7.–13. Dez" />
+            {/* The count of chosen tasks in the head (its sum place): the foot keeps its two buttons on one line */}
+            <SectionHead title="Deine nächste Woche" count="7.–13. Dez" total={`${Math.min(picked, 3)} von 3`} />
             <Group foot={<>
               <Button variant="primary" size="small" icon="target" onClick={() => toast('Als Fokus übernommen')}>Als Fokus übernehmen</Button>
               <Button variant="quiet" size="small" onClick={() => toast('Anpassen')}>Anpassen</Button>
-              <span className="lab-muted lab-boxfoot__count">{Math.min(picked, 3)} von 3</span>
             </>}>
               {next.map((t) => <Row key={t.id} title={t.title} subtitle={t.sub} check={{ checked: !!done[t.id], onChange: flip(t.id) }} />)}
             </Group>
@@ -630,9 +642,7 @@ export function OmniHome({ open }: ListProps) {
             </li>
           </Group>
         </section>
-        </div>
         {!review.length && !next.length && <EmptyState icon="check" title="Nichts für diese Auswahl" text="Für diesen Filter ist diese Woche nichts offen." />}
-        <div className="ds-cols">
           <section>
             <SectionHead title="Agenda" count={3} />
             <Group>
@@ -706,9 +716,9 @@ export function OmniDetail({ titleRef, actions }: DetailProps) {
   const [note, setNote] = useState('');
   return (
     <>
-      <Hero titleRef={titleRef} over="Aufgabe · Haushalt" title="Steuererklärung abgeben" sub="Frist Freitag, 12. Dezember" tags={<Status pill tone="warning" icon="clock">2 Tage</Status>} actions={actions} />
       <PageLayout variant="detail"
         main={<>
+          <Hero titleRef={titleRef} over="Aufgabe · Haushalt" title="Steuererklärung abgeben" sub="Frist Freitag, 12. Dezember" tags={<Status pill tone="warning" icon="clock">2 Tage</Status>} actions={actions} />
           <section>
             <SectionHead title="Wer" />
             <Segment label="Zuständig" value={who} onChange={setWho} options={[{ value: 'ich', label: 'Ich' }, { value: 'partner', label: 'Partner' }, { value: 'beide', label: 'Beide' }]} />
@@ -766,8 +776,8 @@ export function AcmeHome({ open }: ListProps) {
         <section>
           <SectionHead title="Budget" />
           <Group>
-            <li className="lab-pad"><Progress value={0.62} label="Website" text="62 %" /></li>
-            <li className="lab-pad"><Progress value={0.18} label="Messe" text="18 %" /></li>
+            <li className="lab-pad"><Progress value={0.62} label="Website-Relaunch" text="Website-Relaunch 62 %" /></li>
+            <li className="lab-pad"><Progress value={0.18} label="Messestand Frühjahr" text="Messestand Frühjahr 18 %" /></li>
           </Group>
         </section>
       )} />

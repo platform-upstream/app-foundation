@@ -80,19 +80,27 @@ func TestDesignComponentsUseTokensOnly(t *testing.T) {
 		return n
 	}
 	gutter := 20 // --ds-gutter below 1600 (--ds-space-20); the container query only matters there
+	table := px("col-date") + px("col-medium") + px("col-short") + px("col-amount") + px("col-title-min")
+	sums := map[string]int{
+		"aside":       px("cols-min") + gutter + px("aside-w"),
+		"aside-start": px("cols-min") + gutter + px("aside-start-w"),
+		"table-1":     table,
+		"table-2":     table - px("col-short"),
+		"detail-3":    px("measure") + 2*gutter + 2*px("aside-w"),
+		"hero":        px("col-title-min") + 24 + px("aside-w"), // gap: --ds-space-24 beside the sidebar
+	}
 	for _, m := range regexp.MustCompile(`--ds-cq-([\w-]+):\s*(\d+)px;`).FindAllStringSubmatch(tokens, -1) {
 		cq[m[2]] = true
 		v, _ := strconv.Atoi(m[2])
-		side := px("aside-w")
-		if m[1] == "aside-start" {
-			side = px("aside-start-w")
-		}
-		if want := px("cols-min") + gutter + side; v != want {
-			t.Errorf("tokens.css: --ds-cq-%s is %d, cols-min + gutter + side column is %d", m[1], v, want)
+		want, ok := sums[m[1]]
+		if !ok {
+			t.Errorf("tokens.css: --ds-cq-%s has no known sum", m[1])
+		} else if v != want {
+			t.Errorf("tokens.css: --ds-cq-%s is %d, the sum of its columns is %d", m[1], v, want)
 		}
 	}
-	if len(cq) != 2 {
-		t.Errorf("expected two container width tokens (--ds-cq-aside, --ds-cq-aside-start), got %v", cq)
+	if len(cq) != len(sums) {
+		t.Errorf("expected %d container width tokens, got %v", len(sums), cq)
 	}
 	for _, m := range regexp.MustCompile(`\((?:min-|max-)?width\s*(?:[<>]=?|:)\s*(\d+)px\)`).FindAllStringSubmatch(css, -1) {
 		if _, ok := bp[m[1]]; !ok && !cq[m[1]] {
@@ -162,7 +170,7 @@ func TestDesignVariablesDefined(t *testing.T) {
 	for _, m := range regexp.MustCompile(`(--(?:ds|brand)-[\w-]+)\s*:`).FindAllStringSubmatch(tokens, -1) {
 		defined[m[1]] = true
 	}
-	runtime := regexp.MustCompile(`^--ds-(seg-[in]|progress|range|fill-to|swipe-x|ichip-bg|ichip-fg|initials-bg|initials-fg|monthhead-top|progress-color|tiles-columns|skel-[hw]|edge-fade-[\w-]+)$`)
+	runtime := regexp.MustCompile(`^--ds-(seg-[inwx]|progress|range|fill-to|swipe-x|ichip-bg|ichip-fg|initials-bg|initials-fg|monthhead-top|progress-color|tiles-columns|skel-[hw]|edge-fade-[\w-]+)$`)
 	files := []string{"components.css", "Design.tsx", "DesignShell.tsx", "DesignKit.tsx"}
 	used := regexp.MustCompile(`var\((--(?:ds|brand)-[\w-]+)`)
 	for _, file := range files {
