@@ -23,6 +23,7 @@ go tool frontend-registry check   -target . -modules design
 | `src/foundation/design-core.ts` | logic without React: brand API, contrast, amounts, swipe, placement |
 | `src/foundation/design-icons.ts` | the outline icon set |
 | `scripts/design-check.mjs` | the app CI check against raw look values |
+| `scripts/design-codemod.mjs` | moves raw values in the app's CSS onto the nearest token step (dry run, `--write`) |
 | `e2e/foundation/design-audit.ts` | design rules for the phone audit |
 
 Import order in `main.tsx`: `shell.css`, `touch.css`, `motion.css`, `sheet.css`, `toast.css`,
@@ -113,6 +114,7 @@ and font names):
 | `--brand-tracking` | `-0.011em` | letter spacing of body text, fields and buttons (`--ds-text-tracking`): tight for SF and Inter; a face drawn with its own spacing sets `0` (Omni with Manrope, else words run together at 100 % zoom) |
 | `--brand-logo-radius` | `min(22%, 10px)` | |
 | `--brand-tabbar-style` | `docked` | `docked` (default) or `capsule` (tab bar below) |
+| `--brand-data-1` … `-8`, `--brand-data-N-text` | the module's series hues | a chart series a brand moves because it sits too close to its own colour (Finance's blue against series 1); `-text` is the slot as text on page and box (≥ 4.5:1), dark text is derived |
 
 The kit (`/_kit` route with `<DesignKit />`) shows the palette and runs `checkPalette` on it.
 
@@ -218,6 +220,12 @@ it writes `data-theme` (`light`, `dark` or `system`) on `<html>` before the firs
 `design` reads. Keep the theme-color meta in step (or load `profile-theme.js`, which follows
 `data-theme` whoever writes it), and move to the profile store when the app adopts `themes`.
 
+**Theme in tests and screenshots:** the person's stored choice comes from the server profile
+(`/api/me` → `settings.extra.theme`) once it has loaded and beats a `profile.theme` in
+localStorage; a fixture without it falls back to the default. A dark screenshot either serves a
+fixture with `settings.extra.theme: 'dark'` or opens `?theme=dark` (works only where
+`profile-theme.js` has `data-query-key`).
+
 Text size: `:root[data-text-size='large']` raises `--ds-text-scale` to `--ds-ratio-text-large`
 (1.1875, i.e. 16 → 19, roughly two steps of iOS Dynamic Type). Type and line heights grow,
 spacing and targets stay. The design audit runs with it (lab: `text=large`).
@@ -228,13 +236,13 @@ Every class works without React; the React components render exactly that markup
 
 | Area | React | Classes |
 |---|---|---|
-| Shell | `TopBar` (tools, actions), `LargeTitle`, `useLargeTitle`, `Logo`, `HeadButton`, `TabBar`, `MoreSheet`, `Sidebar`, `SidebarProfile` | `.ds-topbar`, `.ds-largetitle`, `.ds-dock` + `.ds-tabbar` + `.ds-tab`, `.ds-sidebar` |
+| Shell | `TopBar` (tools, actions), `LargeTitle`, `useLargeTitle`, `PageProvider` + `PageHead` + `PageTopBar` + `PageFooter` (a head and foot the page renders), `Logo`, `HeadButton`, `TabBar`, `MoreSheet`, `Sidebar` (item `count` or `dot`), `SidebarProfile` | `.ds-topbar`, `.ds-largetitle`, `.ds-dock` + `.ds-tabbar` + `.ds-tab`, `.ds-sidebar` |
 | Page | `PageLayout` (main, aside, start, `variant="detail"`), `SplitView` (narrow, wide), `Table` (column `width`), `useBreakpoint` | `.ds-layout`, `.ds-split`, `.ds-cols`, `.ds-table`, `.ds-form-col`, `.ds-measure`, `.ds-stack`, `.ds-desk-only`, `.ds-phone-only` |
 | Lists | `Group` (`foot`), `Row` (swipe, actions, after, more, `endAction`, `check`, `toggle`, `selected`), `SectionHead` (count, info, action, total, fold), `MonthHead`, `DayHead`, `KeyValue` | `.ds-group`, `.ds-row`, `.ds-section`, `.ds-monthhead`, `.ds-dayhead`, `.ds-kv` |
-| Figures | `Amount`, `StatBand`, `Figure` (label, inline period, value), `Spark`, `Progress`, `Hero` | `.ds-amount`, `.ds-stats`, `.ds-figure`, `.ds-spark`, `.ds-progress`, `.ds-hero` |
+| Figures | `Amount`, `StatBand`, `Figure` (label, inline period, value), `Spark`, `Progress`, `Hero`, `useChartPalette` (canvas charts) | `.ds-amount`, `.ds-stats`, `.ds-figure`, `.ds-spark`, `.ds-progress`, `.ds-hero` |
 | Marks | `IconChip`, `Initials`, `Avatar`, `Badge`, `Status` (`pill`), `Stamp`, `Icon`, `CalendarLead`, `PageLead` | `.ds-ichip`, `.ds-initials`, `.ds-avatar`, `.ds-badge`, `.ds-status`, `.ds-stamp`, `.ds-datelead`, `.ds-pagelead` |
 | Input | `Button` (`variant="text"`), `ButtonRow`, `ButtonLink`, `TextAction`, `Field`, `FieldRow`, `TextArea`, `SelectField`, `Slider`, `Segment` (inline), `ViewSwitch` (segment on a phone, text tabs beside the sidebar), `Search`, `ChipRow` + `Chip`, `Tabs` | `.ds-btn`, `.ds-buttonrow`, `.ds-field`, `.ds-fieldrow`, `.ds-segment`, `.ds-search`, `.ds-chips`, `.ds-tabs` |
-| Overlays | `Sheet`, `ListSheet`, `ContextMenu`, `InfoTip`, `Toasts`, `ActionBar` | `.ds-sheet`, `.ds-menu`, `.ds-popover`, `.ds-toasts`, `.ds-actionbar` |
+| Overlays | `Sheet` (`foot`: buttons stacked, or a `ButtonRow`), `ListSheet`, `ContextMenu`, `InfoTip`, `Toasts`, `ActionBar` | `.ds-sheet`, `.ds-menu`, `.ds-popover`, `.ds-toasts`, `.ds-actionbar` |
 | AI and states | `KiPlace`, `SuggestCard`, `EmptyState`, `Skeleton`, `SkeletonGroup`, `Prose` | `.ds-ki`, `.ds-suggest`, `.ds-empty`, `.ds-skel` |
 
 Rules the components keep:
@@ -246,7 +254,50 @@ Rules the components keep:
 - Icon chips are filled (outline only for "planned"); a brand with a calm look uses
   `color="neutral"` (Omni).
 - Icons: `registerIcons({ name: '<svg inner markup>' })` adds an app's glyphs; every `icon` prop
-  also takes a React node. An unknown name warns in development.
+  also takes a React element (`<MyIcon />`, type `IconLike` = name or `ReactElement`; not any
+  `ReactNode`: a string is read as a name). An unknown name warns in development. Give an own
+  stroke icon the class `ds-i` (`<MyIcon className="ds-i" />`): every slot (sidebar, tab, tile,
+  button) then sizes and strokes it like the module's glyphs, without CSS in the app. A "look
+  here" mark on a sidebar entry is `dot`, not a dot drawn into the icon.
+- Page head from the page: an app whose route components draw their own title wraps the
+  `AppShell` in `PageProvider`, puts `<PageTopBar />` in the `topBar` slot and renders
+  `<PageHead title=… count=… actions=… back=… />` in each page, before its `.ds-content` or as its
+  first child (the head then takes back the content's side padding: title and boxes keep one
+  edge). `PageHead` follows the scroller like `useLargeTitle` and tells the bar its title
+  (`barTitle` for a short form), back and collapse. The lab's `states` route does this.
+- Page foot from the page: a route that needs the phone's action bar (a form's Save) renders
+  `<PageFooter><ActionBar phoneOnly>…</ActionBar></PageFooter>` itself; with the function form
+  of `PageProvider` the shell gets the slot only while a page asks for it:
+  `<PageProvider>{({ footer }) => <AppShell footer={footer} topBar={<PageTopBar />} …/>}</PageProvider>`.
+  The bar lands in `.app-shell-footer` (above the tab bar, the content clears it), the handlers
+  stay in the page: no save refs, no route checks in the shell. The lab's form route does this.
+- Views that are routes: `Tabs` whose items all carry `href` render a `nav` of links (the current
+  one `aria-current="page"`, the same underline) instead of a tablist; pass `link` for the app's
+  router link (`({ href, className, children, 'aria-current', onClick }) => <Link …/>`).
+  `ViewSwitch` passes `href` and `link` on. The lab's `states` route shows it.
+- Charts on a canvas (ECharts): `useChartPalette()` gives `series` (data 1–8), `seriesText`,
+  `other`, `accent`, `ink`, `inkMuted`, `line`, `surface`, `page`, `positive`, `negative` as hex
+  and reads them again when mode or brand change; `chartPalette(scope)` and `toHex()` in
+  `design-core.ts` are the same without React. No app keeps its own copy of the hex values; a
+  brand moves a series with `--brand-data-N`. The kit shows the series as the chart gets them.
+- Top bar on a phone: the band's title stays centred and ends in an ellipsis before Back and the
+  actions (`TopBar` measures them into `--ds-topbar-need`); nothing to do in the app.
+- Logo (`LargeTitle logo`, `Sidebar brand.logo`): decoration, not a link (36 px, below the 44 px
+  target); the way home is the first tab or sidebar entry.
+- Top bar instead of the sidebar (`--brand-nav: top`, Omni): the same `Sidebar` component renders
+  as a bar over the content from 900; give it the main destinations only (one section, no
+  titles), the profile in `foot`. The shell's `TopBar` then shows only on detail pages
+  (`mode="bar"`); the page's `LargeTitle` stays. `data-ds-nav="top"` also goes on `<html>` in
+  `index.html`.
+- `ViewSwitch` items take `id` (as `Tabs`) or `value` (as `Segment` options).
+- Own tables: inside `.ds-table-wrap`, cells with `data-drop="1"`/`"2"` step aside below 740/620
+  container width as in `Table` (`--ds-cq-table-1`/`-2`); other thresholds are the app's own
+  container query.
+- Sidebar entries: `count` (a pill, `countTone: 'badge'` for attention) or `dot: { label, tone }`
+  (a mark without a number, `accent` or `warning`, where the count sits; the label is spoken).
+- Accent tab (`TabItem.accent`, Paper's Scannen): a pill in the core colour; in the docked bar it
+  reaches 4 above the icon line (`--ds-tab-docked-accent-height`) and none below, so all labels
+  stand on one line. The lab shows it with `?tabaccent=on`.
 - One control height per page: field, select, segment, search and buttons share `--ds-control-lg`
   (44 on touch, 36 with a mouse); small controls `--ds-control-sm`.
 - Amounts: Swiss grouping with `’`, real minus, tabular figures; a three-letter currency code
@@ -479,7 +530,22 @@ own CSS for module classes:
 Every `--ds-<component>-*` in the component level of `design-tokens.css` may be overridden this way
 (group surface and radius, section colour and size, figure colour, large-title size, tab bar and
 tab colours, chip, tile, segment and button looks, the docked bar's tokens). The kit shows the
-result; the design audit judges it.
+result; the design audit judges it. Often asked:
+
+| Want | Tokens |
+|---|---|
+| count pills at icons in the brand colour (a light core: Omni's amber with dark digits) | `--ds-badge-bg: var(--ds-color-accent); --ds-badge-ink: var(--ds-color-text-on-accent)` |
+| sidebar or top-bar entries bolder | `--ds-sidebar-weight`, `--ds-sidebar-weight-active` (default 500 / 600) |
+| row title and meta weights | `--ds-row-title-weight`, `-title-weight-unread`, `-subtitle-weight`, `-meta-weight` |
+| section heads in the app colour | `--ds-section-color: var(--ds-color-text-accent)` |
+| a chart series away from the brand colour | `--brand-data-N`, `--brand-data-N-text` (brand keys) |
+| a sheet nearer the window side (more width for segments on a phone) | `--ds-sheet-inset` (default 16) |
+
+The navigation breakpoint (sidebar or top bar from 900, tab bar below) is the same for every
+brand: media queries cannot read a variable, and one breakpoint keeps the device matrix whole.
+An app's own breakpoints that mean "the shell has a sidebar" (`@media`, `matchMedia`, a 1024 of
+old) move to 900 or read `useBreakpoint()`; otherwise titles or actions go missing between 900 and
+the old value.
 
 ## What stays in the app
 
@@ -490,6 +556,9 @@ The module draws the line here; the app keeps:
 - app-specific visuals that are artwork, not UI (charts beyond `Spark`, maps, a camera layer, a
   printed page): marked with `design-allow-file: <reason>`,
 - its own React structure: the building blocks are components, not a framework.
+
+Own visuals built as markup strings (an SVG through `innerHTML`) carry classes, not `style="…"`
+attributes: the apps' CSP (`style-src 'self'`) drops inline style attributes in markup.
 
 ## Migrating an app
 
@@ -503,11 +572,18 @@ The module draws the line here; the app keeps:
    `<html>` in `index.html`: `applyPresets()` runs only once the `Sidebar` mounts, the attribute in
    the HTML gives the first paint the right look and wins over the brand key.
 2. Replace the app's shell (top bar, tabs, more menu, sidebar) with `DesignShell` components in
-   the `AppShell` slots.
+   the `AppShell` slots. Pages that draw their own title use `PageHead` (Components, "Page head from the
+   page"). Old global CSS goes into a layer `legacy` below `foundation` (MIGRATING v1.23.0 has the
+   statement; a `@layer legacy;` after `shell.css` would land on top).
 3. Replace lists, fields, sheets and states screen by screen with the building blocks; delete the
    app's own CSS for them. Desktop pages with `PageLayout`, `SplitView`, `Table` and
    `.ds-form-col` (above).
-4. Run `node scripts/design-check.mjs` in CI; fix or mark (`design-allow: <reason>`) what remains.
+4. Move the app's CSS onto tokens: `node scripts/design-codemod.mjs src/**/*.css` shows each change
+   (nearest step: spacing, type, radius roles, sizes, weights, z, line heights, tracking,
+   durations, easings), `--write` applies them; colours, shadows and widths far from a step stay
+   for a person. Read the dry run against the old values where a size feeds a `calc()` or a
+   `flex-basis` (a 30 that became 31 can wrap a row). Then `node scripts/design-check.mjs` in CI; fix or mark (`design-allow: <reason>`)
+   what remains.
 5. Add `designAudit()` to the app's phone audit (`e2e/phone.spec.ts`) and a `/_kit` route.
 6. Set `build.cssTarget` (above) and wrap `brand.css` in `@layer design.brand`.
 7. Dark mode: the steps under "Light, dark and text size" (default on `<html data-theme>`, the
@@ -531,6 +607,10 @@ object pass. Allowed: `src/foundation/**`, `src/brand.css`, `src/brand/**`, test
 a reason (`design-allow:` on the line or the one before, `design-allow-file:` in the first five
 lines, `--allow` globs or `package.json` `designCheck.allow`). The rules are tested in
 `frontendregistry/testdata/design_check_test.mjs`.
+
+Inside `min()`, `max()` and `clamp()` a zero keeps its unit (`0px` or `var(--ds-space-0)`): a bare
+`0` there makes the whole declaration invalid (a codemod that turns `min(0px, …)` into `min(0, …)`
+loses the 44 px hit areas). Plain `0` elsewhere passes design-check.
 
 **design-audit** (`designAudit()` for `auditPage` of the phone audit) adds `ds-small-text` (14 px
 floor except the module's small places: tab labels, badges, sidebar counts, the calendar sheet's

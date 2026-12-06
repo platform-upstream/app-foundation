@@ -111,6 +111,7 @@
     { "module": "design", "source": "sources/design/DesignShell.tsx", "target": "src/foundation/DesignShell.tsx" },
     { "module": "design", "source": "sources/design/DesignKit.tsx", "target": "src/foundation/DesignKit.tsx" },
     { "module": "design", "source": "sources/design/design-check.mjs", "target": "scripts/design-check.mjs" },
+    { "module": "design", "source": "sources/design/design-codemod.mjs", "target": "scripts/design-codemod.mjs" },
     { "module": "design", "source": "sources/design/design-audit.ts", "target": "e2e/foundation/design-audit.ts" }
   ]
 }

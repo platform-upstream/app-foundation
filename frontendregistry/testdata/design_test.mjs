@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 import { load, source } from './ts.mjs';
 
 const core = await load('design/design-core.ts');
-const { formatAmount, amountTone, MASKED_AMOUNT, sanitizeBrand, applyBrand, BRAND_KEYS, parseColor, contrastRatio, checkPalette, swipeRelease, swipeOffset, placeAt } = core;
+const { formatAmount, amountTone, MASKED_AMOUNT, sanitizeBrand, applyBrand, BRAND_KEYS, parseColor, toHex, contrastRatio, checkPalette, swipeRelease, swipeOffset, placeAt } = core;
 
 // Amounts: Swiss grouping with the typographic apostrophe, a real minus, fixed decimals.
 {
@@ -93,6 +93,12 @@ const { formatAmount, amountTone, MASKED_AMOUNT, sanitizeBrand, applyBrand, BRAN
   assert.deepEqual(parseColor('#fff'), { r: 255, g: 255, b: 255, a: 1 });
   assert.deepEqual(parseColor('rgb(0 0 0 / 50%)'), { r: 0, g: 0, b: 0, a: 0.5 });
   assert.equal(parseColor('nonsense'), null);
+  assert.equal(toHex('rgba(31, 111, 235, 1)'), '#1f6feb');
+  assert.equal(toHex('#abc'), '#aabbcc');
+  assert.equal(toHex('rgb(0 0 0 / 50%)'), '#00000080');
+  assert.equal(toHex('nonsense'), null);
+  assert.ok(BRAND_KEYS.includes('--brand-data-1') && BRAND_KEYS.includes('--brand-data-8-text'), 'data slots are brand keys');
+  assert.equal(sanitizeBrand({ '--brand-data-1': '#883f73' })['--brand-data-1'], '#883f73');
   assert.equal(Math.round(contrastRatio('#000', '#fff') * 10) / 10, 21);
   assert.equal(Math.round(contrastRatio('#fff', '#fff') * 10) / 10, 1);
   const page = '#f4f5f7';
@@ -193,4 +199,29 @@ const e = { backdropFilter: 'blur(4px)' };`)), ['raw colour', 'inline style valu
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+}
+
+// The codemod (scripts/design-codemod.mjs): raw values onto the nearest token step, scales read
+// from the token file; colours, shadows and allowed lines stay; a zero in min() keeps a unit.
+{
+  const { readFileSync } = await import('node:fs');
+  const { readScales, convertCss } = await import(pathToFileURL(resolve(source('design/design-codemod.mjs'))).href);
+  const scales = readScales(readFileSync(resolve(source('design/tokens.css')), 'utf8'));
+  const input = [
+    '.a { padding: 12px 15px; margin-top: -8px; font-size: 15.5px; font-weight: 650; z-index: 3; }',
+    '.b { width: 19px; height: 68px; border-radius: 11px; border: 1px solid #ddd; transition: opacity 0.2s ease; }',
+    '.c { line-height: 1.2; letter-spacing: -0.02em; inset: min(0px, calc((100% - 44px) / 2)); }',
+    '.d { color: #123456; box-shadow: 0 1px 2px rgba(0,0,0,.1); }',
+    '.f { transition: transform 300ms cubic-bezier(0.2, 0, 0, 1); gap: 0; }',
+    '.e { width: 13px; } /* design-allow: a printed page */',
+  ].join('\n');
+  const { css, changes } = convertCss(scales, input);
+  const out = css.split('\n');
+  assert.equal(out[0], '.a { padding: var(--ds-space-12) var(--ds-space-16); margin-top: calc(-1 * var(--ds-space-8)); font-size: var(--ds-type-16); font-weight: var(--ds-weight-semibold); z-index: var(--ds-z-above); }');
+  assert.equal(out[1], '.b { width: var(--ds-size-19); height: var(--ds-size-68); border-radius: var(--ds-radius-surface); border: var(--ds-border-1) solid #ddd; transition: opacity var(--ds-duration-effects) ease; }');
+  assert.equal(out[2], '.c { line-height: var(--ds-leading-snug); letter-spacing: var(--ds-tracking-title); inset: min(var(--ds-space-0), calc((100% - var(--ds-size-44)) / 2)); }');
+  assert.equal(out[3], input.split('\n')[3], 'colours and shadows stay for a person');
+  assert.equal(out[5], input.split('\n')[5], 'a design-allow line stays');
+  assert.equal(out[4], '.f { transition: transform var(--ds-duration-slow) var(--ds-ease-standard); gap: 0; }');
+  assert.ok(changes.length >= 12 && changes.every((c) => c.line && c.from && c.to));
 }

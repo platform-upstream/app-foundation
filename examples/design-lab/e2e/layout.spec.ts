@@ -183,6 +183,19 @@ test.describe('type', () => {
 });
 
 test.describe('colour', () => {
+  test('chart palette: the kit shows the series as hex, a brand moves slot 1 with --brand-data-1, dark gives the dark tones', async ({ page }) => {
+    await open(page, 'brand=finance&route=kit&theme=light');
+    const hexes = () => page.$$eval('.ds-swatch[data-hex]', (els) => els.map((e) => e.getAttribute('data-hex')));
+    const light = await hexes();
+    expect(light).toHaveLength(8);
+    expect(light[0]).toBe('#2a80e2');
+    await page.evaluate(() => document.documentElement.style.setProperty('--brand-data-1', '#883f73'));
+    await expect.poll(async () => (await hexes())[0]).toBe('#883f73');
+    const chip = await page.$eval('.ds-swatch[data-hex] .ds-swatch__chip', (e) => getComputedStyle(e).backgroundColor);
+    expect(chip).toBe('rgb(136, 63, 115)');
+    await page.evaluate(() => { document.documentElement.style.removeProperty('--brand-data-1'); document.documentElement.dataset.theme = 'dark'; });
+    await expect.poll(async () => (await hexes())[0]).toBe('#2a80e2');
+  });
   for (const brand of BRANDS) for (const theme of ['light', 'dark'] as const) {
     test(`${brand} ${theme}: the box is lighter than the page (ΔL* ≥ ${theme === 'light' ? 3.5 : 6})`, async ({ page }) => {
       await open(page, `brand=${brand}&route=home&theme=${theme}`);
@@ -249,6 +262,28 @@ test.describe('colour', () => {
 });
 
 test.describe('tab bar (docked)', () => {
+  test('an accent tab (Paper\'s Scannen): its pill clear of its label, every label on one line, the glyph in the on-accent ink', async ({ page }, info) => {
+    test.skip(!narrow(info), 'the sidebar replaces the tab bar');
+    for (const brand of ['paper', 'omni'] as const) {
+      await open(page, `brand=${brand}&route=home&theme=light&bar=docked&tabaccent=on`);
+      const r = await page.evaluate(() => {
+        const tabs = [...document.querySelectorAll('.ds-dock .ds-tab')];
+        const accent = document.querySelector('.ds-dock .ds-tab--accent')!;
+        const pill = accent.querySelector('.ds-tab__icon')!;
+        return {
+          tops: tabs.map((t) => Math.round(t.querySelector('.ds-tab__label')!.getBoundingClientRect().top)),
+          pillBottom: pill.getBoundingClientRect().bottom,
+          labelTop: accent.querySelector('.ds-tab__label')!.getBoundingClientRect().top,
+          ink: getComputedStyle(pill.querySelector('svg')!).color,
+          onAccent: getComputedStyle(document.documentElement).getPropertyValue('--ds-color-text-on-accent').trim(),
+          bg: getComputedStyle(pill).backgroundColor,
+        };
+      });
+      expect(new Set(r.tops).size, `${brand}: labels on one line ${r.tops}`).toBe(1);
+      expect(r.pillBottom, `${brand}: pill clear of its label`).toBeLessThanOrEqual(r.labelTop + 0.5);
+      expect(r.ink, `${brand}: glyph not the tab's ink`).not.toBe(r.bg);
+    }
+  });
   for (const large of [false, true]) {
     test(`opaque, labels whole, sides kept, counts beside the icon${large ? ' (text +2)' : ''}`, async ({ page }, info) => {
       test.skip(!narrow(info), 'the sidebar replaces the tab bar');
@@ -293,6 +328,26 @@ test.describe('navigation', () => {
 });
 
 test.describe('top bar and detail head', () => {
+  test('phone: a long title in the bar ends before Back and the actions (centred between them)', async ({ page }, info) => {
+    test.skip(width(info) >= 744, 'the phone bar (the finance detail does not scroll on a tablet)');
+    for (const brand of ['paper', 'finance'] as const) {
+      await open(page, `brand=${brand}&route=detail&theme=light`);
+      await page.locator('.app-shell-main').evaluate((m) => m.scrollTo(0, 600));
+      await expect(page.locator('.ds-topbar')).toHaveAttribute('data-collapsed', '');
+      const r = await page.evaluate(() => {
+        const title = document.querySelector<HTMLElement>('.ds-topbar__title')!;
+        title.textContent = 'Eine sehr lange Überschrift für dieses Dokument mit Anhang und noch einer zweiten Hälfte, die auch auf einem Tablet nicht mehr in die Leiste passt';
+        const t = title.getBoundingClientRect();
+        const back = document.querySelector('.ds-topbar .ds-back')!.getBoundingClientRect();
+        const acts = document.querySelector('.ds-topbar .ds-topbar__actions')!.getBoundingClientRect();
+        return { tl: t.left, tr: t.right, back: back.right, act: acts.left, cut: title.scrollWidth > title.clientWidth, bar: document.querySelector('.ds-topbar__bar')!.getBoundingClientRect() };
+      });
+      expect(r.tl, `${brand}: title clear of Back`).toBeGreaterThanOrEqual(r.back);
+      expect(r.tr, `${brand}: title clear of the actions`).toBeLessThanOrEqual(r.act);
+      expect(Math.abs((r.tl + r.tr) / 2 - (r.bar.left + r.bar.right) / 2), `${brand}: centred`).toBeLessThanOrEqual(1);
+      expect(r.cut, 'the long title ends in an ellipsis').toBe(true);
+    }
+  });
   test('phone: the head action sits at the right, not beside Back', async ({ page }, info) => {
     test.skip(!narrow(info), 'phone and tablet');
     for (const brand of BRANDS) {
@@ -388,6 +443,43 @@ test.describe('top bar and detail head', () => {
 });
 
 test.describe('layout', () => {
+  test('sidebar: a dot without a number sits where a count sits, spoken by its label', async ({ page }, info) => {
+    test.skip(narrow(info), 'desktop only');
+    await open(page, 'brand=paper&route=home&theme=light');
+    const r = await page.evaluate(() => {
+      const item = [...document.querySelectorAll('.ds-sidebar__item')].find((e) => e.textContent?.includes('Absender'))!;
+      const dot = item.querySelector('.ds-sidebar__dot')!.getBoundingClientRect();
+      const counted = [...document.querySelectorAll('.ds-sidebar__item')].find((e) => e.querySelector('.ds-sidebar__count'))!;
+      const count = counted.querySelector('.ds-sidebar__count')!.getBoundingClientRect();
+      const label = item.querySelector(':scope > span')!.getBoundingClientRect();
+      return { w: dot.width, h: dot.height, dotMid: (dot.left + dot.right) / 2, countMid: (count.left + count.right) / 2, labelRight: label.right, dotLeft: dot.left, text: item.textContent };
+    });
+    expect([r.w, r.h]).toEqual([8, 8]);
+    expect(r.dotLeft).toBeGreaterThan(r.labelRight);
+    expect(Math.abs(r.dotMid - r.countMid), 'the dot centred in the count column').toBeLessThanOrEqual(8);
+    expect(r.text).toContain('Neuer Absender');
+  });
+  test('a head the page renders itself (PageHead inside .ds-content) sits where the shell\'s head sits, and tells the bar title and collapse', async ({ page }, info) => {
+    const head = () => page.evaluate(() => {
+      const t = document.querySelector('.ds-largetitle')!;
+      const box = t.getBoundingClientRect();
+      const h1 = t.querySelector('h1')!.getBoundingClientRect();
+      const next = (t.parentElement!.classList.contains('ds-content') ? t.nextElementSibling : document.querySelector('.ds-content')!.firstElementChild)!.getBoundingClientRect();
+      return { left: Math.round(box.left), right: Math.round(box.right), top: Math.round(box.top), height: Math.round(box.height), h1: Math.round(h1.left), gap: Math.round(next.top - box.bottom), nextLeft: Math.round(next.left) };
+    });
+    for (const brand of ['paper', 'omni'] as const) {
+      await open(page, `brand=${brand}&route=sheets&theme=light`);
+      const shell = await head();
+      await open(page, `brand=${brand}&route=states&theme=light`);
+      expect(await page.locator('.ds-content > .ds-largetitle').count(), 'the head inside the content').toBe(1);
+      const own = await head();
+      for (const k of ['left', 'right', 'top', 'height', 'h1', 'gap', 'nextLeft'] as const) expect(Math.abs(own[k] - shell[k]), `${brand}: ${k}`).toBeLessThanOrEqual(1);
+    }
+    if (!narrow(info)) return;
+    await page.locator('.app-shell-main').evaluate((m) => m.scrollTo(0, 400));
+    await expect(page.locator('.ds-topbar')).toHaveAttribute('data-collapsed', '');
+    await expect(page.locator('.ds-topbar__title')).toHaveText('Zustände');
+  });
   test('desktop: content on the sidebar edge (A = sidebar + page pad), at most 1360 wide (1760 from 1920, full from 2400), the title on A', async ({ page }, info) => {
     test.skip(narrow(info), 'desktop only');
     await open(page, 'brand=paper&route=home&theme=light');
@@ -566,6 +658,38 @@ test.describe('layout', () => {
     expect(await page.locator('.ds-largetitle__actions .ds-btn').count(), 'one save per page').toBe(0);
   });
 
+  test('a footer the page renders itself (PageFooter): the action bar lands in the shell foot on a phone and saves; nothing in the foot beside the sidebar', async ({ page }, info) => {
+    await open(page, 'brand=finance&route=form&theme=light');
+    const bar = page.locator('.app-shell-footer > .ds-actionbar');
+    if (!narrow(info)) {
+      expect(await bar.isVisible()).toBe(false);
+      expect(await page.locator('.ds-content .ds-actionbar').count(), 'not left in the content').toBe(0);
+      return;
+    }
+    await expect(bar).toBeVisible();
+    expect(await page.locator('.ds-content .ds-actionbar').count(), 'portalled out of the content').toBe(0);
+    await page.getByLabel('Name', { exact: true }).fill('Muster');
+    await bar.getByRole('button', { name: 'Speichern' }).click();
+    await expect(page.locator('.ds-toast').filter({ hasText: 'Gespeichert' })).toBeVisible();
+    // Leaving the page takes the footer with it
+    await open(page, 'brand=finance&route=home&theme=light');
+    expect(await page.locator('.app-shell-footer').count()).toBe(0);
+  });
+
+  test('tabs with hrefs are routes: a nav of links, the current one aria-current="page", no tablist', async ({ page }) => {
+    await open(page, 'brand=paper&route=states&theme=light');
+    const nav = page.getByRole('navigation', { name: 'Ansicht' });
+    await expect(nav).toBeVisible();
+    expect(await nav.locator('[role="tablist"], [role="tab"]').count()).toBe(0);
+    await expect(nav.locator('a.ds-tabs__tab')).toHaveCount(3);
+    await expect(nav.locator('a[aria-current="page"]')).toHaveText(/Offen/);
+    const under = (sel: string) => nav.locator(sel).evaluate((a) => getComputedStyle(a.querySelector('.ds-tabs__label')!, '::after').content);
+    expect(await under('a[aria-current="page"]')).not.toBe('none');
+    await nav.getByRole('link', { name: 'Erledigt' }).click();
+    await expect(nav.locator('a[aria-current="page"]')).toHaveText('Erledigt');
+    expect(await nav.locator('a').first().evaluate((a) => getComputedStyle(a).textDecorationLine)).toBe('none');
+  });
+
   test('a table beside the sidebar, rows on a phone', async ({ page }, info) => {
     await open(page, 'brand=finance&route=list&theme=light');
     const tables = await page.locator('.ds-table').count();
@@ -592,6 +716,21 @@ test.describe('layout', () => {
     expect(d!.y + d!.height).toBeLessThan(page.viewportSize()!.height - 16);
   });
 
+  test('segment options sized by their words keep a finger\'s width (44 on touch, 36 with a mouse)', async ({ page }, info) => {
+    for (const route of ['home', 'kit'] as const) {
+      await open(page, `brand=finance&route=${route}&theme=light`);
+      const r = await page.evaluate((wide) => {
+        const target = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ds-target')) || 0;
+        const sel = wide ? '.ds-segment__option' : ':is(.ds-segment--inline, .ds-segment--sm) .ds-segment__option';
+        const w = [...document.querySelectorAll<HTMLElement>(sel)].filter((o) => o.checkVisibility()).map((o) => o.getBoundingClientRect().width);
+        return { target, w };
+      }, width(info) >= 744);
+      expect(r.target, 'the target token').toBeGreaterThanOrEqual(36);
+      for (const w of r.w) expect(w, `${route}: option width`).toBeGreaterThanOrEqual(r.target - 0.5);
+      if (route === 'home') expect(r.w.length, 'the period switch at the figure').toBeGreaterThan(0);
+    }
+  });
+
   test('320: figures stay on one line, nothing sideways', async ({ page }, info) => {
     test.skip(width(info) > 360, 'narrow phone');
     for (const brand of BRANDS) {
@@ -607,6 +746,24 @@ test.describe('layout', () => {
 });
 
 test.describe('figures, tables and heads', () => {
+  test('an own table in .ds-table-wrap drops its data-drop columns like Table (1 below 740, 2 below 620)', async ({ page }) => {
+    await open(page, 'brand=finance&route=home&theme=light');
+    const shown = await page.evaluate(async () => {
+      const out: Record<string, boolean[]> = {};
+      for (const w of [800, 700, 600]) {
+        const wrap = document.createElement('div');
+        wrap.className = 'ds-table-wrap';
+        wrap.style.width = `${w}px`;
+        wrap.innerHTML = '<table><thead><tr><th>Titel</th><th data-drop="1">Konto</th><th data-drop="2">Kategorie</th></tr></thead><tbody><tr><td>A</td><td data-drop="1">B</td><td data-drop="2">C</td></tr></tbody></table>';
+        document.querySelector('.ds-content')!.append(wrap);
+        await new Promise(requestAnimationFrame);
+        out[w] = [...wrap.querySelectorAll('td')].map((td) => getComputedStyle(td).display !== 'none');
+        wrap.remove();
+      }
+      return out;
+    });
+    expect(shown).toEqual({ 800: [true, true, true], 700: [true, false, true], 600: [true, false, false] });
+  });
   test('finance month beside the sidebar: one presentation (tables only), the same unit everywhere; hover an inset rounded surface like a row', async ({ page }, info) => {
     test.skip(narrow(info), 'tables beside the sidebar');
     await open(page, 'brand=finance&route=list&theme=light');

@@ -303,6 +303,23 @@ function packageAllow(root, dirs) {
   return allow;
 }
 
+/** What to use instead, per rule (printed under the findings with their count). */
+export const HINTS = {
+  'raw colour': '--ds-color-* (text, text-muted, line, bg-fill, accent …); brand colours only in brand.css',
+  'gradient': 'none in app code; the module draws its gradients (logo, AI edge, skeleton)',
+  'backdrop-filter (glass only in the design module)': 'an opaque surface (--ds-color-bg-surface / -page); glass is the module\'s floating layer',
+  'raw shadow': '--ds-shadow-* or a line (--ds-border-1 + --ds-color-line); boxes take the group ring',
+  'raw length': '--ds-space-* (gaps, padding), --ds-type-* (font-size), --ds-radius-* (roles), --ds-size-* (own geometry)',
+  'raw line height': '--ds-leading-* (none, tight, snug, or the size: --ds-leading-16)',
+  'raw font weight': '--ds-weight-regular|medium|semibold|bold',
+  'raw duration': '--ds-duration-* (tap, fast, release, effects, slow …)',
+  'raw easing': '--ds-ease-* (standard, exit, press)',
+  'raw z-index': '--ds-z-* (raised, sticky, header, nav, overlay)',
+  'raw value in var() fallback': 'drop the fallback: the module defines every --ds-* token',
+  'inline style value': 'a class with tokens, or a --ds-* value in the style object',
+};
+const MECHANICAL = new Set(['raw length', 'raw line height', 'raw font weight', 'raw duration', 'raw easing', 'raw z-index']);
+
 export function main(argv, out = process.stdout) {
   const dirs = [];
   const allow = [];
@@ -325,7 +342,13 @@ export function main(argv, out = process.stdout) {
   if (json) out.write(`${JSON.stringify(results, null, 2)}\n`);
   else {
     for (const r of results) out.write(`${r.file}:${r.line}: ${r.rule}: ${r.text}\n`);
-    out.write(results.length ? `design-check: ${results.length} raw look value(s); use tokens (docs/design-language.md) or mark a real exception with "design-allow: <reason>"\n` : 'design-check: ok\n');
+    if (results.length) {
+      const counts = new Map();
+      for (const r of results) counts.set(r.rule, (counts.get(r.rule) ?? 0) + 1);
+      out.write(`design-check: ${results.length} raw look value(s); use tokens (docs/design-language.md) or mark a real exception with "design-allow: <reason>"\n`);
+      for (const [rule, n] of [...counts].sort((a, b) => b[1] - a[1])) out.write(`  ${String(n).padStart(5)}  ${rule}${HINTS[rule] ? ` → ${HINTS[rule]}` : ''}\n`);
+      if ([...counts.keys()].some((r) => MECHANICAL.has(r))) out.write('  Most lengths, weights, line heights, durations, easings and z-index in CSS move with: node scripts/design-codemod.mjs <css files> (dry run; --write)\n');
+    } else out.write('design-check: ok\n');
   }
   return results.length ? 1 : 0;
 }

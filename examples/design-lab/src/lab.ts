@@ -24,11 +24,13 @@ export const VARIANTS = {
   accent2: ['off', 'on'],
   shadow: ['off', 'on'],
   omnifilter: ['chips', 'tabs'],
+  tabaccent: ['off', 'on'],
 } as const;
 export type VariantKey = keyof typeof VARIANTS;
 export type Variants = { [K in VariantKey]: (typeof VARIANTS)[K][number] };
-/** The attribute on <html> for each switch (omnifilter is the lab's own: Omni's demo reads it). */
-export const VARIANT_ATTR: Record<Exclude<VariantKey, 'omnifilter'>, { attr: string; value?: (v: string) => string }> = {
+/** The attribute on <html> for each switch (omnifilter and tabaccent are the lab's own: Omni's
+ *  demo reads the one, the tab bar the other). */
+export const VARIANT_ATTR: Record<Exclude<VariantKey, 'omnifilter' | 'tabaccent'>, { attr: string; value?: (v: string) => string }> = {
   shape: { attr: 'data-ds-shape' },
   surface: { attr: 'data-ds-surface' },
   sel: { attr: 'data-ds-sel' },
@@ -43,6 +45,7 @@ export const VARIANT_LABELS: { [K in VariantKey]: { title: string; options: Reco
   accent2: { title: 'Zweiter Akzent', options: { off: 'Aus', on: 'An' } },
   shadow: { title: 'Box-Schatten', options: { off: 'Aus', on: 'An' } },
   omnifilter: { title: 'Omni-Filter', options: { chips: 'Chips', tabs: 'Reiter' } },
+  tabaccent: { title: 'Akzent-Tab', options: { off: 'Aus', on: 'An' } },
 };
 
 export const BRAND_NAMES: Record<BrandId, string> = { paper: 'Paper', finance: 'Finance', omni: 'Omni', acme: 'Acme' };

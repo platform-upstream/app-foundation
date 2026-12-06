@@ -50,6 +50,21 @@ the option off for the registry code may switch it on again.
     (`--brand-shape`, `--brand-head`, `--brand-nav` …) also go on `<html>` in `index.html` as
     `data-ds-*` attributes: `applyPresets()` runs when the `Sidebar` mounts, so without them the
     first paint shows the defaults.
+  - Pages that render their own head and foot: `PageProvider` around the `AppShell`,
+    `PageTopBar` in the `topBar` slot, `PageHead` in the page (before or inside `.ds-content`);
+    no negative margins in the app. A page's phone action bar goes through
+    `<PageFooter><ActionBar phoneOnly>…</ActionBar></PageFooter>` and the function form
+    `<PageProvider>{({ footer }) => <AppShell footer={footer} …/>}</PageProvider>`; an app's own
+    footer portal or save ref can go. `Tabs` with an `href` on every item render route links
+    (`nav`, `aria-current="page"`, `link` for the router) instead of a tablist. Sidebar entries take `dot: { label, tone }`; canvas charts read
+    `useChartPalette()` (hex, follows mode and brand) instead of hex copies; a brand moves a
+    series with `--brand-data-N` / `--brand-data-N-text`. An accent tab in the docked bar no
+    longer covers its label.
+  - Phone top bar: a long title no longer runs under Back and the actions (measured,
+    `--ds-topbar-need`); an app's own inset workaround can go. Count pills at icons read
+    `--ds-badge-bg`/`--ds-badge-ink`, sidebar entries `--ds-sidebar-weight`/`-active`.
+    `ViewSwitch` items take `value` as well as `id`; `data-drop` works on any table inside
+    `.ds-table-wrap`.
   - Own geometry: `--ds-size-*` has every whole px from 0 to 64 and every 4 px up to 128; spacing
     reads `--ds-space-*`, type `--ds-type-*`, radii `--ds-radius-*`.
   - CSS layers: the design CSS declares `@layer theme, base, foundation, design.tokens,
@@ -62,8 +77,21 @@ the option off for the registry code may switch it on again.
     would beat the `prefers-contrast`, reduced-transparency and reduced-motion rules in
     `design.a11y`.
   - Old global CSS (`button {…}`, `h1 {…}`, resets) beats every layered rule while it is
-    unlayered. During the migration import it into a layer below the design layers: put
-    `@layer legacy;` before the design imports and `@import './legacy.css' layer(legacy);`.
+    unlayered. During the migration put it into a layer `legacy` between Tailwind's `base` and
+    `foundation`. The order is fixed by the first statement the bundle meets, and `shell.css`
+    declares the full list without `legacy`: a `@layer legacy;` written later lands after
+    `design.components` and wins. So the app's first CSS import (before `shell.css`) is a file
+    with the whole list:
+
+    ```css
+    /* src/layers.css, the first import in main.tsx */
+    @layer theme, base, legacy, foundation, design.tokens, design.brand, design.a11y, design.components;
+    ```
+
+    and the old CSS goes in with `@import './legacy.css' layer(legacy);` (or wrapped in
+    `@layer legacy { … }`). Layers the app adds itself (`profile`, Tailwind's `components`,
+    `utilities`) follow after `design.components`. Check in the built CSS that the first
+    `@layer` statement is this list.
   - Build target: `light-dark()` must reach the browser, or `data-theme` on an element (a dark
     preview, the kit) has no effect. In `vite.config.ts`: `build: { cssTarget: ['safari17.5',
     'chrome123', 'firefox120'] }` (the lab's config is the reference).
@@ -121,7 +149,22 @@ the option off for the registry code may switch it on again.
     element.
   - Sheets and toasts: `design` requires `sheet`, `toast` and `scroll-edges`. An app with its own
     sheets, dialogs or toasts (Omni) moves them onto `useSheet` and the toast store; two
-    mechanisms side by side fight over focus, scroll lock and the toast region.
+    mechanisms side by side fight over focus, scroll lock and the toast region. Error toasts are
+    `role="alert"`, the others `role="status"`: tests that look for `status` on an error change.
+    A toast holds one action; a choice of two (update now / later) is a sheet or a row, not a
+    toast. A `Sheet` `foot` stacks its buttons; a row of buttons is a `ButtonRow` in the foot.
+    `--ds-sheet-inset` (16) is a component token the brand file may lower.
+  - Segment options that size by their words (inline, small, any from 744) are at least
+    `--ds-target` wide (44 on touch); an app's own min-width for "1M"-style labels can go. Own
+    icon elements take `className="ds-i"` and are sized by the slot.
+  - Phone audit: `designAudit({ ignore })` now leaves the ignored elements out of the `ds-*` rules
+    too (an initial in a small circle of the app's own).
+  - Breakpoints: an app's own breakpoints for "the shell has a sidebar" move to 900 (or
+    `useBreakpoint()`); a 1024 of old hides titles or actions between 900 and 1023.
+  - Codemod: `node scripts/design-codemod.mjs [--tokens src/foundation/design-tokens.css]
+    [--write] <css files>` moves raw lengths, weights, z-index, line heights, tracking, durations
+    and easings in the app's CSS onto the nearest token step (dry run first); colours, shadows and
+    widths far from a step stay for a person.
   - design-check: `node scripts/design-check.mjs --root web` (or `--dir web/src` from the
     repository root) in CI. It now also finds sizes, borders, outlines and transforms in px,
     easing curves, `font-weight: bold`, raw values in `var()` fallbacks and inline style values

@@ -288,7 +288,7 @@ export function FinanceHome({ open }: ListProps) {
   // pension), the month's free budget and the next payments beside it.
   return (
     <>
-      <ViewSwitch label="Sichten" value={view} onChange={setView} items={[{ id: 'uebersicht', label: 'Gesamt' }, { id: 'konten', label: 'Konten' }, { id: 'depot', label: 'Depot' }, { id: 'plan', label: 'Plan' }]} />
+      <ViewSwitch label="Sichten" value={view} onChange={setView} items={[{ value: 'uebersicht', label: 'Gesamt' }, { value: 'konten', label: 'Konten' }, { value: 'depot', label: 'Depot' }, { value: 'plan', label: 'Plan' }]} />
       <PageLayout
         main={<>
           <Figure label="Nettovermögen" tools={<Segment inline label="Zeitraum" value={period} onChange={setPeriod} options={PERIODS} />}

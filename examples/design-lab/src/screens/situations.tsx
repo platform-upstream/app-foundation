@@ -1,11 +1,12 @@
 // The shared situations every app meets: a form with the keyboard, sheets of every kind with
 // toasts, and the empty, error, loading and AI states. The same in every brand.
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { toast } from '../foundation/toast.js';
 import {
   Group, Row, SectionHead, KiPlace, IconChip, Button, TextAction, Segment, Field, TextArea, SelectField, Slider, Sheet, ListSheet,
-  EmptyState, SkeletonGroup, ContextMenu, InfoTip, Status, Stamp, KeyValue, ChipRow, Chip, useBreakpoint, FieldRow, ButtonRow,
+  EmptyState, SkeletonGroup, ContextMenu, InfoTip, Status, Stamp, KeyValue, ChipRow, Chip, useBreakpoint, FieldRow, ButtonRow, ActionBar, Tabs,
 } from '../foundation/Design.js';
+import { PageFooter } from '../foundation/DesignShell.js';
 
 const CATEGORIES = [
   { value: 'wohnen', label: 'Wohnen', count: 12 },
@@ -17,7 +18,7 @@ const CATEGORIES = [
 
 /** A form: text, number with unit, multi-line, a choice in a sheet, a slider, a segment; checks
  *  on save. The footer bar holds the save button (nav and footer step aside for the keyboard). */
-export function FormScreen({ saveRef }: { saveRef: (save: () => void) => void }) {
+export function FormScreen() {
   const [name, setName] = useState('');
   const [amount, setAmount] = useState('84.60');
   const [mail, setMail] = useState('');
@@ -43,7 +44,6 @@ export function FormScreen({ saveRef }: { saveRef: (save: () => void) => void })
     if (!name.trim() || (mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail))) toast('Bitte die markierten Felder prüfen.', { tone: 'error' });
     else toast('Gespeichert', { tone: 'success', undo: () => toast('Rückgängig gemacht') });
   };
-  useEffect(() => { saveRef(save); });
   return (
     // Forms keep 760 from the content edge on a desktop; save sits in the ButtonRow at the form end.
     <div className="ds-form-col">
@@ -86,6 +86,12 @@ export function FormScreen({ saveRef }: { saveRef: (save: () => void) => void })
           <Button variant="primary" icon="check" onClick={save}>Speichern</Button>
         </ButtonRow>
       )}
+      {/* The phone's save in the shell's footer, rendered by the page itself (PageProvider) */}
+      <PageFooter>
+        <ActionBar phoneOnly>
+          <Button variant="primary" icon="check" block onClick={save}>Speichern</Button>
+        </ActionBar>
+      </PageFooter>
       <ListSheet open={pickAccount} onClose={() => setPickAccount(false)} title="Konto" closeLabel="Schliessen" options={['Privatkonto', 'Gemeinschaftskonto', 'Kreditkarte'].map((a) => ({ value: a, label: a }))} value={account} onChange={(v) => setAccount(v as string)} />
       <ListSheet open={picking} onClose={() => setPicking(false)} title="Kategorie" closeLabel="Schliessen" options={CATEGORIES} value={category} onChange={(v) => setCategory(v as string)} />
     </div>
@@ -150,6 +156,7 @@ export function SheetsScreen() {
 
 /** Empty, error, loading and the AI place working and done. */
 export function StatesScreen() {
+  const [route, setRoute] = useState('offen');
   const [loading, setLoading] = useState(false);
   const [kiBusy, setKiBusy] = useState(true);
   const [attempt, setAttempt] = useState(0);
@@ -184,6 +191,15 @@ export function StatesScreen() {
       <section>
       <SectionHead title="Fehler" />
       <EmptyState icon="alert" title="Konnte nicht laden" text="Der Server antwortet gerade nicht. Die zuletzt geladenen Daten bleiben stehen." action={<Button variant="secondary" icon="refresh" onClick={() => toast('Erneut versucht', { tone: 'warning' })}>Erneut versuchen</Button>} />
+      </section>
+      <section>
+      <SectionHead title="Sichten als Routen" />
+      {/* Every item has an href: a nav of links, the current one aria-current="page" (no tablist) */}
+      <Tabs label="Ansicht" value={route} onChange={setRoute} items={[
+        { id: 'offen', label: 'Offen', count: 4, href: '#offen' },
+        { id: 'erledigt', label: 'Erledigt', href: '#erledigt' },
+        { id: 'archiv', label: 'Archiv', href: '#archiv' },
+      ]} />
       </section>
       <section>
       <SectionHead title="Markierungen" />

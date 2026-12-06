@@ -3,6 +3,7 @@
 // classes of design.css and hold no look values: sizes, colours and timing are tokens. Copy is the
 // app's: every visible or accessible word comes in as a prop.
 import {
+  Fragment,
   isValidElement,
   useCallback,
   useEffect,
@@ -25,6 +26,7 @@ import {
   BREAKPOINTS,
   LONG_PRESS_MS,
   breakpointOf,
+  chartPalette,
   MASKED_AMOUNT,
   SWIPE_SLOP,
   formatAmount,
@@ -36,6 +38,7 @@ import {
   writeToggle,
   type AmountTone,
   type Breakpoint,
+  type ChartPalette,
 } from './design-core.js';
 import { useScrollEdges } from './scroll-edges.js';
 import { useSheet, useSheetDrag } from './useSheet.js';
@@ -580,9 +583,14 @@ export function Chip({ children, selected, count, icon, menu, onRemove, removeLa
 
 export interface TabsItem { id: string; label: ReactNode; count?: ReactNode; href?: string }
 
+/** A link component of the app's router (the same shape as DesignShell's LinkComponent). */
+export type TabsLink = (props: { href: string; className: string; children: ReactNode; 'aria-current'?: 'page'; onClick?: () => void }) => ReactNode;
+
 /** Text tabs for views (a tablist with arrow keys); the app renders the panel with
- *  role=tabpanel and aria-labelledby = `${idBase}-${id}`. */
-export function Tabs({ items, value, onChange, label, idBase }: { items: TabsItem[]; value: string; onChange: (id: string) => void; label: string; idBase?: string }) {
+ *  role=tabpanel and aria-labelledby = `${idBase}-${id}`. When every item has an `href` the views
+ *  are routes: a nav of links (the current one `aria-current="page"`, through `link` for the app's
+ *  router), no tablist, `onChange` optional. */
+export function Tabs({ items, value, onChange, label, idBase, link }: { items: TabsItem[]; value: string; onChange?: (id: string) => void; label: string; idBase?: string; link?: TabsLink }) {
   const ref = useRef<HTMLDivElement>(null);
   const auto = useId();
   const base = idBase ?? auto;
@@ -590,7 +598,7 @@ export function Tabs({ items, value, onChange, label, idBase }: { items: TabsIte
   useEffect(() => {
     // Only the tab list scrolls (scrollIntoView would also scroll the page to the tabs).
     const list = ref.current;
-    const tab = list?.querySelector<HTMLElement>('[aria-selected="true"]');
+    const tab = list?.querySelector<HTMLElement>('[aria-selected="true"], [aria-current]');
     if (!list || !tab) return;
     const l = list.getBoundingClientRect();
     const t = tab.getBoundingClientRect();
@@ -604,18 +612,36 @@ export function Tabs({ items, value, onChange, label, idBase }: { items: TabsIte
     e.preventDefault();
     const t = items[(next + items.length) % items.length];
     if (!t) return;
-    onChange(t.id);
+    onChange?.(t.id);
     requestAnimationFrame(() => document.getElementById(`${base}-${t.id}`)?.focus());
   };
+  const inner = (t: TabsItem) => (
+    <span className="ds-tabs__label">
+      <span data-label={typeof t.label === 'string' ? t.label : undefined}>{t.label}</span>
+      {t.count != null && <span className="ds-tabs__count">{t.count}</span>}
+    </span>
+  );
+  if (items.length > 0 && items.every((t) => t.href != null)) {
+    return (
+      <nav className="ds-tabs-wrap" aria-label={label}>
+        <div ref={ref} className="ds-tabs edge-fade">
+          {items.map((t) => {
+            const current = t.id === value ? ('page' as const) : undefined;
+            const click = onChange ? () => onChange(t.id) : undefined;
+            return link
+              ? <Fragment key={t.id}>{link({ href: t.href ?? '', className: 'ds-tabs__tab', children: inner(t), 'aria-current': current, onClick: click })}</Fragment>
+              : <a key={t.id} href={t.href} className="ds-tabs__tab" aria-current={current} onClick={click}>{inner(t)}</a>;
+          })}
+        </div>
+      </nav>
+    );
+  }
   return (
     <div className="ds-tabs-wrap">
       <div ref={ref} className="ds-tabs edge-fade" role="tablist" aria-label={label} onKeyDown={key}>
         {items.map((t) => (
-          <button key={t.id} id={`${base}-${t.id}`} type="button" role="tab" className="ds-tabs__tab" aria-selected={t.id === value} tabIndex={t.id === value ? 0 : -1} onClick={() => onChange(t.id)}>
-            <span className="ds-tabs__label">
-              <span data-label={typeof t.label === 'string' ? t.label : undefined}>{t.label}</span>
-              {t.count != null && <span className="ds-tabs__count">{t.count}</span>}
-            </span>
+          <button key={t.id} id={`${base}-${t.id}`} type="button" role="tab" className="ds-tabs__tab" aria-selected={t.id === value} tabIndex={t.id === value ? 0 : -1} onClick={() => onChange?.(t.id)}>
+            {inner(t)}
           </button>
         ))}
       </div>
@@ -836,7 +862,8 @@ export function FieldRow({ children, className }: { children: ReactNode; classNa
   return <div className={cx('ds-fieldrow', className)}>{children}</div>;
 }
 
-/** Detail pages: a slot above (what comes next) and two or three buttons, in the AppShell footer.
+/** Detail pages: a slot above (what comes next) and two or three buttons, in the AppShell footer
+ *  (from a page: `<PageFooter><ActionBar phoneOnly>…</ActionBar></PageFooter>`, DesignShell).
  *  `phoneOnly`: from the desk breakpoint the foot disappears; the page shows the same actions in
  *  its head (TopBar `tools`, Hero `actions`). */
 export function ActionBar({ above, children, phoneOnly, className }: { above?: ReactNode; children: ReactNode; phoneOnly?: boolean; className?: string }) {
@@ -1330,6 +1357,26 @@ export function useBreakpoint(): Breakpoint {
   return bp;
 }
 
+/**
+ * The chart palette (`chartPalette` in design-core: series, ink, lines, surfaces as hex) for a
+ * canvas chart, read again whenever `data-theme`, `data-brand`, the presets or the inline brand
+ * values on <html> change, and when the system turns dark. `scope`: an element inside a dark
+ * preview (its mode wins).
+ */
+export function useChartPalette(scope?: RefObject<Element | null>): ChartPalette | null {
+  const [palette, setPalette] = useState<ChartPalette | null>(null);
+  useLayoutEffect(() => {
+    const read = () => setPalette(chartPalette(scope?.current ?? undefined));
+    read();
+    const observer = new MutationObserver(read);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-brand', 'style', 'class'] });
+    const dark = window.matchMedia('(prefers-color-scheme: dark)');
+    dark.addEventListener('change', read);
+    return () => { observer.disconnect(); dark.removeEventListener('change', read); };
+  }, [scope]);
+  return palette;
+}
+
 /** A figure: its label with tools on one line (an inline Segment for the period), the value, a
  *  change and a course (Spark) under it. */
 export function Figure({ label, tools, value, delta, children, className }: { label: ReactNode; tools?: ReactNode; value: ReactNode; delta?: ReactNode; children?: ReactNode; className?: string }) {
@@ -1348,12 +1395,19 @@ export function Figure({ label, tools, value, delta, children, className }: { la
 
 /** Views of one page: a segment on a phone and an upright tablet, text tabs from the desk
  *  breakpoint (a segment wider than its words looks lost there). */
-export function ViewSwitch({ items, value, onChange, label, idBase }: { items: Array<{ id: string; label: string; count?: ReactNode }>; value: string; onChange: (id: string) => void; label: string; idBase?: string }) {
+/** A view of ViewSwitch: `id` (as Tabs) or `value` (as Segment's options), the same list either way. */
+export type ViewItem = { label: string; count?: ReactNode; href?: string } & ({ id: string; value?: never } | { value: string; id?: never });
+
+/** Views as a segment on a phone and text tabs beside the sidebar. Views that are routes give each
+ *  item an `href` (and `link`): beside the sidebar a nav of links; on a phone the segment calls
+ *  `onChange`, where the app navigates. */
+export function ViewSwitch({ items, value, onChange, label, idBase, link }: { items: ViewItem[]; value: string; onChange: (id: string) => void; label: string; idBase?: string; link?: TabsLink }) {
   const bp = useBreakpoint();
+  const views = items.map((i) => ({ id: i.id ?? i.value ?? '', label: i.label, count: i.count, href: i.href }));
   if (bp === 'phone' || bp === 'tablet') {
-    return <Segment label={label} value={value} onChange={onChange} options={items.map((i) => ({ value: i.id, label: i.label }))} wide={items.length > 4} />;
+    return <Segment label={label} value={value} onChange={onChange} options={views.map((i) => ({ value: i.id, label: i.label }))} wide={items.length > 4} />;
   }
-  return <Tabs label={label} value={value} onChange={onChange} items={items} idBase={idBase} />;
+  return <Tabs label={label} value={value} onChange={onChange} items={views} idBase={idBase} link={link} />;
 }
 
 export interface TableColumn<R> {

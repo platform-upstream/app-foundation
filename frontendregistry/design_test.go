@@ -253,7 +253,7 @@ func TestDesignInstall(t *testing.T) {
 	}
 	for _, path := range []string{
 		"src/foundation/design-tokens.css", "src/foundation/design.css", "src/foundation/Design.tsx", "src/foundation/DesignShell.tsx",
-		"src/foundation/DesignKit.tsx", "src/foundation/design-core.ts", "src/foundation/design-icons.ts", "scripts/design-check.mjs",
+		"src/foundation/DesignKit.tsx", "src/foundation/design-core.ts", "src/foundation/design-icons.ts", "scripts/design-check.mjs", "scripts/design-codemod.mjs",
 		"e2e/foundation/design-audit.ts", "src/foundation/AppShell.tsx", "src/foundation/useSheet.ts", "src/foundation/toast.ts",
 		"src/foundation/motion.ts", "src/foundation/scroll-edges.ts", "e2e/foundation/phone-audit.ts",
 	} {

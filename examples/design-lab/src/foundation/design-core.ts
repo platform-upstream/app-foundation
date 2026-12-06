@@ -56,6 +56,22 @@ export const BRAND_KEYS = [
   '--brand-accent2',
   '--brand-elevation',
   '--brand-content-max',
+  '--brand-data-1',
+  '--brand-data-1-text',
+  '--brand-data-2',
+  '--brand-data-2-text',
+  '--brand-data-3',
+  '--brand-data-3-text',
+  '--brand-data-4',
+  '--brand-data-4-text',
+  '--brand-data-5',
+  '--brand-data-5-text',
+  '--brand-data-6',
+  '--brand-data-6-text',
+  '--brand-data-7',
+  '--brand-data-7-text',
+  '--brand-data-8',
+  '--brand-data-8-text',
 ] as const;
 export type BrandKey = (typeof BRAND_KEYS)[number];
 export type Brand = Partial<Record<BrandKey, string>>;
@@ -281,6 +297,59 @@ export function resolveTokens<T extends string>(tokens: readonly T[], scope?: El
   const out = {} as Record<T, string>;
   for (const t of tokens) out[t] = resolveColor(t, scope);
   return out;
+}
+
+/** A colour as #rrggbb (or #rrggbbaa when not opaque), for chart code that mixes hex strings.
+ *  Takes what parseColor reads (resolveColor's rgba() included); null otherwise. */
+export function toHex(css: string): string | null {
+  const c = parseColor(css);
+  if (!c) return null;
+  const h = (v: number) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, '0');
+  return `#${h(c.r)}${h(c.g)}${h(c.b)}${c.a < 1 ? h(c.a * 255) : ''}`;
+}
+
+/** The colours a chart needs, resolved from the tokens in the mode of `scope` (hex). */
+export interface ChartPalette {
+  /** Series 1 to 8 (`--ds-color-data-1` … `-8`; a brand may move a slot with `--brand-data-N`). */
+  series: string[];
+  /** The same slots as text on page and box (labels, legends). */
+  seriesText: string[];
+  /** "Other", the rest of a breakdown (`--ds-color-data-0`). */
+  other: string;
+  /** The brand as a mark: the one highlighted series, the current point. */
+  accent: string;
+  ink: string;
+  inkMuted: string;
+  /** Grid and axis lines. */
+  line: string;
+  /** The box a chart sits on; tooltips and labels on it. */
+  surface: string;
+  page: string;
+  positive: string;
+  negative: string;
+}
+
+/**
+ * DOM: the chart palette from the tokens, for canvas libraries (ECharts) that cannot read CSS
+ * variables. Read it again when `data-theme` or `data-brand` changes (a platform brand at run time
+ * recolours the chart then); pass an element inside a dark preview to get its dark values.
+ */
+export function chartPalette(scope?: Element): ChartPalette {
+  const hex = (token: string) => toHex(resolveColor(token, scope)) ?? '#000000';
+  const slots = [1, 2, 3, 4, 5, 6, 7, 8];
+  return {
+    series: slots.map((i) => hex(`--ds-color-data-${i}`)),
+    seriesText: slots.map((i) => hex(`--ds-color-data-${i}-text`)),
+    other: hex('--ds-color-data-0'),
+    accent: hex('--ds-color-indicator'),
+    ink: hex('--ds-color-text'),
+    inkMuted: hex('--ds-color-text-muted'),
+    line: hex('--ds-color-line'),
+    surface: hex('--ds-color-bg-surface'),
+    page: hex('--ds-color-bg-page'),
+    positive: hex('--ds-color-positive'),
+    negative: hex('--ds-color-negative'),
+  };
 }
 
 /** DOM: a length token in px (e.g. --ds-row-height). */

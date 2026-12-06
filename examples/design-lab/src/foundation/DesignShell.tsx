@@ -15,7 +15,8 @@
 // The nav is never position: fixed: the capsule (.ds-dock) overlaps the scroller with a negative
 // margin in the nav slot, the docked bar sits in the flow below it; --shell-nav-height stays right
 // for toasts either way. Copy (labels) is the app's.
-import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefCallback, type RefObject } from 'react';
+import { createContext, forwardRef, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefCallback, type RefObject } from 'react';
+import { createPortal } from 'react-dom';
 import { NavBadge } from './NavBadge.js';
 import { useSlidingIndicator } from './motion.js';
 import { Avatar, Icon, Sheet, renderIcon, type IconLike } from './Design.js';
@@ -83,7 +84,44 @@ export interface TopBarProps {
   className?: string;
 }
 
+/**
+ * Keeps the centred title clear of Back and the actions: measures how far they reach into the bar
+ * and writes it as --ds-topbar-need on the bar (the title's inset is the larger of that and
+ * --ds-topbar-title-inset), so a long title ends in an ellipsis instead of running under them.
+ */
+function useTitleRoom(): RefCallback<HTMLDivElement> {
+  const [bar, setBar] = useState<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    if (!bar) return;
+    const measure = () => {
+      const box = bar.getBoundingClientRect();
+      const back = bar.querySelector('.ds-back');
+      const ends = [...bar.querySelectorAll(':scope > .ds-topbar__tools, :scope > .ds-topbar__actions')];
+      const start = back ? back.getBoundingClientRect().right - box.left : 0;
+      const end = ends.length ? box.right - Math.min(...ends.map((e) => e.getBoundingClientRect().left)) : 0;
+      const need = `${Math.ceil(Math.max(start, end, 0))}px`;
+      if (bar.style.getPropertyValue('--ds-topbar-need') !== need) bar.style.setProperty('--ds-topbar-need', need);
+    };
+    measure();
+    // Written in the next frame, and the title (which the value resizes) is not observed: no
+    // ResizeObserver loop
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    });
+    observer.observe(bar);
+    for (const child of bar.children) if (!child.classList.contains('ds-topbar__title')) observer.observe(child);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [bar]);
+  return useCallback((el: HTMLDivElement | null) => setBar(el), []);
+}
+
 export function TopBar({ title, collapsed = false, mode = 'large', titleFollows, back, actions, tools, link, className }: TopBarProps) {
+  const room = useTitleRoom();
   const backInner = (
     <>
       <Icon name="chevL" />
@@ -93,7 +131,7 @@ export function TopBar({ title, collapsed = false, mode = 'large', titleFollows,
   return (
     <header className={cx('ds-topbar', mode === 'bar' && 'ds-topbar--bar', className)} data-collapsed={collapsed ? '' : undefined}>
       <div className="ds-topbar__band">
-        <div className="ds-topbar__bar">
+        <div className="ds-topbar__bar" ref={room}>
           {back && (back.href != null ? <Anchor link={link} href={back.href} className="ds-back" onClick={back.onClick}>{backInner}</Anchor> : <button type="button" className="ds-back" onClick={back.onClick}>{backInner}</button>)}
           <span className="ds-topbar__title" aria-hidden={mode === 'large' && !collapsed ? true : undefined} data-follows-hero={titleFollows ? '' : undefined}>{title}</span>
           {tools != null && <div className="ds-topbar__tools">{tools}</div>}
@@ -129,6 +167,111 @@ export const LargeTitle = forwardRef<HTMLDivElement, LargeTitleProps>(function L
     </div>
   );
 });
+
+// ================================================================ Head from the page
+
+/** What a page's own head tells the shell's top bar. */
+export interface PageHeadState {
+  /** The title in the band once the large title has scrolled away. */
+  title: ReactNode;
+  collapsed: boolean;
+  back?: TopBarProps['back'];
+}
+
+const PageHeadSet = createContext<((state: PageHeadState | null) => void) | null>(null);
+const PageHeadValue = createContext<PageHeadState | null>(null);
+interface FooterLink { want: (delta: 1 | -1) => void; target: HTMLElement | null; setTarget: (el: HTMLElement | null) => void }
+const PageFooterLink = createContext<FooterLink | null>(null);
+
+/** What PageProvider hands the shell: the footer slot while a page holds a `PageFooter`. */
+export interface PageSlots { footer: ReactNode | undefined }
+
+/**
+ * For apps whose pages render their own head and foot (a route component draws its title and its
+ * phone action bar): wrap the AppShell in it. Head: `PageTopBar` in the topBar slot, `PageHead` in
+ * the page (title, back, `collapsed` go to the bar). Foot: render the AppShell from the function
+ * child and pass `footer` on; a page's `<PageFooter><ActionBar phoneOnly>…</ActionBar></PageFooter>`
+ * then lands in the shell's footer slot, which is open only while a page holds one.
+ *
+ *   <PageProvider>{({ footer }) => <AppShell topBar={<PageTopBar />} footer={footer} …>…</AppShell>}</PageProvider>
+ */
+export function PageProvider({ children }: { children: ReactNode | ((slots: PageSlots) => ReactNode) }) {
+  // Two holders: the head's state changes with every page render and must not re-run the shell
+  // (HeadHolder's child element stays the same object, so React skips it); the footer's changes
+  // only when a PageFooter comes or goes.
+  return <HeadHolder><FooterHolder>{children}</FooterHolder></HeadHolder>;
+}
+
+function HeadHolder({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<PageHeadState | null>(null);
+  return (
+    <PageHeadSet.Provider value={setState}>
+      <PageHeadValue.Provider value={state}>{children}</PageHeadValue.Provider>
+    </PageHeadSet.Provider>
+  );
+}
+
+function FooterHolder({ children }: { children: ReactNode | ((slots: PageSlots) => ReactNode) }) {
+  const [wanted, setWanted] = useState(0);
+  const [target, setTarget] = useState<HTMLElement | null>(null);
+  const want = useCallback((delta: 1 | -1) => setWanted((n) => n + delta), []);
+  const link = useMemo(() => ({ want, target, setTarget }), [want, target]);
+  const footer = wanted > 0 ? <PageFooterSlot /> : undefined;
+  return <PageFooterLink.Provider value={link}>{typeof children === 'function' ? children({ footer }) : children}</PageFooterLink.Provider>;
+}
+
+/** Marks the shell's footer element as the target of PageFooter (renders nothing visible). */
+function PageFooterSlot() {
+  const link = useContext(PageFooterLink);
+  const ref = useCallback((el: HTMLSpanElement | null) => link?.setTarget(el?.parentElement ?? null), [link?.setTarget]);
+  return <span ref={ref} hidden />;
+}
+
+/** A page's foot (its phone ActionBar) in the shell's footer slot (PageProvider), as a direct
+ *  child of the footer, so the module's footer rules apply. Without a provider it renders in place. */
+export function PageFooter({ children }: { children: ReactNode }) {
+  const link = useContext(PageFooterLink);
+  useLayoutEffect(() => {
+    if (!link) return;
+    link.want(1);
+    return () => link.want(-1);
+  }, [link?.want]);
+  if (!link) return <>{children}</>;
+  return link.target ? createPortal(children, link.target) : null;
+}
+
+/** The state the current page's `PageHead` published (null without one). */
+export function usePageHeadState(): PageHeadState | null {
+  return useContext(PageHeadValue);
+}
+
+export interface PageHeadProps extends LargeTitleProps {
+  /** The band's title when it differs from the large title (a short form, plain text). */
+  barTitle?: ReactNode;
+  back?: TopBarProps['back'];
+}
+
+/**
+ * A page's large title, rendered by the page itself: before its `.ds-content` or as the first
+ * child inside it (the head takes back the content's side padding, so both keep edge A). It
+ * follows the scroller like `useLargeTitle` and tells `PageTopBar` (through `PageProvider`)
+ * its title, back and whether it has collapsed. Without a provider it is a plain LargeTitle.
+ */
+export function PageHead({ barTitle, back, ...title }: PageHeadProps) {
+  const { titleRef, collapsed } = useLargeTitle();
+  const publish = useContext(PageHeadSet);
+  const shown = barTitle ?? title.title;
+  useLayoutEffect(() => { publish?.({ title: shown, collapsed, back }); }, [publish, shown, collapsed, back]);
+  useLayoutEffect(() => () => publish?.(null), [publish]);
+  return <LargeTitle ref={titleRef} {...title} />;
+}
+
+/** The shell's top bar for pages with a `PageHead`: title, back and `collapsed` come from the
+ *  page; `title` and `back` given here are the fallback while no page has published. */
+export function PageTopBar({ title, back, ...rest }: Omit<TopBarProps, 'collapsed' | 'title'> & { title?: ReactNode }) {
+  const head = usePageHeadState();
+  return <TopBar {...rest} title={head?.title ?? title ?? ''} back={head?.back ?? back} collapsed={head?.collapsed ?? false} />;
+}
 
 /** The app mark: a rounded square in the app colour (gradient to the partner) with a white glyph
  *  (an <svg> with fill="currentColor", or an <img>). */
@@ -361,6 +504,9 @@ export interface SidebarItem {
   countTone?: 'badge';
   /** The count's accessible text. */
   countLabel?: string;
+  /** A mark without a number ("price changed", "new") where a count sits; `label` is its spoken
+   *  text. A count wins over a dot. */
+  dot?: { label: string; tone?: 'accent' | 'warning' };
   current?: boolean;
 }
 
@@ -441,6 +587,7 @@ function SidebarGroup({ section, link }: { section: SidebarSection; link?: LinkC
                 <span>{it.label}</span>
                 {it.count != null && it.count > 0 && <span className="ds-sidebar__count" data-tone={it.countTone} aria-hidden={it.countLabel ? true : undefined}>{it.count > 99 ? '99+' : it.count}</span>}
                 {it.count != null && it.count > 0 && it.countLabel && <span className="ds-sr">{it.countLabel}</span>}
+                {!(it.count != null && it.count > 0) && it.dot && <><span className="ds-sidebar__dot" data-tone={it.dot.tone} aria-hidden="true" /><span className="ds-sr">{it.dot.label}</span></>}
               </>
             );
             return (

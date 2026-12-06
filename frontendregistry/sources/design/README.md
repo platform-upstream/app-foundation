@@ -14,7 +14,7 @@ Moving an app onto it: `docs/design-language.md` "Migrating an app" and the v1.2
 | `components.css` | `src/foundation/design.css` |
 | `Design.tsx`, `DesignShell.tsx`, `DesignKit.tsx` | `src/foundation/` |
 | `design-core.ts`, `icons.ts`, `icons.LICENSE.txt` | `src/foundation/design-core.ts`, `src/foundation/design-icons.ts`, `src/foundation/design-icons.LICENSE.txt` (Lucide, ISC; Feather part MIT) |
-| `design-check.mjs` | `scripts/design-check.mjs` |
+| `design-check.mjs`, `design-codemod.mjs` | `scripts/design-check.mjs`, `scripts/design-codemod.mjs` |
 | `design-audit.ts` | `e2e/foundation/design-audit.ts` |
 
 Apps build with `build.cssTarget: ['safari17.5', 'chrome123', 'firefox120']` (keeps `light-dark()`),

@@ -185,6 +185,23 @@ for (const which of ['Kleines Sheet', 'Grosses Sheet', 'Auswahl', 'Mehrfachauswa
   });
 }
 
+test('design rules keep to the audit\'s ignore: an app\'s own mark (an initial in a small circle) is left out', async ({ page }) => {
+  await page.goto('./?brand=omni&route=home&theme=light');
+  await page.waitForSelector('.app-shell-main');
+  await page.evaluate(() => {
+    const mark = document.createElement('span');
+    mark.className = 'app-mark';
+    mark.textContent = 'K';
+    mark.setAttribute('style', 'display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#ddd;color:#bbb;font-size:11px');
+    document.querySelector('.ds-content')!.prepend(mark);
+  });
+  const rules = ['ds-small-text', 'ds-text-inset', 'ds-contrast'];
+  const ours = (fs: Finding[]) => fs.filter((f) => rules.includes(f.check) && (f.selector ?? '').includes('app-mark'));
+  const options = { axe: false as const, skip: ['tap-target', 'layout-shift', 'covered-target', 'ds-overlap', 'ds-page-margin'] };
+  expect(ours(await auditPage(page, designAudit(options))).length, 'found without ignore').toBeGreaterThan(0);
+  expect(ours(await auditPage(page, designAudit({ ...options, ignore: '.app-mark' }))), 'left out with ignore').toEqual([]);
+});
+
 test('single choice sheet closes on pick and shows the choice', async ({ page }) => {
   await open(page, 'brand=omni&route=sheets&theme=dark');
   await page.locator('.ds-row', { hasText: 'Auswahl' }).first().click();

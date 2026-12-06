@@ -15,6 +15,7 @@ import {
   Amount, Badge, Button, Chip, ChipRow, ContextMenu, DayHead, EmptyState, Field, Group, Hero, Icon, IconChip, InfoTip,
   Initials, KeyValue, KiPlace, ListSheet, MonthHead, Progress, Row, Search, SectionHead, Segment, SelectField, SkeletonGroup,
   Slider, Spark, Stamp, StatBand, Status, SuggestCard, Tabs, TextAction, useStoredToggle, type ChipColor,
+  useChartPalette,
 } from './Design.js';
 import { LargeTitle } from './DesignShell.js';
 
@@ -74,6 +75,21 @@ function ContrastTable({ checks, label }: { checks: ContrastCheck[]; label: stri
 function Swatch({ token, label }: { token: string; label: string }) {
   const style: Vars = { background: `var(${token})` };
   return <li className="ds-swatch" title={token}><span className="ds-swatch__chip" style={style} />{label}</li>;
+}
+
+const SERIES = ['--ds-color-data-1', '--ds-color-data-2', '--ds-color-data-3', '--ds-color-data-4', '--ds-color-data-5', '--ds-color-data-6', '--ds-color-data-7', '--ds-color-data-8'];
+
+/** The series as a canvas chart gets them (useChartPalette: hex, following mode and brand). */
+function ChartSwatches() {
+  const palette = useChartPalette();
+  if (!palette) return null;
+  return (
+    <div className="ds-pane">
+      <ul className="ds-swatches" aria-label="Datenreihen">
+        {palette.series.map((hex, i) => <li key={i} className="ds-swatch" data-hex={hex}><span className="ds-swatch__chip" style={{ background: `var(${SERIES[i]})` } as Vars} />{`${i + 1} ${hex}`}</li>)}
+      </ul>
+    </div>
+  );
 }
 
 const H = ({ children }: { children: ReactNode }) => <h2 className="ds-kit__h">{children}</h2>;
@@ -190,6 +206,9 @@ export function DesignKit({ logo, title = 'Kit', titleRef, theme, onThemeChange,
           <IconChip icon="landmark" size="lg" color="accent" label="lg" />
           <Initials name="Anna Muster" />
         </div>
+
+        <H>Diagramm (chartPalette)</H>
+        <ChartSwatches />
 
         <H>Schrift (Beispielmarke mit eigener Display- und Zahlenschrift)</H>
         <div className="ds-pane" style={fontStyle}>

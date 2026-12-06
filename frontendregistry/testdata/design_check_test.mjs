@@ -116,7 +116,9 @@ try {
   } finally {
     process.chdir(cwd);
   }
-  assert.equal(b.text(), 'web/src/app.css:1: raw length: width: 6px\ndesign-check: 1 raw look value(s); use tokens (docs/design-language.md) or mark a real exception with "design-allow: <reason>"\n');
+  assert.equal(b.text(), 'web/src/app.css:1: raw length: width: 6px\ndesign-check: 1 raw look value(s); use tokens (docs/design-language.md) or mark a real exception with "design-allow: <reason>"\n'
+    + '      1  raw length → --ds-space-* (gaps, padding), --ds-type-* (font-size), --ds-radius-* (roles), --ds-size-* (own geometry)\n'
+    + '  Most lengths, weights, line heights, durations, easings and z-index in CSS move with: node scripts/design-codemod.mjs <css files> (dry run; --write)\n');
   writeFileSync(join(app, 'src/app.css'), '.ok { width: var(--ds-size-44); }');
   const c = sink();
   assert.equal(main(['--root', root, '--dir', 'web/src'], c), 0);

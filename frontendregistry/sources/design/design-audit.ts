@@ -18,6 +18,9 @@
  *   ds-page-margin   page content (groups, sections, search, figures, panes) closer than 20 px
  *                    to the window side on a phone (under 900 px), and a chip row whose first
  *                    chip does not start on the content's text edge (20 px on a phone)
+ *
+ * The audit's `ignore` selector holds for these rules too (an app's own marks, such as an initial
+ * in a small circle, go there or carry aria-hidden).
  */
 import type { AuditOptions, Finding, PlatformRule } from './phone-audit.js';
 
@@ -32,17 +35,20 @@ const FLOATING = '.ds-dock, .app-shell-nav, .ds-topbar, .ds-monthhead, .ds-actio
 /** Content that must keep the page margin; full-bleed rows (chips, tabs, month head) are separate. */
 const MARGIN_BLOCKS = '.ds-content > :is(.ds-group, .ds-kv, .ds-section, .ds-search:not(.ds-search--sticky), .ds-search--sticky > .ds-search__box, .ds-stats, .ds-pane, .ds-suggest, .ds-ki, .ds-stack, .ds-empty, .ds-hero, .ds-dayhead, .ds-prose, .ds-table-wrap, .ds-actions)';
 
-function rule(name: string, fn: (args: { name: string; ok: string; insetSkip: string; blocks: string; floating: string }) => Finding[]): PlatformRule {
+function baseRule(name: string, fn: (args: { name: string; ok: string; insetSkip: string; blocks: string; floating: string; ignore: string }) => Finding[], ignore: string): PlatformRule {
   return {
     name,
-    run: (page) => page.evaluate(fn, { name, ok: DESIGN_SMALL_TEXT_OK, insetSkip: INSET_SKIP, blocks: MARGIN_BLOCKS, floating: FLOATING }),
+    // `ignore` the audit's own option; ':not(*)' matches nothing, so `el.closest(ignore)` is null
+    run: (page) => page.evaluate(fn, { name, ok: DESIGN_SMALL_TEXT_OK, insetSkip: INSET_SKIP, blocks: MARGIN_BLOCKS, floating: FLOATING, ignore }),
   };
 }
 
-/** The rules alone (for apps that compose their own options). */
-export function designRules(): PlatformRule[] {
+/** The rules alone (for apps that compose their own options); `ignore` (the audit's option,
+ *  `designAudit` passes it) leaves an app's own marks out. */
+export function designRules(ignore?: string): PlatformRule[] {
+  const rule = (name: string, fn: Parameters<typeof baseRule>[1]) => baseRule(name, fn, ignore || ':not(*)');
   return [
-    rule('ds-small-text', ({ name, ok }) => {
+    rule('ds-small-text', ({ name, ok, ignore }) => {
       const out: Finding[] = [];
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       const seen = new Set<Element>();
@@ -50,7 +56,7 @@ export function designRules(): PlatformRule[] {
         const el = n.parentElement;
         if (!el || seen.has(el) || !n.textContent?.trim()) continue;
         seen.add(el);
-        if (el.closest(ok) || el.closest('[aria-hidden="true"], .ds-sr, script, style, noscript')) continue;
+        if (el.closest(ok) || el.closest(ignore) || el.closest('[aria-hidden="true"], .ds-sr, script, style, noscript')) continue;
         if (!el.checkVisibility({ visibilityProperty: true })) continue;
         const r = el.getBoundingClientRect();
         if (r.width < 1 || r.height < 1) continue;
@@ -59,7 +65,7 @@ export function designRules(): PlatformRule[] {
       }
       return out;
     }),
-    rule('ds-text-inset', ({ name, insetSkip }) => {
+    rule('ds-text-inset', ({ name, insetSkip, ignore }) => {
       const out: Finding[] = [];
       const vw = window.innerWidth;
       // A band in the page colour (a sticky month head over the page) is not a visible box
@@ -76,7 +82,7 @@ export function designRules(): PlatformRule[] {
         return filled || framed || ring;
       };
       for (const el of document.querySelectorAll<HTMLElement>('body *')) {
-        if (el.closest(insetSkip) || el.closest('[aria-hidden="true"], .ds-sr')) continue;
+        if (el.closest(insetSkip) || el.closest(ignore) || el.closest('[aria-hidden="true"], .ds-sr')) continue;
         if (!el.checkVisibility({ visibilityProperty: true })) continue;
         const s = getComputedStyle(el);
         if (!visibleBox(s)) continue;
@@ -118,7 +124,7 @@ export function designRules(): PlatformRule[] {
       }
       return out;
     }),
-    rule('ds-overlap', ({ name, floating }) => {
+    rule('ds-overlap', ({ name, floating, ignore }) => {
       const out: Finding[] = [];
       const boxes: Array<{ el: Element; r: { left: number; right: number; top: number; bottom: number }; text: string; layer: Element | null }> = [];
       // The part of the window where an element's content shows: its overflow ancestors clip it.
@@ -138,7 +144,7 @@ export function designRules(): PlatformRule[] {
       const range = document.createRange();
       for (let n = walker.nextNode(); n && boxes.length < 600; n = walker.nextNode()) {
         const el = n.parentElement;
-        if (!el || !n.textContent?.trim() || el.closest('[aria-hidden="true"], .ds-sr, dialog:not([open]), [popover]:not(:popover-open)')) continue;
+        if (!el || !n.textContent?.trim() || el.closest(ignore) || el.closest('[aria-hidden="true"], .ds-sr, dialog:not([open]), [popover]:not(:popover-open)')) continue;
         const s = getComputedStyle(el);
         if (s.visibility === 'hidden' || parseFloat(s.opacity) === 0) continue;
         range.selectNodeContents(n);
@@ -164,7 +170,7 @@ export function designRules(): PlatformRule[] {
       }
       return out.slice(0, 20);
     }),
-    rule('ds-contrast', ({ name }) => {
+    rule('ds-contrast', ({ name, ignore }) => {
       const out: Finding[] = [];
       const canvas = document.createElement('canvas');
       canvas.width = canvas.height = 1;
@@ -201,7 +207,7 @@ export function designRules(): PlatformRule[] {
         const el = n.parentElement;
         if (!el || seen.has(el) || !n.textContent?.trim()) continue;
         seen.add(el);
-        if (el.closest('[aria-hidden="true"], .ds-sr, [disabled], [aria-disabled="true"], dialog:not([open]), [popover]:not(:popover-open)')) continue;
+        if (el.closest(ignore) || el.closest('[aria-hidden="true"], .ds-sr, [disabled], [aria-disabled="true"], dialog:not([open]), [popover]:not(:popover-open)')) continue;
         if (!el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
         const r = el.getBoundingClientRect();
         if (r.width < 1 || r.height < 1) continue;
@@ -220,12 +226,12 @@ export function designRules(): PlatformRule[] {
       }
       return out;
     }),
-    rule('ds-page-margin', ({ name, blocks }) => {
+    rule('ds-page-margin', ({ name, blocks, ignore }) => {
       const out: Finding[] = [];
       const vw = document.documentElement.clientWidth;
       if (vw >= 900) return out;
       for (const el of document.querySelectorAll<HTMLElement>(blocks)) {
-        if (el.closest('dialog, .ds-sidebar, .ds-kit-mode')) continue;
+        if (el.closest(ignore) || el.closest('dialog, .ds-sidebar, .ds-kit-mode')) continue;
         const r = el.getBoundingClientRect();
         if (r.width < 1 || r.height < 1) continue;
         if (r.left < 19.5 || vw - r.right < 19.5) out.push({ check: name, selector: el.tagName.toLowerCase() + '.' + el.className.trim().split(/\s+/)[0], detail: `${Math.round(Math.min(r.left, vw - r.right))}px from the window side (20px)` });
@@ -251,6 +257,6 @@ export function designAudit(options: AuditOptions = {}): AuditOptions {
     ...options,
     skip: [...new Set(['small-text', ...(options.skip ?? [])])],
     controls: [DESIGN_CONTROLS, options.controls].filter(Boolean).join(', '),
-    platformRules: [...designRules().filter((r) => !(options.skip ?? []).includes(r.name)), ...(options.platformRules ?? [])],
+    platformRules: [...designRules(options.ignore).filter((r) => !(options.skip ?? []).includes(r.name)), ...(options.platformRules ?? [])],
   };
 }

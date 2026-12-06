@@ -102,6 +102,16 @@
     --brand-font-adjust: none;                /* font-size-adjust for a font with a small x-height */
     --brand-tracking: var(--ds-tracking-body); /* letter spacing of text: tight for SF and Inter, 0 for a face drawn with its own spacing (Manrope) */
     --brand-logo-radius: min(22%, 10px);
+    /* Data series (charts, legends, category marks): a brand may move a slot that sits too close to
+       its own colour (Finance's blue against series 1); -text is the slot as text on page and box. */
+    --brand-data-1: var(--ds-hue-data-1); --brand-data-1-text: var(--ds-hue-data-1-text);
+    --brand-data-2: var(--ds-hue-data-2); --brand-data-2-text: var(--ds-hue-data-2-text);
+    --brand-data-3: var(--ds-hue-data-3); --brand-data-3-text: var(--ds-hue-data-3-text);
+    --brand-data-4: var(--ds-hue-data-4); --brand-data-4-text: var(--ds-hue-data-4-text);
+    --brand-data-5: var(--ds-hue-data-5); --brand-data-5-text: var(--ds-hue-data-5-text);
+    --brand-data-6: var(--ds-hue-data-6); --brand-data-6-text: var(--ds-hue-data-6-text);
+    --brand-data-7: var(--ds-hue-data-7); --brand-data-7-text: var(--ds-hue-data-7-text);
+    --brand-data-8: var(--ds-hue-data-8); --brand-data-8-text: var(--ds-hue-data-8-text);
     --brand-tabbar-style: docked;     /* the tab bar: docked (opaque, full width; the standard) or capsule (floating glass, an option no lab brand uses) */
     /* Presets, read by applyBrand (a platform) and written as data-ds-* on <html>; an app writes the
        attributes in index.html. Words only. */
@@ -522,14 +532,14 @@
     --ds-color-energy-1: var(--brand-partner);
     --ds-color-energy-2: var(--brand-partner-end);
     /* data: an app whose core sits near a slot overrides that slot in its brand file */
-    --ds-color-data-1: var(--ds-hue-data-1); --ds-color-data-1-text: light-dark(var(--ds-hue-data-1-text), color-mix(in oklab, var(--ds-hue-data-1), var(--ds-night-1000) var(--ds-alpha-30))); --ds-color-data-1-on: var(--ds-color-text-on-color);
-    --ds-color-data-2: var(--ds-hue-data-2); --ds-color-data-2-text: light-dark(var(--ds-hue-data-2-text), color-mix(in oklab, var(--ds-hue-data-2), var(--ds-night-1000) var(--ds-alpha-30))); --ds-color-data-2-on: var(--ds-color-text-on-color);
-    --ds-color-data-3: var(--ds-hue-data-3); --ds-color-data-3-text: light-dark(var(--ds-hue-data-3-text), color-mix(in oklab, var(--ds-hue-data-3), var(--ds-night-1000) var(--ds-alpha-30))); --ds-color-data-3-on: var(--ds-color-text-on-color);
-    --ds-color-data-4: var(--ds-hue-data-4); --ds-color-data-4-text: light-dark(var(--ds-hue-data-4-text), color-mix(in oklab, var(--ds-hue-data-4), var(--ds-night-1000) var(--ds-alpha-30))); --ds-color-data-4-on: var(--ds-color-text-on-color);
-    --ds-color-data-5: var(--ds-hue-data-5); --ds-color-data-5-text: light-dark(var(--ds-hue-data-5-text), color-mix(in oklab, var(--ds-hue-data-5), var(--ds-night-1000) var(--ds-alpha-30))); --ds-color-data-5-on: var(--ds-color-text-on-color);
-    --ds-color-data-6: var(--ds-hue-data-6); --ds-color-data-6-text: light-dark(var(--ds-hue-data-6-text), color-mix(in oklab, var(--ds-hue-data-6), var(--ds-night-1000) var(--ds-alpha-30))); --ds-color-data-6-on: var(--ds-color-text-on-color);
-    --ds-color-data-7: var(--ds-hue-data-7); --ds-color-data-7-text: light-dark(var(--ds-hue-data-7-text), color-mix(in oklab, var(--ds-hue-data-7), var(--ds-night-1000) var(--ds-alpha-30))); --ds-color-data-7-on: var(--ds-color-text-on-color);
-    --ds-color-data-8: var(--ds-hue-data-8); --ds-color-data-8-text: light-dark(var(--ds-hue-data-8-text), color-mix(in oklab, var(--ds-hue-data-8), var(--ds-night-1000) var(--ds-alpha-30))); --ds-color-data-8-on: var(--ds-color-text-on-color);
+    --ds-color-data-1: var(--brand-data-1); --ds-color-data-1-text: light-dark(var(--brand-data-1-text), color-mix(in oklab, var(--brand-data-1), var(--ds-night-1000) var(--ds-alpha-30))); --ds-color-data-1-on: var(--ds-color-text-on-color);
+    --ds-color-data-2: var(--brand-data-2); --ds-color-data-2-text: light-dark(var(--brand-data-2-text), color-mix(in oklab, var(--brand-data-2), var(--ds-night-1000) var(--ds-alpha-30))); --ds-color-data-2-on: var(--ds-color-text-on-color);
+    --ds-color-data-3: var(--brand-data-3); --ds-color-data-3-text: light-dark(var(--brand-data-3-text), color-mix(in oklab, var(--brand-data-3), var(--ds-night-1000) var(--ds-alpha-30))); --ds-color-data-3-on: var(--ds-color-text-on-color);
+    --ds-color-data-4: var(--brand-data-4); --ds-color-data-4-text: light-dark(var(--brand-data-4-text), color-mix(in oklab, var(--brand-data-4), var(--ds-night-1000) var(--ds-alpha-30))); --ds-color-data-4-on: var(--ds-color-text-on-color);
+    --ds-color-data-5: var(--brand-data-5); --ds-color-data-5-text: light-dark(var(--brand-data-5-text), color-mix(in oklab, var(--brand-data-5), var(--ds-night-1000) var(--ds-alpha-30))); --ds-color-data-5-on: var(--ds-color-text-on-color);
+    --ds-color-data-6: var(--brand-data-6); --ds-color-data-6-text: light-dark(var(--brand-data-6-text), color-mix(in oklab, var(--brand-data-6), var(--ds-night-1000) var(--ds-alpha-30))); --ds-color-data-6-on: var(--ds-color-text-on-color);
+    --ds-color-data-7: var(--brand-data-7); --ds-color-data-7-text: light-dark(var(--brand-data-7-text), color-mix(in oklab, var(--brand-data-7), var(--ds-night-1000) var(--ds-alpha-30))); --ds-color-data-7-on: var(--ds-color-text-on-color);
+    --ds-color-data-8: var(--brand-data-8); --ds-color-data-8-text: light-dark(var(--brand-data-8-text), color-mix(in oklab, var(--brand-data-8), var(--ds-night-1000) var(--ds-alpha-30))); --ds-color-data-8-on: var(--ds-color-text-on-color);
     --ds-color-data-0: var(--ds-color-text-subtle); --ds-color-data-0-text: var(--ds-color-text-muted); --ds-color-data-0-on: var(--ds-color-text-on-color);
     /* charts (ECharts and canvas read these through resolveTokens in design-core.ts) */
     --ds-chart-axis: var(--ds-color-text-subtle);
@@ -656,6 +666,7 @@
     --ds-largetitle-gap: var(--ds-space-16);
     --ds-largetitle-fit: 9.5cqi;            /* the title shrinks before it wraps on narrow phones */
     --ds-topbar-title-inset: var(--ds-size-60);
+    --ds-topbar-need: var(--ds-size-0);           /* written by TopBar: how far Back and the actions reach in */
     --ds-logo-size: var(--ds-size-36);
     --ds-logo-size-sm: var(--ds-size-28);
     --ds-avatar-size: var(--ds-size-36);
@@ -733,6 +744,8 @@
     --ds-switch-knob: var(--ds-size-27);
     --ds-switch-travel: var(--ds-size-20);
     --ds-badge-size: var(--ds-size-18);
+    --ds-badge-bg: var(--ds-color-badge);         /* the count pill at an icon: red like iOS; a brand with a light core may take its accent */
+    --ds-badge-ink: var(--ds-color-text-on-color); /* its digits; with an accent pill var(--ds-color-text-on-accent) */
     --ds-badge-ring: var(--ds-border-2);
     --ds-badge-overlap: var(--ds-size-10);
     --ds-progress-height: var(--ds-size-6);
@@ -807,6 +820,8 @@
     --ds-nav-active-fg: var(--ds-color-text);
     --ds-nav-active-icon: var(--ds-color-text-accent); /* Omni: the amber core on the ink pill */
     --ds-sidebar-text: var(--ds-type-16);
+    --ds-sidebar-weight: var(--ds-weight-medium);          /* sidebar and top-bar entries */
+    --ds-sidebar-weight-active: var(--ds-weight-semibold); /* the chosen entry */
     --ds-sidebar-icon: var(--ds-icon);
     /* Surfaces beside the sidebar (preset surface): v1 the sidebar white (the box tone) with a
        clear line, the main on the page tone; v2 the sidebar on the page tone, the main white */
@@ -896,6 +911,7 @@
     --ds-tab-docked-gap: var(--ds-size-2);
     --ds-tab-docked-pad-inline: var(--ds-space-0); /* the label may use the whole tab: "Formular" at 11 px on a 320 phone */
     --ds-tab-docked-mark-height: var(--ds-size-3);
+    --ds-tab-docked-accent-height: calc(var(--ds-tab-docked-icon) + var(--ds-space-4)); /* the accent pill: 4 over the icon line */
     --ds-tab-docked-mark-width: calc(var(--ds-tab-docked-icon) + var(--ds-space-12));
     --ds-tab-docked-badge-overlap: calc(-1 * var(--ds-space-2)); /* negative: a 2 px gap between the icon and the badge */
     --ds-float-x: var(--ds-page-margin);
