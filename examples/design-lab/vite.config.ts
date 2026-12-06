@@ -5,6 +5,9 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   base: './',
   plugins: [react()],
-  build: { outDir: 'dist', emptyOutDir: true },
+  // cssTarget: keep light-dark(), @layer and nesting as written. Without it the bundler lowers
+  // light-dark() to a variable trick that follows only the page's color-scheme, so a dark
+  // preview inside a light page (the kit) turns light. Safari 17.5 is the oldest target.
+  build: { outDir: 'dist', emptyOutDir: true, cssTarget: ['safari17.5', 'chrome123', 'firefox120'] },
   server: { host: '127.0.0.1' },
 });

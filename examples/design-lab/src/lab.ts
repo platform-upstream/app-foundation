@@ -1,7 +1,7 @@
 // The lab's state: brand, route, theme and text size live in the URL (?brand=…&route=…&theme=…),
 // so every situation has an address a test or a person on a phone can open. Routes push history
 // entries (the back gesture works); brand, theme and text size replace the current one.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 
 export const BRANDS = ['paper', 'finance', 'omni', 'acme'] as const;
 export const ROUTES = ['home', 'list', 'detail', 'form', 'sheets', 'states', 'kit'] as const;
@@ -85,17 +85,19 @@ function write(s: LabState, push: boolean) {
 
 export function useLab() {
   const [state, setState] = useState<LabState>(read);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.documentElement;
     root.dataset.brand = state.brand;
     root.dataset.theme = state.theme;
+    root.style.colorScheme = state.theme === 'system' ? '' : state.theme;
     if (state.large) root.dataset.textSize = 'large';
     else delete root.dataset.textSize;
     if (state.bar !== 'brand') root.dataset.tabbar = state.bar;
     else delete root.dataset.tabbar;
   }, [state.brand, state.theme, state.large, state.bar]);
   useEffect(() => {
-    const back = () => setState((s) => ({ ...read(), more: s.more }));
+    // Browser back closes the More sheet (it has no history entry of its own) and follows the URL
+    const back = () => setState(() => ({ ...read(), more: false }));
     addEventListener('popstate', back);
     return () => removeEventListener('popstate', back);
   }, []);

@@ -49,6 +49,9 @@ export function App() {
   const isForm = route === 'form';
   const current = isDetail ? 'list' : route;
   const listBadge = LIST_COUNT[brand];
+  // The same counts as the tab bar: Paper's start (8 new), a list's unread
+  const sideCount = (id: Route) => (id === 'home' && brand === 'paper' ? { count: 8, countTone: 'badge' as const, countLabel: '8 neue' }
+    : id === 'list' && listBadge ? { count: listBadge, countTone: 'badge' as const, countLabel: `${listBadge} ungelesen` } : {});
 
   const tabs: TabItem[] = TAB_ROUTES.map((id) => ({
     id, label: routeTitle(brand, id), icon: routeIcon(brand, id), onClick: () => go(id),
@@ -92,23 +95,24 @@ export function App() {
     <>
       <AppShell
         topBar={isDetail
-          ? <TopBar mode="bar" title={title} titleFollows collapsed={past} back={{ label: routeTitle(brand, 'list'), onClick: () => (history.length > 1 ? history.back() : go('list')) }} actions={<HeadButton label="Teilen" icon="share" onClick={() => toast('Geteilt')} />} />
+          ? <TopBar mode="bar" title={title} titleFollows collapsed={past} back={{ label: routeTitle(brand, 'list'), onClick: () => (history.length > 1 ? history.back() : go('list')) }} actions={<HeadButton label="Teilen" icon="share" onClick={() => toast('Geteilt')} />}
+              tools={<><Button variant="secondary" size="small" onClick={() => toast('Später')}>Später</Button><Button variant="primary" size="small" icon="check" onClick={() => toast('Erledigt')}>Erledigt</Button></>} />
           : <TopBar title={title} collapsed={collapsed} />}
-        nav={<TabBar label="Navigation" items={tabs} current={current} more={{ label: 'Mehr', icon: 'ellipsis', onClick: () => setMore(true), badge: { count: 3, label: '3 neu' } }} />}
+        nav={<TabBar label="Navigation" items={tabs} current={current} more={{ label: 'Mehr', icon: 'grid', onClick: () => setMore(true), badge: { count: 3, label: '3 neu' } }} />}
         footer={isDetail ? (
-          <ActionBar>
+          <ActionBar phoneOnly>
             <Button variant="secondary" onClick={() => toast('Später')}>Später</Button>
             <Button variant="primary" icon="check" onClick={() => toast('Erledigt')}>Erledigt</Button>
           </ActionBar>
         ) : isForm ? (
-          <ActionBar>
+          <ActionBar phoneOnly>
             <Button variant="primary" icon="check" block onClick={() => save.current()}>Speichern</Button>
           </ActionBar>
         ) : undefined}
         sidebar={(
           <Sidebar label="Seiten" brand={{ logo, name: BRAND_NAMES[brand] }}
             sections={[
-              { id: 'app', items: (['home', 'list', 'detail'] as const).map((id) => ({ id, label: routeTitle(brand, id), icon: routeIcon(brand, id), current: route === id, onClick: () => go(id), count: id === 'list' ? listBadge : undefined, countTone: 'badge' as const, countLabel: listBadge ? `${listBadge} ungelesen` : undefined })) },
+              { id: 'app', items: (['home', 'list', 'detail'] as const).map((id) => ({ id, label: routeTitle(brand, id), icon: routeIcon(brand, id), current: route === id, onClick: () => go(id), ...sideCount(id) })) },
               { id: 'lab', title: 'Situationen', items: ROUTES.filter((id): id is Exclude<Route, 'home' | 'list' | 'detail'> => !['home', 'list', 'detail'].includes(id)).map((id) => ({ id, label: routeTitle(brand, id), icon: routeIcon(brand, id), current: route === id, onClick: () => go(id) })) },
             ]}
             foot={<Button variant="secondary" icon="ellipsis" block onClick={() => setMore(true)}>Mehr und Anzeige</Button>} />

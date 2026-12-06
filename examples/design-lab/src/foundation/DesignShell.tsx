@@ -15,11 +15,10 @@
 // The nav is never position: fixed: the capsule (.ds-dock) overlaps the scroller with a negative
 // margin in the nav slot, the docked bar sits in the flow below it; --shell-nav-height stays right
 // for toasts either way. Copy (labels) is the app's.
-import { forwardRef, useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefCallback, type RefObject } from 'react';
 import { NavBadge } from './NavBadge.js';
 import { useSlidingIndicator } from './motion.js';
-import { Icon, Sheet } from './Design.js';
-import type { IconName } from './design-icons.js';
+import { Icon, Sheet, renderIcon, type IconLike } from './Design.js';
 
 const cx = (...parts: Array<string | false | null | undefined>) => parts.filter(Boolean).join(' ');
 
@@ -36,19 +35,20 @@ function Anchor({ link, href, className, current, onClick, children }: { link?: 
 
 /**
  * Collapsed when the large title has scrolled under the bar: its bottom edge is within 6 px of the
- * bar's bottom. Reads the shell's scroller (.app-shell-main).
+ * bar's bottom. Reads the shell's scroller (.app-shell-main). `titleRef` is a callback ref: when
+ * the title unmounts and comes back (a detail page and back), the hook follows the new element.
  */
-export function useLargeTitle(): { titleRef: RefObject<HTMLDivElement | null>; collapsed: boolean } {
-  const titleRef = useRef<HTMLDivElement>(null);
+export function useLargeTitle(): { titleRef: RefCallback<HTMLDivElement>; collapsed: boolean } {
+  const [title, setTitle] = useState<HTMLDivElement | null>(null);
+  const titleRef = useCallback((el: HTMLDivElement | null) => setTitle(el), []);
   const [collapsed, setCollapsed] = useState(false);
   useEffect(() => {
-    const title = titleRef.current;
-    const scroller = title?.closest<HTMLElement>('.app-shell-main') ?? null;
-    const bar = document.querySelector<HTMLElement>('.ds-topbar__band');
-    if (!title) return;
+    if (!title) { setCollapsed(false); return; }
+    const scroller = title.closest<HTMLElement>('.app-shell-main');
     const check = () => {
       const h1 = title.querySelector('h1') ?? title;
-      const barBottom = bar?.getBoundingClientRect().bottom ?? 0;
+      // The band may be rendered anew (another top bar): look it up each time
+      const barBottom = document.querySelector<HTMLElement>('.ds-topbar__band')?.getBoundingClientRect().bottom ?? 0;
       setCollapsed(h1.getBoundingClientRect().bottom <= barBottom + 6);
     };
     check();
@@ -59,7 +59,7 @@ export function useLargeTitle(): { titleRef: RefObject<HTMLDivElement | null>; c
       target.removeEventListener('scroll', check);
       window.removeEventListener('resize', check);
     };
-  }, []);
+  }, [title]);
   return { titleRef, collapsed };
 }
 
@@ -141,7 +141,7 @@ export function Logo({ children, small, label }: { children: ReactNode; small?: 
 
 export interface HeadButtonProps {
   label: string;
-  icon?: IconName | string;
+  icon?: IconLike;
   /** Instead of an icon (an Avatar). */
   children?: ReactNode;
   onClick?: () => void;
@@ -155,7 +155,7 @@ export interface HeadButtonProps {
 export function HeadButton({ label, icon, children, onClick, href, pressed, badge, link }: HeadButtonProps) {
   const inner = (
     <span className="nav-badge-anchor">
-      {children ?? (icon ? <Icon name={icon} /> : null)}
+      {children ?? renderIcon(icon)}
       {badge && <NavBadge count={badge.count} label={badge.label} />}
     </span>
   );
@@ -172,7 +172,7 @@ export function HeadButton({ label, icon, children, onClick, href, pressed, badg
 export interface TabItem {
   id: string;
   label: string;
-  icon: IconName | string;
+  icon: IconLike;
   href?: string;
   onClick?: () => void;
   badge?: { count: number; label: string; dot?: boolean };
@@ -184,20 +184,25 @@ export interface TabItem {
 
 export type TabBarStyle = 'capsule' | 'docked';
 
-/** The tab bar variant from the tokens (--ds-tabbar-style, from --brand-tabbar-style), followed
- *  while a platform or app changes the brand on <html> at run time. */
+function readTabbarStyle(node?: Element | null): TabBarStyle {
+  if (typeof document === 'undefined' || typeof getComputedStyle !== 'function') return 'docked';
+  const v = getComputedStyle(node ?? document.documentElement).getPropertyValue('--ds-tabbar-style').trim();
+  return v === 'capsule' ? 'capsule' : 'docked';
+}
+
+/** The tab bar variant from the tokens (--ds-tabbar-style, from --brand-tabbar-style; docked by
+ *  default), read before the first paint (no switch after it) and followed while a platform or
+ *  app changes the brand at run time (attributes on <html>, a brand file added to <head>). */
 function useTokenTabbarStyle(el: RefObject<HTMLElement | null>, fixed?: TabBarStyle): TabBarStyle {
-  const [style, setStyle] = useState<TabBarStyle>(fixed ?? 'capsule');
-  useEffect(() => {
+  const [style, setStyle] = useState<TabBarStyle>(() => fixed ?? readTabbarStyle());
+  useLayoutEffect(() => {
     if (fixed) { setStyle(fixed); return; }
-    const read = () => {
-      const node = el.current ?? document.documentElement;
-      setStyle(getComputedStyle(node).getPropertyValue('--ds-tabbar-style').trim() === 'docked' ? 'docked' : 'capsule');
-    };
+    const read = () => setStyle(readTabbarStyle(el.current));
     read();
     if (typeof MutationObserver === 'undefined') return;
     const observer = new MutationObserver(read);
     observer.observe(document.documentElement, { attributes: true });
+    observer.observe(document.head, { childList: true });
     return () => observer.disconnect();
   }, [el, fixed]);
   return style;
@@ -210,11 +215,11 @@ export interface TabBarProps {
   /** The id of the active tab; null when a page under More is open (see `more.active`). */
   current: string | null;
   /** The More tab (opens MoreSheet); leave out when More opens from the avatar. */
-  more?: { label: string; icon?: IconName | string; onClick: () => void; active?: boolean; badge?: { count: number; label: string; dot?: boolean } };
+  more?: { label: string; icon?: IconLike; onClick: () => void; active?: boolean; badge?: { count: number; label: string; dot?: boolean } };
   /** A tap on the tab that is already active (scroll to top, back to the list root). */
   onReselect?: (id: string) => void;
-  /** capsule (floating glass, default) or docked (opaque, full width, a mark over the active
-   *  icon). Without it the tokens decide (--ds-tabbar-style). */
+  /** docked (opaque, full width, a mark over the active icon; the standard) or capsule (floating
+   *  glass, kept for old apps). Without it the tokens decide (--ds-tabbar-style). */
   variant?: TabBarStyle;
   link?: LinkComponent;
   className?: string;
@@ -232,7 +237,7 @@ export function TabBar({ label, items, current, more, onReselect, variant, link,
     const inner = (
       <>
         <span className="ds-tab__icon nav-badge-anchor">
-          <Icon name={t.icon} />
+          {renderIcon(t.icon)}
           {t.badge && <NavBadge count={t.badge.count} label={t.badge.label} dot={t.badge.dot} />}
           {t.iconCount && <span className="ds-tab__count" aria-hidden="true">{t.iconCount.count}</span>}
         </span>
@@ -260,9 +265,9 @@ export function TabBar({ label, items, current, more, onReselect, variant, link,
         {hasLens && <span className="ds-tabbar__lens" style={style} data-instant={instant ? '' : undefined} aria-hidden="true" />}
         {items.map(tab)}
         {more && (
-          <button type="button" className="ds-tab" data-active={more.active ? '' : undefined} aria-haspopup="dialog" onClick={more.onClick}>
+          <button type="button" className="ds-tab ds-tab--more" data-active={more.active ? '' : undefined} aria-current={more.active ? 'page' : undefined} aria-haspopup="dialog" onClick={more.onClick}>
             <span className="ds-tab__icon nav-badge-anchor">
-              <Icon name={more.icon ?? 'grid'} />
+              {renderIcon(more.icon ?? 'grid')}
               {more.badge && <NavBadge count={more.badge.count} label={more.badge.label} dot={more.badge.dot} />}
             </span>
             <span className="ds-tab__label">{more.label}</span>
@@ -278,7 +283,7 @@ export function TabBar({ label, items, current, more, onReselect, variant, link,
 export interface MoreTile {
   id: string;
   label: string;
-  icon: IconName | string;
+  icon: IconLike;
   href?: string;
   onClick?: () => void;
   badge?: { count: number; label: string; dot?: boolean };
@@ -314,7 +319,7 @@ export function MoreSheet({ open, onClose, title, closeLabel, tiles, top, extra,
             const inner = (
               <>
                 <span className="ds-tile__glyph nav-badge-anchor">
-                  <Icon name={t.icon} />
+                  {renderIcon(t.icon)}
                   {t.badge && <NavBadge count={t.badge.count} label={t.badge.label} dot={t.badge.dot} />}
                 </span>
                 <span className="ds-tile__label" lang="de">{t.label}</span>
@@ -344,7 +349,7 @@ export function MoreSheet({ open, onClose, title, closeLabel, tiles, top, extra,
 export interface SidebarItem {
   id: string;
   label: string;
-  icon?: IconName | string;
+  icon?: IconLike;
   href?: string;
   onClick?: () => void;
   count?: number;
@@ -407,9 +412,10 @@ function SidebarGroup({ section, link }: { section: SidebarSection; link?: LinkC
           {section.items.map((it) => {
             const inner = (
               <>
-                {it.icon && <Icon name={it.icon} />}
+                {renderIcon(it.icon)}
                 <span>{it.label}</span>
-                {it.count != null && it.count > 0 && <span className="ds-sidebar__count" data-tone={it.countTone} aria-label={it.countLabel}>{it.count > 99 ? '99+' : it.count}</span>}
+                {it.count != null && it.count > 0 && <span className="ds-sidebar__count" data-tone={it.countTone} aria-hidden={it.countLabel ? true : undefined}>{it.count > 99 ? '99+' : it.count}</span>}
+                {it.count != null && it.count > 0 && it.countLabel && <span className="ds-sr">{it.countLabel}</span>}
               </>
             );
             return (

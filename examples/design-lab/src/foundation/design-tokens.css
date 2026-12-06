@@ -25,9 +25,17 @@
    data-theme stays light. light-dark() resolves where a colour is used, so a subtree follows its
    own color-scheme.
 
-   Layers: foundation (mechanics modules) < design.tokens < design.components. The app's own CSS
-   stays unlayered or in a later layer, so it wins. */
-@layer foundation, design.tokens, design.components;
+   Layers, first to last: theme, base (Tailwind v4 declares them; empty otherwise), foundation
+   (mechanics modules), design.tokens (this file), design.brand (the app's brand file:
+   `@layer design.brand { :root { … } }`), design.a11y (system settings: more contrast, less
+   motion and transparency; they win over a brand), design.components. Tailwind's preflight in
+   `base` therefore loses against the components, and its `components, utilities` come after. The
+   app's own unlayered CSS still wins over all of them.
+
+   Presets (attributes on <html>, set in index.html or from --brand-shape/-list/-density by
+   applyBrand): data-ds-shape="sharp" (default) | "soft"; data-ds-list="flat" (default) |
+   "grouped"; data-ds-density="compact". They only change tokens. */
+@layer theme, base, foundation, design.tokens, design.brand, design.a11y, design.components;
 
 @layer design.tokens {
   :root, [data-theme='light'] { color-scheme: light; }
@@ -48,17 +56,30 @@
     --brand-on-core: #ffffff;         /* text and glyphs on --brand-core, at least 4.5:1 */
     --brand-soft: color-mix(in oklab, var(--brand-core) 13%, #ffffff); /* optional: container tone (lens, tinted) */
     --brand-negative: #c8102e;        /* optional: an app whose core is red sets a darker red */
-    --brand-surface: #ffffff;         /* optional: group surface (a paper white) */
-    --brand-page: #f4f5f7;            /* optional: page colour */
+    --brand-surface: #ffffff;         /* optional: boxes (groups, fields, dialogs): white with a hairline */
+    --brand-page: #f6f7f9;            /* optional: the page, a light tint (L* 97); boxes at least 2.5 L* lighter */
+    /* Neutrals (optional, default the module's ramps): an app with warm greys sets these */
+    --brand-ink: var(--ds-gray-900);
+    --brand-ink-muted: var(--ds-gray-600);
+    --brand-ink-subtle: var(--ds-gray-450);
+    --brand-line: var(--ds-gray-200);
+    --brand-fill: var(--ds-gray-fill);
+    --brand-raised: var(--ds-gray-0);  /* toast, popover, menu */
     /* Dark counterparts: derived from the light inputs, each optional to override. */
     --brand-core-dark: var(--brand-core);
     --brand-on-core-dark: var(--brand-on-core);
     --brand-indicator-dark: var(--brand-core-dark);
     --brand-text-dark: color-mix(in oklab, var(--brand-core), #ffffff 45%);
     --brand-soft-dark: color-mix(in oklab, var(--brand-core) 30%, #1c1d21);
-    --brand-negative-dark: #ff6961;
-    --brand-surface-dark: #1c1d21;
+    --brand-negative-dark: var(--ds-hue-red-night);
+    --brand-surface-dark: #1a1b1f;    /* lighter than the page: height by lightness, at least 5 L* */
     --brand-page-dark: #0d0e11;
+    --brand-ink-dark: var(--ds-night-text);
+    --brand-ink-muted-dark: var(--ds-night-muted);
+    --brand-ink-subtle-dark: var(--ds-night-subtle);
+    --brand-line-dark: var(--ds-night-line);
+    --brand-fill-dark: var(--ds-night-fill);
+    --brand-raised-dark: var(--ds-night-glass); /* above the surface: lighter than it */
     /* Fonts: platform and app level. System font by default; an app may load its own (@font-face in
        its brand file) and name it here. Line heights are fixed px per size, not tied to a font. */
     --brand-font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro', 'Segoe UI Variable', 'Segoe UI', Roboto, 'Helvetica Neue', 'Inter', sans-serif;
@@ -66,7 +87,12 @@
     --brand-font-numeric: var(--brand-font);  /* amounts and figures (always tabular) */
     --brand-font-adjust: none;                /* font-size-adjust for a font with a small x-height */
     --brand-logo-radius: min(22%, 10px);
-    --brand-tabbar-style: capsule;    /* the tab bar: capsule (floating glass) or docked (opaque, full width) */
+    --brand-tabbar-style: docked;     /* the tab bar: docked (opaque, full width; the standard) or capsule (floating glass, not documented) */
+    /* Presets, read by applyBrand (a platform) and written as data-ds-* on <html>; an app writes the
+       attributes in index.html. Words only. */
+    --brand-shape: sharp;             /* sharp (radii 6/4) | soft (10/6) */
+    --brand-list: flat;               /* flat (white box, hairline ring) | grouped (no ring, more air) */
+    --brand-density: regular;         /* regular | compact */
 
     /* ================= 1. Base: the only literal values ================= */
     /* Length scale (px). The name is the value; nothing else in the module writes a length. */
@@ -81,6 +107,7 @@
     --ds-size-6: 6px;
     --ds-size-8: 8px;
     --ds-size-10: 10px;
+    --ds-size-11: 11px;
     --ds-size-12: 12px;
     --ds-size-13: 13px;
     --ds-size-14: 14px;
@@ -114,12 +141,14 @@
     --ds-size-84: 84px;
     --ds-size-92: 92px;
     --ds-size-112: 112px;
-    --ds-size-248: 248px;
+    --ds-size-240: 240px;
+    --ds-size-320: 320px;
     --ds-size-360: 360px;
     --ds-size-440: 440px;
-    --ds-size-460: 460px;
+    --ds-size-480: 480px;
+    --ds-size-640: 640px;
     --ds-size-720: 720px;
-    --ds-size-1120: 1120px;
+    --ds-size-1200: 1200px;
     --ds-size-full: 999px;
 
     /* Neutrals: light ramp (gray) and dark ramp (night) */
@@ -161,9 +190,9 @@
     --ds-alpha-6: 6%;
     --ds-alpha-8: 8%;
     --ds-alpha-10: 10%;
-    --ds-alpha-11: 11%;
+    --ds-alpha-12: 12%;
     --ds-alpha-13: 13%;
-    --ds-alpha-14: 14%;
+    --ds-alpha-16: 16%;
     --ds-alpha-20: 20%;
     --ds-alpha-24: 24%;
     --ds-alpha-30: 30%;
@@ -255,6 +284,7 @@
     --ds-raw-shadow-float: 0 10px 24px -10px light-dark(rgb(0 0 0 / 0.32), rgb(0 0 0 / 0.6));
     --ds-raw-shadow-md: 0 4px 12px light-dark(rgb(16 24 40 / 0.08), rgb(0 0 0 / 0.4)), 0 1px 2px light-dark(rgb(16 24 40 / 0.04), rgb(0 0 0 / 0.3));
     --ds-raw-shadow-switch: 0 2px 4px rgb(0 0 0 / 0.16), 0 0 0 0.5px rgb(0 0 0 / 0.08);
+    --ds-raw-shadow-thumb: 0 1px 2px light-dark(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.4)), 0 0 0 0.5px light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
     --ds-raw-shadow-sheet: 0 12px 28px -12px light-dark(rgb(0 0 0 / 0.32), rgb(0 0 0 / 0.7)), 0 2px 6px -2px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.4));
     --ds-raw-glass-edge: inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.16)), inset 0 -1px 0 0 light-dark(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.05)), inset 0 0 0 0.5px light-dark(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.1)), 0 0 0 0.5px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.6));
     --ds-raw-glass-sheen: inset 0 40px 40px -40px light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.08));
@@ -282,7 +312,14 @@
     --ds-space-40: var(--ds-size-40);
     --ds-space-48: var(--ds-size-48);
     --ds-page-margin: var(--ds-space-20);
-    --ds-target: var(--ds-size-44);         /* the smallest touch target */
+    --ds-page-margin-desk: var(--ds-space-32); /* wide screens: content edge beside the sidebar */
+    --ds-target: var(--ds-size-44);         /* the smallest touch target; 36 with a mouse */
+    /* Control heights (one per level, so the controls of a page line up): lg for search, field,
+       segment, tabs and buttons; sm for chips' compact kin, buttons in a section head or a row, the
+       inline segment; xl only for the phone's action foot. Mouse: 36 / 28 / 36 (below). */
+    --ds-control-xl: var(--ds-size-50);
+    --ds-control-lg: var(--ds-size-44);
+    --ds-control-sm: var(--ds-size-36);
     --ds-text-inset: var(--ds-space-8);     /* text at least this far from a visible box edge */
 
     /* Borders */
@@ -291,14 +328,17 @@
     --ds-border-mark: var(--ds-size-1_5);
     --ds-border-2: var(--ds-size-2);
 
-    /* Radii: 0 lists, 4 tags and stamps, 6 controls, 8 segment, 10 groups, 12 the most for a
-       surface; 46 only the floating sheet; full only for capsule, badge and switch; round for faces */
+    /* Radii, preset "sharp" (default): 4 tags, buttons, chips and the hover surface; 6 boxes
+       (groups, fields, segment track); 8 the most for a surface. "soft" (below): 6 / 10 / 12.
+       46 only the floating sheet; full only for capsule, badge and switch; round for faces. */
     --ds-radius-0: var(--ds-size-0);
     --ds-radius-tag: var(--ds-size-4);
-    --ds-radius-control: var(--ds-size-6);
-    --ds-radius-segment: var(--ds-size-8);
-    --ds-radius-surface: var(--ds-size-10);
-    --ds-radius-max: var(--ds-size-12);
+    --ds-radius-control: var(--ds-size-4);
+    --ds-radius-field: var(--ds-size-6);
+    --ds-radius-segment: var(--ds-size-6);
+    --ds-radius-surface: var(--ds-size-6);
+    --ds-radius-max: var(--ds-size-8);
+    --ds-radius-hover: var(--ds-size-4);
     --ds-radius-sheet: var(--ds-size-46);
     --ds-radius-full: var(--ds-size-full);
     --ds-radius-round: 50%;
@@ -313,12 +353,14 @@
        or its own factor), independent of the root font size: lengths stay px. */
     --ds-text-scale: var(--ds-ratio-text);
     --ds-type-34: calc(var(--ds-size-34) * var(--ds-text-scale));
+    --ds-type-28: calc(var(--ds-size-28) * var(--ds-text-scale));
     --ds-type-22: calc(var(--ds-size-22) * var(--ds-text-scale));
     --ds-type-17: calc(var(--ds-size-17) * var(--ds-text-scale));
     --ds-type-16: calc(var(--ds-size-16) * var(--ds-text-scale));
     --ds-type-14: calc(var(--ds-size-14) * var(--ds-text-scale));
     --ds-type-12: calc(var(--ds-size-12) * var(--ds-text-scale));
     --ds-leading-34: calc(var(--ds-size-41) * var(--ds-text-scale));
+    --ds-leading-28: calc(var(--ds-size-34) * var(--ds-text-scale));
     --ds-leading-22: calc(var(--ds-size-28) * var(--ds-text-scale));
     --ds-leading-17: calc(var(--ds-size-22) * var(--ds-text-scale));
     --ds-leading-16: calc(var(--ds-size-22) * var(--ds-text-scale));
@@ -334,17 +376,21 @@
     --ds-color-bg-page: light-dark(var(--brand-page), var(--brand-page-dark));
     --ds-color-bg-surface: light-dark(var(--brand-surface), var(--brand-surface-dark));
     --ds-color-bg-chrome: light-dark(var(--ds-gray-50), var(--ds-night-chrome));
-    --ds-color-bg-fill: light-dark(var(--ds-gray-fill), var(--ds-night-fill));
-    --ds-color-bg-hover: light-dark(color-mix(in srgb, var(--ds-gray-1000) var(--ds-alpha-4), transparent), color-mix(in srgb, var(--ds-night-1000) var(--ds-alpha-6), transparent));
-    --ds-color-bg-pressed: light-dark(color-mix(in srgb, var(--ds-gray-1000) var(--ds-alpha-11), transparent), color-mix(in srgb, var(--ds-night-1000) var(--ds-alpha-14), transparent));
+    --ds-color-bg-fill: light-dark(var(--brand-fill), var(--brand-fill-dark));
+    /* Three clearly separate states: hover 6 / 8 %, pressed 12 / 16 % (both neutral), selected in
+       the app's soft tone */
+    --ds-color-bg-hover: light-dark(color-mix(in srgb, var(--ds-gray-1000) var(--ds-alpha-6), transparent), color-mix(in srgb, var(--ds-night-1000) var(--ds-alpha-8), transparent));
+    --ds-color-bg-pressed: light-dark(color-mix(in srgb, var(--ds-gray-1000) var(--ds-alpha-12), transparent), color-mix(in srgb, var(--ds-night-1000) var(--ds-alpha-16), transparent));
+    --ds-color-bg-selected: var(--ds-color-accent-soft);
+    --ds-color-bg-thumb: light-dark(var(--ds-gray-0), color-mix(in srgb, var(--ds-night-1000) var(--ds-alpha-24), transparent)); /* segment thumb on the fill */
     --ds-color-bg-skeleton: light-dark(color-mix(in srgb, var(--ds-gray-1000) var(--ds-alpha-6), transparent), color-mix(in srgb, var(--ds-night-1000) var(--ds-alpha-8), transparent));
     --ds-color-bg-white: var(--ds-gray-0);       /* stays white in dark: switch knob, logo slot */
-    --ds-color-bg-raised: light-dark(var(--ds-gray-0), var(--ds-night-glass)); /* toast, popover, menu */
+    --ds-color-bg-raised: light-dark(var(--brand-raised), var(--brand-raised-dark)); /* toast, popover, menu */
     --ds-color-scrim: light-dark(color-mix(in srgb, var(--ds-gray-1000) var(--ds-alpha-20), transparent), color-mix(in srgb, var(--ds-gray-1000) var(--ds-alpha-50), transparent));
     /* text */
-    --ds-color-text: light-dark(var(--ds-gray-900), var(--ds-night-text));
-    --ds-color-text-muted: light-dark(var(--ds-gray-600), var(--ds-night-muted));
-    --ds-color-text-subtle: light-dark(var(--ds-gray-450), var(--ds-night-subtle));
+    --ds-color-text: light-dark(var(--brand-ink), var(--brand-ink-dark));
+    --ds-color-text-muted: light-dark(var(--brand-ink-muted), var(--brand-ink-muted-dark));
+    --ds-color-text-subtle: light-dark(var(--brand-ink-subtle), var(--brand-ink-subtle-dark));
     --ds-color-text-accent: light-dark(var(--brand-text), var(--brand-text-dark));
     --ds-color-text-link: var(--ds-color-text-accent);
     --ds-color-text-positive: light-dark(var(--ds-hue-green), var(--ds-hue-green-night));
@@ -353,8 +399,9 @@
     --ds-color-text-on-accent: light-dark(var(--brand-on-core), var(--brand-on-core-dark));
     --ds-color-text-on-strong: light-dark(var(--ds-gray-0), var(--ds-gray-900));
     --ds-color-text-on-color: var(--ds-gray-0);   /* glyphs on data and badge fills, both modes */
+    --ds-color-text-on-white: var(--ds-gray-900); /* a glyph on a slot that stays white in dark (logo) */
     /* lines */
-    --ds-color-line: light-dark(var(--ds-gray-200), var(--ds-night-line));
+    --ds-color-line: light-dark(var(--brand-line), var(--brand-line-dark));
     --ds-color-line-input: light-dark(var(--ds-gray-500), var(--ds-night-input));
     --ds-color-line-mark: light-dark(color-mix(in srgb, var(--ds-gray-1000) var(--ds-alpha-8), transparent), color-mix(in srgb, var(--ds-night-1000) var(--ds-alpha-10), transparent));
     --ds-color-handle: light-dark(var(--ds-gray-handle), var(--ds-night-handle));
@@ -390,7 +437,7 @@
     --ds-color-data-7: var(--ds-hue-data-7); --ds-color-data-7-text: light-dark(var(--ds-hue-data-7-text), color-mix(in oklab, var(--ds-hue-data-7), var(--ds-night-1000) var(--ds-alpha-30))); --ds-color-data-7-on: var(--ds-color-text-on-color);
     --ds-color-data-8: var(--ds-hue-data-8); --ds-color-data-8-text: light-dark(var(--ds-hue-data-8-text), color-mix(in oklab, var(--ds-hue-data-8), var(--ds-night-1000) var(--ds-alpha-30))); --ds-color-data-8-on: var(--ds-color-text-on-color);
     --ds-color-data-0: var(--ds-color-text-subtle); --ds-color-data-0-text: var(--ds-color-text-muted); --ds-color-data-0-on: var(--ds-color-text-on-color);
-    /* charts (ECharts and canvas read these through resolveTokens in design-brand.ts) */
+    /* charts (ECharts and canvas read these through resolveTokens in design-core.ts) */
     --ds-chart-axis: var(--ds-color-text-subtle);
     --ds-chart-label: var(--ds-color-text-muted);
     --ds-chart-grid: var(--ds-color-line);
@@ -437,6 +484,7 @@
     --ds-shadow-md: var(--ds-raw-shadow-md);
     --ds-shadow-switch: var(--ds-raw-shadow-switch);
     --ds-shadow-float: var(--ds-raw-shadow-float);
+    --ds-shadow-thumb: var(--ds-raw-shadow-thumb);
 
     /* Glass: only on the floating layer (tab capsule, collapsed header band, sheet) */
     --ds-glass-alpha: var(--ds-alpha-72);
@@ -465,10 +513,17 @@
     --ds-ki-ring: var(--ds-border-mark);
     --ds-ki-light: conic-gradient(var(--ds-color-energy-core), var(--ds-color-energy-1) 18%, transparent 36%, transparent 52%, var(--ds-color-energy-2) 70%, var(--ds-color-energy-core));
 
-    /* Breakpoints. CSS media queries cannot read variables: components.css writes these values
-       literally in its @media rules (a test checks they match), scripts read them here. */
+    /* Breakpoints. CSS media queries cannot read variables (and @custom-media needs a build plugin
+       in every app): components.css writes these values literally in its @media rules, a test
+       checks each one is a token, scripts read them here or as BREAKPOINTS from design-core.ts.
+       narrow: small phones; tablet: an iPad upright (phone patterns, centred, sheets as dialogs);
+       desk: the sidebar, content beside it, actions in the head; split: list and detail side by
+       side; wide: three columns, a detail with a side column. */
     --ds-bp-narrow: 360px;
-    --ds-bp-wide: 900px;
+    --ds-bp-tablet: 744px;
+    --ds-bp-desk: 900px;
+    --ds-bp-split: 1024px;
+    --ds-bp-wide: 1240px;
 
     /* ================= 3. Component ================= */
     /* Icons */
@@ -494,19 +549,37 @@
     --ds-initials-size: var(--ds-size-40);
     --ds-headbtn-size: var(--ds-target);
     --ds-capsule-height: var(--ds-size-36);
-    /* Rows: 48 single, 56 double, 64 media, 72 tall; inner pad 16, gap 12, lead column 44 */
+    /* Rows: at least 48 single, 56 double, 64 media, 72 tall; a lead keeps 10 above and below
+       (a big lead makes the row taller, it never eats the edge); lead 16 from the box edge, left
+       aligned in a 44 column for every lead type, gap 12: the text edge is 16 + 44 + 12 in every
+       group. Separators start at that text edge (one rule; a row without a lead in such a group
+       starts its text there too). Hover is a surface inset 4 inside the box, radius 4. */
     --ds-row-height: var(--ds-size-48);
     --ds-row-height-double: var(--ds-size-56);
     --ds-row-height-60: var(--ds-size-60);
     --ds-row-height-media: var(--ds-size-64);
     --ds-row-height-tall: var(--ds-size-72);
     --ds-row-pad: var(--ds-space-16);
+    --ds-lead-inset: var(--ds-row-pad);
+    --ds-lead-block: var(--ds-size-10);
     --ds-row-gap: var(--ds-space-12);
     --ds-row-lead: var(--ds-size-44);
-    --ds-row-lead-40: var(--ds-size-40);
     --ds-row-chevron: var(--ds-size-13);
     --ds-row-value-min: 7ch;
-    --ds-row-title-lines: 3;
+    --ds-row-title-lines: 2;
+    --ds-row-title-lines-wrap: 3;
+    --ds-row-end-max: 50%;               /* an end column never takes more than half the row */
+    --ds-hover-inset: var(--ds-space-4);
+    --ds-hover-inset-block: var(--ds-size-2);
+    --ds-stack-gap: var(--ds-space-12);    /* between items of a plain vertical stack */
+    --ds-action-gap: var(--ds-space-8);     /* between buttons of one level (head, row, action line) */
+    /* Leads drawn by the module: a calendar sheet (date) and a page preview (document), both fit
+       the 44 column */
+    --ds-datelead-width: var(--ds-row-lead);
+    --ds-datelead-height: var(--ds-size-48);
+    --ds-pagelead-width: var(--ds-size-36);
+    --ds-pagelead-height: var(--ds-size-48);
+    --ds-pagelead-mark: var(--ds-color-accent); /* the first line of the page preview */
     --ds-dot-size: var(--ds-size-8);
     --ds-swipe-action: var(--ds-size-84);
     --ds-month-height: var(--ds-size-44);
@@ -520,13 +593,13 @@
     --ds-ichip-logo: var(--ds-ratio-logo);
     --ds-mark-size: var(--ds-size-40);
     /* Controls */
-    --ds-button-height: var(--ds-size-50);
-    --ds-button-height-compact: var(--ds-target);
-    --ds-button-height-small: var(--ds-size-36);
+    --ds-button-height: var(--ds-control-xl);
+    --ds-button-height-compact: var(--ds-control-lg);
+    --ds-button-height-small: var(--ds-control-sm);
     --ds-chip-height: var(--ds-size-36);
-    --ds-search-height: var(--ds-target);
+    --ds-search-height: var(--ds-control-lg);
     --ds-search-field: var(--ds-size-36);
-    --ds-field-height: var(--ds-size-48);
+    --ds-field-height: var(--ds-control-lg);
     --ds-field-area: var(--ds-size-112);
     --ds-check-size: var(--ds-size-24);
     --ds-check-glyph: var(--ds-size-15);
@@ -546,7 +619,9 @@
     --ds-status-height: var(--ds-size-24);
     --ds-loading-height: var(--ds-size-28);
     --ds-tabs-underline: var(--ds-border-2);
-    --ds-segment-inset: var(--ds-size-6);
+    --ds-tabs-gap: var(--ds-space-20);
+    --ds-segment-inset: var(--ds-size-2);
+    --ds-segment-max: var(--ds-size-480);   /* from the tablet on the segment takes its content's width */
     --ds-tile-min: var(--ds-size-92);
     --ds-tile-glyph: var(--ds-icon-xl);
     --ds-tile-label-lines: 2;
@@ -559,10 +634,17 @@
     --ds-popover-width: var(--ds-size-360);
     --ds-toast-width: var(--ds-size-440);
     --ds-toast-height: var(--ds-size-48);
-    --ds-dialog-width: var(--ds-size-460);
-    --ds-content-max: var(--ds-size-720);
-    --ds-content-max-wide: var(--ds-size-1120);
-    --ds-sidebar-width: var(--ds-size-248);
+    --ds-dialog-width: var(--ds-size-480);
+    --ds-content-max: var(--ds-size-720);           /* tablet upright: the column, centred */
+    --ds-content-max-wide: var(--ds-size-1200);     /* wide: lists, columns and tables beside the sidebar */
+    --ds-content-max-desk: var(--ds-content-max-wide); /* beside the sidebar by default; .ds-page--narrow for reading */
+    --ds-measure: var(--ds-size-640);               /* reading text and forms (about 72 characters) */
+    --ds-capsule-max: var(--ds-size-480);           /* the tab capsule on a tablet */
+    --ds-cols-min: var(--ds-size-320);              /* .ds-cols: a column at least this wide */
+    --ds-cols-gap: var(--ds-space-32);
+    --ds-split-list: var(--ds-size-360);            /* list beside the detail */
+    --ds-table-row: var(--ds-size-40);
+    --ds-sidebar-width: var(--ds-size-240);
     --ds-sidebar-item: var(--ds-size-36);
     --ds-sidebar-count: var(--ds-size-22);
     --ds-spark-height: var(--ds-size-32);
@@ -575,13 +657,17 @@
        never raw values; docs: "App-Anmutung über Komponenten-Tokens") */
     --ds-group-bg: var(--ds-color-bg-surface);
     --ds-group-radius: var(--ds-radius-surface);
-    --ds-group-ring: none;
-    --ds-group-gap: var(--ds-space-8);
-    --ds-section-color: var(--ds-color-text-accent);
+    --ds-group-ring: 0 0 0 var(--ds-border-hair) var(--ds-color-line);   /* flat: a hairline round the box */
+    --ds-group-gap: var(--ds-space-24);     /* box to the next head or box (soft: 32) */
+    --ds-section-head: var(--ds-size-28);   /* a section head is this high, with or without an action */
+    --ds-section-to-group: var(--ds-space-8);
+    --ds-section-color: var(--ds-color-text);
     --ds-section-size: var(--ds-type-16);
-    --ds-section-gap: var(--ds-space-32);
+    --ds-section-gap: var(--ds-group-gap);
+    --ds-stats-line: none;                  /* a hairline under the figure band: off */
     --ds-figure-color: var(--ds-color-text-accent);
     --ds-largetitle-size: var(--ds-type-34);
+    --ds-largetitle-size-desk: var(--ds-type-28);
     --ds-tabbar-bg: var(--ds-glass);
     --ds-tabbar-filter: var(--ds-glass-filter);
     --ds-tabbar-radius: var(--ds-radius-full);
@@ -601,8 +687,8 @@
     --ds-tabbar-docked-bg: var(--ds-color-bg-surface);
     --ds-tabbar-docked-line: var(--ds-color-line);
     --ds-tab-docked-ink: var(--ds-color-text-muted);
-    --ds-tab-docked-ink-active: var(--ds-color-text);
-    --ds-tab-docked-mark: var(--ds-color-text);
+    --ds-tab-docked-ink-active: var(--ds-color-text-accent);
+    --ds-tab-docked-mark: var(--ds-color-indicator);
     --ds-chip-bg: var(--ds-color-bg-surface);
     --ds-chip-ring: var(--ds-color-line);
     --ds-chip-radius: var(--ds-radius-control);
@@ -610,8 +696,9 @@
     --ds-chip-text-selected: var(--ds-color-text-on-accent);
     --ds-tile-radius: var(--ds-radius-max);
     --ds-tile-bg: transparent;
-    --ds-segment-thumb: var(--ds-color-accent-soft);
-    --ds-segment-text: var(--ds-color-text-accent);
+    --ds-segment-thumb: var(--ds-color-bg-thumb);
+    --ds-segment-ring: var(--ds-shadow-thumb);
+    --ds-segment-text: var(--ds-color-text);
     --ds-button-radius: var(--ds-radius-control);
     /* Tab capsule: 62 high, 20 from the sides like the content, floating above the home indicator;
        icon 24, label 12/600 */
@@ -620,16 +707,24 @@
     --ds-tabbar-pad-inline: var(--ds-space-4);   /* with the tab's own 4: a label stays 8 from the capsule's side */
     --ds-tab-pad-inline: var(--ds-space-4);
     --ds-tab-icon: var(--ds-size-24);
-    --ds-tab-label: var(--ds-type-12);
+    --ds-tab-label: var(--ds-size-11);      /* not scaled with text size, as iOS keeps tab labels */
     --ds-tab-accent-width: var(--ds-size-56);
     --ds-tab-accent-height: var(--ds-size-32);
-    /* Docked bar: 56 high plus the home indicator, icon 28, label 12/600, mark 3 high and a bit
-       wider than the icon */
-    --ds-tabbar-docked-height: var(--ds-size-56);
-    --ds-tab-docked-icon: var(--ds-size-28);
-    --ds-tab-docked-label: var(--ds-type-12);
+    /* Docked bar (the standard): 50 high (iOS 49, Material short bar 64) plus the home indicator
+       (env(safe-area-inset-bottom)), icon 26 (iOS 25, Material 24), label 11/600 not scaled with
+       the text size, the mark 3 high and a bit wider than the icon in the brand colour. The first
+       and last tab keep at least 8 from the side, more where the display corner or a notch in
+       landscape needs it (env(safe-area-inset-left/right)). A badge or count sits beside the
+       icon's top end without overlapping it: its ring then only covers the glyph's own padding. */
+    --ds-tabbar-docked-height: var(--ds-size-50);
+    --ds-tabbar-docked-pad-inline: var(--ds-space-8);
+    --ds-tab-docked-icon: var(--ds-size-26);
+    --ds-tab-docked-label: var(--ds-size-11);
+    --ds-tab-docked-gap: var(--ds-size-2);
+    --ds-tab-docked-pad-inline: var(--ds-size-2);
     --ds-tab-docked-mark-height: var(--ds-size-3);
     --ds-tab-docked-mark-width: calc(var(--ds-tab-docked-icon) + var(--ds-space-12));
+    --ds-tab-docked-badge-overlap: var(--ds-space-0);
     --ds-float-x: var(--ds-page-margin);
     --ds-float-bottom: max(var(--ds-size-12), calc(env(safe-area-inset-bottom, 0px) - var(--ds-size-13)));
     --ds-float-clear: calc(var(--ds-tabbar-height) + var(--ds-float-bottom));
@@ -644,6 +739,33 @@
   /* Larger text (an app's text-size setting): type and line heights grow, spacing stays */
   :root[data-text-size='large'] { --ds-text-scale: var(--ds-ratio-text-large); }
 
+  /* With a mouse (no touch): controls 36 / 28, targets 36 (a tablet keeps 44) */
+  @media (hover: hover) and (pointer: fine) {
+    :root { --ds-target: var(--ds-size-36); --ds-control-lg: var(--ds-size-36); --ds-control-sm: var(--ds-size-28); --ds-control-xl: var(--ds-size-36); }
+  }
+
+  /* Presets: tokens only, on <html>. Defaults above are sharp, flat, regular. */
+  :root[data-ds-shape='soft'] {
+    --ds-radius-control: var(--ds-size-6);
+    --ds-radius-segment: var(--ds-size-10);
+    --ds-radius-surface: var(--ds-size-10);
+    --ds-radius-max: var(--ds-size-12);
+    --ds-radius-hover: var(--ds-size-8);
+  }
+  :root[data-ds-list='grouped'] {
+    --ds-group-ring: none;
+    --ds-group-gap: var(--ds-space-32);
+  }
+  :root[data-ds-density='compact'] {
+    --ds-row-height: var(--ds-size-44);
+    --ds-lead-block: var(--ds-size-6);
+    --ds-group-gap: var(--ds-space-20);
+  }
+}
+
+/* System settings win over a brand: they sit in their own layer after design.brand */
+@layer design.a11y {
+
   /* Hairline = one device pixel on 3x screens */
   @media (min-resolution: 3dppx) and (not (prefers-contrast: more)) {
     :root { --ds-border-hair: calc(var(--ds-size-1) / 3); }
@@ -652,9 +774,9 @@
   /* More contrast (system setting): darker secondary text, stronger lines, opaque glass */
   @media (prefers-contrast: more) {
     :root {
-      --ds-color-text-muted: light-dark(color-mix(in oklab, var(--ds-gray-600), var(--ds-gray-900) var(--ds-alpha-55)), var(--ds-night-text));
-      --ds-color-text-subtle: light-dark(color-mix(in oklab, var(--ds-gray-450), var(--ds-gray-900) var(--ds-alpha-50)), var(--ds-night-muted));
-      --ds-color-line: light-dark(color-mix(in oklab, var(--ds-gray-200), var(--ds-gray-900) var(--ds-alpha-30)), var(--ds-night-input));
+      --ds-color-text-muted: light-dark(color-mix(in oklab, var(--brand-ink-muted), var(--brand-ink) var(--ds-alpha-55)), var(--brand-ink-dark));
+      --ds-color-text-subtle: light-dark(color-mix(in oklab, var(--brand-ink-subtle), var(--brand-ink) var(--ds-alpha-50)), var(--brand-ink-muted-dark));
+      --ds-color-line: light-dark(color-mix(in oklab, var(--brand-line), var(--brand-ink) var(--ds-alpha-30)), var(--ds-night-input));
       --ds-color-line-input: light-dark(var(--ds-gray-600), var(--ds-night-muted));
       --ds-color-line-mark: light-dark(color-mix(in srgb, var(--ds-gray-1000) var(--ds-alpha-20), transparent), color-mix(in srgb, var(--ds-night-1000) var(--ds-alpha-24), transparent));
       --ds-border-hair: var(--ds-size-1);

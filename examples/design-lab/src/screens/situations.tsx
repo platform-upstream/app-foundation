@@ -27,17 +27,20 @@ export function FormScreen({ saveRef }: { saveRef: (save: () => void) => void })
   const [share, setShare] = useState(50);
   const [repeat, setRepeat] = useState('monat');
   const [tried, setTried] = useState(false);
+  const [keep, setKeep] = useState(true);
+  const [shared, setShared] = useState(false);
+  const [remind, setRemind] = useState(true);
+  const [auto, setAuto] = useState(false);
   const nameError = tried && !name.trim() ? 'Bitte einen Namen eingeben.' : undefined;
   const mailError = tried && mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail) ? 'Das sieht nicht wie eine Mail-Adresse aus.' : undefined;
-  useEffect(() => {
-    saveRef(() => {
-      setTried(true);
-      if (!name.trim() || (mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail))) toast('Bitte die markierten Felder prüfen.', { tone: 'error' });
-      else toast('Gespeichert', { tone: 'success', undo: () => toast('Rückgängig gemacht') });
-    });
-  }, [name, mail, saveRef]);
+  const save = () => {
+    setTried(true);
+    if (!name.trim() || (mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail))) toast('Bitte die markierten Felder prüfen.', { tone: 'error' });
+    else toast('Gespeichert', { tone: 'success', undo: () => toast('Rückgängig gemacht') });
+  };
+  useEffect(() => { saveRef(save); });
   return (
-    <>
+    <div className="ds-measure">
       <SectionHead title="Ausgabe" />
       <div className="lab-form">
         <Field label="Name" value={name} onChange={(e) => setName(e.target.value)} placeholder="z. B. Stromrechnung" error={nameError} autoComplete="off" enterKeyHint="next" />
@@ -51,8 +54,20 @@ export function FormScreen({ saveRef }: { saveRef: (save: () => void) => void })
         </div>
         <TextArea label="Notiz" value={note} onChange={(e) => setNote(e.target.value)} rows={4} placeholder="Was soll man später noch wissen?" />
       </div>
+      <SectionHead title="Optionen" />
+      <Group>
+        <Row title="Beleg aufbewahren" subtitle="10 Jahre, für die Steuer" check={{ checked: keep, onChange: setKeep }} />
+        <Row title="Mit Partner teilen" check={{ checked: shared, onChange: setShared }} />
+      </Group>
+      <Group>
+        <Row title="Erinnern vor Fälligkeit" subtitle="3 Tage vorher" toggle={{ checked: remind, onChange: setRemind }} />
+        <Row title="Automatisch ablegen" toggle={{ checked: auto, onChange: setAuto }} />
+      </Group>
+      <div className="ds-actions--row ds-desk-only">
+        <Button variant="primary" icon="check" onClick={save}>Speichern</Button>
+      </div>
       <ListSheet open={picking} onClose={() => setPicking(false)} title="Kategorie" closeLabel="Schliessen" options={CATEGORIES} value={category} onChange={(v) => setCategory(v as string)} />
-    </>
+    </div>
   );
 }
 

@@ -23,12 +23,27 @@ export const BRAND_KEYS = [
   '--brand-negative-dark',
   '--brand-surface-dark',
   '--brand-page-dark',
+  '--brand-ink',
+  '--brand-ink-muted',
+  '--brand-ink-subtle',
+  '--brand-line',
+  '--brand-fill',
+  '--brand-raised',
+  '--brand-ink-dark',
+  '--brand-ink-muted-dark',
+  '--brand-ink-subtle-dark',
+  '--brand-line-dark',
+  '--brand-fill-dark',
+  '--brand-raised-dark',
   '--brand-font',
   '--brand-font-display',
   '--brand-font-numeric',
   '--brand-font-adjust',
   '--brand-logo-radius',
   '--brand-tabbar-style',
+  '--brand-shape',
+  '--brand-list',
+  '--brand-density',
 ] as const;
 export type BrandKey = (typeof BRAND_KEYS)[number];
 export type Brand = Partial<Record<BrandKey, string>>;
@@ -62,7 +77,45 @@ export function applyBrand(input: unknown, root: HTMLElement = document.document
   const brand = sanitizeBrand(input);
   const keys = Object.keys(brand) as BrandKey[];
   for (const key of keys) root.style.setProperty(key, brand[key] as string);
+  for (const [name, allowed] of Object.entries(PRESETS)) {
+    const value = brand[`--brand-${name}` as BrandKey];
+    if (value && (allowed as readonly string[]).includes(value)) setPreset(root, name, value, allowed[0]);
+  }
   return keys;
+}
+
+/** The presets a brand chooses (--brand-shape sharp|soft, --brand-list flat|grouped,
+ *  --brand-density regular|compact) as data-ds-* on `root`: CSS cannot switch token blocks on a
+ *  variable's value in every browser, an attribute can. An attribute already written in
+ *  index.html wins (pass `force` to overwrite it). */
+export const PRESETS = { shape: ['sharp', 'soft'], list: ['flat', 'grouped'], density: ['regular', 'compact'] } as const;
+function setPreset(root: HTMLElement, name: string, value: string, standard: string): void {
+  if (value === standard) root.removeAttribute(`data-ds-${name}`);
+  else root.setAttribute(`data-ds-${name}`, value);
+}
+/** Reads the presets from the CSS (an app's brand file) and writes the attributes. */
+export function applyPresets(root: HTMLElement = document.documentElement, force = false): void {
+  if (typeof getComputedStyle !== 'function') return;
+  const style = getComputedStyle(root);
+  for (const [name, allowed] of Object.entries(PRESETS)) {
+    if (!force && root.hasAttribute(`data-ds-${name}`)) continue;
+    const value = style.getPropertyValue(`--brand-${name}`).trim();
+    if ((allowed as readonly string[]).includes(value)) setPreset(root, name, value, allowed[0]);
+  }
+}
+
+/** The layout breakpoints in px, the same numbers as --ds-bp-* in tokens.css (a test checks):
+ *  narrow phone below 360, tablet upright from 744, sidebar (desk) from 900, list beside detail
+ *  (split) from 1024, wide from 1240. */
+export const BREAKPOINTS = { narrow: 360, tablet: 744, desk: 900, split: 1024, wide: 1240 } as const;
+export type Breakpoint = 'phone' | 'tablet' | 'desk' | 'split' | 'wide';
+/** The breakpoint a width falls in. */
+export function breakpointOf(width: number): Breakpoint {
+  if (width >= BREAKPOINTS.wide) return 'wide';
+  if (width >= BREAKPOINTS.split) return 'split';
+  if (width >= BREAKPOINTS.desk) return 'desk';
+  if (width >= BREAKPOINTS.tablet) return 'tablet';
+  return 'phone';
 }
 
 /**
@@ -70,9 +123,10 @@ export function applyBrand(input: unknown, root: HTMLElement = document.document
  * 200 with `{}` when the platform sets none, never 404) and applies it. Failures leave the
  * built-in brand: the page never breaks over its colours.
  */
-export async function loadBrand(url = '/brand.json', root?: HTMLElement): Promise<BrandKey[]> {
+export async function loadBrand(url?: string, root?: HTMLElement): Promise<BrandKey[]> {
   try {
-    const res = await fetch(url, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+    // Relative to the document, so an app served under a sub-path asks its own server
+    const res = await fetch(url ?? new URL('brand.json', document.baseURI).href, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
     if (!res.ok) return [];
     return applyBrand(await res.json(), root);
   } catch {
@@ -121,6 +175,21 @@ export function luminance({ r, g, b }: RGBA): number {
   };
   return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 }
+
+/** CIELAB lightness L* (0 to 100) of an opaque colour (D65). */
+export function lightness(c: string | RGBA): number {
+  const rgb = typeof c === 'string' ? parseColor(c) : c;
+  if (!rgb) return NaN;
+  const y = luminance(rgb);
+  return y > 216 / 24389 ? 116 * Math.cbrt(y) - 16 : (24389 / 27) * y;
+}
+
+/** The lightness step of a box over the page (positive when the box is lighter). The design
+ *  language asks for at least 2.5 in light and 5 in dark (the box lighter than the page). */
+export function lightnessGap(box: string | RGBA, page: string | RGBA): number {
+  return lightness(box) - lightness(page);
+}
+export const BOX_GAP = { light: 2.5, dark: 5 } as const;
 
 /** WCAG contrast ratio (1 to 21) of a foreground over a background; a translucent foreground is
  *  composited over the background first. */

@@ -1,52 +1,78 @@
-/* The lab's brands: one block of brand inputs per app on :root[data-brand]. A real app has one
-   block on :root (or its platform sets /brand.json at run time). Only brand files may carry raw
-   colours and font names (design-check). Dark tones come from the module unless a brand sets
-   the -dark keys. */
-:root[data-brand='paper'] {
-  --brand-core: #d9381e;
-  --brand-partner: #ff8a7a;
-  --brand-partner-end: #fc619e;
-  --brand-text: #b42a12;
-  --brand-soft: #fbe7e2;
-  --brand-negative: #8f001c;
-  --brand-surface: #fdfbf6;
+/* The lab's brands: one block of brand inputs per app on :root[data-brand], in the layer
+   design.brand (after the module's defaults, before user settings and the components). A real
+   app has one block on :root (or its platform sets /brand.json at run time). Only brand files
+   may carry raw colours and font names (design-check). Dark tones come from the module unless a
+   brand sets the -dark keys; the lab brands set them where their colour needs a lighter tone. */
+@layer design.brand {
+  /* Paper: a warm page tone with white boxes (box ≥ 2.5 L* over the page). */
+  :root[data-brand='paper'] {
+    --brand-core: #d9381e;
+    --brand-partner: #ff8a7a;
+    --brand-partner-end: #fc619e;
+    --brand-text: #b42a12;
+    --brand-soft: #fbe7e2;
+    --brand-negative: #8f001c;
+    --brand-page: #f7f6f2;
+    --brand-surface: #ffffff;
+    --brand-text-dark: #ff8f7c;
+    --brand-core-dark: #f0553b;
+  }
+  :root[data-brand='finance'] {
+    --brand-core: #1f6feb;
+    --brand-partner: #9aa6ff;
+    --brand-partner-end: #6fd3ff;
+    --brand-text: #1557c9;
+    --brand-soft: #e3edfd;
+    --brand-text-dark: #7fb0ff;
+  }
+  /* Omni, close to the app today: warm neutrals, a sand page, warm dark tones and the amber accent
+     in dark. A light core: dark glyphs on it, a darker text tone and indicator in light. */
+  :root[data-brand='omni'] {
+    --brand-core: #e9a114;
+    --brand-partner: #ffc46b;
+    --brand-partner-end: #ffb98a;
+    --brand-text: #986100;
+    --brand-on-core: #1e1915;
+    --brand-indicator: #bf8200;
+    --brand-soft: #fcf1dc;
+    --brand-page: #f3efe7;
+    --brand-surface: #ffffff;
+    --brand-ink: #1e1915;
+    --brand-ink-muted: #6f655a;
+    --brand-ink-subtle: #9a8f82;
+    --brand-line: #ece5da;
+    --brand-fill: #efe9df;
+    --brand-core-dark: #f0b23a;
+    --brand-text-dark: #f0b23a;
+    --brand-indicator-dark: #f0b23a;
+    --brand-on-core-dark: #1e1915;
+    --brand-soft-dark: #3f372a;
+    --brand-page-dark: #262624;
+    --brand-surface-dark: #31312f;
+    --brand-raised-dark: #3a3a37;
+    --brand-ink-dark: #ecebe6;
+    --brand-ink-muted-dark: #b1aea5;
+    --brand-ink-subtle-dark: #8c8a83;
+    --brand-line-dark: #3d3c39;
+    --brand-fill-dark: #3a3a37;
+    /* App look over component tokens (no raw values): 40 px icon tiles. */
+    --ds-ichip-size: var(--ds-ichip-size-md);
+  }
+  /* An example brand with its own fonts: a humanist text face, a serif for titles and hero
+     figures, monospaced figures. Fonts the device lacks fall back to the system stack. */
+  :root[data-brand='acme'] {
+    --brand-core: #0f7b6c;
+    --brand-partner: #7fd6c2;
+    --brand-partner-end: #9fc3ff;
+    --brand-text: #0b6457;
+    --brand-soft: #dcf1ec;
+    --brand-core-dark: #2fb8a4;
+    --brand-text-dark: #5fd3c0;
+    --brand-font: 'Avenir Next', Avenir, 'Nunito Sans', 'Segoe UI', system-ui, sans-serif;
+    --brand-font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+    --brand-font-numeric: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+  }
+  /* The lab's tab-bar switch (Mehr › Tab-Leiste): the component token wins over the brand's choice. */
+  :root[data-tabbar='capsule'] { --ds-tabbar-style: capsule; }
+  :root[data-tabbar='docked'] { --ds-tabbar-style: docked; }
 }
-:root[data-brand='finance'] {
-  --brand-core: #1f6feb;
-  --brand-partner: #9aa6ff;
-  --brand-partner-end: #6fd3ff;
-  --brand-text: #1557c9;
-  --brand-soft: #e3edfd;
-}
-/* A light core: dark glyphs on it, a darker text tone and a darker indicator (3:1 for dots,
-   progress and the tab underline). */
-:root[data-brand='omni'] {
-  --brand-core: #e9a114;
-  --brand-partner: #ffc46b;
-  --brand-partner-end: #ffb98a;
-  --brand-text: #986100;
-  --brand-on-core: #1e1915;
-  --brand-indicator: #bf8200;
-  --brand-soft: #fcf1dc;
-  /* App look over component tokens (no raw values): 40 px icon tiles with the big radius. */
-  --ds-ichip-size: var(--ds-ichip-size-md);
-  --ds-ichip-radius: var(--ds-radius-max);
-}
-/* An example brand with its own fonts: a humanist text face, a serif for titles and hero
-   figures, monospaced figures. Fonts the device lacks fall back to the system stack. */
-:root[data-brand='acme'] {
-  --brand-core: #0f7b6c;
-  --brand-partner: #7fd6c2;
-  --brand-partner-end: #9fc3ff;
-  --brand-text: #0b6457;
-  --brand-soft: #dcf1ec;
-  --brand-font: 'Avenir Next', Avenir, 'Nunito Sans', 'Segoe UI', system-ui, sans-serif;
-  --brand-font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
-  --brand-font-numeric: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
-  /* The docked tab bar, its mark in the brand colour instead of ink. */
-  --brand-tabbar-style: docked;
-  --ds-tab-docked-mark: var(--ds-color-indicator);
-}
-/* The lab's tab-bar switch (Mehr › Tab-Leiste): the component token wins over the brand's choice. */
-:root[data-tabbar='capsule'] { --ds-tabbar-style: capsule; }
-:root[data-tabbar='docked'] { --ds-tabbar-style: docked; }
