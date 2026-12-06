@@ -239,6 +239,72 @@ export function Group({ children, flush, lead40, tall, foot, long, label, classN
   );
 }
 
+export interface DisclosureProps {
+  title: ReactNode;
+  /** A line under the title that says what is inside while closed (muted). */
+  summary?: ReactNode;
+  /** An icon in the chip style of the row leads (an icon name or an IconChip). */
+  icon?: IconLike;
+  /** Controlled: open or not; with onToggle. Without it the disclosure keeps its own state. */
+  open?: boolean;
+  defaultOpen?: boolean;
+  onToggle?: (open: boolean) => void;
+  /** The heading level of its head (default 3). */
+  level?: 2 | 3 | 4;
+  children: ReactNode;
+  className?: string;
+  id?: string;
+}
+
+/**
+ * A box that opens in place: a head (icon chip, title, summary, a chevron that turns) and the
+ * content under a separator. Alone it is its own box; several in a DisclosureGroup share one box
+ * with separators. The head's hover surface keeps the box's air and radius rule (6 inside, the
+ * radius concentric); a closed box alone takes the hover tone as a whole.
+ */
+export function Disclosure({ title, summary, icon, open, defaultOpen, onToggle, level = 3, children, className, id }: DisclosureProps) {
+  const auto = useId();
+  const did = id ?? auto;
+  const [own, setOwn] = useState(Boolean(defaultOpen));
+  const isOpen = open ?? own;
+  const H = `h${level}` as 'h3';
+  const lead = icon == null ? null : isValidElement(icon) && (icon.props as { className?: string }).className?.includes('ds-ichip') ? icon : <IconChip icon={icon} />;
+  return (
+    <section className={cx('ds-disclosure', className)} data-open={isOpen ? '' : undefined}>
+      <H className="ds-disclosure__h">
+        <button
+          type="button"
+          className="ds-disclosure__head"
+          id={`${did}-head`}
+          aria-expanded={isOpen}
+          aria-controls={`${did}-panel`}
+          onClick={() => {
+            if (open == null) setOwn(!isOpen);
+            onToggle?.(!isOpen);
+          }}
+        >
+          {lead && <span className="ds-disclosure__lead">{lead}</span>}
+          <span className="ds-disclosure__text">
+            <span className="ds-disclosure__title">{title}</span>
+            {summary != null && <span className="ds-disclosure__summary">{summary}</span>}
+          </span>
+          <Icon name="chevD" className="ds-disclosure__chev" />
+        </button>
+      </H>
+      <div className="ds-disclosure__panel" id={`${did}-panel`} role="region" aria-labelledby={`${did}-head`} inert={!isOpen || undefined}>
+        <div className="ds-disclosure__clip">
+          <div className="ds-disclosure__body">{children}</div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Several disclosures in one box, separated by lines. */
+export function DisclosureGroup({ children, label, className }: { children: ReactNode; label?: string; className?: string }) {
+  return <div className={cx('ds-disclosures', className)} role={label ? 'group' : undefined} aria-label={label}>{children}</div>;
+}
+
 export interface SwipeAction {
   label: string;
   icon?: IconLike;

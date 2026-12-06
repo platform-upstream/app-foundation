@@ -369,6 +369,7 @@
     --ds-leading-snug: 1.2;
     --ds-leading-none: 1;
     --ds-rotate-quarter: 90deg;
+    --ds-rotate-half: 180deg;
     --ds-rotate-back: -90deg;
     --ds-rotate-full: 360deg;
 

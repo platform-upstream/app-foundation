@@ -394,6 +394,31 @@ export function designRules(ignore?: string): PlatformRule[] {
       }
       return out;
     }),
+    rule('ds-hover-radius', ({ name, ignore }) => {
+      // A hover or selection surface near a box corner is concentric with it: its radius is the
+      // box's minus its distance to the edge (6 inside: 10 → 4), or the box's own when it fills
+      // the box. Never a surface that runs into the corner with another rounding.
+      const out: Finding[] = [];
+      for (const el of document.querySelectorAll<HTMLElement>('.ds-group > li, .ds-disclosure__head, :is(button, a).ds-kv__row')) {
+        if (el.closest(ignore) || !el.checkVisibility()) continue;
+        const box = el.closest<HTMLElement>('.ds-disclosures') ?? el.closest<HTMLElement>('.ds-group, .ds-disclosure, .ds-kv');
+        const after = getComputedStyle(el, '::after');
+        if (!box || after.content === 'none' || after.position !== 'absolute') continue;
+        const R = parseFloat(getComputedStyle(box).borderTopLeftRadius) || 0;
+        if (R <= 0) continue;
+        const e = el.getBoundingClientRect();
+        const b = box.getBoundingClientRect();
+        const top = e.top + (parseFloat(after.top) || 0);
+        const bottom = e.bottom - (parseFloat(after.bottom) || 0);
+        const dx = e.left + (parseFloat(after.left) || 0) - b.left;
+        const dy = Math.min(top - b.top, b.bottom - bottom);
+        if (dy >= R) continue; // no corner near: any radius
+        const want = Math.max(0, R - Math.min(dx, dy));
+        const r = parseFloat(after.borderTopLeftRadius) || 0;
+        if (Math.abs(r - want) > 2) out.push({ check: name, selector: el.className && typeof el.className === 'string' ? `.${el.className.trim().split(/\s+/)[0]}` : el.tagName.toLowerCase(), text: el.textContent?.trim().slice(0, 40), detail: `surface radius ${Math.round(r)}px ${Math.round(dx)}px inside a box of ${Math.round(R)}px (concentric: ${Math.round(want)}px)` });
+      }
+      return out;
+    }),
     rule('ds-overlay', ({ name, ignore }) => {
       // An open overlay (dialog, [aria-modal], role=dialog) lies above the shell: where a part of
       // the head, the tab bar, the sidebar or the footer meets it, the overlay is on top.

@@ -241,7 +241,7 @@ Every class works without React; the React components render exactly that markup
 | Lists | `Group` (`foot`), `Row` (swipe, actions, after, more, `endAction`, `check`, `toggle`, `selected`), `SectionHead` (count, info, action, total, fold), `MonthHead`, `DayHead`, `KeyValue` | `.ds-group`, `.ds-row`, `.ds-section`, `.ds-monthhead`, `.ds-dayhead`, `.ds-kv` |
 | Figures | `Amount`, `StatBand`, `Figure` (label, inline period, value), `Spark`, `Progress`, `Hero`, `useChartPalette` (canvas charts) | `.ds-amount`, `.ds-stats`, `.ds-figure`, `.ds-spark`, `.ds-progress`, `.ds-hero` |
 | Marks | `IconChip`, `Initials`, `Avatar`, `Badge`, `Status` (`pill`), `Stamp`, `Icon`, `CalendarLead`, `PageLead` | `.ds-ichip`, `.ds-initials`, `.ds-avatar`, `.ds-badge`, `.ds-status`, `.ds-stamp`, `.ds-datelead`, `.ds-pagelead` |
-| Input | `Button` (`variant="text"`), `ButtonRow`, `ButtonLink`, `TextAction`, `Field`, `FieldRow`, `TextArea`, `SelectField`, `Slider`, `Segment` (inline), `ViewSwitch` (segment on a phone, text tabs beside the sidebar), `Search`, `ChipRow` + `Chip`, `Tabs` | `.ds-btn`, `.ds-buttonrow`, `.ds-field`, `.ds-fieldrow`, `.ds-segment`, `.ds-search`, `.ds-chips`, `.ds-tabs` |
+| Input | `Button` (`variant="text"`), `ButtonRow`, `ButtonLink`, `TextAction`, `Field`, `FieldRow`, `TextArea`, `SelectField`, `Slider`, `Disclosure` + `DisclosureGroup`, `Segment` (inline), `ViewSwitch` (segment on a phone, text tabs beside the sidebar), `Search`, `ChipRow` + `Chip`, `Tabs` | `.ds-btn`, `.ds-buttonrow`, `.ds-field`, `.ds-fieldrow`, `.ds-segment`, `.ds-search`, `.ds-chips`, `.ds-tabs` |
 | Overlays | `Sheet` (`foot`: buttons stacked, or a `ButtonRow`), `ListSheet`, `ContextMenu`, `InfoTip`, `Toasts`, `ActionBar` | `.ds-sheet`, `.ds-menu`, `.ds-popover`, `.ds-toasts`, `.ds-actionbar` |
 | AI and states | `KiPlace`, `SuggestCard`, `EmptyState`, `Skeleton`, `SkeletonGroup`, `Prose` | `.ds-ki`, `.ds-suggest`, `.ds-empty`, `.ds-skel` |
 
@@ -315,6 +315,9 @@ Rules the components keep:
 - Sliders: the value large next to the label, a scale under the track (min, max and round steps
   under the thumb's centre, a marked standard in bold), −/+ for fine steps. The value moves
   locally and is saved once when the gesture ends; nothing jumps back while the save answers.
+- Disclosures: a box that opens in place (icon chip, title, summary while closed, a turning
+  chevron); several are one box with separators. Every hover or selection surface near a box
+  corner is concentric with it; audit `ds-hover-radius`.
 - Long lists: `Group long` skips rows off screen until they come near (`content-visibility`,
   `--ds-row-estimate`); a sticky head inside the page sits at `top: var(--ds-sticky-top)`.
 - `LargeTitle lead`: a sentence that explains the page, under the title on a reading measure.

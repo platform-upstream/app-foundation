@@ -12,7 +12,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type R
 import { toast } from './toast.js';
 import { BOX_GAP, checkPalette, contrastRatio, lightnessGap, resolveColor, type ContrastCheck } from './design-core.js';
 import {
-  Amount, Badge, Button, Chip, ChipRow, ContextMenu, DayHead, EmptyState, Field, Group, Hero, Icon, IconChip, InfoTip,
+  Amount, Badge, Button, Chip, ChipRow, ContextMenu, DayHead, Disclosure, DisclosureGroup, EmptyState, Field, Group, Hero, Icon, IconChip, InfoTip,
   Initials, KeyValue, KiPlace, ListSheet, MonthHead, Progress, Row, Search, SectionHead, Segment, SelectField, SkeletonGroup,
   Slider, Spark, Stamp, StatBand, Status, SuggestCard, Tabs, TextAction, useStoredToggle, type ChipColor,
   useChartPalette,
@@ -267,6 +267,22 @@ export function DesignKit({ logo, title = 'Kit', titleRef, theme, onThemeChange,
             onCommit={(v) => setTimeout(() => { setWage(v); setWageSaves((n) => n + 1); }, 600)}
           />
         </div>
+
+        <H>Aufklappen</H>
+        <Disclosure icon="book" title="Grundlagen und Grenzen" summary="Annahmen, Quellen und was die Rechnung nicht kann">
+          <p className="ds-prose">Die Rechnung nimmt heutige Werte, ohne Teuerung. Renten aus der ersten Säule kommen aus der Skala des Vorjahres.</p>
+        </Disclosure>
+        <DisclosureGroup label="Fragen">
+          <Disclosure icon="help" title="Wie wird gerundet?" summary="Auf ganze Franken" defaultOpen>
+            <p className="ds-prose">Beträge auf ganze Franken, Anteile auf eine Stelle.</p>
+          </Disclosure>
+          <Disclosure icon="shield" title="Was ist versichert?">
+            <p className="ds-prose">Tod und Invalidität bis zum ordentlichen Rentenalter.</p>
+          </Disclosure>
+          <Disclosure title="Ohne Symbol">
+            <p className="ds-prose">Ein Kopf ohne Chip beginnt an der Textkante.</p>
+          </Disclosure>
+        </DisclosureGroup>
 
         <H>Knöpfe</H>
         <div className="ds-actions">

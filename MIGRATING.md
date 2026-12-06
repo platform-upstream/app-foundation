@@ -253,6 +253,15 @@ the option off for the registry code may switch it on again.
     `useSliderDraft`, the sliders in pension and investments) with `Slider` and `onCommit`.
     Cause of the jump in the own versions: the draft was dropped on release before the saved
     value came back, so the slider showed the old value for a moment.
+  - `Disclosure` (new): a box that opens in place. Head with an icon chip (`icon`), title (600),
+    a muted `summary` line, a chevron that turns; `aria-expanded`, Enter and Space; the content
+    under a separator at the box's inset, height and opacity animated (grid rows), still under
+    reduced motion. `open`/`onToggle` or `defaultOpen`. Several in a `DisclosureGroup` share one
+    box with separators. The head's hover surface is concentric with the box (6 inside, radius
+    minus 6); a closed box alone takes the hover as a whole with its own radius. Apps replace
+    their own `details`/`summary` styles and accordions (Finance pension "Grundlagen und
+    Grenzen") with it. New audit rule `ds-hover-radius`: a hover or selection surface near a box
+    corner whose radius is not the box's minus its inset (±2).
   - Phone audit: `designAudit({ ignore })` now leaves the ignored elements out of the `ds-*` rules
     too (an initial in a small circle of the app's own).
   - Breakpoints: an app's own breakpoints for "the shell has a sidebar" move to 900 (or

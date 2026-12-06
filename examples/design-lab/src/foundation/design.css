@@ -71,7 +71,7 @@
      the head takes back the content's side padding, so title and boxes keep one edge either way */
   .ds-content > .ds-largetitle { width: auto; max-width: none; margin: var(--ds-space-0) calc(-1 * var(--ds-page-margin)); }
   .ds-content > .ds-largetitle + :not(.ds-search, .ds-chips-wrap, .ds-tabs-wrap) { margin-top: var(--ds-largetitle-gap); }
-  :is(.ds-group, .ds-kv, .ds-pane, .ds-table-wrap, .ds-ki, .ds-suggest, .ds-figure, .ds-cols, .ds-split, .ds-layout, .ds-stats, .ds-tabs-wrap, .ds-chips-wrap, .ds-search, .ds-segment) + :is(.ds-group, .ds-kv, .ds-pane, .ds-table-wrap, .ds-ki, .ds-figure, .ds-cols, .ds-split, .ds-layout, .ds-stats, .ds-segment, .ds-field) { margin-top: var(--ds-group-gap); }
+  :is(.ds-group, .ds-kv, .ds-pane, .ds-table-wrap, .ds-ki, .ds-suggest, .ds-figure, .ds-cols, .ds-split, .ds-layout, .ds-stats, .ds-tabs-wrap, .ds-chips-wrap, .ds-search, .ds-segment, .ds-disclosure, .ds-disclosures) + :is(.ds-group, .ds-kv, .ds-pane, .ds-table-wrap, .ds-ki, .ds-figure, .ds-cols, .ds-split, .ds-layout, .ds-stats, .ds-segment, .ds-field, .ds-disclosure, .ds-disclosures) { margin-top: var(--ds-group-gap); }
   .ds-stack { display: grid; gap: var(--ds-stack-gap); }
   /* A box inside a box (a group in a panel, a table in a split detail): the page tone with the box
      line, so it stands off the outer white box by the same step as a box off the page (no third
@@ -456,6 +456,41 @@
   .ds-group > li:has(> .ds-row[aria-current])::before, .ds-group > li:has(> .ds-row[aria-current]) + li::before { border-top-color: transparent; }
   .ds-group > li > .ds-row:focus-visible { outline: none; }
   .ds-group--60 { --ds-row-height: var(--ds-row-height-60); }
+  /* Disclosure: a box that opens in place. The head's hover surface sits 6 inside the box with the
+     concentric radius (as a row's); a closed box alone takes the hover tone as a whole, with the
+     box's radius. Open: a separator under the head, the content at the box's inset, the height
+     and opacity animate (grid rows 0fr → 1fr), the chevron turns. */
+  .ds-disclosure, .ds-disclosures { border-radius: var(--ds-group-radius); background: var(--ds-group-bg); box-shadow: var(--ds-group-ring); }
+  .ds-disclosures > .ds-disclosure { border-radius: var(--ds-radius-0); background: none; box-shadow: none; }
+  .ds-disclosures > .ds-disclosure + .ds-disclosure { margin-top: var(--ds-space-0); box-shadow: inset 0 var(--ds-border-box) 0 var(--ds-color-line); }
+  .ds-disclosure { position: relative; }
+  .ds-disclosure__h { margin: var(--ds-space-0); font: inherit; }
+  .ds-disclosure__head { position: relative; display: flex; align-items: center; gap: var(--ds-row-gap); width: 100%; min-height: var(--ds-target); padding: var(--ds-space-12) var(--ds-row-pad); border: 0; background: none; color: var(--ds-color-text); font: inherit; text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .ds-disclosure__head::after { content: ''; position: absolute; inset: var(--ds-hover-inset); z-index: var(--ds-z-base); border-radius: var(--ds-radius-hover); pointer-events: none; }
+  .ds-disclosure__head > * { position: relative; z-index: var(--ds-z-raised); }
+  /* Alone and closed, the head is the whole box: its surface is the box */
+  .ds-disclosure:not(.ds-disclosures > *):not([data-open]) > .ds-disclosure__h > .ds-disclosure__head::after { inset: var(--ds-space-0); border-radius: var(--ds-group-radius); }
+  .ds-disclosure__head:active::after { background: var(--ds-color-bg-pressed); }
+  .ds-disclosure__head:focus-visible { outline: none; }
+  .ds-disclosure__head:focus-visible:not([data-quiet-focus])::after { box-shadow: inset 0 0 0 var(--ds-border-2) var(--ds-color-focus); }
+  .ds-disclosure__lead { flex: none; display: grid; place-items: center; }
+  .ds-disclosure__text { display: grid; flex: 1; min-width: 0; gap: var(--ds-space-2); }
+  .ds-disclosure__title { font-size: var(--ds-type-16); line-height: var(--ds-leading-17); font-weight: var(--ds-weight-semibold); }
+  .ds-disclosure__summary { color: var(--ds-color-text-muted); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); }
+  .ds-disclosure__chev { flex: none; width: var(--ds-size-20); height: var(--ds-size-20); color: var(--ds-color-text-muted); }
+  .ds-disclosure[data-open] .ds-disclosure__chev { rotate: var(--ds-rotate-half); }
+  .ds-disclosure__panel { display: grid; grid-template-rows: 0fr; opacity: 0; }
+  .ds-disclosure[data-open] > .ds-disclosure__panel { grid-template-rows: 1fr; opacity: 1; }
+  .ds-disclosure__clip { min-height: 0; overflow: hidden; }
+  .ds-disclosure__body { padding: var(--ds-row-pad); box-shadow: inset 0 var(--ds-border-box) 0 var(--ds-color-line); }
+  .ds-disclosure:not([data-open]) > .ds-disclosure__panel { visibility: hidden; }
+  .ds-disclosure__body > :first-child { margin-top: var(--ds-space-0); }
+  .ds-disclosure__body > :last-child { margin-bottom: var(--ds-space-0); }
+  @media (prefers-reduced-motion: no-preference) {
+    .ds-disclosure__panel { transition: grid-template-rows var(--ds-duration-spatial) var(--ds-ease-standard), opacity var(--ds-duration-fast) var(--ds-ease-standard), visibility 0s linear var(--ds-duration-spatial); }
+    .ds-disclosure[data-open] > .ds-disclosure__panel { transition: grid-template-rows var(--ds-duration-spatial) var(--ds-ease-standard), opacity var(--ds-duration-fast) var(--ds-ease-standard), visibility 0s; }
+    .ds-disclosure__chev { transition: rotate var(--ds-duration-spatial) var(--ds-ease-standard); }
+  }
   /* Group long (hundreds of rows): a row off screen is skipped until it comes near (its height is
      taken from --ds-row-estimate, then remembered); find in page and anchors keep working */
   .ds-group--long > li { content-visibility: auto; contain-intrinsic-size: auto var(--ds-row-estimate); }
@@ -1236,6 +1271,7 @@
   /* ================= Hover (mouse only), then pressed over it ================= */
   @media (hover: hover) and (pointer: fine) {
     .ds-group > li:has(> :is(a, button).ds-row:hover)::after, :is(button, a).ds-kv__row:hover::after { background: var(--ds-color-bg-hover); }
+    .ds-disclosure__head:hover::after { background: var(--ds-color-bg-hover); }
     /* The separators above and below the hover surface step aside, as at the chosen entry */
     .ds-group > li:has(> :is(a, button).ds-row:hover)::before, .ds-group > li:has(> :is(a, button).ds-row:hover) + li::before { border-top-color: transparent; }
     .ds-table tr[data-clickable]:hover > td::after { background: var(--ds-color-bg-hover); }
@@ -1248,7 +1284,7 @@
     .ds-chip:is([aria-pressed='true'], [aria-checked='true'], [data-selected]):hover .ds-chip__pill { box-shadow: none; }
     .ds-tab:not([aria-current], [data-active]):hover { color: var(--ds-color-text); }
     /* Pressed after hover, so it wins */
-    .ds-group > li:has(> :is(a, button).ds-row:active)::after, :is(button, a).ds-kv__row:active::after { background: var(--ds-color-bg-pressed); }
+    .ds-group > li:has(> :is(a, button).ds-row:active)::after, :is(button, a).ds-kv__row:active::after, .ds-disclosure__head:active::after { background: var(--ds-color-bg-pressed); }
     .ds-option:active, .ds-tile:active, .ds-headbtn:active, .ds-back:active, .ds-btn--quiet:active, .ds-btn--danger-quiet:active, .ds-textaction:active, .ds-search__cancel:active, .ds-sidebar__item:active, .ds-sidebar__profile:active, .ds-menu__item:active { background: var(--ds-color-bg-pressed); }
   }
   /* Touch: pressed only */
