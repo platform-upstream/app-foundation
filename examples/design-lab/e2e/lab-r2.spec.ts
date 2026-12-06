@@ -73,7 +73,7 @@ test.describe('Omni like the app today', () => {
     const sec = page.locator('section', { has: page.getByText('Deine nächste Woche', { exact: true }) });
     await expect(sec.locator('.ds-section .ds-btn')).toHaveCount(0);
     const foot = sec.locator('.ds-group__foot');
-    await expect(foot.getByRole('button', { name: 'Als Fokus übernehmen' })).toBeVisible();
+    await expect(foot.getByRole('button', { name: 'Fokus übernehmen' })).toBeVisible();
     await expect(foot.getByRole('button', { name: 'Anpassen' })).toBeVisible();
     // The foot is inside the box, under the last row
     const [f, g] = await Promise.all([foot.boundingBox(), sec.locator('.ds-group').boundingBox()]);
@@ -156,6 +156,7 @@ test.describe('forms, details, navigation', () => {
   test('a status is a tinted pill, not a stamp (Paper detail)', async ({ page }) => {
     await open(page, 'brand=paper&route=detail&theme=light');
     await expect(page.locator('.ds-hero__tags .ds-status')).toHaveText('offen');
+    await expect(page.locator('.ds-hero__tags .ds-status--pill')).toHaveCount(1);
     await expect(page.locator('.ds-hero__tags .ds-stamp')).toHaveCount(0);
   });
 
@@ -182,8 +183,7 @@ test.describe('forms, details, navigation', () => {
 
   test('Finance on a phone: the view segment shows every label in full', async ({ page }, info) => {
     test.skip(!narrow(info), 'phone and tablet');
-    // 320: four labels need the round-2 module (options share the width by content); on after the rebase
-    test.fixme(width(info) < 360, 'needs the round-2 Segment (MODUL)');
+    // Down to 320: the options share the width by content (round-2 Segment)
     await open(page, 'brand=finance&route=home&theme=light');
     const labels = await page.$$eval('.ds-content .ds-segment:not(.ds-segment--inline) .ds-segment__label', (ls) => ls.map((l) => ({ t: l.textContent, cut: l.scrollWidth > l.clientWidth + 1 })));
     expect(labels.length).toBeGreaterThan(0);
@@ -197,5 +197,14 @@ test.describe('wide screens', () => {
     expect(await page.locator('.ds-layout__main .ds-cols > section').count()).toBeGreaterThanOrEqual(4);
     await open(page, 'brand=finance&route=home&theme=light');
     expect(await page.locator('.ds-layout__main .ds-cols > section').count()).toBeGreaterThanOrEqual(3);
+  });
+
+  test('from 1920: the overviews, states and sheets put their lists in columns (no list over 1220)', async ({ page }, info) => {
+    test.skip(width(info) < 1920, 'wide screens');
+    for (const brand of ['paper', 'finance', 'omni', 'acme']) for (const route of ['home', 'sheets', 'states']) {
+      await open(page, `brand=${brand}&route=${route}&theme=light`);
+      const wide = await page.$$eval('.ds-content :is(.ds-group, .ds-table-wrap)', (es) => es.filter((e) => e.checkVisibility()).map((e) => Math.round(e.getBoundingClientRect().width)).filter((w) => w > 1220));
+      expect(wide, `${brand} ${route}`).toEqual([]);
+    }
   });
 });

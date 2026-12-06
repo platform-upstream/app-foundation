@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { toast } from '../foundation/toast.js';
 import {
   Group, Row, SectionHead, KiPlace, IconChip, Button, TextAction, Segment, Field, TextArea, SelectField, Slider, Sheet, ListSheet,
-  EmptyState, SkeletonGroup, ContextMenu, InfoTip, Status, Stamp, KeyValue, ChipRow, Chip, useBreakpoint,
+  EmptyState, SkeletonGroup, ContextMenu, InfoTip, Status, Stamp, KeyValue, ChipRow, Chip, useBreakpoint, FieldRow, ButtonRow,
 } from '../foundation/Design.js';
 
 const CATEGORIES = [
@@ -45,23 +45,23 @@ export function FormScreen({ saveRef }: { saveRef: (save: () => void) => void })
   };
   useEffect(() => { saveRef(save); });
   return (
-    // Forms keep 760 from the content edge on a desktop; save sits in the page head there.
+    // Forms keep 760 from the content edge on a desktop; save sits in the ButtonRow at the form end.
     <div className="ds-form-col">
       <SectionHead title="Ausgabe" />
-      {/* Fields side by side (the module's FieldRow from round 2): label, field and help each on their
+      {/* Fields side by side (FieldRow): label, field and help each on their
           own grid line, so a help text under one field moves nothing beside it */}
-      <div className="ds-fieldrow">
+      <FieldRow>
         <Field label="Name" value={name} onChange={(e) => setName(e.target.value)} placeholder="z. B. Stromrechnung" error={nameError} autoComplete="off" enterKeyHint="next" />
         <Field label="Betrag" type="number" value={amount} onChange={(e) => setAmount(e.target.value)} unit="CHF" help="Mit Punkt als Dezimalzeichen." />
-      </div>
-      <div className="ds-fieldrow">
+      </FieldRow>
+      <FieldRow>
         <Field label="Mail für die Quittung" type="email" value={mail} onChange={(e) => setMail(e.target.value)} placeholder="name@example.org" error={mailError} autoComplete="email" />
         <SelectField label="Kategorie" value={CATEGORIES.find((c) => c.value === category)?.label} onOpen={() => setPicking(true)} />
-      </div>
-      <div className="ds-fieldrow">
+      </FieldRow>
+      <FieldRow>
         <Field label="Datum" value={date} onChange={(e) => setDate(e.target.value)} inputMode="numeric" help="Tag, Monat und Jahr, z. B. 06.12.2026" />
         <SelectField label="Konto" value={account} onOpen={() => setPickAccount(true)} />
-      </div>
+      </FieldRow>
       <div className="lab-form">
         <Slider label="Anteil für mich" value={share} min={0} max={100} step={5} onChange={setShare} valueText={`${share} %`} help={`${share} % der Ausgabe`} />
         <div>
@@ -81,10 +81,10 @@ export function FormScreen({ saveRef }: { saveRef: (save: () => void) => void })
       </Group>
       {desk && (
         // The form's own action row on a desktop, buttons by content at the right (never full width)
-        <div className="ds-buttonrow">
+        <ButtonRow>
           <Button variant="secondary" onClick={() => toast('Verworfen')}>Abbrechen</Button>
           <Button variant="primary" icon="check" onClick={save}>Speichern</Button>
-        </div>
+        </ButtonRow>
       )}
       <ListSheet open={pickAccount} onClose={() => setPickAccount(false)} title="Konto" closeLabel="Schliessen" options={['Privatkonto', 'Gemeinschaftskonto', 'Kreditkarte'].map((a) => ({ value: a, label: a }))} value={account} onChange={(v) => setAccount(v as string)} />
       <ListSheet open={picking} onClose={() => setPicking(false)} title="Kategorie" closeLabel="Schliessen" options={CATEGORIES} value={category} onChange={(v) => setCategory(v as string)} />
@@ -103,7 +103,10 @@ export function SheetsScreen() {
   const [many, setMany] = useState<string[]>(['mobil']);
   const [title, setTitle] = useState('');
   return (
+    // The cases in columns: one on a phone, several on a wide screen (no 2000 px list)
     <>
+      <div className="ds-cols">
+      <section>
       <SectionHead title="Sheets" />
       <Group>
         <Row title="Kleines Sheet" subtitle="eine Frage, zwei Knöpfe" lead={<IconChip icon="info" color={4} />} onClick={() => setSmall(true)} />
@@ -111,14 +114,20 @@ export function SheetsScreen() {
         <Row title="Auswahl" subtitle={CATEGORIES.find((c) => c.value === one)?.label} lead={<IconChip icon="check" color={6} />} onClick={() => setSingle(true)} />
         <Row title="Mehrfachauswahl" subtitle={`${many.length} gewählt`} lead={<IconChip icon="listChecks" color={7} />} onClick={() => setMulti(true)} />
       </Group>
+      </section>
+      <section>
       <SectionHead title="Meldungen" />
       <Group>
         <Row title="Kurze Meldung" lead={<IconChip icon="bell" color="neutral" />} onClick={() => toast('Abgelegt')} />
         <Row title="Mit Rückgängig" lead={<IconChip icon="undo" color="neutral" />} onClick={() => toast('Archiviert', { undo: () => toast('Zurückgeholt') })} />
         <Row title="Fehler" lead={<IconChip icon="alert" color="neutral" />} onClick={() => toast('Speichern fehlgeschlagen', { tone: 'error', detail: 'Keine Verbindung. Wird später erneut versucht.' })} />
       </Group>
+      </section>
+      <section>
       <SectionHead title="Menü und Erklärung" action={<ContextMenu label="Aktionen" groups={[[{ label: 'Teilen', icon: 'share', onSelect: () => toast('Geteilt') }, { label: 'Umbenennen', icon: 'pencil', onSelect: () => toast('Umbenannt') }], [{ label: 'Löschen', icon: 'trash', tone: 'negative', onSelect: () => toast('Gelöscht', { undo: () => toast('Wiederhergestellt') }) }]]} />}
         info={<InfoTip label="Was ist das?" title="Menü">Die drei Punkte öffnen ein Menü am Knopf, die Erklärung steht hinter dem Info-Knopf.</InfoTip>} />
+      </section>
+      </div>
       <Sheet open={small} onClose={() => setSmall(false)} title="Dokument ablegen?" closeLabel="Schliessen"
         foot={<><Button variant="primary" block onClick={() => { setSmall(false); toast('Abgelegt'); }}>Ablegen</Button><Button variant="quiet" block onClick={() => setSmall(false)}>Abbrechen</Button></>}>
         <p>Paper legt die Rechnung unter Geld & Verträge › Strom ab.</p>
@@ -150,9 +159,13 @@ export function StatesScreen() {
     setTimeout(() => { setLoading(false); setAttempt((a) => a + 1); }, 1200);
   };
   return (
-    <>
+    // The states in columns: one on a phone, several on a wide screen
+    <div className="ds-cols">
+      <section>
       <SectionHead title="KI am Werk" action={<TextAction onClick={() => setKiBusy((b) => !b)}>{kiBusy ? 'Fertig zeigen' : 'Arbeiten zeigen'}</TextAction>} />
       <KiPlace busy={kiBusy} busyText={kiBusy ? 'Liest 3 neue Dokumente …' : undefined}>3 Vorschläge zum Ablegen</KiPlace>
+      </section>
+      <section>
       <SectionHead title="Laden" action={<Button size="compact" variant="secondary" icon="refresh" busy={loading} onClick={reload}>Neu laden</Button>} />
       {loading ? <SkeletonGroup rows={3} label="Buchungen werden geladen" /> : (
         <Group>
@@ -160,19 +173,26 @@ export function StatesScreen() {
           <Row title="Bahn" subtitle="Mobilität" lead={<IconChip icon="ticket" color={4} />} />
         </Group>
       )}
+      </section>
+      <section>
       <SectionHead title="Leer" />
       <ChipRow label="Filter">
         {['Archiv', 'Entwürfe'].map((c) => <Chip key={c} selected={filter.includes(c)} onRemove={filter.includes(c) ? () => setFilter((f) => f.filter((x) => x !== c)) : undefined} removeLabel={`${c} entfernen`} onClick={() => setFilter((f) => (f.includes(c) ? f : [...f, c]))}>{c}</Chip>)}
       </ChipRow>
       <EmptyState icon="inbox" title="Alles erledigt" text="Im Eingang liegt nichts mehr. Neue Dokumente erscheinen hier." action={<Button variant="tinted" icon="upload" onClick={() => toast('Hochladen')}>Dokument hochladen</Button>} />
+      </section>
+      <section>
       <SectionHead title="Fehler" />
       <EmptyState icon="alert" title="Konnte nicht laden" text="Der Server antwortet gerade nicht. Die zuletzt geladenen Daten bleiben stehen." action={<Button variant="secondary" icon="refresh" onClick={() => toast('Erneut versucht', { tone: 'warning' })}>Erneut versuchen</Button>} />
+      </section>
+      <section>
       <SectionHead title="Markierungen" />
       <KeyValue items={[
         { label: 'Status', value: <Status tone="warning" icon="clock">2 Tage</Status> },
         { label: 'Stempel', value: <Stamp tone="positive">bezahlt</Stamp> },
         { label: 'Ohne Ton', value: <Status>Entwurf</Status> },
       ]} />
-    </>
+      </section>
+    </div>
   );
 }

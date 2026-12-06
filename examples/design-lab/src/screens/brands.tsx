@@ -4,7 +4,7 @@ import { useState, type ReactNode, type RefObject } from 'react';
 import { toast } from '../foundation/toast.js';
 import {
   Group, Row, SectionHead, StatBand, KiPlace, IconChip, Amount, Spark, Button, TextAction, Initials, ChipRow, Chip, Tabs,
-  SuggestCard, MonthHead, DayHead, Status, Segment, Search, Hero, KeyValue, Progress, Field, Stamp, ContextMenu, EmptyState,
+  SuggestCard, MonthHead, DayHead, Status, Segment, Search, Hero, KeyValue, Progress, Field, ContextMenu, EmptyState,
   useStoredToggle, Icon, registerIcons, CalendarLead, PageLead, Figure, ViewSwitch, Table, SplitView, PageLayout, useBreakpoint,
 } from '../foundation/Design.js';
 import { madeUpRows } from '../lab.js';
@@ -33,11 +33,11 @@ function LongTail({ open, words, unit, icon, neutral, table }: { open: () => voi
           {table ? (
             // Beside the sidebar a table like the month above it (one presentation per page)
             <Table label={`Buchungen ${month}`} rowKey={(r) => r.id} onRow={open} rows={rows.slice(m * 10, m * 10 + 10)} columns={[
-              { id: 'day', head: 'Datum', cell: (r) => `${r.day}. ${month.split(' ')[0].slice(0, 3)}.` },
+              { id: 'day', head: 'Datum', width: 'date', cell: (r) => `${r.day}. ${month.split(' ')[0].slice(0, 3)}.` },
               { id: 'title', head: 'Buchung', cell: (r) => r.title, wrap: true },
-              { id: 'cat', head: 'Kategorie', cell: () => 'Beispiel' },
-              { id: 'account', head: 'Konto', cell: () => 'Karte' },
-              { id: 'value', head: 'Betrag', num: true, cell: (r) => <Amount value={r.value} unit={unit} /> },
+              { id: 'cat', head: 'Kategorie', width: 'medium', cell: () => 'Beispiel' },
+              { id: 'account', head: 'Konto', width: 'short', cell: () => 'Karte' },
+              { id: 'value', head: 'Betrag', num: true, width: 'amount', cell: (r) => <Amount value={r.value} unit={unit} /> },
             ]} />
           ) : (
           <Group>
@@ -84,7 +84,7 @@ export function PaperHome({ open }: ListProps) {
               <Row title="Mietvertrag Nachtrag" subtitle={['11.10.', 'Beispiel Immobilien']} unread lead={<PageLead />} onClick={open}
                 endAction={<Button variant="secondary" size="small" onClick={() => toast('Abgelegt')}>Ablegen</Button>} />
               <Row title="Krankenkasse Prämie" subtitle={['10.10.', 'Beispiel Versicherung']} lead={<PageLead />} value={<Amount value={-412.3} unit="CHF" />} onClick={open}
-                after={<SuggestCard kind="Ablage" to="Geld & Verträge › Versicherungen" actions={<><Button variant="primary" size="small" onClick={() => toast('Abgelegt')}>Ablegen</Button><Button variant="quiet" size="small" onClick={() => toast('Ändern')}>Ändern</Button></>} />} />
+                after={<SuggestCard kind="Ablage" to="Geld & Verträge › Versicherungen" actions={<><Button variant="primary" size="small" onClick={() => toast('Abgelegt')}>Ablegen</Button><Button variant="text" size="small" onClick={() => toast('Ändern')}>Ändern</Button></>} />} />
             </Group>
           </section>
           {/* Two more blocks: a wide screen (27") shows four columns instead of empty space */}
@@ -97,7 +97,7 @@ export function PaperHome({ open }: ListProps) {
             </Group>
           </section>
           <section>
-            <SectionHead title="Zuletzt abgelegt" large />
+            <SectionHead title="Zuletzt abgelegt" count={3} large />
             <Group>
               <Row title="Lohnausweis 2025" subtitle={['Steuern › 2025', 'vor 1 Std.']} lead={<IconChip icon="receipt" color={7} />} onClick={open} />
               <Row title="Hausrat-Police" subtitle={['Versicherungen', 'gestern']} lead={<IconChip icon="shield" color={2} />} onClick={open} />
@@ -173,7 +173,7 @@ export function PaperList({ open }: ListProps) {
   return (
     <SplitView label="Gewähltes Dokument" list={list} detail={(
       <>
-        <Hero over={<><IconChip icon={doc.i} color={doc.c} size="sm" /> {doc.s[1]}</>} title={doc.t} sub={`eingegangen am ${doc.in}`} tags={doc.status ? <Status tone={doc.status.tone}>{doc.status.text}</Status> : undefined}
+        <Hero over={<><IconChip icon={doc.i} color={doc.c} size="sm" /> {doc.s[1]}</>} title={doc.t} sub={`eingegangen am ${doc.in}`} tags={doc.status ? <Status pill tone={doc.status.tone}>{doc.status.text}</Status> : undefined}
           actions={<><Button variant="secondary" icon="share" onClick={() => toast('Geteilt')}>Teilen</Button><Button variant="primary" icon="check" onClick={() => toast('Erledigt')}>Erledigt</Button></>} />
         <p className="lab-prose">{doc.summary}</p>
         <SectionHead title="Angaben" />
@@ -199,8 +199,8 @@ export function PaperDetail({ titleRef, actions }: DetailProps) {
   // Detail alone: the document and its history in the main column, the facts beside it.
   return (
     <>
-      <Hero titleRef={titleRef} over={<><IconChip icon="file" color={3} size="sm" /> Rechnung · Example Energie AG</>} title="Stromrechnung Dezember" sub="fällig am 4. Januar" tags={<Status tone="warning">offen</Status>} actions={actions} />
-      <PageLayout
+      <Hero titleRef={titleRef} over={<><IconChip icon="file" color={3} size="sm" /> Rechnung · Example Energie AG</>} title="Stromrechnung Dezember" sub="fällig am 4. Januar" tags={<Status pill tone="accent">offen</Status>} actions={actions} />
+      <PageLayout variant="detail"
         main={<>
           <section>
             <SectionHead title="Zusammenfassung" />
@@ -285,6 +285,11 @@ export function FinanceHome({ open }: ListProps) {
             delta={<><Amount value={24489} unit="€" tone="positive" signed decimals={0} /> in 12 Monaten</>}>
             <Spark values={[3, 4, 3.5, 5, 5.5, 6.2, 7, 8.4, 9.6]} area label="Verlauf 12 Monate" />
           </Figure>
+          {/* The AI's suggestion as in Paper: the main action filled, the second a clear text button */}
+          <SuggestCard kind="Kategorie" from="Sonstiges" to="Mobilität › Bahn" source="2 Buchungen von Bahn"
+            actions={<><Button variant="primary" size="small" onClick={() => toast('Übernommen')}>Übernehmen</Button><Button variant="text" size="small" onClick={() => toast('Ändern')}>Ändern</Button></>} />
+          {/* All account groups in columns: one beside the sidebar, more on a wide screen (no 1800 px list) */}
+          <div className="ds-cols">
           <section>
             <SectionHead title="Alltagskonten" action={<TextAction icon="check" onClick={() => toast('Alle gelesen')}>Alle gelesen</TextAction>} total={<Amount value={10816} decimals={0} />} />
             <Group>
@@ -295,8 +300,6 @@ export function FinanceHome({ open }: ListProps) {
               ))}
             </Group>
           </section>
-          {/* Savings and depot side by side once the column holds two (27": more columns, no empty space) */}
-          <div className="ds-cols">
           <section>
             <SectionHead title="Sparen" total={<Amount value={9058} decimals={0} />} />
             <Group>
@@ -362,18 +365,39 @@ export function FinanceList({ open }: ListProps) {
   const [tab, setTab] = useState('alle');
   const bp = useBreakpoint();
   const wide = bp !== 'phone' && bp !== 'tablet';
-  return (
+  const side = wide && (
+    // A page with one list: beside it the month by category and account (a wide screen shows a
+    // column of its own instead of a 1600 px table)
     <>
+      <section>
+        <SectionHead title="Kategorien Dezember" />
+        <Group>
+          <li className="lab-pad"><Progress value={0.36} label="Wohnen" text="Wohnen 1’850 €" /></li>
+          <li className="lab-pad"><Progress value={0.18} label="Lebensmittel" text="Lebensmittel 912 €" /></li>
+          <li className="lab-pad"><Progress value={0.07} label="Mobilität" text="Mobilität 356 €" /></li>
+        </Group>
+      </section>
+      <section>
+        <SectionHead title="Konten" count={3} />
+        <Group>
+          <Row title="Privatkonto" subtitle="18 Buchungen" lead={<Initials name="Privatkonto" />} value={<Amount value={-2240} decimals={0} />} onClick={open} />
+          <Row title="Karte" subtitle="5 Buchungen" lead={<IconChip icon="card" color="neutral" />} value={<Amount value={-880.75} decimals={0} />} onClick={open} />
+          <Row title="Gemeinschaftskonto" subtitle="1 Buchung" lead={<Initials name="Gemeinschaftskonto" />} value={<Amount value={0} decimals={0} />} onClick={open} />
+        </Group>
+      </section>
+    </>
+  );
+  const month = <>
       <Tabs label="Sichten" value={tab} onChange={setTab} items={[{ id: 'alle', label: 'Alle', count: 128 }, { id: 'ein', label: 'Einnahmen' }, { id: 'aus', label: 'Ausgaben' }, { id: 'fix', label: 'Fixkosten' }, { id: 'steuer', label: 'Steuern' }, { id: 'plan', label: 'Plan' }]} />
       <StatBand items={[{ label: 'Einnahmen', value: <Amount value={7400} decimals={0} />, tone: 'positive' }, { label: 'Ausgaben', value: <Amount value={-5120} decimals={0} />, tone: 'neutral' }, { label: 'Quote', value: '31 %', delta: '+4 %', deltaTone: 'positive' }]} />
       <MonthHead title="Dezember 2026" count={24} side={<Amount value={-3120.75} unit="€" />} />
       {wide ? (
         <Table label="Buchungen Dezember" rowKey={(r) => r.id} onRow={open} rows={BOOKINGS} columns={[
-          { id: 'day', head: 'Datum', cell: (r) => r.day },
+          { id: 'day', head: 'Datum', width: 'date', cell: (r) => r.day },
           { id: 'title', head: 'Buchung', cell: (r) => r.title, wrap: true },
-          { id: 'cat', head: 'Kategorie', cell: (r) => r.cat },
-          { id: 'account', head: 'Konto', cell: (r) => r.account },
-          { id: 'value', head: 'Betrag', num: true, cell: (r) => <Amount value={r.value} unit="€" tone={r.value > 0 ? 'positive' : undefined} /> },
+          { id: 'cat', head: 'Kategorie', width: 'medium', cell: (r) => r.cat },
+          { id: 'account', head: 'Konto', width: 'short', cell: (r) => r.account },
+          { id: 'value', head: 'Betrag', num: true, width: 'amount', cell: (r) => <Amount value={r.value} unit="€" tone={r.value > 0 ? 'positive' : undefined} /> },
         ]} />
       ) : <>
       <DayHead title="Montag, 1. Dezember" sum={<Amount value={-62.4} unit="€" />} />
@@ -388,16 +412,17 @@ export function FinanceList({ open }: ListProps) {
       </Group>
       </>}
       <LongTail open={open} words={['Supermarkt', 'Tankstelle', 'Apotheke', 'Restaurant', 'Buchhandlung']} unit="€" icon="card" table={wide} />
-    </>
-  );
+    </>;
+  return side ? <PageLayout main={month} aside={side} /> : month;
 }
 
 export function FinanceDetail({ titleRef, actions }: DetailProps) {
   const [open, toggle] = useStoredToggle('lab-fin-detail', true);
   const [masked, setMasked] = useState(false);
   return (
-    // The title in the main column: the side column starts at the title's height
-    <PageLayout
+    // The title in the main column: the side column starts at the title's height; a detail page
+    // keeps the reading column (no 1800 px booking list on a wide screen)
+    <PageLayout variant="detail"
         main={<>
           <Hero titleRef={titleRef} over="Beispielbank · CH93 0000 0000 0000 0" title="Privatkonto" sub={<Amount value={8240.1} unit="€" hero masked={masked} />} actions={actions}
             jumps={<Button size="small" variant="secondary" icon="eyeOff" onClick={() => setMasked((m) => !m)}>{masked ? 'Zeigen' : 'Tarnen'}</Button>} />
@@ -498,7 +523,7 @@ function WeekStrip({ value, onChange }: { value: string; onChange: (id: string) 
 
 // Who a task is for: the filter Alle / Ich / Familie / Arbeit / Haus / Auto counts and filters these
 const OMNI_REVIEW = [
-  { id: 'steuer', title: 'Steuererklärung 2025 einreichen', sub: 'Belege für die Nebenkosten fehlen', icon: 'file', meta: 'Frist Freitag', area: 'ich' },
+  { id: 'steuer', title: 'Steuererklärung einreichen', sub: 'Belege für die Nebenkosten fehlen', icon: 'file', meta: 'Frist Freitag', area: 'ich' },
   { id: 'auto', title: 'Autoservice-Termin vereinbaren', sub: 'Garage Beispiel', icon: 'fuel', area: 'auto' },
   { id: 'dach', title: 'Offerte für die Dachrinne einholen', sub: 'zwei Firmen angefragt', icon: 'house', area: 'haus' },
 ] as const;
@@ -572,6 +597,8 @@ export function OmniHome({ open }: ListProps) {
       </>}
       main={<>
         <OmniFilter value={area} onChange={setArea} />
+        {/* Review and next week side by side once the column holds two (a wide screen: no 2000 px list) */}
+        <div className="ds-cols">
         {review.length > 0 && (
           <section>
             <SectionHead title="Rückblick KW 49" count={`${review.length} offen`} action={<Button variant="secondary" size="small" onClick={() => toast('Durchgehen')}>Durchgehen</Button>} />
@@ -584,13 +611,12 @@ export function OmniHome({ open }: ListProps) {
           <section>
             {/* The actions do not fit beside the head on a phone: they are the box's foot (Omni today) */}
             <SectionHead title="Deine nächste Woche" count="7.–13. Dez" />
-            <Group>
+            <Group foot={<>
+              <Button variant="primary" size="small" icon="target" onClick={() => toast('Als Fokus übernommen')}>Fokus übernehmen</Button>
+              <Button variant="quiet" size="small" onClick={() => toast('Anpassen')}>Anpassen</Button>
+              <span className="lab-muted lab-boxfoot__count">{Math.min(picked, 3)} von 3</span>
+            </>}>
               {next.map((t) => <Row key={t.id} title={t.title} subtitle={t.sub} check={{ checked: !!done[t.id], onChange: flip(t.id) }} />)}
-              <li className="ds-group__foot lab-boxfoot">
-                <Button variant="primary" size="small" icon="target" onClick={() => toast('Als Fokus übernommen')}>Als Fokus übernehmen</Button>
-                <Button variant="quiet" size="small" onClick={() => toast('Anpassen')}>Anpassen</Button>
-                <span className="lab-muted lab-boxfoot__count">{Math.min(picked, 3)} von 3</span>
-              </li>
             </Group>
           </section>
         )}
@@ -606,6 +632,7 @@ export function OmniHome({ open }: ListProps) {
             </li>
           </Group>
         </section>
+        </div>
         {!review.length && !next.length && <EmptyState icon="check" title="Nichts für diese Auswahl" text="Für diesen Filter ist diese Woche nichts offen." />}
         <div className="ds-cols">
           <section>
@@ -682,7 +709,7 @@ export function OmniDetail({ titleRef, actions }: DetailProps) {
   return (
     <>
       <Hero titleRef={titleRef} over="Aufgabe · Haushalt" title="Steuererklärung abgeben" sub="Frist Freitag, 12. Dezember" tags={<Status tone="warning" icon="clock">2 Tage</Status>} actions={actions} />
-      <PageLayout
+      <PageLayout variant="detail"
         main={<>
           <section>
             <SectionHead title="Wer" />
@@ -710,6 +737,7 @@ export function AcmeHome({ open }: ListProps) {
       main={<>
         <StatBand hero items={[{ label: 'Offene Aufgaben', value: 23 }, { label: 'Diese Woche', value: 6, tone: 'warning' }, { label: 'Budget übrig', value: <Amount value={48200} unit="€" decimals={0} /> }]} />
         <KiPlace busy={false} pill onClick={() => toast('Frage gestellt')}>Frag nach einem Projekt …</KiPlace>
+        <div className="ds-cols">
         <section>
           <SectionHead title="Laufende Projekte" count={3} large />
           <Group>
@@ -718,7 +746,6 @@ export function AcmeHome({ open }: ListProps) {
             <Row title="Katalog 2027" subtitle={['Druckerei Beispiel', 'Entwurf']} lead={<IconChip icon="book" color={7} size="md" />} end={<Status>Entwurf</Status>} onClick={open} />
           </Group>
         </section>
-        <div className="ds-cols">
           <section>
             <SectionHead title="Diese Woche" count={3} />
             <Group>
@@ -753,8 +780,27 @@ export function AcmeList({ open }: ListProps) {
   const [q, setQ] = useState('');
   const [chips, setChips] = useState<string[]>([]);
   const toggle = (c: string) => setChips((cs) => (cs.includes(c) ? cs.filter((x) => x !== c) : [...cs, c]));
-  return (
+  const bp = useBreakpoint();
+  const side = bp !== 'phone' && bp !== 'tablet' && (
+    // A page with one list: the projects and who is blocked beside it on a desktop
     <>
+      <section>
+        <SectionHead title="Nach Projekt" count={3} />
+        <Group>
+          <Row title="Website-Relaunch" subtitle="14 offen" lead={<IconChip icon="rocket" color={5} />} onClick={open} />
+          <Row title="Messestand Frühjahr" subtitle="6 offen" lead={<IconChip icon="building" color={2} />} onClick={open} />
+          <Row title="Katalog 2027" subtitle="3 offen" lead={<IconChip icon="book" color={7} />} onClick={open} />
+        </Group>
+      </section>
+      <section>
+        <SectionHead title="Blockiert" count={1} />
+        <Group>
+          <Row title="Druckdaten Umschlag" subtitle={['Katalog 2027', 'wartet auf Freigabe']} lead={<Initials name="Sam Lee" />} end={<Status tone="warning">blockiert</Status>} onClick={open} />
+        </Group>
+      </section>
+    </>
+  );
+  const list = <>
       <Search value={q} onChange={setQ} placeholder="Aufgaben durchsuchen" clearLabel="Suche leeren" />
       <ChipRow label="Filter">
         {['Meine', 'Diese Woche', 'Blockiert', 'Erledigt'].map((c) => <Chip key={c} selected={chips.includes(c)} onClick={() => toggle(c)}>{c}</Chip>)}
@@ -766,14 +812,14 @@ export function AcmeList({ open }: ListProps) {
         <Row title="Standplan an die Messe" subtitle={['Messestand Frühjahr', 'Alex']} lead={<Initials name="Alex Beispiel" />} onClick={open} />
       </Group>
       <LongTail open={open} words={['Entwurf', 'Abnahme', 'Korrektur', 'Termin', 'Angebot']} icon="listChecks" />
-    </>
-  );
+    </>;
+  return side ? <PageLayout main={list} aside={side} /> : list;
 }
 
 export function AcmeDetail({ titleRef, actions }: DetailProps) {
   return (
     <>
-      <Hero titleRef={titleRef} over="Projekt · Acme Studio" title="Website-Relaunch" sub="Abgabe 30. Januar" tags={<Status tone="positive">im Plan</Status>} actions={actions} />
+      <Hero titleRef={titleRef} over="Projekt · Acme Studio" title="Website-Relaunch" sub="Abgabe 30. Januar" tags={<Status pill tone="positive">im Plan</Status>} actions={actions} />
       <StatBand items={[{ label: 'Erledigt', value: '62 %' }, { label: 'Offen', value: 14 }, { label: 'Budget', value: <Amount value={21400} unit="€" decimals={0} /> }]} />
       <KeyValue items={[{ label: 'Leitung', value: 'Kim Muster' }, { label: 'Kunde', value: 'Example Holding' }, { label: 'Ziel', value: 'Neue Startseite, Shop und Hilfe in einem Auftritt', stack: true }]} />
     </>

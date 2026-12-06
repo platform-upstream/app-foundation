@@ -4,7 +4,7 @@
    may carry raw colours and font names (design-check). Dark tones come from the module unless a
    brand sets the -dark keys; the lab brands set them where their colour needs a lighter tone. */
 @layer design.brand {
-  /* Paper: a warm page tone with white boxes (box ≥ 3.5 L* over the page: 4.2). */
+  /* Paper: a warm page tone with white boxes (box ≥ 3.5 L* over the page: 4.9). */
   :root[data-brand='paper'] {
     --brand-core: #d9381e;
     --brand-partner: #ff8a7a;
@@ -12,7 +12,7 @@
     --brand-text: #b42a12;
     --brand-soft: #fbe7e2;
     --brand-negative: #8f001c;
-    --brand-page: #f4f3ee;
+    --brand-page: #f3f1ea;
     --brand-surface: #ffffff;
     /* Dark: the core stays (white on it 4.6:1), the indicator and text get lighter tones. */
     --brand-text-dark: #ff8f7c;
@@ -48,10 +48,10 @@
     --brand-indicator-dark: #f0b23a;
     --brand-on-core-dark: #1e1915;
     --brand-soft-dark: #3f372a;
-    --brand-page-dark: #262624;
-    /* The box 7 L* over the dark page (round 2: ≥ 6) */
-    --brand-surface-dark: #353533;
-    --brand-raised-dark: #3e3e3b;
+    /* The page a step darker: the box 6.6 L* over it (round 2: ≥ 6) */
+    --brand-page-dark: #232321;
+    --brand-surface-dark: #31312f;
+    --brand-raised-dark: #3a3a37;
     --brand-ink-dark: #ecebe6;
     --brand-ink-muted-dark: #b1aea5;
     --brand-ink-subtle-dark: #8c8a83;

@@ -376,7 +376,7 @@ test.describe('top bar and detail head', () => {
 });
 
 test.describe('layout', () => {
-  test('desktop: content on the sidebar edge (A = sidebar + page pad), at most 1360 wide, the title on A', async ({ page }, info) => {
+  test('desktop: content on the sidebar edge (A = sidebar + page pad), at most 1360 wide (1760 from 1920, full from 2400), the title on A', async ({ page }, info) => {
     test.skip(narrow(info), 'desktop only');
     await open(page, 'brand=paper&route=home&theme=light');
     const r = await page.evaluate(() => {
@@ -392,33 +392,35 @@ test.describe('layout', () => {
     expect(Math.abs(r.first - (r.side + r.pad)), 'content edge A').toBeLessThanOrEqual(1);
     expect(Math.abs(r.first - r.h1), 'the title on A').toBeLessThanOrEqual(1);
     expect(r.pad).toBe(width(info) < 1240 ? 24 : width(info) >= 1600 ? 40 : 32);
-    expect(r.inner).toBeLessThanOrEqual(1361);
+    if (width(info) < 2400) expect(r.inner).toBeLessThanOrEqual(width(info) >= 1920 ? 1761 : 1361);
   });
 
-  test('desktop sidebar: every destination an entry, no More button, a profile row; the chosen entry white with a hairline, counts sized to the number', async ({ page }, info) => {
+  test('desktop sidebar: every destination an entry, no More button, a profile row; the sidebar white (surface v1), the chosen entry the soft tint without a ring, counts sized to the number', async ({ page }, info) => {
     test.skip(narrow(info), 'desktop only');
     await open(page, 'brand=paper&route=home&theme=light');
     const r = await page.evaluate(() => {
       const side = document.querySelector('.ds-sidebar')!;
       const cur = side.querySelector('.ds-sidebar__item[aria-current]')!;
       const probe = document.createElement('div');
-      probe.style.cssText = 'background:var(--ds-color-bg-surface)';
+      probe.style.cssText = 'background:var(--ds-color-bg-surface);color:var(--ds-color-bg-selected)';
       document.body.append(probe);
       const surface = getComputedStyle(probe).backgroundColor;
+      const selected = getComputedStyle(probe).color;
       probe.remove();
       return {
         more: [...side.querySelectorAll('button')].some((b) => /Mehr/.test(b.textContent ?? '')),
         items: side.querySelectorAll('.ds-sidebar__item').length,
         profile: !!side.querySelector('.ds-sidebar__profile'),
-        bg: getComputedStyle(cur).backgroundColor, surface, ring: getComputedStyle(cur).boxShadow,
+        bg: getComputedStyle(cur).backgroundColor, sideBg: getComputedStyle(side).backgroundColor, surface, selected, ring: getComputedStyle(cur).boxShadow,
         counts: [...side.querySelectorAll('.ds-sidebar__count')].map((c) => c.getBoundingClientRect().width),
       };
     });
     expect(r.more, 'no More button').toBe(false);
     expect(r.items).toBeGreaterThanOrEqual(10);
     expect(r.profile).toBe(true);
-    expect(r.bg).toBe(r.surface);
-    expect(r.ring).toMatch(/0px 0px 0px/);
+    expect(r.sideBg, 'sidebar in the box tone').toBe(r.surface);
+    expect(r.bg, 'chosen entry the soft tint').toBe(r.selected);
+    expect(r.ring === 'none' || /0px 0px 0px/.test(r.ring), `no ring: ${r.ring}`).toBe(true);
     for (const w of r.counts) expect(w, 'count is a small pill, not stretched').toBeLessThan(40);
   });
 
@@ -515,7 +517,7 @@ test.describe('layout', () => {
     expect(r.bar.top).toBeLessThan(40);
     expect(Math.abs(r.bar.h - 64)).toBeLessThanOrEqual(1);
     expect(Math.abs(r.left - r.right), 'content centred under the bar').toBeLessThanOrEqual(1);
-    expect(r.cw).toBeLessThanOrEqual(1377);
+    if (width(info) < 2400) expect(r.cw).toBeLessThanOrEqual(width(info) >= 1920 ? 1777 : 1377);
     expect(Math.abs(r.bar.w - r.cw), 'the bar as wide as the content').toBeLessThanOrEqual(1);
     expect(r.headBg).toBe(r.groupBg);
     expect(r.joined).toBeLessThanOrEqual(1);
@@ -597,7 +599,8 @@ test.describe('figures, tables and heads', () => {
     await open(page, 'brand=finance&route=list&theme=light');
     const r = await page.evaluate(() => ({
       tables: document.querySelectorAll('.ds-content .ds-table').length,
-      groups: document.querySelectorAll('.ds-content .ds-group').length,
+      // the month itself (a side column beside it may hold groups: categories, accounts)
+      groups: document.querySelectorAll('.ds-content .ds-group:not(.ds-layout__aside .ds-group)').length,
       noUnit: [...document.querySelectorAll('.ds-content .ds-table td[data-num] .ds-amount, .ds-monthhead__side .ds-amount')].filter((a) => !a.querySelector('.ds-amount__unit')).length,
     }));
     expect(r.tables).toBeGreaterThan(1);
@@ -623,7 +626,8 @@ test.describe('figures, tables and heads', () => {
     await open(page, 'brand=finance&route=home&theme=light');
     const r = await page.evaluate(() => {
       const seg = document.querySelector('.ds-figure__head .ds-segment--inline')!.getBoundingClientRect().right;
-      const head = document.querySelector('.ds-layout__main .ds-section__end')!.getBoundingClientRect().right;
+      // the rightmost head (account groups stand in columns on a wide screen)
+      const head = Math.max(...[...document.querySelectorAll('.ds-layout__main .ds-section__end')].map((e) => e.getBoundingClientRect().right));
       const spark = document.querySelector('.ds-spark')!.getBoundingClientRect();
       const dot = document.querySelector('.ds-spark__dot')!;
       const ring = parseFloat(getComputedStyle(dot).boxShadow.match(/0px 0px 0px ([\d.]+)px/)?.[1] ?? '0');
