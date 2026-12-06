@@ -255,6 +255,8 @@ export interface RowProps {
   toggle?: { checked: boolean; onChange: (checked: boolean) => void };
   /** Bold title and a dot before it. */
   unread?: boolean;
+  /** The entry shown beside the list (SplitView): a ring on the entry, aria-current. */
+  selected?: boolean;
   /** Title over up to three lines. */
   wrap?: boolean;
   size?: 'double' | 'media' | 'tall';
@@ -280,7 +282,7 @@ export interface RowProps {
 }
 
 export function Row(props: RowProps) {
-  const { title, subtitle, value, valueTone, meta, metaTone, href, unread, wrap, size, metaLine, expanded, actions, after, swipe, flush, more, link, className, id, endAction, check, toggle } = props;
+  const { title, subtitle, value, valueTone, meta, metaTone, href, unread, wrap, size, metaLine, expanded, actions, after, swipe, flush, more, link, className, id, endAction, check, toggle, selected } = props;
   const lead = check ? <span className="ds-check" aria-hidden="true"><Icon name="check" /></span> : props.lead;
   const end = toggle ? <span className="ds-switch" aria-hidden="true"><span /></span> : props.end;
   const onClick = check ? () => check.onChange(!check.checked) : toggle ? () => toggle.onChange(!toggle.checked) : props.onClick;
@@ -313,9 +315,9 @@ export function Row(props: RowProps) {
   );
   let row: ReactNode;
   if (href != null && link) row = link({ href, className: rowClass, children: content });
-  else if (href != null) row = <a href={href} className={rowClass} id={id} onClick={onClick}>{content}</a>;
+  else if (href != null) row = <a href={href} className={rowClass} id={id} onClick={onClick} aria-current={selected ? 'true' : undefined}>{content}</a>;
   else if (check || toggle) row = <button type="button" className={rowClass} id={id} role={check ? 'checkbox' : 'switch'} aria-checked={(check ?? toggle)!.checked} onClick={onClick}>{content}</button>;
-  else if (onClick != null) row = <button type="button" className={rowClass} id={id} onClick={onClick} aria-expanded={expanded}>{content}</button>;
+  else if (onClick != null) row = <button type="button" className={rowClass} id={id} onClick={onClick} aria-expanded={expanded} aria-current={selected ? 'true' : undefined}>{content}</button>;
   else row = <div className={rowClass} id={id}>{content}</div>;
 
   const swipeRef = useRef<HTMLLIElement>(null);
@@ -1339,12 +1341,26 @@ export function Table<R>({ columns, rows, rowKey, label, onRow, className }: { c
 }
 
 /** List and detail side by side from the split breakpoint; below it the list alone, or the detail
- *  alone when `detailOnly` (the app's route opened one entry). */
-export function SplitView({ list, detail, detailOnly, label, className }: { list: ReactNode; detail: ReactNode; detailOnly?: boolean; label?: string; className?: string }) {
+ *  alone when `detailOnly` (the app's route opened one entry). `narrow`: a 380 list and the detail
+ *  (mail, documents); `wide`: 1fr to 1.12fr for rich rows (Omni inbox). */
+export function SplitView({ list, detail, detailOnly, label, variant = 'narrow', className }: { list: ReactNode; detail: ReactNode; detailOnly?: boolean; label?: string; variant?: 'narrow' | 'wide'; className?: string }) {
   return (
-    <div className={cx('ds-split', className)}>
+    <div className={cx('ds-split', variant === 'wide' && 'ds-split--wide', className)}>
       <div className="ds-split__list">{list}</div>
       <section className="ds-split__detail" aria-label={label} data-alone={detailOnly ? '' : undefined}>{detail}</section>
+    </div>
+  );
+}
+
+/** An overview or a detail with facts: the main column and a side column (--ds-aside-w, 360) from
+ *  the split breakpoint, one column below it (the side column under the main). Leave `aside` out
+ *  when it has nothing: the main column then takes the whole width. `start`: the side column on
+ *  the left (372; Omni today). */
+export function PageLayout({ main, aside, start, className }: { main: ReactNode; aside?: ReactNode; start?: boolean; className?: string }) {
+  return (
+    <div className={cx('ds-layout', start && 'ds-layout--start', className)}>
+      <div className="ds-layout__main">{main}</div>
+      {aside != null && <aside className="ds-layout__aside">{aside}</aside>}
     </div>
   );
 }

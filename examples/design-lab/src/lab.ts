@@ -2,6 +2,7 @@
 // so every situation has an address a test or a person on a phone can open. Routes push history
 // entries (the back gesture works); brand, theme and text size replace the current one.
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import { applyPresets } from './foundation/design-core.js';
 
 export const BRANDS = ['paper', 'finance', 'omni', 'acme'] as const;
 export const ROUTES = ['home', 'list', 'detail', 'form', 'sheets', 'states', 'kit'] as const;
@@ -88,8 +89,10 @@ export function useLab() {
   useLayoutEffect(() => {
     const root = document.documentElement;
     root.dataset.brand = state.brand;
+    // data-theme only: profile-theme.js keeps color-scheme and theme-color in step with it.
     root.dataset.theme = state.theme;
-    root.style.colorScheme = state.theme === 'system' ? '' : state.theme;
+    // Each lab brand sets its presets in brand.css (Omni: top bar, heads inside): re-read them.
+    applyPresets(root, true);
     if (state.large) root.dataset.textSize = 'large';
     else delete root.dataset.textSize;
     if (state.bar !== 'brand') root.dataset.tabbar = state.bar;

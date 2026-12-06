@@ -5,3 +5,7 @@
 .lab-pad { padding: var(--ds-space-12) var(--ds-row-pad); }
 .lab-switch { display: grid; gap: var(--ds-space-8); }
 .lab-form { display: grid; gap: var(--ds-space-16); }
+.lab-prose { max-width: var(--ds-measure); font-size: var(--ds-type-16); line-height: var(--ds-leading-prose); }
+/* Forms: two field columns once the column holds two 360 fields (desktop form 760); long fields span */
+.lab-form { grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ds-cols-min)), 1fr)); column-gap: var(--ds-gutter); }
+.lab-form > :is(:has(textarea), :has(input[type='range']), :has(.ds-segment)) { grid-column: 1 / -1; }

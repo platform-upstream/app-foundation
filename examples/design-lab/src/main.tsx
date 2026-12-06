@@ -18,20 +18,12 @@ import './app.css';
 
 configureToasts({ undoLabel: 'Rückgängig' });
 
-// Brand and theme from the URL before the first paint (no flash of the wrong look): data-theme and
-// color-scheme together, as the profile module's pre-paint script may have written an inline
-// color-scheme from the stored choice.
-{
-  const q = new URLSearchParams(location.search);
-  const html = document.documentElement;
-  const theme = q.get('theme');
-  if (theme === 'light' || theme === 'dark' || theme === 'system') {
-    html.dataset.theme = theme;
-    html.style.colorScheme = theme === 'system' ? '' : theme;
-  }
-  const brand = q.get('brand');
-  html.dataset.brand = brand === 'finance' || brand === 'omni' || brand === 'acme' ? brand : 'paper';
-}
+// Brand from the URL before the first paint (no flash of the wrong look). The theme is set
+// earlier still: profile-theme.js reads ?theme= (data-query-key) and the stored choice.
+document.documentElement.dataset.brand = (() => {
+  const brand = new URLSearchParams(location.search).get('brand');
+  return brand === 'finance' || brand === 'omni' || brand === 'acme' ? brand : 'paper';
+})();
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');

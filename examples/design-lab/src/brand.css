@@ -58,8 +58,18 @@
     --brand-fill-dark: #3a3a37;
     /* The warm dark box is lighter than the module's: a lighter red keeps 4.5:1 on it. */
     --brand-negative-dark: #ff7a70;
-    /* App look over component tokens (no raw values): 40 px icon tiles. */
+    /* Desktop like the app today: a floating top bar instead of the sidebar, the content centred
+       on 1376, each block's head inside its box; the chosen tab an ink pill with the amber icon. */
+    --brand-nav: top;
+    --brand-head: inside;
+    --brand-content-max: 1376px;
+    --brand-font: Manrope, 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+    --brand-font-display: 'Bricolage Grotesque', Manrope, 'Avenir Next', system-ui, sans-serif;
+    /* App look over component tokens (no raw values): 40 px icon tiles, the ink pill. */
     --ds-ichip-size: var(--ds-ichip-size-md);
+    --ds-nav-active-bg: var(--ds-color-text);
+    --ds-nav-active-fg: var(--ds-color-bg-surface);
+    --ds-nav-active-icon: light-dark(var(--ds-color-accent), var(--ds-color-text-on-accent));
   }
   /* An example brand with its own fonts: a humanist text face, a serif for titles and hero
      figures, monospaced figures. Fonts the device lacks fall back to the system stack. */

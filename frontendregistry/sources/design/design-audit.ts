@@ -62,9 +62,11 @@ export function designRules(): PlatformRule[] {
     rule('ds-text-inset', ({ name, insetSkip }) => {
       const out: Finding[] = [];
       const vw = window.innerWidth;
+      // A band in the page colour (a sticky month head over the page) is not a visible box
+      const page = getComputedStyle(document.body).backgroundColor;
       const visibleBox = (s: CSSStyleDeclaration) => {
         const bg = s.backgroundColor;
-        const filled = bg && bg !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(bg) && !/\/\s*0\)$/.test(bg);
+        const filled = bg && bg !== 'transparent' && bg !== page && !/rgba\([^)]*,\s*0\)$/.test(bg) && !/\/\s*0\)$/.test(bg);
         const framed = parseFloat(s.borderLeftWidth) > 0 && s.borderLeftStyle !== 'none';
         // A ring is a shadow without offset that spreads (a frame); a line under a band is not.
         const ring = s.boxShadow !== 'none' && s.boxShadow.split(/,(?![^(]*\))/).some((shadow) => {

@@ -27,8 +27,28 @@ go tool frontend-registry check   -target . -modules design
 
 Import order in `main.tsx`: `shell.css`, `touch.css`, `motion.css`, `sheet.css`, `toast.css`,
 `scroll-edges.css`, `design-tokens.css`, `design.css`, then the app's `brand.css` and its own CSS.
-Layers: `foundation` < `design.tokens` < `design.components`; the app's CSS stays unlayered and
-wins.
+
+Layers, in this order (declared at the top of `design-tokens.css`):
+
+```css
+@layer theme, base, foundation, design.tokens, design.brand, design.a11y, design.components;
+```
+
+`theme` and `base` are Tailwind's (a preflight in `base` loses against every component),
+`design.brand` holds the app's brand file (wrap `brand.css` in `@layer design.brand { … }`),
+`design.a11y` the module's media overrides (more contrast, text size). The app's own CSS stays
+unlayered and wins. A build that merges layer statements (Lightning CSS) keeps the first
+declaration: `shell.css` should declare the full order too (wish to `pwa-shell`).
+
+**Build target (required).** The colours use `light-dark()`. Vite's default CSS target lowers it to
+a fallback that ignores `data-theme` on an element, so a dark preview inside a light page (the kit)
+stays light. Every app sets in `vite.config.ts`:
+
+```ts
+build: { cssTarget: ['safari17.5', 'chrome123', 'firefox120'] }
+```
+
+The lab's matrix checks the dark kit preview against the build.
 
 The working reference is the design lab, `examples/design-lab/` (below): every block in the
 situations apps meet, four brands, light and dark, both tab bars, on the device matrix.
@@ -73,11 +93,15 @@ and font names):
 | `--brand-partner`, `--brand-partner-end` | light partner | gradient of logo and AI edge |
 | `--brand-text` | core | needs ≥ 4.5:1 on page, surface and soft |
 | `--brand-indicator` | core | the core as a mark (dot, progress, tab underline, slider, chart series): ≥ 3:1 on page and surface (WCAG 1.4.11); a light core sets a darker one |
-| `--brand-soft`, `--brand-surface`, `--brand-page`, `--brand-negative` | derived / neutral | optional |
-| `--brand-*-dark` | derived | `core`, `on-core`, `text`, `indicator`, `soft`, `negative`, `surface`, `page` for dark mode |
+| `--brand-soft`, `--brand-negative` | derived / neutral | optional |
+| `--brand-page`, `--brand-surface` | `#f6f7f9`, white | the page is a light tint, boxes are white with a hairline; the box must be at least 2.5 L* lighter than the page (dark: 5 L*), checked by the kit and the matrix (`lightnessGap`, `BOX_GAP` in `design-core.ts`) |
+| `--brand-ink`, `--brand-ink-muted`, `--brand-ink-subtle`, `--brand-line`, `--brand-fill`, `--brand-raised` | neutral greys | warm or cool neutrals of a brand (Omni: warm) |
+| `--brand-*-dark` | derived | `core`, `on-core`, `text`, `indicator`, `soft`, `negative`, `surface`, `page`, `ink*`, `line`, `fill`, `raised` for dark mode. A lighter dark tone for marks goes into `indicator-dark`; `core-dark` keeps white text on it at 4.5:1 |
+| `--brand-shape`, `--brand-list`, `--brand-density` | `sharp`, `flat`, `regular` | presets (below) |
+| `--brand-head`, `--brand-nav`, `--brand-content-max` | `outside`, `side`, 1360 px | desktop presets (below) |
 | `--brand-font`, `--brand-font-display`, `--brand-font-numeric`, `--brand-font-adjust` | system stack | text, titles and hero figures, amounts (always tabular), `font-size-adjust` |
 | `--brand-logo-radius` | `min(22%, 10px)` | |
-| `--brand-tabbar-style` | `capsule` | `capsule` or `docked` (tab bar below) |
+| `--brand-tabbar-style` | `docked` | `docked` (default) or `capsule` (tab bar below) |
 
 The kit (`/_kit` route with `<DesignKit />`) shows the palette and runs `checkPalette` on it.
 
@@ -88,9 +112,27 @@ A platform may set the brand for every app it hosts without a rebuild: it serves
 `loadBrand()` from `design-core.ts` before the first render. `sanitizeBrand` passes only the
 keys above with harmless values (a colour, a font list, a length, a `color-mix` of those, one of
 the plain words such as `docked`; no `;`, braces, `url()`, `@import` or escapes; 240 characters
-at most); `applyBrand` sets them on `<html>`. The platform's values beat the app's brand file
+at most); `applyBrand` sets them on `<html>`, writes the presets as attributes and writes
+`data-brand` (a `"name"` in the file, else the value already there, else `custom`), so
+`profile-theme.js` takes the status bar colour from the page again. The platform's values beat the app's brand file
 because inline style wins. Fonts named there must exist on the device or be served by the
 platform; the module ships none.
+
+### Presets
+
+Some brand choices switch whole token blocks; CSS cannot switch on a variable's value in every
+browser, so they become attributes on `<html>` (`applyBrand` from a brand file, `applyPresets()`
+from the CSS; the `Sidebar` calls it once; an attribute written in `index.html` wins):
+
+| Brand key | Attribute | Values (default first) |
+|---|---|---|
+| `--brand-shape` | `data-ds-shape` | `sharp` (group and field radius 6, button 4; owner decision for all apps), `soft` |
+| `--brand-list` | `data-ds-list` | `flat` (white box with hairline on the tinted page), `grouped` |
+| `--brand-density` | `data-ds-density` | `regular`, `compact` |
+| `--brand-head` | `data-ds-head` | `outside` (section head above the box), `inside` (head in the box, desktop; Omni) |
+| `--brand-nav` | `data-ds-nav` | `side` (sidebar), `top` (a top bar on the content width; Omni) |
+
+There is no chip preset: chips follow `--ds-chip-*` tokens and the shape.
 
 ### Palette choice
 
@@ -110,8 +152,21 @@ Every semantic colour is `light-dark(light, dark)`. The mode follows `color-sche
 - `data-theme="system"` follows the system.
 
 The `profile` module's `profile-theme.js` sets `data-theme` before the first paint from the
-person's stored choice (`profile.theme`: `auto|light|dark`); an app with a dark look loads it in
-`<head>`.
+person's stored choice (`profile.theme`: `auto|light|dark`) and keeps the inline `color-scheme`
+in step with `data-theme`, whoever changes it; an app sets neither `color-scheme` nor a second
+`data-theme` of its own. Dark mode in an app:
+
+1. The app's default goes on `<html data-theme="…">` in `index.html` (`light`, `dark` or
+   `system`); the person's choice overrides it.
+2. `<meta name="theme-color" content="#f6f7f9" data-light="#f6f7f9" data-dark="#0d0e11"
+   data-from="body" />`: the first paint uses `data-light`/`data-dark` (the page tones of the
+   brand), then the meta follows the body's computed page colour whenever `data-theme` or
+   `data-brand` changes. With `data-theme="system"` the status bar follows the system too.
+3. `<script src="./profile-theme.js" data-query-key="theme">` in `<head>` before any stylesheet;
+   `data-query-key` lets a preview or test open `?theme=dark` without storing it.
+4. Settings write through the profile store (`useTheme()`, `profile.theme`), not `data-theme`.
+   `<DesignKit theme={…} onThemeChange={…} />` shows its mode switch only with these props and
+   writes through the app.
 
 Text size: `:root[data-text-size='large']` raises `--ds-text-scale` to `--ds-ratio-text-large`
 (1.1875, i.e. 16 → 19, roughly two steps of iOS Dynamic Type). Type and line heights grow,
@@ -123,11 +178,12 @@ Every class works without React; the React components render exactly that markup
 
 | Area | React | Classes |
 |---|---|---|
-| Shell | `TopBar`, `LargeTitle`, `useLargeTitle`, `Logo`, `HeadButton`, `TabBar`, `MoreSheet`, `Sidebar` | `.ds-topbar`, `.ds-largetitle`, `.ds-dock` + `.ds-tabbar` + `.ds-tab`, `.ds-sidebar` |
-| Lists | `Group`, `Row` (swipe, actions, after, more), `SectionHead` (count, info, action, total, fold), `MonthHead`, `DayHead`, `KeyValue` | `.ds-group`, `.ds-row`, `.ds-section`, `.ds-monthhead`, `.ds-dayhead`, `.ds-kv` |
-| Figures | `Amount`, `StatBand`, `Spark`, `Progress`, `Hero` | `.ds-amount`, `.ds-stats`, `.ds-spark`, `.ds-progress`, `.ds-hero` |
-| Marks | `IconChip`, `Initials`, `Avatar`, `Badge`, `Status`, `Stamp`, `Icon` | `.ds-ichip`, `.ds-initials`, `.ds-avatar`, `.ds-badge`, `.ds-status`, `.ds-stamp` |
-| Input | `Button`, `ButtonLink`, `TextAction`, `Field`, `TextArea`, `SelectField`, `Slider`, `Segment`, `Search`, `ChipRow` + `Chip`, `Tabs` | `.ds-btn`, `.ds-field`, `.ds-segment`, `.ds-search`, `.ds-chips`, `.ds-tabs` |
+| Shell | `TopBar` (tools, actions), `LargeTitle`, `useLargeTitle`, `Logo`, `HeadButton`, `TabBar`, `MoreSheet`, `Sidebar`, `SidebarProfile` | `.ds-topbar`, `.ds-largetitle`, `.ds-dock` + `.ds-tabbar` + `.ds-tab`, `.ds-sidebar` |
+| Page | `PageLayout` (main, aside, start), `SplitView` (narrow, wide), `Table`, `useBreakpoint` | `.ds-layout`, `.ds-split`, `.ds-cols`, `.ds-table`, `.ds-form-col`, `.ds-measure`, `.ds-stack`, `.ds-desk-only`, `.ds-phone-only` |
+| Lists | `Group`, `Row` (swipe, actions, after, more, `endAction`, `check`, `toggle`, `selected`), `SectionHead` (count, info, action, total, fold), `MonthHead`, `DayHead`, `KeyValue` | `.ds-group`, `.ds-row`, `.ds-section`, `.ds-monthhead`, `.ds-dayhead`, `.ds-kv` |
+| Figures | `Amount`, `StatBand`, `Figure` (label, inline period, value), `Spark`, `Progress`, `Hero` | `.ds-amount`, `.ds-stats`, `.ds-figure`, `.ds-spark`, `.ds-progress`, `.ds-hero` |
+| Marks | `IconChip`, `Initials`, `Avatar`, `Badge`, `Status`, `Stamp`, `Icon`, `CalendarLead`, `PageLead` | `.ds-ichip`, `.ds-initials`, `.ds-avatar`, `.ds-badge`, `.ds-status`, `.ds-stamp`, `.ds-datelead`, `.ds-pagelead` |
+| Input | `Button`, `ButtonLink`, `TextAction`, `Field`, `TextArea`, `SelectField`, `Slider`, `Segment` (inline), `ViewSwitch` (segment on a phone, text tabs beside the sidebar), `Search`, `ChipRow` + `Chip`, `Tabs` | `.ds-btn`, `.ds-field`, `.ds-segment`, `.ds-search`, `.ds-chips`, `.ds-tabs` |
 | Overlays | `Sheet`, `ListSheet`, `ContextMenu`, `InfoTip`, `Toasts`, `ActionBar` | `.ds-sheet`, `.ds-menu`, `.ds-popover`, `.ds-toasts`, `.ds-actionbar` |
 | AI and states | `KiPlace`, `SuggestCard`, `EmptyState`, `Skeleton`, `SkeletonGroup`, `Prose` | `.ds-ki`, `.ds-suggest`, `.ds-empty`, `.ds-skel` |
 
@@ -137,29 +193,107 @@ Rules the components keep:
   and `--shell-footer-height` (pwa-shell) place toasts above nav and footer.
 - Glass (`backdrop-filter`) only on the floating layer: tab capsule, collapsed header band, sheet.
 - Every movement under `prefers-reduced-motion: no-preference`.
-- Icon chips are filled (outline only for "planned"); icon chip 28 px, tab label 12 px.
+- Icon chips are filled (outline only for "planned"); a brand with a calm look uses
+  `color="neutral"` (Omni).
+- Icons: `registerIcons({ name: '<svg inner markup>' })` adds an app's glyphs; every `icon` prop
+  also takes a React node. An unknown name warns in development.
+- One control height per page: field, select, segment, search and buttons share `--ds-control-lg`
+  (44 on touch, 36 with a mouse); small controls `--ds-control-sm`.
 - Amounts: Swiss grouping with `’`, real minus, tabular figures; a three-letter currency code
   stands before the number (`CHF 84.60`), a symbol after it (`84.60 €`); `unitFirst` overrides.
-- Targets 44 px on touch; text at least 8 px from the side of its box; page margin 20 px on phones.
+- Targets 44 px on touch (a small button's hit area grows with `::before`); text at least 8 px from
+  the side of its box; page margin 20 px on phones.
+- Rows: the lead starts at `--ds-lead-inset`, every row of a group shares one text edge, separators
+  start there; hover, pressed and focus are one inset surface over the whole entry (row, action
+  line, end button), hover only with a mouse; a chevron only with `more` or `chevron`.
+- Section heads are 28 px high with or without an action (`--ds-section-head`).
 
-### Tab bar: capsule or docked
+### Buttons: one right edge, one kind per level
 
-Two variants of the same `TabBar`, chosen by a token so a platform or an app sets it without code:
+Owner rule: buttons are not lined up in different ways.
 
-- `capsule` (default): the floating glass capsule of direction F, a lens slides under the active
-  tab, the content scrolls under it.
-- `docked`: opaque bar over the full width at the bottom (surface colour, no glass), a hairline on
-  top, 56 px plus the home indicator; icons 28 px and outlined, the active tab marked by a 3 px bar
-  at the top edge over its icon (`--ds-tab-docked-mark`, ink by default; an app may use
-  `var(--ds-color-indicator)`), labels 12/600, inactive muted; each tab is a full-height target;
-  the scroller ends above it (no overlap). A count can sit inside the icon (`iconCount`, a cart's
-  "0") instead of a badge.
+- **One right edge per column.** Amounts, end buttons (`Row endAction`), chevrons, section-head
+  actions and sums end on the amount edge (box edge minus `--ds-row-pad`); page-head actions end on
+  the content edge. A chevron's glyph sits 4 px out by design (its own inner air).
+- **One button kind per level.** The page head holds round head buttons (phone) or text buttons
+  (desktop), never both; end buttons in a list are one kind and one size (`secondary`, small);
+  an action line under a row holds text actions only.
+- **One gap.** Buttons in a row keep `--ds-action-gap` (8): page head, top-bar tools, action bar,
+  section head, action line.
+- The matrix checks the edges (±1.5) and the kinds (`e2e/layout.spec.ts`).
 
-Choose with `--brand-tabbar-style: docked` (platform, `/brand.json`), `--ds-tabbar-style: docked`
-on `:root` (app brand file) or `<TabBar variant="docked">` (code). `TabBar` writes the result as
-`data-style` on `.ds-dock` and follows token changes on `<html>` at run time; without React set
-`data-style="docked"` yourself. Both variants keep the pwa-shell rules and run in the device
-matrix.
+### Tab bar: docked (default) or capsule
+
+Owner decision: the bottom bar is docked for every brand (like the large shopping apps); the
+glass capsule stays available as an option but is not used.
+
+- `docked` (default): opaque surface over the full width, a hairline on top, 50 px plus the home
+  indicator (`--ds-tabbar-docked-height` + `env(safe-area-inset-bottom)`); icons 26 px and outlined
+  (`--ds-tab-docked-icon`), labels 11/600 (`--ds-tab-docked-label`, fixed: like iOS the bar does
+  not grow with text +2), inactive muted, active in the brand's text tone with a 3 px mark at the
+  top edge over the icon (`--ds-tab-docked-mark-height`, colour `--ds-tab-docked-mark` = the
+  indicator); the label may use the whole tab width. Side padding is
+  `max(--ds-tabbar-docked-pad-inline, env(safe-area-inset-left/right))`. A count is a neutral pill
+  beside the icon (`--ds-tab-docked-badge-overlap: 0`), never on an icon stroke. The scroller ends
+  above the bar; nothing is `position: fixed`.
+- `capsule`: the floating glass capsule of direction F with the sliding lens.
+
+Choose with `--brand-tabbar-style` (platform, `/brand.json`), `--ds-tabbar-style` on `:root`
+(brand file) or `<TabBar variant>` (code). `TabBar` writes the result as `data-style` on
+`.ds-dock` and follows token changes on `<html>` at run time. The page needs
+`viewport-fit=cover` in the viewport meta, else `env(safe-area-inset-*)` is 0 on iOS.
+
+The matrix checks at 320 and with text +2: labels not cut, side padding kept, bar opaque, counts
+clear of the icon strokes.
+
+Sources: Apple HIG, tab bars (iOS bar 49 pt, labels under the icons, a badge for counts)
+https://developer.apple.com/design/human-interface-guidelines/tab-bars ; MDN, `env()` and the
+safe-area insets https://developer.mozilla.org/en-US/docs/Web/CSS/env() ; WebKit bug 190771
+(insets need `viewport-fit=cover`) https://bugs.webkit.org/show_bug.cgi?id=190771 ; Material
+bottom navigation (56 dp bar, 24 dp icons, labels always for 3–5 targets)
+https://m1.material.io/components/bottom-navigation.html ; Material 3 navigation bar (80/64 dp,
+active indicator) https://m3.material.io/components/navigation-bar/specs .
+
+### Desktop layout
+
+Owner: the desktop must look good without much empty space. Rules (spec of the fix round,
+measured against the current apps):
+
+- Breakpoints (tokens `--ds-bp-*`, JS `BREAKPOINTS`): 360 narrow, 744 tablet (centred column 720,
+  sheets as dialogs), 900 desk (sidebar or top bar, page head with actions, no tab bar), 1024 split
+  (side column, list beside detail), 1240 wide (two columns of boxes in the main column), 1600 xwide.
+- **Content edge A** = sidebar + `--ds-page-pad` (24 at 900–1239, 32, 40 from 1600). Title, tabs,
+  figures and boxes all start on A; content up to `--brand-content-max` (1360), the rest of the
+  window stays free on the right (not centred, so the edge does not move with the window).
+- **Page head**: title 28 in a 56 px head, actions on the right (text buttons, one kind).
+- **Overview**: `PageLayout` main `1fr` + side column `--ds-aside-w` (360), gap `--ds-gutter`
+  (20, 24 from 1600), from 1024; below, the side column follows the main. Without side content the
+  main takes the full width. `start` puts a 372 side column on the left (Omni today).
+- **List and detail**: `SplitView` from 1024; `narrow` = list 380 + detail (min 480; where that leaves the detail less than half, as on a 1024 iPad beside the sidebar, the list gives way), `wide` =
+  `1fr : 1.12fr`. The detail is a box beside the list, the shown entry carries `selected`; below
+  1024 the detail is a pushed page.
+- **Table**: from three comparable columns a list becomes a `Table` beside the sidebar (row 40,
+  head 36, sticky head).
+- **Form**: `.ds-form-col` 760 from A; save in the page head on a desktop, in the action bar on a
+  phone.
+- **Sidebar**: 240 (220 at 900–1239), on the page tone with a hairline; the chosen entry is a white
+  surface with a hairline and the icon in the brand colour; text 15; counts are small pills sized
+  to the number. Every destination is an entry (no More button); the person's row at the bottom
+  (`SidebarProfile`) opens profile and appearance.
+- **Top bar** (`--brand-nav: top`, Omni): a floating bar 64 high, 16 from the top, on the content
+  width (Omni 1376), centred, hairline instead of a shadow; tabs as pills, the chosen one
+  `--ds-nav-active-bg`/`-fg`/`-icon` (Omni: ink pill with the amber icon).
+- **Head in the box** (`--brand-head: inside`): from 900 the section head becomes the top of its
+  box.
+- Density comes from the grid and the width, not from small type: text 15–16, secondary text ≥ 14.
+
+Sources: Apple HIG sidebars https://developer.apple.com/design/human-interface-guidelines/sidebars
+and split views https://developer.apple.com/design/human-interface-guidelines/split-views ;
+sidebar widths https://marioaguzman.github.io/design/sidebarguidelines ; canonical layouts (list
+detail, supporting pane) https://developer.android.com/develop/adaptive-apps/guides/canonical-layouts ;
+Carbon data table row heights https://carbondesignsystem.com/components/data-table/style ;
+lists or tables https://design.procore.com/lists-vs-tables ; line length
+https://baymard.com/blog/line-length-readability .
 
 ## App look over component tokens
 
@@ -199,45 +333,58 @@ The module draws the line here; the app keeps:
 2. Replace the app's shell (top bar, tabs, more menu, sidebar) with `DesignShell` components in
    the `AppShell` slots.
 3. Replace lists, fields, sheets and states screen by screen with the building blocks; delete the
-   app's own CSS for them.
+   app's own CSS for them. Desktop pages with `PageLayout`, `SplitView`, `Table` and
+   `.ds-form-col` (above).
 4. Run `node scripts/design-check.mjs` in CI; fix or mark (`design-allow: <reason>`) what remains.
 5. Add `designAudit()` to the app's phone audit (`e2e/phone.spec.ts`) and a `/_kit` route.
-6. Dark mode: load `profile-theme.js` and pass `themes` to `ProfileProvider` once the app's own
-   remaining visuals work in dark.
+6. Set `build.cssTarget` (above) and wrap `brand.css` in `@layer design.brand`.
+7. Dark mode: the steps under "Light, dark and text size" (default on `<html data-theme>`, the
+   theme-color meta with `data-from`, `profile-theme.js`), then pass `themes` to `ProfileProvider`
+   once the app's own remaining visuals work in dark.
 
 ## Checks
 
-**design-check** (`node scripts/design-check.mjs [--dir src] [--allow glob]`) fails on raw look
-values in app code: colours (hex, functions, named colours), lengths for spacing, radii and type,
-font weights, line heights, shadows, durations, z-index, `backdrop-filter`, gradients; in TS/TSX
-hex/rgb strings, inline style lengths, `backdropFilter` and Tailwind arbitrary or palette values.
-Allowed: `src/foundation/**`, `src/brand.css`, `src/brand/**`, tests; exceptions with a reason
-(`design-allow:` on the line or the one before, `design-allow-file:` in the first five lines,
-`--allow` globs or `package.json` `designCheck.allow`).
+**design-check** (`node scripts/design-check.mjs [--root app] [--dir src] [--allow glob]`) fails
+on raw look values in app code. `--root` names the app (its `package.json` `designCheck.allow`,
+the allow globs); `--dir` (repeatable, default `src`) is scanned under it, and the globs also
+match relative to the parent of each `--dir`, so `--dir web/src` from a repository root skips
+`web/src/foundation/**` and `web/src/brand.css`. It reports in CSS: colours (also as a `var()`
+fallback), lengths for spacing, sizes and widths, borders, outlines, transforms, radii and type,
+weights (`bold` and numbers), line heights, shadows with a raw length or colour, durations, easing
+curves, z-index, `backdrop-filter` and gradients; in TS/TSX: hex and rgb strings, inline style
+values in `style={{ … }}` and `el.style.x =` (lengths, z-index, named colours, shadows,
+transitions, weights), `backdropFilter`, gradients and Tailwind arbitrary, palette and look-scale
+classes. Media and container query widths, shadows built from tokens and geometry outside a style
+object pass. Allowed: `src/foundation/**`, `src/brand.css`, `src/brand/**`, tests; exceptions with
+a reason (`design-allow:` on the line or the one before, `design-allow-file:` in the first five
+lines, `--allow` globs or `package.json` `designCheck.allow`). The rules are tested in
+`frontendregistry/testdata/design_check_test.mjs`.
 
 **design-audit** (`designAudit()` for `auditPage` of the phone audit) adds `ds-small-text` (14 px
-floor except the module's 12 px places), `ds-text-inset` (8 px), `ds-overlap` (visible text of
-two elements), `ds-contrast` (WCAG AA against the opaque background) and `ds-page-margin` (20 px
-on phones), and judges the module's controls like buttons. Floating layers covering content and
+floor except the module's small places: tab labels, badges, sidebar counts, the calendar sheet's
+month), `ds-text-inset` (8 px; not inside the calendar sheet and page preview leads), `ds-overlap`
+(visible text of two elements), `ds-contrast` (WCAG AA against the opaque background) and
+`ds-page-margin` (20 px on phones; chips and tabs start on the content's text edge, which moves
+with the centred iPad column), and judges the module's controls like buttons. Floating layers covering content and
 everything outside an open modal are left out.
 
-**Kit**: `<DesignKit logo={…} />` on a `/_kit` route shows every block, the app's palette and its
-contrast table, in light and dark.
+**Kit**: `<DesignKit logo={…} />` on a `/_kit` route shows every block, the app's palette, its
+contrast table and the box-over-page step (ΔL*), in light and dark.
 
 ## The design lab and the device matrix
 
 `examples/design-lab/` is a real app built from `template` and the registry modules (`design`,
 `profile`, `pwa`; template files are its own, as in any app). Routes, all in four brands (Paper,
-Finance, Omni with component-token overrides, Acme with its own fonts and the docked tab bar),
+Finance, Omni with warm neutrals, top bar and heads in the box, Acme with its own fonts),
 light, dark and system, both tab bars and text size +2, switchable in the More sheet and in the
 URL (`?brand=omni&route=list&theme=dark&bar=docked&text=large`):
 
 | Route | Situation |
 |---|---|
-| `home` | large title, figures, AI place working or done, sections, swipe rows |
-| `list` | long list with sticky search, filter chips, month and day heads, swipe, 30-row tail |
-| `detail` | top bar with back, hero, key-value, action bar in the footer |
-| `form` | text, number with unit, mail with validation, choice sheet, slider, segment, notes; save in the footer (soft keyboard) |
+| `home` | overview: figures, AI place, two columns of boxes, a side column from 1024 (Omni: day column on the left) |
+| `list` | Paper: list beside the document (narrow split); Finance: table beside the sidebar; Omni: mail beside the reader (wide split); sticky search, chips, month heads, swipe, 30-row tail |
+| `detail` | top bar with back and the actions (desktop: in the bar), hero, main column and facts beside it, action bar on a phone |
+| `form` | text, number with unit, mail with validation, choice sheet, slider, segment, check and switch rows; 760 column, save in the head (desktop) or the footer (phone) |
 | `sheets` | small and tall sheet (field inside), single and multiple choice, toasts with undo and error, menu, info |
 | `states` | empty, error, loading skeletons, AI busy/done, status marks |
 | `kit` | `DesignKit` |
@@ -259,5 +406,10 @@ desktop), plus: the other tab bar for every brand, text +2, the system theme, re
 sheets (button, Escape, drag on touch, focus back), toasts above nav and footer, the soft keyboard
 (pwa-shell keeps the nav on focus, hides it for a keyboard, keeps the field in view), keyboard
 navigation, back and browser back, the collapsing title and the docked bar's geometry.
+`e2e/layout.spec.ts` holds one test per visible layout rule: right edges and button kinds, lead
+and text edges, inset hover, control heights, section heads, ΔL* per brand and mode, the dark kit
+preview in the build, layers against a preflight, the docked bar at 320 and text +2, edge A and
+the 1360 width, sidebar entries and counts, side column, columns, top bar and heads in the box,
+split variants, table, form column, the upright iPad, 320.
 `TestDesignLab` (`go test ./frontendregistry`) fails when a module changes without
 `pnpm registry-sync` in the lab and runs the matrix with `DESIGN_LAB_MATRIX=1`.

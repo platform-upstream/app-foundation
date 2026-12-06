@@ -15,6 +15,8 @@ const touch = (info: TestInfo) => Boolean(info.project.use.hasTouch);
 const width = (info: TestInfo) => info.project.use.viewport?.width ?? 0;
 /** Phone layout: tab bar and bottom sheets below the wide breakpoint (900 px), sidebar above. */
 const narrow = (info: TestInfo) => width(info) < 900;
+/** Below the tablet breakpoint a sheet rises from the bottom with a grabber; from 744 it is a dialog. */
+const sheetBelow = (info: TestInfo) => width(info) < 744;
 
 async function open(page: Page, query: string) {
   await installLayoutShiftObserver(page);
@@ -56,7 +58,7 @@ async function dragDown(page: Page) {
 }
 
 const moreOpener = (page: Page, info: TestInfo) =>
-  narrow(info) ? page.locator('.ds-tab[aria-haspopup="dialog"]') : page.getByRole('button', { name: 'Mehr und Anzeige' });
+  narrow(info) ? page.locator('.ds-tab[aria-haspopup="dialog"]') : page.locator('.ds-sidebar__profile');
 
 // ------------------------------------------------------------------------------- audit pass
 
@@ -130,11 +132,13 @@ test('more sheet: opens from the tab or sidebar and the avatar, closes by button
   await page.getByRole('button', { name: 'Schliessen' }).click();
   await closed(page, 'the close button');
   await expect(opener, 'focus goes back to the opener').toBeFocused();
-  await page.getByRole('button', { name: 'Profil und Mehr' }).click();
+  // On a phone the avatar in the head opens it too; beside the sidebar the profile line is the avatar
+  await (narrow(info) ? page.getByRole('button', { name: 'Profil und Mehr' }) : opener).click();
   expect(await isOpen(page), 'the avatar opens the sheet').toBe(true);
   await page.keyboard.press('Escape');
   await closed(page, 'Escape');
-  if (touch(info) && narrow(info)) {
+  // From 744 the sheet is a centred dialog without a grabber (an iPad form sheet): no drag
+  if (touch(info) && sheetBelow(info)) {
     await opener.click();
     await page.waitForTimeout(450);
     await dragDown(page);
@@ -171,7 +175,7 @@ for (const which of ['Kleines Sheet', 'Grosses Sheet', 'Auswahl', 'Mehrfachauswa
     await row.click();
     await page.keyboard.press('Escape');
     await closed(page, 'Escape');
-    if (touch(info) && narrow(info)) {
+    if (touch(info) && sheetBelow(info)) {
       await row.click();
       await page.waitForTimeout(450);
       await dragDown(page);
@@ -197,8 +201,10 @@ test('toasts: message, undo and error sit above the nav and do not cover the tab
   await expect(t).toBeVisible();
   await t.getByRole('button', { name: /Rückgängig/ }).click();
   await expect(page.locator('.ds-toast', { hasText: 'Zurückgeholt' })).toBeVisible();
+  await page.waitForTimeout(400); // its entry animation settles
   const overlap = await page.evaluate(() => {
-    const toastBox = document.querySelector('.ds-toast')!.getBoundingClientRect();
+    // The toast that stays (the first one may still be leaving)
+    const toastBox = [...document.querySelectorAll('.ds-toast')].find((t) => t.textContent?.includes('Zurückgeholt'))!.getBoundingClientRect();
     const nav = document.querySelector('.ds-dock');
     if (!nav || !(nav as HTMLElement).offsetParent) return false;
     const n = nav.getBoundingClientRect();
@@ -261,9 +267,19 @@ test('keyboard: every tab is reached by Tab and switches with Enter; the sidebar
   await report(errors());
 });
 
-test('detail: opens from a row, back button and browser back return to the list', async ({ page }) => {
+test('detail: opens from a row, back button and browser back return to the list', async ({ page }, info) => {
   const errors = watchErrors(page);
   await open(page, 'brand=omni&route=list&theme=dark');
+  if (width(info) >= 1024) {
+    // From the split breakpoint the mail opens beside the list: the row is marked, the route stays
+    const second = page.locator('.ds-split__list .ds-group .ds-row').nth(1);
+    await second.click();
+    await expect(second).toHaveAttribute('aria-current', 'true');
+    await expect(page).toHaveURL(/route=list/);
+    await expect(page.locator('.ds-split__detail')).toBeVisible();
+    await report(errors());
+    return;
+  }
   await page.locator('.ds-group .ds-row').first().click();
   await expect(page).toHaveURL(/route=detail/);
   await expect(page.locator('.ds-actionbar')).toBeVisible();
@@ -310,7 +326,12 @@ test('docked tab bar: in the flow, opaque, full width, mark over the active icon
       iconW: icon.getBoundingClientRect().width,
       iconFill: getComputedStyle(icon).fill,
       minTab: Math.min(...tabs.map((t) => t.height)),
-      tabsCover: Math.abs(tabs.reduce((sum, t) => sum + t.width, 0) - d.width) < 2,
+      // The tabs sit edge to edge; on a phone they fill the bar between its side padding (max(8, safe
+      // area)), on an iPad (from 744) they keep the capsule width and centre in the full-width bar
+      tabsCover: Math.abs(tabs.reduce((sum, t) => sum + t.width, 0) - (tabs[tabs.length - 1].right - tabs[0].left)) < 2
+        && (innerWidth >= 744
+          ? Math.abs((tabs[0].left - d.left) - (d.right - tabs[tabs.length - 1].right)) < 2
+          : tabs[0].left - d.left <= 8.5 && d.right - tabs[tabs.length - 1].right <= 8.5),
       lens: !!dock.querySelector('.ds-tabbar__lens'),
     };
   });

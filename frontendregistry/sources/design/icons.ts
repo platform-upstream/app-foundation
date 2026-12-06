@@ -1,6 +1,7 @@
 // Icon set of the design language (app-foundation registry module `design`). Registry-owned: do not
 // edit in an application. Lucide icons (ISC licence, lucide.dev), paths copied inline: no CDN, no
-// package. 24 × 24, stroke icons; size, stroke width and colour come from the .ds-i class.
+// package. Licence text: design-icons.LICENSE.txt next to this file (ISC, the Feather part MIT).
+// 24 × 24, stroke icons; size, stroke width and colour come from the .ds-i class.
 // An app adds its own glyphs in the same format in its own file (a map of SVG inner markup).
 
 export const ICONS = {

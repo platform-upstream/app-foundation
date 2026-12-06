@@ -9,9 +9,13 @@ matrix: `examples/design-lab/`.
 | `tokens.css` | `src/foundation/design-tokens.css` |
 | `components.css` | `src/foundation/design.css` |
 | `Design.tsx`, `DesignShell.tsx`, `DesignKit.tsx` | `src/foundation/` |
-| `design-core.ts`, `icons.ts` | `src/foundation/design-core.ts`, `src/foundation/design-icons.ts` |
+| `design-core.ts`, `icons.ts`, `icons.LICENSE.txt` | `src/foundation/design-core.ts`, `src/foundation/design-icons.ts`, `src/foundation/design-icons.LICENSE.txt` (Lucide, ISC; Feather part MIT) |
 | `design-check.mjs` | `scripts/design-check.mjs` |
 | `design-audit.ts` | `e2e/foundation/design-audit.ts` |
+
+Apps build with `build.cssTarget: ['safari17.5', 'chrome123', 'firefox120']` (keeps `light-dark()`),
+put their brand file in `@layer design.brand` and pick presets with `--brand-shape/-list/-density/
+-head/-nav` (attributes `data-ds-*`, see the docs).
 
 Changing it: values only in `tokens.css` (every literal once, in the base level), components read
 semantic and component tokens only; `frontendregistry/design_test.go` checks both, the Node tests

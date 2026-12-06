@@ -50,13 +50,18 @@ const { formatAmount, amountTone, MASKED_AMOUNT, sanitizeBrand, applyBrand, BRAN
   assert.deepEqual(sanitizeBrand(['--brand-core']), {});
   assert.ok(BRAND_KEYS.includes('--brand-text-dark') && BRAND_KEYS.includes('--brand-font-numeric'));
   const set = new Map();
-  const root = { style: { setProperty: (k, v) => set.set(k, v) } };
+  const brandAttr = new Map();
+  const root = { style: { setProperty: (k, v) => set.set(k, v) }, setAttribute: (k, v) => brandAttr.set(k, v), getAttribute: (k) => brandAttr.get(k) ?? null, removeAttribute() {} };
   assert.deepEqual(applyBrand({ '--brand-core': '#1f6feb', '--brand-text': 'expression(alert(1))' }, root), ['--brand-core']);
   assert.deepEqual([...set], [['--brand-core', '#1f6feb']]);
+  assert.equal(brandAttr.get('data-brand'), 'custom', 'applyBrand writes data-brand (theme-color follows)');
+  applyBrand({ name: 'shop', '--brand-core': '#1f6feb' }, root);
+  assert.equal(brandAttr.get('data-brand'), 'shop', 'a name in the brand file becomes data-brand');
   // Presets: a brand's shape, list and density become data-ds-* on <html>; the standard removes it
   const attrs = new Map([['data-ds-list', 'grouped']]);
-  const root2 = { style: { setProperty() {} }, setAttribute: (k, v) => attrs.set(k, v), removeAttribute: (k) => attrs.delete(k) };
+  const root2 = { style: { setProperty() {} }, setAttribute: (k, v) => attrs.set(k, v), getAttribute: (k) => attrs.get(k) ?? null, removeAttribute: (k) => attrs.delete(k) };
   applyBrand({ '--brand-shape': 'soft', '--brand-list': 'flat', '--brand-density': 'huge' }, root2);
+  attrs.delete('data-brand');
   assert.deepEqual([...attrs], [['data-ds-shape', 'soft']]);
 }
 

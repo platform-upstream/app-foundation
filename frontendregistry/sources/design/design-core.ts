@@ -84,6 +84,11 @@ export function applyBrand(input: unknown, root: HTMLElement = document.document
     const value = brand[`--brand-${name}` as BrandKey];
     if (value && (allowed as readonly string[]).includes(value)) setPreset(root, name, value, allowed[0]);
   }
+  // data-brand names the brand on the root (a "name" in the brand file, else the one already
+  // there, else "custom"). Writing it, even unchanged, tells profile-theme.js to take the status
+  // bar colour (theme-color) from the page again.
+  const name = input && typeof input === 'object' && typeof (input as { name?: unknown }).name === 'string' ? (input as { name: string }).name : '';
+  root.setAttribute('data-brand', name || root.getAttribute('data-brand') || 'custom');
   return keys;
 }
 

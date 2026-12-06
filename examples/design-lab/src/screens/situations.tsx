@@ -40,7 +40,8 @@ export function FormScreen({ saveRef }: { saveRef: (save: () => void) => void })
   };
   useEffect(() => { saveRef(save); });
   return (
-    <div className="ds-measure">
+    // Forms keep 760 from the content edge on a desktop; save sits in the page head there.
+    <div className="ds-form-col">
       <SectionHead title="Ausgabe" />
       <div className="lab-form">
         <Field label="Name" value={name} onChange={(e) => setName(e.target.value)} placeholder="z. B. Stromrechnung" error={nameError} autoComplete="off" enterKeyHint="next" />
@@ -63,9 +64,6 @@ export function FormScreen({ saveRef }: { saveRef: (save: () => void) => void })
         <Row title="Erinnern vor Fälligkeit" subtitle="3 Tage vorher" toggle={{ checked: remind, onChange: setRemind }} />
         <Row title="Automatisch ablegen" toggle={{ checked: auto, onChange: setAuto }} />
       </Group>
-      <div className="ds-actions--row ds-desk-only">
-        <Button variant="primary" icon="check" onClick={save}>Speichern</Button>
-      </div>
       <ListSheet open={picking} onClose={() => setPicking(false)} title="Kategorie" closeLabel="Schliessen" options={CATEGORIES} value={category} onChange={(v) => setCategory(v as string)} />
     </div>
   );

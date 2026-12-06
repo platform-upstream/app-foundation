@@ -18,7 +18,7 @@
 import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefCallback, type RefObject } from 'react';
 import { NavBadge } from './NavBadge.js';
 import { useSlidingIndicator } from './motion.js';
-import { Icon, Sheet, renderIcon, type IconLike } from './Design.js';
+import { Avatar, Icon, Sheet, renderIcon, type IconLike } from './Design.js';
 import { applyPresets } from './design-core.js';
 
 const cx = (...parts: Array<string | false | null | undefined>) => parts.filter(Boolean).join(' ');
@@ -390,6 +390,20 @@ export function Sidebar({ label, brand, primary, sections, foot, link }: Sidebar
       {sections.map((s) => <SidebarGroup key={s.id} section={s} link={link} />)}
       {foot != null && <div className="ds-sidebar__foot">{foot}</div>}
     </nav>
+  );
+}
+
+/** The profile row at the bottom of the sidebar (Sidebar `foot`): photo or initials, the name and a
+ *  short line; opens the person's sheet (profile, appearance). On a desktop every other
+ *  destination is a sidebar entry, so there is no More button. */
+/** The account line at the foot of the sidebar: avatar, name and a detail line ("Profile and display").
+    A top bar shows only the avatar; name and detail stay in the accessible name. */
+export function SidebarProfile({ name, photo, detail, onClick }: { name: string; photo?: string; detail?: ReactNode; onClick: () => void }) {
+  return (
+    <button type="button" className="ds-sidebar__profile" onClick={onClick}>
+      <Avatar name={name} photo={photo} />
+      <span><span>{name}</span>{detail != null && <span>{detail}</span>}</span>
+    </button>
   );
 }
 

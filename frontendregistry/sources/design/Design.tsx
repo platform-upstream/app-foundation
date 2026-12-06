@@ -255,6 +255,8 @@ export interface RowProps {
   toggle?: { checked: boolean; onChange: (checked: boolean) => void };
   /** Bold title and a dot before it. */
   unread?: boolean;
+  /** The entry shown beside the list (SplitView): a ring on the entry, aria-current. */
+  selected?: boolean;
   /** Title over up to three lines. */
   wrap?: boolean;
   size?: 'double' | 'media' | 'tall';
@@ -280,7 +282,7 @@ export interface RowProps {
 }
 
 export function Row(props: RowProps) {
-  const { title, subtitle, value, valueTone, meta, metaTone, href, unread, wrap, size, metaLine, expanded, actions, after, swipe, flush, more, link, className, id, endAction, check, toggle } = props;
+  const { title, subtitle, value, valueTone, meta, metaTone, href, unread, wrap, size, metaLine, expanded, actions, after, swipe, flush, more, link, className, id, endAction, check, toggle, selected } = props;
   const lead = check ? <span className="ds-check" aria-hidden="true"><Icon name="check" /></span> : props.lead;
   const end = toggle ? <span className="ds-switch" aria-hidden="true"><span /></span> : props.end;
   const onClick = check ? () => check.onChange(!check.checked) : toggle ? () => toggle.onChange(!toggle.checked) : props.onClick;
@@ -313,9 +315,9 @@ export function Row(props: RowProps) {
   );
   let row: ReactNode;
   if (href != null && link) row = link({ href, className: rowClass, children: content });
-  else if (href != null) row = <a href={href} className={rowClass} id={id} onClick={onClick}>{content}</a>;
+  else if (href != null) row = <a href={href} className={rowClass} id={id} onClick={onClick} aria-current={selected ? 'true' : undefined}>{content}</a>;
   else if (check || toggle) row = <button type="button" className={rowClass} id={id} role={check ? 'checkbox' : 'switch'} aria-checked={(check ?? toggle)!.checked} onClick={onClick}>{content}</button>;
-  else if (onClick != null) row = <button type="button" className={rowClass} id={id} onClick={onClick} aria-expanded={expanded}>{content}</button>;
+  else if (onClick != null) row = <button type="button" className={rowClass} id={id} onClick={onClick} aria-expanded={expanded} aria-current={selected ? 'true' : undefined}>{content}</button>;
   else row = <div className={rowClass} id={id}>{content}</div>;
 
   const swipeRef = useRef<HTMLLIElement>(null);

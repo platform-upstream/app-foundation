@@ -110,27 +110,18 @@ export interface DesignKitProps {
   fontSample?: { display: string; body?: string; numeric?: string };
   /** From useLargeTitle(): the top bar shows the title once the large title scrolls away. */
   titleRef?: Ref<HTMLDivElement>;
+  /** The person's appearance as the app keeps it (the profile store: useTheme(), profile.theme).
+   *  With onThemeChange the kit shows a mode switch that writes through the app; the kit itself
+   *  never sets data-theme or color-scheme (profile-theme.js keeps color-scheme in step). */
+  theme?: KitTheme;
+  onThemeChange?: (theme: KitTheme) => void;
 }
 
-export function DesignKit({ logo, title = 'Kit', titleRef, fontSample = { display: "'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif", numeric: "ui-monospace, 'SF Mono', Menlo, monospace" } }: DesignKitProps) {
+export type KitTheme = 'light' | 'dark' | 'system';
+
+export function DesignKit({ logo, title = 'Kit', titleRef, theme, onThemeChange, fontSample = { display: "'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif", numeric: "ui-monospace, 'SF Mono', Menlo, monospace" } }: DesignKitProps) {
   const lightRef = useRef<HTMLDivElement>(null);
   const darkRef = useRef<HTMLDivElement>(null);
-  const [theme, setTheme] = useState<'light' | 'dark' | 'system'>(() => (document.documentElement.dataset.theme as 'light' | 'dark' | 'system') ?? 'light');
-  // The mode switch sets data-theme and color-scheme together (an inline color-scheme from a
-  // pre-paint script would otherwise win over data-theme); both go back on leaving the kit.
-  useEffect(() => {
-    const root = document.documentElement;
-    const before = { theme: root.dataset.theme, scheme: root.style.colorScheme };
-    return () => {
-      if (before.theme == null) delete root.dataset.theme; else root.dataset.theme = before.theme;
-      root.style.colorScheme = before.scheme;
-    };
-  }, []);
-  useEffect(() => {
-    const root = document.documentElement;
-    root.dataset.theme = theme;
-    root.style.colorScheme = theme === 'system' ? '' : theme;
-  }, [theme]);
   const lightChecks = useContrast(lightRef, theme, 'light');
   const darkChecks = useContrast(darkRef, theme, 'dark');
   const [busy, setBusy] = useState(true);
@@ -149,8 +140,12 @@ export function DesignKit({ logo, title = 'Kit', titleRef, fontSample = { displa
     <>
       <LargeTitle ref={titleRef} title={title} logo={logo} subtitle="Designsprache: Tokens, Bausteine, Modi und Kontrast dieser App" />
       <div className="ds-content">
-        <H>Modus</H>
-        <Segment label="Modus" value={theme} onChange={setTheme} options={[{ value: 'light', label: 'Hell' }, { value: 'dark', label: 'Dunkel' }, { value: 'system', label: 'System' }]} />
+        {onThemeChange && (
+          <>
+            <H>Modus</H>
+            <Segment label="Modus" value={theme ?? 'system'} onChange={onThemeChange} options={[{ value: 'light', label: 'Hell' }, { value: 'dark', label: 'Dunkel' }, { value: 'system', label: 'System' }]} />
+          </>
+        )}
 
         <H>Hell und dunkel nebeneinander</H>
         <div className="ds-kit-modes">
