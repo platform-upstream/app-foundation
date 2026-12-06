@@ -54,10 +54,7 @@
 .lab-empty { display: grid; gap: var(--ds-space-12); }
 .lab-empty > p { margin: 0; max-width: var(--ds-measure); }
 .lab-actions { display: flex; flex-wrap: wrap; gap: var(--ds-space-8); }
-/* A box's foot (Group foot): the actions at the text edge in one row, a count on the right.
-   Workaround: the module's `.ds-group > li { display: grid }` outweighs `.ds-group__foot { display:
-   flex }` and stacks the buttons full width (reported to MODUL); drop this line once fixed there. */
-.ds-group__foot { display: flex; }
+/* A box's foot (Group foot): a count on the right */
 .lab-boxfoot__count { margin-inline-start: auto; font-size: var(--ds-type-14); font-variant-numeric: tabular-nums; }
 /* Omni's head tools on a desktop: the AI button beside the profile */
 .lab-headtools { display: flex; align-items: center; gap: var(--ds-space-8); }
@@ -65,8 +62,3 @@
 .lab-variants { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ds-size-320)), 1fr)); gap: var(--ds-space-12) var(--ds-gutter); }
 .lab-variant { display: grid; gap: var(--ds-space-4); }
 .lab-variant__label { color: var(--ds-color-text-muted); font-size: var(--ds-type-14); font-weight: var(--ds-weight-semibold); }
-.lab-kit-variants { padding-bottom: var(--ds-space-24); }
-/* Workaround (Firefox): in FieldRow's subgrid the control's row grows by the row gap (52 instead of
-   36), the input sits 8 lower than a select beside it. Controls at the top of their row line them up
-   in every engine; reported to MODUL, drop once the module fixes it. */
-.ds-fieldrow > .ds-field > :is(.ds-field__control, .ds-field__select) { align-self: start; }

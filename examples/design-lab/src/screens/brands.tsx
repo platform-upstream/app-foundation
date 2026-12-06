@@ -562,13 +562,11 @@ export function OmniHome({ open }: ListProps) {
   const next = shown(OMNI_NEXT);
   const picked = OMNI_NEXT.filter((t) => done[t.id]).length;
   const d = OMNI_WEEK.find((x) => x.id === day) ?? OMNI_WEEK[6];
-  // The day column on the left from the split breakpoint; on a phone after the week's blocks (Omni)
-  const bp = useBreakpoint();
-  const beside = bp === 'split' || bp === 'wide';
+  // `start`: the day column on the left once it stands beside the main; on a phone after the week's blocks (Omni)
   // Like the app today: the day on the left (372: the chosen day's time line, weather, the week
   // strip), the rest on the right (no focus yet, review, next week, agenda, mail). Made-up data.
   return (
-    <PageLayout start={beside}
+    <PageLayout start
       aside={<>
         <section>
           <SectionHead title={day === OMNI_TODAY ? 'Der Tag' : d.long} count={day === OMNI_TODAY ? 'jetzt 11:09' : undefined}
@@ -612,7 +610,7 @@ export function OmniHome({ open }: ListProps) {
             {/* The actions do not fit beside the head on a phone: they are the box's foot (Omni today) */}
             <SectionHead title="Deine nächste Woche" count="7.–13. Dez" />
             <Group foot={<>
-              <Button variant="primary" size="small" icon="target" onClick={() => toast('Als Fokus übernommen')}>Fokus übernehmen</Button>
+              <Button variant="primary" size="small" icon="target" onClick={() => toast('Als Fokus übernommen')}>Als Fokus übernehmen</Button>
               <Button variant="quiet" size="small" onClick={() => toast('Anpassen')}>Anpassen</Button>
               <span className="lab-muted lab-boxfoot__count">{Math.min(picked, 3)} von 3</span>
             </>}>
@@ -708,7 +706,7 @@ export function OmniDetail({ titleRef, actions }: DetailProps) {
   const [note, setNote] = useState('');
   return (
     <>
-      <Hero titleRef={titleRef} over="Aufgabe · Haushalt" title="Steuererklärung abgeben" sub="Frist Freitag, 12. Dezember" tags={<Status tone="warning" icon="clock">2 Tage</Status>} actions={actions} />
+      <Hero titleRef={titleRef} over="Aufgabe · Haushalt" title="Steuererklärung abgeben" sub="Frist Freitag, 12. Dezember" tags={<Status pill tone="warning" icon="clock">2 Tage</Status>} actions={actions} />
       <PageLayout variant="detail"
         main={<>
           <section>

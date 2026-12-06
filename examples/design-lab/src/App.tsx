@@ -106,12 +106,9 @@ export function App() {
 
   const content = route === 'kit' ? (
     <>
-      <DesignKit logo={logo} titleRef={titleRef} theme={lab.theme} onThemeChange={(theme) => lab.set({ theme })} />
-      {/* The round-2 alternatives, switchable here too (URL only) */}
-      <div className="ds-content lab-kit-variants">
-        <SectionHead title="Varianten zum Vergleich" />
-        <LabVariants value={lab.v} onChange={lab.setVariant} />
-      </div>
+      {/* The round-2 alternatives in the kit's slot, right after the mode switch (URL only) */}
+      <DesignKit logo={logo} titleRef={titleRef} theme={lab.theme} onThemeChange={(theme) => lab.set({ theme })}
+        extra={<div className="lab-kit-variants"><SectionHead title="Varianten zum Vergleich" /><LabVariants value={lab.v} onChange={lab.setVariant} /></div>} />
     </>
   ) : (
     <>
