@@ -495,7 +495,12 @@ export function ProfileMenu({ sections = [], compact = false, apps = true }: { s
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
     const onDown = (e: PointerEvent) => {
       const n = e.target as Node;
-      if (!wrap.current?.contains(n) && !panel.current?.contains(n)) close(false);
+      if (wrap.current?.contains(n) || panel.current?.contains(n)) return;
+      // The trigger is not part of the light dismiss: its own click toggles (the scrim lies over
+      // it; closing here and toggling on the click opened the menu again)
+      const r = trigger.current?.getBoundingClientRect();
+      if (r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return;
+      close(false);
     };
     window.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', onDown);

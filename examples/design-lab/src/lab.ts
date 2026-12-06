@@ -3,7 +3,7 @@
 // entries (the back gesture works); brand, theme and text size replace the current one.
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { applyPresets } from './foundation/design-core.js';
-import { viewTransition } from './foundation/motion.js';
+import { viewTransition, type TransitionKind } from './foundation/motion.js';
 
 export const BRANDS = ['paper', 'finance', 'omni', 'acme'] as const;
 export const ROUTES = ['home', 'list', 'detail', 'form', 'sheets', 'states', 'kit'] as const;
@@ -157,7 +157,7 @@ export function useLab() {
     addEventListener('popstate', back);
     return () => removeEventListener('popstate', back);
   }, []);
-  const go = useCallback((route: Route) => {
+  const go = useCallback((route: Route, kind: TransitionKind = 'tab') => {
     const change = () => {
       setState((s) => {
         if (s.route === route) return s;
@@ -167,9 +167,10 @@ export function useLab() {
       });
       document.querySelector('.app-shell-main')?.scrollTo(0, 0);
     };
-    // ?vt=page: page changes in a view transition, the content named as an app names its page
-    // (Paper: `page`); the shell must stay above it and show the new state at once
-    if (document.documentElement.dataset.labVt === 'page') void viewTransition(change);
+    // ?vt=page: page changes as an app router does them (a tab, a push into the detail): a
+    // cross-fade with a mouse, at once on touch, the incoming page alone for a push; the content
+    // named as an app names its page (Paper: `page`), the shell above it with the new state at once
+    if (document.documentElement.dataset.labVt === 'page') void viewTransition(change, { kind });
     else change();
   }, []);
   const setVariant = useCallback(<K extends VariantKey>(key: K, value: Variants[K]) => {

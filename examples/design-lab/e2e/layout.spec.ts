@@ -880,6 +880,55 @@ test.describe('figures, tables and heads', () => {
 test.describe('behaviour', () => {
   // Playwright's WebKit on Linux paints no live ::view-transition-new() of a named element (only the
   // old images), so it shows neither the page's nor the shell's new state and cannot judge this.
+  test('text actions side by side: 16 text to text, their surfaces 8 apart, the first on the text edge (320 wraps too); audit ds-action-gap', async ({ page }, info) => {
+    for (const width of [info.project.use.viewport!.width, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await open(page, 'brand=paper&route=home&theme=light');
+      const acts = page.locator('.ds-row-actions').first();
+      await acts.scrollIntoViewIfNeeded();
+      const g = await acts.evaluate((el) => {
+        const [a, b] = [...el.querySelectorAll<HTMLElement>('.ds-textaction')];
+        const text = (x: Element) => { const r = document.createRange(); r.selectNodeContents(x.querySelector('span')!); return r.getBoundingClientRect(); };
+        const ra = a!.getBoundingClientRect(), rb = b!.getBoundingClientRect();
+        const title = el.closest('li')!.querySelector('.ds-row__title span')!.getBoundingClientRect();
+        const sameLine = Math.abs(ra.top - rb.top) < 2;
+        return { sameLine, textGap: text(b!).left - text(a!).right, boxGap: rb.left - ra.right, firstText: text(a!).left, title: title.left, vGap: rb.top - ra.bottom };
+      });
+      expect(Math.abs(g.firstText - g.title), 'the first action starts on the title edge').toBeLessThanOrEqual(1);
+      if (g.sameLine) {
+        expect(g.textGap).toBeGreaterThanOrEqual(16);
+        expect(g.boxGap).toBeGreaterThanOrEqual(8);
+      } else expect(g.vGap, 'wrapped: the targets do not overlap').toBeGreaterThanOrEqual(0);
+      expect((await auditPage(page, designAudit({ axe: false, skip: ['layout-shift', 'tap-target'] }))).filter((f) => f.check === 'ds-action-gap')).toEqual([]);
+    }
+    await page.setViewportSize(info.project.use.viewport!);
+    await open(page, 'brand=paper&route=home&theme=light');
+    await page.addStyleTag({ content: '.ds-row-actions { column-gap: 2px !important; } .ds-row-actions > .ds-textaction { margin-inline: 0 !important; padding-inline: 4px !important; }' });
+    const found = (await auditPage(page, designAudit({ axe: false, skip: ['layout-shift', 'tap-target'] }))).filter((f) => f.check === 'ds-action-gap');
+    expect(found.length, 'actions glued together are found').toBeGreaterThan(0);
+  });
+
+  test('a row lead keeps the same air to the hover surface at the side as above (calendar leaf, page preview, 40 chips); audit ds-lead-air', async ({ page }) => {
+    for (const brand of ['paper', 'omni']) {
+      await open(page, `brand=${brand}&route=home&theme=light`);
+      const row = page.locator('.ds-group > li:has(.ds-datelead, .ds-ichip) > .ds-row').first();
+      await row.hover();
+      const air = await row.evaluate((el) => {
+        const li = el.parentElement!;
+        const lead = el.querySelector(':scope > .ds-row__lead > :first-child')!.getBoundingClientRect();
+        const box = li.getBoundingClientRect();
+        const a = getComputedStyle(li, '::after');
+        return { left: lead.left - box.left - parseFloat(a.left), top: lead.top - box.top - parseFloat(a.top), bg: a.backgroundColor, hover: matchMedia('(hover: hover)').matches };
+      });
+      if (air.hover) expect(air.bg, `${brand}: the hover surface shows`).not.toBe('rgba(0, 0, 0, 0)');
+      expect(Math.abs(air.left - air.top), `${brand}: air ${air.left} at the side, ${air.top} above`).toBeLessThanOrEqual(2);
+      expect((await auditPage(page, designAudit({ axe: false, skip: ['layout-shift', 'tap-target'] }))).filter((f) => f.check === 'ds-lead-air')).toEqual([]);
+    }
+    await page.addStyleTag({ content: '.ds-group > li { --ds-hover-inset: 0px !important; }' });
+    const found = (await auditPage(page, designAudit({ axe: false, skip: ['layout-shift', 'tap-target'] }))).filter((f) => f.check === 'ds-lead-air');
+    expect(found.length, 'a surface pushed to the edge is found').toBeGreaterThan(0);
+  });
+
   test('the shell is styled by attributes, never by :has() on the document or the shell; a sheet marks <html>', async ({ page }, info) => {
     await open(page, 'brand=paper&route=home&theme=light&bar=docked');
     const state = await page.evaluate(() => {
@@ -969,10 +1018,12 @@ test.describe('behaviour', () => {
     }
   });
 
-  test('page changes are short (≤ 200 ms) and a switch inside a page starts none: the chosen label stays visible', async ({ page }) => {
+  test('page changes are short (≤ 200 ms) and a switch inside a page starts none: the chosen label stays visible', async ({ page }, info) => {
     await open(page, 'brand=paper&route=home&theme=light&bar=docked&vt=page');
     const ok = await page.evaluate(() => typeof document.startViewTransition === 'function' && CSS.supports('selector(:active-view-transition)'));
-    test.skip(!ok, 'no view transitions here');
+    // A tab cross-fades only with a mouse outside WebKit (motion transitionMode); elsewhere it
+    // switches at once (e2e/transitions.spec.ts).
+    test.skip(!ok || Boolean(info.project.use.hasTouch) || info.project.use.browserName === 'webkit', 'no cross-fade for a tab here');
     const vtLongest = () => page.evaluate(() => Math.max(0, ...document.getAnimations()
       .filter((a) => (a.effect as KeyframeEffect | null)?.pseudoElement?.startsWith('::view-transition'))
       .map((a) => Number(a.effect!.getComputedTiming().endTime))));

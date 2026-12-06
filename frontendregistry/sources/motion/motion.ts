@@ -116,31 +116,115 @@ export function useEntrance(ref: RefObject<Element | null>, ready: boolean, opti
 
 type TransitionDocument = Document & { startViewTransition?: (update: () => void) => { finished: Promise<void> } };
 
+/** What a navigation is: a tab of the nav, a segment or view switch inside a page, a step into a
+ *  detail (push), back out of it (pop), or anything else (page). */
+export type TransitionKind = 'tab' | 'segment' | 'push' | 'pop' | 'page';
+
+/** How a navigation moves: not at all, a view transition (cross-fade), or the incoming page alone
+ *  (`enter`: `data-motion-enter="push|pop"` on the page frame, keyframes in CSS; no snapshot). */
+export type TransitionMode = 'none' | 'fade' | 'enter';
+
+export interface TransitionEnv {
+  /** document.startViewTransition exists */
+  supported: boolean;
+  reduced: boolean;
+  visible: boolean;
+  /** pointer: coarse (a phone or tablet) */
+  coarse: boolean;
+  /** WebKit (Safari, iOS): named snapshots vanish mid-transition and glass loses its blur
+   *  (WebKit bugs 302256 and the shell's own names), so no view transition there */
+  webkit: boolean;
+}
+
 /**
- * Runs `update` (a synchronous state change that renders the next view) inside a same-document
- * view transition when the browser has them, motion is welcome and the page is visible; otherwise
- * it just runs it. The update is flushed synchronously, so React has rendered when the browser
- * takes the new snapshot. Resolves when the transition (or the plain update) is over.
+ * The rule (pure, tested): with reduced motion or a hidden page nothing moves. A tab or a segment
+ * switches at once on touch (as on iOS) and cross-fades with a mouse; a push or pop lets only the
+ * incoming page enter on touch and in WebKit, cross-fades elsewhere; any other change cross-fades
+ * with a mouse outside WebKit and is instant otherwise.
+ */
+export function transitionMode(kind: TransitionKind, env: TransitionEnv): TransitionMode {
+  if (env.reduced || !env.visible) return 'none';
+  const fade: TransitionMode = env.supported && !env.webkit ? 'fade' : 'none';
+  if (kind === 'push' || kind === 'pop') return env.coarse || env.webkit ? 'enter' : fade;
+  return env.coarse ? 'none' : fade;
+}
+
+/** The current environment for transitionMode. */
+export function transitionEnv(): TransitionEnv {
+  const doc = document as TransitionDocument;
+  const ua = navigator.userAgent;
+  return {
+    supported: typeof doc.startViewTransition === 'function',
+    reduced: prefersReducedMotion(),
+    visible: doc.visibilityState === 'visible',
+    coarse: matchMedia('(pointer: coarse)').matches,
+    webkit: /AppleWebKit/.test(ua) && !/Chrome|Chromium|CriOS|Edg|Firefox|FxiOS/.test(ua),
+  };
+}
+
+export interface ViewTransitionOptions {
+  /** What the navigation is (default 'page'); see transitionMode. */
+  kind?: TransitionKind;
+  /** The frame the incoming page enters in ('enter' mode); default `.app-shell-main`. */
+  frame?: string;
+}
+
+/**
+ * Runs `update` (a synchronous state change that renders the next view) as `kind` asks
+ * (transitionMode): at once, inside a same-document view transition (the update flushed
+ * synchronously, so React has rendered when the browser takes the new snapshot), or at once with
+ * `data-motion-enter="push|pop"` on the page frame for the CSS to animate the incoming page (the
+ * shell never moves, nothing is frozen). Resolves when the change (and its motion) is over.
  *
  * Never put `view-transition-name` on the scrolling page frame (`.app-shell-main`, the page
  * column): the named element becomes a stacking context, and fixed overlays inside it land under
  * the top bar and the nav. Name content inside the frame, or nothing (the root cross-fades). One
  * name may sit on one element at a time.
  */
-export function viewTransition(update: () => void): Promise<void> {
-  const doc = document as TransitionDocument;
-  if (typeof doc.startViewTransition !== 'function' || prefersReducedMotion() || doc.visibilityState !== 'visible') {
+export function viewTransition(update: () => void, options: ViewTransitionOptions = {}): Promise<void> {
+  const kind = options.kind ?? 'page';
+  const mode = transitionMode(kind, transitionEnv());
+  if (mode === 'enter') {
+    update();
+    return enter(options.frame ?? '.app-shell-main', kind === 'pop' ? 'pop' : 'push');
+  }
+  if (mode === 'none') {
     update();
     return Promise.resolve();
   }
+  const doc = document as TransitionDocument;
   try {
-    const transition = doc.startViewTransition(() => flushSync(update));
+    const transition = doc.startViewTransition!(() => flushSync(update));
     // A skipped or aborted transition rejects; the update has run either way.
     return transition.finished.then(() => undefined, () => undefined);
   } catch {
     update();
     return Promise.resolve();
   }
+}
+
+/** Marks the frame for its entrance on the next frame (after React has rendered) until the
+ *  animation ends; a second navigation restarts it. */
+function enter(selector: string, direction: 'push' | 'pop'): Promise<void> {
+  return new Promise((resolve) => {
+    requestAnimationFrame(() => {
+      const frame = document.querySelector<HTMLElement>(selector);
+      if (!frame) return resolve();
+      frame.removeAttribute('data-motion-enter');
+      void frame.offsetWidth;
+      frame.setAttribute('data-motion-enter', direction);
+      const done = () => {
+        clearTimeout(timer);
+        frame.removeEventListener('animationend', end);
+        if (frame.getAttribute('data-motion-enter') === direction) frame.removeAttribute('data-motion-enter');
+        resolve();
+      };
+      const end = (e: AnimationEvent) => { if (e.target === frame) done(); };
+      frame.addEventListener('animationend', end);
+      // No animation in the CSS (or reduced motion): nothing ends, the mark goes anyway
+      const timer = setTimeout(done, 600);
+    });
+  });
 }
 
 /** Where the selected item sits inside its container (offset coordinates). */

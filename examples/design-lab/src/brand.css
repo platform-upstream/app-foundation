@@ -73,6 +73,10 @@
     --brand-font-numeric: var(--brand-font-display);
     /* App look over component tokens (no raw values): 40 px icon tiles, the ink pill. */
     --ds-ichip-size: var(--ds-ichip-size-md);
+    /* 40 px tiles fill the row: the same air round them to the hover surface on every side
+       (the row pads air + the surface's block inset, a wrapped row keeps the tile at its top) */
+    --ds-lead-block: calc(var(--ds-lead-air) + var(--ds-hover-inset-block));
+    --ds-lead-align: start;
     --ds-section-weight: var(--ds-weight-bold);
     --ds-nav-active-bg: var(--ds-color-text);
     --ds-nav-active-fg: var(--ds-color-bg-surface);

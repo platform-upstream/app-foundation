@@ -18,6 +18,7 @@ import {
   type InputHTMLAttributes,
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEventHandler,
+  type Ref,
   type ReactElement,
   type ReactNode,
   type RefObject,
@@ -858,14 +859,15 @@ export function ButtonLink({ variant = 'secondary', size, block, icon, className
 type TextActionOwn = { icon?: IconLike; muted?: boolean; inline?: boolean; className?: string; children: ReactNode; href?: string };
 
 /** A text button in the brand colour (a link with `href`). Takes a button's attributes (disabled,
- *  type="submit", form, aria-*) and a ref (an anchor for a sheet or a menu). */
-export const TextAction = forwardRef<HTMLButtonElement & HTMLAnchorElement, TextActionOwn & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'>>(function TextAction({ icon, muted, inline, className, children, href, onClick, type = 'button', ...rest }, ref) {
+ *  type="submit", form, aria-*) and a ref (an anchor for a sheet or a menu): any element ref
+ *  (`useRef<HTMLButtonElement>()` too). */
+export const TextAction = forwardRef<HTMLElement, TextActionOwn & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'>>(function TextAction({ icon, muted, inline, className, children, href, onClick, type = 'button', ...rest }, ref) {
   const cls = cx('ds-textaction', muted && 'ds-textaction--muted', inline && 'ds-textaction--inline', className);
   const inner = <>{renderIcon(icon)}<span>{children}</span></>;
   if (href != null) {
-    return <a ref={ref} className={cls} href={href} onClick={onClick as unknown as MouseEventHandler<HTMLAnchorElement>} {...(rest as AnchorHTMLAttributes<HTMLAnchorElement>)}>{inner}</a>;
+    return <a ref={ref as Ref<HTMLAnchorElement>} className={cls} href={href} onClick={onClick as unknown as MouseEventHandler<HTMLAnchorElement>} {...(rest as AnchorHTMLAttributes<HTMLAnchorElement>)}>{inner}</a>;
   }
-  return <button ref={ref} type={type} className={cls} onClick={onClick} {...rest}>{inner}</button>;
+  return <button ref={ref as Ref<HTMLButtonElement>} type={type} className={cls} onClick={onClick} {...rest}>{inner}</button>;
 });
 
 /** A form's actions in a row: on a phone they share the width, from the tablet on they are as wide

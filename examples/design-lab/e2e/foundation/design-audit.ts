@@ -18,9 +18,14 @@
  *   ds-head-overlap  the top bar's title text under Back or a head button
  *   ds-sheet-foot    a sheet's foot in another tone than the sheet, or more room under its last
  *                    button than the bottom space once
+ *   ds-sheet-overflow an open sheet's body wider inside than its box (it would swipe sideways)
  *   ds-field-overflow a form field wider than its box (iOS date inputs)
  *   ds-overlay       an open dialog or [aria-modal] layer with a shell part (head, tab bar,
  *                    sidebar, footer) on top of it (elementFromPoint at the shell's parts)
+ *   ds-lead-air      a row lead (36 px or higher) whose air to the hover/selection surface differs
+ *                    left and top by more than 2 px
+ *   ds-action-gap    two text actions side by side (no fill, no frame) closer than 16 px text to
+ *                    text, or their hover surfaces closer than 8 px (also on a wrapped line)
  *   ds-page-margin   page content (groups, sections, search, figures, panes) closer than 20 px
  *                    to the window side on a phone (under 900 px), and a chip row whose first
  *                    chip does not start on the content's text edge (20 px on a phone)
@@ -52,7 +57,10 @@ function baseRule(name: string, fn: (args: { name: string; ok: string; insetSkip
 /** The rules alone (for apps that compose their own options); `ignore` (the audit's option,
  *  `designAudit` passes it) leaves an app's own marks out. */
 export function designRules(ignore?: string): PlatformRule[] {
-  const rule = (name: string, fn: Parameters<typeof baseRule>[1]) => baseRule(name, fn, ignore || ':not(*)');
+  // An open modal sheet is always judged, also when `ignore` names its ancestor (an app's sheet
+  // route ignores '#root', the page under the scrim, and the <dialog> sits inside it)
+  const ignoring = ignore ? `:is(${ignore}):not(:has(dialog[open]))` : ':not(*)';
+  const rule = (name: string, fn: Parameters<typeof baseRule>[1]) => baseRule(name, fn, ignoring);
   return [
     rule('ds-small-text', ({ name, ok, ignore }) => {
       const out: Finding[] = [];
@@ -293,6 +301,29 @@ export function designRules(ignore?: string): PlatformRule[] {
       }
       return out;
     }),
+    rule('ds-sheet-overflow', ({ name, ignore }) => {
+      // Nothing in an open sheet is wider than its body: the body would swipe sideways on a phone
+      // and an iPad (the body clips, the content is cut instead)
+      const out: Finding[] = [];
+      for (const body of document.querySelectorAll<HTMLElement>('dialog[open] .ds-sheet__body')) {
+        if (body.closest(ignore)) continue;
+        const box = body.getBoundingClientRect();
+        let widest: HTMLElement | null = null;
+        let over = body.scrollWidth - body.clientWidth;
+        for (const el of body.querySelectorAll<HTMLElement>('*')) {
+          const r = el.getBoundingClientRect();
+          if (r.width === 0 || !el.checkVisibility()) continue;
+          // Inside a sideways scroller of its own (a chip row) it may run past the edge
+          let clipped = false;
+          for (let p = el.parentElement; p && p !== body; p = p.parentElement) if (getComputedStyle(p).overflowX !== 'visible') { clipped = true; break; }
+          if (clipped) continue;
+          const by = Math.max(r.right - box.right, box.left - r.left);
+          if (by > 1 && by >= over) { over = by; widest = el; }
+        }
+        if (over > 1) out.push({ check: name, selector: widest ? widest.tagName.toLowerCase() + (typeof widest.className === 'string' && widest.className ? `.${widest.className.trim().split(/\s+/)[0]}` : '') : '.ds-sheet__body', detail: `${Math.round(over)}px wider than the sheet's body` });
+      }
+      return out;
+    }),
     rule('ds-field-overflow', ({ name, ignore }) => {
       // A form field stays inside its box (iOS date inputs ignore width and grow past it)
       const out: Finding[] = [];
@@ -304,6 +335,62 @@ export function designRules(ignore?: string): PlatformRule[] {
         const b = box.getBoundingClientRect();
         if (f.width < 1) continue;
         if (f.right > b.right + 1 || f.left < b.left - 1) out.push({ check: name, selector: field.tagName.toLowerCase() + (field.getAttribute('type') ? `[type=${field.getAttribute('type')}]` : ''), detail: `${Math.round(Math.max(f.right - b.right, b.left - f.left))}px outside its box` });
+      }
+      return out;
+    }),
+    rule('ds-lead-air', ({ name, ignore }) => {
+      // The hover or selection surface of a row keeps the same air round its lead on the left as
+      // above it (a calendar leaf with 12 at the side and 6 above looks pushed against the edge)
+      const out: Finding[] = [];
+      for (const li of document.querySelectorAll<HTMLElement>('.ds-group > li')) {
+        const lead = li.querySelector<HTMLElement>(':scope > .ds-row > .ds-row__lead > :first-child');
+        if (!lead || li.closest(ignore) || !lead.checkVisibility()) continue;
+        const after = getComputedStyle(li, '::after');
+        if (after.content === 'none') continue;
+        const l = lead.getBoundingClientRect();
+        if (l.height < 36) continue;
+        const r = li.getBoundingClientRect();
+        const left = l.left - (r.left + (parseFloat(after.left) || 0));
+        const top = l.top - (r.top + (parseFloat(after.top) || 0));
+        if (Math.abs(left - top) > 2) out.push({ check: name, selector: lead.className && typeof lead.className === 'string' ? `.${lead.className.trim().split(/\s+/)[0]}` : lead.tagName.toLowerCase(), text: li.textContent?.trim().slice(0, 40), detail: `lead air ${Math.round(left)}px left, ${Math.round(top)}px above` });
+      }
+      return out;
+    }),
+    rule('ds-action-gap', ({ name, ignore }) => {
+      // Text actions side by side ("Done", "Not for me"): 16 from text to text, and their hover
+      // surfaces (the button's box) never closer than 8. Tabs, segments, menus and toolbars of
+      // icons are one control and keep their own spacing.
+      const out: Finding[] = [];
+      const group = '[role="tablist"], [role="radiogroup"], [role="menu"], [role="toolbar"], .ds-segment, .ds-tabbar, .ds-tabs, .ds-sidebar, .ds-chips, .ds-menu, .ds-topbar, .ds-pager';
+      const plain = (el: Element) => {
+        const cs = getComputedStyle(el);
+        const fill = cs.backgroundColor === 'rgba(0, 0, 0, 0)' || cs.backgroundColor === 'transparent';
+        const frame = parseFloat(cs.borderTopWidth) > 0 || /inset 0px 0px 0px [1-9]/.test(cs.boxShadow);
+        return fill && !frame;
+      };
+      const textBox = (el: Element) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const rects = [...range.getClientRects()].filter((r) => r.width > 0);
+        // One line of words: a button with stacked text (a day in a week strip) is a tile, not a text action
+        if (!rects.length || Math.max(...rects.map((r) => r.top)) - Math.min(...rects.map((r) => r.top)) > 2) return null;
+        return { left: Math.min(...rects.map((r) => r.left)), right: Math.max(...rects.map((r) => r.right)) };
+      };
+      for (const a of document.querySelectorAll<HTMLElement>('button, a[href], [role="button"]')) {
+        const b = a.nextElementSibling as HTMLElement | null;
+        if (!b || !b.matches('button, a[href], [role="button"]') || a.closest(ignore) || a.closest(group)) continue;
+        if (!a.checkVisibility() || !b.checkVisibility() || !plain(a) || !plain(b)) continue;
+        if (!(a.textContent?.trim()) || !(b.textContent?.trim())) continue;
+        const ra = a.getBoundingClientRect();
+        const rb = b.getBoundingClientRect();
+        const sameLine = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top) > Math.min(ra.height, rb.height) / 2;
+        if (!sameLine) continue;
+        const ta = textBox(a);
+        const tb = textBox(b);
+        if (!ta || !tb) continue;
+        const textGap = tb.left - ta.right;
+        const boxGap = rb.left - ra.right;
+        if (textGap < 15.5 || boxGap < 7.5) out.push({ check: name, selector: a.tagName.toLowerCase() + (a.className && typeof a.className === 'string' ? `.${a.className.trim().split(/\s+/)[0]}` : ''), text: `${a.textContent.trim().slice(0, 20)} | ${b.textContent.trim().slice(0, 20)}`, detail: `${Math.round(textGap)}px text to text, ${Math.round(boxGap)}px between the surfaces (16 / 8)` });
       }
       return out;
     }),

@@ -139,4 +139,22 @@ await motion.animationsSettled({}); // no getAnimations: at once
   delete globalThis.requestIdleCallback;
 }
 
+// transitionMode: tabs and segments at once on touch; push and pop let the page enter on touch and
+// in WebKit (no snapshot there); a cross-fade only with a mouse outside WebKit.
+{
+  const env = (over) => ({ supported: true, reduced: false, visible: true, coarse: false, webkit: false, ...over });
+  const m = motion.transitionMode;
+  assert.equal(m('tab', env({ coarse: true })), 'none');
+  assert.equal(m('segment', env({ coarse: true })), 'none');
+  assert.equal(m('tab', env()), 'fade');
+  assert.equal(m('tab', env({ webkit: true })), 'none');
+  assert.equal(m('push', env({ coarse: true })), 'enter');
+  assert.equal(m('pop', env({ webkit: true })), 'enter');
+  assert.equal(m('push', env()), 'fade');
+  assert.equal(m('page', env({ coarse: true })), 'none');
+  assert.equal(m('page', env({ supported: false })), 'none');
+  assert.equal(m('push', env({ reduced: true, coarse: true })), 'none');
+  assert.equal(m('push', env({ visible: false })), 'none');
+}
+
 console.log('motion ok');

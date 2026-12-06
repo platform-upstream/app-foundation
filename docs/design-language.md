@@ -300,6 +300,18 @@ Rules the components keep:
   `-muted` (grey), each with `-text`; `chartPalette().data` gives them as hex. They are fixed to
   their hue (brand keys `--brand-data-positive…`), so a new slot order never turns income orange.
   Never by colour alone: side, sign or legend say it too.
+- Hover and selection surface: 6 from the box's sides, top and bottom, 4 between rows, its radius
+  concentric (the box's minus 6). A lead that fills the row (calendar leaf, page preview,
+  initials, chips from 40) has the same air to it at the side as above and below
+  (`--ds-lead-air`); audit `ds-lead-air`.
+- Text actions side by side: 16 text to text, surfaces 8 apart, the first on the text edge;
+  audit `ds-action-gap`.
+- Navigation motion by kind: tab, segment and page switches on touch happen at once; a push or
+  pop lets only the incoming page enter (no snapshot, the shell stays painted in every frame);
+  a short cross-fade only with a mouse outside WebKit (`viewTransition(update, { kind })`).
+- Sheets never scroll sideways; audit `ds-sheet-overflow`.
+- Menus, popovers and sheets close on a second tap on their trigger, on Escape and on a tap
+  outside, without reopening.
 - Long lists: `Group long` skips rows off screen until they come near (`content-visibility`,
   `--ds-row-estimate`); a sticky head inside the page sits at `top: var(--ds-sticky-top)`.
 - `LargeTitle lead`: a sentence that explains the page, under the title on a reading measure.

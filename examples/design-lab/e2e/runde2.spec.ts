@@ -150,7 +150,7 @@ test.describe('surfaces', () => {
 });
 
 test.describe('shape and accent', () => {
-  test('shape medium is the standard (box 10, control 8, hover 6); sharp and soft as presets', async ({ page }) => {
+  test('shape medium is the standard (box 10, control 8, hover 4: concentric 6 inside the box); sharp and soft as presets', async ({ page }) => {
     await open(page, 'brand=finance&route=kit&theme=light');
     const radii = () => page.evaluate(() => ({
       box: parseFloat(getComputedStyle(document.querySelector('.ds-content .ds-group')!).borderTopLeftRadius),
@@ -158,9 +158,9 @@ test.describe('shape and accent', () => {
       hover: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ds-radius-hover')),
       lead: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ds-radius-lead')),
     }));
-    expect(await radii()).toEqual({ box: 10, btn: 8, hover: 6, lead: 8 });
+    expect(await radii()).toEqual({ box: 10, btn: 8, hover: 4, lead: 8 });
     await presets(page, { 'data-ds-shape': 'sharp' });
-    expect(await radii()).toEqual({ box: 6, btn: 4, hover: 4, lead: 4 });
+    expect(await radii()).toEqual({ box: 6, btn: 4, hover: 2, lead: 4 });
     await presets(page, { 'data-ds-shape': 'soft' });
     expect(await radii()).toEqual({ box: 14, btn: 10, hover: 8, lead: 10 });
   });

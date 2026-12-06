@@ -436,7 +436,7 @@
     --ds-radius-surface: var(--ds-size-10);
     --ds-radius-lead: var(--ds-size-8);
     --ds-radius-max: var(--ds-size-10);
-    --ds-radius-hover: var(--ds-size-6);
+    --ds-radius-hover: var(--ds-size-4);      /* concentric in the box: surface radius minus the hover inset (6) */
     --ds-radius-sheet: var(--ds-size-46);
     --ds-radius-full: var(--ds-size-full);
     --ds-radius-round: 50%;
@@ -718,8 +718,13 @@
     --ds-row-title-weight-unread: var(--ds-weight-semibold);
     --ds-row-subtitle-weight: var(--ds-weight-regular);
     --ds-row-meta-weight: var(--ds-weight-regular);
-    --ds-hover-inset: var(--ds-space-4);
-    --ds-hover-inset-block: var(--ds-hover-inset);   /* the same air on all four sides of the surface */
+    /* The hover and selection surface: 6 from the box's sides (and, with the group's own padding, from
+       its top and bottom), 4 above and below between rows; its radius is the box's minus 6 */
+    --ds-hover-inset: var(--ds-space-6);
+    --ds-hover-inset-block: var(--ds-space-4);
+    --ds-enter-distance: var(--ds-space-24);       /* a pushed page enters from this far to the side (touch, WebKit) */
+    --ds-lead-air: calc(var(--ds-lead-inset) - var(--ds-hover-inset)); /* a row-high lead: the same air to the surface on every side */
+    --ds-lead-align: center;                        /* the lead in a row taller than its minimum (wrapped title): centre, or start for leads that fill the row */
     --ds-selected-ring: var(--ds-size-0);            /* the chosen entry has no ring (an app may set one: Omni ink 1.5) */
     --ds-selected-ring-color: var(--ds-color-line-input);
     --ds-selected-bar: var(--ds-size-0);             /* sel="bar": a mark at the start of the chosen surface */
@@ -735,6 +740,7 @@
     --ds-pagelead-mark: var(--ds-color-accent); /* the first line of the page preview */
     --ds-pagelead-bg: light-dark(var(--ds-gray-0), color-mix(in oklab, var(--brand-surface-dark), var(--ds-night-1000) var(--ds-alpha-6))); /* paper white; in dark a dimmed sheet a step over the box */
     --ds-dot-size: var(--ds-size-8);
+    --ds-row-dot-size: var(--ds-size-6);          /* the unread dot in the 10 px air between the hover surface and the lead */
     --ds-swipe-action: var(--ds-size-84);
     --ds-month-height: var(--ds-size-44);
     /* Icon chip: filled, 28, radius 22 % up to the surface maximum, glyph 0.56 at stroke 2 */
@@ -966,7 +972,7 @@
     --ds-radius-surface: var(--ds-size-6);
     --ds-radius-lead: var(--ds-size-4);
     --ds-radius-max: var(--ds-size-8);
-    --ds-radius-hover: var(--ds-size-4);
+    --ds-radius-hover: var(--ds-size-2);
   }
   :root[data-ds-shape='soft'] {
     --ds-radius-tag: var(--ds-size-8);

@@ -317,7 +317,7 @@
   .ds-sheet__head h2:focus { outline: none; }
   .ds-sheet__close { display: grid; place-items: center; flex: none; width: var(--ds-target); height: var(--ds-target); border-radius: var(--ds-radius-round); background: var(--ds-color-bg-fill); color: var(--ds-color-text); }
   .ds-sheet__close .ds-i { width: var(--ds-icon-lg); height: var(--ds-icon-lg); }
-  .ds-sheet__body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--ds-space-4) var(--ds-space-16) var(--ds-space-32); }
+  .ds-sheet__body { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: var(--ds-space-4) var(--ds-space-16) var(--ds-space-32); }
   .ds-sheet__top { margin-bottom: var(--ds-space-16); }
   .ds-sheet__extra { display: grid; gap: var(--ds-space-16); margin-top: var(--ds-space-8); }
   .ds-sheet__extra > .ds-section:first-child, .ds-sheet__extra > * > .ds-section:first-child { margin-top: var(--ds-space-0); }
@@ -432,6 +432,8 @@
      (--ds-row-text: lead inset + lead column + gap, or the inner padding when no row has a lead);
      separators start there, rows without a lead start their text there. */
   .ds-group { --ds-row-text: calc(var(--ds-lead-inset) + var(--ds-row-lead) + var(--ds-row-gap)); overflow: hidden; border-radius: var(--ds-group-radius); background: var(--ds-group-bg); box-shadow: var(--ds-group-ring); }
+  /* The first and last surface keep the side's distance to the box edge (hover inset) */
+  .ds-group { padding-block: calc(var(--ds-hover-inset) - var(--ds-hover-inset-block)); }
   .ds-group:not(:has(> li > .ds-row > .ds-row__lead)), .ds-group--flush { --ds-row-text: var(--ds-row-pad); }
   .ds-group > li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
   .ds-group > li:not([hidden]) ~ li::before { content: ''; position: absolute; top: 0; right: 0; left: var(--ds-row-text); z-index: var(--ds-z-above); border-top: var(--ds-border-hair) solid var(--ds-color-line); }
@@ -439,6 +441,12 @@
   /* Hover, pressed and focus are one surface over the whole entry (the row, its action line, its
      end button), inset inside the box with the hover radius: the lead and the box corners stay clear. */
   .ds-group > li::after { content: ''; position: absolute; inset: var(--ds-hover-inset-block) var(--ds-hover-inset); z-index: var(--ds-z-base); border-radius: var(--ds-radius-hover); pointer-events: none; }
+  /* A lead as high as the row (calendar leaf, page preview, a 40 or larger chip, initials): the hover and selection surface keeps
+     the same air round it on all sides (--ds-lead-air, the lead inset minus the hover inset): the
+     row pads air + block inset above and below it, and a taller row (wrapped title) keeps the
+     lead at its top */
+  .ds-row:has(> .ds-row__lead > :is(.ds-datelead, .ds-pagelead, .ds-ichip--md, .ds-ichip--lg, .ds-initials)) { --ds-lead-block: calc(var(--ds-lead-air) + var(--ds-hover-inset-block)); }
+  .ds-row:has(> .ds-row__lead > :is(.ds-datelead, .ds-pagelead, .ds-ichip--md, .ds-ichip--lg, .ds-initials)) { --ds-lead-align: start; }
   .ds-group > li > :is(.ds-row, .ds-row-after, .ds-row__action) { position: relative; z-index: var(--ds-z-raised); }
   .ds-group > li:has(> :is(a, button).ds-row:active)::after { background: var(--ds-color-bg-pressed); }
   .ds-group > li:has(> .ds-row:focus-visible:not([data-quiet-focus]))::after { box-shadow: inset 0 0 0 var(--ds-border-2) var(--ds-color-focus); }
@@ -474,7 +482,7 @@
   .ds-row--grid.ds-row--nolead > .ds-row__meta-line { grid-column: 1 / -1; }
   /* Every lead type (icon chip, initials, logo, calendar sheet, page preview, check) starts at the
      lead inset, left aligned, centred in the height with at least --ds-lead-block above and below. */
-  .ds-row__lead { display: grid; justify-items: start; align-items: center; width: 100%; }
+  .ds-row__lead { display: grid; align-self: var(--ds-lead-align); justify-items: start; align-items: center; width: 100%; }
   .ds-row__body { display: block; min-width: 0; }
   .ds-row__title { display: flex; align-items: center; gap: var(--ds-space-6); min-width: 0; font-size: var(--ds-type-16); line-height: var(--ds-leading-17); font-weight: var(--ds-row-title-weight); }
   /* A title wraps to two lines (three with `wrap`) before it shortens: on a 320 phone it stays readable. */
@@ -483,7 +491,7 @@
   .ds-row--unread .ds-row__title { font-weight: var(--ds-row-title-weight-unread); }
   /* The unread dot sits in the inset before the lead (as in Mail), so the title keeps the text edge */
   /* centred between the hover surface's edge (and the selection ring on it) and the lead */
-  .ds-row__title > .ds-dot { position: absolute; left: calc(var(--ds-hover-inset) + var(--ds-selected-ring) + (var(--ds-lead-inset) - var(--ds-hover-inset) - var(--ds-selected-ring) - var(--ds-dot-size)) / 2); }
+  .ds-row__title > .ds-dot { --ds-dot-size: var(--ds-row-dot-size); position: absolute; left: calc(var(--ds-hover-inset) + var(--ds-selected-ring) + (var(--ds-lead-inset) - var(--ds-hover-inset) - var(--ds-selected-ring) - var(--ds-dot-size)) / 2); }
   .ds-row--nolead .ds-row__title > .ds-dot { left: calc(var(--ds-hover-inset) + var(--ds-selected-ring) + (var(--ds-row-text, var(--ds-row-pad)) - var(--ds-hover-inset) - var(--ds-selected-ring) - var(--ds-dot-size)) / 2); }
   .ds-row--more .ds-row__title { color: var(--ds-color-text-link); font-weight: var(--ds-weight-semibold); }
   .ds-row__subtitle, .ds-row__meta-line { display: flex; align-items: center; gap: var(--ds-space-6); min-width: 0; margin-top: var(--ds-size-1); overflow: hidden; font-size: var(--ds-type-14); line-height: var(--ds-leading-14); font-weight: var(--ds-row-subtitle-weight); color: var(--ds-color-text-muted); white-space: nowrap; }
@@ -1126,6 +1134,8 @@
     :root[data-ds-nav='top'] :is(.ds-largetitle, .ds-topbar__bar, .ds-content) { max-width: var(--ds-content-max-desk); --ds-page-margin: var(--ds-space-0); margin-inline: auto; width: min(var(--ds-content-max-desk), calc(100% - 2 * var(--ds-page-pad))); }
     :root[data-ds-nav='top'] .ds-content > .ds-largetitle { width: auto; max-width: none; margin-inline: var(--ds-space-0); }
   }
+  /* The top nav (data-ds-nav=top) sits above the scroller, no band lies over it: sticky heads stick at 0 */
+  @media (width >= 900px) { :root[data-ds-nav='top'] { --ds-sticky-top: var(--ds-size-0); } }
   @media (900px <= width < 1240px) { :root { --ds-page-pad: var(--ds-space-24); --ds-sidebar-width: var(--ds-sidebar-width-narrow); } }
   @media (width >= 1600px) { :root { --ds-page-pad: var(--ds-space-40); --ds-gutter: var(--ds-space-24); } }
   /* 27" and up: the content grows with the window (1760 from 1920, the whole width from 2400);
@@ -1234,6 +1244,14 @@
   :root:active-view-transition .app-shell-footer { view-transition-name: ds-footer; }
   :root:active-view-transition .app-shell-nav { view-transition-name: ds-nav; }
   :root:active-view-transition .app-shell-main .ds-largetitle { view-transition-name: ds-title; }
+  /* A push or pop on touch (and in WebKit) moves no snapshot: the incoming page enters its frame
+     (motion viewTransition sets data-motion-enter), the shell stands */
+  @keyframes ds-enter-push { from { opacity: 0; transform: translateX(var(--ds-enter-distance)); } }
+  @keyframes ds-enter-pop { from { opacity: 0; transform: translateX(calc(-1 * var(--ds-enter-distance))); } }
+  @media (prefers-reduced-motion: no-preference) {
+    .app-shell-main[data-motion-enter='push'] { animation: ds-enter-push var(--ds-duration-spatial) var(--ds-ease-spatial) backwards; }
+    .app-shell-main[data-motion-enter='pop'] { animation: ds-enter-pop var(--ds-duration-spatial) var(--ds-ease-spatial) backwards; }
+  }
   ::view-transition-group(ds-sidebar), ::view-transition-group(ds-topbar), ::view-transition-group(ds-footer), ::view-transition-group(ds-nav), ::view-transition-group(ds-title) { z-index: var(--ds-z-nav); animation: none; }
   ::view-transition-old(ds-sidebar), ::view-transition-old(ds-topbar), ::view-transition-old(ds-footer), ::view-transition-old(ds-nav), ::view-transition-old(ds-title) { display: none; }
   ::view-transition-new(ds-sidebar), ::view-transition-new(ds-topbar), ::view-transition-new(ds-footer), ::view-transition-new(ds-nav), ::view-transition-new(ds-title) { animation: none; }

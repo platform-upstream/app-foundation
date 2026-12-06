@@ -13,7 +13,7 @@ import { viewTransition } from '../foundation/motion.js';
  *  page (IN_PAGE_SWITCH) at once. */
 function navigate(update: () => void, from: Element | null) {
   if (document.documentElement.dataset.labVt !== 'page' || from?.closest(IN_PAGE_SWITCH)) update();
-  else void viewTransition(update);
+  else void viewTransition(update, { kind: 'page' });
 }
 
 const CATEGORIES = [

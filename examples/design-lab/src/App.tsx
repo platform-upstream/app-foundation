@@ -62,7 +62,7 @@ export function App() {
   const heroRef = useRef<HTMLHeadingElement>(null);
   const past = useScrolledPast(60, route);
   const logo = <Logo label={BRAND_NAMES[brand]}><Icon name={BRAND_LOGOS[brand]} /></Logo>;
-  const open = () => go('detail');
+  const open = () => go('detail', 'push');
   const title = routeTitle(brand, route);
   const isDetail = route === 'detail';
   const isForm = route === 'form';

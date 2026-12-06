@@ -210,6 +210,36 @@ the option off for the registry code may switch it on again.
     and a text action keeps the button's words.
   - Fields: a `<select>` in `.ds-field` has the text field's height on iOS too. Logo chips with
     `data-fill` keep their hairline frame over the picture.
+  - Hover and selection surface: 6 from the box's sides (was 4), 4 between rows, the group pads
+    2 so the first and last surface sit 6 from the box's top and bottom too; its radius is the
+    box's minus 6 (medium 4, sharp 2, soft 8). Content does not move. The unread dot in a row is
+    6 (`--ds-row-dot-size`).
+  - Row leads that fill the row (calendar leaf, page preview, initials, `IconChip` md/lg) keep
+    the same air to that surface on every side (`--ds-lead-air` = lead inset − hover inset, 10):
+    the row pads 14 above and below the lead (a calendar row grows from 68 to 76), and a wrapped
+    row keeps the lead at its top. A brand that makes every icon chip 40
+    (`--ds-ichip-size: var(--ds-ichip-size-md)`) sets the same for all rows:
+    `--ds-lead-block: calc(var(--ds-lead-air) + var(--ds-hover-inset-block)); --ds-lead-align:
+    start`. New audit rule `ds-lead-air` (side and top air of a lead 36 px or higher differ by
+    more than 2 px).
+  - Text actions side by side: 16 px from text to text, their hover surfaces at least 8 apart,
+    the first on the text edge (`Row actions`, `.ds-row-actions`). New audit rule `ds-action-gap`
+    finds an app's own action rows that glue them together.
+  - Navigation motion by kind: `viewTransition(update, { kind })` with `kind` `'tab'` (default),
+    `'segment'`, `'page'`, `'push'` or `'pop'`. A tab, segment or page switch on touch has no view
+    transition (it switches at once; the dock and head stay painted). A push or pop on touch and
+    in WebKit lets only the incoming page enter (`data-motion-enter` on `.app-shell-main`, no
+    snapshot); elsewhere a short cross-fade. `transitionMode(kind, env)` tells which. Call sites
+    that pass nothing keep working as `'tab'`. Apps pass `'push'` when opening a detail and
+    `'pop'` on back.
+  - Sheets: `.ds-sheet__body` never scrolls sideways (`overflow-x: hidden`). New audit rule
+    `ds-sheet-overflow` (an open sheet whose body is wider than its box).
+  - `designAudit({ ignore })` no longer ignores elements inside an open dialog (O7): an ignored
+    page region that holds an open sheet is still audited inside the sheet.
+  - `TextAction` forwards its ref (`HTMLElement`: the button or the link).
+  - On a desktop with top navigation (`data-ds-nav='top'`, 900 and wider) `--ds-sticky-top` is 0.
+  - Profile menu: a second tap on its trigger closes it on touch too (the scrim no longer closes
+    it on pointerdown so that the tap reopens it).
   - Phone audit: `designAudit({ ignore })` now leaves the ignored elements out of the `ds-*` rules
     too (an initial in a small circle of the app's own).
   - Breakpoints: an app's own breakpoints for "the shell has a sidebar" move to 900 (or
