@@ -106,6 +106,7 @@
     { "module": "design", "source": "sources/design/components.css", "target": "src/foundation/design.css" },
     { "module": "design", "source": "sources/design/design-core.ts", "target": "src/foundation/design-core.ts" },
     { "module": "design", "source": "sources/design/icons.ts", "target": "src/foundation/design-icons.ts" },
+    { "module": "design", "source": "sources/design/icons.LICENSE.txt", "target": "src/foundation/design-icons.LICENSE.txt" },
     { "module": "design", "source": "sources/design/Design.tsx", "target": "src/foundation/Design.tsx" },
     { "module": "design", "source": "sources/design/DesignShell.tsx", "target": "src/foundation/DesignShell.tsx" },
     { "module": "design", "source": "sources/design/DesignKit.tsx", "target": "src/foundation/DesignKit.tsx" },
