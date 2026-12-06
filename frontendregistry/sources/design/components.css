@@ -554,6 +554,9 @@
   .ds-field__select > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ds-field__select .ds-i { width: var(--ds-icon-sm); height: var(--ds-icon-sm); color: var(--ds-color-text-muted); }
   /* Slider: track 4, thumb 28, the filled part in the app colour (--ds-range 0..1 set by Slider) */
+  /* Number fields without the desktop spin buttons (iOS has none; the unit sits at the end). */
+  .ds-field input[type='number'] { -moz-appearance: textfield; appearance: textfield; }
+  .ds-field input[type='number']::-webkit-inner-spin-button, .ds-field input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   .ds-field input[type='range'] { --ds-fill-to: calc(var(--ds-range, 0) * 100%); display: block; width: 100%; height: var(--ds-target); margin: 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer; }
   .ds-field input[type='range']::-webkit-slider-runnable-track { height: var(--ds-slider-track); border-radius: var(--ds-radius-full); background: linear-gradient(to right, var(--ds-color-indicator) var(--ds-fill-to), var(--ds-color-bg-fill) var(--ds-fill-to)); }
   .ds-field input[type='range']::-moz-range-track { height: var(--ds-slider-track); border-radius: var(--ds-radius-full); background: var(--ds-color-bg-fill); }
