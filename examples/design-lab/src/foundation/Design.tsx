@@ -208,15 +208,19 @@ export interface GroupProps {
   lead40?: boolean;
   /** Rows at least 60 high. */
   tall?: boolean;
+  /** The block's actions in a foot under the rows (from the text edge), for an action that does
+   *  not fit into the section head: e.g. a primary and a quiet button. */
+  foot?: ReactNode;
   label?: string;
   className?: string;
 }
 
 /** A calm surface of rows (a <ul>; Row renders the <li>). Nothing in a group is a card again. */
-export function Group({ children, flush, lead40, tall, label, className }: GroupProps) {
+export function Group({ children, flush, lead40, tall, foot, label, className }: GroupProps) {
   return (
     <ul className={cx('ds-group', flush && 'ds-group--flush', tall && 'ds-group--60', className)} aria-label={label} data-lead40={lead40 ? '' : undefined}>
       {children}
+      {foot != null && <li className="ds-group__foot">{foot}</li>}
     </ul>
   );
 }
@@ -768,7 +772,10 @@ export function Slider({ label, value, min, max, step, onChange, valueText, help
 
 // ================================================================ Buttons
 
-export type ButtonVariant = 'primary' | 'ink' | 'secondary' | 'tinted' | 'quiet' | 'danger' | 'danger-quiet';
+/** primary: the main action (filled; the second accent with data-ds-accent2); text: a clear text
+ *  button with a line (the second action on a tinted tile). On a tinted surface (SuggestCard,
+ *  .ds-on-tint) a primary or tinted button is filled, a quiet or secondary one gets a line. */
+export type ButtonVariant = 'primary' | 'ink' | 'secondary' | 'tinted' | 'quiet' | 'text' | 'danger' | 'danger-quiet';
 
 type ButtonOwn = { variant?: ButtonVariant; size?: 'compact' | 'small'; block?: boolean; icon?: IconLike; busy?: boolean; children?: ReactNode };
 
@@ -796,6 +803,18 @@ export function TextAction({ icon, muted, inline, className, children, href, onC
   return href != null ? <a className={cls} href={href} onClick={onClick}>{inner}</a> : <button type="button" className={cls} onClick={onClick}>{inner}</button>;
 }
 
+/** A form's actions in a row: on a phone they share the width, from the tablet on they are as wide
+ *  as their words, at the end (`align="start"`: at the start). */
+export function ButtonRow({ children, align = 'end', className }: { children: ReactNode; align?: 'start' | 'end'; className?: string }) {
+  return <div className={cx('ds-buttonrow', align === 'start' && 'ds-buttonrow--start', className)}>{children}</div>;
+}
+
+/** Fields side by side: the fields of a row share their top edge (label, field and help each on a
+ *  row of their own), a help text under one moves nothing; one under the other on a phone. */
+export function FieldRow({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cx('ds-fieldrow', className)}>{children}</div>;
+}
+
 /** Detail pages: a slot above (what comes next) and two or three buttons, in the AppShell footer.
  *  `phoneOnly`: from the desk breakpoint the foot disappears; the page shows the same actions in
  *  its head (TopBar `tools`, Hero `actions`). */
@@ -815,8 +834,10 @@ export function Badge({ count, label, tone }: { count: number; label: string; to
   return <span className={cx('ds-badge', tone && `ds-badge--${tone}`)} role="img" aria-label={label}>{count > 99 ? '99+' : count}</span>;
 }
 
-export function Status({ tone, icon, children }: { tone?: 'accent' | Tone; icon?: IconLike; children: ReactNode }) {
-  return <span className="ds-status" data-tone={tone}>{renderIcon(icon)}{children}</span>;
+/** A state in its colour (dot or icon and words). `pill`: tinted in that colour, no frame (a
+ *  detail's state in its head); never a frame, which reads as a button. */
+export function Status({ tone, icon, pill, children }: { tone?: 'accent' | Tone; icon?: IconLike; pill?: boolean; children: ReactNode }) {
+  return <span className={cx('ds-status', pill && 'ds-status--pill')} data-tone={tone}>{renderIcon(icon)}{children}</span>;
 }
 
 export function Stamp({ tone, children }: { tone?: 'accent' | Tone; children: ReactNode }) {
@@ -1322,6 +1343,9 @@ export interface TableColumn<R> {
   num?: boolean;
   /** Text that may wrap (a description). */
   wrap?: boolean;
+  /** The column's width from the tokens (--ds-col-*); without it the column shares the rest.
+   *  Fixed widths make two tables of one kind line up. */
+  width?: 'date' | 'amount' | 'short' | 'medium';
 }
 
 /** A table in a box (wide screens; a phone shows the same data as rows). The head stays in view
@@ -1330,6 +1354,7 @@ export function Table<R>({ columns, rows, rowKey, label, onRow, className }: { c
   return (
     <div className={cx('ds-table-wrap', className)}>
       <table className="ds-table" aria-label={label}>
+        <colgroup>{columns.map((c) => <col key={c.id} data-width={c.width} />)}</colgroup>
         <thead>
           <tr>{columns.map((c) => <th key={c.id} scope="col" data-num={c.num ? '' : undefined}>{c.head}</th>)}</tr>
         </thead>
@@ -1360,10 +1385,11 @@ export function SplitView({ list, detail, detailOnly, label, variant = 'narrow',
 /** An overview or a detail with facts: the main column and a side column (--ds-aside-w, 360) from
  *  the split breakpoint, one column below it (the side column under the main). Leave `aside` out
  *  when it has nothing: the main column then takes the whole width. `start`: the side column on
- *  the left (372; Omni today). */
-export function PageLayout({ main, aside, start, className }: { main: ReactNode; aside?: ReactNode; start?: boolean; className?: string }) {
+ *  the left (372; Omni today). `variant="detail"`: the reading column at its measure (72ch) and a
+ *  wider facts column (360 to 520). */
+export function PageLayout({ main, aside, start, variant = 'overview', className }: { main: ReactNode; aside?: ReactNode; start?: boolean; variant?: 'overview' | 'detail'; className?: string }) {
   return (
-    <div className={cx('ds-layout', start && 'ds-layout--start', className)}>
+    <div className={cx('ds-layout', start && 'ds-layout--start', variant === 'detail' && 'ds-layout--detail', className)}>
       <div className="ds-layout__main">{main}</div>
       {aside != null && <aside className="ds-layout__aside">{aside}</aside>}
     </div>

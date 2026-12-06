@@ -213,7 +213,8 @@ export interface TabBarProps {
   /** The nav's accessible name. */
   label: string;
   items: TabItem[];
-  /** The id of the active tab; null when a page under More is open (see `more.active`). */
+  /** The id of the active tab; null (or an id no tab has) when a page under More is open: the More
+   *  tab is then marked active (or say so with `more.active`). */
   current: string | null;
   /** The More tab (opens MoreSheet); leave out when More opens from the avatar. */
   more?: { label: string; icon?: IconLike; onClick: () => void; active?: boolean; badge?: { count: number; label: string; dot?: boolean } };
@@ -230,11 +231,13 @@ export function TabBar({ label, items, current, more, onReselect, variant, link,
   const nav = useRef<HTMLElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const barStyle = useTokenTabbarStyle(nav, variant);
-  const activeKey = more?.active ? '__more' : current;
+  // A page from the More sheet (no tab of its own): More is the active tab
+  const moreActive = Boolean(more && (more.active ?? !items.some((t) => t.id === current)));
+  const activeKey = moreActive ? '__more' : current;
   const { style, instant } = useSlidingIndicator(bar, '.ds-tab[aria-current="page"], .ds-tab[data-active]', barStyle === 'docked' ? null : activeKey);
   const hasLens = barStyle !== 'docked' && style.width != null;
   const tab = (t: TabItem) => {
-    const active = t.id === current && !more?.active;
+    const active = t.id === current && !moreActive;
     const inner = (
       <>
         <span className="ds-tab__icon nav-badge-anchor">
@@ -262,11 +265,11 @@ export function TabBar({ label, items, current, more, onReselect, variant, link,
   };
   return (
     <nav ref={nav} className={cx('ds-dock', className)} data-style={barStyle} aria-label={label}>
-      <div ref={bar} className="ds-tabbar" data-lens={hasLens ? '' : undefined}>
+      <div ref={bar} className="ds-tabbar" data-tabs={items.length + (more ? 1 : 0)} data-lens={hasLens ? '' : undefined}>
         {hasLens && <span className="ds-tabbar__lens" style={style} data-instant={instant ? '' : undefined} aria-hidden="true" />}
         {items.map(tab)}
         {more && (
-          <button type="button" className="ds-tab ds-tab--more" data-active={more.active ? '' : undefined} aria-current={more.active ? 'page' : undefined} aria-haspopup="dialog" onClick={more.onClick}>
+          <button type="button" className="ds-tab ds-tab--more" data-active={moreActive ? '' : undefined} aria-current={moreActive ? 'page' : undefined} aria-haspopup="dialog" onClick={more.onClick}>
             <span className="ds-tab__icon nav-badge-anchor">
               {renderIcon(more.icon ?? 'grid')}
               {more.badge && <NavBadge count={more.badge.count} label={more.badge.label} dot={more.badge.dot} />}
@@ -385,9 +388,14 @@ export function Sidebar({ label, brand, primary, sections, foot, link }: Sidebar
   useLayoutEffect(() => { applyPresets(); }, []);
   return (
     <nav className="ds-sidebar" aria-label={label}>
-      <div className="ds-sidebar__brand">{brand.logo}<span>{brand.name}</span></div>
-      {primary != null && <div className="ds-sidebar__primary">{primary}</div>}
-      {sections.map((s) => <SidebarGroup key={s.id} section={s} link={link} />)}
+      {/* Logo and main action stay on top, the foot (profile) at the bottom; the sections scroll */}
+      <div className="ds-sidebar__top">
+        <div className="ds-sidebar__brand">{brand.logo}<span>{brand.name}</span></div>
+        {primary != null && <div className="ds-sidebar__primary">{primary}</div>}
+      </div>
+      <div className="ds-sidebar__scroll">
+        {sections.map((s) => <SidebarGroup key={s.id} section={s} link={link} />)}
+      </div>
       {foot != null && <div className="ds-sidebar__foot">{foot}</div>}
     </nav>
   );

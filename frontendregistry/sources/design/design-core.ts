@@ -15,6 +15,10 @@ export const BRAND_KEYS = [
   '--brand-negative',
   '--brand-surface',
   '--brand-page',
+  '--brand-accent-2',
+  '--brand-on-accent-2',
+  '--brand-accent-2-dark',
+  '--brand-on-accent-2-dark',
   '--brand-core-dark',
   '--brand-on-core-dark',
   '--brand-text-dark',
@@ -47,6 +51,10 @@ export const BRAND_KEYS = [
   '--brand-density',
   '--brand-head',
   '--brand-nav',
+  '--brand-surfaces',
+  '--brand-sel',
+  '--brand-accent2',
+  '--brand-elevation',
   '--brand-content-max',
 ] as const;
 export type BrandKey = (typeof BRAND_KEYS)[number];
@@ -82,7 +90,7 @@ export function applyBrand(input: unknown, root: HTMLElement = document.document
   const keys = Object.keys(brand) as BrandKey[];
   for (const key of keys) root.style.setProperty(key, brand[key] as string);
   for (const [name, allowed] of Object.entries(PRESETS)) {
-    const value = brand[`--brand-${name}` as BrandKey];
+    const value = brand[PRESET_KEYS[name as keyof typeof PRESETS]];
     if (value && (allowed as readonly string[]).includes(value)) setPreset(root, name, value, allowed[0]);
   }
   // data-brand names the brand on the root (a "name" in the brand file, else the one already
@@ -93,11 +101,15 @@ export function applyBrand(input: unknown, root: HTMLElement = document.document
   return keys;
 }
 
-/** The presets a brand chooses (--brand-shape sharp|soft, --brand-list flat|grouped,
- *  --brand-density regular|compact, --brand-head outside|inside, --brand-nav side|top) as data-ds-* on `root`: CSS cannot switch token blocks on a
- *  variable's value in every browser, an attribute can. An attribute already written in
- *  index.html wins (pass `force` to overwrite it). */
-export const PRESETS = { shape: ['sharp', 'soft'], list: ['flat', 'grouped'], density: ['regular', 'compact'], head: ['outside', 'inside'], nav: ['side', 'top'] } as const;
+/** The presets a brand chooses as data-ds-* on `root` (the first value is the default and writes
+ *  no attribute): --brand-shape medium|sharp|soft, --brand-list flat|grouped, --brand-density
+ *  regular|compact, --brand-head outside|inside, --brand-nav side|top, --brand-surfaces v1|v2
+ *  (data-ds-surface), --brand-sel tint|bar, --brand-accent2 off|on, --brand-elevation
+ *  flat|raised. CSS cannot switch token blocks on a variable's value in every browser, an
+ *  attribute can. An attribute already written in index.html wins (pass `force` to overwrite it). */
+export const PRESETS = { shape: ['medium', 'sharp', 'soft'], list: ['flat', 'grouped'], density: ['regular', 'compact'], head: ['outside', 'inside'], nav: ['side', 'top'], surface: ['v1', 'v2'], sel: ['tint', 'bar'], accent2: ['off', 'on'], elevation: ['flat', 'raised'] } as const;
+/** The brand key of a preset: --brand-<name>, except surface (--brand-surface is the box colour). */
+export const PRESET_KEYS: Record<keyof typeof PRESETS, BrandKey> = { shape: '--brand-shape', list: '--brand-list', density: '--brand-density', head: '--brand-head', nav: '--brand-nav', surface: '--brand-surfaces', sel: '--brand-sel', accent2: '--brand-accent2', elevation: '--brand-elevation' };
 function setPreset(root: HTMLElement, name: string, value: string, standard: string): void {
   if (value === standard) root.removeAttribute(`data-ds-${name}`);
   else root.setAttribute(`data-ds-${name}`, value);
@@ -108,15 +120,16 @@ export function applyPresets(root: HTMLElement = document.documentElement, force
   const style = getComputedStyle(root);
   for (const [name, allowed] of Object.entries(PRESETS)) {
     if (!force && root.hasAttribute(`data-ds-${name}`)) continue;
-    const value = style.getPropertyValue(`--brand-${name}`).trim();
+    const value = style.getPropertyValue(PRESET_KEYS[name as keyof typeof PRESETS]).trim();
     if ((allowed as readonly string[]).includes(value)) setPreset(root, name, value, allowed[0]);
   }
 }
 
 /** The layout breakpoints in px, the same numbers as --ds-bp-* in tokens.css (a test checks):
  *  narrow phone below 360, tablet upright from 744, sidebar (desk) from 900, list beside detail
- *  (split) from 1024, wide from 1240, extra wide (gutter 24) from 1600. */
-export const BREAKPOINTS = { narrow: 360, tablet: 744, desk: 900, split: 1024, wide: 1240, xwide: 1600 } as const;
+ *  (split) from 1024, wide from 1240, extra wide (gutter 24) from 1600, huge (27", content 1760)
+ *  from 1920, full (content as wide as the window beside the sidebar) from 2400. */
+export const BREAKPOINTS = { narrow: 360, tablet: 744, desk: 900, split: 1024, wide: 1240, xwide: 1600, huge: 1920, full: 2400 } as const;
 export type Breakpoint = 'phone' | 'tablet' | 'desk' | 'split' | 'wide';
 /** The breakpoint a width falls in. */
 export function breakpointOf(width: number): Breakpoint {
@@ -194,11 +207,11 @@ export function lightness(c: string | RGBA): number {
 }
 
 /** The lightness step of a box over the page (positive when the box is lighter). The design
- *  language asks for at least 2.5 in light and 5 in dark (the box lighter than the page). */
+ *  language asks for at least 3.5 in light and 6 in dark (the box lighter than the page). */
 export function lightnessGap(box: string | RGBA, page: string | RGBA): number {
   return lightness(box) - lightness(page);
 }
-export const BOX_GAP = { light: 2.5, dark: 5 } as const;
+export const BOX_GAP = { light: 3.5, dark: 6 } as const;
 
 /** WCAG contrast ratio (1 to 21) of a foreground over a background; a translucent foreground is
  *  composited over the background first. */

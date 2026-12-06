@@ -66,8 +66,8 @@ func TestDesignComponentsUseTokensOnly(t *testing.T) {
 	for _, m := range regexp.MustCompile(`--ds-bp-(\w+):\s*(\d+)px;`).FindAllStringSubmatch(tokens, -1) {
 		bp[m[2]] = m[1]
 	}
-	if len(bp) != 6 {
-		t.Fatalf("expected six breakpoint tokens (narrow, tablet, desk, split, wide, xwide), got %v", bp)
+	if len(bp) != 8 {
+		t.Fatalf("expected eight breakpoint tokens (narrow, tablet, desk, split, wide, xwide, huge, full), got %v", bp)
 	}
 	// Container widths (--ds-cq-*): each is the sum of the columns it makes room for.
 	cq := map[string]bool{}

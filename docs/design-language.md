@@ -96,10 +96,12 @@ and font names):
 | `--brand-text` | core | needs ≥ 4.5:1 on page, surface and soft |
 | `--brand-indicator` | core | the core as a mark (dot, progress, tab underline, slider, chart series): ≥ 3:1 on page and surface (WCAG 1.4.11); a light core sets a darker one |
 | `--brand-soft`, `--brand-negative` | derived / neutral | optional |
-| `--brand-page`, `--brand-surface` | `#f6f7f9`, white | the page is a light tint, boxes are white with a hairline; the box must be at least 2.5 L* lighter than the page (dark: 5 L*), checked by the kit and the matrix (`lightnessGap`, `BOX_GAP` in `design-core.ts`) |
+| `--brand-page`, `--brand-surface` | `#f2f3f6`, white | the page is a light tint, boxes (and in v1 the sidebar) are white with a line; the box must be at least 3.5 L* lighter than the page (dark: 6 L*; defaults `#0b0c0f` / `#1c1d22`), checked by the kit and the matrix (`lightnessGap`, `BOX_GAP` in `design-core.ts`) |
+| `--brand-accent-2`, `--brand-on-accent-2` (+ `-dark`) | ink, white (dark: light ink, dark text) | second accent: the main action's surface (primary button, chosen chip, the main action on a tinted tile) once `--brand-accent2: on`; the app colour keeps logo, links, counts, marks and the active tab (Paper: black button, red accent) |
 | `--brand-ink`, `--brand-ink-muted`, `--brand-ink-subtle`, `--brand-line`, `--brand-fill`, `--brand-raised` | neutral greys | warm or cool neutrals of a brand (Omni: warm) |
 | `--brand-*-dark` | derived | `core`, `on-core`, `text`, `indicator`, `soft`, `negative`, `surface`, `page`, `ink*`, `line`, `fill`, `raised` for dark mode. A lighter dark tone for marks goes into `indicator-dark`; `core-dark` keeps white text on it at 4.5:1 |
-| `--brand-shape`, `--brand-list`, `--brand-density` | `sharp`, `flat`, `regular` | presets (below) |
+| `--brand-shape`, `--brand-list`, `--brand-density` | `medium`, `flat`, `regular` | presets (below) |
+| `--brand-surfaces`, `--brand-sel`, `--brand-accent2`, `--brand-elevation` | `v1`, `tint`, `off`, `flat` | presets (below) |
 | `--brand-head`, `--brand-nav`, `--brand-content-max` | `outside`, `side`, 1360 px | desktop presets (below) |
 | `--brand-font`, `--brand-font-display`, `--brand-font-numeric`, `--brand-font-adjust` | system stack | text, titles and hero figures, amounts (always tabular), `font-size-adjust` |
 | `--brand-tracking` | `-0.011em` | letter spacing of body text, fields and buttons (`--ds-text-tracking`): tight for SF and Inter; a face drawn with its own spacing sets `0` (Omni with Manrope, else words run together at 100 % zoom) |
@@ -155,11 +157,18 @@ from the CSS; the `Sidebar` calls it once; an attribute written in `index.html` 
 
 | Brand key | Attribute | Values (default first) |
 |---|---|---|
-| `--brand-shape` | `data-ds-shape` | `sharp` (group and field radius 6, button 4; owner decision for all apps), `soft` |
-| `--brand-list` | `data-ds-list` | `flat` (white box with hairline on the tinted page), `grouped` |
+| `--brand-shape` | `data-ds-shape` | `medium` (boxes, panels, tables, dialogs 10; buttons, fields, chips, segment, calendar sheet and icon chip 8; hover and chosen surface, tags 6; owner, round 2: "a bit more rounding"), `sharp` (6 / 4 / 4), `soft` (14 / 10 / 8). Tokens `--ds-radius-surface`, `-control`, `-field`, `-segment`, `-lead`, `-hover`, `-tag`, `-max`; the floating phone sheet stays 46 |
+| `--brand-list` | `data-ds-list` | `flat` (white box with a 1 px line on the tinted page), `grouped` |
 | `--brand-density` | `data-ds-density` | `regular`, `compact` |
 | `--brand-head` | `data-ds-head` | `outside` (section head above the box), `inside` (head in the box, desktop; Omni) |
 | `--brand-nav` | `data-ds-nav` | `side` (sidebar), `top` (a top bar on the content width; Omni) |
+| `--brand-surfaces` | `data-ds-surface` | `v1` (sidebar white, the box tone, with a 1 px line; main on the page tone; boxes white; owner decision), `v2` (sidebar on the page tone, main white, boxes white with their line). Below 900 both are the tinted page |
+| `--brand-sel` | `data-ds-sel` | `tint` (the chosen entry a soft brand tone, no ring), `bar` (plus a 3 px mark in the indicator at its start) |
+| `--brand-accent2` | `data-ds-accent2` | `off`, `on` (the main action in `--brand-accent-2`) |
+| `--brand-elevation` | `data-ds-elevation` | `flat` (the box line only), `raised` (plus a faint shadow, `0 1px 2px` 6 % and `0 1px 1px` 4 % ink, light mode only; in dark the box is lighter than the page instead) |
+
+The brand key of the surface preset is `--brand-surfaces` (plural): `--brand-surface` is the box
+colour. `PRESET_KEYS` in `design-core.ts` maps each preset to its key.
 
 There is no chip preset: chips follow `--ds-chip-*` tokens and the shape.
 
@@ -208,11 +217,11 @@ Every class works without React; the React components render exactly that markup
 | Area | React | Classes |
 |---|---|---|
 | Shell | `TopBar` (tools, actions), `LargeTitle`, `useLargeTitle`, `Logo`, `HeadButton`, `TabBar`, `MoreSheet`, `Sidebar`, `SidebarProfile` | `.ds-topbar`, `.ds-largetitle`, `.ds-dock` + `.ds-tabbar` + `.ds-tab`, `.ds-sidebar` |
-| Page | `PageLayout` (main, aside, start), `SplitView` (narrow, wide), `Table`, `useBreakpoint` | `.ds-layout`, `.ds-split`, `.ds-cols`, `.ds-table`, `.ds-form-col`, `.ds-measure`, `.ds-stack`, `.ds-desk-only`, `.ds-phone-only` |
-| Lists | `Group`, `Row` (swipe, actions, after, more, `endAction`, `check`, `toggle`, `selected`), `SectionHead` (count, info, action, total, fold), `MonthHead`, `DayHead`, `KeyValue` | `.ds-group`, `.ds-row`, `.ds-section`, `.ds-monthhead`, `.ds-dayhead`, `.ds-kv` |
+| Page | `PageLayout` (main, aside, start, `variant="detail"`), `SplitView` (narrow, wide), `Table` (column `width`), `useBreakpoint` | `.ds-layout`, `.ds-split`, `.ds-cols`, `.ds-table`, `.ds-form-col`, `.ds-measure`, `.ds-stack`, `.ds-desk-only`, `.ds-phone-only` |
+| Lists | `Group` (`foot`), `Row` (swipe, actions, after, more, `endAction`, `check`, `toggle`, `selected`), `SectionHead` (count, info, action, total, fold), `MonthHead`, `DayHead`, `KeyValue` | `.ds-group`, `.ds-row`, `.ds-section`, `.ds-monthhead`, `.ds-dayhead`, `.ds-kv` |
 | Figures | `Amount`, `StatBand`, `Figure` (label, inline period, value), `Spark`, `Progress`, `Hero` | `.ds-amount`, `.ds-stats`, `.ds-figure`, `.ds-spark`, `.ds-progress`, `.ds-hero` |
-| Marks | `IconChip`, `Initials`, `Avatar`, `Badge`, `Status`, `Stamp`, `Icon`, `CalendarLead`, `PageLead` | `.ds-ichip`, `.ds-initials`, `.ds-avatar`, `.ds-badge`, `.ds-status`, `.ds-stamp`, `.ds-datelead`, `.ds-pagelead` |
-| Input | `Button`, `ButtonLink`, `TextAction`, `Field`, `TextArea`, `SelectField`, `Slider`, `Segment` (inline), `ViewSwitch` (segment on a phone, text tabs beside the sidebar), `Search`, `ChipRow` + `Chip`, `Tabs` | `.ds-btn`, `.ds-field`, `.ds-segment`, `.ds-search`, `.ds-chips`, `.ds-tabs` |
+| Marks | `IconChip`, `Initials`, `Avatar`, `Badge`, `Status` (`pill`), `Stamp`, `Icon`, `CalendarLead`, `PageLead` | `.ds-ichip`, `.ds-initials`, `.ds-avatar`, `.ds-badge`, `.ds-status`, `.ds-stamp`, `.ds-datelead`, `.ds-pagelead` |
+| Input | `Button` (`variant="text"`), `ButtonRow`, `ButtonLink`, `TextAction`, `Field`, `FieldRow`, `TextArea`, `SelectField`, `Slider`, `Segment` (inline), `ViewSwitch` (segment on a phone, text tabs beside the sidebar), `Search`, `ChipRow` + `Chip`, `Tabs` | `.ds-btn`, `.ds-buttonrow`, `.ds-field`, `.ds-fieldrow`, `.ds-segment`, `.ds-search`, `.ds-chips`, `.ds-tabs` |
 | Overlays | `Sheet`, `ListSheet`, `ContextMenu`, `InfoTip`, `Toasts`, `ActionBar` | `.ds-sheet`, `.ds-menu`, `.ds-popover`, `.ds-toasts`, `.ds-actionbar` |
 | AI and states | `KiPlace`, `SuggestCard`, `EmptyState`, `Skeleton`, `SkeletonGroup`, `Prose` | `.ds-ki`, `.ds-suggest`, `.ds-empty`, `.ds-skel` |
 
@@ -235,12 +244,54 @@ Rules the components keep:
 - Rows: the lead starts at `--ds-lead-inset`, every row of a group shares one text edge, separators
   start there; hover, pressed and focus are one inset surface over the whole entry (row, action
   line, end button), hover only with a mouse; a chevron only with `more` or `chevron`.
-- Section heads are 28 px high with or without an action (`--ds-section-head`). A fold chevron
-  follows the title, so the title stays on the content edge.
+- Section heads are as high as their compact action (`--ds-section-head` = `--ds-control-sm`: 36
+  on touch, 28 with a mouse) with or without one, and keep `--ds-section-to-group` (12) to their
+  box, so a head button never sits on the box. The head never wraps: the title takes the rest and
+  wraps inside itself, the end (count, sum, action) keeps its width; title, count and sum share a
+  baseline. An action that does not fit beside title and count goes into the box's foot
+  (`Group foot`: e.g. "Take as focus" filled and "Adjust" quiet, Omni today) or becomes a round
+  `HeadButton`. A filled button (`primary`, `ink`, `tinted`) in a section head is drawn as
+  `secondary`: no main button in a head. A fold chevron follows the title, so the title stays on
+  the content edge.
 - Row weights are tokens: `--ds-row-title-weight` (500), `--ds-row-title-weight-unread` (600),
-  `--ds-row-subtitle-weight` and `--ds-row-meta-weight` (400); Omni sets 700 / 600. The chosen
-  entry (`selected`) is the soft tone with a ring inside the hover surface (`--ds-selected-ring`,
-  `--ds-selected-ring-color`; Omni: 1.5 px ink); an unread dot sits between that ring and the lead.
+  `--ds-row-subtitle-weight` and `--ds-row-meta-weight` (400); Omni sets 700 / 600.
+- Hover, chosen, focus (round 2): hover is a neutral 4 % (dark 6 %) surface, inset 4 on all four
+  sides with the hover radius, only with a mouse; the chosen entry (`selected`) is a soft brand
+  tone (`--ds-color-bg-selected`, 70 % of `--brand-soft` in the surface) without a ring; with
+  `data-ds-sel="bar"` a 3 px mark at its start. The ring belongs to keyboard focus
+  (`:focus-visible`) only. The separators above and below a chosen entry step aside. An app may
+  still set a ring (`--ds-selected-ring`, `--ds-selected-ring-color`); an unread dot sits between
+  the surface's edge and the lead. Sources: Apple HIG, focus and selection (a highlight in lists,
+  a ring for fields) https://developer.apple.com/design/human-interface-guidelines/focus-and-selection ;
+  web.dev, style focus (`:focus-visible`) https://web.dev/articles/style-focus ; Red Hat,
+  focus indicators https://ux.redhat.com/foundations/interactions/focus-indicators/ .
+- Titles never hyphenate (`hyphens: manual` on page, section, row and detail titles): "Wasser-
+  gebühren" breaks at its own hyphen or not at all.
+- Box in a box (a group, key-value or table in a panel or in a split detail): the inner box takes
+  the page tone (`--ds-color-bg-nested`) with the box line, the same L* step as a box on the page,
+  never a third tone.
+- At most two surface tones on a screen (page tone and box white); a tinted tile (AI suggestion)
+  is an accent inside a box, never a third ground. The collapsed header band is opaque in the page
+  tone with a hairline (no glass, nothing shows through), like the docked tab bar.
+- Buttons on a tinted surface (`SuggestCard`, any `.ds-on-tint`): the main action filled in
+  `--ds-color-primary` with its text colour (a tinted button would vanish in the tile), the second
+  a clear text button (`variant="text"`: ink, semibold, a 1 px line in the brand tone); the tile
+  itself has a 1 px line in the brand tone (`--ds-color-line-tint`). The matrix checks button to
+  tile ≥ 1.3:1 and text AA.
+- Forms: `FieldRow` puts fields side by side (columns from `--ds-fieldrow-min` 220, one under the
+  other below that): label, field and help each sit on a row of their own (CSS subgrid), so the
+  fields of a row share their top edge and a help text under one of them moves nothing. A textarea
+  keeps 12 inside on all sides. `ButtonRow` holds a form's actions: on a phone they share the width,
+  from the tablet on they are as wide as their words, at the end. From the tablet on no button
+  in the content is full width (`block` is a phone thing; the action foot ends on the right).
+  Sources: Carbon forms (labels on top) https://carbondesignsystem.com/components/form/usage/ ;
+  PatternFly form guidelines (helper text with its input)
+  https://v5-archive.patternfly.org/components/forms/form/design-guidelines ; Volvo input fields
+  (top labels let side-by-side fields line up) https://designsystem.volvocars.com/web/components/input-fields/design/ .
+- Status: `Status pill` is a tinted pill in the status colour without a frame (a detail's state);
+  a frame (`Stamp`) reads as a button and is only for a stamp.
+- Tables lay out fixed: `TableColumn.width` (`date` 112, `amount` 128, `short` 120, `medium` 180,
+  tokens `--ds-col-*`) goes into a `<colgroup>`; two tables of one kind (December, October) line up.
 - Below 360 px a row's end column takes a third (`--ds-row-end-max-narrow`) and a title gets three
   lines, so a title wraps before it is cut.
 - Figures: a stat label never hyphenates (`hyphens: manual`); a figure's tools (inline segment)
@@ -274,10 +325,13 @@ Owner rule: buttons are not lined up in different ways.
 Owner decision: the bottom bar is docked for every brand (like the large shopping apps); the
 glass capsule stays available as an option but is not used.
 
-- `docked` (default): opaque surface over the full width, a hairline on top, 50 px plus the home
-  indicator (`--ds-tabbar-docked-height` + `env(safe-area-inset-bottom)`); icons 26 px and outlined
-  (`--ds-tab-docked-icon`), labels 11/600 (`--ds-tab-docked-label`, fixed: like iOS the bar does
-  not grow with text +2), inactive muted, active in the brand's text tone with a 3 px mark at the
+- `docked` (default): opaque surface over the full width, a hairline on top, 56 px plus the home
+  indicator (`--ds-tabbar-docked-height` + `env(safe-area-inset-bottom)`); the icon sits 8 under the
+  hairline (`--ds-tab-docked-pad-top`; round 2: it looked squeezed at the top); icons 26 px and
+  outlined (`--ds-tab-docked-icon`), labels 12/600 (`--ds-tab-docked-label`), 13 with four tabs or
+  fewer (`--ds-tab-docked-label-few`, `TabBar` writes `data-tabs`), fixed: like iOS the bar does
+  not grow with text +2. A page from the More sheet marks More as active (`current` is no tab's
+  id, or `more.active`). Inactive muted, active in the brand's text tone with a 3 px mark at the
   top edge over the icon (`--ds-tab-docked-mark-height`, colour `--ds-tab-docked-mark` = the
   indicator); the label may use the whole tab width. Side padding is
   `max(--ds-tabbar-docked-pad-inline, env(safe-area-inset-left/right))`. Two marks at an icon,
@@ -312,10 +366,15 @@ measured against the current apps):
 
 - Breakpoints (tokens `--ds-bp-*`, JS `BREAKPOINTS`): 360 narrow, 744 tablet (centred column 720,
   sheets as dialogs), 900 desk (sidebar or top bar, page head with actions, no tab bar), 1024 split
-  (side column, list beside detail), 1240 wide, 1600 xwide. Container widths `--ds-cq-aside` 800 and `--ds-cq-aside-start` 812 (on `.ds-content`) are the column sums the side column needs.
+  (side column, list beside detail), 1240 wide, 1600 xwide, 1920 huge, 2400 full. Container widths `--ds-cq-aside` 800 and `--ds-cq-aside-start` 812 (on `.ds-content`) are the column sums the side column needs.
 - **Content edge A** = sidebar + `--ds-page-pad` (24 at 900–1239, 32, 40 from 1600). Title, tabs,
   figures and boxes all start on A; content up to `--brand-content-max` (1360), the rest of the
   window stays free on the right (not centred, so the edge does not move with the window).
+- **Wide screens** (27", round 2): from 1920 the content grows to `--ds-content-max-huge` (1760),
+  from 2400 it takes the whole width beside the sidebar (`--ds-content-max-full`); more width means
+  more columns (`.ds-cols` adds a column per 420, an overview's main column grows), reading text
+  keeps its measure (`.ds-measure`, `.ds-prose`). The matrix checks at 2560×1440 that the content
+  takes at least 85 % beside the sidebar.
 - **Page head**: title 28 in a 56 px head, actions on the right (text buttons, one kind).
 - **Overview**: `PageLayout` main `1fr` + side column `--ds-aside-w` (360), gap `--ds-gutter`
   (20, 24 from 1600), from 1024 once the main keeps a 420 column beside it (`.ds-content` is the
@@ -335,12 +394,24 @@ measured against the current apps):
   radius). One presentation per page: a month shown as a table shows its older months as tables
   too, with the same unit.
 - **Detail in a split**: `Hero actions` puts the detail's buttons on the right of its head.
+- **Detail page** (round 2): the page's actions sit at the title block (`Hero actions`, standard
+  height `--ds-control-lg`; beside the sidebar the title column is only as wide as the title, at
+  most the measure, so the actions follow it instead of the window edge); `PageLayout
+  variant="detail"` gives a reading column (`--ds-measure`) and a wider facts column (360 to
+  `--ds-aside-detail-max` 520); the state as `Status pill`.
 - **Form**: `.ds-form-col` 760 from A; save in the page head on a desktop, in the action bar on a
   phone.
-- **Sidebar**: 240 (220 at 900–1239), on the page tone with a hairline; the chosen entry is a white
-  surface with a hairline and the icon in the brand colour; text 15; counts are small pills sized
-  to the number. Every destination is an entry (no More button); the person's row at the bottom
-  (`SidebarProfile`) opens profile and appearance.
+- **Sidebar**: 240 (220 at 900–1239). Surface v1 (default, owner decision): white (the box tone)
+  with a 1 px line in the box line colour (`--ds-sidebar-line`), so it stands clearly off the
+  tinted main without a third tone; the chosen entry in the soft brand tone. v2: the page tone,
+  the chosen entry white with a hairline. Text 16, icons 20 (`--ds-sidebar-text`,
+  `--ds-sidebar-icon`); counts are small pills sized to the number. Logo and main action stay on
+  top (`.ds-sidebar__top`), the person's row at the bottom (`.ds-sidebar__foot`,
+  `SidebarProfile`), only the sections between them scroll (`.ds-sidebar__scroll`). Every
+  destination is an entry (no More button). Sources: SAP Fiori sidebar (the list scrolls between
+  a fixed header and footer)
+  https://www.sap.com/design-system/fiori-design-ios/v25-8/components/navigation-and-search/sidebar/usage ;
+  NN/g sticky headers https://www.nngroup.com/articles/sticky-headers/ .
 - **Top bar** (`--brand-nav: top`, Omni): a floating bar 64 high, 16 from the top, on the content
   width (Omni 1376), centred, hairline instead of a shadow; tabs as pills, the chosen one
   `--ds-nav-active-bg`/`-fg`/`-icon` (Omni: ink pill with the amber icon).

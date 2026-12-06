@@ -15,7 +15,7 @@ matrix: `examples/design-lab/`.
 
 Apps build with `build.cssTarget: ['safari17.5', 'chrome123', 'firefox120']` (keeps `light-dark()`),
 put their brand file in `@layer design.brand` and pick presets with `--brand-shape/-list/-density/
--head/-nav` (attributes `data-ds-*`, see the docs).
+-head/-nav/-surfaces/-sel/-accent2/-elevation` (attributes `data-ds-*`, see the docs).
 
 Changing it: values only in `tokens.css` (every literal once, in the base level), components read
 semantic and component tokens only; `frontendregistry/design_test.go` checks both, the Node tests

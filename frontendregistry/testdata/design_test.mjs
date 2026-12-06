@@ -63,23 +63,29 @@ const { formatAmount, amountTone, MASKED_AMOUNT, sanitizeBrand, applyBrand, BRAN
   applyBrand({ '--brand-shape': 'soft', '--brand-list': 'flat', '--brand-density': 'huge' }, root2);
   attrs.delete('data-brand');
   assert.deepEqual([...attrs], [['data-ds-shape', 'soft']]);
+  // Round 2 presets: medium is the standard shape; --brand-surfaces (not the colour --brand-surface)
+  // writes data-ds-surface; sel, accent2 and elevation by their own keys
+  applyBrand({ '--brand-shape': 'medium', '--brand-surfaces': 'v2', '--brand-surface': '#ffffff', '--brand-sel': 'bar', '--brand-accent2': 'on', '--brand-elevation': 'raised' }, root2);
+  attrs.delete('data-brand');
+  assert.deepEqual(Object.fromEntries(attrs), { 'data-ds-surface': 'v2', 'data-ds-sel': 'bar', 'data-ds-accent2': 'on', 'data-ds-elevation': 'raised' });
 }
 
 // Breakpoints and the box-over-page lightness step (Kit and matrix check)
 {
   const { BREAKPOINTS, breakpointOf, lightness, lightnessGap, BOX_GAP } = core;
-  assert.deepEqual(BREAKPOINTS, { narrow: 360, tablet: 744, desk: 900, split: 1024, wide: 1240, xwide: 1600 });
+  assert.deepEqual(BREAKPOINTS, { narrow: 360, tablet: 744, desk: 900, split: 1024, wide: 1240, xwide: 1600, huge: 1920, full: 2400 });
   assert.equal(breakpointOf(320), 'phone');
   assert.equal(breakpointOf(820), 'tablet');
   assert.equal(breakpointOf(1180), 'split');
   assert.equal(breakpointOf(1440), 'wide');
   assert.equal(Math.round(lightness('#ffffff')), 100);
   assert.equal(Math.round(lightness('#000000')), 0);
-  assert.ok(lightnessGap('#ffffff', '#f6f7f9') >= BOX_GAP.light, 'white box on the default page');
-  assert.ok(lightnessGap('#ffffff', '#f7f6f2') >= BOX_GAP.light, 'white box on the warm page');
-  assert.ok(lightnessGap('#1a1b1f', '#0d0e11') >= BOX_GAP.dark, 'dark box over the dark page');
-  assert.ok(lightnessGap('#31312f', '#262624') >= BOX_GAP.dark, 'warm dark box');
-  assert.ok(lightnessGap('#30302e', '#262624') < BOX_GAP.dark, 'the old warm dark box was too close');
+  assert.ok(lightnessGap('#ffffff', '#f2f3f6') >= BOX_GAP.light, 'white box on the default page');
+  assert.ok(lightnessGap('#ffffff', '#f3f1ea') >= BOX_GAP.light, 'white box on the warm page');
+  assert.ok(lightnessGap('#ffffff', '#f6f7f9') < BOX_GAP.light, 'the old default page was too close (owner, round 2)');
+  assert.ok(lightnessGap('#1c1d22', '#0b0c0f') >= BOX_GAP.dark, 'dark box over the dark page');
+  assert.ok(lightnessGap('#31312f', '#232321') >= BOX_GAP.dark, 'warm dark box');
+  assert.ok(lightnessGap('#31312f', '#262624') < BOX_GAP.dark, 'the old warm dark pair was too close');
 }
 
 // Contrast: WCAG ratios and the palette promise of the docs (Paper, Finance, Omni in light).

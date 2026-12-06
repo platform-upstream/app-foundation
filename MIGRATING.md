@@ -56,25 +56,39 @@ pin bump.
   - Build target: `light-dark()` must reach the browser, or `data-theme` on an element (a dark
     preview, the kit) has no effect. In `vite.config.ts`: `build: { cssTarget: ['safari17.5',
     'chrome123', 'firefox120'] }` (the lab's config is the reference).
-  - Look presets: sharp corners and flat lists with hairlines are the default; the softer look is
-    `data-ds-shape="soft"`, `data-ds-list="grouped"` (also `data-ds-density="compact"`) on
+  - Look presets: medium corners (boxes 10, controls 8, hover 6) and flat lists with hairlines
+    are the default; `data-ds-shape="sharp"` (6 / 4) or `"soft"` (14 / 10), `data-ds-list="grouped"`
+    (also `data-ds-density="compact"`) on
     `<html>` in index.html, or the brand keys `--brand-shape`, `--brand-list`, `--brand-density`
     for a platform at run time (`applyBrand` maps them to the attributes; `applyPresets()` reads
     them from the brand file). There is no chip preset: chips follow the `--ds-chip-*` tokens.
+    Further presets, each with its brand key: `data-ds-surface="v2"` (`--brand-surfaces`, the
+    sidebar on the page tone and the main white; default `v1`: sidebar white, main tinted, boxes
+    white), `data-ds-sel="bar"` (`--brand-sel`, a 3 px mark on the chosen entry),
+    `data-ds-accent2="on"` (`--brand-accent2`, the main action in `--brand-accent-2`, default the
+    ink), `data-ds-elevation="raised"` (`--brand-elevation`, a faint box shadow in light mode,
+    `--ds-box-shadow`). `PRESETS` and `PRESET_KEYS` in `design-core.ts` list them.
   - Desktop presets: `--brand-head: inside` (`data-ds-head`, section heads inside their box from
     900 px), `--brand-nav: top` (`data-ds-nav`, a top bar instead of the sidebar) and
     `--brand-content-max` (the content width beside the sidebar, default 1360). Omni sets `inside`,
     `top` and 1376 px.
   - Page and box: the page has a light tint (`--ds-color-bg-page`, per app `--brand-page` and
-    `--brand-page-dark`), boxes are white with a hairline (`--ds-color-bg-surface`, in dark lighter
-    than the page). Control heights come from `--ds-control-lg` and `--ds-control-sm`; controls on
+    `--brand-page-dark`), boxes are white with a 1 px line (`--ds-color-bg-surface`, in dark lighter
+    than the page). The box is at least 3.5 L* lighter than the page, 6 in dark (`BOX_GAP`); the kit
+    and the lab matrix check it per brand, so a brand page like `#f7f6f2` (3.1) needs a deeper tone. Control heights come from `--ds-control-lg` and `--ds-control-sm`; controls on
     one page share one, buttons included (page head, top bar, detail head and everything beside
     the sidebar `lg`; only the phone's `ActionBar` keeps `--ds-control-xl`).
   - Type: `--brand-tracking` (default -0.011em) is the body letter spacing; a face with its own
     spacing sets 0 (Omni, Manrope). Row weights are component tokens: `--ds-row-title-weight`,
     `--ds-row-title-weight-unread`, `--ds-row-subtitle-weight`, `--ds-row-meta-weight` (Omni
-    700 / 700 / 600 / 600); the chosen entry's ring is `--ds-selected-ring` and
-    `--ds-selected-ring-color` (Omni: `--ds-border-mark` in `--ds-color-text`).
+    700 / 700 / 600 / 600). The chosen entry is a soft brand tone without a ring (the ring is
+    keyboard focus); an app may still set `--ds-selected-ring` and `--ds-selected-ring-color`.
+  - Building blocks for forms and details: `FieldRow` (fields side by side, aligned by subgrid),
+    `ButtonRow` (a form's actions; from 744 px as wide as their words, at the end), `Button
+    variant="text"`, `Group foot` (an action under the box instead of a crowded head), `Status
+    pill`, `PageLayout variant="detail"`, `TableColumn.width` (fixed table layout). A filled button
+    in a section head is drawn as secondary; on a `SuggestCard` the main action is
+    `variant="primary"`. Breakpoints `huge` 1920 and `full` 2400 widen the content on large screens.
   - Section heads are in ink by default (`--ds-section-color: var(--ds-color-text)`); an app that
     wants them in its colour sets `var(--ds-color-text-accent)`.
   - theme-color: `<meta name="theme-color" content="…" data-light="…" data-dark="…"
