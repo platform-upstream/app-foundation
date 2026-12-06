@@ -112,7 +112,7 @@ func TestProfileButtonTargetAndName(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	compact := regexp.MustCompile(`\.pf-card\.pf-compact \{[^}]*padding: (\d+)px`).FindStringSubmatch(string(css))
+	compact := regexp.MustCompile(`\.pf-card\.pf-compact \{[^}]*padding: (?:var\(--ds-space-\d+, )?(\d+)px`).FindStringSubmatch(string(css))
 	if compact == nil {
 		t.Fatal("no padding on .pf-card.pf-compact")
 	}

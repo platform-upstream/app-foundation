@@ -119,6 +119,20 @@ function systemDark(): boolean {
   return typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
+/** The app's default while the person has not chosen: <html data-theme> in index.html, which
+ *  profile-theme.js keeps in data-theme-default ("system" is auto); else auto. */
+function themeDefault(): Theme {
+  return typeof document === 'undefined' ? 'auto' : asTheme(document.documentElement.dataset.themeDefault);
+}
+
+function storedTheme(): string | null {
+  try {
+    return typeof localStorage === 'undefined' ? null : localStorage.getItem(THEME_KEY);
+  } catch {
+    return null; // storage blocked
+  }
+}
+
 interface Ctx {
   profile: Profile | undefined;
   error: string;
@@ -141,7 +155,8 @@ const ProfileContext = createContext<Ctx | null>(null);
 /** Loads /api/me once and provides the profile, the language and t(). The language is the person's
  *  setting, else the browser's; it is cached locally so the first paint is already right.
  *  themes: the app has a dark look; <html data-theme="light|dark"> then follows the person's choice
- *  (settings.extra.theme, else the system), and the menu offers it. */
+ *  (settings.extra.theme, else the app's default from index.html, else the system), and the menu
+ *  offers it. profile-theme.js sets color-scheme from data-theme. */
 export function ProfileProvider({ messages, children, base = '/api/me', themes = false }: { messages: Messages; children: ReactNode; base?: string; themes?: boolean }) {
   const [profile, setProfile] = useState<Profile>();
   const [error, setError] = useState('');
@@ -171,23 +186,36 @@ export function ProfileProvider({ messages, children, base = '/api/me', themes =
   const lang = stored || browserLanguage();
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
 
-  const [theme, setTheme] = useState<Theme>(() => asTheme(typeof localStorage === 'undefined' ? '' : localStorage.getItem(THEME_KEY)));
-  useEffect(() => { if (profile) setTheme(asTheme(profile.settings.extra.theme)); }, [profile]);
+  // The person's choice (stored locally for profile-theme.js, the server's settings win once
+  // loaded); without one the app's default, and nothing is stored, so the next first paint uses
+  // the default again. color-scheme is profile-theme.js's: it follows data-theme.
+  const [chosen, setChosen] = useState(() => storedTheme() !== null);
+  const [theme, setTheme] = useState<Theme>(() => { const s = storedTheme(); return s === null ? themeDefault() : asTheme(s); });
+  useEffect(() => {
+    if (!profile) return;
+    const v = profile.settings.extra.theme;
+    setChosen(v !== undefined);
+    setTheme(v === undefined ? themeDefault() : asTheme(v));
+  }, [profile]);
   useEffect(() => {
     if (!themes) return;
-    localStorage.setItem(THEME_KEY, theme);
+    try {
+      if (chosen) localStorage.setItem(THEME_KEY, theme);
+      else localStorage.removeItem(THEME_KEY);
+    } catch {
+      // storage blocked: the choice lasts for this page
+    }
     const root = document.documentElement;
     const apply = () => {
       const dark = theme === 'dark' || (theme === 'auto' && systemDark());
       root.dataset.theme = dark ? 'dark' : 'light';
-      root.style.colorScheme = dark ? 'dark' : 'light';
     };
     apply();
     if (theme !== 'auto' || typeof matchMedia === 'undefined') return;
     const mq = matchMedia('(prefers-color-scheme: dark)');
     mq.addEventListener('change', apply);
     return () => mq.removeEventListener('change', apply);
-  }, [themes, theme]);
+  }, [themes, theme, chosen]);
 
   const saveSettings = useCallback(async (s: Settings) => {
     const r = await fetch(`${base}/settings`, {
@@ -381,11 +409,15 @@ export interface MenuSection { title?: string; items: MenuItem[] }
 /** One of the person's other apps (GET {base}/apps; anything but 200 hides the list). */
 export interface OtherApp { key: string; name: string; url: string; color?: string }
 
+// An app without a colour of its own gets a data colour of the design module (--ds-color-data-1…8,
+// with its ink), else one of these.
 const TONES = ['#C2185B', '#2F7D8C', '#6B8F5E', '#E0A21B', '#3C6FD1', '#8C6A4A', '#D2453A', '#4E7A63', '#B8478A', '#E8622F'];
-function tone(key: string): string {
+function tone(key: string): CSSProperties {
   let h = 0;
   for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return TONES[h % TONES.length]!;
+  const i = h % TONES.length;
+  const slot = (i % 8) + 1;
+  return { background: `var(--ds-color-data-${slot}, ${TONES[i]})`, color: `var(--ds-color-data-${slot}-on, #fff)` };
 }
 
 function useOtherApps(open: boolean): OtherApp[] | undefined {
@@ -521,7 +553,7 @@ export function ProfileMenu({ sections = [], compact = false, apps = true }: { s
                 <div className="pf-apps">
                   {others.map((a) => (
                     <a key={a.key} className="pf-app" href={a.url}>
-                      <span className="pf-app-ic" style={{ background: a.color || tone(a.key) }} aria-hidden="true">{a.name.trim().charAt(0).toUpperCase()}</span>
+                      <span className="pf-app-ic" style={a.color ? { background: a.color } : tone(a.key)} aria-hidden="true">{a.name.trim().charAt(0).toUpperCase()}</span>
                       <span className="pf-app-name">{a.name}</span>
                     </a>
                   ))}
