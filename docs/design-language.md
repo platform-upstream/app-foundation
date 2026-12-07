@@ -643,6 +643,8 @@ Built from existing blocks, no component of their own:
   the line height for type size N; `--ds-stroke-*` are unitless SVG stroke widths;
   `--ds-duration-instant` is 1 ms, a press state also needs `transition: none`.
 - **CSS from JS**: `import './x.css'` cannot take `layer()`; wrap the file in `@layer legacy {}`.
+- **Context rules**: a new rule scoped to a context (`.ds-content :is(…)`) takes the context in
+  `:where()`, so later media rules with plain selectors still win over it.
 - **Logo**: a module icon keeps its strokes; `.ds-logo--fill` (or an `<svg>` without `ds-i`)
   fills.
 - **Image as row lead**: `IconChip logo={<img …/>} logoFill` (an app's own thumbnail lead goes).

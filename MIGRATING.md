@@ -387,7 +387,8 @@ the option off for the registry code may switch it on again.
     `apps` is ignored. How an app adds it (also an app without `profile` today):
     1. Dockerfile: add `profile` to the `frontend-registry check … -modules` line (it brings
        `design`), sync; backend: mount the Go package `profile` at `/api/me` (`profile.New`
-       with the app's store; `Lookup` for the directory person and photo).
+       with the app's store; `Lookup` for the directory person and photo). A Dockerfile whose
+       check stage copies single folders also copies the new `public/profile-theme.js`.
     2. `index.html`: `<script src="/profile-theme.js"></script>` in `<head>` before the
        stylesheets when the app offers light and dark; `main.tsx` imports
        `./foundation/profile.css` after `design.css`.

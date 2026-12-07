@@ -28,6 +28,8 @@ A pin bump is `go get -tool github.com/platform-upstream/app-foundation/cmd/fron
 lists missing or changed registry-owned files. `sync` is the explicit replacement operation; review
 its diff because it overwrites selected registry-owned source. Selecting `template` automatically
 includes its dependencies `pwa`, `pwa-shell`, `touch` and `motion`. With no module list, every module is selected.
+`template` belongs to `install` only: `sync` with `template` in the list replaces the app's own entry
+files (`App.tsx`, `main.tsx`, `index.html`). `check` and `sync` take the Dockerfile's module list.
 All reads and writes are anchored to the requested real directory, reject symlink parents, and use
 root-confined atomic replacement, so a consumer-tree symlink cannot redirect output elsewhere.
 
