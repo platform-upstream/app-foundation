@@ -30,10 +30,10 @@ async function report(findings: Finding[]) {
   expect(findings, formatFindings(findings)).toEqual([]);
 }
 
-async function audit(page: Page, info: TestInfo, query: string) {
+async function audit(page: Page, info: TestInfo, query: string, skip: string[] = []) {
   const errors = watchErrors(page);
   await open(page, query);
-  const found = await auditPage(page, designAudit({ axe: AXE_PROJECTS.has(info.project.name) ? {} : false, skip: touch(info) ? [] : ['tap-target'] }));
+  const found = await auditPage(page, designAudit({ axe: AXE_PROJECTS.has(info.project.name) ? {} : false, skip: [...(touch(info) ? [] : ['tap-target']), ...skip] }));
   await report([...found, ...errors()]);
 }
 
@@ -81,7 +81,8 @@ for (const brand of BRANDS) {
   for (const route of ['home', 'list', 'form'] as const) {
     for (const theme of ['light', 'dark'] as const) {
       test(`audit bar=${bar} ${brand}/${route}/${theme}`, async ({ page }, info) => {
-        await audit(page, info, `brand=${brand}&route=${route}&theme=${theme}&bar=${bar}`);
+        // The capsule is glass by choice: an app that picks it skips ds-no-glass
+        await audit(page, info, `brand=${brand}&route=${route}&theme=${theme}&bar=${bar}`, bar === 'capsule' ? ['ds-no-glass'] : []);
       });
     }
   }
@@ -200,6 +201,56 @@ test('design rules keep to the audit\'s ignore: an app\'s own mark (an initial i
   const options = { axe: false as const, skip: ['tap-target', 'layout-shift', 'covered-target', 'ds-overlap', 'ds-page-margin'] };
   expect(ours(await auditPage(page, designAudit(options))).length, 'found without ignore').toBeGreaterThan(0);
   expect(ours(await auditPage(page, designAudit({ ...options, ignore: '.app-mark' }))), 'left out with ignore').toEqual([]);
+});
+
+test('sheets are opaque by default, glass only with data-ds-sheet="glass" (audit ds-no-glass on an open sheet)', async ({ page }) => {
+  await open(page, 'brand=paper&route=home&theme=light&sheet=more');
+  await page.waitForSelector('dialog.ds-sheet[open]');
+  const options = { axe: false as const, skip: ['tap-target', 'layout-shift', 'covered-target', 'ds-overlap'] };
+  const glass = async () => (await auditPage(page, designAudit(options))).filter((f) => f.check === 'ds-no-glass');
+  const look = () => page.evaluate(() => {
+    const cs = getComputedStyle(document.querySelector('dialog.ds-sheet[open]')!);
+    return { filter: cs.backdropFilter || 'none', bg: cs.backgroundColor };
+  });
+  const solid = await look();
+  expect(solid.filter, 'no blur behind the sheet').toBe('none');
+  expect(solid.bg, 'an opaque fill').not.toMatch(/\/\s*0?\.\d|rgba\(/);
+  expect(await glass()).toEqual([]);
+  await page.evaluate(() => document.documentElement.setAttribute('data-ds-sheet', 'glass'));
+  const g = await look();
+  expect(g.filter).not.toBe('none');
+  const found = await glass();
+  expect(found.map((f) => f.detail).join(' | ')).toMatch(/backdrop-filter/);
+  expect(found.map((f) => f.detail).join(' | ')).toMatch(/opaque: the page shows through/);
+});
+
+test('a long child never widens a .ds-stack; a wrapped row subtitle takes more lines; a disabled segment is faded', async ({ page }) => {
+  await open(page, 'brand=paper&route=home&theme=light');
+  const r = await page.evaluate(() => {
+    const content = document.querySelector('.ds-content')!;
+    const stack = document.createElement('div');
+    stack.className = 'ds-stack';
+    stack.innerHTML = '<div><div style="display:flex"><span style="white-space:nowrap">' + 'Eine sehr lange Zusammenfassung '.repeat(12) + '</span></div></div>';
+    content.prepend(stack);
+    const list = document.createElement('ul');
+    list.className = 'ds-group';
+    list.innerHTML = '<li><div class="ds-row ds-row--nolead"><span class="ds-row__body"><span class="ds-row__title"><span>Regel</span></span><span class="ds-row__subtitle ds-row__subtitle--wrap"><span>' + 'Fleisch oder Salat mit Protein, Beilage halbieren. '.repeat(12) + '</span><span>täglich</span></span></span></div></li>';
+    content.prepend(list);
+    const seg = document.createElement('div');
+    seg.className = 'ds-segment';
+    seg.setAttribute('aria-disabled', 'true');
+    content.prepend(seg);
+    const sub = list.querySelector('.ds-row__subtitle')!;
+    return {
+      stackWidth: stack.firstElementChild!.getBoundingClientRect().width, contentWidth: content.getBoundingClientRect().width,
+      subLines: sub.getBoundingClientRect().height / parseFloat(getComputedStyle(sub).lineHeight),
+      segOpacity: getComputedStyle(seg).opacity,
+    };
+  });
+  expect(r.stackWidth, 'the stack child keeps the content width').toBeLessThanOrEqual(r.contentWidth + 0.5);
+  expect(Math.round(r.subLines), 'subtitleWrap: up to three lines').toBeGreaterThanOrEqual(2);
+  expect(Math.round(r.subLines)).toBeLessThanOrEqual(3);
+  expect(parseFloat(r.segOpacity)).toBeLessThan(1);
 });
 
 test('an app\'s own overlay under the shell is caught (ds-overlay); a top-layer dialog or a body portal passes', async ({ page }, info) => {

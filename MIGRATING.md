@@ -306,6 +306,31 @@ the option off for the registry code may switch it on again.
     (`data-label` on `.ds-tab__label`, audit `ds-tab-shift`). An app's own bold-tab rule (the
     directory app's `.ds-dock .ds-tab__label` in `web/src/app.css`) goes; an app that renders its
     own tab labels adds `data-label` with the word.
+  - Sheets are opaque: `dialog.ds-sheet` has no `backdrop-filter` and a solid fill
+    (`--ds-glass-alpha-sheet` 100 %, `--ds-glass-filter-sheet: none`, a plain shadow with a
+    hairline). Glass is the preset `--brand-sheet: glass` (`data-ds-sheet="glass"` on `<html>`).
+    An app that switched the glass off by hand (`--ds-glass-filter-sheet: none`,
+    `--ds-glass-alpha-sheet: var(--ds-alpha-100)` in its brand file) drops those lines. New audit
+    rule `ds-no-glass`: a visible element with a `backdrop-filter`, or an open sheet, dialog or
+    `[aria-modal]` layer with a translucent fill; give the phone audit at least one route with an
+    open sheet. An app on glass sheets or the tab capsule (`--brand-tabbar-style: capsule`) skips
+    the rule.
+  - Small additions: `Row subtitleWrap` (the subtitle wraps up to `--ds-row-subtitle-lines`, 3,
+    instead of shortening; replaces an app's own `white-space: normal` on `.ds-row__subtitle`);
+    `Row external` and `TextAction external` (with `href`: a new tab, `rel="noopener
+    noreferrer"`, an arrow at the end; `TextAction` also takes `target` and `rel`), replacing a
+    raw `<a className="ds-textaction" target="_blank">` or a `link` callback that only added
+    `target`; `Segment disabled` (the choice shows, not changeable) and `options[].disabled`,
+    `options[].testId`; `.ds-stack > *` has `min-width: 0` (an app's own rule for it goes).
+  - `Sheet` renders its body and foot only while open (and until the `<dialog>` has closed): a
+    form in a sheet starts fresh on each opening, a page no longer builds all its sheets up
+    front. A sheet that must keep its input between openings takes `keepMounted`; an app's
+    wrapper that passed children only while open can go.
+  - Worth knowing (no change in the module): `--ds-size-full` is the pill radius (999px), not
+    100 %; for a full width write `100%`. `--ds-stroke-*` are unitless SVG stroke widths (no
+    `px`). `Row check` is a task (the title is struck through once checked); for an option that
+    is on or off use `Row toggle`. `PageTopBar mode="large"` hides the bar, Back included, until
+    the title collapses: a sub-page with `back` takes `mode="bar"`.
   - Side columns beside the wider sidebar: `PageLayout` puts its side column beside the main
     from a content width of 820 (`--ds-cq-aside`, was 800; 832 for `start`), so the main holds
     the narrowest table (date + title 200 + amount); a detail fills its reading column first

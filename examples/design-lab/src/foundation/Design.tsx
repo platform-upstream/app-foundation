@@ -319,6 +319,9 @@ export interface RowProps {
   title: ReactNode;
   /** One line under the title; an array joins with " · " and only the last part shortens. */
   subtitle?: ReactNode | ReactNode[];
+  /** The subtitle wraps instead of shortening (a sentence, a reason, a rule): up to
+   *  `--ds-row-subtitle-lines` lines (3), the parts flow inline with " · ". */
+  subtitleWrap?: boolean;
   lead?: ReactNode;
   value?: ReactNode;
   valueTone?: Tone;
@@ -327,6 +330,9 @@ export interface RowProps {
   /** Anything at the end instead of value/meta (a switch, a button, a stamp). */
   end?: ReactNode;
   href?: string;
+  /** With `href`: opens in a new tab (target=_blank, rel=noopener noreferrer), an arrow at the end
+   *  instead of a chevron. */
+  external?: boolean;
   onClick?: () => void;
   /** A chevron at the end: only where it says "more of this" (the show-all row, a row that opens a
    *  list); off by default, on for `more`. */
@@ -334,7 +340,8 @@ export interface RowProps {
   /** One button at the row's end (a sibling of the row, never nested; same look in every group):
    *  a Button with size="small", variant secondary. The entry's hover covers it. */
   endAction?: ReactNode;
-  /** A check row: the row is a checkbox with the check in the lead column. */
+  /** A check row (a task): the row is a checkbox with the check in the lead column; a checked
+   *  title is struck through (done). For an option that is on or off use `toggle`. */
   check?: { checked: boolean; onChange: (checked: boolean) => void };
   /** A switch row: the row is a switch with the switch at the end. */
   toggle?: { checked: boolean; onChange: (checked: boolean) => void };
@@ -367,11 +374,11 @@ export interface RowProps {
 }
 
 export function Row(props: RowProps) {
-  const { title, subtitle, value, valueTone, meta, metaTone, href, unread, wrap, size, metaLine, expanded, actions, after, swipe, flush, more, link, className, id, endAction, check, toggle, selected } = props;
+  const { title, subtitle, subtitleWrap, external, value, valueTone, meta, metaTone, href, unread, wrap, size, metaLine, expanded, actions, after, swipe, flush, more, link, className, id, endAction, check, toggle, selected } = props;
   const lead = check ? <span className="ds-check" aria-hidden="true"><Icon name="check" /></span> : props.lead;
   const end = toggle ? <span className="ds-switch" aria-hidden="true"><span /></span> : props.end;
   const onClick = check ? () => check.onChange(!check.checked) : toggle ? () => toggle.onChange(!toggle.checked) : props.onClick;
-  const chevron = props.chevron ?? more === true;
+  const chevron = !(external && href != null) && (props.chevron ?? more === true);
   const subtitleParts = Array.isArray(subtitle) ? subtitle.filter((p) => p != null && p !== '') : subtitle != null ? [subtitle] : [];
   const rowClass = cx('ds-row', lead == null && 'ds-row--nolead', size && `ds-row--${size}`, metaLine != null && 'ds-row--grid', unread && 'ds-row--unread', more && 'ds-row--more', className);
   const content = (
@@ -383,7 +390,7 @@ export function Row(props: RowProps) {
           <span>{title}</span>
         </span>
         {subtitleParts.length > 0 && metaLine == null && (
-          <span className="ds-row__subtitle">{subtitleParts.map((p, i) => <span key={i}>{p}</span>)}</span>
+          <span className={cx('ds-row__subtitle', subtitleWrap && 'ds-row__subtitle--wrap')}>{subtitleParts.map((p, i) => <span key={i}>{p}</span>)}</span>
         )}
       </span>
       {end != null ? (
@@ -395,12 +402,13 @@ export function Row(props: RowProps) {
         </span>
       ) : null}
       {chevron && <Icon name="chevR" className="ds-row__chev" />}
+      {external && href != null && <Icon name="arrowUpRight" className="ds-row__chev" />}
       {metaLine != null && <span className="ds-row__meta-line">{subtitleParts.map((p, i) => <span key={i}>{p}</span>)}{metaLine}</span>}
     </>
   );
   let row: ReactNode;
   if (href != null && link) row = link({ href, className: rowClass, children: content });
-  else if (href != null) row = <a href={href} className={rowClass} id={id} onClick={onClick} aria-current={selected ? 'true' : undefined}>{content}</a>;
+  else if (href != null) row = <a href={href} className={rowClass} id={id} onClick={onClick} aria-current={selected ? 'true' : undefined} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>{content}</a>;
   else if (check || toggle) row = <button type="button" className={rowClass} id={id} role={check ? 'checkbox' : 'switch'} aria-checked={(check ?? toggle)!.checked} onClick={onClick}>{content}</button>;
   else if (onClick != null) row = <button type="button" className={rowClass} id={id} onClick={onClick} aria-expanded={expanded} aria-current={selected ? 'true' : undefined}>{content}</button>;
   else row = <div className={rowClass} id={id}>{content}</div>;
@@ -734,7 +742,8 @@ export function Tabs({ items, value, onChange, label, idBase, link }: { items: T
 }
 
 export interface SegmentProps<T extends string> {
-  options: Array<{ value: T; label: ReactNode }>;
+  /** `disabled` greys one option out (not choosable); `testId` lands on its button as data-testid. */
+  options: Array<{ value: T; label: ReactNode; disabled?: boolean; testId?: string }>;
   value: T;
   onChange: (value: T) => void;
   label: string;
@@ -745,10 +754,12 @@ export interface SegmentProps<T extends string> {
   inline?: boolean;
   /** Many options (up to 7): tighter, almost edge to edge below 360. */
   wide?: boolean;
+  /** The choice shows but cannot change (while a change is saved, for readers without the right). */
+  disabled?: boolean;
   className?: string;
 }
 
-export function Segment<T extends string>({ options, value, onChange, label, small, inline, wide, className }: SegmentProps<T>) {
+export function Segment<T extends string>({ options, value, onChange, label, small, inline, wide, disabled, className }: SegmentProps<T>) {
   const index = Math.max(0, options.findIndex((o) => o.value === value));
   const style: Vars = { '--ds-seg-n': options.length, '--ds-seg-i': index };
   const track = useRef<HTMLDivElement>(null);
@@ -772,10 +783,10 @@ export function Segment<T extends string>({ options, value, onChange, label, sma
     return () => ro.disconnect();
   }, [index, options.length]);
   return (
-    <div ref={track} className={cx('ds-segment', small && 'ds-segment--sm', inline && 'ds-segment--inline', wide && 'ds-segment--wide', className)} role="group" aria-label={label} style={style}>
+    <div ref={track} className={cx('ds-segment', small && 'ds-segment--sm', inline && 'ds-segment--inline', wide && 'ds-segment--wide', className)} role="group" aria-label={label} aria-disabled={disabled || undefined} style={style}>
       <span className="ds-segment__thumb" aria-hidden="true" />
       {options.map((o) => (
-        <button key={o.value} type="button" className="ds-segment__option" aria-pressed={o.value === value} onClick={() => onChange(o.value)}><span className="ds-segment__label">{o.label}</span></button>
+        <button key={o.value} type="button" className="ds-segment__option" aria-pressed={o.value === value} disabled={disabled || o.disabled} data-testid={o.testId} onClick={() => onChange(o.value)}><span className="ds-segment__label">{o.label}</span></button>
       ))}
     </div>
   );
@@ -1098,16 +1109,18 @@ export function ButtonLink({ variant = 'secondary', size, block, icon, className
   );
 }
 
-type TextActionOwn = { icon?: IconLike; muted?: boolean; inline?: boolean; className?: string; children: ReactNode; href?: string };
+type TextActionOwn = { icon?: IconLike; muted?: boolean; inline?: boolean; className?: string; children: ReactNode; href?: string;
+  /** With `href`: opens in a new tab (target=_blank, rel=noopener noreferrer) with a small arrow after the words. */
+  external?: boolean; target?: string; rel?: string };
 
 /** A text button in the brand colour (a link with `href`). Takes a button's attributes (disabled,
  *  type="submit", form, aria-*) and a ref (an anchor for a sheet or a menu): any element ref
  *  (`useRef<HTMLButtonElement>()` too). */
-export const TextAction = forwardRef<HTMLElement, TextActionOwn & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'>>(function TextAction({ icon, muted, inline, className, children, href, onClick, type = 'button', ...rest }, ref) {
+export const TextAction = forwardRef<HTMLElement, TextActionOwn & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'>>(function TextAction({ icon, muted, inline, className, children, href, onClick, type = 'button', external, target, rel, ...rest }, ref) {
   const cls = cx('ds-textaction', muted && 'ds-textaction--muted', inline && 'ds-textaction--inline', className);
-  const inner = <>{renderIcon(icon)}<span>{children}</span></>;
+  const inner = <>{renderIcon(icon)}<span>{children}</span>{external && href != null && <Icon name="arrowUpRight" className="ds-textaction__ext" />}</>;
   if (href != null) {
-    return <a ref={ref as Ref<HTMLAnchorElement>} className={cls} href={href} onClick={onClick as unknown as MouseEventHandler<HTMLAnchorElement>} {...(rest as AnchorHTMLAttributes<HTMLAnchorElement>)}>{inner}</a>;
+    return <a ref={ref as Ref<HTMLAnchorElement>} className={cls} href={href} target={target ?? (external ? '_blank' : undefined)} rel={rel ?? (external ? 'noopener noreferrer' : undefined)} onClick={onClick as unknown as MouseEventHandler<HTMLAnchorElement>} {...(rest as AnchorHTMLAttributes<HTMLAnchorElement>)}>{inner}</a>;
   }
   return <button ref={ref as Ref<HTMLButtonElement>} type={type} className={cls} onClick={onClick} {...rest}>{inner}</button>;
 });
@@ -1465,12 +1478,28 @@ export interface SheetProps {
   lead?: ReactNode;
   /** One line under the title. */
   subtitle?: ReactNode;
+  /** Keep the body and foot rendered while closed (a form that keeps its input between openings).
+   *  By default they render only while the sheet is open (and until its <dialog> has closed). */
+  keepMounted?: boolean;
   className?: string;
 }
 
-/** The glass sheet on the sheet module's <dialog> (focus, scroll lock, Escape, drag to close). */
-export function Sheet({ open, onClose, title, closeLabel, tall, children, foot, lead, subtitle, className }: SheetProps) {
+/** The sheet on the sheet module's <dialog> (focus, scroll lock, Escape, drag to close); opaque,
+ *  glass with data-ds-sheet="glass". */
+export function Sheet({ open, onClose, title, closeLabel, tall, children, foot, lead, subtitle, keepMounted, className }: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  // The content lives while the sheet is open and until the <dialog> has closed
+  const [shown, setShown] = useState(open);
+  if (open && !shown) setShown(true);
+  useEffect(() => {
+    const dialog = ref.current;
+    if (open || !dialog) return undefined;
+    if (!dialog.open) { setShown(false); return undefined; }
+    const closed = () => setShown(false);
+    dialog.addEventListener('close', closed, { once: true });
+    return () => dialog.removeEventListener('close', closed);
+  }, [open]);
+  const live = keepMounted || open || shown;
   const body = useRef<HTMLDivElement>(null);
   const titleId = useId();
   // A line under the head and over the foot only while the body scrolls under them; written to the
@@ -1508,8 +1537,8 @@ export function Sheet({ open, onClose, title, closeLabel, tall, children, foot, 
         ) : <h2 id={titleId} tabIndex={-1}>{title}</h2>}
         <button type="button" className="ds-sheet__close" aria-label={closeLabel} onClick={onClose}><Icon name="x" /></button>
       </header>
-      <div ref={body} className="ds-sheet__body">{children}</div>
-      {foot != null && <div className="ds-sheet__foot">{foot}</div>}
+      <div ref={body} className="ds-sheet__body">{live ? children : null}</div>
+      {foot != null && live && <div className="ds-sheet__foot">{foot}</div>}
     </dialog>
   );
 }
@@ -1831,6 +1860,64 @@ export function Stacks({ children, className, label }: { children: ReactNode; cl
       })}
     </div>
   );
+}
+
+// ================================================================ Settings
+
+/** The app's settings on one page (/settings), as iOS does: groups of rows under section heads,
+ *  one column at the reading measure. Groups in this order: the person (photo, name, account),
+ *  general (language, appearance), the app's own switches and choices, connections, pages below.
+ *  The profile menu keeps at most two quick switches and one entry to this page. */
+export function SettingsPage({ children, label, className }: { children: ReactNode; label?: string; className?: string }) {
+  return <div className={cx('ds-settings', className)} role={label ? 'group' : undefined} aria-label={label}>{children}</div>;
+}
+
+/** One group of settings: a section head over its rows, an optional note under the box. */
+export function SettingsGroup({ title, foot, children, id, className }: { title?: ReactNode; foot?: ReactNode; children: ReactNode; id?: string; className?: string }) {
+  return (
+    <section className={cx('ds-settings__group', className)} aria-labelledby={title != null && id ? id : undefined}>
+      {title != null && <SectionHead title={title} id={id} />}
+      <Group>{children}</Group>
+      {foot != null && <p className="ds-settings__foot">{foot}</p>}
+    </section>
+  );
+}
+
+interface SettingRowBase {
+  label: ReactNode;
+  /** One muted line under the label (what the setting does). */
+  hint?: ReactNode;
+  icon?: IconLike;
+}
+export type SettingRowProps = SettingRowBase & (
+  /** A switch: the whole row toggles it. */
+  | { kind: 'switch'; checked: boolean; onChange: (checked: boolean) => void }
+  /** Two or three short values side by side (Sprache: Auto, DE, EN). */
+  | { kind: 'segment'; value: string; options: Array<{ value: string; label: ReactNode }>; onChange: (value: string) => void; segmentLabel: string }
+  /** One of more values: the value at the end, a list sheet to pick from. */
+  | { kind: 'choice'; value: string; options: ListOption[]; onChange: (value: string) => void; closeLabel: string }
+  /** A page below (a connection, a sub-page) or elsewhere: the value at the end and a chevron. */
+  | { kind: 'link'; value?: ReactNode; href?: string; onClick?: () => void; link?: RowProps['link'] }
+);
+
+/** One setting as a row of a SettingsGroup. */
+export function SettingRow(props: SettingRowProps) {
+  const [open, setOpen] = useState(false);
+  const lead = props.icon != null ? <IconChip icon={props.icon} /> : undefined;
+  switch (props.kind) {
+    case 'switch':
+      return <Row title={props.label} subtitle={props.hint} lead={lead} wrap toggle={{ checked: props.checked, onChange: props.onChange }} />;
+    case 'segment':
+      return <Row title={props.label} subtitle={props.hint} lead={lead} wrap className="ds-setting--segment" end={<Segment inline label={props.segmentLabel} value={props.value} options={props.options} onChange={props.onChange} />} />;
+    case 'choice': {
+      const shown = props.options.find((o) => o.value === props.value)?.label ?? props.value;
+      // The sheet sits in the row's slot (inside its list item, not between the items)
+      const sheet = <ListSheet open={open} onClose={() => setOpen(false)} title={props.label} closeLabel={props.closeLabel} options={props.options} value={props.value} onChange={(v) => props.onChange(String(v))} />;
+      return <Row title={props.label} subtitle={props.hint} lead={lead} wrap value={shown} chevron onClick={() => setOpen(true)} after={open ? sheet : undefined} />;
+    }
+    default:
+      return <Row title={props.label} subtitle={props.hint} lead={lead} wrap value={props.value} chevron href={props.href} onClick={props.onClick} link={props.link} />;
+  }
 }
 
 /** Writes `attr` on the closest `selector` above `el` while mounted (structure as an attribute:

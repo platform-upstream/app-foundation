@@ -17,7 +17,7 @@ Moving an app onto it: `docs/design-language.md` "Migrating an app" and the v1.2
 | `design-check.mjs`, `design-codemod.mjs` | `scripts/design-check.mjs`, `scripts/design-codemod.mjs` |
 | `design-audit.ts` | `e2e/foundation/design-audit.ts` |
 
-Overlays of the app's own: `<dialog>.showModal()` or a body portal with `--ds-z-overlay` (layer table in the docs); the audit rule `ds-overlay` catches a shell part on top of an open overlay.
+Overlays of the app's own: `<dialog>.showModal()` or a body portal with `--ds-z-overlay` (layer table in the docs); the audit rule `ds-overlay` catches a shell part on top of an open overlay. Sheets are opaque; glass is the preset `--brand-sheet: glass`, and `ds-no-glass` reports a `backdrop-filter` or a translucent open layer.
 
 The files land in three folders (`src/foundation`, `scripts`, `e2e/foundation`): an image build
 that runs `frontend-registry check` needs all three in its context.

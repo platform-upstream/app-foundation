@@ -174,6 +174,7 @@ from the CSS; the `Sidebar` calls it once; an attribute written in `index.html` 
 | `--brand-sel` | `data-ds-sel` | `tint` (the chosen entry a soft brand tone, no ring), `bar` (plus a 3 px mark in the indicator at its start) |
 | `--brand-accent2` | `data-ds-accent2` | `off`, `on` (the main action in `--brand-accent-2`) |
 | `--brand-elevation` | `data-ds-elevation` | `flat` (the box line only), `raised` (plus a faint shadow, `0 1px 2px` 6 % and `0 1px 1px` 4 % ink, light mode only; in dark the box is lighter than the page instead) |
+| `--brand-sheet` | `data-ds-sheet` | `solid` (opaque sheet, no blur, a plain shadow and hairline), `glass` (the tint at 84 % over a 22 px blur, with sheen and edge; the system's reduced transparency and more contrast make it opaque again) |
 
 The brand key of the surface preset is `--brand-surfaces` (plural): `--brand-surface` is the box
 colour. `PRESET_KEYS` in `design-core.ts` maps each preset to its key.
@@ -527,6 +528,12 @@ inside the page is fragile: any ancestor that becomes a stacking context (a tran
 whatever its `z-index`, and a low `z-index` loses anyway. If it must be a plain fixed layer, render it into
 `document.body` (a portal) with `--ds-z-overlay`. The design audit checks every open dialog and
 `[aria-modal]` layer: no shell part may lie on top of it (`ds-overlay`).
+
+Sheets and dialogs are opaque: nothing shows through and nothing blurs behind them (the sheet's
+fill is the glass tint at 100 %, `--ds-glass-filter-sheet: none`). Glass is a brand choice, off
+by default: `--brand-sheet: glass` (preset `data-ds-sheet`) for translucent sheets, and the tab
+capsule. The audit rule `ds-no-glass` reports any visible `backdrop-filter` and an open sheet,
+dialog or `[aria-modal]` layer with a translucent fill; an app that chooses glass skips it.
 
 ### Desktop layout
 

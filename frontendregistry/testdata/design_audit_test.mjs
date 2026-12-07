@@ -58,7 +58,7 @@ async function run(html, viewport) {
 const options = design.designAudit({ skip: ['layout-shift'], controls: '.app-button' });
 assert.ok(options.skip.includes('small-text') && options.skip.includes('layout-shift'), 'the built-in small-text gives way to ds-small-text');
 assert.ok(options.controls.includes('.ds-chip') && options.controls.includes('.app-button'));
-assert.deepEqual(design.designRules().map((r) => r.name), ['ds-small-text', 'ds-text-inset', 'ds-overlap', 'ds-contrast', 'ds-page-margin', 'ds-head-overlap', 'ds-sheet-foot', 'ds-sheet-overflow', 'ds-field-overflow', 'ds-lead-air', 'ds-action-gap', 'ds-sidebar-cut', 'ds-tab-shift', 'ds-hover-radius', 'ds-head-actions', 'ds-section-proximity', 'ds-overlay']);
+assert.deepEqual(design.designRules().map((r) => r.name), ['ds-small-text', 'ds-text-inset', 'ds-overlap', 'ds-contrast', 'ds-page-margin', 'ds-head-overlap', 'ds-sheet-foot', 'ds-sheet-overflow', 'ds-field-overflow', 'ds-lead-air', 'ds-action-gap', 'ds-sidebar-cut', 'ds-tab-shift', 'ds-hover-radius', 'ds-head-actions', 'ds-section-proximity', 'ds-overlay', 'ds-no-glass']);
 assert.ok(!design.designAudit({ skip: ['ds-overlap'] }).platformRules.some((r) => r.name === 'ds-overlap'));
 
 for (const viewport of audit.PHONE_VIEWPORTS) {

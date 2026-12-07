@@ -73,6 +73,8 @@
   .ds-content > .ds-largetitle + :not(.ds-search, .ds-chips-wrap, .ds-tabs-wrap) { margin-top: var(--ds-largetitle-gap); }
   :is(.ds-group, .ds-kv, .ds-pane, .ds-table-wrap, .ds-ki, .ds-suggest, .ds-figure, .ds-cols, .ds-split, .ds-layout, .ds-stats, .ds-tabs-wrap, .ds-chips-wrap, .ds-search, .ds-segment, .ds-disclosure, .ds-disclosures) + :is(.ds-group, .ds-kv, .ds-pane, .ds-table-wrap, .ds-ki, .ds-figure, .ds-cols, .ds-split, .ds-layout, .ds-stats, .ds-segment, .ds-field, .ds-disclosure, .ds-disclosures) { margin-top: var(--ds-group-gap); }
   .ds-stack { display: grid; gap: var(--ds-stack-gap); }
+  /* A long summary, tab row or title never widens the page (grid items default to min-width: auto) */
+  .ds-stack > * { min-width: 0; }
   /* A box inside a box (a group in a panel, a table in a split detail): the page tone with the box
      line, so it stands off the outer white box by the same step as a box off the page (no third
      tone) */
@@ -313,7 +315,7 @@
     .ds-headbtn:active { transition: none; }
   }
 
-  /* ================= Sheet (glass, on the sheet module's <dialog>) ================= */
+  /* ================= Sheet (opaque; glass with data-ds-sheet="glass"; on the sheet module's <dialog>) ================= */
   dialog.ds-sheet {
     --ds-color-text-muted: var(--ds-glass-ink-2); --ds-color-text-subtle: var(--ds-glass-ink-2);
     inset: auto max(var(--ds-sheet-inset), env(safe-area-inset-right, 0px)) var(--ds-sheet-gap) max(var(--ds-sheet-inset), env(safe-area-inset-left, 0px));
@@ -451,6 +453,7 @@
   /* A text action: words in the link colour, a hover pill around them, a 44 target */
   .ds-textaction { position: relative; display: inline-flex; align-items: center; justify-content: flex-end; gap: var(--ds-space-6); min-width: var(--ds-target); min-height: var(--ds-target); padding: var(--ds-space-0) var(--ds-space-8); border-radius: var(--ds-radius-control); color: var(--ds-color-text-link); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); font-weight: var(--ds-weight-semibold); white-space: nowrap; }
   .ds-textaction .ds-i { width: var(--ds-icon-md); height: var(--ds-icon-md); stroke-width: var(--ds-stroke-firm); }
+  .ds-textaction .ds-textaction__ext { width: var(--ds-icon-sm); height: var(--ds-icon-sm); margin-inline-start: calc(-1 * var(--ds-space-2)); }
   .ds-textaction--inline { margin: 0; }
   .ds-textaction--muted { color: var(--ds-color-text-muted); }
   /* Month head: the level above day heads, sticky, without blur */
@@ -568,6 +571,10 @@
   .ds-row__subtitle > span + span::before, .ds-row__meta-line > span + span::before { content: '·'; margin-right: var(--ds-space-6); }
   .ds-row__meta-line > span:last-child:not(:first-child) { flex: 0 1 auto; min-width: 0; }
   .ds-row__subtitle .ds-i { width: var(--ds-icon-sm); height: var(--ds-icon-sm); }
+  /* subtitleWrap: a sentence that wraps (up to --ds-row-subtitle-lines), the parts inline with " · " */
+  .ds-row__subtitle--wrap { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--ds-row-subtitle-lines); white-space: normal; overflow-wrap: break-word; }
+  .ds-row__subtitle--wrap > span { display: inline; max-width: none; overflow: visible; }
+  .ds-row__subtitle--wrap > span + span::before { margin-left: var(--ds-space-6); }
   .ds-row__end { display: flex; flex-direction: column; align-items: flex-end; min-width: min-content; text-align: right; /* a cap never cuts a word or an amount */ }
   .ds-row__value { min-width: var(--ds-row-value-min); font-family: var(--ds-font-numeric); font-size: var(--ds-type-16); font-weight: var(--ds-weight-medium); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
   .ds-row__value[data-tone='positive'] { color: var(--ds-color-text-positive); }
@@ -780,6 +787,10 @@
   .ds-segment__label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
   .ds-segment__option:is([aria-pressed='true'], [aria-checked='true']) { font-weight: var(--ds-weight-semibold); color: var(--ds-segment-text); }
   .ds-segment__option:focus-visible { outline-offset: calc(-1 * var(--ds-border-2)); }
+  /* Disabled: the whole control (the choice stays readable) or one option */
+  .ds-segment[aria-disabled='true'] { opacity: var(--ds-ratio-disabled); }
+  .ds-segment__option:disabled { cursor: default; }
+  .ds-segment:not([aria-disabled='true']) .ds-segment__option:disabled { opacity: var(--ds-ratio-disabled); }
   .ds-segment--wide .ds-segment__option { padding: var(--ds-space-0) var(--ds-space-2); }
   /* On a phone the options share the width: little side padding, so "Übersicht" fits four to a 375 row */
   /* A phone: options size closer to their words (no "Übersi…" at 375), the outer text keeps 8 to the box */
@@ -1327,7 +1338,7 @@
     .ds-table tr[data-clickable]:hover > td::after { background: var(--ds-color-bg-hover); }
     .ds-table tr[data-clickable]:active > td::after { background: var(--ds-color-bg-pressed); }
     .ds-option:hover, .ds-tile:hover, .ds-headbtn:hover, .ds-back:hover, .ds-btn--quiet:hover, .ds-btn--danger-quiet:hover, .ds-textaction:hover, .ds-search__cancel:hover, .ds-sidebar__item:not([aria-current]):hover, .ds-sidebar__head:hover, .ds-sidebar__profile:hover, .ds-sheet__close:hover, .ds-menu__item:hover, .ds-fold:hover { background: var(--ds-color-bg-hover); }
-    .ds-tabs__tab:not([aria-selected='true'], [aria-current]):hover, .ds-segment__option:not([aria-pressed='true'], [aria-checked='true']):hover { color: var(--ds-color-text); }
+    .ds-tabs__tab:not([aria-selected='true'], [aria-current]):hover, .ds-segment__option:not([aria-pressed='true'], [aria-checked='true'], :disabled):hover { color: var(--ds-color-text); }
     /* A sidebar entry under the pointer reads clearly: ink and firmer (in a top bar ink only, its
        entries are as wide as their words) */
     .ds-sidebar__item:not([aria-current]):hover { color: var(--ds-color-text); }

@@ -38,7 +38,8 @@
    data-ds-surface="v1" (default: white sidebar, tinted main, white boxes) | "v2" (tinted
    sidebar, white main); data-ds-sel="tint" (default) | "bar" (a mark at the chosen entry);
    data-ds-accent2="on" (the main action in the second accent); data-ds-elevation="raised" (a
-   faint shadow under boxes, light mode only). They only change tokens. */
+   faint shadow under boxes, light mode only); data-ds-sheet="glass" (translucent sheets with a
+   blurred backdrop; the default sheet is opaque). They only change tokens. */
 @layer theme, base, foundation, design.tokens, design.brand, design.a11y, design.components;
 
 @layer design.tokens {
@@ -126,6 +127,7 @@
     --brand-sel: tint;                /* the chosen entry: tint (a soft brand tone) | bar (plus a mark at its start) */
     --brand-accent2: off;             /* off | on: the main action in --brand-accent-2 */
     --brand-elevation: flat;          /* flat (hairline only) | raised (a faint shadow under boxes in light mode) */
+    --brand-sheet: solid;             /* solid (opaque sheet, no blur; the standard) | glass (translucent, blurred backdrop) */
     --brand-list: flat;               /* flat (white box, hairline ring) | grouped (no ring, more air) */
     --brand-density: regular;         /* regular | compact */
     --brand-head: outside;            /* section heads beside the sidebar: outside the box (iOS) | inside the box (a panel head) */
@@ -241,7 +243,7 @@
     --ds-size-1376: 1376px;
     --ds-size-1600: 1600px;
     --ds-size-1760: 1760px;
-    --ds-size-full: 999px;
+    --ds-size-full: 999px; /* the pill radius, not a width: a full width is 100% */
     --ds-size-viewport: 100vw;
 
     /* Neutrals: light ramp (gray) and dark ramp (night) */
@@ -609,9 +611,9 @@
 
     /* Glass: only on the floating layer (tab capsule, collapsed header band, sheet) */
     --ds-glass-alpha: var(--ds-alpha-72);
-    --ds-glass-alpha-sheet: var(--ds-alpha-84);
+    --ds-glass-alpha-sheet: var(--ds-alpha-100); /* sheets are opaque; data-ds-sheet="glass" makes them translucent */
     --ds-glass-filter: var(--ds-raw-glass-filter);
-    --ds-glass-filter-sheet: var(--ds-raw-glass-filter-sheet);
+    --ds-glass-filter-sheet: none;
     --ds-glass-tint: light-dark(var(--ds-gray-0), var(--ds-night-glass));
     --ds-glass: color-mix(in srgb, var(--ds-glass-tint) var(--ds-glass-alpha), transparent);
     --ds-glass-band: var(--ds-color-bg-page);   /* the collapsed header band is opaque, like the docked tab bar */
@@ -620,7 +622,7 @@
     --ds-glass-ink: light-dark(var(--ds-gray-850), var(--ds-night-ink));
     --ds-glass-ink-2: light-dark(var(--ds-gray-750), var(--ds-night-ink-2));
     --ds-glass-float: var(--ds-raw-shadow-float);
-    --ds-glass-sheet-shadow: var(--ds-raw-glass-sheen), var(--ds-raw-glass-edge), var(--ds-raw-shadow-sheet);
+    --ds-glass-sheet-shadow: var(--ds-raw-shadow-sheet), 0 0 0 var(--ds-border-hair) var(--ds-color-line);
     --ds-glass-rim: var(--ds-raw-glass-rim);
     --ds-lens: color-mix(in srgb, var(--ds-color-accent-soft) var(--ds-alpha-94), transparent);
     --ds-lens-edge: var(--ds-raw-lens-edge);
@@ -725,6 +727,7 @@
     --ds-row-title-weight: var(--ds-weight-medium);
     --ds-row-title-weight-unread: var(--ds-weight-semibold);
     --ds-row-subtitle-weight: var(--ds-weight-regular);
+    --ds-row-subtitle-lines: 3;      /* Row subtitleWrap: lines before it shortens */
     --ds-row-meta-weight: var(--ds-weight-regular);
     /* The hover and selection surface: 6 from the box's sides (and, with the group's own padding, from
        its top and bottom), 4 above and below between rows; its radius is the box's minus 6 */
@@ -1010,6 +1013,12 @@
     --ds-color-text-on-primary: light-dark(var(--brand-on-accent-2), var(--brand-on-accent-2-dark));
   }
   :root[data-ds-elevation='raised'] { --ds-box-shadow: var(--ds-shadow-box); }
+  /* Glass sheets (opt-in): the tint at 84 % over a blurred backdrop, with sheen and edge */
+  :root[data-ds-sheet='glass'] {
+    --ds-glass-alpha-sheet: var(--ds-alpha-84);
+    --ds-glass-filter-sheet: var(--ds-raw-glass-filter-sheet);
+    --ds-glass-sheet-shadow: var(--ds-raw-glass-sheen), var(--ds-raw-glass-edge), var(--ds-raw-shadow-sheet);
+  }
   :root[data-ds-list='grouped'] {
     --ds-group-ring: none;
     --ds-group-gap: var(--ds-space-32);

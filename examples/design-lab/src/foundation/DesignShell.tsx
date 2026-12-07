@@ -70,7 +70,9 @@ export interface TopBarProps {
   title: ReactNode;
   /** From useLargeTitle (pages with a large title) or from the hero's position (detail pages). */
   collapsed?: boolean;
-  /** "bar": a detail page; the bar is always there, the title follows the hero (`titleFollows`). */
+  /** "bar": a detail page; the bar is always there, the title follows the hero (`titleFollows`).
+   *  "large" hides the whole bar, Back included, until the title collapses: a sub-page with `back`
+   *  takes "bar". */
   mode?: 'large' | 'bar';
   /** In bar mode: hide the title until `collapsed` (the hero title scrolled away). */
   titleFollows?: boolean;

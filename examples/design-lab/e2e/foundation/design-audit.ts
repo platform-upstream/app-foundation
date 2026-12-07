@@ -22,6 +22,9 @@
  *   ds-field-overflow a form field wider than its box (iOS date inputs)
  *   ds-overlay       an open dialog or [aria-modal] layer with a shell part (head, tab bar,
  *                    sidebar, footer) on top of it (elementFromPoint at the shell's parts)
+ *   ds-no-glass      glass: a visible element with a backdrop-filter, or an open sheet, dialog or
+ *                    [aria-modal] layer with a translucent fill (an app that chooses glass sheets
+ *                    or the tab capsule skips it)
  *   ds-lead-air      a row lead (36 px or higher) whose air to the hover/selection surface differs
  *                    left and top by more than 2 px
  *   ds-action-gap    two text actions side by side (no fill, no frame) closer than 16 px text to
@@ -588,6 +591,40 @@ export function designRules(ignore?: string): PlatformRule[] {
           }
         }
         for (const hit of hits) out.push({ check: name, selector: layer.tagName.toLowerCase() + (layer.className && typeof layer.className === 'string' ? '.' + layer.className.trim().split(/\s+/)[0] : ''), detail: `${hit} lies over the open overlay (use <dialog>.showModal() or a body portal with --ds-z-overlay)` });
+      }
+      return out;
+    }),
+    rule('ds-no-glass', ({ name, ignore }) => {
+      // No glass: no visible element blurs what lies behind it (backdrop-filter), and an open
+      // sheet, dialog or [aria-modal] layer is opaque (a translucent fill lets the page show
+      // through). A transparent wrapper is fine: its panel carries the surface.
+      const out: Finding[] = [];
+      const label = (el: Element) => el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/)[0] : '');
+      const alpha = (c: string) => {
+        if (!c || c === 'transparent') return 0;
+        const slash = c.match(/\/\s*([\d.]+)(%?)\s*\)$/);
+        if (slash) return parseFloat(slash[1] ?? '1') / (slash[2] ? 100 : 1);
+        const rgba = c.match(/^rgba\([^)]*,\s*([\d.]+)\)$/);
+        return rgba ? parseFloat(rgba[1] ?? '1') : 1;
+      };
+      const seen = new Set<string>();
+      for (const el of document.querySelectorAll<HTMLElement>('body *')) {
+        if (el.closest(ignore)) continue;
+        const cs = getComputedStyle(el);
+        const filter = cs.backdropFilter || (cs as unknown as Record<string, string>).webkitBackdropFilter || 'none';
+        if (filter === 'none' || !el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width < 1 || r.height < 1) continue;
+        const key = label(el);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push({ check: name, selector: key, detail: `backdrop-filter: ${filter} (glass); use an opaque surface` });
+      }
+      const layers = document.querySelectorAll<HTMLElement>('dialog[open], [aria-modal="true"], [role="dialog"], [role="alertdialog"]');
+      for (const layer of layers) {
+        if (layer.closest(ignore) || !layer.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+        const a = alpha(getComputedStyle(layer).backgroundColor);
+        if (a > 0 && a < 0.99) out.push({ check: name, selector: label(layer), detail: `the open layer's fill is ${Math.round(a * 100)} % opaque: the page shows through (glass)` });
       }
       return out;
     }),
