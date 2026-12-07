@@ -635,6 +635,10 @@ Built from existing blocks, no component of their own:
   `--ds-section-to-group`); an app wrapper with its own margin or `gap` doubles them.
 - **Segment widths**: on a phone a plain segment sizes its options by their words; `small` and
   `inline` options are equally wide.
+- **Segment as one control**: a plain segment fills its row on a phone (no wrapper that sizes it
+  to its content), stops at `--ds-segment-max` beside the sidebar; hairlines part the options
+  that are not chosen and the track has a fine ring; a number goes in `count` (muted, regular weight), not in
+  the label. `ds-segment-parts` checks the lines from three options on.
 - **Token traps**: `--ds-size-full` is the pill radius (999px), not 100 %; `--ds-leading-N` is
   the line height for type size N; `--ds-stroke-*` are unitless SVG stroke widths;
   `--ds-duration-instant` is 1 ms, a press state also needs `transition: none`.
@@ -653,6 +657,11 @@ Built from existing blocks, no component of their own:
 - **A sheet over a long list**: keep the page's element stable when the sheet opens (`useMemo`
   for the list, or the sheet's open state in a component of its own); otherwise each open
   re-renders every row. `showModal()` itself costs about 40 ms over 17 000 elements at 4x CPU.
+- **Account list** (Finanzguru-like): `Row lead={<LogoLead src=…/>}` for bank or shop logos of
+  any shape, the amount and a `Trend` pill at the end (on a phone stacked: amount over trend).
+  Green and red come from `--brand-positive`/`--brand-negative`; text uses the dark variants.
+- **Logo tile**: flat, `--brand-logo-field` and `--brand-logo-ink`; the app icon system's line
+  glyphs go in as they are.
 - **Settings choices**: `ProfileProvider language="de"` for an app in one language (no language
   row); without `themes` there is no appearance row. Both rows show by default.
 
@@ -772,7 +781,7 @@ everything outside an open modal are left out. Further rules: `ds-head-overlap`,
 `ds-section-proximity`, `ds-overlay` (a shell part over an open overlay), `ds-overlay-scroll`
 (an overlay that scrolls sideways, or with a scrollbar although its content fits the window),
 `ds-double-scroll` (two scrollbars on one box), `ds-segment-cut` (a segment option cut or
-outside its track), `ds-label-break` (a word in a label broken across lines), `ds-glued-text`
+outside its track), `ds-segment-parts` (three or more options without a line between two that are not chosen), `ds-text-on-image` (text over its row's own picture), `ds-label-break` (a word in a label broken across lines), `ds-glued-text`
 (two texts touching without a space), `ds-desktop-block` (see Desktop layout) and `ds-no-glass`.
 `ds-page-margin` also reports settings groups and boxes outside `.ds-content` that touch the
 window side on a phone; `ds-desktop-block` reports `.ds-settings` outside `.ds-content` and a
@@ -788,8 +797,8 @@ below, Account) of `SettingRow`s (`switch`, `segment` for two or three short val
 for more, a list sheet; `link` with a value and a chevron, `external` for a new tab). The
 `profile` module fills the person and general groups (`ProfileSettings`). The profile card sits
 at the bottom of the sidebar and, compact, in the phone's head; it opens a slim menu (the
-person, at most two quick switches, Settings, the account), 360 wide beside the card, a sheet on
-a phone, or links straight to the settings page.
+person, at most two quick switches, Settings, the account and "Abmelden" from `logoutHref`), 360
+wide beside the card, a sheet on a phone; a direct link to the settings page only with `logoutHref={false}` and nothing else.
 
 **Kit**: `<DesignKit logo={…} />` on a `/_kit` route shows every block, the app's palette, its
 contrast table and the box-over-page step (ΔL*), in light and dark.

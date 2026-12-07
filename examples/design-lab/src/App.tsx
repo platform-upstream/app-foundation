@@ -1,10 +1,10 @@
 // The design lab: one app shell with every building block in the situations real apps meet,
 // switchable between four brands, light, dark and system, and text size +2.
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppShell } from './foundation/AppShell.js';
 import { toast } from './foundation/toast.js';
 import { TopBar, LargeTitle, Logo, HeadButton, TabBar, MoreSheet, Sidebar, SidebarProfile, useLargeTitle, PageProvider, PageHead, PageTopBar, type TabItem, type MoreTile } from './foundation/DesignShell.js';
-import { DesignKit } from './foundation/DesignKit.js';
+import { lazyPage } from './foundation/lazyPage.js';
 import { Group, Row, SectionHead, Button, Initials, Icon, Segment, Avatar, ActionBar, Toasts, useBreakpoint } from './foundation/Design.js';
 import { BRAND_NAMES, BRAND_LOGOS, ROUTES, SCREEN_NAMES, routeTitle, routeIcon, useLab, type BrandId, type Route } from './lab.js';
 import { PaperHome, PaperList, PaperDetail, FinanceHome, FinanceList, FinanceDetail, OmniHome, OmniList, OmniDetail, AcmeHome, AcmeList, AcmeDetail, type HeroRef } from './screens/brands.js';
@@ -12,6 +12,12 @@ import { FormScreen, SheetsScreen, StatesScreen } from './screens/situations.js'
 import { SettingsScreen } from './screens/settings.js';
 import { BenchList } from './screens/bench.js';
 import { LabVariants } from './screens/variants.js';
+
+// The kit is its own chunk (pwa-shell lazyPage): once preloaded a switch to it renders at once
+let kitModule: typeof import('./foundation/DesignKit.js') | undefined;
+/** The kit's loader; main.tsx awaits it before the first render when the URL opens the kit. */
+export const loadKit = Object.assign(() => import('./foundation/DesignKit.js').then((m) => (kitModule = m)), { loaded: () => kitModule });
+const DesignKit = lazyPage(loadKit, 'DesignKit');
 
 const SCREENS: Record<BrandId, { home: (p: { open: () => void }) => ReactNode; list: (p: { open: () => void }) => ReactNode; detail: (p: { titleRef: HeroRef; actions?: ReactNode }) => ReactNode }> = {
   paper: { home: PaperHome, list: PaperList, detail: PaperDetail },
@@ -52,6 +58,8 @@ function useScrolledPast(px: number, key: unknown) {
 export function App() {
   const lab = useLab();
   const { brand, route, go } = lab;
+  // Load the kit's chunk after the first paint, so the tab switch to it does not wait
+  useEffect(() => { const id = setTimeout(DesignKit.preload, 300); return () => clearTimeout(id); }, []);
   const [more, setMore] = useState(lab.more);
   // Browser back closes the More sheet (it has no history entry of its own)
   useEffect(() => {
@@ -125,8 +133,10 @@ export function App() {
   const content = route === 'kit' ? (
     <>
       {/* The round-2 alternatives in the kit's slot, right after the mode switch (URL only) */}
-      <DesignKit logo={logo} titleRef={titleRef} theme={lab.theme} onThemeChange={(theme) => lab.set({ theme })}
-        extra={<div className="lab-kit-variants"><SectionHead title="Varianten zum Vergleich" /><LabVariants value={lab.v} onChange={lab.setVariant} /></div>} />
+      <Suspense fallback={null}>
+        <DesignKit logo={logo} titleRef={titleRef} theme={lab.theme} onThemeChange={(theme) => lab.set({ theme })}
+          extra={<div className="lab-kit-variants"><SectionHead title="Varianten zum Vergleich" /><LabVariants value={lab.v} onChange={lab.setVariant} /></div>} />
+      </Suspense>
     </>
   ) : (
     <>

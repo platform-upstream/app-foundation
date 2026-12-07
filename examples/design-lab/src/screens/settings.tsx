@@ -22,7 +22,8 @@ function installStandIn() {
     if (!url.startsWith(BASE)) return real(input, init);
     if (url.endsWith('/settings') && init?.method === 'PUT') stored = JSON.parse(String(init.body));
     const body = url.endsWith('/settings') ? stored : {
-      id: 'demo', name: 'Sam Lee', group: 'demo', email: 'sam.lee@example.org', role: 'owner', kid: false,
+      id: 'demo', name: 'Sam Lee', group: 'demo', // a long address: the person row keeps it beside the photo (cut, never over it)
+      email: 'samantha.lee-vandenberg.haushalt@familie-vandenberg.example.org', role: 'owner', kid: false,
       photo: new URLSearchParams(location.search).get('photo') === 'none' ? '' : PHOTO, spaces: [{ kind: 'person', id: 'demo' }], settings: stored,
     };
     return new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } });
@@ -50,7 +51,7 @@ export function SettingsScreen({ onSettings }: { onSettings: () => void }) {
             { kind: 'toggle', key: 'compact', label: 'Kompakte Listen' },
             { kind: 'toggle', key: 'sound', label: 'Töne bei neuen Einträgen', default: true },
           ]}
-          account={direct ? [] : account} />
+          logoutHref={direct ? false : '#abgemeldet'} />
       </div>
       <ProfileSettings directory="https://directory.example.org/me" account={account}
         sections={[{ title: 'Benachrichtigungen', items: [

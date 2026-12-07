@@ -1,6 +1,32 @@
 # Migrating to v1.23.0
 
-Compatible. New registry module `design` (handbook 0006): the shared design language as tokens,
+The first stable release of the design language (the v1.23.0 pre-releases are summed up here; an
+app on v1.22.x reads the whole section, an app on a pre-release the last block, "Last step of
+the series", with its delete list per app). After the bump: `go tool frontend-registry sync`.
+
+**Breaking against v1.22.x** (an app that only bumps the pin meets these):
+
+- `profile` now requires `design` (tokens, `Sheet`, `SettingsPage`): sync with `design` in the
+  module list, or the module does not compile. The menu is slim; language, appearance and the
+  app's settings live on `/settings` (`ProfileSettings`). `ProfileMenu sections` is a type error
+  (and logs one at run time); `apps` (the other-apps launcher) is ignored.
+- `ProfileMenu` adds "Abmelden" (`logoutHref`, default `/cdn-cgi/access/logout`) after the
+  account entries; an app's own sign-out entry of that name is recognised and not doubled. An app
+  without an access proxy sets `logoutHref` to its own sign-out or `false`.
+- `profile-theme.js` is the one place that sets the inline `color-scheme` of `<html>`: an app with
+  `themes` must load it in `<head>` (see "profile" below).
+- `Sheet` renders its body only while open; a sheet that keeps its input takes `keepMounted`.
+- `phone-audit`: `designAudit()` brings new rules (`ds-*`, listed in docs/design-language.md,
+  "Checks"); an app's audit can find things it did not before. `designAudit({ ignore })` no
+  longer ignores elements inside an open dialog. `PlatformRule.run(page, context)` gets the
+  route's `ignore` (an app's own rules may read it; old rules without the parameter still work).
+- `shell.css` declares the full layer order first: import it before any other CSS (see
+  `pwa-shell` below).
+- Look changes an app sees without code changes, once on `design`: flat logo tile
+  (`--brand-logo-field`), segment hairlines and track ring, opaque sheets, 64 photo on the
+  settings page.
+
+New registry module `design` (handbook 0006): the shared design language as tokens,
 components, React building blocks, a kit page, `scripts/design-check.mjs` and phone-audit rules;
 contract in docs/design-language.md, reference app `examples/design-lab/`. Registry file changes
 in `pwa-shell`, `sheet`, `toast`, `pull-refresh`, `profile` and `phone-audit`: `go tool
@@ -347,17 +373,18 @@ the option off for the registry code may switch it on again.
     that fits keeps its head sticky to the page as before.
   - Profile (registry module `profile`, now requiring `design`): the menu is slim: the person
     (photo from directory, name, role, address), at most two `quick` switches, "Settings" and the
-    `account` entries; 360 wide beside the card from 700 px, a bottom sheet below, a modal
-    `<dialog>` (the page behind is inert; Escape or a click outside, also a second click on the
-    card, closes). Without `quick` and `account` the card links straight to the settings page.
+    `account` entries with "Abmelden" (`logoutHref`); 360 wide beside the card from 700 px, a
+    bottom sheet below, a modal `<dialog>` (the page behind is inert; Escape or a click outside,
+    also a second click on the card, closes). Only with `logoutHref={false}` and no `quick` or
+    `account` does the card link straight to the settings page.
     Text is 14 or more and every target 44 (36 with a mouse), so an app's audit exceptions for
     `.pf-menu` (`ignore`, `skip` of small-text, ds-small-text, ds-overlap, covered-target) go.
     The other-apps launcher is gone (`apps` and `GET {base}/apps` are no longer read; the Go
     endpoint stays for now). Language, appearance and the app's own settings move to a
     settings page: `ProfileSettings` renders its groups (person, general: language and
     appearance, the app's `children`, the former menu `sections`, the account) with
-    `SettingsPage`, `SettingsGroup` and `SettingRow`. `ProfileMenu` still accepts `sections`
-    and `apps` but ignores them. How an app adds it (also an app without `profile` today):
+    `SettingsPage`, `SettingsGroup` and `SettingRow`. `ProfileMenu sections` is a type error;
+    `apps` is ignored. How an app adds it (also an app without `profile` today):
     1. Dockerfile: add `profile` to the `frontend-registry check … -modules` line (it brings
        `design`), sync; backend: mount the Go package `profile` at `/api/me` (`profile.New`
        with the app's store; `Lookup` for the directory person and photo).
@@ -469,7 +496,8 @@ the option off for the registry code may switch it on again.
       classes lack the iOS date rule: use `.ds-input`. An app without view transitions needs
       nothing; fade only the content. A plain-JS app first moves to React on the template
       (the blocks are React).
-  - rc.7 batch (registry files in `design`, `profile` and `phone-audit`; `sync` after the bump):
+  - Last step of the series (for apps on a v1.23.0 pre-release; registry files in `design`,
+    `profile`, `phone-audit`, `motion`, `scroll-edges` and `pwa-shell`, `sync` after the bump):
     - Settings person row: the lead column grows with its lead (`minmax(--ds-row-lead,
       max-content)`), a group with a large `Avatar` sets `--ds-row-lead` to its size: the name
       no longer starts under the photo.
@@ -485,6 +513,34 @@ the option off for the registry code may switch it on again.
       `?theme=dark` (`data-query-key`) wins over the stored choice for the whole page
       (`data-theme-forced`). `ProfileMenu sections` is a type error and logs an error at run
       time: the sections belong on `/settings` (`ProfileSettings`).
+    - Profile menu everywhere (owner): `ProfileMenu logoutHref` (default `/cdn-cgi/access/logout`,
+      the access proxy's sign-out) adds "Abmelden" after the account entries, so the card always
+      opens the menu with Settings and Sign out. It is left out when `account` already links there
+      or has an entry of that name; `logoutHref={false}` (and no other entries) keeps the old
+      direct link to the settings page.
+    - Settings person row (owner, urgent): the photo is a fixed 64 lead on the settings page
+      (`--ds-avatar-size-lg` there), the name and the "role · e-mail" line start after it and end
+      with an ellipsis. New audit rule `ds-text-on-image`: a row's, link's or button's text over its
+      own picture (photo, avatar, icon chip, logo); badges placed absolutely are left out.
+    - Logo tile flat (owner): `.ds-logo` is one colour, brand keys `--brand-logo-field` (default
+      `--brand-core`) and `--brand-logo-ink` (default `--brand-on-core`); `--ds-logo-fill` is
+      `none` (a brand may still set a gradient there). A line glyph of the app icon system
+      (`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">`) keeps
+      its strokes in `.ds-logo` without the `ds-i` class.
+    - `Trend` (new): a change as a pill, "↑ 5.95 %" with a circled arrow, green up, red down, muted
+      at zero, de-CH numbers, read out "plus …"/"minus …" (`label` before it, `words` for another
+      language). Colours: `--brand-positive` (the fresh mark green, default #43a047) and
+      `--brand-positive-text` (text, AA on the box and the pill); tokens
+      `--ds-color-positive-mark`, `--ds-color-positive-soft`, `--ds-color-negative-mark`,
+      `--ds-color-negative-soft` beside the existing `--ds-color-positive`/`-negative`. The box
+      surface is a brand key already: `--brand-surface` (boxes) over `--brand-page` (the page).
+    - `LogoLead` (new): a logo of any shape (a bank, a shop) as row lead in a fixed 40 frame
+      (`--ds-logolead-size`); wide, tall and square logos fill the same optical area
+      (`--ds-logolead-area`, 0.62), `object-fit: contain`.
+    - Presets from the brand file (`--brand-list`, `--brand-elevation`, …) apply once from the
+      first shell part that mounts (sidebar, tab bar, top bar or `PageProvider`); before, only
+      the sidebar applied them, so a phone never did. The `data-ds-*` attributes in index.html
+      stay the way to have them before the first paint.
     - `ListSheet` names its list box by the sheet title (axe `aria-input-field-name`); `Sheet
       titleId` takes an own id for the title.
     - `Row leadAlign="start"` and rows with an `Avatar` lead also set the air above the lead
@@ -495,6 +551,13 @@ the option off for the registry code may switch it on again.
       area (minimum height `--ds-field-area`, padding 12, resize) like `.ds-field textarea`.
     - `Segment`: the first placement of the thumb has no transition, the track clips
       (`overflow-x: clip`): a segment shown late no longer slides in or scrolls.
+    - `Segment` reads as one control (as iOS draws it): a hairline between two options that are
+      not chosen (`--ds-segment-divider`, it fades beside the chosen one), a fine ring on the
+      track (`--ds-segment-track-ring`), and `options[].count` for a muted number after the
+      label ("Alle 2"; `--ds-segment-count`). A plain segment fills its parent on a phone; an
+      app wrapper that sizes it to its content (a flex row, an `overflow-x` box) makes it end
+      mid-row. New audit rule `ds-segment-parts`: from three options on, two neighbours that are
+      not chosen need a visible line between them.
     - `ChoiceCards`: hints and labels break long words (hyphens where the page has a `lang`, else
       anywhere), so a tile never grows past its column; the check sits on a surface circle (seen
       on a colour); tiles stop at `--ds-choice-max` (200) per column, so two columns are not 540
@@ -513,12 +576,17 @@ the option off for the registry code may switch it on again.
       touch the window side on a phone; `ds-desktop-block` reports `.ds-settings` outside
       `.ds-content` and a footer-slot child (composer, banner) off the centred block.
     - Fewer forced layouts on a page change (`motion`, `scroll-edges`, `pwa-shell`, `design`):
-      `useSlidingIndicator`, `useScrollEdges`, `Stacks` and the shell's slot heights read from a
+      `useSlidingIndicator`, `useScrollEdges` and the shell's slot heights read from a
       `ResizeObserver` (after the browser's layout, before the paint) instead of in the commit;
       `useScrollEdges` binds once per element instead of after every render; `fonts.ready` is
       read only while fonts load; `useBreakpoint` does not read the width again on mount;
       `Stacks` measures nothing with one column; the slot heights on `<html>` are written only
       when they change. Nothing to change in the apps.
+    - `pwa-shell` `lazyPage(load, name)` (new file `src/foundation/lazyPage.ts`): a page from its
+      own chunk that renders at once when the chunk is already here (preloaded or opened
+      before), instead of `lazy()`'s tick of suspense that React holds back up to 300 ms; one
+      shared request for `lazy()` and `.preload()`, a failed load is tried again; a loader with
+      `loaded()` lets a page preloaded elsewhere count too. Inside a `Suspense` as before.
     - Phone-audit helpers: `openProfileMenu` follows a direct-link card and waits for the
       settings page; `perfAudit` takes the start time of the input when it comes (a click that
       waited for an animation no longer counts the wait as first paint).
@@ -531,8 +599,11 @@ the option off for the registry code may switch it on again.
     - Delete in the apps after the bump:
       - chat: `skip: ['ds-text-inset']` and the ignore `.katex-mathml` in `e2e/phone.spec.ts`.
       - console: `axe.disableRules: ['aria-input-field-name']` of the route `start page sheet`;
-        the route `profile card` may use `openProfileMenu`.
-      - directory: the same `axe.disableRules`; `tall` back on `LiveSheet`; the
+        the direct-link card becomes the menu (drop `quick`/`account` emptiness tricks, the
+        default "Abmelden" comes from the module); the route `profile card` becomes
+        `openProfileMenu`.
+      - directory: the same `axe.disableRules`; the direct-link card becomes the menu (as
+        console), the route `profile card` becomes `openProfileMenu`; `tall` back on `LiveSheet`; the
         `.ds-row--lead-start { --ds-lead-block }` rule in `dir.css`; `skip: ['ds-text-inset']`
         of the route `matrix`; the second run with `skip: ['autofocus']` for desktop sizes.
       - ferien: `ignore: '.fer-day'` (mark the day grid `data-ds-grid`); `skip:
@@ -548,8 +619,18 @@ the option off for the registry code may switch it on again.
         `.dk-path .crumbs`; `skip: ['autofocus']` of the route `ask`.
       - sticker: `skip: ['ds-segment-cut']` of the route `editor`; the short head button "+ Album"
         and the short hint may take their long words again.
-      - finance: check whether the settings head may show all its buttons and "Demo" again.
-      - every app: `sections` on `ProfileMenu`, if still passed.
+      - finance: check whether the settings head may show all its buttons and "Demo" again;
+        Hints filter (`features/insights/Hints.tsx`): drop the `overflow-x-auto` wrapper and the
+        flex row around `Segmented` so the segment fills the row, pass the counts as `count`
+        instead of in the label string (`Segmented` forwards it).
+      - finance: `page()` in `web/src/routes.tsx` (`lazyPage` from `foundation/lazyPage.js`; the
+        `LOAD` loaders with `loaded()` keep working).
+      - paper: `web/src/lib/lazyPage.ts` (import `lazyPage` and `LazyPage` from the foundation).
+      - finance: `data-ds-list`/`data-ds-elevation` in `web/index.html` may stay (first paint) but
+        are no longer needed for the phone.
+      - every app: `sections` on `ProfileMenu`, if still passed; an own "Abmelden" entry in
+        `ProfileMenu account` (the module adds it); an own logo gradient or field colour in the
+        brand file (set `--brand-logo-field`/`--brand-logo-ink` if the tile is not the core).
   - Side columns beside the wider sidebar: `PageLayout` puts its side column beside the main
     from a content width of 820 (`--ds-cq-aside`, was 800; 832 for `start`), so the main holds
     the narrowest table (date + title 200 + amount); a detail fills its reading column first

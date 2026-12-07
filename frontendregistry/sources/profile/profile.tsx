@@ -60,6 +60,7 @@ const OWN: Messages = {
     'profile.saveFailed': 'Not saved: {error}',
     'profile.lang.auto': 'Auto',
     'profile.account': 'Account',
+    'profile.logout': 'Sign out',
     'profile.general': 'General',
   },
   de: {
@@ -87,6 +88,7 @@ const OWN: Messages = {
     'profile.saveFailed': 'Nicht gespeichert: {error}',
     'profile.lang.auto': 'Auto',
     'profile.account': 'Konto',
+    'profile.logout': 'Abmelden',
     'profile.general': 'Allgemein',
   },
 };
@@ -479,8 +481,13 @@ export interface ProfileMenuProps {
   /** Up to two switches or choices that are changed often (more are left out). Without them the
    *  profile button goes straight to the settings page (no menu). */
   quick?: MenuItem[];
-  /** The account: sign out, the directory profile. */
+  /** The account: the directory profile and other entries; sign out comes from `logoutHref`. */
   account?: MenuItem[];
+  /** "Sign out" at the end of the account entries (default `/cdn-cgi/access/logout`, the access
+   *  proxy's logout); left out when `account` already links there or has an entry of that name,
+   *  `false` for none. With it the
+   *  card always opens the menu (Settings and Sign out). */
+  logoutHref?: string | false;
   /** Gone: the menu shows no sections. They go to `ProfileSettings sections` (or SettingRows) on
    *  /settings; passing them here is a type error and logs one, so no setting disappears unseen. */
   sections?: never;
@@ -494,10 +501,13 @@ export interface ProfileMenuProps {
 /** The profile card: bottom left in the sidebar (photo, name, role), compact (the photo alone) in
  *  the phone's top bar. A click opens the slim menu (the person, quick switches, Settings, the
  *  account); a second click closes it. Under 700px the menu is a bottom sheet, above it 360 wide
- *  beside the card. Without quick switches and account entries the card links to the settings
- *  page directly. It shows the directory photo, the initials only without one. */
-export function ProfileMenu({ settings = '/settings', onSettings, quick = [], account = [], compact = false, defaultOpen = false, ...rest }: ProfileMenuProps) {
+ *  beside the card. Sign out is always there (`logoutHref`), so the card opens the menu; only
+ *  with `logoutHref={false}` and no other entries does it link to the settings page directly. It shows the directory photo, the initials only without one. */
+export function ProfileMenu({ settings = '/settings', onSettings, quick = [], account: own = [], logoutHref = '/cdn-cgi/access/logout', compact = false, defaultOpen = false, ...rest }: ProfileMenuProps) {
   const c = useCtx();
+  const account = logoutHref === false || own.some((it) => (it.kind === 'link' && it.href === logoutHref) || it.label === c.t('profile.logout'))
+    ? own
+    : [...own, { kind: 'link', label: c.t('profile.logout'), href: logoutHref, icon: <Glyph d={<><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" /><path d="M10 16l-4-4 4-4M6 12h10" /></>} /> } satisfies MenuItem];
   const legacy = (rest as { sections?: unknown[] }).sections;
   useEffect(() => {
     if (legacy?.length) console.error('profile: ProfileMenu sections are not shown any more; move them to ProfileSettings sections on the settings page');
@@ -564,7 +574,8 @@ export function ProfileMenu({ settings = '/settings', onSettings, quick = [], ac
     onSettings();
   };
 
-  // Nothing to switch quickly and no account entries: the card is the way to the settings page
+  // Nothing to switch quickly and no account entries (logoutHref={false}): the card is the way to
+  // the settings page
   if (quick.length === 0 && account.length === 0) {
     return (
       <div className={`pf-menu-wrap${compact ? ' pf-compact-wrap' : ''}`}>

@@ -1,6 +1,6 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from './App.js';
+import { App, loadKit } from './App.js';
 import { registerServiceWorker } from './foundation/register-service-worker.js';
 import { configureToasts } from './foundation/toast.js';
 // Foundation CSS (layer foundation), then the design module (layers design.tokens and
@@ -30,6 +30,8 @@ document.documentElement.dataset.brand = (() => {
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');
 
+// A link straight to the kit loads its chunk first (tests read the kit at once)
+if (new URLSearchParams(location.search).get('route') === 'kit') await loadKit();
 createRoot(root).render(
   <React.StrictMode>
     <App />

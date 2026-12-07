@@ -1,3 +1,11 @@
+// Three made-up logos of different shape (wide, tall, square): the logo lead evens them out
+const svg = (w: number, h: number, body: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${body}</svg>`)}`;
+const LOGOS = {
+  wide: svg(120, 40, '<rect width="120" height="40" rx="6" fill="#0a5c8a"/><text x="60" y="27" font-family="sans-serif" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">NORDBANK</text>'),
+  tall: svg(40, 80, '<rect width="40" height="80" rx="6" fill="#7a3b9a"/><circle cx="20" cy="26" r="10" fill="#fff"/><rect x="10" y="44" width="20" height="24" rx="3" fill="#fff"/>'),
+  square: svg(64, 64, '<rect width="64" height="64" rx="12" fill="#e2a514"/><path d="M16 44 32 18l16 26z" fill="#1e1915"/>'),
+};
+
 // The shared situations every app meets: a form with the keyboard, sheets of every kind with
 // toasts, and the empty, error, loading and AI states. The same in every brand.
 import { useEffect, useState } from 'react';
@@ -5,7 +13,7 @@ import { toast } from '../foundation/toast.js';
 import {
   Group, Row, SectionHead, KiPlace, IconChip, Button, TextAction, Segment, Field, TextArea, SelectField, Slider, Sheet, ListSheet,
   EmptyState, SkeletonGroup, ContextMenu, InfoTip, Status, Stamp, KeyValue, ChipRow, Chip, useBreakpoint, FieldRow, ButtonRow, ActionBar, Tabs, IN_PAGE_SWITCH,
-  Select, ChoiceCards, Banner, IconButton,
+  Select, ChoiceCards, Banner, IconButton, LogoLead, Trend, Amount,
 } from '../foundation/Design.js';
 import { PageFooter } from '../foundation/DesignShell.js';
 import { viewTransition } from '../foundation/motion.js';
@@ -41,6 +49,7 @@ export function FormScreen() {
   const [picking, setPicking] = useState(false);
   const [share, setShare] = useState(50);
   const [repeat, setRepeat] = useState('monat');
+  const [hints, setHints] = useState<'alle' | 'achtung' | 'gut'>('alle');
   const [tried, setTried] = useState(false);
   const [keep, setKeep] = useState(true);
   const [shared, setShared] = useState(false);
@@ -152,6 +161,20 @@ export function FormScreen() {
             <Segment label="Schwierigkeit" value={effort} onChange={setEffort} options={[{ value: 'leicht', label: 'Leicht' }, { value: 'mittel', label: 'Mittel' }, { value: 'schwer', label: 'Schwer' }]} />
           </div>
         )}
+        <div>
+          <SectionHead title="Konten" />
+          {/* Logos of three shapes in one frame; a trend pill beside the amount */}
+          <Group>
+            <Row lead={<LogoLead src={LOGOS.wide} alt="" />} title="Nordbank Privatkonto" subtitle="Girokonto" end={<span className="lab-money"><Amount value={12480.35} unit="CHF" /><Trend value={5.95} label="seit Vormonat" /></span>} />
+            <Row lead={<LogoLead src={LOGOS.tall} alt="" />} title="Depot Lila" subtitle="Wertschriften" end={<span className="lab-money"><Amount value={48210} unit="CHF" /><Trend value={-2.4} label="seit Vormonat" /></span>} />
+            <Row lead={<LogoLead src={LOGOS.square} alt="" />} title="Sparkonto Gelb" subtitle="Sparen" end={<span className="lab-money"><Amount value={5000} unit="CHF" /><Trend value={0} label="seit Vormonat" /></span>} />
+          </Group>
+        </div>
+        <div>
+          <SectionHead title="Hinweise" />
+          {/* Three options with counts (a filter): hairlines part the options that are not chosen */}
+          <Segment label="Hinweise" value={hints} onChange={setHints} options={[{ value: 'alle', label: 'Alle', count: 2 }, { value: 'achtung', label: 'Achtung', count: 1 }, { value: 'gut', label: 'Gut zu wissen', count: 1 }]} />
+        </div>
         <div>
           <SectionHead title="Schon zurückbezahlt?" action={<IconButton icon="x" label="Antwort leeren" onClick={() => setPaidBack(null)} />} />
           <Segment label="Schon zurückbezahlt?" value={paidBack} onChange={setPaidBack} options={[{ value: 'ja', label: 'Ja' }, { value: 'nein', label: 'Nein' }]} />

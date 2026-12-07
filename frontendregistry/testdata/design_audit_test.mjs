@@ -39,14 +39,17 @@ const clean = `
 <p style="display: flex; width: 200px"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0">Ablegen in Ordner mit sehr langem Namen Datei.pdf</span><span>schon dort</span></p>
 <p>Formel <span><span style="position: absolute; clip: rect(1px, 1px, 1px, 1px); width: 1px; height: 1px; overflow: hidden">J</span><span>A</span></span></p>
 <pre style="overflow-x: auto; margin: 0; padding: 0 12px; background: var(--ds-color-bg-surface)"><code style="background: var(--ds-color-bg-fill); padding: 0 12px">const eineSehrLangeZeileDieSeitlichScrollt = berechneDieSummeAllerBuchungenImMonat(konto, monat, jahr);</code></pre>
-<div class="ds-pane"><div class="ds-chips-wrap ds-chips-wrap--wrap"><div class="ds-chips ds-chips--wrap" role="group" aria-label="Tage"><span>Mo</span><span>Di</span></div></div></div>`;
+<div class="ds-pane"><div class="ds-chips-wrap ds-chips-wrap--wrap"><div class="ds-chips ds-chips--wrap" role="group" aria-label="Tage"><span>Mo</span><span>Di</span></div></div></div>
+<div class="ds-segment" role="group" aria-label="Hinweise"><span class="ds-segment__thumb" aria-hidden="true"></span><button type="button" class="ds-segment__option" aria-pressed="true"><span class="ds-segment__label">Alle <span class="ds-segment__count">2</span></span></button><button type="button" class="ds-segment__option" aria-pressed="false"><span class="ds-segment__label">Achtung <span class="ds-segment__count">1</span></span></button><button type="button" class="ds-segment__option" aria-pressed="false"><span class="ds-segment__label">Gut zu wissen <span class="ds-segment__count">1</span></span></button></div>`;
 
 const defects = `
 <p id="fine" style="font-size: 11px">Kleingedrucktes</p>
 <div id="tight" style="background: var(--ds-color-bg-surface); width: 200px">Text am Rand</div>
 <div style="position: relative; height: 40px"><span id="o1" style="position: absolute; left: 20px">Überlappung eins</span><span id="o2" style="position: absolute; left: 40px">Überlappung zwei</span></div>
 <p id="faint" style="color: var(--ds-gray-200)">Kaum lesbar</p>
-<ul class="ds-group" id="edge" style="margin-inline: -16px"><li><div class="ds-row"><span class="ds-row__body"><span class="ds-row__title"><span>Zu nah am Rand</span></span></span></div></li></ul>`;
+<div class="ds-row" style="display: block; position: relative"><span class="ds-avatar" style="display: inline-block; width: 64px; height: 64px; background: #ccc"></span><span style="position: relative; margin-left: -40px">Name im Bild</span></div>
+<ul class="ds-group" id="edge" style="margin-inline: -16px"><li><div class="ds-row"><span class="ds-row__body"><span class="ds-row__title"><span>Zu nah am Rand</span></span></span></div></li></ul>
+<div class="ds-segment" role="group" aria-label="Lose Wörter" style="--ds-segment-divider: transparent"><span class="ds-segment__thumb" aria-hidden="true"></span><button type="button" class="ds-segment__option" aria-pressed="true"><span class="ds-segment__label">Alle <span class="ds-segment__count">2</span></span></button><button type="button" class="ds-segment__option" aria-pressed="false"><span class="ds-segment__label">Achtung <span class="ds-segment__count">1</span></span></button><button type="button" class="ds-segment__option" aria-pressed="false"><span class="ds-segment__label">Gut zu wissen <span class="ds-segment__count">1</span></span></button></div>`;
 // A page without its content column: settings flush with the window (outside main.ds-content)
 const loose = (theme) => page(theme, '').replace('<main class="ds-content"></main>', '<div class="ds-settings"><ul class="ds-group"><li><div class="ds-row"><span class="ds-row__body"><span class="ds-row__title"><span>Sprache</span></span></span></div></li></ul></div>');
 
@@ -65,7 +68,7 @@ async function run(html, viewport) {
 const options = design.designAudit({ skip: ['layout-shift'], controls: '.app-button' });
 assert.ok(options.skip.includes('small-text') && options.skip.includes('layout-shift'), 'the built-in small-text gives way to ds-small-text');
 assert.ok(options.controls.includes('.ds-chip') && options.controls.includes('.app-button'));
-assert.deepEqual(design.designRules().map((r) => r.name), ['ds-small-text', 'ds-text-inset', 'ds-overlap', 'ds-contrast', 'ds-page-margin', 'ds-head-overlap', 'ds-sheet-foot', 'ds-sheet-overflow', 'ds-field-overflow', 'ds-lead-air', 'ds-action-gap', 'ds-sidebar-cut', 'ds-tab-shift', 'ds-hover-radius', 'ds-head-actions', 'ds-section-proximity', 'ds-overlay', 'ds-overlay-scroll', 'ds-double-scroll', 'ds-glued-text', 'ds-segment-cut', 'ds-label-break', 'ds-desktop-block', 'ds-no-glass']);
+assert.deepEqual(design.designRules().map((r) => r.name), ['ds-small-text', 'ds-text-inset', 'ds-overlap', 'ds-contrast', 'ds-page-margin', 'ds-head-overlap', 'ds-sheet-foot', 'ds-sheet-overflow', 'ds-field-overflow', 'ds-lead-air', 'ds-action-gap', 'ds-sidebar-cut', 'ds-tab-shift', 'ds-hover-radius', 'ds-head-actions', 'ds-section-proximity', 'ds-overlay', 'ds-overlay-scroll', 'ds-double-scroll', 'ds-glued-text', 'ds-segment-cut', 'ds-text-on-image', 'ds-segment-parts', 'ds-label-break', 'ds-desktop-block', 'ds-no-glass']);
 assert.ok(!design.designAudit({ skip: ['ds-overlap'] }).platformRules.some((r) => r.name === 'ds-overlap'));
 
 for (const viewport of audit.PHONE_VIEWPORTS) {
@@ -84,6 +87,8 @@ for (const [check, needle] of [
   ['ds-overlap', 'Überlappung eins'],
   ['ds-contrast', 'Kaum lesbar'],
   ['ds-page-margin', 'ul.ds-group'],
+  ['ds-segment-parts', 'Lose Wörter'],
+  ['ds-text-on-image', 'Name im Bild'],
 ]) assert.ok(has(check, needle), `defects: expected ${check} (${needle})\n${report}`);
 
 const outside = await run(loose('light'), audit.PHONE_VIEWPORTS[1]);

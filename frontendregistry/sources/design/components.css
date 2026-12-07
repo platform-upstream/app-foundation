@@ -189,7 +189,7 @@
   /* Text buttons in the head (desktop page actions) keep the action gap; round head buttons sit edge to edge */
   .ds-largetitle__actions:has(> .ds-btn) { gap: var(--ds-action-gap); }
 
-  .ds-logo { display: grid; place-items: center; flex: none; width: var(--ds-logo-size); height: var(--ds-logo-size); border-radius: var(--brand-logo-radius); background: var(--ds-color-accent); background-image: var(--ds-logo-fill); color: var(--ds-color-text-on-accent); }
+  .ds-logo { display: grid; place-items: center; flex: none; width: var(--ds-logo-size); height: var(--ds-logo-size); border-radius: var(--brand-logo-radius); background: var(--ds-logo-field); background-image: var(--ds-logo-fill); color: var(--ds-logo-ink); }
   .ds-logo svg, .ds-logo img { width: calc(var(--ds-logo-size) * var(--ds-ratio-logo-glyph)); height: calc(var(--ds-logo-size) * var(--ds-ratio-logo-glyph)); fill: currentColor; stroke: none; }
   .ds-logo--sm { --ds-logo-size: var(--ds-logo-size-sm); }
 
@@ -493,8 +493,8 @@
      the same air round it on all sides (--ds-lead-air, the lead inset minus the hover inset): the
      row pads air + block inset above and below it, and a taller row (wrapped title) keeps the
      lead at its top */
-  .ds-row:has(> .ds-row__lead > :is(.ds-datelead, .ds-pagelead, .ds-ichip--md, .ds-ichip--lg, .ds-initials, .ds-avatar--lg)) { --ds-lead-block: calc(var(--ds-lead-air) + var(--ds-hover-inset-block)); }
-  .ds-row:has(> .ds-row__lead > :is(.ds-datelead, .ds-pagelead, .ds-ichip--md, .ds-ichip--lg, .ds-initials, .ds-avatar--lg)) { --ds-lead-align: start; }
+  .ds-row:has(> .ds-row__lead > :is(.ds-datelead, .ds-pagelead, .ds-ichip--md, .ds-ichip--lg, .ds-initials, .ds-avatar--lg, .ds-logolead)) { --ds-lead-block: calc(var(--ds-lead-air) + var(--ds-hover-inset-block)); }
+  .ds-row:has(> .ds-row__lead > :is(.ds-datelead, .ds-pagelead, .ds-ichip--md, .ds-ichip--lg, .ds-initials, .ds-avatar--lg, .ds-logolead)) { --ds-lead-align: start; }
   .ds-group > li > :is(.ds-row, .ds-row-after, .ds-row__action) { position: relative; z-index: var(--ds-z-raised); }
   .ds-group > li:has(> :is(a, button).ds-row:active)::after { background: var(--ds-color-bg-pressed); }
   .ds-group > li:has(> .ds-row:focus-visible:not([data-quiet-focus]))::after { box-shadow: inset 0 0 0 var(--ds-border-2) var(--ds-color-focus); }
@@ -1454,10 +1454,17 @@
   /* A lead wider than the 44 column (a large avatar) widens the column (the row's grid) instead of
      running under the title; a group with large avatars moves its text edge and separators with it */
   .ds-group:has(> li > .ds-row > .ds-row__lead > .ds-avatar--lg) { --ds-row-lead: var(--ds-avatar-size-lg); }
+  /* The person row of the settings page: the photo is a fixed lead (64, never shrinks), the name
+     and the role · e-mail line start after it and end with an ellipsis, never under the photo */
+  .ds-settings { --ds-avatar-size-lg: var(--ds-size-64); }
+  .ds-row__lead > .ds-avatar { flex: none; }
 
   /* Logo: a line glyph (the module's icons, class ds-i) keeps its strokes; a filled mark adds
      ds-logo--fill or is an <img>/<svg> without ds-i */
   .ds-logo svg.ds-i { fill: none; stroke: currentColor; }
+  /* A line glyph of the app icon system (an <svg fill="none" stroke="currentColor">) keeps its
+     strokes and stroke width as drawn */
+  .ds-logo:not(.ds-logo--fill) svg[fill='none'] { fill: none; stroke: currentColor; }
   .ds-logo--fill svg.ds-i { fill: currentColor; stroke: none; }
 
   /* Press state for segment options and text tabs, in the frame of the touch */
@@ -1491,16 +1498,47 @@
      its place at once) */
   .ds-segment { overflow-x: clip; }
   .ds-segment:not([data-placed]) > .ds-segment__thumb { transition: none; }
+  /* Segment as iOS draws it: the track has a fine ring, two options that are not chosen are parted
+     by a hairline (from 3 options on the lone pill otherwise floats among loose words), the line
+     fades beside the chosen option; a count sits muted after its label. */
+  .ds-segment { box-shadow: var(--ds-segment-track-ring); }
+  .ds-segment__option + .ds-segment__option::after { content: ''; position: absolute; inset-block: 25%; inset-inline-start: calc(var(--ds-border-1) / -2); width: var(--ds-border-1); background: var(--ds-segment-divider); pointer-events: none; }
+  .ds-segment__option:is([aria-pressed='true'], [aria-checked='true'])::after,
+  .ds-segment__option:is([aria-pressed='true'], [aria-checked='true']) + .ds-segment__option::after,
+  .ds-segment[data-empty] .ds-segment__option::after { opacity: 0; }
+  .ds-segment__count { color: var(--ds-segment-count); font-family: var(--ds-font-numeric); font-weight: var(--ds-weight-regular); font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ds-segment[data-placed] .ds-segment__option::after { transition: opacity var(--ds-duration-effects) var(--ds-ease-effects); }
+  }
 
   /* ChoiceCards: hints break at syllables, tiles stay tiles on a wide screen, the check keeps its
      own surface on a colour; dense: many small pictures (emojis, colours) a finger wide, the label
      read out only */
-  .ds-choices { max-inline-size: calc(var(--ds-choice-cols) * var(--ds-choice-max) + (var(--ds-choice-cols) - 1) * var(--ds-space-8)); }
+  /* A width, not max-inline-size: Firefox resolves the tracks' percentage against a max size and the
+     grid's min-content grew to it (a form column 40 px too wide at 1440) */
+  .ds-choices { inline-size: min(100%, calc(var(--ds-choice-cols) * var(--ds-choice-max) + (var(--ds-choice-cols) - 1) * var(--ds-space-8))); }
   .ds-choice__label, .ds-choice__hint { max-width: 100%; overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; }
   .ds-choice__check { box-sizing: content-box; padding: var(--ds-space-2); border-radius: var(--ds-radius-round); background: var(--ds-color-bg-surface); box-shadow: var(--ds-segment-ring); }
-  .ds-choices--dense { grid-template-columns: repeat(auto-fill, minmax(var(--ds-choice-min-dense), 1fr)); max-inline-size: none; gap: var(--ds-space-6); }
+  .ds-choices--dense { grid-template-columns: repeat(auto-fill, minmax(var(--ds-choice-min-dense), 1fr)); inline-size: auto; gap: var(--ds-space-6); }
   .ds-choices--dense > .ds-choice { padding: var(--ds-space-4); gap: var(--ds-space-0); }
   .ds-choices--dense .ds-choice__art { font-size: var(--ds-type-22); }
   .ds-choices--dense .ds-choice__label { position: absolute; width: var(--ds-size-1); height: var(--ds-size-1); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .ds-choices--dense .ds-choice__check { top: var(--ds-space-2); right: var(--ds-space-2); }
+}
+
+@layer design.components {
+  /* Trend: "↑ 5.95 %" in a pill at a row's end; green up, red down, muted at zero. The number is
+     the dark text variant on a faint mark tint (AA); the arrow sits in a circle of the mark colour. */
+  .ds-trend { display: inline-flex; align-items: center; gap: var(--ds-space-4); flex: none; min-height: var(--ds-trend-height); padding: var(--ds-space-0) var(--ds-space-8) var(--ds-space-0) var(--ds-space-4); border-radius: var(--ds-radius-round); background: var(--ds-color-bg-fill); color: var(--ds-color-text-muted); font-family: var(--ds-font-numeric); font-size: var(--ds-type-14); font-weight: var(--ds-weight-semibold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ds-trend__arrow { display: grid; place-items: center; width: var(--ds-trend-arrow); height: var(--ds-trend-arrow); border-radius: var(--ds-radius-round); background: var(--ds-color-text-muted); color: var(--ds-color-bg-surface); }
+  .ds-trend__arrow svg { width: var(--ds-size-12); height: var(--ds-size-12); }
+  .ds-trend[data-tone='up'] { background: var(--ds-color-positive-soft); color: var(--ds-color-text-positive); }
+  .ds-trend[data-tone='up'] .ds-trend__arrow { background: var(--ds-color-positive-mark); }
+  .ds-trend[data-tone='down'] { background: var(--ds-color-negative-soft); color: var(--ds-color-text-negative); }
+  .ds-trend[data-tone='down'] .ds-trend__arrow { background: var(--ds-color-negative-mark); }
+
+  /* Logo lead: a fixed frame; wide, tall and square logos take the same optical area
+     (--ds-logolead-area of the frame), never more than the frame */
+  .ds-logolead { display: grid; place-items: center; flex: none; width: var(--ds-logolead-size); height: var(--ds-logolead-size); }
+  .ds-logolead > img { --ar: var(--ds-logo-ar, 1); width: min(var(--ds-logolead-size), calc(var(--ds-logolead-size) * sqrt(var(--ds-logolead-area) * var(--ar)))); height: min(var(--ds-logolead-size), calc(var(--ds-logolead-size) * sqrt(var(--ds-logolead-area) / var(--ar)))); object-fit: contain; }
 }

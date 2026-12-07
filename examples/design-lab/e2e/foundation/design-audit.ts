@@ -31,6 +31,10 @@
  *                    ellipsis do not count
  *   ds-segment-cut   a segment (or radiogroup) with an option outside its track, a clipped
  *                    label, or a track past the window
+ *   ds-text-on-image text of a row, link or button over its own image, photo or avatar (a name
+ *                    that starts inside the photo); badges placed on purpose (absolute) excepted
+ *   ds-segment-parts a segment of 3 or more options where two neighbours that are not chosen
+ *                    have no visible line between them (they read as loose words)
  *   ds-label-break   a word in a label (button, option, entry, row title, menu item) torn
  *                    across two lines without hyphenation
  *   ds-desktop-block beside the sidebar: the content block off-centre (±8; not with
@@ -778,6 +782,53 @@ export function designRules(ignore?: string): PlatformRule[] {
         });
         if (cut) out.push({ check: name, selector: '.ds-segment', text, detail: `option "${cut.textContent?.trim()}" is cut (outside the track or its label clipped)` });
         else if (seg.scrollWidth > seg.clientWidth + 1) out.push({ check: name, selector: '.ds-segment', text, detail: 'the track scrolls: an option is hidden' });
+      }
+      return out;
+    }),
+    rule('ds-text-on-image', ({ name, ignore }) => {
+      // A row's text never lies over the row's own picture: the lead column must hold the photo.
+      const out: Finding[] = [];
+      const pictures = 'img, [role="img"], .ds-avatar, .pf-avatar, .ds-ichip, .ds-logo';
+      for (const pic of document.querySelectorAll<HTMLElement>(pictures)) {
+        if (pic.closest(ignore) || pic.parentElement?.closest(pictures) || !pic.checkVisibility({ visibilityProperty: true })) continue;
+        const p = pic.getBoundingClientRect();
+        if (p.width < 16 || p.height < 16) continue;
+        const box = pic.closest<HTMLElement>('.ds-row, li, a, button, [role="button"]') ?? pic.parentElement;
+        if (!box) continue;
+        const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          const host = n.parentElement;
+          if (!host || !n.textContent?.trim() || pic.contains(host) || host.closest('.ds-sr, .pf-sr')) continue;
+          // Badges and marks placed over the picture on purpose
+          let placed = false;
+          for (let a: HTMLElement | null = host; a && a !== box; a = a.parentElement) if (/absolute|fixed/.test(getComputedStyle(a).position)) { placed = true; break; }
+          if (placed) continue;
+          const range = document.createRange();
+          range.selectNodeContents(n);
+          const hit = [...range.getClientRects()].find((t) => t.width > 2 && Math.min(t.right, p.right) - Math.max(t.left, p.left) > 2 && Math.min(t.bottom, p.bottom) - Math.max(t.top, p.top) > 2);
+          if (hit) { out.push({ check: name, selector: pic.tagName.toLowerCase() + (typeof pic.className === 'string' && pic.className.trim() ? '.' + pic.className.trim().split(/\s+/)[0] : ''), text: n.textContent.trim().slice(0, 40), detail: `text over the picture (${Math.round(Math.min(hit.right, p.right) - Math.max(hit.left, p.left))}px)` }); break; }
+        }
+      }
+      return out;
+    }),
+    rule('ds-segment-parts', ({ name, ignore }) => {
+      // From three options on, the options a person can pick read as parts of one control: a
+      // visible hairline (or an own surface) between two neighbours that are not chosen.
+      const out: Finding[] = [];
+      const visible = (c: string) => { const m = c.match(/[\d.]+/g); return !!m && (m.length < 4 || Number(m[3]) > 0.05); };
+      for (const seg of document.querySelectorAll<HTMLElement>('.ds-segment')) {
+        if (seg.closest(ignore) || !seg.checkVisibility({ visibilityProperty: true })) continue;
+        const opts = [...seg.querySelectorAll<HTMLElement>(':scope > .ds-segment__option')];
+        if (opts.length < 3) continue;
+        const chosen = (o: HTMLElement) => o.getAttribute('aria-pressed') === 'true' || o.getAttribute('aria-checked') === 'true';
+        for (let i = 1; i < opts.length; i++) {
+          const a = opts[i - 1]!, b = opts[i]!;
+          if (chosen(a) || chosen(b)) continue;
+          const line = getComputedStyle(b, '::after');
+          const own = getComputedStyle(b).backgroundColor;
+          const parted = (line.content !== 'none' && parseFloat(line.width) >= 0.5 && Number(line.opacity) > 0.1 && visible(line.backgroundColor)) || visible(own);
+          if (!parted) { out.push({ check: name, selector: '.ds-segment', text: seg.getAttribute('aria-label') ?? '', detail: `no line between "${a.textContent?.trim()}" and "${b.textContent?.trim()}"` }); break; }
+        }
       }
       return out;
     }),

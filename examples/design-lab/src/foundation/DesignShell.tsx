@@ -146,7 +146,20 @@ function useTitleRoom(): RefCallback<HTMLDivElement> {
   return useCallback((el: HTMLDivElement | null) => setBar(el), []);
 }
 
+// The brand file's presets (list look, elevation, heads inside, navigation on top) as attributes on
+// <html>, once, from whichever shell part mounts first: the sidebar on a desktop, the tab bar, the
+// top bar or the page on a phone (before, only the sidebar applied them: a phone never did).
+let presetsApplied = false;
+function usePresets() {
+  useLayoutEffect(() => {
+    if (presetsApplied) return;
+    presetsApplied = true;
+    applyPresets();
+  }, []);
+}
+
 export function TopBar({ title, collapsed = false, mode = 'large', titleFollows, back, actions, tools, link, className }: TopBarProps) {
+  usePresets();
   const room = useTitleRoom();
   const backInner = (
     <>
@@ -293,6 +306,7 @@ export interface PageSlots { footer: ReactNode | undefined }
  *   <PageProvider>{({ footer }) => <AppShell topBar={<PageTopBar />} footer={footer} …>…</AppShell>}</PageProvider>
  */
 export function PageProvider({ children }: { children: ReactNode | ((slots: PageSlots) => ReactNode) }) {
+  usePresets();
   // Two holders: the head's state changes with every page render and must not re-run the shell
   // (HeadHolder's child element stays the same object, so React skips it); the footer's changes
   // only when a PageFooter comes or goes.
@@ -471,6 +485,7 @@ export interface TabBarProps {
 }
 
 export function TabBar({ label, items, current, more, onReselect, variant, link, className }: TabBarProps) {
+  usePresets();
   const nav = useRef<HTMLElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const barStyle = useTokenTabbarStyle(nav, variant);
@@ -638,8 +653,7 @@ export interface SidebarProps {
 }
 
 export function Sidebar({ label, brand, primary, sections, foot, link }: SidebarProps) {
-  // The brand file's presets (panel heads inside, navigation on top) as attributes on <html>
-  useLayoutEffect(() => { applyPresets(); }, []);
+  usePresets();
   // The chosen entry's pill slides to the next one (a transform, no layout); a group folding
   // above it moves the entry, so the fold counts as a change too
   const scroll = useRef<HTMLDivElement>(null);

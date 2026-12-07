@@ -60,8 +60,12 @@
     --brand-text: var(--brand-core);  /* the app colour as text: at least 4.5:1 on page, surface and soft */
     --brand-indicator: var(--brand-core); /* optional: the app colour as a mark (underline, progress, dot), 3:1 on page and surface; a light core sets a darker one */
     --brand-on-core: #ffffff;         /* text and glyphs on --brand-core, at least 4.5:1 */
+    --brand-logo-field: var(--brand-core);   /* the logo tile: one flat colour (no gradient) */
+    --brand-logo-ink: var(--brand-on-core);  /* the logo's glyph on its tile */
     --brand-soft: color-mix(in oklab, var(--brand-core) 13%, #ffffff); /* optional: container tone (lens, tinted) */
     --brand-negative: #c8102e;        /* optional: an app whose core is red sets a darker red */
+    --brand-positive: #43a047;        /* optional: the fresh green of marks (trend arrow, pill ground tint) */
+    --brand-positive-text: #17733a;   /* optional: green text and numbers, at least 4.5:1 on the box and the pill */
     --brand-surface: #ffffff;         /* optional: boxes (groups, fields, dialogs) and the sidebar: white with a hairline */
     --brand-page: #f2f3f6;            /* optional: the page, a light tint (L* 96); boxes at least 3.5 L* lighter */
     /* Second accent (optional): the surface of the main action (primary button, chosen chip, the
@@ -506,7 +510,7 @@
     --ds-color-text-subtle: light-dark(var(--brand-ink-subtle), var(--brand-ink-subtle-dark));
     --ds-color-text-accent: light-dark(var(--brand-text), var(--brand-text-dark));
     --ds-color-text-link: var(--ds-color-text-accent);
-    --ds-color-text-positive: light-dark(var(--ds-hue-green), var(--ds-hue-green-night));
+    --ds-color-text-positive: light-dark(var(--brand-positive-text), var(--ds-hue-green-night));
     --ds-color-text-negative: var(--ds-color-negative);
     --ds-color-text-warning: light-dark(var(--ds-hue-amber), var(--ds-hue-amber-night));
     --ds-color-text-on-accent: light-dark(var(--brand-on-core), var(--brand-on-core-dark));
@@ -521,8 +525,11 @@
     --ds-color-line-mark: light-dark(color-mix(in srgb, var(--ds-gray-1000) var(--ds-alpha-8), transparent), color-mix(in srgb, var(--ds-night-1000) var(--ds-alpha-10), transparent));
     --ds-color-handle: light-dark(var(--ds-gray-handle), var(--ds-night-handle));
     /* status (the same in every app) */
-    --ds-color-positive: light-dark(var(--ds-hue-green), var(--ds-hue-green-night));
-    --ds-color-positive-mark: var(--ds-hue-green-mark);
+    --ds-color-positive: light-dark(var(--brand-positive-text), var(--ds-hue-green-night));
+    --ds-color-positive-mark: light-dark(var(--brand-positive), var(--ds-hue-green-night));
+    /* Pill grounds of a trend or status: the mark colour faint on the box (text stays the dark variant) */
+    --ds-color-positive-soft: color-mix(in srgb, var(--ds-color-positive-mark) var(--ds-alpha-12), transparent);
+    --ds-color-negative-mark: var(--ds-color-negative);
     --ds-color-negative: light-dark(var(--brand-negative), var(--brand-negative-dark));
     --ds-color-negative-soft: color-mix(in srgb, var(--ds-color-negative) var(--ds-alpha-10), transparent);
     --ds-color-warning: var(--ds-color-text-warning);
@@ -634,7 +641,11 @@
     --ds-band-fade: var(--ds-raw-band-fade);
 
     /* Logo: the app colour, from 55 % in oklch to the light partner */
-    --ds-logo-fill: linear-gradient(var(--ds-raw-logo-angle) in oklch, var(--ds-color-energy-core) 55%, var(--ds-color-energy-1) 80%, var(--ds-color-energy-2));
+    /* The logo tile is flat (owner, 2026-12-07): field and ink from the brand keys; a brand may still
+       set --ds-logo-fill to an image or gradient */
+    --ds-logo-field: var(--brand-logo-field);
+    --ds-logo-ink: var(--brand-logo-ink);
+    --ds-logo-fill: none;
     /* AI place: 1.5 px light edge in core and partner, only while the AI works */
     --ds-ki-ring: var(--ds-border-mark);
     --ds-ki-light: conic-gradient(var(--ds-color-energy-core), var(--ds-color-energy-1) 18%, transparent 36%, transparent 52%, var(--ds-color-energy-2) 70%, var(--ds-color-energy-core));
@@ -935,6 +946,18 @@
     --ds-segment-thumb: var(--ds-color-bg-thumb);
     --ds-segment-ring: var(--ds-shadow-thumb);
     --ds-segment-text: var(--ds-color-text);
+    /* iOS segmented control: a hairline between two options that are not chosen (it fades beside
+       the thumb), a fine ring so the track reads as a control on the light page, counts muted */
+    --ds-segment-divider: color-mix(in srgb, var(--ds-color-text-muted) var(--ds-alpha-30), transparent);
+    --ds-segment-track-ring: inset 0 0 0 var(--ds-border-1) var(--ds-color-line);
+    --ds-segment-count: var(--ds-color-text-muted);
+    /* Trend pill (Trend): a circled arrow and the percentage, tinted by its sign */
+    --ds-trend-height: var(--ds-size-24);
+    --ds-trend-arrow: var(--ds-size-16);
+    /* Logo lead (LogoLead): logos of any shape in one frame, the same optical area */
+    --ds-logolead-size: var(--ds-size-40);
+    --ds-logo-ar: 1;                   /* LogoLead sets the logo's width / height on its frame */
+    --ds-logolead-area: 0.62;          /* share of the frame's area a logo fills (a square fills less than its frame) */
     --ds-button-radius: var(--ds-radius-control);
     /* Tab capsule: 62 high, 20 from the sides like the content, floating above the home indicator;
        icon 24, label 12/600 */

@@ -28,7 +28,6 @@ import {
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from 'react';
-import { flushSync } from 'react-dom';
 import { ICONS, type IconName } from './design-icons.js';
 import {
   BREAKPOINTS,
@@ -758,7 +757,8 @@ export function Tabs({ items, value, onChange, label, idBase, link }: { items: T
 
 export interface SegmentProps<T extends string> {
   /** `disabled` greys one option out (not choosable); `testId` lands on its button as data-testid. */
-  options: Array<{ value: T; label: ReactNode; disabled?: boolean; testId?: string }>;
+  /** `count`: a number after the label, muted ("Alle 2"); part of the option's name. */
+  options: Array<{ value: T; label: ReactNode; count?: ReactNode; disabled?: boolean; testId?: string }>;
   /** null: nothing chosen yet (no thumb, no option pressed; a yes/no question still open). */
   value: T | null;
   onChange: (value: T) => void;
@@ -829,7 +829,7 @@ export function Segment<T extends string>({ options, value, onChange, label, sma
     <div ref={track} className={cx('ds-segment', small && 'ds-segment--sm', inline && 'ds-segment--inline', wide && 'ds-segment--wide', className)} role="group" aria-label={label} aria-disabled={disabled || undefined} data-empty={found < 0 ? '' : undefined} style={style}>
       <span className="ds-segment__thumb" aria-hidden="true" />
       {options.map((o) => (
-        <button key={o.value} type="button" className="ds-segment__option" aria-pressed={o.value === value} disabled={disabled || o.disabled} data-value={o.value} data-testid={o.testId} onClick={() => onChange(o.value)}><span className="ds-segment__label">{o.label}</span></button>
+        <button key={o.value} type="button" className="ds-segment__option" aria-pressed={o.value === value} disabled={disabled || o.disabled} data-value={o.value} data-testid={o.testId} onClick={() => onChange(o.value)}><span className="ds-segment__label">{o.label}{o.count != null && <> <span className="ds-segment__count">{o.count}</span></>}</span></button>
       ))}
     </div>
   );
@@ -1818,6 +1818,41 @@ export function PageLead({ src, label }: { src?: string; label?: string }) {
   );
 }
 
+/** A logo of any shape (a bank, a shop) as a row lead: one fixed frame (`--ds-logolead-size`, 40),
+ *  and wide, tall and square logos fill the same optical area, so a list of them looks even. */
+export function LogoLead({ src, alt = '' }: { src: string; alt?: string }) {
+  const [ar, setAr] = useState<number | null>(null);
+  return (
+    <span className="ds-logolead" style={ar ? ({ '--ds-logo-ar': ar } as Vars) : undefined}>
+      <img src={src} alt={alt} onLoad={(e) => { const i = e.currentTarget; if (i.naturalWidth && i.naturalHeight) setAr(i.naturalWidth / i.naturalHeight); }} />
+    </span>
+  );
+}
+
+/** A change as a pill: a circled arrow and the percentage ("↑ 5.95 %"), green up, red down, muted
+ *  at zero. Written in the locale's numbers (de-CH); read out as "plus 5.95 %" or "minus …".
+ *  `label` replaces the spoken words before the number (e.g. "seit Vormonat"). */
+export function Trend({ value, decimals = 2, locale, unit = '%', label, words = { up: 'plus', down: 'minus' } }: { value: number; decimals?: number; locale?: string; unit?: string; label?: string; words?: { up: string; down: string } }) {
+  const shown = formatAmount(Math.abs(value), { decimals, locale });
+  const zero = Number(Math.abs(value).toFixed(decimals)) === 0;
+  const tone = zero ? 'flat' : value > 0 ? 'up' : 'down';
+  const said = `${tone === 'up' ? `${words.up} ` : tone === 'down' ? `${words.down} ` : ''}${shown} ${unit}`;
+  return (
+    <>
+    <span className="ds-trend" data-tone={tone} aria-hidden="true">
+      <span className="ds-trend__arrow">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+          {tone === 'flat' ? <path d="M2.5 6h7M7 3.5 9.5 6 7 8.5" /> : tone === 'up' ? <path d="M6 9.5v-7M3.5 5 6 2.5 8.5 5" /> : <path d="M6 2.5v7M3.5 7 6 9.5 8.5 7" />}
+        </svg>
+      </span>
+      <span>{shown}{'\u00a0'}{unit}</span>
+    </span>
+    {/* Read out beside the pill (inside, a screen reader would also meet the bare digits) */}
+    <span className="ds-sr">{label ? `${label}: ${said}` : said}</span>
+    </>
+  );
+}
+
 // ================================================================ Layout: breakpoint, figure, views, table, split
 
 /** The current layout breakpoint (BREAKPOINTS in design-core, the --ds-bp-* tokens), followed on
@@ -2009,10 +2044,7 @@ export function Stacks({ children, className, label }: { children: ReactNode; cl
     const box = ref.current;
     if (!box) return;
     let frame = 0;
-    let first = true;
-    let live = true;
     const measure = () => {
-      if (!live) return;
       const cs = getComputedStyle(box);
       const min = parseFloat(cs.getPropertyValue('--ds-cols-min')) || 1;
       const gap = parseFloat(cs.columnGap) || 0;
@@ -2026,17 +2058,12 @@ export function Stacks({ children, className, label }: { children: ReactNode; cl
       }
       setPlace((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
     };
-    // No read in the effect itself (it would lay the page out in the commit): a new observer
-    // reports after the browser's layout and before the paint; the first placement is committed
-    // there, later ones once per frame.
-    const ro = new ResizeObserver(() => {
-      if (first) { first = false; flushSync(measure); return; }
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(measure);
-    });
+    const ro = new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(measure); });
     ro.observe(box);
     for (const k of box.children) ro.observe(k);
-    return () => { live = false; ro.disconnect(); cancelAnimationFrame(frame); };
+    // Placed before the first paint (no jump from one column to the balanced ones)
+    measure();
+    return () => { ro.disconnect(); cancelAnimationFrame(frame); };
   }, [count]);
   return (
     <div ref={ref} className={cx('ds-cols', 'ds-stacks', className)} data-placed={place ? '' : undefined} aria-label={label} role={label ? 'group' : undefined}>

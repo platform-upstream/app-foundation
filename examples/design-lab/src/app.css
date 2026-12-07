@@ -88,3 +88,6 @@
 .lab-colour[data-color='8'] { background: var(--ds-color-data-8); }
 .lab-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ds-space-8); }
 .lab-medal { display: block; width: var(--ds-size-40); height: var(--ds-size-40); border-radius: var(--ds-radius-round); background: var(--ds-color-accent-soft); }
+
+/* Amount over its trend at a row's end (an account list) */
+.lab-money { display: inline-flex; flex-direction: column; align-items: end; gap: var(--ds-space-4); }

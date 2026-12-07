@@ -284,10 +284,11 @@ export function useSlidingIndicator(containerRef: RefObject<HTMLElement | null>,
     const later = () => { if (live && !frame) frame = requestAnimationFrame(() => { frame = 0; measure(); }); };
     // No read in the effect itself: that would lay out the whole new page in the commit and again
     // in the frame. A new observer reports at once after the browser's own layout and before the
-    // paint, so the first placement reads a laid-out page and is committed before it is drawn.
+    // paint; the first placement is read there (not flushed: a commit inside the observer can
+    // resize what it watches and WebKit reports a ResizeObserver loop), later ones once a frame.
     const observer = new ResizeObserver(() => {
       if (!live) return;
-      if (first) { first = false; flushSync(measure); return; }
+      if (first) { first = false; measure(); return; }
       later();
     });
     observer.observe(container);

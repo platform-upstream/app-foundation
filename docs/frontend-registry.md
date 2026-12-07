@@ -243,6 +243,9 @@ are a starting point, not a shared theme.
   tokens (`--ds-*`) with its own look as the fallback, so the menu matches an app on `design` and
   stays as it was elsewhere; `--pf-accent`, `--pf-surface`, `--pf-text`, `--pf-line` and
   `--pf-muted` still win.
+- `pwa-shell` has `lazyPage(load, name)` (`src/foundation/lazyPage.ts`) for a page in its own
+  chunk: rendered at once once the chunk is here (no `lazy()` suspense tick, no 300 ms reveal
+  hold), `.preload()` shares the request.
 - `pwa-shell` also has a nav badge: `NavBadge({ count, label, dot?, tone? })` inside an element
   with class `nav-badge-anchor` around the icon. Nothing at 0, `99+` above 99, `dot` for a dot
   without the number; `label` is the accessible text in the app's words. `shell.css` places it
