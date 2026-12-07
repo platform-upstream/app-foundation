@@ -340,7 +340,7 @@ test.describe('wide screens', () => {
 });
 
 test.describe('navigation', () => {
-  test('docked tab bar: icon 8 under the hairline, labels 12/600 (13 with four tabs or fewer), never cut', async ({ page }, info) => {
+  test('docked tab bar: icon 8 under the hairline, labels 12/500 and the chosen one 700 (13 with four tabs or fewer), never cut', async ({ page }, info) => {
     test.skip(desk(info), 'the tab bar below 900');
     for (const q of ['brand=paper&route=home', 'brand=paper&route=home&text=large']) {
       await open(page, `${q}&theme=light`);
@@ -350,13 +350,13 @@ test.describe('navigation', () => {
         const top = bar.getBoundingClientRect().top;
         return {
           n, gaps: [...bar.querySelectorAll('.ds-tab .ds-i')].map((i) => i.getBoundingClientRect().top - top),
-          labels: [...bar.querySelectorAll('.ds-tab__label')].map((l) => ({ size: parseFloat(getComputedStyle(l).fontSize), weight: Number(getComputedStyle(l).fontWeight), cut: l.scrollWidth > l.clientWidth + 0.5 })),
+          labels: [...bar.querySelectorAll('.ds-tab__label')].map((l) => ({ size: parseFloat(getComputedStyle(l).fontSize), weight: Number(getComputedStyle(l).fontWeight), on: !!l.closest('[aria-current], [data-active]'), cut: l.scrollWidth > l.clientWidth + 0.5 })),
         };
       });
       for (const g of t.gaps) expect(g).toBeGreaterThanOrEqual(7);
       for (const l of t.labels) {
         expect(l.size).toBe(t.n <= 4 ? 13 : 12);
-        expect(l.weight).toBeGreaterThanOrEqual(600);
+        expect(l.weight).toBe(l.on ? 700 : 500);
         expect(l.cut).toBe(false);
       }
     }

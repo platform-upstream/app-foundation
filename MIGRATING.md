@@ -299,6 +299,13 @@ the option off for the registry code may switch it on again.
     text it wraps between words. New audit rule `ds-sidebar-cut` (an entry or section title
     cut). An app that set its own sidebar width or `text-overflow` on `.ds-sidebar__item` drops
     it; a content width computed from 240/220 reads `--ds-sidebar-width`.
+  - Sidebar and tab bar, the chosen place: the sidebar's chosen entry sits on one pill that
+    slides to the next entry (`Sidebar` places it; nothing to do in the app); an entry under the
+    pointer turns ink and 600 (`--ds-sidebar-weight-hover`). Tab labels are 500, the chosen one
+    700 (`--ds-tab-label-weight`, `--ds-tab-label-weight-active`), each reserving its bold width
+    (`data-label` on `.ds-tab__label`, audit `ds-tab-shift`). An app's own bold-tab rule (the
+    directory app's `.ds-dock .ds-tab__label` in `web/src/app.css`) goes; an app that renders its
+    own tab labels adds `data-label` with the word.
   - Side columns beside the wider sidebar: `PageLayout` puts its side column beside the main
     from a content width of 820 (`--ds-cq-aside`, was 800; 832 for `start`), so the main holds
     the narrowest table (date + title 200 + amount); a detail fills its reading column first

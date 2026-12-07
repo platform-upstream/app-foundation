@@ -404,6 +404,22 @@ export function designRules(ignore?: string): PlatformRule[] {
       }
       return out;
     }),
+    rule('ds-tab-shift', ({ name, ignore }) => {
+      // A tab label that turns bold when chosen keeps its width: it reserves the bold word (an
+      // invisible copy, data-label), so choosing a tab moves no other label.
+      const out: Finding[] = [];
+      for (const el of document.querySelectorAll<HTMLElement>('.ds-tab__label')) {
+        if (el.closest(ignore) || !el.checkVisibility()) continue;
+        const text = el.textContent?.trim() ?? '';
+        const tab = el.closest('.ds-tab');
+        const chosen = !!tab?.matches('[aria-current], [data-active]');
+        const other = [...(tab?.parentElement?.closest('.ds-tabbar')?.querySelectorAll<HTMLElement>('.ds-tab__label') ?? [])].find((l) => l !== el && l.closest('.ds-tab')?.matches('[aria-current], [data-active]') !== chosen);
+        if (!other || getComputedStyle(other).fontWeight === getComputedStyle(el).fontWeight) continue;
+        const reserve = getComputedStyle(el, '::after').content;
+        if (reserve !== JSON.stringify(text)) out.push({ check: name, selector: '.ds-tab__label', text, detail: `the label changes weight (${getComputedStyle(el).fontWeight} / ${getComputedStyle(other).fontWeight}) without reserving its bold width (data-label)` });
+      }
+      return out;
+    }),
     rule('ds-hover-radius', ({ name, ignore }) => {
       // A hover or selection surface near a box corner is concentric with it: its radius is the
       // box's minus its distance to the edge (6 inside: 10 → 4), or the box's own when it fills

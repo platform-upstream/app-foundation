@@ -354,6 +354,67 @@ test.describe('navigation', () => {
     }
   });
 
+  test('tab bar: the chosen label turns bold, no label moves when the tab changes; audit ds-tab-shift', async ({ page }, info) => {
+    test.skip(!narrow(info), 'the tab bar below 900');
+    for (const q of ['brand=paper', 'brand=finance', 'brand=paper&bar=docked']) {
+      await open(page, `${q}&route=home&theme=light`);
+      const labels = () => page.$$eval('.ds-dock .ds-tab__label', (ls) => ls.map((l) => {
+        const r = l.getBoundingClientRect();
+        return { x: Math.round(r.left * 2) / 2, w: Math.round(r.width * 2) / 2, weight: getComputedStyle(l).fontWeight, on: !!l.closest('[aria-current], [data-active]') };
+      }));
+      const before = await labels();
+      expect(before.filter((l) => l.on).map((l) => l.weight), q).toEqual(['700']);
+      expect(new Set(before.filter((l) => !l.on).map((l) => l.weight)), q).toEqual(new Set(['500']));
+      await page.locator('.ds-dock .ds-tab').nth(1).click();
+      await page.waitForTimeout(300);
+      const after = await labels();
+      expect(after.map((l) => [l.x, l.w]), `${q}: no label moves`).toEqual(before.map((l) => [l.x, l.w]));
+      expect(after.findIndex((l) => l.on), q).toBe(1);
+      const found = (await auditPage(page, designAudit({ axe: false, skip: ['tap-target', 'layout-shift', 'covered-target', 'ds-small-text', 'ds-text-inset', 'ds-contrast', 'ds-overlap', 'ds-page-margin', 'ds-overlay'] }))).filter((f) => f.check === 'ds-tab-shift');
+      expect(found, q).toEqual([]);
+    }
+  });
+
+  test('audit ds-tab-shift finds a bold label without its reserve', async ({ page }, info) => {
+    test.skip(!narrow(info), 'the tab bar below 900');
+    await open(page, 'brand=paper&route=home&theme=light');
+    await page.addStyleTag({ content: '.ds-tab__label::after { content: none; }' });
+    const found = (await auditPage(page, designAudit({ axe: false, skip: ['tap-target', 'layout-shift', 'covered-target', 'ds-small-text', 'ds-text-inset', 'ds-contrast', 'ds-overlap', 'ds-page-margin', 'ds-overlay'] }))).filter((f) => f.check === 'ds-tab-shift');
+    expect(found.length).toBeGreaterThan(0);
+  });
+
+  test('sidebar: one pill under the chosen entry slides to the next; hover ink and firmer; reduced motion without the slide', async ({ page }, info) => {
+    test.skip(narrow(info), 'sidebar from 900');
+    await open(page, 'brand=paper&route=home&theme=light');
+    const state = () => page.evaluate(() => {
+      const pill = document.querySelector<HTMLElement>('.ds-sidebar__pill')!.getBoundingClientRect();
+      const cur = document.querySelector<HTMLElement>('.ds-sidebar__item[aria-current]')!;
+      const c = cur.getBoundingClientRect();
+      return { pill: [pill.left, pill.top, pill.width, pill.height].map(Math.round), cur: [c.left, c.top, c.width, c.height].map(Math.round), bg: getComputedStyle(cur).backgroundColor, weight: getComputedStyle(cur).fontWeight, label: cur.textContent };
+    });
+    const a = await state();
+    expect(a.pill, 'the pill under the chosen entry').toEqual(a.cur);
+    expect(a.bg, 'the entry itself transparent').toBe('rgba(0, 0, 0, 0)');
+    expect(a.weight).toBe('600');
+    const next = page.locator('.ds-sidebar__item:not([aria-current])').first();
+    if (!touch(info)) {
+      await next.hover();
+      await page.waitForTimeout(250);
+      const h = await next.evaluate((e) => ({ color: getComputedStyle(e).color, weight: getComputedStyle(e).fontWeight, ink: getComputedStyle(document.querySelector('.ds-content')!).color }));
+      expect(h.weight, 'hover firmer').toBe('600');
+      expect(h.color, 'hover in ink').toBe(h.ink);
+    }
+    await next.click();
+    await page.waitForTimeout(400);
+    const b = await state();
+    expect(b.label).not.toBe(a.label);
+    expect(b.pill, 'the pill moved under the new entry').toEqual(b.cur);
+    const moving = await page.evaluate(() => getComputedStyle(document.querySelector('.ds-sidebar__pill')!).transitionProperty);
+    expect(moving).toContain('transform');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.ds-sidebar__pill')!).transitionDuration)).toMatch(/^0s|^0\.001s|^1e-05s/);
+  });
+
   test('audit ds-sidebar-cut finds a name cut by a narrow sidebar', async ({ page }, info) => {
     test.skip(narrow(info), 'sidebar from 900');
     await open(page, 'brand=paper&route=list&theme=light');
@@ -589,7 +650,7 @@ test.describe('layout', () => {
     if (width(info) < 2400) expect(r.inner).toBeLessThanOrEqual(width(info) >= 1920 ? 1761 : 1361);
   });
 
-  test('desktop sidebar: every destination an entry, no More button, a profile row; the sidebar white (surface v1), the chosen entry the soft tint without a ring, counts sized to the number', async ({ page }, info) => {
+  test('desktop sidebar: every destination an entry, no More button, a profile row; the sidebar white (surface v1), the chosen entry the soft tint (on the sliding pill) without a ring, counts sized to the number', async ({ page }, info) => {
     test.skip(narrow(info), 'desktop only');
     await open(page, 'brand=paper&route=home&theme=light');
     const r = await page.evaluate(() => {
@@ -605,7 +666,7 @@ test.describe('layout', () => {
         more: [...side.querySelectorAll('button')].some((b) => /Mehr/.test(b.textContent ?? '')),
         items: side.querySelectorAll('.ds-sidebar__item').length,
         profile: !!side.querySelector('.ds-sidebar__profile'),
-        bg: getComputedStyle(cur).backgroundColor, sideBg: getComputedStyle(side).backgroundColor, surface, selected, ring: getComputedStyle(cur).boxShadow,
+        bg: getComputedStyle(side.querySelector('.ds-sidebar__pill') ?? cur).backgroundColor, sideBg: getComputedStyle(side).backgroundColor, surface, selected, ring: getComputedStyle(cur).boxShadow,
         counts: [...side.querySelectorAll('.ds-sidebar__count')].map((c) => c.getBoundingClientRect().width),
       };
     });

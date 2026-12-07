@@ -231,8 +231,11 @@
   .ds-tab { position: relative; z-index: var(--ds-z-raised); display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: var(--ds-size-1); min-width: 0; padding-inline: var(--ds-tab-pad-inline); border-radius: var(--ds-tabbar-radius); color: var(--ds-tab-ink); text-decoration: none; -webkit-tap-highlight-color: transparent; }
   .ds-tab__icon { position: relative; display: grid; place-items: center; color: var(--ds-tab-ink); }
   .ds-tab .ds-i { width: var(--ds-tab-icon); height: var(--ds-tab-icon); }
-  .ds-tab__label { max-width: 100%; overflow: hidden; font-size: var(--ds-tab-label); line-height: var(--ds-leading-tight); font-weight: var(--ds-weight-semibold); letter-spacing: var(--ds-tracking-label); white-space: nowrap; text-overflow: ellipsis; }
-  .ds-tab:is([aria-current], [data-active]) .ds-tab__label { color: var(--ds-tab-label-active); }
+  .ds-tab__label { max-width: 100%; overflow: hidden; font-size: var(--ds-tab-label); line-height: var(--ds-leading-tight); font-weight: var(--ds-tab-label-weight); letter-spacing: var(--ds-tracking-label); white-space: nowrap; text-overflow: ellipsis; }
+  .ds-tab:is([aria-current], [data-active]) .ds-tab__label { color: var(--ds-tab-label-active); font-weight: var(--ds-tab-label-weight-active); }
+  /* The chosen label turns bold without moving its neighbours: every label reserves its bold
+     width with an invisible copy of its word (data-label) */
+  .ds-tab__label::after { content: attr(data-label); display: block; height: var(--ds-space-0); overflow: hidden; visibility: hidden; font-weight: var(--ds-tab-label-weight-active); }
   .ds-tab:is([aria-current], [data-active]) .ds-tab__icon { color: var(--ds-tab-ink-active); }
   .ds-tab:is([aria-current], [data-active]) .ds-i { stroke-width: var(--ds-stroke-active); fill: currentColor; fill-opacity: var(--ds-tab-fill-active); }
   /* Without the sliding lens (no script): the active tab carries it */
@@ -269,7 +272,8 @@
   .ds-dock[data-style='docked'] .ds-tab { justify-content: flex-start; gap: var(--ds-tab-docked-gap); padding: var(--ds-tab-docked-pad-top) var(--ds-tab-docked-pad-inline) var(--ds-space-0); border-radius: 0; color: var(--ds-tab-docked-ink); }
   .ds-dock[data-style='docked'] .ds-tab__icon, .ds-dock[data-style='docked'] .ds-tab__label { color: inherit; }
   .ds-dock[data-style='docked'] .ds-tab .ds-i { width: var(--ds-tab-docked-icon); height: var(--ds-tab-docked-icon); }
-  .ds-dock[data-style='docked'] .ds-tab__label { font-size: var(--ds-tab-docked-label); font-weight: var(--ds-weight-semibold); }
+  .ds-dock[data-style='docked'] .ds-tab__label { font-size: var(--ds-tab-docked-label); font-weight: var(--ds-tab-label-weight); }
+  .ds-dock[data-style='docked'] .ds-tab:is([aria-current], [data-active]) .ds-tab__label { font-weight: var(--ds-tab-label-weight-active); }
   .ds-dock[data-style='docked'] .ds-tabbar:is([data-tabs='2'], [data-tabs='3'], [data-tabs='4']) .ds-tab__label { font-size: var(--ds-tab-docked-label-few); }
   .ds-dock[data-style='docked'] .ds-tab:is([aria-current], [data-active]) { background: none; box-shadow: none; color: var(--ds-tab-docked-ink-active); }
   .ds-dock[data-style='docked'] .ds-tab:is([aria-current], [data-active]) .ds-i { fill: none; }
@@ -300,6 +304,8 @@
   @media (prefers-reduced-motion: no-preference) {
     .ds-dock[data-style='docked'] .ds-tabbar__mark:not([data-instant]) { transition: transform var(--ds-duration-spatial) var(--ds-ease-spatial); }
     .ds-tabbar__lens:not([data-instant]) { transition: transform var(--ds-duration-lens) var(--ds-ease-lens), width var(--ds-duration-lens) var(--ds-ease-lens); }
+    .ds-sidebar__pill:not([data-instant]) { transition: transform var(--ds-duration-spatial) var(--ds-ease-spatial), width var(--ds-duration-spatial) var(--ds-ease-spatial), height var(--ds-duration-spatial) var(--ds-ease-spatial); }
+    .ds-sidebar__item { transition: color var(--ds-duration-release) var(--ds-ease-standard); }
     .ds-tab { transition: transform var(--ds-duration-tap) var(--ds-ease-standard); }
     .ds-tab:active { transform: scale(var(--ds-ratio-tap)); }
     .ds-topbar__bar { transition: opacity var(--ds-duration-release); }
@@ -1130,7 +1136,7 @@
        chosen item in the soft brand tone. Logo and main action stay on top, the profile at the
        bottom; only the sections between them scroll. */
     .ds-sidebar { position: relative; z-index: var(--ds-z-raised); display: flex; flex: none; flex-direction: column; width: var(--ds-sidebar-width); align-self: stretch; min-height: 0; padding: calc(env(safe-area-inset-top, 0px) + var(--ds-space-12)) var(--ds-space-12) var(--ds-space-16) calc(var(--ds-space-12) + env(safe-area-inset-left, 0px)); overflow: hidden; background: var(--ds-shell-sidebar-bg); box-shadow: inset calc(-1 * var(--ds-border-box)) 0 0 var(--ds-sidebar-line); }
-    .ds-sidebar__scroll { --edge-fade-end: var(--ds-space-24); display: flex; flex: 1 1 auto; flex-direction: column; gap: var(--ds-space-2); min-height: 0; margin-inline: calc(-1 * var(--ds-space-4)); padding: var(--ds-space-2) var(--ds-space-4); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+    .ds-sidebar__scroll { --edge-fade-end: var(--ds-space-24); position: relative; display: flex; flex: 1 1 auto; flex-direction: column; gap: var(--ds-space-2); min-height: 0; margin-inline: calc(-1 * var(--ds-space-4)); padding: var(--ds-space-2) var(--ds-space-4); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
     .ds-sidebar__top { flex: none; }
     .ds-sidebar__brand { display: flex; align-items: center; gap: var(--ds-space-12); min-height: var(--ds-target); margin-bottom: var(--ds-space-12); padding: var(--ds-space-0) var(--ds-space-8); font-family: var(--ds-font-display); font-size: var(--ds-type-17); font-weight: var(--ds-weight-bold); letter-spacing: var(--ds-tracking-label); }
     .ds-sidebar__primary { margin: var(--ds-space-0) var(--ds-space-4) var(--ds-space-12); }
@@ -1146,6 +1152,12 @@
     /* The chosen item: a white surface with a hairline on the tinted sidebar (as the apps do today) */
     .ds-sidebar__item[aria-current] { background: var(--ds-sidebar-active-bg); color: var(--ds-color-text); font-weight: var(--ds-sidebar-weight-active); box-shadow: var(--ds-sidebar-active-ring); }
     .ds-sidebar__item[aria-current] .ds-i { color: var(--ds-nav-active-icon); stroke-width: var(--ds-stroke-firm); }
+    /* The chosen entry's surface is one pill under the list that slides to the next entry (Sidebar
+       places it); the entries paint over it */
+    .ds-sidebar__item { position: relative; }
+    .ds-sidebar__pill { position: absolute; top: var(--ds-space-0); left: var(--ds-space-0); border-radius: var(--ds-radius-control); background: var(--ds-sidebar-active-bg); box-shadow: var(--ds-sidebar-active-ring); pointer-events: none; }
+    :root:not([data-ds-nav='top']) .ds-sidebar__scroll[data-pill] .ds-sidebar__item[aria-current] { background: transparent; box-shadow: none; }
+    :root[data-ds-nav='top'] .ds-sidebar__pill { display: none; }
     .ds-sidebar__item > .ds-sidebar__count { flex: none; display: grid; place-items: center; min-width: var(--ds-sidebar-count); height: var(--ds-sidebar-count); padding: var(--ds-space-0) var(--ds-space-6); border-radius: var(--ds-radius-full); background: var(--ds-color-bg-fill); color: var(--ds-color-text-muted); font-family: var(--ds-font-numeric); font-size: var(--ds-type-12); font-weight: var(--ds-weight-semibold); font-variant-numeric: tabular-nums; }
     /* A count is never alarm red: the brand tone when it asks for attention, else neutral */
     .ds-sidebar__item > .ds-sidebar__dot { flex: none; width: var(--ds-dot-size); height: var(--ds-dot-size); margin-inline: var(--ds-space-8) var(--ds-space-6); border-radius: var(--ds-radius-full); background: var(--ds-color-indicator); }
@@ -1316,6 +1328,10 @@
     .ds-table tr[data-clickable]:active > td::after { background: var(--ds-color-bg-pressed); }
     .ds-option:hover, .ds-tile:hover, .ds-headbtn:hover, .ds-back:hover, .ds-btn--quiet:hover, .ds-btn--danger-quiet:hover, .ds-textaction:hover, .ds-search__cancel:hover, .ds-sidebar__item:not([aria-current]):hover, .ds-sidebar__head:hover, .ds-sidebar__profile:hover, .ds-sheet__close:hover, .ds-menu__item:hover, .ds-fold:hover { background: var(--ds-color-bg-hover); }
     .ds-tabs__tab:not([aria-selected='true'], [aria-current]):hover, .ds-segment__option:not([aria-pressed='true'], [aria-checked='true']):hover { color: var(--ds-color-text); }
+    /* A sidebar entry under the pointer reads clearly: ink and firmer (in a top bar ink only, its
+       entries are as wide as their words) */
+    .ds-sidebar__item:not([aria-current]):hover { color: var(--ds-color-text); }
+    :root:not([data-ds-nav='top']) .ds-sidebar__item:not([aria-current]):hover { font-weight: var(--ds-sidebar-weight-hover); }
     .ds-btn--primary:hover { background: var(--ds-color-accent-hover); }
     .ds-btn:is(.ds-btn--secondary, .ds-btn--tinted, .ds-btn--danger, .ds-btn--ink):hover { background-image: linear-gradient(var(--ds-color-bg-hover), var(--ds-color-bg-hover)); }
     .ds-chip:hover .ds-chip__pill { box-shadow: inset 0 0 0 var(--ds-border-1) var(--ds-color-line-input); }

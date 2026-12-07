@@ -332,8 +332,16 @@ Rules the components keep:
   Nothing to do in the app.
 - Tab bar (docked): the mark on top of the chosen tab is one element that slides to the next tab
   (a transform, `--ds-duration-spatial`, none under reduced motion), the tab's colour follows in
-  `--ds-duration-fast`; the accent tab carries its own pill and no mark. The bar belongs to the
-  shell that stays during a page transition.
+  `--ds-duration-fast`; the accent tab carries its own pill and no mark. The chosen label turns
+  bold (`--ds-tab-label-weight` 500, `--ds-tab-label-weight-active` 700) without moving a
+  neighbour: every label reserves its bold width with an invisible copy of its word
+  (`data-label`; audit `ds-tab-shift`). The bar belongs to the shell that stays during a page
+  transition.
+- Sidebar: the chosen entry's surface is one pill (`.ds-sidebar__pill`, the soft brand tone) that
+  slides to the next entry (`--ds-duration-spatial`, none under reduced motion); the chosen entry
+  is ink and 600. Under the pointer an entry turns ink and 600 too (`--ds-sidebar-weight-hover`)
+  on the hover surface; in a top bar (`--brand-nav: top`) the entries keep their weight on hover
+  (they are as wide as their words) and the chosen one keeps its own surface.
 - Sheets: the foot is the sheet's own surface (no band in another tone, no button shadow); a line
   under the head and over the foot only while the body scrolls under them; the bottom space once
   (16 or the safe area). On a phone one main action, full width (`<Button variant="primary"
@@ -470,7 +478,7 @@ glass capsule stays available as an option but is not used.
 - `docked` (default): opaque surface over the full width, a hairline on top, 56 px plus the home
   indicator (`--ds-tabbar-docked-height` + `env(safe-area-inset-bottom)`); the icon sits 8 under the
   hairline (`--ds-tab-docked-pad-top`; round 2: it looked squeezed at the top); icons 26 px and
-  outlined (`--ds-tab-docked-icon`), labels 12/600 (`--ds-tab-docked-label`), 13 with four tabs or
+  outlined (`--ds-tab-docked-icon`), labels 12/500, the chosen one 700 (`--ds-tab-docked-label`), 13 with four tabs or
   fewer (`--ds-tab-docked-label-few`, `TabBar` writes `data-tabs`), fixed: like iOS the bar does
   not grow with text +2. A page from the More sheet marks More as active (`current` is no tab's
   id, or `more.active`). Inactive muted, active in the brand's text tone with a 3 px mark at the

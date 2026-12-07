@@ -422,7 +422,7 @@ export function TabBar({ label, items, current, more, onReselect, variant, link,
           {t.badge && <NavBadge count={t.badge.count} label={t.badge.label} dot={t.badge.dot} />}
           {t.iconCount && <span className="ds-tab__count" aria-hidden="true">{t.iconCount.count}</span>}
         </span>
-        <span className="ds-tab__label">{t.label}</span>
+        <span className="ds-tab__label" data-label={t.label}>{t.label}</span>
         {t.iconCount && <span className="ds-sr">{t.iconCount.label}</span>}
       </>
     );
@@ -452,7 +452,7 @@ export function TabBar({ label, items, current, more, onReselect, variant, link,
               {renderIcon(more.icon ?? 'grid')}
               {more.badge && <NavBadge count={more.badge.count} label={more.badge.label} dot={more.badge.dot} />}
             </span>
-            <span className="ds-tab__label">{more.label}</span>
+            <span className="ds-tab__label" data-label={more.label}>{more.label}</span>
           </button>
         )}
       </div>
@@ -567,6 +567,13 @@ export interface SidebarProps {
 export function Sidebar({ label, brand, primary, sections, foot, link }: SidebarProps) {
   // The brand file's presets (panel heads inside, navigation on top) as attributes on <html>
   useLayoutEffect(() => { applyPresets(); }, []);
+  // The chosen entry's pill slides to the next one (a transform, no layout); a group folding
+  // above it moves the entry, so the fold counts as a change too
+  const scroll = useRef<HTMLDivElement>(null);
+  const [folds, setFolds] = useState(0);
+  const current = sections.flatMap((s) => s.items).find((i) => i.current)?.id ?? null;
+  const { style, instant } = useSlidingIndicator(scroll, '.ds-sidebar__item[aria-current]', `${current}:${folds}`, 'box');
+  const placed = style.width != null;
   return (
     <nav className="ds-sidebar" aria-label={label}>
       {/* Logo and main action stay on top, the foot (profile) at the bottom; the sections scroll */}
@@ -574,8 +581,9 @@ export function Sidebar({ label, brand, primary, sections, foot, link }: Sidebar
         <div className="ds-sidebar__brand">{brand.logo}<span>{brand.name}</span></div>
         {primary != null && <div className="ds-sidebar__primary">{primary}</div>}
       </div>
-      <div className="ds-sidebar__scroll">
-        {sections.map((s) => <SidebarGroup key={s.id} section={s} link={link} />)}
+      <div ref={scroll} className="ds-sidebar__scroll" data-pill={placed ? '' : undefined}>
+        <span className="ds-sidebar__pill" style={style} data-instant={instant || undefined} aria-hidden="true" />
+        {sections.map((s) => <SidebarGroup key={s.id} section={s} link={link} onFold={() => setFolds((n) => n + 1)} />)}
       </div>
       {foot != null && <div className="ds-sidebar__foot">{foot}</div>}
     </nav>
@@ -596,15 +604,18 @@ export function SidebarProfile({ name, photo, detail, onClick }: { name: string;
   );
 }
 
-function SidebarGroup({ section, link }: { section: SidebarSection; link?: LinkComponent }) {
+function SidebarGroup({ section, link, onFold }: { section: SidebarSection; link?: LinkComponent; onFold?: () => void }) {
   const [open, setOpen] = useState(() => {
     if (!section.collapsible) return true;
     try { return localStorage.getItem(`ds.side.${section.id}`) !== '0'; } catch { return true; }
   });
-  const toggle = () => setOpen((o) => {
-    try { localStorage.setItem(`ds.side.${section.id}`, o ? '0' : '1'); } catch { /* blocked */ }
-    return !o;
-  });
+  const toggle = () => {
+    setOpen((o) => {
+      try { localStorage.setItem(`ds.side.${section.id}`, o ? '0' : '1'); } catch { /* blocked */ }
+      return !o;
+    });
+    onFold?.();
+  };
   const listId = `ds-side-${section.id}`;
   return (
     <div>

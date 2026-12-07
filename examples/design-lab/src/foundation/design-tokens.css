@@ -856,6 +856,7 @@
     --ds-sidebar-text: var(--ds-type-16);
     --ds-sidebar-weight: var(--ds-weight-medium);          /* sidebar and top-bar entries */
     --ds-sidebar-weight-active: var(--ds-weight-semibold); /* the chosen entry */
+    --ds-sidebar-weight-hover: var(--ds-weight-semibold);  /* an entry under the pointer: clearly darker and firmer (not in a top bar: no shift) */
     --ds-sidebar-icon: var(--ds-icon);
     /* Surfaces beside the sidebar (preset surface): v1 the sidebar white (the box tone) with a
        clear line, the main on the page tone; v2 the sidebar on the page tone, the main white */
@@ -930,6 +931,8 @@
     --ds-tab-pad-inline: var(--ds-space-4);
     --ds-tab-icon: var(--ds-size-24);
     --ds-tab-label: var(--ds-size-11);      /* not scaled with text size, as iOS keeps tab labels */
+    --ds-tab-label-weight: var(--ds-weight-medium);      /* tab labels; the chosen one bold, its width reserved (no shift) */
+    --ds-tab-label-weight-active: var(--ds-weight-bold);
     --ds-tab-accent-width: var(--ds-size-56);
     --ds-tab-accent-height: var(--ds-size-32);
     /* Docked bar (the standard): 50 high (iOS 49, Material short bar 64) plus the home indicator
