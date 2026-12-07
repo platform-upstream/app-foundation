@@ -6,7 +6,7 @@ import { applyPresets } from './foundation/design-core.js';
 import { viewTransition, type TransitionKind } from './foundation/motion.js';
 
 export const BRANDS = ['paper', 'finance', 'omni', 'acme'] as const;
-export const ROUTES = ['home', 'list', 'detail', 'form', 'sheets', 'states', 'kit'] as const;
+export const ROUTES = ['home', 'list', 'detail', 'form', 'sheets', 'states', 'settings', 'kit'] as const;
 export const THEMES = ['light', 'dark', 'system'] as const;
 /** The tab bar: as the brand sets it (--brand-tabbar-style), or forced to one variant. */
 export const BARS = ['brand', 'capsule', 'docked'] as const;
@@ -27,6 +27,7 @@ export const VARIANTS = {
   omnifilter: ['chips', 'tabs'],
   tabaccent: ['off', 'on'],
   vt: ['off', 'page'],
+  align: ['center', 'start'],
 } as const;
 export type VariantKey = keyof typeof VARIANTS;
 export type Variants = { [K in VariantKey]: (typeof VARIANTS)[K][number] };
@@ -39,6 +40,7 @@ export const VARIANT_ATTR: Record<Exclude<VariantKey, 'omnifilter' | 'tabaccent'
   accent2: { attr: 'data-ds-accent2' },
   // The lab says shadow=on, the module's preset is elevation (flat | raised)
   shadow: { attr: 'data-ds-elevation', value: (v) => (v === 'on' ? 'raised' : 'flat') },
+  align: { attr: 'data-ds-align' },
 };
 export const VARIANT_LABELS: { [K in VariantKey]: { title: string; options: Record<(typeof VARIANTS)[K][number], string> } } = {
   shape: { title: 'Rundung', options: { medium: 'Mittel', sharp: 'Scharf', soft: 'Weich' } },
@@ -49,6 +51,7 @@ export const VARIANT_LABELS: { [K in VariantKey]: { title: string; options: Reco
   omnifilter: { title: 'Omni-Filter', options: { chips: 'Chips', tabs: 'Reiter' } },
   tabaccent: { title: 'Akzent-Tab', options: { off: 'Aus', on: 'An' } },
   vt: { title: 'Seitenübergang', options: { off: 'Aus', page: 'Seite' } },
+  align: { title: 'Inhalt am Desktop', options: { center: 'Mittig', start: 'An der Sidebar' } },
 };
 
 export const BRAND_NAMES: Record<BrandId, string> = { paper: 'Paper', finance: 'Finance', omni: 'Omni', acme: 'Acme' };
@@ -61,10 +64,11 @@ export const SCREEN_NAMES: Record<BrandId, Record<'home' | 'list' | 'detail', { 
   omni: { home: { title: 'Heute', icon: 'sun' }, list: { title: 'Mail', icon: 'mail' }, detail: { title: 'Steuererklärung abgeben', icon: 'listChecks', short: 'Steuererklärung' } },
   acme: { home: { title: 'Projekte', icon: 'briefcase' }, list: { title: 'Aufgaben', icon: 'inbox' }, detail: { title: 'Website-Relaunch', icon: 'rocket' } },
 };
-export const SITUATIONS: Record<'form' | 'sheets' | 'states' | 'kit', { title: string; icon: string }> = {
+export const SITUATIONS: Record<'form' | 'sheets' | 'states' | 'settings' | 'kit', { title: string; icon: string }> = {
   form: { title: 'Formular', icon: 'pencil' },
   sheets: { title: 'Sheets', icon: 'maximize' },
   states: { title: 'Zustände', icon: 'refresh' },
+  settings: { title: 'Einstellungen', icon: 'settings' },
   kit: { title: 'Kit', icon: 'sliders' },
 };
 

@@ -79,7 +79,14 @@ export function phoneAudit(config: PhoneAuditConfig): void {
       for (const route of routes) {
         test(route.name ?? route.path, async ({ page }) => {
           const errors = await open(page, config, route, true);
-          const findings = await auditPage(page, { ...shared, ...route.options });
+          // A route's options add to the shared ones: skip and platformRules join, ignore widens
+          const own = route.options ?? {};
+          const findings = await auditPage(page, {
+            ...shared, ...own,
+            skip: [...(shared.skip ?? []), ...(own.skip ?? [])],
+            ignore: [shared.ignore, own.ignore].filter(Boolean).join(', ') || undefined,
+            platformRules: [...(shared.platformRules ?? []), ...(own.platformRules ?? [])],
+          });
           await report([...findings, ...errors()]);
         });
       }
@@ -93,7 +100,7 @@ export function phoneAudit(config: PhoneAuditConfig): void {
     for (const route of routes) {
       test(route.name ?? route.path, async ({ page }) => {
         const errors = await open(page, config, route, false);
-        const findings = await auditReducedMotion(page, { ignore: route.options?.ignore ?? config.ignore });
+        const findings = await auditReducedMotion(page, { ignore: [config.ignore, route.options?.ignore].filter(Boolean).join(', ') || undefined });
         await report([...findings, ...errors()]);
       });
     }

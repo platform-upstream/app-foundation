@@ -22,6 +22,17 @@
  *   ds-field-overflow a form field wider than its box (iOS date inputs)
  *   ds-overlay       an open dialog or [aria-modal] layer with a shell part (head, tab bar,
  *                    sidebar, footer) on top of it (elementFromPoint at the shell's parts)
+ *   ds-overlay-scroll an open overlay that scrolls sideways or shows a scrollbar although its
+ *                    content fits the window
+ *   ds-double-scroll an element that scrolls both ways (two scrollbars)
+ *   ds-glued-text    two texts side by side on one line with no space between ("StandCloudflare")
+ *   ds-segment-cut   a segment (or radiogroup) with an option outside its track, a clipped
+ *                    label, or a track past the window
+ *   ds-label-break   a word in a label (button, option, entry, row title, menu item) torn
+ *                    across two lines without hyphenation
+ *   ds-desktop-block beside the sidebar: the content block off-centre (±8; not with
+ *                    data-ds-align="start" or .ds-page--wide), anything past the window, columns
+ *                    more than 48 apart
  *   ds-no-glass      glass: a visible element with a backdrop-filter, or an open sheet, dialog or
  *                    [aria-modal] layer with a translucent fill (an app that chooses glass sheets
  *                    or the tab capsule skips it)
@@ -591,6 +602,197 @@ export function designRules(ignore?: string): PlatformRule[] {
           }
         }
         for (const hit of hits) out.push({ check: name, selector: layer.tagName.toLowerCase() + (layer.className && typeof layer.className === 'string' ? '.' + layer.className.trim().split(/\s+/)[0] : ''), detail: `${hit} lies over the open overlay (use <dialog>.showModal() or a body portal with --ds-z-overlay)` });
+      }
+      return out;
+    }),
+    rule('ds-overlay-scroll', ({ name, ignore }) => {
+      // An open overlay (sheet, dialog, menu) never scrolls sideways, and it scrolls up and down
+      // only when its content is taller than the window: a scrollbar on content that fits is a
+      // layout fault (a squeezed menu, a cut segment).
+      const out: Finding[] = [];
+      const vh = document.documentElement.clientHeight;
+      const label = (el: Element) => el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/)[0] : '');
+      const layers = [...document.querySelectorAll<HTMLElement>('dialog[open], [aria-modal="true"], [role="dialog"], [role="alertdialog"], .pf-menu')]
+        .filter((el) => !el.closest(ignore) && el.checkVisibility({ visibilityProperty: true, opacityProperty: true }));
+      const sideways = '.ds-chips, .ds-chips-wrap, .ds-tabs, .ds-tabs-wrap, .ds-table-wrap, [data-ds-scroll-x]';
+      for (const layer of layers) {
+        const outer = layer.getBoundingClientRect();
+        // The room the layer may take: the window, or less where its own max-height says so (a
+        // centred dialog stops short of the window by design)
+        const cap = parseFloat(getComputedStyle(layer).maxHeight);
+        const room = Math.min(vh - 16, Number.isFinite(cap) ? cap : vh);
+        for (const el of [layer, ...layer.querySelectorAll<HTMLElement>('*')]) {
+          const cs = getComputedStyle(el);
+          const sx = /(auto|scroll)/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 1;
+          const sy = /(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 1;
+          if (sx && !el.closest(sideways)) out.push({ check: name, selector: label(el), detail: `scrolls sideways by ${el.scrollWidth - el.clientWidth}px inside an open overlay (${label(layer)})` });
+          if (sy && outer.height + (el.scrollHeight - el.clientHeight) <= room - 1) out.push({ check: name, selector: label(el), detail: `a scrollbar although the content (${Math.round(outer.height + el.scrollHeight - el.clientHeight)}px) fits the room (${Math.round(room)}px)` });
+        }
+      }
+      return out;
+    }),
+    rule('ds-double-scroll', ({ name, ignore }) => {
+      // A box scrolls one way (the page down, a strip sideways); one that scrolls both ways shows
+      // two bars where at most one belongs (a size feeds back on itself).
+      const out: Finding[] = [];
+      const label = (el: Element) => el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/)[0] : '');
+      for (const el of document.querySelectorAll<HTMLElement>('body *')) {
+        if (el.closest(ignore) || el.closest('dialog:not([open])')) continue;
+        const cs = getComputedStyle(el);
+        if (!/(auto|scroll)/.test(cs.overflowX) || !/(auto|scroll)/.test(cs.overflowY)) continue;
+        if (el.scrollWidth > el.clientWidth + 1 && el.scrollHeight > el.clientHeight + 1 && el.checkVisibility()) out.push({ check: name, selector: label(el), detail: `scrolls both ways (${el.scrollWidth}×${el.scrollHeight} in ${el.clientWidth}×${el.clientHeight})` });
+      }
+      return out;
+    }),
+    rule('ds-glued-text', ({ name, ignore }) => {
+      // Two pieces of text that touch with no space between ("Alles auf StandCloudflare"):
+      // adjacent elements on one line, letters on both sides of the seam, no gap.
+      const out: Finding[] = [];
+      const word = /[\p{L}\p{N}]/u;
+      const label = (el: Element) => el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/)[0] : '');
+      const edge = (el: Element, last: boolean): { node: Text; rect: DOMRect } | null => {
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        let found: Text | null = null;
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          if (!(n.textContent ?? '').trim()) continue;
+          found = n as Text;
+          if (!last) break;
+        }
+        if (!found) return null;
+        const t = found.textContent ?? '';
+        const r = document.createRange();
+        const i = last ? t.trimEnd().length - 1 : t.length - t.trimStart().length;
+        r.setStart(found, i);
+        r.setEnd(found, i + 1);
+        const rects = r.getClientRects();
+        const rect = rects[last ? rects.length - 1 : 0];
+        return rect && rect.width > 0 ? { node: found, rect } : null;
+      };
+      for (const a of document.querySelectorAll('body *')) {
+        const b = a.nextElementSibling;
+        if (!b || a.closest(ignore) || a.closest('[aria-hidden="true"], dialog:not([open]), .pf-sr')) continue;
+        let between = '';
+        for (let n = a.nextSibling; n && n !== b; n = n.nextSibling) between += n.textContent ?? '';
+        if (between.length > 0) continue;
+        const x = edge(a, true);
+        const y = edge(b, false);
+        if (!x || !y) continue;
+        const tx = x.node.textContent ?? '';
+        const ty = y.node.textContent ?? '';
+        if (/\s$/.test(tx) || /^\s/.test(ty)) continue;
+        if (!word.test(tx.trimEnd().slice(-1)) || !word.test(ty.trimStart()[0] ?? '')) continue;
+        const sameLine = Math.abs(x.rect.top + x.rect.height / 2 - (y.rect.top + y.rect.height / 2)) < Math.min(x.rect.height, y.rect.height) / 2;
+        const gap = y.rect.left - x.rect.right;
+        if (sameLine && gap >= -1 && gap < 2) out.push({ check: name, selector: label(a), text: `${tx.trim().slice(-20)}|${ty.trim().slice(0, 20)}`, detail: `two texts touch with ${gap.toFixed(1)}px between them` });
+      }
+      return out;
+    }),
+    rule('ds-segment-cut', ({ name, ignore }) => {
+      // A segment (the module's, the profile menu's, any radiogroup of buttons) shows every option
+      // whole: no option beyond the track, no label cut, no track beyond the window.
+      const out: Finding[] = [];
+      const vw = document.documentElement.clientWidth;
+      for (const seg of document.querySelectorAll<HTMLElement>('.ds-segment, .pf-seg, [role="radiogroup"]')) {
+        if (seg.closest(ignore) || !seg.checkVisibility({ visibilityProperty: true })) continue;
+        const r = seg.getBoundingClientRect();
+        if (r.width < 1) continue;
+        const opts = [...seg.querySelectorAll<HTMLElement>('button, [role="radio"]')];
+        if (opts.length === 0) continue;
+        const text = seg.getAttribute('aria-label') ?? opts.map((o) => o.textContent?.trim()).join('/');
+        if (r.right > vw + 0.5 || r.left < -0.5) { out.push({ check: name, selector: '.ds-segment', text, detail: `the segment runs past the window (${Math.round(r.left)}–${Math.round(r.right)} of ${vw})` }); continue; }
+        const cut = opts.find((o) => {
+          const b = o.getBoundingClientRect();
+          const lab = o.querySelector<HTMLElement>('.ds-segment__label') ?? o;
+          return b.right > r.right + 0.5 || b.left < r.left - 0.5 || lab.scrollWidth > lab.clientWidth + 1;
+        });
+        if (cut) out.push({ check: name, selector: '.ds-segment', text, detail: `option "${cut.textContent?.trim()}" is cut (outside the track or its label clipped)` });
+        else if (seg.scrollWidth > seg.clientWidth + 1) out.push({ check: name, selector: '.ds-segment', text, detail: 'the track scrolls: an option is hidden' });
+      }
+      return out;
+    }),
+    rule('ds-label-break', ({ name, ignore }) => {
+      // A label (a button, a segment option, an entry, a row or field title, a menu item) never
+      // breaks inside a word ("Persone-nliste"): it wraps between words or the control grows.
+      const out: Finding[] = [];
+      const labels = 'button, [role="button"], [role="radio"], [role="tab"], [role="menuitem"], a, label, .ds-row__title, .ds-sidebar__item, .ds-tab__label, .ds-segment__label, .ds-section h2, .pf-item-text > span, .pf-row-label, legend';
+      const seen = new Set<string>();
+      let words = 0;
+      for (const el of document.querySelectorAll<HTMLElement>(labels)) {
+        if (el.closest(ignore) || !el.checkVisibility({ visibilityProperty: true })) continue;
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          const t = n.textContent ?? '';
+          // A long compound hyphenated at a syllable (hyphens: auto, a row title or a tile on a
+          // phone) is the design; a word torn apart anywhere (overflow-wrap) is not
+          if (n.parentElement && getComputedStyle(n.parentElement).hyphens === 'auto') continue;
+          for (const m of t.matchAll(/[^\s­\-–/]{4,}(?:­[^\s­\-–/]+)*/g)) {
+            if (++words > 3000) return out;
+            const range = document.createRange();
+            range.setStart(n, m.index!);
+            range.setEnd(n, m.index! + m[0].length);
+            const rects = [...range.getClientRects()].filter((q) => q.width > 0.5);
+            const tops = new Set(rects.map((q) => Math.round(q.top)));
+            // A row title or subtitle may tear a compound longer than its whole line (a narrow
+            // column at text +2); any other label is torn because its control was squeezed
+            const line = n.parentElement?.getBoundingClientRect().width ?? 0;
+            const wide = rects.reduce((sum, q) => sum + q.width, 0);
+            const rowText = !!n.parentElement?.closest('.ds-row__title, .ds-row__subtitle');
+            if (tops.size > 1 && (!rowText || wide < line - 1)) {
+              const word = m[0].replace(/­/g, '');
+              if (seen.has(word)) continue;
+              seen.add(word);
+              out.push({ check: name, selector: el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/)[0] : ''), text: word, detail: `"${word}" breaks inside the word (no room: let the control grow or wrap between words)` });
+            }
+          }
+        }
+      }
+      return out;
+    }),
+    rule('ds-desktop-block', ({ name, ignore }) => {
+      // Beside the sidebar (from 900): the content block stands in the middle of the room
+      // (equal room left and right, ±8; not with data-ds-align="start" or .ds-page--wide), nothing
+      // runs past the window, and columns side by side are at most 48 apart.
+      const out: Finding[] = [];
+      const vw = document.documentElement.clientWidth;
+      if (vw < 900) return out;
+      const label = (el: Element) => el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/)[0] : '');
+      const start = document.documentElement.getAttribute('data-ds-align') === 'start';
+      for (const content of document.querySelectorAll<HTMLElement>('.ds-content')) {
+        if (content.closest(ignore) || content.closest('dialog, .ds-sheet, .ds-page--wide, .ds-kit-mode') || !content.checkVisibility()) continue;
+        const box = content.parentElement!.getBoundingClientRect();
+        const room = content.parentElement!.clientWidth;
+        const r = content.getBoundingClientRect();
+        const left = r.left - box.left;
+        const right = box.left + room - r.right;
+        if (!start && r.width < room - 1 && Math.abs(left - right) > 8) out.push({ check: name, selector: '.ds-content', detail: `the content block is off-centre: ${Math.round(left)}px left, ${Math.round(right)}px right of it` });
+      }
+      // Nothing past the window (unless a clipping or scrolling box holds it)
+      const flagged = new Set<string>();
+      for (const el of document.querySelectorAll<HTMLElement>('.ds-content *, .ds-largetitle *, .ds-sidebar *')) {
+        if (el.closest(ignore) || el.closest('.ds-swipe__acts, .ds-sheet, dialog')) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width < 1 || (r.right <= vw + 1 && r.left >= -1)) continue;
+        let held = false;
+        for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+          if (getComputedStyle(a).overflowX !== 'visible') { const ar = a.getBoundingClientRect(); if (ar.right <= vw + 1 && ar.left >= -1) { held = true; break; } }
+        }
+        if (held || !el.checkVisibility({ visibilityProperty: true })) continue;
+        const key = label(el);
+        if (flagged.has(key)) continue;
+        flagged.add(key);
+        out.push({ check: name, selector: key, detail: `runs past the window (${Math.round(r.left)}–${Math.round(r.right)} of ${vw})` });
+      }
+      // Columns side by side: at most 48 apart
+      for (const grid of document.querySelectorAll<HTMLElement>('.ds-layout, .ds-cols, .ds-split')) {
+        if (grid.closest(ignore) || !grid.checkVisibility()) continue;
+        const kids = [...grid.children].filter((k) => (k as HTMLElement).checkVisibility?.()).map((k) => k.getBoundingClientRect()).filter((k) => k.width > 1).sort((a, b) => a.left - b.left);
+        for (let i = 1; i < kids.length; i++) {
+          const a = kids[i - 1]!;
+          const b = kids[i]!;
+          if (b.top >= a.bottom || a.top >= b.bottom) continue;
+          const gap = b.left - a.right;
+          if (gap > 48.5) out.push({ check: name, selector: label(grid), detail: `columns ${Math.round(gap)}px apart (at most 48)` });
+        }
       }
       return out;
     }),

@@ -75,6 +75,17 @@
   .ds-stack { display: grid; gap: var(--ds-stack-gap); }
   /* A long summary, tab row or title never widens the page (grid items default to min-width: auto) */
   .ds-stack > * { min-width: 0; }
+  /* Settings page (SettingsPage, SettingsGroup, SettingRow): iOS-like groups in a form-wide column;
+     a segment row lets its control drop under the label where both do not fit on one line */
+  .ds-settings { max-inline-size: var(--ds-form-max); }
+  .ds-settings__group + .ds-settings__group { margin-top: var(--ds-section-gap); }
+  .ds-settings__foot { margin: var(--ds-space-8) var(--ds-row-pad) var(--ds-space-0); color: var(--ds-color-text-muted); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); }
+  /* On a phone the segment goes under its label (it never squeezes the label or loses an option) */
+  @media (width < 744px) {
+    .ds-row.ds-setting--segment { grid-auto-flow: row; row-gap: var(--ds-space-8); }
+    .ds-setting--segment > .ds-row__end { grid-column: 1 / -1; justify-self: stretch; }
+    .ds-setting--segment > .ds-row__end > .ds-segment { width: 100%; }
+  }
   /* A box inside a box (a group in a panel, a table in a split detail): the page tone with the box
      line, so it stands off the outer white box by the same step as a box off the page (no third
      tone) */
@@ -481,8 +492,8 @@
      the same air round it on all sides (--ds-lead-air, the lead inset minus the hover inset): the
      row pads air + block inset above and below it, and a taller row (wrapped title) keeps the
      lead at its top */
-  .ds-row:has(> .ds-row__lead > :is(.ds-datelead, .ds-pagelead, .ds-ichip--md, .ds-ichip--lg, .ds-initials)) { --ds-lead-block: calc(var(--ds-lead-air) + var(--ds-hover-inset-block)); }
-  .ds-row:has(> .ds-row__lead > :is(.ds-datelead, .ds-pagelead, .ds-ichip--md, .ds-ichip--lg, .ds-initials)) { --ds-lead-align: start; }
+  .ds-row:has(> .ds-row__lead > :is(.ds-datelead, .ds-pagelead, .ds-ichip--md, .ds-ichip--lg, .ds-initials, .ds-avatar--lg)) { --ds-lead-block: calc(var(--ds-lead-air) + var(--ds-hover-inset-block)); }
+  .ds-row:has(> .ds-row__lead > :is(.ds-datelead, .ds-pagelead, .ds-ichip--md, .ds-ichip--lg, .ds-initials, .ds-avatar--lg)) { --ds-lead-align: start; }
   .ds-group > li > :is(.ds-row, .ds-row-after, .ds-row__action) { position: relative; z-index: var(--ds-z-raised); }
   .ds-group > li:has(> :is(a, button).ds-row:active)::after { background: var(--ds-color-bg-pressed); }
   .ds-group > li:has(> .ds-row:focus-visible:not([data-quiet-focus]))::after { box-shadow: inset 0 0 0 var(--ds-border-2) var(--ds-color-focus); }
@@ -1184,12 +1195,18 @@
     /* Surface v2: the main white (the page tone moves to the sidebar); boxes keep their line */
     :root[data-ds-surface='v2'] .app-shell[data-sidebar] > .app-shell-column { --ds-color-bg-page: var(--ds-color-bg-surface); background: var(--ds-color-bg-page); }
     /* Content on the sidebar's edge (not centred), wide; the head on the same edge, title 28 */
-    /* Content on edge A (sidebar + page pad), up to --ds-content-max-desk wide; the room beyond it
-       stays free on the right (the edge never wanders with the window). One gutter between columns
-       and boxes. */
+    /* One content block (head, main and side column together) up to --ds-content-max-desk wide;
+       where the room beside the sidebar is wider, the block stands in its middle (equal room left
+       and right; data-ds-align="start": on edge A, the sidebar + page pad). Below the maximum it
+       fills the room. .ds-page--wide takes the whole width, .ds-page--read --ds-content-max-read.
+       One gutter between columns and boxes. */
     :root { --ds-group-gap: var(--ds-gutter); }
-    .ds-largetitle, .ds-topbar__bar, .ds-content { --ds-page-margin: var(--ds-page-pad); max-width: calc(var(--ds-content-max-desk) + 2 * var(--ds-page-pad)); margin-inline: var(--ds-space-0) auto; }
-    .ds-page--wide :is(.ds-largetitle, .ds-topbar__bar, .ds-content) { max-width: calc(var(--ds-content-max-wide) + 2 * var(--ds-page-pad)); }
+    .ds-largetitle, .ds-topbar__bar, .ds-content {
+      --ds-page-margin: var(--ds-page-pad); --ds-block-max: calc(var(--ds-content-max-desk) + 2 * var(--ds-page-pad));
+      max-width: var(--ds-block-max); margin-inline: calc(var(--ds-content-center) * max(var(--ds-space-0), (100% - var(--ds-block-max)) / 2)) auto;
+    }
+    .ds-page--wide :is(.ds-largetitle, .ds-topbar__bar, .ds-content) { --ds-block-max: calc(var(--ds-content-max-wide) + 2 * var(--ds-page-pad)); }
+    .ds-page--read :is(.ds-largetitle, .ds-topbar__bar, .ds-content) { --ds-block-max: calc(var(--ds-content-max-read) + 2 * var(--ds-page-pad)); }
     .ds-largetitle { min-height: var(--ds-page-head); padding-top: var(--ds-page-top); padding-right: var(--ds-page-margin); }
     .ds-largetitle + .ds-content > :first-child:not(.ds-search, .ds-chips-wrap, .ds-tabs-wrap) { margin-top: var(--ds-space-20); }
     .ds-content > .ds-largetitle + :not(.ds-search, .ds-chips-wrap, .ds-tabs-wrap) { margin-top: var(--ds-space-20); }
@@ -1219,6 +1236,8 @@
     .ds-chips { padding-inline: var(--ds-space-0); }
     /* A table keeps its head in view while the page scrolls */
     .ds-table-wrap { overflow-x: clip; }
+    /* Wider than its box (useTableReach marks it): it scrolls sideways, a thin bar, the end fades */
+    .ds-table-wrap[data-wide] { overflow-x: auto; scrollbar-width: thin; }
     .ds-table thead th { position: sticky; top: 0; z-index: var(--ds-z-raised); height: var(--ds-table-head); }
 
     /* Section heads inside the box (--brand-head: inside, a panel head as in Omni): the head and
@@ -1253,18 +1272,8 @@
   @media (width >= 900px) { :root[data-ds-nav='top'] { --ds-sticky-top: var(--ds-size-0); } }
   @media (900px <= width < 1240px) { :root { --ds-page-pad: var(--ds-space-24); --ds-sidebar-width: var(--ds-sidebar-width-narrow); } }
   @media (width >= 1600px) { :root { --ds-page-pad: var(--ds-space-40); --ds-gutter: var(--ds-space-24); } }
-  /* 27" and up: the content grows with the window (1760 from 1920, the whole width from 2400);
-     more width means more columns (.ds-cols, the overview), reading text keeps its measure */
-  @media (width >= 1920px) {
-    :root { --ds-content-max-desk: max(var(--brand-content-max), var(--ds-content-max-huge)); --ds-content-max-wide: var(--ds-content-max-desk); }
-    /* A box, table or head on its own line stops at --ds-group-max; the extra width is for columns
-       (.ds-cols, PageLayout, SplitView), not for 2000 px wide rows */
-    .ds-content :is(.ds-group, .ds-kv, .ds-table-wrap, .ds-section, .ds-pane, .ds-stack, .ds-search, .ds-chips-wrap, .ds-tabs-wrap, .ds-fieldrow, .ds-ki, .ds-suggest, .ds-hero) { max-inline-size: var(--ds-group-max); }
-    /* Above columns of boxes (an overview) the figures and the AI place end with the columns, not
-       at --ds-group-max: one right edge for the main column */
-    .ds-layout__main:has(> .ds-cols) > :is(.ds-ki, .ds-suggest, .ds-stats) { max-inline-size: none; }
-  }
-  @media (width >= 2400px) { :root { --ds-content-max-desk: var(--ds-content-max-full); --ds-split-list: var(--ds-split-list-full); } }
+  /* 27" and up: the block keeps its maximum and stands in the middle (owner, 2026-12-07: no grey
+     room on the right only); a matrix or a large table takes .ds-page--wide */
 
   /* ================= Main column and side column (overview, detail with facts) ================= */
   .ds-layout { display: grid; gap: var(--ds-group-gap) var(--ds-gutter); align-items: start; }
@@ -1298,7 +1307,7 @@
       .ds-layout--detail > .ds-layout__extra { grid-column: 2; }
     }
     @container ds-content (width >= 1180px) {
-      .ds-layout--detail:has(> .ds-layout__aside) { grid-template-columns: minmax(0, var(--ds-measure)) minmax(var(--ds-aside-w), var(--ds-aside-detail-max)); }
+      .ds-layout--detail:has(> .ds-layout__aside) { grid-template-columns: minmax(0, 1fr) minmax(var(--ds-aside-w), var(--ds-aside-detail-max)); }
     }
     /* Very wide (27"): the third block is a column of its own beside the facts */
     @container ds-content (width >= 1400px) {

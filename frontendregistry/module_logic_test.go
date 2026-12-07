@@ -96,16 +96,16 @@ func TestProfileButtonTargetAndName(t *testing.T) {
 		t.Fatal(err)
 	}
 	tsx := string(raw)
-	if got := strings.Count(tsx, "aria-label={profileButtonLabel(t('profile."); got != 2 {
-		t.Fatalf("both profile buttons must take their label from profileButtonLabel, got %d", got)
+	if got := strings.Count(tsx, "aria-label={profileButtonLabel(t('profile."); got != 3 {
+		t.Fatalf("all three profile buttons (card, menu button, settings link) must take their label from profileButtonLabel, got %d", got)
 	}
 	if !strings.Contains(tsx, "if (!compact) return undefined;") || !strings.Contains(tsx, "person.photo ? '' : `, ${initials(person.name)}`") {
 		t.Fatal("profileButtonLabel must leave the full card unlabelled and add the visible initials")
 	}
-	if got := strings.Count(tsx, `<span className="pf-sr">`); got != 2 {
-		t.Fatalf("the full card needs its visually hidden purpose in both buttons, got %d", got)
+	if got := strings.Count(tsx, `<span className="pf-sr">`); got != 3 {
+		t.Fatalf("the full card needs its visually hidden purpose in all three buttons, got %d", got)
 	}
-	if strings.Count(tsx, "size={compact ? 32 : 36}") != 2 {
+	if strings.Count(tsx, "size={compact ? 32 : 36}") != 3 {
 		t.Fatal("the compact avatar size changed: recheck the 44px target")
 	}
 	css, err := content.ReadFile("sources/profile/profile.css")

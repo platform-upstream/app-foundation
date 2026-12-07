@@ -631,7 +631,7 @@ test.describe('layout', () => {
     await expect(page.locator('.ds-topbar')).toHaveAttribute('data-collapsed', '');
     await expect(page.locator('.ds-topbar__title')).toHaveText('Zustände');
   });
-  test('desktop: content on the sidebar edge (A = sidebar + page pad), at most 1360 wide (1760 from 1920, full from 2400), the title on A', async ({ page }, info) => {
+  test('desktop: the content block up to 1440 on the sidebar edge (A = sidebar + page pad), centred in a wider room, the title on its edge', async ({ page }, info) => {
     test.skip(narrow(info), 'desktop only');
     await open(page, 'brand=paper&route=home&theme=light');
     const r = await page.evaluate(() => {
@@ -643,11 +643,15 @@ test.describe('layout', () => {
       const h1 = document.querySelector('.ds-largetitle h1')!.getBoundingClientRect().left;
       return { side, pad: parseFloat(cs.paddingLeft), inner: box.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), first, h1, cl: box.left };
     });
-    expect(Math.abs(r.cl - r.side)).toBeLessThanOrEqual(1);
-    expect(Math.abs(r.first - (r.side + r.pad)), 'content edge A').toBeLessThanOrEqual(1);
+    // Up to the block's maximum (1440 + pads) the block fills the room on edge A; beyond it it is centred
+    const room = width(info) - r.side;
+    const block = 1440 + 2 * r.pad;
+    const shift = Math.max(0, (room - block) / 2);
+    expect(Math.abs(r.cl - (r.side + shift))).toBeLessThanOrEqual(1);
+    expect(Math.abs(r.first - (r.side + shift + r.pad)), 'content edge A (plus the centring)').toBeLessThanOrEqual(1);
     expect(Math.abs(r.first - r.h1), 'the title on A').toBeLessThanOrEqual(1);
     expect(r.pad).toBe(width(info) < 1240 ? 24 : width(info) >= 1600 ? 40 : 32);
-    if (width(info) < 2400) expect(r.inner).toBeLessThanOrEqual(width(info) >= 1920 ? 1761 : 1361);
+    expect(r.inner).toBeLessThanOrEqual(1441);
   });
 
   test('desktop sidebar: every destination an entry, no More button, a profile row; the sidebar white (surface v1), the chosen entry the soft tint (on the sliding pill) without a ring, counts sized to the number', async ({ page }, info) => {

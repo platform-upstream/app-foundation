@@ -331,6 +331,56 @@ the option off for the registry code may switch it on again.
     `px`). `Row check` is a task (the title is struck through once checked); for an option that
     is on or off use `Row toggle`. `PageTopBar mode="large"` hides the bar, Back included, until
     the title collapses: a sub-page with `back` takes `mode="bar"`.
+  - Desktop content block (owner, 27"): head, main and side column form one block up to
+    `--brand-content-max` (now 1440, was 1360) and stand in the middle of the room beside the
+    sidebar (equal room left and right); below the maximum the block fills the room as before.
+    The growth to 1760 from 1920 and to the full width from 2400 and the 1200 cap of single boxes
+    (`--ds-group-max`, `--ds-content-max-huge`, `--ds-split-list-full`) are gone. Presets:
+    `--brand-content-align: center | start` (`data-ds-align="start"`: on the sidebar's edge as
+    before). Page classes: `.ds-page--wide` (a matrix, a large table) takes the whole width
+    beside the sidebar, `.ds-page--read` (a single list or reading column) `--ds-content-max-read`
+    (1080). A detail's reading column now fills its share (`minmax(0, 1fr)` beside the facts
+    column, which grows to 520). An app that centred or capped its content itself drops that;
+    a test that measured "85 % of the window" measures against the block.
+  - Wide tables: a `Table` wider than its box scrolls sideways in it (thin bar, fading end;
+    `data-wide` from `useTableReach`, also exported for an app's own `.ds-table-wrap`); a table
+    that fits keeps its head sticky to the page as before.
+  - Profile (registry module `profile`, now requiring `design`): the menu is slim: the person
+    (photo from directory, name, role, address), at most two `quick` switches, "Settings" and the
+    `account` entries; 360 wide beside the card from 700 px, a bottom sheet below, a modal
+    `<dialog>` (the page behind is inert; Escape or a click outside, also a second click on the
+    card, closes). Without `quick` and `account` the card links straight to the settings page.
+    Text is 14 or more and every target 44 (36 with a mouse), so an app's audit exceptions for
+    `.pf-menu` (`ignore`, `skip` of small-text, ds-small-text, ds-overlap, covered-target) go.
+    The other-apps launcher is gone (`apps` and `GET {base}/apps` are no longer read; the Go
+    endpoint stays for now). Language, appearance and the app's own settings move to a
+    settings page: `ProfileSettings` renders its groups (person, general: language and
+    appearance, the app's `children`, the former menu `sections`, the account) with
+    `SettingsPage`, `SettingsGroup` and `SettingRow`. `ProfileMenu` still accepts `sections`
+    and `apps` but ignores them. How an app adds it (also an app without `profile` today):
+    1. Dockerfile: add `profile` to the `frontend-registry check … -modules` line (it brings
+       `design`), sync; backend: mount the Go package `profile` at `/api/me` (`profile.New`
+       with the app's store; `Lookup` for the directory person and photo).
+    2. `index.html`: `<script src="/profile-theme.js"></script>` in `<head>` before the
+       stylesheets when the app offers light and dark; `main.tsx` imports
+       `./foundation/profile.css` after `design.css`.
+    3. Wrap the shell in `<ProfileProvider messages={…} themes>` (themes when the app has dark).
+    4. Sidebar: `foot={<ProfileMenu settings="/settings" onSettings={() => navigate('/settings')}
+       account={[…sign out…]} />}`; phone top bar: the same with `compact` in the head's
+       actions (or `TopBar` `actions`), in place of an own avatar button.
+    5. Route `/settings`: `<PageHead title={t('profile.settings')} />` and `<ProfileSettings
+       account={…} directory={…}>{the app's SettingsGroup/SettingRow}</ProfileSettings>`; the
+       former `ProfileMenu sections` go to `ProfileSettings sections` or become SettingRows.
+    6. Phone audit: a route `/settings` and one with the menu open (`ready` clicks
+       `.pf-card`) at 390, 820, 1440 and 2560.
+  - New audit rules: `ds-overlay-scroll` (an open overlay that scrolls sideways or shows a
+    scrollbar although its content fits the window), `ds-double-scroll` (an element that
+    scrolls both ways), `ds-segment-cut` (an option outside its track or a clipped label),
+    `ds-label-break` (a word in a label broken across lines), `ds-glued-text` (two texts on one
+    line without a space between) and `ds-desktop-block` (beside the sidebar: the content block
+    off-centre, anything past the window, columns more than 48 apart). An app's own copies of
+    `double-scroll` and `glued-text` go. The phone audit's routes now add their `options` to the
+    shared ones (`skip` and `platformRules` join, `ignore` widens) instead of replacing them.
   - Side columns beside the wider sidebar: `PageLayout` puts its side column beside the main
     from a content width of 820 (`--ds-cq-aside`, was 800; 832 for `start`), so the main holds
     the narrowest table (date + title 200 + amount); a detail fills its reading column first

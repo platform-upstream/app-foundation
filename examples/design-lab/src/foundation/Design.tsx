@@ -1751,11 +1751,31 @@ export interface TableColumn<R> {
   drop?: 1 | 2;
 }
 
+/** A table wider than its box stays reachable: `data-wide` on the wrap while the table runs past it
+ *  (the wrap then scrolls sideways with a thin bar and a fading end, data-more-start/-end); a table
+ *  that fits keeps its head sticky to the page. For an app's own `.ds-table-wrap` too. */
+export function useTableReach(ref: RefObject<HTMLElement | null>): void {
+  useScrollEdges(ref);
+  useEffect(() => {
+    const el = ref.current;
+    const table = el?.firstElementChild as HTMLElement | null;
+    if (!el || !table || typeof ResizeObserver === 'undefined') return undefined;
+    const fit = () => el.toggleAttribute('data-wide', table.offsetWidth > el.clientWidth + 1);
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    ro.observe(table);
+    return () => ro.disconnect();
+  }, [ref]);
+}
+
 /** A table in a box (wide screens; a phone shows the same data as rows). The head stays in view
- *  while the page scrolls. */
+ *  while the page scrolls; a wide table scrolls sideways in its box (useTableReach). */
 export function Table<R>({ columns, rows, rowKey, label, onRow, className }: { columns: TableColumn<R>[]; rows: R[]; rowKey: (row: R) => string; label: string; onRow?: (row: R) => void; className?: string }) {
+  const wrap = useRef<HTMLDivElement>(null);
+  useTableReach(wrap);
   return (
-    <div className={cx('ds-table-wrap', className)}>
+    <div ref={wrap} className={cx('ds-table-wrap', 'edge-fade', className)}>
       <table className="ds-table" aria-label={label}>
         <colgroup>{columns.map((c) => <col key={c.id} data-width={c.width} data-drop={c.drop} />)}</colgroup>
         <thead>
@@ -1897,7 +1917,7 @@ export type SettingRowProps = SettingRowBase & (
   /** One of more values: the value at the end, a list sheet to pick from. */
   | { kind: 'choice'; value: string; options: ListOption[]; onChange: (value: string) => void; closeLabel: string }
   /** A page below (a connection, a sub-page) or elsewhere: the value at the end and a chevron. */
-  | { kind: 'link'; value?: ReactNode; href?: string; onClick?: () => void; link?: RowProps['link'] }
+  | { kind: 'link'; value?: ReactNode; href?: string; onClick?: () => void; link?: RowProps['link']; external?: boolean }
 );
 
 /** One setting as a row of a SettingsGroup. */
@@ -1916,7 +1936,7 @@ export function SettingRow(props: SettingRowProps) {
       return <Row title={props.label} subtitle={props.hint} lead={lead} wrap value={shown} chevron onClick={() => setOpen(true)} after={open ? sheet : undefined} />;
     }
     default:
-      return <Row title={props.label} subtitle={props.hint} lead={lead} wrap value={props.value} chevron href={props.href} onClick={props.onClick} link={props.link} />;
+      return <Row title={props.label} subtitle={props.hint} lead={lead} wrap value={props.value} chevron={props.href != null || props.onClick != null} external={props.external} href={props.href} onClick={props.onClick} link={props.external ? undefined : props.link} />;
   }
 }
 

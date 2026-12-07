@@ -72,3 +72,6 @@
 }
 @keyframes lab-vt-out { to { opacity: 0; } }
 @keyframes lab-vt-in { from { opacity: 0; translate: 0 var(--ds-space-16); } }
+
+/* The settings screen: the profile button as the app's head shows it, above the page */
+.lab-profile-preview { display: flex; justify-content: flex-end; margin-bottom: var(--ds-space-8); }

@@ -5,7 +5,7 @@
    --pf-text, --pf-line, --pf-muted. Everything sits in the `foundation` layer, so the app's own
    rules win. */
 @layer foundation {
-  :where(.pf-menu-wrap, .pf-card, .pf-backdrop, .pf-scrim, .pf-menu) {
+  :where(.pf-menu-wrap, .pf-card, .pf-backdrop, .pf-menu) {
     --pf-c-accent: var(--pf-accent, var(--ds-color-strong, #1d1b19));
     --pf-c-on-accent: var(--ds-color-text-on-strong, #fff);
     --pf-c-surface: var(--pf-surface, var(--ds-color-bg-raised, #fff));
@@ -36,7 +36,7 @@
   .pf-card.pf-loading { height: var(--ds-size-56, 56px); }
   .pf-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
   .pf-text b { font-size: var(--ds-type-16, 15px); font-weight: var(--ds-weight-semibold, 650); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pf-text span { font-size: var(--ds-type-14, 13px); opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pf-text span { font-size: var(--ds-type-14, 14px); opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pf-gear { flex: none; opacity: .55; }
   .pf-avatar { display: block; flex: none; border-radius: var(--ds-radius-round, 50%); object-fit: cover; background: var(--pf-line, var(--ds-color-bg-fill, #e7e3dd)); }
   .pf-initials {
@@ -90,9 +90,11 @@
   .pf-menu-wrap { position: relative; min-width: 0; }
   .pf-card.pf-open { background: var(--pf-c-open); }
   .pf-chev { flex: none; display: grid; place-items: center; opacity: .5; }
-  .pf-scrim { position: fixed; inset: 0; z-index: calc(var(--ds-z-overlay, 1000) - 1); background: var(--pf-c-scrim); }
+  /* The menu is a modal <dialog> (top layer): a scrim on a phone, none beside the card */
+  dialog.pf-menu { box-sizing: border-box; margin: 0; border: 0; max-width: none; inset: auto 0 0 0; width: auto; }
+  dialog.pf-menu::backdrop { background: var(--pf-c-scrim); }
   .pf-menu {
-    position: fixed; z-index: var(--ds-z-overlay, 1000); left: 0; right: 0; bottom: 0; max-height: 86dvh; overflow-y: auto;
+    position: fixed; z-index: var(--ds-z-overlay, 1000); left: 0; right: 0; bottom: 0; max-height: 86dvh; overflow-x: hidden; overflow-y: auto;
     background: var(--pf-c-surface); color: var(--pf-c-text);
     border-radius: var(--ds-sheet-radius, 20px) var(--ds-sheet-radius, 20px) 0 0;
     padding: var(--ds-space-8, 8px) var(--ds-space-8, 8px) max(var(--ds-space-12, 12px), env(safe-area-inset-bottom));
@@ -105,9 +107,10 @@
     margin: var(--ds-space-4, 4px) auto var(--ds-space-6, 6px); background: var(--ds-color-handle, var(--pf-c-line));
   }
   @media (min-width: 700px) {
-    .pf-scrim { background: transparent; }
+    dialog.pf-menu { inset: auto; border: var(--pf-hair) solid var(--pf-c-line); }
+    dialog.pf-menu::backdrop { background: transparent; }
     .pf-menu {
-      position: fixed; right: auto; bottom: auto; width: var(--ds-menu-width, 340px);
+      position: fixed; right: auto; bottom: auto; width: var(--ds-menu-width, 360px); min-width: min(var(--ds-menu-width, 360px), calc(100vw - 16px));
       max-height: min(var(--ds-dialog-max, 680px), calc(100dvh - 2 * var(--ds-space-12, 12px)));
       border-radius: var(--ds-radius-max, 16px); padding: var(--ds-space-6, 6px); border: var(--pf-hair) solid var(--pf-c-line);
       box-shadow: var(--ds-shadow-md, 0 2px 6px rgba(20, 18, 16, .08), 0 18px 48px rgba(20, 18, 16, .18));
@@ -122,31 +125,35 @@
   @media (prefers-reduced-motion: reduce) { .pf-menu { animation: none; } }
 
   .pf-menu-head { display: flex; align-items: center; gap: var(--ds-space-12, 12px); padding: var(--ds-space-12, 10px) var(--ds-space-8, 10px) var(--ds-space-12, 12px); }
-  .pf-menu-head .pf-who b { font-size: var(--ds-type-17, 16px); font-weight: var(--ds-weight-bold, 700); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pf-menu-head .pf-who span { font-size: var(--ds-type-14, 13px); color: var(--pf-c-muted); overflow-wrap: anywhere; }
+  .pf-menu-head .pf-who b { font-size: var(--ds-type-17, 17px); font-weight: var(--ds-weight-bold, 700); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Never a break inside a word (at least 360 wide on a tablet and a desktop): an address wraps at
+     its spaces, a single long word is cut at the edge */
+  .pf-menu-head .pf-who span { font-size: var(--ds-type-14, 14px); color: var(--pf-c-muted); overflow: hidden; overflow-wrap: normal; white-space: nowrap; text-overflow: ellipsis; }
+  .pf-menu { overflow-wrap: normal; hyphens: manual; -webkit-hyphens: manual; }
   .pf-group { border-top: var(--pf-hair) solid var(--pf-c-line); padding: var(--ds-space-6, 6px) 0; display: flex; flex-direction: column; }
   .pf-group-title {
-    font-size: var(--ds-type-12, 12px); font-weight: var(--ds-weight-semibold, 650); letter-spacing: .04em; text-transform: uppercase;
+    font-size: var(--ds-type-14, 14px); font-weight: var(--ds-weight-semibold, 650);
     color: var(--pf-c-muted); padding: var(--ds-space-8, 8px) var(--ds-space-8, 10px) var(--ds-space-4, 4px);
   }
   .pf-row { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-space-12, 12px); padding: var(--ds-space-6, 6px) var(--ds-space-8, 10px); min-height: var(--ds-target, 44px); }
   .pf-row-label { font-weight: var(--ds-weight-medium, 550); min-width: 0; }
   .pf-row .pf-seg { flex: none; align-self: auto; }
   .pf-row-stack { flex-direction: column; align-items: stretch; gap: var(--ds-space-6, 6px); }
-  .pf-row-stack .pf-seg { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  /* The options share the row, each a whole word and a 44 target (never a scroller, never cut) */
+  .pf-row-stack .pf-seg { display: flex; flex-wrap: wrap; }
   .pf-row-stack .pf-seg button { flex: 1 0 auto; }
-  .pf-row .pf-seg button { padding: var(--ds-space-4, 5px) var(--ds-space-12, 10px); font-size: var(--ds-type-14, 13px); }
+  .pf-row .pf-seg button { min-width: var(--ds-target, 44px); min-height: var(--ds-target, 44px); padding: var(--ds-space-4, 5px) var(--ds-space-12, 10px); font-size: var(--ds-type-14, 14px); white-space: nowrap; }
   .pf-item {
-    display: flex; align-items: center; gap: var(--ds-space-12, 12px); width: 100%; min-height: var(--ds-target, 44px);
+    display: flex; align-items: center; gap: var(--ds-space-12, 12px); box-sizing: border-box; width: 100%; min-height: var(--ds-target, 44px);
     padding: var(--ds-space-8, 8px) var(--ds-space-8, 10px); margin: 0;
     border: 0; border-radius: var(--ds-radius-control, 10px); background: none; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer;
   }
-  .pf-item:focus-visible, .pf-app:focus-visible, .pf-seg button:focus-visible { outline: var(--pf-ring) solid var(--pf-c-focus); outline-offset: calc(-1 * var(--pf-hair)); }
+  .pf-item:focus-visible, .pf-seg button:focus-visible { outline: var(--pf-ring) solid var(--pf-c-focus); outline-offset: calc(-1 * var(--pf-hair)); }
   .pf-item:disabled { opacity: .5; cursor: default; }
   .pf-info { cursor: default; }
   .pf-item-ic { flex: none; width: var(--ds-size-20, 20px); display: grid; place-items: center; color: var(--pf-c-muted); }
   .pf-item-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-  .pf-item-text small { font-size: var(--ds-type-14, 13px); color: var(--pf-c-muted); }
+  .pf-item-text small { font-size: var(--ds-type-14, 14px); color: var(--pf-c-muted); }
   .pf-item-end, .pf-item-val { flex: none; color: var(--pf-c-muted); font-size: var(--ds-type-14, 14px); }
   .pf-switch {
     flex: none; position: relative; width: var(--ds-switch-width, 38px); height: var(--ds-switch-height, 22px); border-radius: var(--ds-radius-full, 11px);
@@ -159,16 +166,6 @@
   }
   .pf-switch.on { background: var(--pf-accent, var(--ds-color-accent, #1d1b19)); }
   .pf-switch.on i { translate: var(--ds-switch-travel, 16px) 0; }
-  .pf-apps { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--ds-space-2, 2px); padding: var(--ds-space-4, 4px); }
-  .pf-app {
-    display: flex; flex-direction: column; align-items: center; gap: var(--ds-space-6, 6px); padding: var(--ds-space-8, 8px) var(--ds-space-2, 2px);
-    border-radius: var(--ds-radius-max, 12px); color: inherit; text-decoration: none; min-width: 0;
-  }
-  .pf-app-ic {
-    width: var(--ds-size-40, 40px); height: var(--ds-size-40, 40px); border-radius: var(--ds-radius-surface, 11px); display: grid; place-items: center;
-    color: var(--ds-color-text-on-color, #fff); font-weight: var(--ds-weight-bold, 700); font-size: var(--ds-type-17, 17px);
-  }
-  .pf-app-name { font-size: var(--ds-type-12, 12px); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pf-menu .pf-error { padding: var(--ds-space-8, 8px) var(--ds-space-8, 10px); margin: 0; }
 }
 
@@ -176,6 +173,6 @@
 @layer foundation {
   @media (hover: hover) and (pointer: fine) {
     .pf-card:hover { background: var(--pf-c-hover); }
-    .pf-item:hover:not(:disabled):not(.pf-info), .pf-app:hover { background: var(--pf-c-hover); }
+    .pf-item:hover:not(:disabled):not(.pf-info) { background: var(--pf-c-hover); }
   }
 }

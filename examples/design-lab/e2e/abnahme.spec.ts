@@ -25,7 +25,9 @@ async function share(page: Page, selector: string) {
     const side = top ? 0 : document.querySelector('.ds-sidebar')!.getBoundingClientRect().width;
     const c = document.querySelector('.ds-content')!;
     const cs = getComputedStyle(c);
-    const avail = innerWidth - side - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    // The room is the content block (up to --brand-content-max, centred since rc.5), not the window
+    const max = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--brand-content-max')) || 1440;
+    const avail = Math.min(innerWidth - side - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), max);
     const el = document.querySelector(sel)!.getBoundingClientRect();
     return { used: el.width, avail, share: el.width / avail };
   }, selector);
@@ -53,9 +55,9 @@ test.describe('P1', () => {
     }
   });
 
-  test('2: Ablage at 2560 — the list 480, the detail fills the rest, ≥ 85 % of the width; 440 from 1440', async ({ page }, info) => {
+  test('2: Ablage at 2560 — the list 440, the detail fills the rest of the content block (≥ 85 %)', async ({ page }, info) => {
     test.skip(!oneDesktop(info), 'one desktop run');
-    for (const [w, list] of [[1440, 440], [1920, 440], [2560, 480]] as const) {
+    for (const [w, list] of [[1440, 440], [1920, 440], [2560, 440]] as const) {
       await page.setViewportSize({ width: w, height: 1200 });
       await open(page, 'brand=paper&route=list&theme=light');
       const l = await page.locator('.ds-split__list').boundingBox();
@@ -65,7 +67,7 @@ test.describe('P1', () => {
     }
   });
 
-  test('3: the detail page at 1920 and 2560 — reading column, facts and history side by side, ≥ 85 % of the width', async ({ page }, info) => {
+  test('3: the detail page at 1920 and 2560 — reading column, facts and history side by side, ≥ 85 % of the content block', async ({ page }, info) => {
     test.skip(!oneDesktop(info), 'one desktop run');
     for (const brand of ['paper', 'omni']) {
       for (const w of [1920, 2560]) {

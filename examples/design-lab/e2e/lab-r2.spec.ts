@@ -31,7 +31,7 @@ test.describe('switches for the alternatives', () => {
     await open(page, 'brand=finance&route=kit&theme=light');
     const box = page.locator('.lab-kit-variants');
     await box.scrollIntoViewIfNeeded();
-    await expect(box.locator('.ds-segment')).toHaveCount(6);
+    await expect(box.locator('.ds-segment')).toHaveCount(7);
     await box.locator('.lab-variant', { hasText: 'Rundung' }).getByText('Weich', { exact: true }).click();
     await box.locator('.lab-variant', { hasText: 'Box-Schatten' }).getByText('An', { exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('data-ds-shape', 'soft');
@@ -45,7 +45,7 @@ test.describe('switches for the alternatives', () => {
 
   test('the More sheet holds the same switches', async ({ page }) => {
     await open(page, 'brand=omni&route=home&theme=light&sheet=more');
-    await expect(page.locator('dialog[open] .lab-variants .lab-variant')).toHaveCount(6);
+    await expect(page.locator('dialog[open] .lab-variants .lab-variant')).toHaveCount(7);
   });
 });
 

@@ -26,6 +26,7 @@ export const DEVICES: Project[] = [
   webkit('ipad-1024-portrait', 1024, 1366, false),
   desktop('desktop-chromium-1440', 'chromium', 1440, 900),
   desktop('desktop-chromium-1920', 'chromium', 1920, 1080),
+  desktop('desktop-chromium-2560', 'chromium', 2560, 1440),
   desktop('desktop-firefox-1440', 'firefox', 1440, 900),
 ];
 

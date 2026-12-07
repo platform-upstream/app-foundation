@@ -3,6 +3,7 @@
 // /api/me. Wrap the app in <ProfileProvider messages={…}>; use useT() for every visible string.
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { Avatar as DsAvatar, Row, SettingRow, SettingsGroup, SettingsPage } from './Design.js';
 
 export type Language = 'de' | 'en';
 
@@ -55,11 +56,11 @@ const OWN: Messages = {
     'profile.theme.auto': 'Auto',
     'profile.theme.light': 'Light',
     'profile.theme.dark': 'Dark',
-    'profile.apps': 'Other apps',
-    'profile.apps.none': 'No other apps.',
     'profile.back': 'Back',
     'profile.saveFailed': 'Not saved: {error}',
     'profile.lang.auto': 'Auto',
+    'profile.account': 'Account',
+    'profile.general': 'General',
   },
   de: {
     'profile.settings': 'Einstellungen',
@@ -82,11 +83,11 @@ const OWN: Messages = {
     'profile.theme.auto': 'Auto',
     'profile.theme.light': 'Hell',
     'profile.theme.dark': 'Dunkel',
-    'profile.apps': 'Andere Apps',
-    'profile.apps.none': 'Keine anderen Apps.',
     'profile.back': 'Zurück',
     'profile.saveFailed': 'Nicht gespeichert: {error}',
     'profile.lang.auto': 'Auto',
+    'profile.account': 'Konto',
+    'profile.general': 'Allgemein',
   },
 };
 
@@ -389,8 +390,8 @@ export function SettingsSheet({ open, onClose, children }: {
 }
 
 // ---------------------------------------------------------------------------------------------
-// The menu: the person, language and appearance, the app's own entries, and the person's other
-// apps. Choices save at once (no Save button); the app declares its entries as data.
+// The menu: the person, at most two quick switches, the way to the settings page and the account.
+// Language, appearance and the app's own settings live on the settings page (ProfileSettings).
 
 export type MenuItem =
   /** A switch stored in settings.extra[key]. */
@@ -406,42 +407,14 @@ export type MenuItem =
 
 export interface MenuSection { title?: string; items: MenuItem[] }
 
-/** One of the person's other apps (GET {base}/apps; anything but 200 hides the list). */
-export interface OtherApp { key: string; name: string; url: string; color?: string }
-
-// An app without a colour of its own gets a data colour of the design module (--ds-color-data-1…8,
-// with its ink), else one of these.
-const TONES = ['#C2185B', '#2F7D8C', '#6B8F5E', '#E0A21B', '#3C6FD1', '#8C6A4A', '#D2453A', '#4E7A63', '#B8478A', '#E8622F'];
-function tone(key: string): CSSProperties {
-  let h = 0;
-  for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  const i = h % TONES.length;
-  const slot = (i % 8) + 1;
-  return { background: `var(--ds-color-data-${slot}, ${TONES[i]})`, color: `var(--ds-color-data-${slot}-on, #fff)` };
-}
-
-function useOtherApps(open: boolean): OtherApp[] | undefined {
-  const { base } = useCtx();
-  const [apps, setApps] = useState<OtherApp[]>();
-  const asked = useRef(false);
-  useEffect(() => {
-    if (!open || asked.current) return;
-    asked.current = true;
-    fetch(`${base}/apps`, { credentials: 'same-origin', redirect: 'manual', headers: { Accept: 'application/json' } })
-      .then(async (r) => (r.ok ? ((await r.json()) as OtherApp[]) : []))
-      .then((list) => setApps(Array.isArray(list) ? list.filter((a) => /^https:\/\//.test(a.url)) : []))
-      .catch(() => setApps([]));
-  }, [open, base]);
-  return apps;
-}
-
 function Glyph({ d, size = 18 }: { d: ReactNode; size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
 }
+const GEAR = <><circle cx="12" cy="12" r="3" /><path d="M9.67 4.14a2.34 2.34 0 0 1 4.66 0 2.34 2.34 0 0 0 3.32 1.91 2.34 2.34 0 0 1 2.33 4.04 2.34 2.34 0 0 0 0 3.82 2.34 2.34 0 0 1-2.33 4.04 2.34 2.34 0 0 0-3.32 1.91 2.34 2.34 0 0 1-4.66 0 2.34 2.34 0 0 0-3.32-1.91 2.34 2.34 0 0 1-2.33-4.04 2.34 2.34 0 0 0 0-3.82 2.34 2.34 0 0 1 2.33-4.04 2.34 2.34 0 0 0 3.32-1.91" /></>;
 
 function Segmented<V extends string>({ label, value, options, onChange }: { label: string; value: V; options: { value: V; label: string }[]; onChange: (v: V) => void }) {
   return (
-    <div className={`pf-row${options.length > 3 ? ' pf-row-stack' : ''}`}>
+    <div className="pf-row pf-row-stack">
       <span className="pf-row-label">{label}</span>
       <div className="pf-seg" role="radiogroup" aria-label={label}>
         {options.map((o) => (
@@ -455,27 +428,50 @@ function Segmented<V extends string>({ label, value, options, onChange }: { labe
 
 type Patch = { language?: '' | Language; extra?: Record<string, unknown> };
 
-/** The profile card that opens the menu. Bottom left of the sidebar it opens upwards; compact (the
- *  photo alone, top bar on phones) it opens downwards. Under 700px it is a bottom sheet. */
-export function ProfileMenu({ sections = [], compact = false, apps = true }: { sections?: MenuSection[]; compact?: boolean; apps?: boolean }) {
+export interface ProfileMenuProps {
+  /** The app's settings page (default `/settings`): language, appearance and the app's own
+   *  settings live there (ProfileSettings). */
+  settings?: string;
+  /** Opens the settings page with the app's router (the link's default is then prevented). */
+  onSettings?: () => void;
+  /** Up to two switches or choices that are changed often (more are left out). Without them the
+   *  profile button goes straight to the settings page (no menu). */
+  quick?: MenuItem[];
+  /** The account: sign out, the directory profile. */
+  account?: MenuItem[];
+  /** @deprecated The menu no longer shows sections: pass them to `ProfileSettings` on /settings. */
+  sections?: MenuSection[];
+  compact?: boolean;
+  /** @deprecated The other-apps launcher is gone; ignored. */
+  apps?: boolean;
+  /** Opens with the menu shown (tests, the lab). */
+  defaultOpen?: boolean;
+}
+
+/** The profile card: bottom left in the sidebar (photo, name, role), compact (the photo alone) in
+ *  the phone's top bar. A click opens the slim menu (the person, quick switches, Settings, the
+ *  account); a second click closes it. Under 700px the menu is a bottom sheet, above it 360 wide
+ *  beside the card. Without quick switches and account entries the card links to the settings
+ *  page directly. It shows the directory photo, the initials only without one. */
+export function ProfileMenu({ settings = '/settings', onSettings, quick = [], account = [], compact = false, defaultOpen = false }: ProfileMenuProps) {
   const c = useCtx();
-  const { profile, updateSettings, themes, theme, t } = c;
-  const [open, setOpen] = useState(false);
+  const { profile, updateSettings, t } = c;
+  const [open, setOpen] = useState(defaultOpen);
   const [err, setErr] = useState('');
-  const others = useOtherApps(open && apps);
   const wrap = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const panel = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDialogElement>(null);
   const [place, setPlace] = useState<CSSProperties>({});
 
-  // The panel lives in <body> (no sidebar overflow or header stacking clips it); on wide screens
+  // The panel is a modal <dialog> (top layer: nothing of the shell lies over it, the page behind
+  // is inert) in <body> (no sidebar overflow or header stacking clips it); on wide screens
   // it is placed beside the card: above it from the sidebar, below it from the top bar.
   useLayoutEffect(() => {
     if (!open) return;
     const at = () => {
       const r = trigger.current?.getBoundingClientRect();
       if (!r || innerWidth < 700) { setPlace({}); return; }
-      const width = Math.min(340, innerWidth - 16);
+      const width = Math.min(360, innerWidth - 16);
       const left = Math.max(8, Math.min(compact ? r.right - width : r.left, innerWidth - width - 8));
       setPlace(compact ? { left, top: r.bottom + 8, width } : { left, bottom: innerHeight - r.top + 8, width });
     };
@@ -489,23 +485,22 @@ export function ProfileMenu({ sections = [], compact = false, apps = true }: { s
     if (focus) trigger.current?.focus();
   }, []);
   useEffect(() => {
-    if (!open) return;
+    const dialog = panel.current;
+    if (!open || !dialog) return;
     setErr('');
-    panel.current?.querySelector<HTMLElement>('button, a[href]')?.focus();
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
-    const onDown = (e: PointerEvent) => {
-      const n = e.target as Node;
-      if (wrap.current?.contains(n) || panel.current?.contains(n)) return;
-      // The trigger is not part of the light dismiss: its own click toggles (the scrim lies over
-      // it; closing here and toggling on the click opened the menu again)
-      const r = trigger.current?.getBoundingClientRect();
-      if (r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return;
-      close(false);
+    if (!dialog.open) dialog.showModal();
+    dialog.querySelector<HTMLElement>('button, a[href]')?.focus({ preventScroll: true });
+    // Escape closes; a click outside the panel (on the backdrop, also where the card is: a second
+    // click on the card) closes
+    const onCancel = (e: Event) => { e.preventDefault(); close(); };
+    const onClick = (e: MouseEvent) => {
+      const r = dialog.getBoundingClientRect();
+      if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) close(false);
     };
-    window.addEventListener('keydown', onKey);
-    document.addEventListener('pointerdown', onDown);
-    return () => { window.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onDown); };
-  }, [open, close]);
+    dialog.addEventListener('cancel', onCancel);
+    dialog.addEventListener('click', onClick);
+    return () => { dialog.removeEventListener('cancel', onCancel); dialog.removeEventListener('click', onClick); if (dialog.open) dialog.close(); };
+  }, [open, close, profile]);
 
   if (!profile) return compact ? null : <div className="pf-card pf-loading" aria-hidden="true" />;
   const save = (patch: Patch) => {
@@ -515,6 +510,24 @@ export function ProfileMenu({ sections = [], compact = false, apps = true }: { s
   const shown = profile.actor ? { name: profile.actor.name, photo: '' } : profile;
   const sub = profile.actor ? t('profile.actingFor', { name: profile.name }) : t(`profile.role.${profile.role}`);
   const extra = profile.settings.extra;
+  const toSettings = (e: { preventDefault: () => void }) => {
+    if (!onSettings) return;
+    e.preventDefault();
+    onSettings();
+  };
+
+  // Nothing to switch quickly and no account entries: the card is the way to the settings page
+  if (quick.length === 0 && account.length === 0) {
+    return (
+      <div className={`pf-menu-wrap${compact ? ' pf-compact-wrap' : ''}`}>
+        <a href={settings} className={`pf-card${compact ? ' pf-compact' : ''}`} onClick={(e) => { toSettings(e); }} aria-label={profileButtonLabel(t('profile.settings'), shown, compact)}>
+          <Avatar name={shown.name} photo={shown.photo} size={compact ? 32 : 36} />
+          {!compact && <span className="pf-text"><span className="pf-sr">{t('profile.settings')}: </span><b>{shown.name}</b><span>{sub}</span></span>}
+          {!compact && <span className="pf-chev" aria-hidden="true"><Glyph d={<path d="M9 6l6 6-6 6" />} size={16} /></span>}
+        </a>
+      </div>
+    );
+  }
 
   return (
     <div ref={wrap} className={`pf-menu-wrap${compact ? ' pf-compact-wrap' : ''}`}>
@@ -526,51 +539,97 @@ export function ProfileMenu({ sections = [], compact = false, apps = true }: { s
       </button>
       {open && createPortal(
         <>
-          <div className="pf-scrim" aria-hidden="true" onClick={() => close(false)} />
-          <div ref={panel} className={`pf-menu ${compact ? 'pf-down' : 'pf-up'}`} style={place} role="dialog" aria-label={t('profile.menu')}>
+          <dialog ref={panel} className={`pf-menu ${compact ? 'pf-down' : 'pf-up'}`} style={place} aria-label={t('profile.menu')}>
             <div className="pf-grab" aria-hidden="true" />
             <div className="pf-menu-head">
               <Avatar name={shown.name} photo={shown.photo} size={48} />
               <div className="pf-who">
                 <b>{shown.name}</b>
-                <span>{profile.actor ? sub : [profile.email, t(`profile.role.${profile.role}`)].filter(Boolean).join(' · ')}</span>
+                <span>{sub}</span>
+                {!profile.actor && profile.email && <span>{profile.email}</span>}
               </div>
             </div>
-            <div className="pf-group">
-              <Segmented label={t('profile.language')} value={profile.settings.language}
-                options={[{ value: '' as const, label: t('profile.lang.auto') }, { value: 'de' as const, label: 'DE' }, { value: 'en' as const, label: 'EN' }]}
-                onChange={(v) => save({ language: v })} />
-              {themes && (
-                <Segmented label={t('profile.theme')} value={theme}
-                  options={(['auto', 'light', 'dark'] as const).map((v) => ({ value: v, label: t(`profile.theme.${v}`) }))}
-                  onChange={(v) => save({ extra: { theme: v } })} />
-              )}
-            </div>
-            {sections.filter((s) => s.items.length).map((s, i) => (
-              <div className="pf-group" key={s.title ?? i}>
-                {s.title && <div className="pf-group-title">{s.title}</div>}
-                {s.items.map((it, j) => <Item key={j} item={it} extra={extra} save={save} close={close} />)}
-              </div>
-            ))}
-            {apps && others && others.length > 0 && (
+            {quick.length > 0 && (
               <div className="pf-group">
-                <div className="pf-group-title">{t('profile.apps')}</div>
-                <div className="pf-apps">
-                  {others.map((a) => (
-                    <a key={a.key} className="pf-app" href={a.url}>
-                      <span className="pf-app-ic" style={a.color ? { background: a.color } : tone(a.key)} aria-hidden="true">{a.name.trim().charAt(0).toUpperCase()}</span>
-                      <span className="pf-app-name">{a.name}</span>
-                    </a>
-                  ))}
-                </div>
+                {quick.slice(0, 2).map((it, j) => <Item key={j} item={it} extra={extra} save={save} close={close} />)}
               </div>
             )}
+            <div className="pf-group">
+              <a className="pf-item" href={settings} onClick={(e) => { toSettings(e); close(false); }}>
+                <span className="pf-item-ic"><Glyph d={GEAR} /></span>
+                <span className="pf-item-text"><span>{t('profile.settings')}</span></span>
+                <span className="pf-item-end"><Glyph d={<path d="M9 6l6 6-6 6" />} size={16} /></span>
+              </a>
+              {account.map((it, j) => <Item key={j} item={it} extra={extra} save={save} close={close} />)}
+            </div>
             {err && <div className="pf-error" role="alert">{err}</div>}
-          </div>
+          </dialog>
         </>,
         document.body,
       )}
     </div>
+  );
+}
+
+/** The settings page's own groups (route /settings; the app wraps them in its page head):
+ *  Person (photo, name, role, address), General (language, appearance), then the app's groups
+ *  (`children`: SettingsGroup with SettingRow) and the old menu `sections`, and the account. */
+export function ProfileSettings({ sections = [], account = [], children, directory }: {
+  /** The app's settings as menu sections (the former ProfileMenu `sections`). */
+  sections?: MenuSection[];
+  /** Sign out, the directory profile: the last group. */
+  account?: MenuItem[];
+  /** The app's own groups (SettingsGroup, SettingRow) after General. */
+  children?: ReactNode;
+  /** A link to the person's directory profile (the photo and the name are kept there). */
+  directory?: string;
+}) {
+  const { profile, updateSettings, themes, theme, t } = useCtx();
+  const [err, setErr] = useState('');
+  if (!profile) return <SettingsPage label={t('profile.settings')}><div className="pf-card pf-loading" aria-hidden="true" /></SettingsPage>;
+  const save = (patch: Patch) => {
+    setErr('');
+    updateSettings(patch).catch((e: unknown) => setErr(t('profile.saveFailed', { error: e instanceof Error ? e.message : String(e) })));
+  };
+  const extra = profile.settings.extra;
+  const row = (it: MenuItem, key: number) => {
+    switch (it.kind) {
+      case 'toggle': return <SettingRow key={key} kind="switch" label={it.label} hint={it.hint} checked={(extra[it.key] ?? it.default ?? false) === true} onChange={(v) => save({ extra: { [it.key]: v } })} />;
+      case 'choice': {
+        const v = String(extra[it.key] ?? it.default ?? it.options[0]?.value ?? '');
+        return it.options.length <= 3
+          ? <SettingRow key={key} kind="segment" label={it.label} segmentLabel={it.label} value={v} options={it.options} onChange={(x) => save({ extra: { [it.key]: x } })} />
+          : <SettingRow key={key} kind="choice" label={it.label} closeLabel={t('profile.close')} value={v} options={it.options} onChange={(x) => save({ extra: { [it.key]: x } })} />;
+      }
+      case 'action': return <SettingRow key={key} kind="link" label={it.label} hint={it.hint} onClick={it.disabled ? undefined : it.onSelect} />;
+      case 'link': return <SettingRow key={key} kind="link" label={it.label} hint={it.hint} href={it.href} external={it.external} />;
+      default: return <SettingRow key={key} kind="link" label={it.label} value={it.value} />;
+    }
+  };
+  const shown = profile.actor ? { name: profile.actor.name, photo: '' } : profile;
+  const sub = profile.actor ? t('profile.actingFor', { name: profile.name }) : t(`profile.role.${profile.role}`);
+  return (
+    <SettingsPage label={t('profile.settings')}>
+      <SettingsGroup>
+        <Row title={<b>{shown.name}</b>} subtitle={[sub, profile.actor ? '' : profile.email]} lead={<DsAvatar name={shown.name} photo={shown.photo || undefined} large />} href={directory} external={directory != null && /^https?:/.test(directory)} />
+      </SettingsGroup>
+      <SettingsGroup title={t('profile.general')}>
+        <SettingRow kind="segment" label={t('profile.language')} segmentLabel={t('profile.language')} value={profile.settings.language || 'auto'}
+          options={[{ value: 'auto', label: t('profile.lang.auto') }, { value: 'de', label: 'DE' }, { value: 'en', label: 'EN' }]}
+          onChange={(v) => save({ language: v === 'auto' ? '' : (v as Language) })} />
+        {themes && (
+          <SettingRow kind="segment" label={t('profile.theme')} segmentLabel={t('profile.theme')} value={theme}
+            options={(['auto', 'light', 'dark'] as const).map((v) => ({ value: v, label: t(`profile.theme.${v}`) }))}
+            onChange={(v) => save({ extra: { theme: v } })} />
+        )}
+      </SettingsGroup>
+      {children}
+      {sections.filter((sec) => sec.items.length).map((sec, i) => (
+        <SettingsGroup key={sec.title ?? i} title={sec.title}>{sec.items.map(row)}</SettingsGroup>
+      ))}
+      {account.length > 0 && <SettingsGroup title={t('profile.account')}>{account.map(row)}</SettingsGroup>}
+      {err && <p className="pf-error" role="alert">{err}</p>}
+    </SettingsPage>
   );
 }
 

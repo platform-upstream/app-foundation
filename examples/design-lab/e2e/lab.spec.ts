@@ -7,7 +7,7 @@ import { auditPage, auditReducedMotion, formatFindings, installLayoutShiftObserv
 import { designAudit } from './foundation/design-audit.ts';
 
 const BRANDS = ['paper', 'finance', 'omni', 'acme'] as const;
-const ROUTES = ['home', 'list', 'detail', 'form', 'sheets', 'states', 'kit'] as const;
+const ROUTES = ['home', 'list', 'detail', 'form', 'sheets', 'states', 'settings', 'kit'] as const;
 // axe is slow; it runs on one phone and one desktop project, the layout rules run everywhere.
 const AXE_PROJECTS = new Set(['iphone-402', 'desktop-chromium-1440']);
 
@@ -70,6 +70,10 @@ for (const brand of BRANDS) {
       });
     }
   }
+  test(`audit ${brand}/profile menu open`, async ({ page }, info) => {
+    await audit(page, info, `brand=${brand}&route=settings&theme=light&menu=open`);
+    await expect(page.locator('.pf-menu')).toBeVisible();
+  });
   test(`audit ${brand}/more sheet`, async ({ page }, info) => {
     await audit(page, info, `brand=${brand}&route=home&theme=light&sheet=more`);
   });
@@ -201,6 +205,43 @@ test('design rules keep to the audit\'s ignore: an app\'s own mark (an initial i
   const options = { axe: false as const, skip: ['tap-target', 'layout-shift', 'covered-target', 'ds-overlap', 'ds-page-margin'] };
   expect(ours(await auditPage(page, designAudit(options))).length, 'found without ignore').toBeGreaterThan(0);
   expect(ours(await auditPage(page, designAudit({ ...options, ignore: '.app-mark' }))), 'left out with ignore').toEqual([]);
+});
+
+test('profile menu: slim (person, two quick switches, Settings, account), 360 wide beside the card or a sheet on a phone, a second click closes; the photo, else initials; no menu without quick entries', async ({ page }, info) => {
+  await open(page, 'brand=paper&route=settings&theme=light');
+  const card = page.locator('.lab-profile-preview .pf-card');
+  await expect(card.locator('img.pf-avatar')).toBeVisible();
+  await card.click();
+  const menu = page.locator('.pf-menu');
+  await expect(menu).toBeVisible();
+  await page.waitForFunction(() => document.querySelector('.pf-menu')!.getAnimations().every((x) => x.playState !== 'running'));
+  const target = info.project.use.hasTouch ? 43.5 : 35.5;
+  const r = await menu.evaluate((m, target) => {
+    const b = m.getBoundingClientRect();
+    return {
+      w: b.width, left: b.left, right: b.right, bottom: b.bottom, vw: innerWidth, vh: innerHeight,
+      items: [...m.querySelectorAll('.pf-item')].map((i) => i.textContent?.trim()),
+      apps: m.querySelectorAll('.pf-apps, .pf-app').length,
+      scroll: m.scrollHeight > m.clientHeight + 1 || m.scrollWidth > m.clientWidth + 1,
+      small: [...m.querySelectorAll<HTMLElement>('*')].filter((e) => e.childNodes.length && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()) && parseFloat(getComputedStyle(e).fontSize) < 14).map((e) => e.textContent),
+      targets: [...m.querySelectorAll<HTMLElement>('button, a')].map((e) => e.getBoundingClientRect().height).filter((h) => h < target),
+    };
+  }, target);
+  expect(r.items, 'quick switches, Settings, the account').toEqual(['Kompakte Listen', 'Töne bei neuen Einträgen', 'Einstellungen', 'Abmelden']);
+  expect(r.apps, 'no other-apps launcher').toBe(0);
+  expect(r.scroll, 'no scrollbar').toBe(false);
+  expect(r.small, 'text at least 14').toEqual([]);
+  expect(r.targets, 'targets at least 44 (36 with a mouse)').toEqual([]);
+  if (r.vw >= 700) expect(r.w).toBeGreaterThanOrEqual(359.5);
+  else expect(Math.abs(r.left) < 1 && Math.abs(r.right - r.vw) < 1 && Math.abs(r.bottom - r.vh) < 1, 'a bottom sheet').toBe(true);
+  // A second click where the card is (the modal menu's backdrop lies over it) closes
+  const box = (await card.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(menu, 'a second click closes').toHaveCount(0);
+  await open(page, 'brand=paper&route=settings&theme=light&profile=direct&photo=none');
+  const direct = page.locator('.lab-profile-preview a.pf-card');
+  await expect(direct, 'no quick entries: the card links to the settings').toHaveAttribute('href', /route=settings/);
+  await expect(direct.locator('.pf-initials')).toHaveText('SL');
 });
 
 test('sheets are opaque by default, glass only with data-ds-sheet="glass" (audit ds-no-glass on an open sheet)', async ({ page }) => {

@@ -1,0 +1,74 @@
+// Settings on one page (/settings) and the slim profile menu: the person, two quick switches, one
+// entry to the settings page and the account. Made-up person; the profile module talks to a
+// stand-in for /api/me in this file (the lab has no server).
+import { useState } from 'react';
+import { toast } from '../foundation/toast.js';
+import { SettingsGroup, SettingRow } from '../foundation/Design.js';
+import { ProfileProvider, ProfileMenu, ProfileSettings, type Messages } from '../foundation/profile.js';
+
+const BASE = '/lab-api/me';
+// A drawn portrait instead of a photo (no real person); the profile module shows it like one
+const PHOTO = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#c9d8e6"/><circle cx="32" cy="26" r="12" fill="#8a6f5a"/><path d="M10 64c2-14 11-20 22-20s20 6 22 20z" fill="#3c6fd1"/></svg>')}`;
+let stored = { language: 'de' as '' | 'de' | 'en', extra: { compact: false, sound: true } as Record<string, unknown> };
+
+/** Answers the profile module's requests (GET the person, PUT the settings) in the lab. */
+function installStandIn() {
+  const w = window as typeof window & { __labProfile?: boolean };
+  if (w.__labProfile) return;
+  w.__labProfile = true;
+  const real = window.fetch.bind(window);
+  window.fetch = async (input, init) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+    if (!url.startsWith(BASE)) return real(input, init);
+    if (url.endsWith('/settings') && init?.method === 'PUT') stored = JSON.parse(String(init.body));
+    const body = url.endsWith('/settings') ? stored : {
+      id: 'demo', name: 'Sam Lee', group: 'demo', email: 'sam.lee@example.org', role: 'owner', kid: false,
+      photo: new URLSearchParams(location.search).get('photo') === 'none' ? '' : PHOTO, spaces: [{ kind: 'person', id: 'demo' }], settings: stored,
+    };
+    return new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } });
+  };
+}
+installStandIn();
+
+const MESSAGES: Messages = { de: {}, en: {} };
+
+/** The settings page (ProfileSettings: person, general, then the app's groups, the account) and
+ *  above it the profile button as the app's head shows it: the slim menu with two quick switches,
+ *  or straight here with ?profile=direct; ?menu=open shows the menu (the audit's profile route). */
+export function SettingsScreen({ onSettings }: { onSettings: () => void }) {
+  const [start, setStart] = useState('today');
+  const q = new URLSearchParams(location.search);
+  const direct = q.get('profile') === 'direct';
+  const here = `${location.pathname}${location.search}`;
+  const account = [{ kind: 'action' as const, label: 'Abmelden', onSelect: () => toast('Abgemeldet') }];
+  return (
+    <ProfileProvider base={BASE} messages={MESSAGES} themes>
+      <div className="lab-profile-preview">
+        <ProfileMenu compact settings={here} onSettings={onSettings} defaultOpen={q.get('menu') === 'open'}
+          quick={direct ? [] : [
+            { kind: 'toggle', key: 'compact', label: 'Kompakte Listen' },
+            { kind: 'toggle', key: 'sound', label: 'Töne bei neuen Einträgen', default: true },
+          ]}
+          account={direct ? [] : account} />
+      </div>
+      <ProfileSettings directory="https://directory.example.org/me" account={account}
+        sections={[{ title: 'Benachrichtigungen', items: [
+          { kind: 'toggle', key: 'compact', label: 'Kompakte Listen', hint: 'Mehr Zeilen auf einen Blick' },
+          { kind: 'toggle', key: 'sound', label: 'Töne bei neuen Einträgen', default: true },
+        ] }]}>
+        <SettingsGroup title="App" id="set-app">
+          <SettingRow kind="choice" label="Startseite" value={start} onChange={setStart} closeLabel="Schliessen"
+            options={[{ value: 'today', label: 'Heute' }, { value: 'mail', label: 'Mail' }, { value: 'plan', label: 'Woche' }, { value: 'people', label: 'Personenliste' }]} />
+        </SettingsGroup>
+        <SettingsGroup title="Verbindungen" id="set-links">
+          <SettingRow kind="link" icon="mail" label="Postfach" value="verbunden" onClick={() => toast('Postfach')} />
+          <SettingRow kind="link" icon="calendar" label="Kalender" value="2" onClick={() => toast('Kalender')} />
+        </SettingsGroup>
+        <SettingsGroup title="Mehr" id="set-pages">
+          <SettingRow kind="link" icon="clock" label="Tage und Momente" onClick={() => toast('Tage und Momente')} />
+          <SettingRow kind="link" icon="database" label="Daten und Import" onClick={() => toast('Daten und Import')} />
+        </SettingsGroup>
+      </ProfileSettings>
+    </ProfileProvider>
+  );
+}

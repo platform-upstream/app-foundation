@@ -316,7 +316,7 @@ test.describe('forms', () => {
 });
 
 test.describe('wide screens', () => {
-  test('2560×1440: the content takes at least 85 % beside the sidebar; reading text keeps its measure', async ({ page }, info) => {
+  test('2560×1440: the content fills its block (up to --brand-content-max); reading text keeps its measure', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop-chromium-1920', 'one desktop run');
     await page.setViewportSize({ width: 2560, height: 1440 });
     for (const brand of BRANDS) {
@@ -328,7 +328,8 @@ test.describe('wide screens', () => {
           const c = document.querySelector('.ds-content')!;
           const cs = getComputedStyle(c);
           const inner = c.getBoundingClientRect().width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-          return { avail: innerWidth - (top ? 0 : side.width), inner };
+          const max = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--brand-content-max')) || 1440;
+          return { avail: Math.min(innerWidth - (top ? 0 : side.width) - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), max), inner };
         });
         expect(m.inner / m.avail, `${brand} ${route}: ${Math.round(m.inner)} of ${m.avail}`).toBeGreaterThanOrEqual(0.85);
       }
@@ -498,14 +499,29 @@ test.describe('round 2, module follow-ups', () => {
     if (width(info) < 744) expect(r!.mainTop).toBeLessThan(r!.asideTop);
   });
 
-  test('2560: a box or a table stops at --ds-group-max (1200); the kit too (the split detail grows: Abnahme Fund 2)', async ({ page }, info) => {
+  test('1920 and 2560: the content block (head, main, side column) keeps its maximum and stands in the middle of the room beside the sidebar; data-ds-align=start puts it on the sidebar edge', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop-chromium-1920', 'one desktop run');
-    await page.setViewportSize({ width: 2560, height: 1440 });
-    for (const q of [...BRANDS.map((b) => `brand=${b}&route=list`), 'brand=finance&route=kit', 'brand=paper&route=home']) {
-      await open(page, `${q}&theme=light`);
-      const widths = await page.$$eval('.ds-group, .ds-table-wrap', (els) => els.filter((e) => !e.closest('.ds-kit-mode, .ds-sheet')).map((e) => Math.round(e.getBoundingClientRect().width)));
-      expect(widths.length, q).toBeGreaterThan(0);
-      expect(Math.max(...widths), `${q}: ${widths.join(', ')}`).toBeLessThanOrEqual(1201);
+    for (const width of [1920, 2560]) {
+      await page.setViewportSize({ width, height: width === 2560 ? 1440 : 1080 });
+      for (const q of [...BRANDS.map((b) => `brand=${b}&route=home`), 'brand=paper&route=list', 'brand=finance&route=detail', 'brand=paper&route=settings']) {
+        for (const align of ['center', 'start'] as const) {
+          await open(page, `${q}&theme=light${align === 'start' ? '&align=start' : ''}`);
+          const r = await page.evaluate(() => {
+            const c = document.querySelector<HTMLElement>('.ds-content')!;
+            const room = c.parentElement!;
+            const box = room.getBoundingClientRect();
+            const b = c.getBoundingClientRect();
+            const aside = document.querySelector('.ds-layout__aside')?.getBoundingClientRect();
+            const pad = parseFloat(getComputedStyle(c).paddingRight);
+            return { top: document.documentElement.getAttribute('data-ds-nav') === 'top', left: b.left - box.left, right: box.left + room.clientWidth - b.right, width: b.width - 2 * pad, asideGap: aside ? box.left + room.clientWidth - aside.right : null, max: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--brand-content-max')) || 1440 };
+          });
+          const what = `${q} ${width} ${align}: ${JSON.stringify(r)}`;
+          expect(r.width, what).toBeLessThanOrEqual(r.max + 1);
+          if (align === 'center') expect(Math.abs(r.left - r.right), what).toBeLessThanOrEqual(8);
+          else if (!r.top) expect(r.left, what).toBeLessThanOrEqual(1);
+          if (r.asideGap != null) expect(r.asideGap, `${what}: the side column never sticks to the window edge`).toBeGreaterThanOrEqual(24);
+        }
+      }
     }
   });
 

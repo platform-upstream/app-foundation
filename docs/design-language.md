@@ -543,19 +543,18 @@ measured against the current apps):
 - Breakpoints (tokens `--ds-bp-*`, JS `BREAKPOINTS`): 360 narrow, 744 tablet (centred column 720,
   sheets as dialogs), 900 desk (sidebar or top bar, page head with actions, no tab bar), 1024 split
   (side column, list beside detail), 1240 wide, 1600 xwide, 1920 huge, 2400 full. Container widths `--ds-cq-aside` 820 and `--ds-cq-aside-start` 832 (on `.ds-content`) are the column sums the side column needs (a main that holds the narrowest table, date + title 200 + amount = 440, plus gutter and side column); `--ds-cq-table-1`/`-2` (tables), `--ds-cq-detail-2` 1180 (facts column at 520), `--ds-cq-detail-3` 1400 (third detail column) and `--ds-cq-hero` 584 (detail head actions) are sums too, a test checks each.
-- **Content edge A** = sidebar + `--ds-page-pad` (24 at 900–1239, 32, 40 from 1600). Title, tabs,
-  figures and boxes all start on A; content up to `--brand-content-max` (1360), the rest of the
-  window stays free on the right (not centred, so the edge does not move with the window).
-- **Wide screens** (27", round 2): from 1920 the content grows to `--ds-content-max-huge` (1760),
-  from 2400 it takes the whole width beside the sidebar (`--ds-content-max-full`); more width means
-  more columns (`.ds-cols` adds a column per 420, an overview's main column grows), reading text
-  keeps its measure (`.ds-measure`, `.ds-prose`). A box, table or head stops at
-  `--ds-group-max` (1200) from 1920 on: a single list does not run to 1900 px, the page uses the
-  width for columns and a side column. Above columns of boxes the figures and the AI bar end with
-  the columns. The split detail grows with the window (from 2400 the list is 480), and a detail
-  page gets a third column (`PageLayout extra`). The matrix checks at 2560×1440 that the content
-  (overview, list, Ablage, detail page) takes at least 85 % beside the sidebar and that no box is
-  wider than 1200.
+- **Content block** (owner, 2026-12-07, replaces "content on edge A, the rest free on the
+  right"): head, main column and side column form one block up to `--brand-content-max` (1440)
+  plus the page pads (`--ds-page-pad`: 24 at 900–1239, 32, 40 from 1600). Below the maximum it
+  fills the room beside the sidebar; beyond it the block stands in the middle of that room, equal
+  room left and right (`--ds-content-center` 1; preset `--brand-content-align: start`,
+  `data-ds-align="start"`, keeps it on edge A = sidebar + pad). Title, tabs, figures and boxes
+  start on the block's edge. `.ds-page--wide` (a matrix, a large table) takes the whole width
+  beside the sidebar, `.ds-page--read` (one list or reading column) `--ds-content-max-read`
+  (1080). The side column never sticks to the window edge; columns are one gutter apart (at most
+  48). Reading text keeps its measure (`.ds-measure`, `.ds-prose`); more room inside the block
+  means more columns (`.ds-cols`). The audit `ds-desktop-block` checks the centring (±8), that
+  nothing runs past the window and the column gaps; the lab's matrix runs 1440, 1920 and 2560.
 - **Page head**: title 28 in a 56 px head, actions on the right (text buttons, one kind).
 - **Overview**: `PageLayout` main `1fr` + side column `--ds-aside-w` (360), gap `--ds-gutter`
   (20, 24 from 1600), from 1024 once the main keeps a 420 column beside it (`.ds-content` is the
@@ -731,7 +730,23 @@ month), `ds-text-inset` (8 px; not inside the calendar sheet and page preview le
 (visible text of two elements), `ds-contrast` (WCAG AA against the opaque background) and
 `ds-page-margin` (20 px on phones; chips and tabs start on the content's text edge, which moves
 with the centred iPad column), and judges the module's controls like buttons. Floating layers covering content and
-everything outside an open modal are left out.
+everything outside an open modal are left out. Further rules: `ds-head-overlap`,
+`ds-sheet-foot`, `ds-sheet-overflow`, `ds-field-overflow`, `ds-lead-air`, `ds-action-gap`,
+`ds-sidebar-cut`, `ds-tab-shift`, `ds-hover-radius`, `ds-head-actions`,
+`ds-section-proximity`, `ds-overlay` (a shell part over an open overlay), `ds-overlay-scroll`
+(an overlay that scrolls sideways, or with a scrollbar although its content fits the window),
+`ds-double-scroll` (two scrollbars on one box), `ds-segment-cut` (a segment option cut or
+outside its track), `ds-label-break` (a word in a label broken across lines), `ds-glued-text`
+(two texts touching without a space), `ds-desktop-block` (see Desktop layout) and `ds-no-glass`.
+
+**Settings and the profile**: every app has a settings page (`/settings`) in the iOS layout:
+`SettingsPage` with `SettingsGroup`s (Person, General, the app's groups, Connections, pages
+below, Account) of `SettingRow`s (`switch`, `segment` for two or three short values, `choice`
+for more, a list sheet; `link` with a value and a chevron, `external` for a new tab). The
+`profile` module fills the person and general groups (`ProfileSettings`). The profile card sits
+at the bottom of the sidebar and, compact, in the phone's head; it opens a slim menu (the
+person, at most two quick switches, Settings, the account), 360 wide beside the card, a sheet on
+a phone, or links straight to the settings page.
 
 **Kit**: `<DesignKit logo={…} />` on a `/_kit` route shows every block, the app's palette, its
 contrast table and the box-over-page step (ΔL*), in light and dark.

@@ -57,6 +57,7 @@ export const BRAND_KEYS = [
   '--brand-elevation',
   '--brand-sheet',
   '--brand-content-max',
+  '--brand-content-align',
   '--brand-data-1',
   '--brand-data-1-text',
   '--brand-data-2',
@@ -130,11 +131,12 @@ export function applyBrand(input: unknown, root: HTMLElement = document.document
  *  no attribute): --brand-shape medium|sharp|soft, --brand-list flat|grouped, --brand-density
  *  regular|compact, --brand-head outside|inside, --brand-nav side|top, --brand-surfaces v1|v2
  *  (data-ds-surface), --brand-sel tint|bar, --brand-accent2 off|on, --brand-elevation
- *  flat|raised, --brand-sheet solid|glass. CSS cannot switch token blocks on a variable's value in every browser, an
+ *  flat|raised, --brand-sheet solid|glass, --brand-content-align center|start
+ *  (data-ds-align). CSS cannot switch token blocks on a variable's value in every browser, an
  *  attribute can. An attribute already written in index.html wins (pass `force` to overwrite it). */
-export const PRESETS = { shape: ['medium', 'sharp', 'soft'], list: ['flat', 'grouped'], density: ['regular', 'compact'], head: ['outside', 'inside'], nav: ['side', 'top'], surface: ['v1', 'v2'], sel: ['tint', 'bar'], accent2: ['off', 'on'], elevation: ['flat', 'raised'], sheet: ['solid', 'glass'] } as const;
+export const PRESETS = { shape: ['medium', 'sharp', 'soft'], list: ['flat', 'grouped'], density: ['regular', 'compact'], head: ['outside', 'inside'], nav: ['side', 'top'], surface: ['v1', 'v2'], sel: ['tint', 'bar'], accent2: ['off', 'on'], elevation: ['flat', 'raised'], sheet: ['solid', 'glass'], align: ['center', 'start'] } as const;
 /** The brand key of a preset: --brand-<name>, except surface (--brand-surface is the box colour). */
-export const PRESET_KEYS: Record<keyof typeof PRESETS, BrandKey> = { shape: '--brand-shape', list: '--brand-list', density: '--brand-density', head: '--brand-head', nav: '--brand-nav', surface: '--brand-surfaces', sel: '--brand-sel', accent2: '--brand-accent2', elevation: '--brand-elevation', sheet: '--brand-sheet' };
+export const PRESET_KEYS: Record<keyof typeof PRESETS, BrandKey> = { shape: '--brand-shape', list: '--brand-list', density: '--brand-density', head: '--brand-head', nav: '--brand-nav', surface: '--brand-surfaces', sel: '--brand-sel', accent2: '--brand-accent2', elevation: '--brand-elevation', sheet: '--brand-sheet', align: '--brand-content-align' };
 function setPreset(root: HTMLElement, name: string, value: string, standard: string): void {
   if (value === standard) root.removeAttribute(`data-ds-${name}`);
   else root.setAttribute(`data-ds-${name}`, value);

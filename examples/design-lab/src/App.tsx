@@ -9,6 +9,7 @@ import { Group, Row, SectionHead, Button, Initials, Icon, Segment, Avatar, Actio
 import { BRAND_NAMES, BRAND_LOGOS, ROUTES, SCREEN_NAMES, routeTitle, routeIcon, useLab, type BrandId, type Route } from './lab.js';
 import { PaperHome, PaperList, PaperDetail, FinanceHome, FinanceList, FinanceDetail, OmniHome, OmniList, OmniDetail, AcmeHome, AcmeList, AcmeDetail, type HeroRef } from './screens/brands.js';
 import { FormScreen, SheetsScreen, StatesScreen } from './screens/situations.js';
+import { SettingsScreen } from './screens/settings.js';
 import { LabVariants } from './screens/variants.js';
 
 const SCREENS: Record<BrandId, { home: (p: { open: () => void }) => ReactNode; list: (p: { open: () => void }) => ReactNode; detail: (p: { titleRef: HeroRef; actions?: ReactNode }) => ReactNode }> = {
@@ -108,11 +109,12 @@ export function App() {
   else if (route === 'form') body = <FormScreen />;
   else if (route === 'sheets') body = <SheetsScreen />;
   else if (route === 'states') body = <StatesScreen />;
+  else if (route === 'settings') body = <SettingsScreen onSettings={() => go('settings')} />;
 
   // The page head's actions: desktop text buttons (one kind per level; a form saves in its own
   // action row at the form's end), phone round head buttons
   const headActions = desk
-    ? (isForm ? undefined : <><Button variant="secondary" icon="search" onClick={() => toast('Suche')}>Suchen</Button><Button variant="primary" icon={NEW_ACTION[brand].icon} onClick={() => toast(NEW_ACTION[brand].label)}>{NEW_ACTION[brand].label}</Button></>)
+    ? (isForm || route === 'settings' ? undefined : <><Button variant="secondary" icon="search" onClick={() => toast('Suche')}>Suchen</Button><Button variant="primary" icon={NEW_ACTION[brand].icon} onClick={() => toast(NEW_ACTION[brand].label)}>{NEW_ACTION[brand].label}</Button></>)
     : <>{brand === 'omni' && <HeadButton label="KI fragen" icon="sparkles" onClick={() => toast('KI fragen')} />}<HeadButton label="Suchen" icon="search" onClick={() => toast('Suche')} /><HeadButton label="Profil und Mehr" onClick={() => setMore(true)}><Avatar name="Sam Lee" /></HeadButton></>;
   const content = route === 'kit' ? (
     <>
@@ -148,7 +150,7 @@ export function App() {
           <Sidebar label="Seiten" brand={{ logo, name: BRAND_NAMES[brand] }}
             sections={topNav ? [
               // A top bar (Omni) holds the main destinations only, as the app does today
-              { id: 'app', items: (['home', 'list', 'form', 'sheets', 'states', 'kit'] as const).map((id) => ({ id, label: routeTitle(brand, id), icon: routeIcon(brand, id), current: route === id || (id === 'list' && isDetail), onClick: () => go(id), ...sideCount(id) })) },
+              { id: 'app', items: (['home', 'list', 'form', 'sheets', 'states', 'settings', 'kit'] as const).map((id) => ({ id, label: routeTitle(brand, id), icon: routeIcon(brand, id), current: route === id || (id === 'list' && isDetail), onClick: () => go(id), ...sideCount(id) })) },
             ] : [
               // The detail under a short name (a sidebar entry is never cut: "Stromrechnung", not "Stromrechnung De…")
               { id: 'app', items: (['home', 'list', 'detail'] as const).map((id) => ({ id, label: id === 'detail' ? SCREEN_NAMES[brand].detail.short ?? routeTitle(brand, id) : routeTitle(brand, id), icon: routeIcon(brand, id), current: route === id, onClick: () => go(id), ...sideCount(id) })) },

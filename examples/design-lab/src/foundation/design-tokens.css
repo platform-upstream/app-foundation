@@ -39,7 +39,8 @@
    sidebar, white main); data-ds-sel="tint" (default) | "bar" (a mark at the chosen entry);
    data-ds-accent2="on" (the main action in the second accent); data-ds-elevation="raised" (a
    faint shadow under boxes, light mode only); data-ds-sheet="glass" (translucent sheets with a
-   blurred backdrop; the default sheet is opaque). They only change tokens. */
+   blurred backdrop; the default sheet is opaque); data-ds-align="start" (the desktop content block
+   on the sidebar's edge instead of centred). They only change tokens. */
 @layer theme, base, foundation, design.tokens, design.brand, design.a11y, design.components;
 
 @layer design.tokens {
@@ -132,7 +133,8 @@
     --brand-density: regular;         /* regular | compact */
     --brand-head: outside;            /* section heads beside the sidebar: outside the box (iOS) | inside the box (a panel head) */
     --brand-nav: side;                /* navigation beside the sidebar breakpoint: side (sidebar) | top (a bar over the content) */
-    --brand-content-max: var(--ds-size-1360); /* the content's width beside the sidebar (Omni 1376) */
+    --brand-content-max: var(--ds-size-1440); /* the content block beside the sidebar, main and side column together (Omni 1376) */
+    --brand-content-align: center;    /* the block in the room beside the sidebar: center (equal room left and right) | start (on the sidebar's edge) */
 
     /* ================= 1. Base: the only literal values ================= */
     /* Length scale (px). The name is the value; nothing else in the module writes a length. Every
@@ -238,9 +240,11 @@
     --ds-size-640: 640px;
     --ds-size-720: 720px;
     --ds-size-760: 760px;
+    --ds-size-1080: 1080px;
     --ds-size-1200: 1200px;
     --ds-size-1360: 1360px;
     --ds-size-1376: 1376px;
+    --ds-size-1440: 1440px;
     --ds-size-1600: 1600px;
     --ds-size-1760: 1760px;
     --ds-size-full: 999px; /* the pill radius, not a width: a full width is 100% */
@@ -647,8 +651,8 @@
     --ds-bp-split: 1024px;
     --ds-bp-wide: 1240px;
     --ds-bp-xwide: 1600px;
-    --ds-bp-huge: 1920px;    /* 27" and up: the content grows to --ds-content-max-huge */
-    --ds-bp-full: 2400px;    /* the content takes the whole width beside the sidebar */
+    --ds-bp-huge: 1920px;    /* 27" and up (the content block keeps its maximum, centred) */
+    --ds-bp-full: 2400px;    /* very wide screens (the block still keeps its maximum) */
     /* Container widths (.ds-content): the side column needs a main that holds the narrowest table
        (--ds-col-date + --ds-col-title-min + --ds-col-amount, 440, more than --ds-cols-min) +
        --ds-gutter + --ds-aside-w (440 + 20 + 360), the start column 372 instead of 360 (a test
@@ -815,10 +819,10 @@
        breakpoint; one gutter between columns and boxes (20, 24 from 1600). Density comes from the
        grid and the width, never from smaller text. */
     --ds-content-max-desk: var(--brand-content-max);
-    --ds-content-max-wide: var(--ds-size-1600);     /* table pages and splits from 1600 */
-    --ds-group-max: var(--ds-size-1200);           /* from 1920: a box, table or head on its own line stops here (more width means more columns) */
-    --ds-content-max-huge: var(--ds-size-1760);     /* from 1920 (27"): the content grows */
-    --ds-content-max-full: var(--ds-size-viewport); /* from 2400: the whole width beside the sidebar */
+    --ds-content-max-wide: var(--ds-content-max-full); /* .ds-page--wide (a matrix, a large table): the whole width beside the sidebar */
+    --ds-content-max-read: var(--ds-size-1080);     /* .ds-page--read: a single list or reading column */
+    --ds-content-center: 1;                         /* 1: the block centred in the room beside the sidebar; 0 (data-ds-align="start"): on the sidebar's edge */
+    --ds-content-max-full: var(--ds-size-viewport); /* the whole width beside the sidebar */
     --ds-aside-detail-max: var(--ds-size-520);      /* a detail's facts column grows up to this */
     --ds-page-pad: var(--ds-space-32);              /* sidebar (or window edge) to edge A; 24 below 1240, 40 from 1600 */
     --ds-page-top: var(--ds-space-24);
@@ -834,7 +838,6 @@
     --ds-measure-min: var(--ds-size-360);           /* a readable narrow column: wrapping table cell, form field */
     --ds-cols-gap: var(--ds-gutter);
     --ds-split-list: var(--ds-size-440);            /* split "narrow": the list beside the detail, up to this wide (it gives way first) */
-    --ds-split-list-full: var(--ds-size-480);       /* from 2400: the list a bit wider, the detail takes the rest */
     --ds-split-ratio: minmax(0, 1fr) minmax(0, 1.12fr); /* split "wide": rich rows (Omni inbox) */
     --ds-detail-min: var(--ds-size-480);
     --ds-table-row: var(--ds-size-40);
@@ -1013,6 +1016,7 @@
     --ds-color-text-on-primary: light-dark(var(--brand-on-accent-2), var(--brand-on-accent-2-dark));
   }
   :root[data-ds-elevation='raised'] { --ds-box-shadow: var(--ds-shadow-box); }
+  :root[data-ds-align='start'] { --ds-content-center: 0; }
   /* Glass sheets (opt-in): the tint at 84 % over a blurred backdrop, with sheen and edge */
   :root[data-ds-sheet='glass'] {
     --ds-glass-alpha-sheet: var(--ds-alpha-84);
