@@ -28,7 +28,9 @@ const MORE_PLACES = [
   { id: 'wallet', label: 'Wallet', icon: 'wallet' },
   { id: 'folders', label: 'Mappen', icon: 'folder' },
   { id: 'senders', label: 'Absender', icon: 'building', dot: { label: 'Neuer Absender', tone: 'accent' } },
-  { id: 'contracts', label: 'Verträge', icon: 'fileCheck', count: 3, countLabel: '3 fällig' },
+  { id: 'contracts', label: 'Verträge & Abos', icon: 'fileCheck', count: 3, countLabel: '3 fällig' },
+  { id: 'import', label: 'Daten & Import', icon: 'database', count: 12, countLabel: '12 neue Dateien' },
+  { id: 'retention', label: 'Aufbewahrung', icon: 'shield' },
 ] as const;
 
 /** True once the scroller is past `px` (the detail bar shows its title then). */

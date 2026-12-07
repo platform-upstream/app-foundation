@@ -394,6 +394,16 @@ export function designRules(ignore?: string): PlatformRule[] {
       }
       return out;
     }),
+    rule('ds-sidebar-cut', ({ name, ignore }) => {
+      // Every sidebar entry and section title reads whole: no ellipsis, no clipped word (the
+      // sidebar is wide enough for the app's names with their counts; a shorter name otherwise).
+      const out: Finding[] = [];
+      for (const el of document.querySelectorAll<HTMLElement>('.ds-sidebar__item > span:not(.ds-sidebar__count, .ds-sidebar__dot, .ds-sr), .ds-sidebar__head > span')) {
+        if (el.closest(ignore) || !el.checkVisibility() || el.getBoundingClientRect().width <= 2) continue;
+        if (el.scrollWidth > el.clientWidth + 1) out.push({ check: name, selector: '.ds-sidebar__item', text: el.textContent?.trim().slice(0, 40), detail: `cut by ${el.scrollWidth - el.clientWidth}px (sidebar ${Math.round(el.closest('.ds-sidebar')?.getBoundingClientRect().width ?? 0)}px)` });
+      }
+      return out;
+    }),
     rule('ds-hover-radius', ({ name, ignore }) => {
       // A hover or selection surface near a box corner is concentric with it: its radius is the
       // box's minus its distance to the edge (6 inside: 10 → 4), or the box's own when it fills

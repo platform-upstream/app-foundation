@@ -81,11 +81,14 @@ func TestDesignComponentsUseTokensOnly(t *testing.T) {
 	}
 	gutter := 20 // --ds-gutter below 1600 (--ds-space-20); the container query only matters there
 	table := px("col-date") + px("col-medium") + px("col-short") + px("col-amount") + px("col-title-min")
+	// The main beside a side column holds a column of boxes and the narrowest table (date, title, amount)
+	main := max(px("cols-min"), px("col-date")+px("col-title-min")+px("col-amount"))
 	sums := map[string]int{
-		"aside":       px("cols-min") + gutter + px("aside-w"),
-		"aside-start": px("cols-min") + gutter + px("aside-start-w"),
+		"aside":       main + gutter + px("aside-w"),
+		"aside-start": main + gutter + px("aside-start-w"),
 		"table-1":     table,
 		"table-2":     table - px("col-short"),
+		"detail-2":    px("measure") + gutter + px("aside-detail-max"),
 		"detail-3":    px("measure") + 2*gutter + 2*px("aside-w"),
 		"hero":        px("col-title-min") + 24 + px("aside-w"), // gap: --ds-space-24 beside the sidebar
 	}

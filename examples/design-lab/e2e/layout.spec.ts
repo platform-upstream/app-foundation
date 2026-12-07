@@ -329,6 +329,38 @@ test.describe('navigation', () => {
       expect(new Set(icons).size, `${brand}: two destinations share an icon`).toBe(icons.length);
     }
   });
+
+  test('sidebar: 248 at 900–1239, 256 from 1240; every entry whole with its count, large text wraps between words; audit ds-sidebar-cut', async ({ page }, info) => {
+    test.skip(narrow(info), 'sidebar from 900');
+    const skip = ['tap-target', 'layout-shift', 'covered-target', 'ds-small-text', 'ds-text-inset', 'ds-contrast', 'ds-overlap', 'ds-page-margin', 'ds-overlay'];
+    for (const brand of ['paper', 'finance', 'acme'] as const) for (const text of ['', '&text=large']) {
+      await open(page, `brand=${brand}&route=list&theme=light${text}`);
+      const r = await page.evaluate(() => ({
+        side: document.querySelector('.ds-sidebar')!.getBoundingClientRect().width,
+        // A word never breaks: each line of a name starts at a word
+        split: [...document.querySelectorAll<HTMLElement>('.ds-sidebar__item > span:not(.ds-sidebar__count, .ds-sidebar__dot, .ds-sr)')].filter((s) => s.scrollWidth > s.clientWidth + 1).map((s) => s.textContent),
+      }));
+      expect(r.side, `${brand}${text}`).toBe(width(info) < 1240 ? 248 : 256);
+      expect(r.split, `${brand}${text}`).toEqual([]);
+      const found = (await auditPage(page, designAudit({ axe: false, skip }))).filter((f) => f.check === 'ds-sidebar-cut');
+      expect(found, `${brand}${text}`).toEqual([]);
+    }
+    // Beside the narrow sidebar on an iPad in landscape, list and detail both keep their room
+    if (width(info) >= 1024 && width(info) < 1240) {
+      await open(page, 'brand=paper&route=list&theme=light');
+      const w = await page.evaluate(() => ({ list: document.querySelector('.ds-split__list')?.getBoundingClientRect().width ?? 0, detail: document.querySelector('.ds-split__detail')?.getBoundingClientRect().width ?? 0 }));
+      expect(w.list, 'list').toBeGreaterThanOrEqual(width(info) >= 1180 ? 420 : 340);
+      expect(w.detail, 'detail at least the list').toBeGreaterThanOrEqual(w.list);
+    }
+  });
+
+  test('audit ds-sidebar-cut finds a name cut by a narrow sidebar', async ({ page }, info) => {
+    test.skip(narrow(info), 'sidebar from 900');
+    await open(page, 'brand=paper&route=list&theme=light');
+    await page.addStyleTag({ content: ':root { --ds-sidebar-width: 180px !important; } .ds-sidebar__item > span { white-space: nowrap; overflow: hidden; }' });
+    const found = (await auditPage(page, designAudit({ axe: false, skip: ['tap-target', 'layout-shift', 'covered-target', 'ds-small-text', 'ds-text-inset', 'ds-contrast', 'ds-overlap', 'ds-page-margin', 'ds-overlay'] }))).filter((f) => f.check === 'ds-sidebar-cut');
+    expect(found.length).toBeGreaterThan(0);
+  });
 });
 
 test.describe('top bar and detail head', () => {
@@ -586,7 +618,7 @@ test.describe('layout', () => {
     for (const w of r.counts) expect(w, 'count is a small pill, not stretched').toBeLessThan(40);
   });
 
-  test('overview: a 360 side column beside the main once the main keeps a 420 column (content >= 800), else below', async ({ page }, info) => {
+  test('overview: a 360 side column beside the main once the main keeps a 420 column and the narrowest table (content >= 820), else below', async ({ page }, info) => {
     for (const brand of ['paper', 'finance'] as const) {
       await open(page, `brand=${brand}&route=home&theme=light`);
       const r = await page.evaluate(() => {
@@ -596,11 +628,11 @@ test.describe('layout', () => {
         const cs = getComputedStyle(c);
         const inner = c.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
         const v = (n: string) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n));
-        return { inner, sum: v('--ds-cols-min') + v('--ds-gutter') + v('--ds-aside-w'), main: { l: main.left, r: main.right, t: main.top, b: main.bottom }, aside: { l: aside.left, w: aside.width, t: aside.top } };
+        return { inner, sum: Math.max(v('--ds-cols-min'), v('--ds-col-date') + v('--ds-col-title-min') + v('--ds-col-amount')) + v('--ds-gutter') + v('--ds-aside-w'), main: { l: main.left, r: main.right, t: main.top, b: main.bottom }, aside: { l: aside.left, w: aside.width, t: aside.top } };
       });
-      // The container query's 800 is the token sum (gutter 20 below 1600; at 1600+ the content is far wider)
-      if (r.inner < 1000) expect(r.sum, 'cols-min + gutter + aside = 800').toBe(800);
-      if (width(info) >= 1024 && r.inner >= 800) {
+      // The container query's 820 is the token sum (gutter 20 below 1600; at 1600+ the content is far wider)
+      if (r.inner < 1000) expect(r.sum, 'narrowest table + gutter + aside = 820').toBe(820);
+      if (width(info) >= 1024 && r.inner >= 820) {
         expect(r.main.r - r.main.l, `${brand}: the main keeps a 420 column`).toBeGreaterThanOrEqual(419);
         expect(Math.abs(r.aside.w - 360), `${brand}: side column 360`).toBeLessThanOrEqual(1);
         expect(r.aside.l).toBeGreaterThan(r.main.r);

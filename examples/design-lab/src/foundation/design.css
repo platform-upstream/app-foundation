@@ -1100,7 +1100,7 @@
   .ds-kit-modes { display: grid; gap: var(--ds-space-12); }
   .ds-kit-mode { padding: var(--ds-space-4) var(--ds-space-16) var(--ds-space-16); border-radius: var(--ds-radius-max); background: var(--ds-color-bg-tint); color: var(--ds-color-text); box-shadow: 0 0 0 var(--ds-border-box) var(--ds-color-line-box); }
   /* The kit's light and dark preview: side by side once each keeps a column */
-  @container ds-content (width >= 800px) { .ds-kit-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @container ds-content (width >= 820px) { .ds-kit-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .ds-kit-mode > .ds-section:first-child { margin-top: var(--ds-space-12); }
   .ds-tokline { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-space-16); min-height: var(--ds-target); padding: var(--ds-space-4) var(--ds-space-0); font-size: var(--ds-type-14); }
   .ds-tokline + .ds-tokline { border-top: var(--ds-border-hair) solid var(--ds-color-line); }
@@ -1138,7 +1138,9 @@
     .ds-sidebar__head .ds-i { width: var(--ds-icon-sm); height: var(--ds-icon-sm); }
     .ds-sidebar__head[aria-expanded='false'] .ds-i { rotate: var(--ds-rotate-back); }
     .ds-sidebar__item { display: flex; width: 100%; align-items: center; gap: var(--ds-space-12); min-height: var(--ds-sidebar-item); padding: var(--ds-space-0) var(--ds-space-12); border-radius: var(--ds-radius-control); color: var(--ds-color-text-muted); font-size: var(--ds-sidebar-text); font-weight: var(--ds-sidebar-weight); text-decoration: none; }
-    .ds-sidebar__item > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* A name never ends in an ellipsis: it fits the sidebar width, and with large text it wraps
+       between words (never inside one; audit ds-sidebar-cut) */
+    .ds-sidebar__item > span:not(.ds-sidebar__count, .ds-sidebar__dot) { flex: 1; min-width: 0; padding-block: var(--ds-space-4); overflow-wrap: normal; text-wrap: balance; }
     .ds-sidebar__item .ds-i { width: var(--ds-sidebar-icon); height: var(--ds-sidebar-icon); }
     .ds-sidebar__item:active { background: var(--ds-color-bg-pressed); }
     /* The chosen item: a white surface with a hairline on the tinted sidebar (as the apps do today) */
@@ -1216,7 +1218,7 @@
     :root[data-ds-nav='top'] .ds-sidebar ul { display: flex; gap: var(--ds-space-4); overflow-x: auto; scrollbar-width: none; }
     :root[data-ds-nav='top'] .ds-sidebar li { flex: none; }
     :root[data-ds-nav='top'] .ds-sidebar__item { width: auto; min-height: var(--ds-control-lg); }
-    :root[data-ds-nav='top'] .ds-sidebar__item > span:not(.ds-sidebar__count) { flex: none; }
+    :root[data-ds-nav='top'] .ds-sidebar__item > span:not(.ds-sidebar__count) { flex: none; padding-block: var(--ds-space-0); white-space: nowrap; }
     :root[data-ds-nav='top'] .ds-sidebar__item[aria-current] { background: var(--ds-nav-active-bg); color: var(--ds-nav-active-fg); box-shadow: none; }
     :root[data-ds-nav='top'] .ds-sidebar__foot { display: flex; margin: var(--ds-space-0) var(--ds-space-0) var(--ds-space-0) auto; padding: var(--ds-space-0); box-shadow: none; }
     /* The top bar names the page already: no second band with the title while scrolling */
@@ -1248,27 +1250,32 @@
   .ds-layout > * > .ds-section:first-child, :is(.ds-layout, .ds-cols) > * > section:first-child > .ds-section:first-child { margin-top: var(--ds-space-0); }
   /* Sections stacked in a column keep the group gap between them */
   :is(.ds-layout, .ds-cols) > * > * + *:not(.ds-section + *) { margin-top: var(--ds-group-gap); }
-  /* The side column comes beside the main once the main keeps a column of boxes beside it:
-     page width >= 1024 and the content (.ds-content, the query container) >= --ds-cols-min +
-     --ds-gutter + --ds-aside-w (800; 812 for the 372 start column; a test checks the sums). On a
-     1024 iPad beside the sidebar (736) it stays under the main; from 1180 beside the sidebar, from
-     1024 without one. */
+  /* The side column comes beside the main once the main keeps a column of boxes and the
+     narrowest table (date + title at --ds-col-title-min + amount, 440) beside it: page width >=
+     1024 and the content (.ds-content, the query container) >= 440 + --ds-gutter + --ds-aside-w
+     (820; 832 for the 372 start column; a test checks the sums). On a 1024 iPad beside the
+     sidebar (728) and up to 1115 it stays under the main; from 1180 beside the sidebar, from 1024
+     without one. */
   @media (width >= 1024px) {
-    @container ds-content (width >= 800px) {
+    @container ds-content (width >= 820px) {
       .ds-layout:has(> .ds-layout__aside) { grid-template-columns: minmax(0, 1fr) var(--ds-aside-w); }
     }
-    @container ds-content (width >= 812px) {
+    @container ds-content (width >= 832px) {
       .ds-layout--start:has(> .ds-layout__aside) { grid-template-columns: var(--ds-aside-start-w) minmax(0, 1fr); }
       .ds-layout--start > .ds-layout__aside { order: -1; }
     }
-    /* A detail: the reading column at its measure, the facts column wider (up to 520) */
-    @container ds-content (width >= 800px) {
-      .ds-layout--detail:has(> .ds-layout__aside) { grid-template-columns: minmax(0, var(--ds-measure)) minmax(var(--ds-aside-w), var(--ds-aside-detail-max)); }
+    /* A detail: the reading column first up to its measure (its head keeps the actions beside the
+       title), the facts column takes the rest from 360; once both fit, the facts grow up to 520 */
+    @container ds-content (width >= 820px) {
+      .ds-layout--detail:has(> .ds-layout__aside) { grid-template-columns: minmax(0, var(--ds-measure)) minmax(var(--ds-aside-w), 1fr); }
       /* With a third block (`extra`): under the facts, beside the main (the main spans both rows,
          so nothing waits for the taller column) */
       .ds-layout--detail:has(> .ds-layout__extra) { grid-template-rows: auto 1fr; }
       .ds-layout--detail:has(> .ds-layout__extra) > .ds-layout__main { grid-row: 1 / span 2; }
       .ds-layout--detail > .ds-layout__extra { grid-column: 2; }
+    }
+    @container ds-content (width >= 1180px) {
+      .ds-layout--detail:has(> .ds-layout__aside) { grid-template-columns: minmax(0, var(--ds-measure)) minmax(var(--ds-aside-w), var(--ds-aside-detail-max)); }
     }
     /* Very wide (27"): the third block is a column of its own beside the facts */
     @container ds-content (width >= 1400px) {

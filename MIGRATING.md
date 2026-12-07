@@ -294,6 +294,17 @@ the option off for the registry code may switch it on again.
     lower; it stays for now, deprecated). `placeStacks(heights, columns, gap)` is the placement
     without React. Finance's overview stacks (`.fin-accounts` with two stacks by rows) move to
     `<Stacks>{sections}</Stacks>`.
+  - Sidebar 256, 248 at 900–1239 (was 240 and 220: "Verträge & Abos" with its count lost 21 px,
+    "Daten & Import" 10, "Aufbewahrung" 12). A name no longer ends in an ellipsis: with large
+    text it wraps between words. New audit rule `ds-sidebar-cut` (an entry or section title
+    cut). An app that set its own sidebar width or `text-overflow` on `.ds-sidebar__item` drops
+    it; a content width computed from 240/220 reads `--ds-sidebar-width`.
+  - Side columns beside the wider sidebar: `PageLayout` puts its side column beside the main
+    from a content width of 820 (`--ds-cq-aside`, was 800; 832 for `start`), so the main holds
+    the narrowest table (date + title 200 + amount); a detail fills its reading column first
+    (up to `--ds-measure`) and gives the facts the rest from 360, up to 520 from 1180
+    (`--ds-cq-detail-2`), so a detail head keeps its actions beside the title at 1440. Apps with
+    their own container queries on 800 move them to the tokens' values.
   - Phone audit: `designAudit({ ignore })` now leaves the ignored elements out of the `ds-*` rules
     too (an initial in a small circle of the app's own).
   - Breakpoints: an app's own breakpoints for "the shell has a sidebar" move to 900 (or

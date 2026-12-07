@@ -527,7 +527,7 @@ measured against the current apps):
 
 - Breakpoints (tokens `--ds-bp-*`, JS `BREAKPOINTS`): 360 narrow, 744 tablet (centred column 720,
   sheets as dialogs), 900 desk (sidebar or top bar, page head with actions, no tab bar), 1024 split
-  (side column, list beside detail), 1240 wide, 1600 xwide, 1920 huge, 2400 full. Container widths `--ds-cq-aside` 800 and `--ds-cq-aside-start` 812 (on `.ds-content`) are the column sums the side column needs; `--ds-cq-table-1`/`-2` (tables), `--ds-cq-detail-3` 1400 (third detail column) and `--ds-cq-hero` 584 (detail head actions) are sums too, a test checks each.
+  (side column, list beside detail), 1240 wide, 1600 xwide, 1920 huge, 2400 full. Container widths `--ds-cq-aside` 820 and `--ds-cq-aside-start` 832 (on `.ds-content`) are the column sums the side column needs (a main that holds the narrowest table, date + title 200 + amount = 440, plus gutter and side column); `--ds-cq-table-1`/`-2` (tables), `--ds-cq-detail-2` 1180 (facts column at 520), `--ds-cq-detail-3` 1400 (third detail column) and `--ds-cq-hero` 584 (detail head actions) are sums too, a test checks each.
 - **Content edge A** = sidebar + `--ds-page-pad` (24 at 900–1239, 32, 40 from 1600). Title, tabs,
   figures and boxes all start on A; content up to `--brand-content-max` (1360), the rest of the
   window stays free on the right (not centred, so the edge does not move with the window).
@@ -544,7 +544,8 @@ measured against the current apps):
 - **Page head**: title 28 in a 56 px head, actions on the right (text buttons, one kind).
 - **Overview**: `PageLayout` main `1fr` + side column `--ds-aside-w` (360), gap `--ds-gutter`
   (20, 24 from 1600), from 1024 once the main keeps a 420 column beside it (`.ds-content` is the
-  query container: content >= 800, so from 1180 beside the sidebar, from 1024 without one); below,
+  query container: content >= 820, a main that also holds the narrowest table, so from 1180 beside
+  the sidebar, from 1024 without one); below,
   the side column follows the main. Without side content the
   main takes the full width. `start` puts a 372 side column on the left (Omni today) once it
   stands beside the main; under it (phone, narrow tablet) the main comes first.
@@ -571,12 +572,15 @@ measured against the current apps):
   height `--ds-control-lg`; beside the sidebar the title keeps the measure and the actions end on
   the column's content edge, centred on the title's first line; where the head is narrower than
   `--ds-cq-hero`, 584 = title minimum + gap + actions, they go under the title); `PageLayout variant="detail"`
-  gives a reading column (`--ds-measure`) and a wider facts column (360 to `--ds-aside-detail-max`
-  520). `extra` (history, links) stands under the facts, and from `--ds-cq-detail-3` (1400) in a
+  gives a reading column (`--ds-measure`, filled first, so its head keeps the actions beside the
+  title) and a facts column (the rest from 360; from `--ds-cq-detail-2`, 1180, up to
+  `--ds-aside-detail-max` 520). `extra` (history, links) stands under the facts, and from `--ds-cq-detail-3` (1400) in a
   third column, so a 27" detail has no empty half; the state as `Status pill`.
 - **Form**: `.ds-form-col` 760 from A; save in the page head on a desktop, in the action bar on a
   phone.
-- **Sidebar**: 240 (220 at 900–1239). Surface v1 (default, owner decision): white (the box tone)
+- **Sidebar**: 256 (248 at 900–1239), wide enough for every entry with its count in the default
+  type; a name never ends in an ellipsis (with large text it wraps between words). Audit
+  `ds-sidebar-cut`. Surface v1 (default, owner decision): white (the box tone)
   with a 1 px line in the box line colour (`--ds-sidebar-line`), so it stands clearly off the
   tinted main without a third tone; the chosen entry in the soft brand tone. v2: the page tone,
   the chosen entry white with a hairline. Text 16, icons 20 (`--ds-sidebar-text`,

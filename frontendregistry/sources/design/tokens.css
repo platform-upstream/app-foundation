@@ -223,6 +223,8 @@
     --ds-size-200: 200px;
     --ds-size-220: 220px;
     --ds-size-240: 240px;
+    --ds-size-248: 248px;
+    --ds-size-256: 256px;
     --ds-size-320: 320px;
     --ds-size-360: 360px;
     --ds-size-372: 372px;
@@ -645,15 +647,20 @@
     --ds-bp-xwide: 1600px;
     --ds-bp-huge: 1920px;    /* 27" and up: the content grows to --ds-content-max-huge */
     --ds-bp-full: 2400px;    /* the content takes the whole width beside the sidebar */
-    /* Container widths (.ds-content): the side column needs --ds-cols-min + --ds-gutter + --ds-aside-w
-       (420 + 20 + 360), the start column 372 instead of 360 (a test checks both sums) */
-    --ds-cq-aside: 800px;
-    --ds-cq-aside-start: 812px;
+    /* Container widths (.ds-content): the side column needs a main that holds the narrowest table
+       (--ds-col-date + --ds-col-title-min + --ds-col-amount, 440, more than --ds-cols-min) +
+       --ds-gutter + --ds-aside-w (440 + 20 + 360), the start column 372 instead of 360 (a test
+       checks both sums) */
+    --ds-cq-aside: 820px;
+    --ds-cq-aside-start: 832px;
     /* A table (.ds-table-wrap) keeps its title column at --ds-col-title-min: columns with
        drop="1" step aside below date + medium + short + amount + title (740), drop="2" below that
        sum without the short column (620) */
     --ds-cq-table-1: 740px;
     --ds-cq-table-2: 620px;
+    /* A detail whose facts column reaches its 520: measure + gutter + --ds-aside-detail-max (below,
+       the reading column keeps its measure first and the facts take the rest) */
+    --ds-cq-detail-2: 1180px;
     /* A detail with a third column (PageLayout `extra`): measure + two side columns + two gutters */
     --ds-cq-detail-3: 1400px;
     /* A detail head (.ds-hero) with actions: title at --ds-col-title-min + gap + actions at most
@@ -837,8 +844,10 @@
     --ds-col-title-min: var(--ds-size-200);         /* the column without a width (the title) never narrower */
     /* Fields side by side (FieldRow): a column at least this wide */
     --ds-fieldrow-min: var(--ds-size-220);
-    --ds-sidebar-width: var(--ds-size-240);
-    --ds-sidebar-width-narrow: var(--ds-size-220);  /* 900 to 1239 */
+    /* Wide enough for every entry with a count in the default type (no ellipsis; audit
+       ds-sidebar-cut): "Verträge & Abos 3" needs 21 more than 220 gave */
+    --ds-sidebar-width: var(--ds-size-256);
+    --ds-sidebar-width-narrow: var(--ds-size-248);  /* 900 to 1239 */
     --ds-topnav-height: var(--ds-size-64);          /* --brand-nav: top */
     --ds-topnav-top: var(--ds-space-16);
     --ds-nav-active-bg: var(--ds-color-bg-selected); /* the chosen item in a top bar (Omni: ink) */
