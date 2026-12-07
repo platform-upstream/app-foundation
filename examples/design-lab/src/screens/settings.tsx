@@ -42,7 +42,8 @@ export function SettingsScreen({ onSettings }: { onSettings: () => void }) {
   const here = `${location.pathname}${location.search}`;
   const account = [{ kind: 'action' as const, label: 'Abmelden', onSelect: () => toast('Abgemeldet') }];
   return (
-    <ProfileProvider base={BASE} messages={MESSAGES} themes>
+    // ?lang=de: an app in one language pins it (no language choice); ?themes=off: no dark look
+    <ProfileProvider base={BASE} messages={MESSAGES} themes={q.get('themes') !== 'off'} language={q.get('lang') === 'de' ? 'de' : undefined}>
       <div className="lab-profile-preview">
         <ProfileMenu compact settings={here} onSettings={onSettings} defaultOpen={q.get('menu') === 'open'}
           quick={direct ? [] : [
@@ -72,3 +73,7 @@ export function SettingsScreen({ onSettings }: { onSettings: () => void }) {
     </ProfileProvider>
   );
 }
+
+// The menu shows no sections any more: passing them is a type error (they belong on /settings)
+// @ts-expect-error ProfileMenu sections moved to ProfileSettings
+export const _sectionsGone = () => <ProfileMenu sections={[{ items: [] }]} />;

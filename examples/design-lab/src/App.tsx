@@ -1,6 +1,6 @@
 // The design lab: one app shell with every building block in the situations real apps meet,
 // switchable between four brands, light, dark and system, and text size +2.
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppShell } from './foundation/AppShell.js';
 import { toast } from './foundation/toast.js';
 import { TopBar, LargeTitle, Logo, HeadButton, TabBar, MoreSheet, Sidebar, SidebarProfile, useLargeTitle, PageProvider, PageHead, PageTopBar, type TabItem, type MoreTile } from './foundation/DesignShell.js';
@@ -66,7 +66,7 @@ export function App() {
   const heroRef = useRef<HTMLHeadingElement>(null);
   const past = useScrolledPast(60, route);
   const logo = <Logo label={BRAND_NAMES[brand]}><Icon name={BRAND_LOGOS[brand]} /></Logo>;
-  const open = () => go('detail', 'push');
+  const open = useCallback(() => go('detail', 'push'), [go]);
   const title = routeTitle(brand, route);
   const isDetail = route === 'detail';
   const isForm = route === 'form';
@@ -104,9 +104,12 @@ export function App() {
   const { home: Home, list: List, detail: Detail } = SCREENS[brand];
   // ?bench=1000: the list route shows that many rows (perf benchmark)
   const bench = Math.min(5000, Number(new URLSearchParams(location.search).get('bench')) || 0);
+  // The long list as one stable element: opening a sheet (state up here) re-renders the shell,
+  // not the 1000 rows (perf: the sheet over the list paints in half the time)
+  const benchList = useMemo(() => (bench ? <BenchList count={bench} open={open} /> : null), [bench, open]);
   let body: ReactNode;
   if (route === 'home') body = <Home open={open} />;
-  else if (route === 'list') body = bench ? <BenchList count={bench} open={open} /> : <List open={open} />;
+  else if (route === 'list') body = benchList ?? <List open={open} />;
   // Desktop: the page's actions at the title block in the standard height (Hero), not at the window edge
   else if (route === 'detail') body = <Detail titleRef={heroRef} actions={desk ? detailActions : undefined} />;
   else if (route === 'form') body = <FormScreen />;

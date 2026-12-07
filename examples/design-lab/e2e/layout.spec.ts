@@ -147,7 +147,7 @@ test.describe('controls', () => {
     const f = await page.evaluate(() => {
       const field = Math.round(document.querySelector('.ds-field input:not([type=range])')!.getBoundingClientRect().height);
       const sel = (s: string) => [...document.querySelectorAll<HTMLElement>(s)].filter((b) => b.checkVisibility()).map((b) => Math.round(b.getBoundingClientRect().height));
-      return { field, head: sel('.ds-largetitle__actions .ds-btn'), content: sel('.ds-content .ds-btn:not(.ds-btn--small)'), foot: sel('.ds-actionbar .ds-btn') };
+      return { field, head: sel('.ds-largetitle__actions .ds-btn'), content: sel('.ds-content .ds-btn:not(.ds-btn--small, .ds-row__action > .ds-btn)'), foot: sel('.ds-actionbar .ds-btn') };
     });
     if (narrow(info)) {
       for (const b of f.foot) expect(b, 'action foot keeps the larger button').toBeGreaterThanOrEqual(f.field);

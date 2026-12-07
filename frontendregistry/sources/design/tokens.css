@@ -692,6 +692,8 @@
     --ds-largetitle-top: var(--ds-space-20);
     --ds-largetitle-gap: var(--ds-space-16);
     --ds-largetitle-fit: 9.5cqi;            /* the title shrinks before it wraps on narrow phones */
+    --ds-largetitle-shrink: 1;              /* written by LargeTitle: a long word beside the head buttons shrinks the title */
+    --ds-largetitle-shrink-min: 0.8;        /* down to this share; a word still too wide takes its own line under the buttons */
     --ds-topbar-title-inset: var(--ds-size-60);
     --ds-topbar-need: var(--ds-size-0);           /* written by TopBar: how far Back and the actions reach in */
     --ds-topbar-start: var(--ds-size-0);          /* written by TopBar: Back's end from the bar's start */
@@ -732,8 +734,10 @@
     --ds-row-title-weight-unread: var(--ds-weight-semibold);
     --ds-row-subtitle-weight: var(--ds-weight-regular);
     --ds-choice-cols: 3;             /* ChoiceCards: columns (the columns prop sets it per group) */
-    --ds-choice-ratio: 1;
-    --ds-choice-min: var(--ds-size-80);   /* ChoiceCards: a tile never narrower (fewer columns on a phone) */            /* ChoiceCards: the picture's shape (ratio prop) */
+    --ds-choice-ratio: 1;            /* ChoiceCards: the picture's shape (ratio prop) */
+    --ds-choice-min: var(--ds-size-80);   /* ChoiceCards: a tile never narrower (fewer columns on a phone) */
+    --ds-choice-max: var(--ds-size-200);  /* ChoiceCards: a tile never wider (two columns on a desktop stay tiles) */
+    --ds-choice-min-dense: var(--ds-size-48); /* ChoiceCards dense: many small pictures (emojis, colours), a finger wide */
     --ds-row-subtitle-lines: 3;      /* Row subtitleWrap: lines before it shortens */
     --ds-row-meta-weight: var(--ds-weight-regular);
     /* The hover and selection surface: 6 from the box's sides (and, with the group's own padding, from

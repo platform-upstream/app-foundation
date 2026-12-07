@@ -9,7 +9,8 @@
  *   ds-small-text    text under 14 px, except the module's 12 px places (tab labels, badges,
  *                    sidebar counts); replaces the built-in small-text check
  *   ds-text-inset    text closer than 8 px to the side of its visible box (filled, framed or
- *                    ringed; a line under a band is not a box); round marks (badges, chips with initials, avatars) are left out
+ *                    ringed; a line under a band is not a box); round marks (badges, chips with initials, avatars) are left out;
+ *                    in a box that scrolls sideways the side with more content beyond is no edge
  *   ds-overlap       the visible text of two elements overlaps (text clipped by an overflow box
  *                    counts only where it shows; floating layers such as the tab capsule, the top
  *                    bar and sticky heads cover the content by design)
@@ -23,26 +24,31 @@
  *   ds-overlay       an open dialog or [aria-modal] layer with a shell part (head, tab bar,
  *                    sidebar, footer) on top of it (elementFromPoint at the shell's parts)
  *   ds-overlay-scroll an open overlay that scrolls sideways or shows a scrollbar although its
- *                    content fits the window
+ *                    content fits the window (a tall sheet keeps its height by design)
  *   ds-double-scroll an element that scrolls both ways (two scrollbars)
- *   ds-glued-text    two texts side by side on one line with no space between ("StandCloudflare")
+ *   ds-glued-text    two texts side by side on one line with no space between ("StandCloudflare");
+ *                    read-out-only text (.ds-sr, clipped copies) and letters cut off by an
+ *                    ellipsis do not count
  *   ds-segment-cut   a segment (or radiogroup) with an option outside its track, a clipped
  *                    label, or a track past the window
  *   ds-label-break   a word in a label (button, option, entry, row title, menu item) torn
  *                    across two lines without hyphenation
  *   ds-desktop-block beside the sidebar: the content block off-centre (±8; not with
- *                    data-ds-align="start" or .ds-page--wide), anything past the window, columns
- *                    more than 48 apart
+ *                    data-ds-align="start" or .ds-page--wide), the footer slot's content off the
+ *                    block's centre, a settings page outside .ds-content, anything past the
+ *                    window, columns more than 48 apart
  *   ds-no-glass      glass: a visible element with a backdrop-filter, or an open sheet, dialog or
  *                    [aria-modal] layer with a translucent fill (an app that chooses glass sheets
  *                    or the tab capsule skips it)
  *   ds-lead-air      a row lead (36 px or higher) whose air to the hover/selection surface differs
  *                    left and top by more than 2 px
  *   ds-action-gap    two text actions side by side (no fill, no frame) closer than 16 px text to
- *                    text, or their hover surfaces closer than 8 px (also on a wrapped line)
+ *                    text, or their hover surfaces closer than 8 px (also on a wrapped line); not
+ *                    inside a dense grid ([data-ds-grid])
  *   ds-page-margin   page content (groups, sections, search, figures, panes) closer than 20 px
- *                    to the window side on a phone (under 900 px), and a chip row whose first
- *                    chip does not start on the content's text edge (20 px on a phone)
+ *                    to the window side on a phone (under 900 px), also boxes outside .ds-content,
+ *                    and a chip row whose first chip does not start on the content's text edge
+ *                    (20 px on a phone; a wrapping row in a box or a row keeps its parent's edge)
  *
  * The audit's `ignore` selector holds for these rules too (an app's own marks, such as an initial
  * in a small circle, go there or carry aria-hidden).
@@ -60,21 +66,25 @@ const FLOATING = '.ds-dock, .app-shell-nav, .ds-topbar, .ds-monthhead, .ds-actio
 /** Content that must keep the page margin; full-bleed rows (chips, tabs, month head) are separate. */
 const MARGIN_BLOCKS = '.ds-content > :is(.ds-group, .ds-kv, .ds-section, .ds-search:not(.ds-search--sticky), .ds-search--sticky > .ds-search__box, .ds-stats, .ds-pane, .ds-suggest, .ds-ki, .ds-stack, .ds-empty, .ds-hero, .ds-dayhead, .ds-prose, .ds-table-wrap, .ds-actions)';
 
+// An open modal sheet is always judged, also when `ignore` names its ancestor (an app's sheet
+// route ignores '#root', the page under the scrim, and the <dialog> sits inside it); ':not(*)'
+// matches nothing, so `el.closest(ignore)` is null
+const ignoring = (ignore: string) => (ignore ? `:is(${ignore}):not(:has(dialog[open]))` : ':not(*)');
+
 function baseRule(name: string, fn: (args: { name: string; ok: string; insetSkip: string; blocks: string; floating: string; ignore: string }) => Finding[], ignore: string): PlatformRule {
   return {
     name,
-    // `ignore` the audit's own option; ':not(*)' matches nothing, so `el.closest(ignore)` is null
-    run: (page) => page.evaluate(fn, { name, ok: DESIGN_SMALL_TEXT_OK, insetSkip: INSET_SKIP, blocks: MARGIN_BLOCKS, floating: FLOATING, ignore }),
+    // `ignore` given when the rules were built and the audit run's own (a route's ignore reaches
+    // rules built once for every route)
+    run: (page, context) => page.evaluate(fn, { name, ok: DESIGN_SMALL_TEXT_OK, insetSkip: INSET_SKIP, blocks: MARGIN_BLOCKS, floating: FLOATING, ignore: ignoring([...new Set([ignore, context?.ignore].filter(Boolean))].join(', ')) }),
   };
 }
 
 /** The rules alone (for apps that compose their own options); `ignore` (the audit's option,
- *  `designAudit` passes it) leaves an app's own marks out. */
+ *  `designAudit` passes it) leaves an app's own marks out. The audit run's `ignore` (a route's)
+ *  is added when the rules run. */
 export function designRules(ignore?: string): PlatformRule[] {
-  // An open modal sheet is always judged, also when `ignore` names its ancestor (an app's sheet
-  // route ignores '#root', the page under the scrim, and the <dialog> sits inside it)
-  const ignoring = ignore ? `:is(${ignore}):not(:has(dialog[open]))` : ':not(*)';
-  const rule = (name: string, fn: Parameters<typeof baseRule>[1]) => baseRule(name, fn, ignoring);
+  const rule = (name: string, fn: Parameters<typeof baseRule>[1]) => baseRule(name, fn, ignore ?? '');
   return [
     rule('ds-small-text', ({ name, ok, ignore }) => {
       const out: Finding[] = [];
@@ -118,6 +128,23 @@ export function designRules(ignore?: string): PlatformRule[] {
         if (r.width < 1 || r.height < 1 || r.width >= vw - 1) continue;
         // A box that scrolls sideways itself: text cut by its edge is scrolled away, not too close
         const scrolls = s.overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 1;
+        // The box itself inside a scroller (inline code in a code block, a table cell): a side
+        // the scroller cuts off, or one on its edge with more content beyond, is no edge
+        // (read only when a text comes near a side)
+        let cut: { left: boolean; right: boolean } | null = null;
+        const cutSides = () => {
+          if (cut) return cut;
+          cut = { left: false, right: false };
+          for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+            const acs = getComputedStyle(a);
+            if (acs.overflowX === 'visible') continue;
+            const ar = a.getBoundingClientRect();
+            const more = /(auto|scroll)/.test(acs.overflowX) && a.scrollWidth > a.clientWidth + 1;
+            if (r.right > ar.right + 0.5 || (more && a.scrollLeft + a.clientWidth < a.scrollWidth - 1 && ar.right - r.right < 8)) cut.right = true;
+            if (r.left < ar.left - 0.5 || (more && a.scrollLeft > 0.5 && r.left - ar.left < 8)) cut.left = true;
+          }
+          return cut;
+        };
         const range = document.createRange();
         const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
         for (let n = walker.nextNode(); n; n = walker.nextNode()) {
@@ -129,23 +156,37 @@ export function designRules(ignore?: string): PlatformRule[] {
           while (box && box !== el && !visibleBox(getComputedStyle(box))) box = box.parentElement;
           if (box !== el) continue;
           range.selectNodeContents(n);
-          // Only the part that shows: an overflow box between the text and `el` clips it.
+          // Only the part that shows: an overflow box between the text and `el` clips it. A box
+          // that scrolls sideways (the text's own code block, a table, `el` itself) has no edge
+          // where more content lies beyond it: text cut there, or ending just before it with
+          // more columns behind, is scrolled, not too close.
           let clipLeft = -Infinity;
           let clipRight = Infinity;
+          const scrollers: DOMRect[] = scrolls ? [r] : [];
+          let openLeft = false;
+          let openRight = false;
+          if (scrolls) { openLeft ||= el.scrollLeft > 0.5; openRight ||= el.scrollLeft + el.clientWidth < el.scrollWidth - 1; }
           for (let e: HTMLElement | null = owner; e && e !== el; e = e.parentElement) {
             const cs = getComputedStyle(e);
             if (cs.overflowX === 'visible') continue;
             const cr = e.getBoundingClientRect();
             clipLeft = Math.max(clipLeft, cr.left);
             clipRight = Math.min(clipRight, cr.right);
+            if (/(auto|scroll)/.test(cs.overflowX) && e.scrollWidth > e.clientWidth + 1) {
+              scrollers.push(cr);
+              openLeft ||= e.scrollLeft > 0.5;
+              openRight ||= e.scrollLeft + e.clientWidth < e.scrollWidth - 1;
+            }
           }
           for (const t of range.getClientRects()) {
-            if (scrolls && (t.left < r.left - 0.5 || t.right > r.right + 0.5)) continue;
+            if (scrollers.some((sr) => t.left < sr.left - 0.5 || t.right > sr.right + 0.5)) continue;
             const tl = Math.max(t.left, clipLeft);
             const tr = Math.min(t.right, clipRight);
             if (tr - tl < 1) continue;
-            const left = tl - r.left;
-            const right = r.right - tr;
+            let left = openLeft ? Infinity : tl - r.left;
+            let right = openRight ? Infinity : r.right - tr;
+            if (left < 7.5 && cutSides().left) left = Infinity;
+            if (right < 7.5 && cutSides().right) right = Infinity;
             if (left < 7.5 || right < 7.5) {
               out.push({ check: name, selector: el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/)[0] : ''), text: n.textContent.trim().slice(0, 40), detail: `text ${Math.round(Math.min(left, right))}px from the box side (8px)` });
               break;
@@ -267,8 +308,22 @@ export function designRules(ignore?: string): PlatformRule[] {
         if (r.width < 1 || r.height < 1) continue;
         if (r.left < 19.5 || vw - r.right < 19.5) out.push({ check: name, selector: el.tagName.toLowerCase() + '.' + el.className.trim().split(/\s+/)[0], detail: `${Math.round(Math.min(r.left, vw - r.right))}px from the window side (20px)` });
       }
+      // A page without its content column (.ds-content): boxes and settings flush with the window
+      const loose = new Set<string>();
+      for (const el of document.querySelectorAll<HTMLElement>('.ds-group, .ds-settings, .ds-kv, .ds-pane')) {
+        if (el.closest(ignore) || el.closest('.ds-content, dialog, [popover], .ds-sheet, .ds-sidebar, .pf-menu, .ds-kit-mode, .ds-swipe__acts') || !el.checkVisibility({ visibilityProperty: true })) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width < 1 || r.height < 1 || (r.left >= 19.5 && vw - r.right >= 19.5)) continue;
+        const key = el.tagName.toLowerCase() + '.' + el.className.trim().split(/\s+/)[0];
+        if (loose.has(key)) continue;
+        loose.add(key);
+        out.push({ check: name, selector: key, detail: `${Math.round(Math.min(r.left, vw - r.right))}px from the window side (20px) outside the content column (.ds-content)` });
+      }
       for (const row of document.querySelectorAll<HTMLElement>('.ds-chips, .ds-tabs')) {
         if (row.closest('dialog') || row.scrollLeft > 0) continue;
+        // A wrapping chip row in a box or a row (ChipRow wrap) stays in its parent: only one
+        // directly in the content column starts on its text edge
+        if (row.classList.contains('ds-chips--wrap') && row.parentElement?.parentElement !== row.closest('.ds-content')) continue;
         const first = row.firstElementChild?.getBoundingClientRect();
         // The page's text edge: the content column's left padding (20 on a phone; on an iPad the
         // column is centred, so its edge moves with it).
@@ -378,7 +433,7 @@ export function designRules(ignore?: string): PlatformRule[] {
       // surfaces (the button's box) never closer than 8. Tabs, segments, menus and toolbars of
       // icons are one control and keep their own spacing.
       const out: Finding[] = [];
-      const group = '[role="tablist"], [role="radiogroup"], [role="menu"], [role="toolbar"], .ds-segment, .ds-tabbar, .ds-tabs, .ds-sidebar, .ds-chips, .ds-menu, .ds-topbar, .ds-pager';
+      const group = '[role="tablist"], [role="radiogroup"], [role="menu"], [role="toolbar"], .ds-segment, .ds-tabbar, .ds-tabs, .ds-sidebar, .ds-chips, .ds-menu, .ds-topbar, .ds-pager, [data-ds-grid]';
       const plain = (el: Element) => {
         const cs = getComputedStyle(el);
         const fill = cs.backgroundColor === 'rgba(0, 0, 0, 0)' || cs.backgroundColor === 'transparent';
@@ -483,6 +538,8 @@ export function designRules(ignore?: string): PlatformRule[] {
         return { top, bottom: Math.max(...line.map((r) => r.bottom)) };
       };
       for (const head of document.querySelectorAll<HTMLElement>('.ds-largetitle, .ds-hero')) {
+        // A title that took its own line under the actions (LargeTitle data-stacked) has no line beside them
+        if (head.hasAttribute('data-stacked')) continue;
         const title = head.querySelector<HTMLElement>(':scope > h1, :scope > .ds-hero__title');
         const actions = head.querySelector<HTMLElement>(':scope > .ds-largetitle__actions, :scope > .ds-hero__actions');
         if (!title || !actions || head.closest(ignore) || !actions.checkVisibility() || !title.checkVisibility()) continue;
@@ -623,7 +680,8 @@ export function designRules(ignore?: string): PlatformRule[] {
         // The room the layer may take: the window, or less where its own max-height says so (a
         // centred dialog stops short of the window by design)
         const cap = parseFloat(getComputedStyle(layer).maxHeight);
-        const room = Math.min(vh - 16, Number.isFinite(cap) ? cap : vh);
+        // A tall sheet (Sheet tall) has its height by design: its body scrolls within it
+        const room = layer.matches('.ds-sheet--tall') ? outer.height : Math.min(vh - 16, Number.isFinite(cap) ? cap : vh);
         for (const el of [layer, ...layer.querySelectorAll<HTMLElement>('*')]) {
           const cs = getComputedStyle(el);
           const sx = /(auto|scroll)/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 1;
@@ -669,11 +727,21 @@ export function designRules(ignore?: string): PlatformRule[] {
         r.setEnd(found, i + 1);
         const rects = r.getClientRects();
         const rect = rects[last ? rects.length - 1 : 0];
-        return rect && rect.width > 0 ? { node: found, rect } : null;
+        if (!rect || rect.width <= 0) return null;
+        // Only a letter that shows: not read-out-only text (clipped to nothing: .ds-sr, a MathML
+        // copy), not one cut off by an overflow box (an ellipsis shows "…" there instead)
+        for (let e = found.parentElement; e && e !== document.body; e = e.parentElement) {
+          const cs = getComputedStyle(e);
+          if (cs.clipPath.startsWith('inset(50%') || (cs.clip !== 'auto' && cs.clip !== '' && /absolute|fixed/.test(cs.position))) return null;
+          if (cs.overflowX === 'visible') continue;
+          const box = e.getBoundingClientRect();
+          if (box.width <= 1 || box.height <= 1 || rect.right > box.right + 0.5 || rect.left < box.left - 0.5) return null;
+        }
+        return { node: found, rect };
       };
       for (const a of document.querySelectorAll('body *')) {
         const b = a.nextElementSibling;
-        if (!b || a.closest(ignore) || a.closest('[aria-hidden="true"], dialog:not([open]), .pf-sr')) continue;
+        if (!b || a.closest(ignore) || a.closest('[aria-hidden="true"], dialog:not([open]), .pf-sr, .ds-sr')) continue;
         let between = '';
         for (let n = a.nextSibling; n && n !== b; n = n.nextSibling) between += n.textContent ?? '';
         if (between.length > 0) continue;
@@ -768,6 +836,27 @@ export function designRules(ignore?: string): PlatformRule[] {
         const left = r.left - box.left;
         const right = box.left + room - r.right;
         if (!start && r.width < room - 1 && Math.abs(left - right) > 8) out.push({ check: name, selector: '.ds-content', detail: `the content block is off-centre: ${Math.round(left)}px left, ${Math.round(right)}px right of it` });
+      }
+      // The footer slot's content (a composer, a banner) stands on the content block: centred on
+      // it (±8) unless it is as wide as the slot
+      const block = [...document.querySelectorAll<HTMLElement>('.app-shell-main .ds-content')].find((c) => !c.closest(ignore) && !c.closest('dialog, .ds-sheet, .ds-kit-mode') && c.checkVisibility());
+      if (block && !start && !block.closest('.ds-page--wide')) {
+        const b = block.getBoundingClientRect();
+        for (const foot of document.querySelectorAll<HTMLElement>('.app-shell-footer')) {
+          const slot = foot.getBoundingClientRect();
+          for (const part of foot.querySelectorAll<HTMLElement>(':scope > *, :scope > * > .ds-footcol')) {
+            if (part.closest(ignore) || !part.checkVisibility()) continue;
+            const p = part.getBoundingClientRect();
+            if (p.width < 1 || p.width >= slot.width - 1) continue;
+            const off = (p.left + p.right) / 2 - (b.left + b.right) / 2;
+            if (Math.abs(off) > 8) out.push({ check: name, selector: label(part), detail: `the footer's content is ${Math.round(off)}px off the content block's centre (wrap it in .ds-footcol)` });
+          }
+        }
+      }
+      // Settings outside the content column: no page margin, not in the block
+      for (const el of document.querySelectorAll<HTMLElement>('.ds-settings')) {
+        if (el.closest(ignore) || el.closest('.ds-content, dialog, .ds-sheet, .ds-kit-mode') || !el.checkVisibility()) continue;
+        out.push({ check: name, selector: '.ds-settings', detail: 'the settings page stands outside the content column (.ds-content): put it in the page container' });
       }
       // Nothing past the window (unless a clipping or scrolling box holds it)
       const flagged = new Set<string>();

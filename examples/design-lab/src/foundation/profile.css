@@ -26,7 +26,7 @@
   .pf-card {
     display: flex; align-items: center; gap: var(--ds-space-12, 10px); width: 100%; padding: var(--ds-space-8, 10px); margin: 0;
     border: 0; border-radius: var(--ds-radius-max, 12px); background: none; color: inherit; font: inherit; text-align: left;
-    cursor: pointer; min-width: 0;
+    cursor: pointer; min-width: 0; text-decoration: none;
   }
   .pf-card:focus-visible { outline: var(--pf-ring) solid var(--pf-c-focus); outline-offset: var(--ds-border-2, 2px); }
   /* 32px photo + 2 x 6px: a 44px target. */
@@ -41,7 +41,7 @@
   .pf-avatar { display: block; flex: none; border-radius: var(--ds-radius-round, 50%); object-fit: cover; background: var(--pf-line, var(--ds-color-bg-fill, #e7e3dd)); }
   .pf-initials {
     display: grid; place-items: center; font-weight: var(--ds-weight-semibold, 650);
-    color: var(--ds-color-text-on-strong, #fff); background: var(--pf-accent, var(--ds-color-text-muted, #6e655c));
+    color: var(--pf-on-accent, var(--ds-color-text-on-accent, #fff)); background: var(--pf-accent, var(--ds-color-text-muted, #6e655c));
   }
 
   .pf-backdrop {
@@ -89,6 +89,8 @@
 @layer foundation {
   .pf-menu-wrap { position: relative; min-width: 0; }
   .pf-card.pf-open { background: var(--pf-c-open); }
+  /* Pressed in the frame of the touch (a card button and the direct link) */
+  .pf-card:active:not([aria-current='page']) { background: var(--pf-c-open); transition: none; }
   .pf-chev { flex: none; display: grid; place-items: center; opacity: .5; }
   /* The menu is a modal <dialog> (top layer): a scrim on a phone, none beside the card */
   dialog.pf-menu { box-sizing: border-box; margin: 0; border: 0; max-width: none; inset: auto 0 0 0; width: auto; }
@@ -173,6 +175,7 @@
 @layer foundation {
   @media (hover: hover) and (pointer: fine) {
     .pf-card:hover { background: var(--pf-c-hover); }
+    .pf-card[aria-current='page']:hover { background: none; cursor: default; }
     .pf-item:hover:not(:disabled):not(.pf-info) { background: var(--pf-c-hover); }
   }
 }

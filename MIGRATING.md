@@ -469,6 +469,87 @@ the option off for the registry code may switch it on again.
       classes lack the iOS date rule: use `.ds-input`. An app without view transitions needs
       nothing; fade only the content. A plain-JS app first moves to React on the template
       (the blocks are React).
+  - rc.7 batch (registry files in `design`, `profile` and `phone-audit`; `sync` after the bump):
+    - Settings person row: the lead column grows with its lead (`minmax(--ds-row-lead,
+      max-content)`), a group with a large `Avatar` sets `--ds-row-lead` to its size: the name
+      no longer starts under the photo.
+    - `LargeTitle` fits a long word beside the head buttons: it measures the room and the widest
+      word, shrinks the title down to `--ds-largetitle-shrink-min` (0.8) and below that gives the
+      title its own line under logo and buttons (`data-shrunk`, `data-stacked`). The title never
+      runs under a button. An app's shorter button words and hidden head buttons can come back.
+    - Profile: `ProfileProvider language="de"` pins the language and hides the language choice;
+      without `themes` the appearance choice is gone and a stale stored theme is dropped.
+      Both stay on by default. The direct-link card (`a.pf-card`, no `quick`/`account`) carries
+      `aria-current="page"` on the settings page and has no underline; every card has a press
+      state; initials read `--ds-color-text-on-accent` (a light accent keeps its contrast).
+      `?theme=dark` (`data-query-key`) wins over the stored choice for the whole page
+      (`data-theme-forced`). `ProfileMenu sections` is a type error and logs an error at run
+      time: the sections belong on `/settings` (`ProfileSettings`).
+    - `ListSheet` names its list box by the sheet title (axe `aria-input-field-name`); `Sheet
+      titleId` takes an own id for the title.
+    - `Row leadAlign="start"` and rows with an `Avatar` lead also set the air above the lead
+      (`--ds-lead-block`): own leads sit like the module's.
+    - `Row external` with `endAction` stays inside its row.
+    - A chip with a short word (a weekday "Mo") is at least `--ds-target` (44) wide.
+    - `Select` (also `bare`) keeps its text clear of the chevron; `textarea.ds-input` is a text
+      area (minimum height `--ds-field-area`, padding 12, resize) like `.ds-field textarea`.
+    - `Segment`: the first placement of the thumb has no transition, the track clips
+      (`overflow-x: clip`): a segment shown late no longer slides in or scrolls.
+    - `ChoiceCards`: hints and labels break long words (hyphens where the page has a `lang`, else
+      anywhere), so a tile never grows past its column; the check sits on a surface circle (seen
+      on a colour); tiles stop at `--ds-choice-max` (200) per column, so two columns are not 540
+      wide on a desktop; `dense` is a grid of small tiles (48, label read out only) for many
+      emojis or colours.
+    - Dense grids: `data-ds-grid` on a grid of small cells (a month's days, a palette) lowers the
+      tap floor to 32 and lets the cells sit closer than the action gap.
+    - Audit false alarms gone: `ds-glued-text` skips `.ds-sr`, text clipped to nothing (KaTeX
+      MathML) and the hidden end of an ellipsis; `ds-text-inset` skips text at the edge of a
+      sideways-scrolling box that has more content beyond, also inside a child that does not
+      scroll itself (a `pre` in a scroller); `ds-page-margin` skips wrapping chip rows in a box
+      or row; `ds-overlay-scroll` takes a `Sheet tall`'s own height; `autofocus` is not checked
+      on desktop sizes (no on-screen keyboard). `PlatformRule.run(page, context)` gets the
+      route's `ignore`, so the shared `designRules()` honour an `ignore` a route adds.
+    - New findings: `ds-page-margin` reports settings groups and boxes outside `.ds-content` that
+      touch the window side on a phone; `ds-desktop-block` reports `.ds-settings` outside
+      `.ds-content` and a footer-slot child (composer, banner) off the centred block.
+    - Fewer forced layouts on a page change (`motion`, `scroll-edges`, `pwa-shell`, `design`):
+      `useSlidingIndicator`, `useScrollEdges`, `Stacks` and the shell's slot heights read from a
+      `ResizeObserver` (after the browser's layout, before the paint) instead of in the commit;
+      `useScrollEdges` binds once per element instead of after every render; `fonts.ready` is
+      read only while fonts load; `useBreakpoint` does not read the width again on mount;
+      `Stacks` measures nothing with one column; the slot heights on `<html>` are written only
+      when they change. Nothing to change in the apps.
+    - Phone-audit helpers: `openProfileMenu` follows a direct-link card and waits for the
+      settings page; `perfAudit` takes the start time of the input when it comes (a click that
+      waited for an animation no longer counts the wait as first paint).
+    - Docs only: `perf.spec.ts` is not a gate in the image build (shared builders make times
+      noise); run it with `PERF=1` on a quiet machine. `[data-ds-scroll-x]` marks content that
+      scrolls sideways on purpose (code, tables, formulas). An image as row lead is `IconChip
+      logo={<img …/>} logoFill`. Opening a sheet over a long list: keep the page's element stable
+      (`useMemo`, or the sheet's state in a component of its own), or every open re-renders the
+      list; `showModal()` itself costs about 40 ms over 17 000 elements at 4x CPU.
+    - Delete in the apps after the bump:
+      - chat: `skip: ['ds-text-inset']` and the ignore `.katex-mathml` in `e2e/phone.spec.ts`.
+      - console: `axe.disableRules: ['aria-input-field-name']` of the route `start page sheet`;
+        the route `profile card` may use `openProfileMenu`.
+      - directory: the same `axe.disableRules`; `tall` back on `LiveSheet`; the
+        `.ds-row--lead-start { --ds-lead-block }` rule in `dir.css`; `skip: ['ds-text-inset']`
+        of the route `matrix`; the second run with `skip: ['autofocus']` for desktop sizes.
+      - ferien: `ignore: '.fer-day'` (mark the day grid `data-ds-grid`); `skip:
+        ['ds-overlay-scroll']` of the route `reise-paper`; the raw `target="_blank"` link in
+        `trip/Connect.tsx` (`Row external`); `.fer-chipwrap`, `.fer-variants` (`ChipRow wrap`);
+        `.fer-emojis`, `.fer-colors` (`ChoiceCards dense`).
+      - fit: `--ds-lead-block` in `app.css` (`leadAlign="start"` does it).
+      - haus: the per-route `designRules()` (back to the shared ones with the route's
+        `ignore`); the `.pf-card` exception of the press test.
+      - omni: `.pf-initials` in the audit ignore; `PersonMark` may put its `.ds-sr` after the
+        mark again; the own `.field` class on text areas (`.ds-input`).
+      - paper: `skipOn('/settings')` for `a.pf-card` in `e2e/clicks.spec.ts`; the ignore
+        `.dk-path .crumbs`; `skip: ['autofocus']` of the route `ask`.
+      - sticker: `skip: ['ds-segment-cut']` of the route `editor`; the short head button "+ Album"
+        and the short hint may take their long words again.
+      - finance: check whether the settings head may show all its buttons and "Demo" again.
+      - every app: `sections` on `ProfileMenu`, if still passed.
   - Side columns beside the wider sidebar: `PageLayout` puts its side column beside the main
     from a content width of 820 (`--ds-cq-aside`, was 800; 832 for `start`), so the main holds
     the narrowest table (date + title 200 + amount); a detail fills its reading column first

@@ -28,6 +28,7 @@ import {
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from 'react';
+import { flushSync } from 'react-dom';
 import { ICONS, type IconName } from './design-icons.js';
 import {
   BREAKPOINTS,
@@ -789,10 +790,15 @@ function flushSegments(): void {
     reads.push([el, btn.offsetLeft - inset, btn.offsetWidth]);
   }
   segmentQueue.clear();
+  const first: HTMLElement[] = [];
   for (const [el, x, w] of reads) {
     el.style.setProperty('--ds-seg-x', `${x}px`);
     el.style.setProperty('--ds-seg-w', `${w}px`);
+    if (!el.hasAttribute('data-placed')) first.push(el);
   }
+  // The first place is taken without a glide; from the next frame on the thumb glides
+  if (first.length && typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(() => { for (const el of first) el.setAttribute('data-placed', ''); });
+  else for (const el of first) el.setAttribute('data-placed', '');
 }
 function queueSegment(el: HTMLElement, index: number): void {
   segmentQueue.set(el, index);
@@ -978,8 +984,9 @@ export interface ChoiceCard<T extends string> {
 
 /** A choice with pictures (a format, a symbol, a colour): a radio group of tiles in 2 to 4
  *  columns, arrow keys move the choice, the chosen tile tinted with a check. `ratio` sets the
- *  picture's shape (default 1, square). */
-export function ChoiceCards<T extends string>({ label, options, value, onChange, columns = 3, ratio, className }: { label: string; options: ChoiceCard<T>[]; value: T | null; onChange: (value: T) => void; columns?: 2 | 3 | 4; ratio?: number; className?: string }) {
+ *  picture's shape (default 1, square). `dense`: many small pictures (24 emojis, 8 colours) as
+ *  many tiles a row as fit, each a finger wide (48), the label read out but not shown. */
+export function ChoiceCards<T extends string>({ label, options, value, onChange, columns = 3, ratio, dense, className }: { label: string; options: ChoiceCard<T>[]; value: T | null; onChange: (value: T) => void; columns?: 2 | 3 | 4; ratio?: number; dense?: boolean; className?: string }) {
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
   const enabled = options.map((o, i) => (o.disabled ? -1 : i)).filter((i) => i >= 0);
   const current = options.findIndex((o) => o.value === value);
@@ -994,7 +1001,7 @@ export function ChoiceCards<T extends string>({ label, options, value, onChange,
   };
   const style: Vars = { '--ds-choice-cols': columns, ...(ratio ? { '--ds-choice-ratio': ratio } : {}) };
   return (
-    <div className={cx('ds-choices', className)} role="radiogroup" aria-label={label} style={style}>
+    <div className={cx('ds-choices', dense && 'ds-choices--dense', className)} role="radiogroup" aria-label={label} style={style}>
       {options.map((o, i) => (
         <button key={o.value} ref={(el) => { refs.current[i] = el; }} type="button" role="radio" className="ds-choice" aria-checked={o.value === value} disabled={o.disabled} tabIndex={i === focusable ? 0 : -1} data-value={o.value}
           onClick={() => onChange(o.value)}
@@ -1623,12 +1630,14 @@ export interface SheetProps {
   keepMounted?: boolean;
   /** The <dialog>'s id (tests, aria-controls). */
   id?: string;
+  /** The title's id (the sheet's content may name itself by it: a list box, a form). */
+  titleId?: string;
   className?: string;
 }
 
 /** The sheet on the sheet module's <dialog> (focus, scroll lock, Escape, drag to close); opaque,
  *  glass with data-ds-sheet="glass". */
-export function Sheet({ open, onClose, title, closeLabel, tall, children, foot, lead, subtitle, keepMounted, id, className }: SheetProps) {
+export function Sheet({ open, onClose, title, closeLabel, tall, children, foot, lead, subtitle, keepMounted, id, titleId: titleIdProp, className }: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
   // The content lives while the sheet is open and until the <dialog> has closed
   const [shown, setShown] = useState(open);
@@ -1643,7 +1652,8 @@ export function Sheet({ open, onClose, title, closeLabel, tall, children, foot, 
   }, [open]);
   const live = keepMounted || open || shown;
   const body = useRef<HTMLDivElement>(null);
-  const titleId = useId();
+  const ownTitleId = useId();
+  const titleId = titleIdProp ?? ownTitleId;
   // A line under the head and over the foot only while the body scrolls under them; written to the
   // dialog, so scrolling never re-renders
   useEffect(() => {
@@ -1692,6 +1702,7 @@ export function ListSheet({ open, onClose, title, closeLabel, options, value, on
   open: boolean; onClose: () => void; title: ReactNode; closeLabel: string; options: ListOption[];
   value: string | string[]; onChange: (value: string | string[]) => void; multiple?: boolean; doneLabel?: string;
 }) {
+  const titleId = useId();
   const selected = new Set(Array.isArray(value) ? value : [value]);
   const pick = (v: string) => {
     if (!multiple) { onChange(v); onClose(); return; }
@@ -1700,8 +1711,8 @@ export function ListSheet({ open, onClose, title, closeLabel, options, value, on
     onChange([...next]);
   };
   return (
-    <Sheet open={open} onClose={onClose} title={title} closeLabel={closeLabel} foot={multiple && doneLabel ? <Button variant="primary" block onClick={onClose}>{doneLabel}</Button> : undefined}>
-      <div className="ds-group" role="listbox" aria-multiselectable={multiple || undefined}>
+    <Sheet open={open} onClose={onClose} title={title} titleId={titleId} closeLabel={closeLabel} foot={multiple && doneLabel ? <Button variant="primary" block onClick={onClose}>{doneLabel}</Button> : undefined}>
+      <div className="ds-group" role="listbox" aria-labelledby={titleId} aria-multiselectable={multiple || undefined}>
         {options.map((o) => (
           <button key={o.value} type="button" role="option" className="ds-option" aria-selected={selected.has(o.value)} onClick={() => pick(o.value)}>
             <span className="ds-option__label">{o.label}</span>
@@ -1815,8 +1826,9 @@ export function PageLead({ src, label }: { src?: string; label?: string }) {
 export function useBreakpoint(): Breakpoint {
   const [bp, setBp] = useState<Breakpoint>(() => (typeof window === 'undefined' ? 'phone' : breakpointOf(window.innerWidth)));
   useLayoutEffect(() => {
+    // The first value came from the render; reading `innerWidth` again here would lay out the page
+    // once per component that uses the hook.
     const read = () => setBp(breakpointOf(window.innerWidth));
-    read();
     window.addEventListener('resize', read);
     return () => window.removeEventListener('resize', read);
   }, []);
@@ -1997,22 +2009,34 @@ export function Stacks({ children, className, label }: { children: ReactNode; cl
     const box = ref.current;
     if (!box) return;
     let frame = 0;
+    let first = true;
+    let live = true;
     const measure = () => {
+      if (!live) return;
       const cs = getComputedStyle(box);
       const min = parseFloat(cs.getPropertyValue('--ds-cols-min')) || 1;
       const gap = parseFloat(cs.columnGap) || 0;
-      const rowGap = parseFloat(cs.getPropertyValue('--ds-group-gap')) || 0;
       const columns = Math.max(1, Math.floor((box.clientWidth + gap) / (min + gap)));
-      const kids = [...box.children] as HTMLElement[];
-      const next = columns < 2 ? null : placeStacks(kids.map((k) => k.getBoundingClientRect().height), columns, rowGap);
-      box.style.setProperty('--ds-stacks', String(columns));
+      if (box.style.getPropertyValue('--ds-stacks') !== String(columns)) box.style.setProperty('--ds-stacks', String(columns));
+      // One column (a phone, a tablet): nothing to balance, the children are not measured.
+      let next: StackPlace[] | null = null;
+      if (columns >= 2) {
+        const rowGap = parseFloat(cs.getPropertyValue('--ds-group-gap')) || 0;
+        next = placeStacks(([...box.children] as HTMLElement[]).map((k) => k.getBoundingClientRect().height), columns, rowGap);
+      }
       setPlace((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
     };
-    const ro = new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(measure); });
+    // No read in the effect itself (it would lay the page out in the commit): a new observer
+    // reports after the browser's layout and before the paint; the first placement is committed
+    // there, later ones once per frame.
+    const ro = new ResizeObserver(() => {
+      if (first) { first = false; flushSync(measure); return; }
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    });
     ro.observe(box);
     for (const k of box.children) ro.observe(k);
-    measure();
-    return () => { ro.disconnect(); cancelAnimationFrame(frame); };
+    return () => { live = false; ro.disconnect(); cancelAnimationFrame(frame); };
   }, [count]);
   return (
     <div ref={ref} className={cx('ds-cols', 'ds-stacks', className)} data-placed={place ? '' : undefined} aria-label={label} role={label ? 'group' : undefined}>

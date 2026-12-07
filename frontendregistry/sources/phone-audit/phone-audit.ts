@@ -23,11 +23,12 @@
  *   number-split       a number is broken across two lines
  *   tap-target         a control is smaller than 44 x 44 (an invisible ::before/::after that grows
  *                      the target, as .hit-target in `touch` or a stretched link's ::after over its
- *                      positioned card, counts; inline links in text pass)
+ *                      positioned card, counts; inline links in text pass); inside a dense grid
+ *                      ([data-ds-grid]: a month's days, a palette) 32 x 32 is the floor
  *   input-font         a field's font is under 16px (iOS zooms in on focus)
  *   small-text         text under 14px
  *   autofocus          a field is focused right after load (on touch the keyboard opens and
- *                      `pwa-shell` drops the nav)
+ *                      `pwa-shell` drops the nav; phoneAudit skips it on desktop sizes)
  *   nav-on-focus       focusing a text field drops the shell's nav (`.app-shell-nav`) although no
  *                      keyboard came up: only a real keyboard may hide it (iOS keeps a field focused
  *                      after the keyboard is gone, and the nav stayed away)
@@ -103,10 +104,12 @@ export interface Finding {
   text?: string;
 }
 
-/** A platform's own rule, run on the loaded page after the built-in checks. */
+/** A platform's own rule, run on the loaded page after the built-in checks. `run` gets the
+ *  audit's `ignore` of this run (shared and route ignore together), so a rule built once for many
+ *  routes still leaves a route's ignored part out. */
 export interface PlatformRule {
   name: string;
-  run: (page: Page) => Promise<Finding[]>;
+  run: (page: Page, context?: { ignore?: string }) => Promise<Finding[]>;
 }
 
 export interface AuditOptions {
@@ -423,8 +426,10 @@ function domChecks(options: DomOptions): Finding[] {
     if (el.tagName === 'LABEL' && !['checkbox', 'radio'].includes(((el as HTMLLabelElement).control as HTMLInputElement | null)?.type ?? '')) continue;
     if (el.tagName === 'A' && inlineInText(el)) continue;
     const hit = hitBox(el, rect);
-    if (hit.width < options.minTarget - 0.5 || hit.height < options.minTarget - 0.5)
-      add({ check: 'tap-target', selector: describe(el), text: text(el), detail: `${round(hit.width)} x ${round(hit.height)} under ${options.minTarget} x ${options.minTarget}` });
+    // A dense grid (a month's days, a colour palette: data-ds-grid) gives each cell at least 32
+    const floor = el.closest('[data-ds-grid]') ? Math.min(32, options.minTarget) : options.minTarget;
+    if (hit.width < floor - 0.5 || hit.height < floor - 0.5)
+      add({ check: 'tap-target', selector: describe(el), text: text(el), detail: `${round(hit.width)} x ${round(hit.height)} under ${floor} x ${floor}` });
   }
 
   // Field fonts (iOS zooms in under 16px) and small text.
@@ -795,7 +800,7 @@ export async function auditPage(page: Page, options: AuditOptions = {}): Promise
     skip: [...skip],
   }));
   if (!skip.has('axe')) findings.push(...await axe(page, options));
-  for (const rule of options.platformRules ?? []) if (!skip.has(rule.name)) findings.push(...await rule.run(page));
+  for (const rule of options.platformRules ?? []) if (!skip.has(rule.name)) findings.push(...await rule.run(page, { ignore: options.ignore }));
   // It scrolls the page: after the checks that read the page as loaded.
   if (!skip.has('covered-target')) findings.push(...await page.evaluate(coveredTargets, {
     ignore: options.ignore ?? '',

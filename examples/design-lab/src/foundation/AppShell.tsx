@@ -183,10 +183,16 @@ function markStatusBar(): void {
 /** Keeps a slot's height on <html> as `name` (0px while the slot is not rendered). */
 function publishHeight(slot: HTMLElement | null, name: string): (() => void) | undefined {
   const root = document.documentElement;
-  const publish = () => root.style.setProperty(name, `${slot?.offsetHeight ?? 0}px`);
-  publish();
-  if (!slot || typeof ResizeObserver === 'undefined') return undefined;
-  const observer = new ResizeObserver(publish);
+  // Written only when it changes: a value on <html> restyles the whole document.
+  const write = (px: number) => { const v = `${px}px`; if (root.style.getPropertyValue(name) !== v) root.style.setProperty(name, v); };
+  if (!slot) { write(0); return undefined; }
+  if (typeof ResizeObserver === 'undefined') { write(slot.offsetHeight); return undefined; }
+  // The height comes from the observer (after the browser's layout, before the paint), never
+  // from a read here, which would lay out the page in the middle of the commit.
+  const observer = new ResizeObserver((entries) => {
+    const box = entries[entries.length - 1]?.borderBoxSize?.[0];
+    write(Math.round(box ? box.blockSize : slot.offsetHeight));
+  });
   observer.observe(slot);
   return () => observer.disconnect();
 }

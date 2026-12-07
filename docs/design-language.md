@@ -641,6 +641,20 @@ Built from existing blocks, no component of their own:
 - **CSS from JS**: `import './x.css'` cannot take `layer()`; wrap the file in `@layer legacy {}`.
 - **Logo**: a module icon keeps its strokes; `.ds-logo--fill` (or an `<svg>` without `ds-i`)
   fills.
+- **Image as row lead**: `IconChip logo={<img …/>} logoFill` (an app's own thumbnail lead goes).
+- **Long page title beside head buttons**: `LargeTitle` shrinks the title to
+  `--ds-largetitle-shrink-min` (0.8) and, below that, gives it its own line under the logo and
+  the buttons (`data-shrunk`, `data-stacked`); keep the buttons' words, the title adapts.
+- **Many small picture choices** (emojis, colours): `ChoiceCards dense` (48 tiles, the label
+  read out only); a grid of small cells built by the app (a month's days, a palette) carries
+  `data-ds-grid` (tap floor 32, cells closer than the action gap).
+- **Content that scrolls sideways on purpose** (code, tables, formulas): mark the scroller
+  `data-ds-scroll-x`; the overlay and inset rules then leave it alone.
+- **A sheet over a long list**: keep the page's element stable when the sheet opens (`useMemo`
+  for the list, or the sheet's open state in a component of its own); otherwise each open
+  re-renders every row. `showModal()` itself costs about 40 ms over 17 000 elements at 4x CPU.
+- **Settings choices**: `ProfileProvider language="de"` for an app in one language (no language
+  row); without `themes` there is no appearance row. Both rows show by default.
 
 ## App look over component tokens
 
@@ -760,6 +774,13 @@ everything outside an open modal are left out. Further rules: `ds-head-overlap`,
 `ds-double-scroll` (two scrollbars on one box), `ds-segment-cut` (a segment option cut or
 outside its track), `ds-label-break` (a word in a label broken across lines), `ds-glued-text`
 (two texts touching without a space), `ds-desktop-block` (see Desktop layout) and `ds-no-glass`.
+`ds-page-margin` also reports settings groups and boxes outside `.ds-content` that touch the
+window side on a phone; `ds-desktop-block` reports `.ds-settings` outside `.ds-content` and a
+footer-slot child (composer, banner) off the centred block. An `ignore` a route adds reaches the
+shared rules too (`PlatformRule.run(page, { ignore })`).
+
+**Performance audit in CI**: `perf.spec.ts` is not a gate of the image build: on a shared builder
+the times are noise. Run it with `PERF=1` on a quiet machine before a release.
 
 **Settings and the profile**: every app has a settings page (`/settings`) in the iOS layout:
 `SettingsPage` with `SettingsGroup`s (Person, General, the app's groups, Connections, pages

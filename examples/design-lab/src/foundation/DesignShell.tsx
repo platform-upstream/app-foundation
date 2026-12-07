@@ -182,9 +182,77 @@ export interface LargeTitleProps {
   className?: string;
 }
 
+/**
+ * A title word wider than the room beside the logo and the head buttons (one long word, "Einstellungen"
+ * beside three buttons on a 375 phone) would run under the buttons: the title first shrinks (down to
+ * --ds-largetitle-shrink-min, `data-shrunk`), and a word still too wide takes its own line under
+ * them (`data-stacked`). Measured from the words' widths at the natural size and the room the logo
+ * and the buttons leave, so the result does not depend on itself; written in the next frame.
+ */
+function useTitleFit(): RefCallback<HTMLDivElement> {
+  const [head, setHead] = useState<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!head || typeof ResizeObserver === 'undefined') return;
+    const measure = () => {
+      const h1 = head.querySelector<HTMLElement>(':scope > h1');
+      const text = h1?.firstElementChild;
+      const sides = [...head.querySelectorAll<HTMLElement>(':scope > .ds-logo, :scope > .ds-largetitle__actions')].filter((e) => e.getBoundingClientRect().width > 0);
+      let shrink = 1;
+      let stacked = false;
+      if (h1 && text && sides.length) {
+        const cs = getComputedStyle(head);
+        const gap = parseFloat(cs.columnGap) || 0;
+        const room = head.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - sides.reduce((sum, e) => sum + e.getBoundingClientRect().width + gap, 0);
+        // The widest word at the size shown, then at the natural size (the shrink applied undone)
+        let word = 0;
+        const range = document.createRange();
+        const walker = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          for (const m of (n.textContent ?? '').matchAll(/\S+/g)) {
+            range.setStart(n, m.index);
+            range.setEnd(n, m.index + m[0].length);
+            word = Math.max(word, range.getBoundingClientRect().width);
+          }
+        }
+        const shown = head.hasAttribute('data-shrunk') ? parseFloat(cs.getPropertyValue('--ds-largetitle-shrink')) || 1 : 1;
+        const count = text.nextElementSibling?.getBoundingClientRect().width ?? 0;
+        const countRoom = count ? count + (parseFloat(getComputedStyle(h1).columnGap) || 0) : 0;
+        const need = word / shown;
+        const fits = (room - countRoom) / need;
+        const min = parseFloat(cs.getPropertyValue('--ds-largetitle-shrink-min')) || 1;
+        if (fits < 1) {
+          if (fits >= min) shrink = Math.floor(fits * 100) / 100;
+          else stacked = true;
+        }
+      }
+      if (shrink < 1) head.style.setProperty('--ds-largetitle-shrink', String(shrink));
+      else head.style.removeProperty('--ds-largetitle-shrink');
+      if ((shrink < 1) !== head.hasAttribute('data-shrunk')) head.toggleAttribute('data-shrunk', shrink < 1);
+      if (stacked !== head.hasAttribute('data-stacked')) head.toggleAttribute('data-stacked', stacked);
+    };
+    let frame = 0;
+    const later = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(measure); };
+    const resize = new ResizeObserver(later);
+    resize.observe(head);
+    for (const child of head.children) if (child.tagName !== 'H1') resize.observe(child);
+    const mutation = new MutationObserver(later);
+    mutation.observe(head, { childList: true, subtree: true, characterData: true });
+    void document.fonts?.ready.then(later);
+    later();
+    return () => { cancelAnimationFrame(frame); resize.disconnect(); mutation.disconnect(); };
+  }, [head]);
+  return setHead;
+}
+
 export const LargeTitle = forwardRef<HTMLDivElement, LargeTitleProps>(function LargeTitle({ title, count, logo, subtitle, lead, actions, headingId, className }, ref) {
+  const fit = useTitleFit();
+  const refs = useCallback((el: HTMLDivElement | null) => {
+    fit(el);
+    if (typeof ref === 'function') ref(el);
+    else if (ref) ref.current = el;
+  }, [ref, fit]);
   return (
-    <div ref={ref} className={cx('ds-largetitle', className)}>
+    <div ref={refs} className={cx('ds-largetitle', className)}>
       {logo}
       <h1 id={headingId} tabIndex={-1}>
         <span>{title}</span>

@@ -34,7 +34,12 @@ const clean = `
 </ul>
 <div class="ds-ki" aria-busy="false"><span class="ds-ki__edge" aria-hidden="true"></span><div class="ds-ki__card"><span data-ki-done="">3 Vorschläge</span></div></div>
 <p class="ds-note">Leise Notiz in gedämpfter Farbe.</p>
-<div class="ds-actions"><button class="ds-btn ds-btn--primary" type="button">Speichern</button><button class="ds-btn ds-btn--tinted" type="button">Annehmen</button></div>`;
+<div class="ds-actions"><button class="ds-btn ds-btn--primary" type="button">Speichern</button><button class="ds-btn ds-btn--tinted" type="button">Annehmen</button></div>
+<p>Woche: <span style="display: inline-flex"><span><span aria-hidden="true">●</span><span class="ds-sr">Noah</span></span><span>So</span></span></p>
+<p style="display: flex; width: 200px"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0">Ablegen in Ordner mit sehr langem Namen Datei.pdf</span><span>schon dort</span></p>
+<p>Formel <span><span style="position: absolute; clip: rect(1px, 1px, 1px, 1px); width: 1px; height: 1px; overflow: hidden">J</span><span>A</span></span></p>
+<pre style="overflow-x: auto; margin: 0; padding: 0 12px; background: var(--ds-color-bg-surface)"><code style="background: var(--ds-color-bg-fill); padding: 0 12px">const eineSehrLangeZeileDieSeitlichScrollt = berechneDieSummeAllerBuchungenImMonat(konto, monat, jahr);</code></pre>
+<div class="ds-pane"><div class="ds-chips-wrap ds-chips-wrap--wrap"><div class="ds-chips ds-chips--wrap" role="group" aria-label="Tage"><span>Mo</span><span>Di</span></div></div></div>`;
 
 const defects = `
 <p id="fine" style="font-size: 11px">Kleingedrucktes</p>
@@ -42,6 +47,8 @@ const defects = `
 <div style="position: relative; height: 40px"><span id="o1" style="position: absolute; left: 20px">Überlappung eins</span><span id="o2" style="position: absolute; left: 40px">Überlappung zwei</span></div>
 <p id="faint" style="color: var(--ds-gray-200)">Kaum lesbar</p>
 <ul class="ds-group" id="edge" style="margin-inline: -16px"><li><div class="ds-row"><span class="ds-row__body"><span class="ds-row__title"><span>Zu nah am Rand</span></span></span></div></li></ul>`;
+// A page without its content column: settings flush with the window (outside main.ds-content)
+const loose = (theme) => page(theme, '').replace('<main class="ds-content"></main>', '<div class="ds-settings"><ul class="ds-group"><li><div class="ds-row"><span class="ds-row__body"><span class="ds-row__title"><span>Sprache</span></span></span></div></li></ul></div>');
 
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 async function run(html, viewport) {
@@ -78,5 +85,20 @@ for (const [check, needle] of [
   ['ds-contrast', 'Kaum lesbar'],
   ['ds-page-margin', 'ul.ds-group'],
 ]) assert.ok(has(check, needle), `defects: expected ${check} (${needle})\n${report}`);
+
+const outside = await run(loose('light'), audit.PHONE_VIEWPORTS[1]);
+assert.ok(outside.some((f) => f.check === 'ds-page-margin' && f.detail.includes('outside the content column')), `a page without .ds-content: expected ds-page-margin\n${audit.formatFindings(outside)}`);
+
+// A route's ignore reaches rules built once (designRules() without ignore, run with the audit's)
+const ignoredRun = await (async () => {
+  const context = await browser.newContext({ ...audit.phoneContextOptions(audit.PHONE_VIEWPORTS[1]), baseURL: ORIGIN });
+  await context.route(ORIGIN + '/**', (route) => route.fulfill({ contentType: 'text/html', body: page('light', defects) }));
+  const p = await context.newPage();
+  await audit.openRoute(p, '/');
+  const f = await audit.auditPage(p, { axe: false, skip: ['layout-shift', 'small-text'], ignore: '#fine', platformRules: design.designRules() });
+  await context.close();
+  return f;
+})();
+assert.ok(!ignoredRun.some((f) => f.check === 'ds-small-text' && (f.text ?? '').includes('Kleingedrucktes')), `the run's ignore reaches shared design rules\n${audit.formatFindings(ignoredRun)}`);
 
 await browser.close();

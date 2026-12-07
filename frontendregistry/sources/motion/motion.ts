@@ -276,17 +276,26 @@ export function useSlidingIndicator(containerRef: RefObject<HTMLElement | null>,
       const next = item ? { x: item.offsetLeft, y: item.offsetTop, w: item.offsetWidth, h: item.offsetHeight } : null;
       setBox((old) => (sameBox(old, next) ? old : next));
     };
-    measure();
-    if (typeof ResizeObserver === 'undefined') return;
+    if (typeof ResizeObserver === 'undefined') { measure(); return; }
     let live = true;
     let frame = 0;
+    let first = true;
     // Resizes are read once per frame, not once per observed element.
     const later = () => { if (live && !frame) frame = requestAnimationFrame(() => { frame = 0; measure(); }); };
-    const observer = new ResizeObserver(later);
+    // No read in the effect itself: that would lay out the whole new page in the commit and again
+    // in the frame. A new observer reports at once after the browser's own layout and before the
+    // paint, so the first placement reads a laid-out page and is committed before it is drawn.
+    const observer = new ResizeObserver(() => {
+      if (!live) return;
+      if (first) { first = false; flushSync(measure); return; }
+      later();
+    });
     observer.observe(container);
     const item = find();
     if (item) observer.observe(item);
-    void document.fonts?.ready.then(later);
+    // The `ready` getter lays out too: only while fonts are still loading.
+    const fonts = typeof document === 'undefined' ? undefined : document.fonts;
+    if (fonts && fonts.status !== 'loaded') void fonts.ready.then(later);
     return () => { live = false; observer.disconnect(); cancelAnimationFrame(frame); };
   }, [containerRef, selector, key]);
   useEffect(() => {

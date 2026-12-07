@@ -1,9 +1,12 @@
 // Benchmark (perf report 15): the lab with 1000 rows at 4x CPU in Chromium, against a budget, and
 // the scroll memory of pwa-shell (Back restores the list's position, +-4 px) on every device.
-// The budgets hold today's numbers with room for a busy machine (2026-12-07, median of 3 at 4x:
-// tab 270-395 ms with one or two long tasks up to 280 ms, sheet 610-915 ms, no full style
+// The budgets hold today's numbers with room for a busy machine (rc.7, median of 3 at 4x, timed
+// from the touch: tab 160-185 ms with one long task, sheet 75-90 ms with one, no full style
 // recalculation thanks to `Group long`), so a regression in tokens, :has() or the long group
-// shows; they are not the app budget (100 ms, no long task), which 1000 rows do not meet.
+// shows; they are not the app budget (100 ms, no long task), which 1000 rows do not meet. The
+// sheet is cheap because the list is one stable element (App.tsx `benchList`): the sheet's open
+// state at the app's root re-renders the shell, not the rows; what remains is showModal making
+// 17 000 elements inert (about 50 ms at 4x).
 import { expect, test, type Page } from '@playwright/test';
 import { perfAudit } from './foundation/perf-audit.ts';
 
@@ -27,7 +30,7 @@ if (process.env.LAB_PERF) perfAudit({
       path: '?brand=paper&route=home&bench=1000',
       act: (page) => page.locator('.ds-tabbar .ds-tab').nth(1).click(),
       ready: () => document.querySelectorAll('.app-shell-main .ds-row').length >= 1000,
-      budget: { firstPaint: 400, longTasks: 2, fullRecalcs: 1, nodes: 18000 },
+      budget: { firstPaint: 260, longTasks: 2, fullRecalcs: 1, nodes: 18000 },
     },
     {
       // The More sheet over the long list: showModal makes the page inert
@@ -35,7 +38,7 @@ if (process.env.LAB_PERF) perfAudit({
       path: LIST,
       act: (page) => page.locator('.ds-tab--more').click(),
       ready: () => !!document.querySelector('dialog[open]'),
-      budget: { firstPaint: 800, longTasks: 2, fullRecalcs: 1, nodes: 18000 },
+      budget: { firstPaint: 150, longTasks: 1, fullRecalcs: 1, nodes: 18000 },
     },
   ],
   runs: 3,

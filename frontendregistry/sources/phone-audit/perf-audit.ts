@@ -88,13 +88,16 @@ const INSTRUMENT = `(() => {
 async function watch(page: Page, ready: string, maxMs: number): Promise<{ firstPaint: number; settle: number; longTasks: number; longTaskMax: number; nodes: number }> {
   return page.evaluate(({ ready, maxMs }) => new Promise((resolve) => {
     const P = (window as unknown as { __dsPerf: { longtasks: [number, number][]; t0: number } }).__dsPerf;
-    const t0 = P.t0;
+    // The start is read again each frame: the input (pointerdown, keydown) moves it to the moment
+    // of the touch, after Playwright's own waiting for the element to be still
+    let t0 = P.t0;
     const isReady = new Function(`return (${ready})()`) as () => boolean;
     const busy = () => document.getAnimations().some((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity && (!a.timeline || a.timeline instanceof DocumentTimeline));
     let first: number | null = null;
     let lastBusy = t0;
     const tick = () => {
       const now = performance.now();
+      if (P.t0 !== t0) { t0 = P.t0; if (lastBusy < t0) lastBusy = t0; }
       if (first == null) { try { if (isReady()) first = now; } catch { /* not there yet */ } }
       if (first == null || busy()) lastBusy = now;
       for (const [s, d] of P.longtasks) if (s >= t0 - 5 && s + d > lastBusy) lastBusy = s + d;

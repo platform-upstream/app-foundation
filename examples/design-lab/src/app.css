@@ -75,3 +75,16 @@
 
 /* The settings screen: the profile button as the app's head shows it, above the page */
 .lab-profile-preview { display: flex; justify-content: flex-end; margin-bottom: var(--ds-space-8); }
+
+/* Form route (rc.7): colour tiles for dense ChoiceCards, three bare selects side by side */
+.lab-colour { display: block; width: 100%; height: 100%; border-radius: var(--ds-radius-control); }
+.lab-colour[data-color='1'] { background: var(--ds-color-data-1); }
+.lab-colour[data-color='2'] { background: var(--ds-color-data-2); }
+.lab-colour[data-color='3'] { background: var(--ds-color-data-3); }
+.lab-colour[data-color='4'] { background: var(--ds-color-data-4); }
+.lab-colour[data-color='5'] { background: var(--ds-color-data-5); }
+.lab-colour[data-color='6'] { background: var(--ds-color-data-6); }
+.lab-colour[data-color='7'] { background: var(--ds-color-data-7); }
+.lab-colour[data-color='8'] { background: var(--ds-color-data-8); }
+.lab-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ds-space-8); }
+.lab-medal { display: block; width: var(--ds-size-40); height: var(--ds-size-40); border-radius: var(--ds-radius-round); background: var(--ds-color-accent-soft); }

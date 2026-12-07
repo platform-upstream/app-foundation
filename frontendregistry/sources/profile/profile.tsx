@@ -149,16 +149,23 @@ interface Ctx {
   /** The app offers light and dark (ProfileProvider themes). */
   themes: boolean;
   theme: Theme;
+  /** The app pins its language (ProfileProvider language): no language choice on /settings. */
+  languageFixed: boolean;
 }
 
 const ProfileContext = createContext<Ctx | null>(null);
 
 /** Loads /api/me once and provides the profile, the language and t(). The language is the person's
  *  setting, else the browser's; it is cached locally so the first paint is already right.
+ *  language: an app in one language pins it ("de"): the person's setting and the browser are not
+ *  read, and /settings shows no language choice.
  *  themes: the app has a dark look; <html data-theme="light|dark"> then follows the person's choice
- *  (settings.extra.theme, else the app's default from index.html, else the system), and the menu
- *  offers it. profile-theme.js sets color-scheme from data-theme. */
-export function ProfileProvider({ messages, children, base = '/api/me', themes = false }: { messages: Messages; children: ReactNode; base?: string; themes?: boolean }) {
+ *  (settings.extra.theme, else the app's default from index.html, else the system), and the
+ *  settings offer it. Without themes there is no appearance choice, and a choice stored while the
+ *  app still offered one is dropped (the app's <html data-theme> holds). A `?theme=` override that
+ *  profile-theme.js took from the address (data-theme-forced) holds for the page.
+ *  profile-theme.js sets color-scheme from data-theme. */
+export function ProfileProvider({ messages, children, base = '/api/me', themes = false, language }: { messages: Messages; children: ReactNode; base?: string; themes?: boolean; language?: Language }) {
   const [profile, setProfile] = useState<Profile>();
   const [error, setError] = useState('');
   const [stored, setStored] = useState<'' | Language>(() => {
@@ -184,7 +191,7 @@ export function ProfileProvider({ messages, children, base = '/api/me', themes =
     return () => { live = false; };
   }, [base]);
 
-  const lang = stored || browserLanguage();
+  const lang = language ?? (stored || browserLanguage());
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
 
   // The person's choice (stored locally for profile-theme.js, the server's settings win once
@@ -199,20 +206,32 @@ export function ProfileProvider({ messages, children, base = '/api/me', themes =
     setTheme(v === undefined ? themeDefault() : asTheme(v));
   }, [profile]);
   useEffect(() => {
-    if (!themes) return;
+    const root = document.documentElement;
+    if (!themes) {
+      // No appearance choice: a choice stored while the app offered one goes, the app's default
+      // (index.html) comes back
+      if (storedTheme() === null) return;
+      try { localStorage.removeItem(THEME_KEY); } catch { /* storage blocked */ }
+      const preset = root.dataset.themeDefault;
+      if (preset && !root.dataset.themeForced) root.dataset.theme = preset;
+      return;
+    }
     try {
       if (chosen) localStorage.setItem(THEME_KEY, theme);
       else localStorage.removeItem(THEME_KEY);
     } catch {
       // storage blocked: the choice lasts for this page
     }
-    const root = document.documentElement;
+    // A ?theme= override from the address (profile-theme.js) holds for this page: previews and
+    // screenshots show what they ask for
+    const forced = root.dataset.themeForced;
+    const shown: Theme = forced === 'light' || forced === 'dark' ? forced : forced ? 'auto' : theme;
     const apply = () => {
-      const dark = theme === 'dark' || (theme === 'auto' && systemDark());
+      const dark = shown === 'dark' || (shown === 'auto' && systemDark());
       root.dataset.theme = dark ? 'dark' : 'light';
     };
     apply();
-    if (theme !== 'auto' || typeof matchMedia === 'undefined') return;
+    if (shown !== 'auto' || typeof matchMedia === 'undefined') return;
     const mq = matchMedia('(prefers-color-scheme: dark)');
     mq.addEventListener('change', apply);
     return () => mq.removeEventListener('change', apply);
@@ -251,9 +270,9 @@ export function ProfileProvider({ messages, children, base = '/api/me', themes =
   }, [profile, saveSettings]);
 
   const value = useMemo<Ctx>(() => ({
-    profile, error, lang, saveSettings, updateSettings, base, themes, theme, locale: lang === 'de' ? 'de-CH' : 'en-GB',
+    profile, error, lang, saveSettings, updateSettings, base, themes, theme, languageFixed: language != null, locale: lang === 'de' ? 'de-CH' : 'en-GB',
     t: (key, vars) => translate(messages, lang, key, vars),
-  }), [profile, error, lang, saveSettings, updateSettings, base, themes, theme, messages]);
+  }), [profile, error, lang, saveSettings, updateSettings, base, themes, theme, language, messages]);
   return <ProfileContext.Provider value={value}>{children}</ProfileContext.Provider>;
 }
 
@@ -428,6 +447,29 @@ function Segmented<V extends string>({ label, value, options, onChange }: { labe
 
 type Patch = { language?: '' | Language; extra?: Record<string, unknown> };
 
+/** Whether the page shown is `href` (a path, or a hash route "#/settings"): re-read on Back and
+ *  Forward, hash changes, the Navigation API's entry changes and every render. */
+function useAt(href: string): boolean {
+  const [, bump] = useState(0);
+  useEffect(() => {
+    const again = () => bump((n) => n + 1);
+    addEventListener('popstate', again);
+    addEventListener('hashchange', again);
+    const nav = (globalThis as { navigation?: EventTarget }).navigation;
+    nav?.addEventListener('currententrychange', again);
+    return () => { removeEventListener('popstate', again); removeEventListener('hashchange', again); nav?.removeEventListener('currententrychange', again); };
+  }, []);
+  if (typeof location === 'undefined') return false;
+  try {
+    const want = new URL(href, location.href);
+    const path = (p: string) => p.replace(/\/+$/, '') || '/';
+    if (want.hash) return want.hash === location.hash && path(want.pathname) === path(location.pathname);
+    return path(want.pathname) === path(location.pathname) && (!want.search || want.search === location.search);
+  } catch {
+    return false;
+  }
+}
+
 export interface ProfileMenuProps {
   /** The app's settings page (default `/settings`): language, appearance and the app's own
    *  settings live there (ProfileSettings). */
@@ -439,8 +481,9 @@ export interface ProfileMenuProps {
   quick?: MenuItem[];
   /** The account: sign out, the directory profile. */
   account?: MenuItem[];
-  /** @deprecated The menu no longer shows sections: pass them to `ProfileSettings` on /settings. */
-  sections?: MenuSection[];
+  /** Gone: the menu shows no sections. They go to `ProfileSettings sections` (or SettingRows) on
+   *  /settings; passing them here is a type error and logs one, so no setting disappears unseen. */
+  sections?: never;
   compact?: boolean;
   /** @deprecated The other-apps launcher is gone; ignored. */
   apps?: boolean;
@@ -453,8 +496,13 @@ export interface ProfileMenuProps {
  *  account); a second click closes it. Under 700px the menu is a bottom sheet, above it 360 wide
  *  beside the card. Without quick switches and account entries the card links to the settings
  *  page directly. It shows the directory photo, the initials only without one. */
-export function ProfileMenu({ settings = '/settings', onSettings, quick = [], account = [], compact = false, defaultOpen = false }: ProfileMenuProps) {
+export function ProfileMenu({ settings = '/settings', onSettings, quick = [], account = [], compact = false, defaultOpen = false, ...rest }: ProfileMenuProps) {
   const c = useCtx();
+  const legacy = (rest as { sections?: unknown[] }).sections;
+  useEffect(() => {
+    if (legacy?.length) console.error('profile: ProfileMenu sections are not shown any more; move them to ProfileSettings sections on the settings page');
+  }, [legacy]);
+  const here = useAt(settings);
   const { profile, updateSettings, t } = c;
   const [open, setOpen] = useState(defaultOpen);
   const [err, setErr] = useState('');
@@ -520,7 +568,7 @@ export function ProfileMenu({ settings = '/settings', onSettings, quick = [], ac
   if (quick.length === 0 && account.length === 0) {
     return (
       <div className={`pf-menu-wrap${compact ? ' pf-compact-wrap' : ''}`}>
-        <a href={settings} className={`pf-card${compact ? ' pf-compact' : ''}`} onClick={(e) => { toSettings(e); }} aria-label={profileButtonLabel(t('profile.settings'), shown, compact)}>
+        <a href={settings} className={`pf-card${compact ? ' pf-compact' : ''}`} onClick={(e) => { toSettings(e); }} aria-label={profileButtonLabel(t('profile.settings'), shown, compact)} aria-current={here ? 'page' : undefined}>
           <Avatar name={shown.name} photo={shown.photo} size={compact ? 32 : 36} />
           {!compact && <span className="pf-text"><span className="pf-sr">{t('profile.settings')}: </span><b>{shown.name}</b><span>{sub}</span></span>}
           {!compact && <span className="pf-chev" aria-hidden="true"><Glyph d={<path d="M9 6l6 6-6 6" />} size={16} /></span>}
@@ -584,7 +632,7 @@ export function ProfileSettings({ sections = [], account = [], children, directo
   /** A link to the person's directory profile (the photo and the name are kept there). */
   directory?: string;
 }) {
-  const { profile, updateSettings, themes, theme, t } = useCtx();
+  const { profile, updateSettings, themes, theme, languageFixed, t } = useCtx();
   const [err, setErr] = useState('');
   if (!profile) return <SettingsPage label={t('profile.settings')}><div className="pf-card pf-loading" aria-hidden="true" /></SettingsPage>;
   const save = (patch: Patch) => {
@@ -613,16 +661,20 @@ export function ProfileSettings({ sections = [], account = [], children, directo
       <SettingsGroup>
         <Row title={<b>{shown.name}</b>} subtitle={[sub, profile.actor ? '' : profile.email]} lead={<DsAvatar name={shown.name} photo={shown.photo || undefined} large />} href={directory} external={directory != null && /^https?:/.test(directory)} />
       </SettingsGroup>
-      <SettingsGroup title={t('profile.general')}>
-        <SettingRow kind="segment" label={t('profile.language')} segmentLabel={t('profile.language')} value={profile.settings.language || 'auto'}
-          options={[{ value: 'auto', label: t('profile.lang.auto') }, { value: 'de', label: 'DE' }, { value: 'en', label: 'EN' }]}
-          onChange={(v) => save({ language: v === 'auto' ? '' : (v as Language) })} />
-        {themes && (
-          <SettingRow kind="segment" label={t('profile.theme')} segmentLabel={t('profile.theme')} value={theme}
-            options={(['auto', 'light', 'dark'] as const).map((v) => ({ value: v, label: t(`profile.theme.${v}`) }))}
-            onChange={(v) => save({ extra: { theme: v } })} />
-        )}
-      </SettingsGroup>
+      {(!languageFixed || themes) && (
+        <SettingsGroup title={t('profile.general')}>
+          {!languageFixed && (
+            <SettingRow kind="segment" label={t('profile.language')} segmentLabel={t('profile.language')} value={profile.settings.language || 'auto'}
+              options={[{ value: 'auto', label: t('profile.lang.auto') }, { value: 'de', label: 'DE' }, { value: 'en', label: 'EN' }]}
+              onChange={(v) => save({ language: v === 'auto' ? '' : (v as Language) })} />
+          )}
+          {themes && (
+            <SettingRow kind="segment" label={t('profile.theme')} segmentLabel={t('profile.theme')} value={theme}
+              options={(['auto', 'light', 'dark'] as const).map((v) => ({ value: v, label: t(`profile.theme.${v}`) }))}
+              onChange={(v) => save({ extra: { theme: v } })} />
+          )}
+        </SettingsGroup>
+      )}
       {children}
       {sections.filter((sec) => sec.items.length).map((sec, i) => (
         <SettingsGroup key={sec.title ?? i} title={sec.title}>{sec.items.map(row)}</SettingsGroup>

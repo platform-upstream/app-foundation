@@ -14,7 +14,7 @@ test('Select: native, as high as a field, the module chevron', async ({ page }) 
   const field = page.locator('.ds-field input').first();
   const [hs, hf] = await Promise.all([select.evaluate((e) => e.getBoundingClientRect().height), field.evaluate((e) => e.getBoundingClientRect().height)]);
   expect(Math.abs(hs - hf)).toBeLessThanOrEqual(1);
-  await expect(page.locator('.ds-field__control--select .ds-field__chev')).toBeVisible();
+  await expect(page.locator('.ds-field__control--select .ds-field__chev').first()).toBeVisible();
   await select.selectOption('EUR');
   await expect(select).toHaveValue('EUR');
 });

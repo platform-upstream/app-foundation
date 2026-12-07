@@ -71,10 +71,17 @@ async function open(page: Page, config: PhoneAuditConfig, route: PhoneRoute, set
 }
 
 /** Opens the profile menu (module `profile`): clicks the profile card in the sidebar, or the
- *  compact one in the phone head, and waits until the menu is open and has stopped moving. */
+ *  compact one in the phone head, and waits until the menu is open and has stopped moving. A card
+ *  without a menu (no quick switches, no account entries) is a direct link to the settings page:
+ *  it follows the link and waits until the card marks that page as the current one. */
 export async function openProfileMenu(page: Page): Promise<void> {
-  const card = page.locator('button.pf-card:visible').first();
+  const card = page.locator('.pf-card:is(button, a):visible').first();
   await card.waitFor();
+  if (await card.evaluate((el) => el.tagName === 'A')) {
+    await card.click();
+    await page.locator('a.pf-card[aria-current="page"]:visible').first().waitFor();
+    return;
+  }
   await card.click();
   const menu = page.locator('dialog.pf-menu[open]');
   await menu.waitFor();
@@ -101,7 +108,8 @@ export function phoneAudit(config: PhoneAuditConfig): void {
           const desktop = viewport.touch === false;
           const findings = await auditPage(page, {
             ...viewportFloors(viewport), ...shared, ...own,
-            skip: [...(shared.skip ?? []), ...(own.skip ?? []), ...(desktop ? ['sideways-pan'] : [])],
+            // A desktop has no touch to swipe and no keyboard that opens: a form may focus its first field
+            skip: [...(shared.skip ?? []), ...(own.skip ?? []), ...(desktop ? ['sideways-pan', 'autofocus'] : [])],
             ignore: [shared.ignore, own.ignore].filter(Boolean).join(', ') || undefined,
             platformRules: [...(shared.platformRules ?? []), ...(own.platformRules ?? [])],
           });

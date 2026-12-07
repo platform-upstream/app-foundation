@@ -1,6 +1,6 @@
 // The shared situations every app meets: a form with the keyboard, sheets of every kind with
 // toasts, and the empty, error, loading and AI states. The same in every brand.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from '../foundation/toast.js';
 import {
   Group, Row, SectionHead, KiPlace, IconChip, Button, TextAction, Segment, Field, TextArea, SelectField, Slider, Sheet, ListSheet,
@@ -50,6 +50,16 @@ export function FormScreen() {
   const [symbol, setSymbol] = useState<string | null>('haus');
   const [size, setSize] = useState('mittel');
   const [paidBack, setPaidBack] = useState<'ja' | 'nein' | null>(null);
+  const [colour, setColour] = useState<string | null>('3');
+  const [room, setRoom] = useState('alle');
+  const [floor, setFloor] = useState('alle');
+  const [kind, setKind] = useState('alle');
+  const [effort, setEffort] = useState('mittel');
+  const [days, setDays] = useState<string[]>(['mo', 'di']);
+  // A segment that appears after the page (as one in a pane that loads later): it lands on its
+  // place without a glide
+  const [late, setLate] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setLate(true), 600); return () => clearTimeout(t); }, []);
   const nameError = tried && !name.trim() ? 'Bitte einen Namen eingeben.' : undefined;
   const mailError = tried && mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail) ? 'Das sieht nicht wie eine Mail-Adresse aus.' : undefined;
   const save = () => {
@@ -92,6 +102,13 @@ export function FormScreen() {
         <Row title="Erinnern vor Fälligkeit" subtitle="3 Tage vorher" toggle={{ checked: remind, onChange: setRemind }} />
         <Row title="Automatisch ablegen" toggle={{ checked: auto, onChange: setAuto }} />
       </Group>
+      <Group>
+        {/* A link out with an end action: the arrow stays inside the row */}
+        <Row title="Unterlagen" subtitle="Buchung und Tickets" href="https://example.org/unterlagen" external
+          endAction={<Button variant="secondary" onClick={() => toast('Geteilt')}>Teilen</Button>} />
+        {/* An own lead at the top of a tall row: the same air above as beside it */}
+        <Row leadAlign="start" lead={<span className="lab-medal" aria-hidden="true" />} title="Abzeichen für 30 Tage am Stück mit einem langen Titel, der umbricht" subtitle="Seit dem 6. Dezember" />
+      </Group>
       <SectionHead title="Darstellung" />
       <Banner tone="accent" action={<TextAction onClick={() => toast('Vorlage geöffnet')}>Vorlage</TextAction>}>Ein Symbol und eine Grösse helfen, die Ausgabe in der Liste wiederzufinden.</Banner>
       <div className="lab-form">
@@ -110,6 +127,31 @@ export function FormScreen() {
             {['klein', 'mittel', 'gross', 'sehr gross'].map((v) => <Chip key={v} selected={size === v} onClick={() => setSize(v)}>{v}</Chip>)}
           </ChipRow>
         </div>
+        <ChoiceCards label="Farbe" dense value={colour} onChange={setColour} options={['1', '2', '3', '4', '5', '6', '7', '8'].map((n) => ({ value: n, art: <span className="lab-colour" data-color={n} />, label: `Farbe ${n}` }))} />
+        <ChoiceCards label="Format" columns={2} value={symbol} onChange={setSymbol} options={[
+          { value: 'haus', art: <IconChip icon="house" color={1} />, label: 'Quadratisch', hint: 'Wimmelbuchseiten mit Rahmenlinien' },
+          { value: 'auto', art: <IconChip icon="fuel" color={2} />, label: 'Hochformat', hint: 'Bilderbuchdoppelseite' },
+        ]} />
+        <div className="lab-filters">
+          {/* Filters side by side (bare selects): the text never runs under the chevron */}
+          <Select bare label="Raum" value={room} onChange={(e) => setRoom(e.target.value)}><option value="alle">Alle Räume</option><option value="kueche">Küche</option></Select>
+          <Select bare label="Stockwerk" value={floor} onChange={(e) => setFloor(e.target.value)}><option value="alle">Alle Stockwerke</option><option value="eg">Erdgeschoss</option></Select>
+          <Select bare label="Art" value={kind} onChange={(e) => setKind(e.target.value)}><option value="alle">Alle Arten</option><option value="foto">Fotos</option></Select>
+        </div>
+        <textarea className="ds-input" aria-label="Nächster Schritt" placeholder="Nächster Schritt" rows={3} />
+        <div className="ds-pane">
+          <SectionHead title="Arbeitstage" />
+          {/* A wrapping chip row in a box keeps the box's edge */}
+          <ChipRow label="Arbeitstage" wrap>
+            {['mo', 'di', 'mi', 'do', 'fr'].map((d) => <Chip key={d} selected={days.includes(d)} onClick={() => setDays(days.includes(d) ? days.filter((x) => x !== d) : [...days, d])}>{d}</Chip>)}
+          </ChipRow>
+        </div>
+        {late && (
+          <div>
+            <SectionHead title="Schwierigkeit" />
+            <Segment label="Schwierigkeit" value={effort} onChange={setEffort} options={[{ value: 'leicht', label: 'Leicht' }, { value: 'mittel', label: 'Mittel' }, { value: 'schwer', label: 'Schwer' }]} />
+          </div>
+        )}
         <div>
           <SectionHead title="Schon zurückbezahlt?" action={<IconButton icon="x" label="Antwort leeren" onClick={() => setPaidBack(null)} />} />
           <Segment label="Schon zurückbezahlt?" value={paidBack} onChange={setPaidBack} options={[{ value: 'ja', label: 'Ja' }, { value: 'nein', label: 'Nein' }]} />

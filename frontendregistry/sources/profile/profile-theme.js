@@ -26,7 +26,8 @@
 //
 // data-legacy-key on the script tag names an app's older key, read while profile.theme is not set
 // yet; data-query-key names a URL parameter (?theme=dark: light|dark|auto|system) that overrides
-// the stored choice for that page only (previews, screenshots, tests), never stored.
+// the stored choice for that page only (previews, screenshots, tests), never stored; it is kept in
+// data-theme-forced, which profile.tsx honours once loaded.
 (function () {
   var root = document.documentElement;
   var script = document.currentScript;
@@ -75,7 +76,10 @@
     var preset = root.getAttribute('data-theme');
     if (preset === 'light' || preset === 'dark' || preset === 'system') root.setAttribute('data-theme-default', preset);
     else preset = '';
-    var pref = fromQuery() || preference();
+    var forced = fromQuery();
+    // profile.tsx keeps an override from the address for the page instead of the stored choice
+    if (forced) root.setAttribute('data-theme-forced', forced);
+    var pref = forced || preference();
     var theme;
     if (pref === 'light' || pref === 'dark' || pref === 'system') theme = pref;
     else if (pref === '' && preset) theme = preset; // nothing stored: the page's default
