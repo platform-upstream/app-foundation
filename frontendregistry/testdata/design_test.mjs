@@ -202,6 +202,7 @@ const c = <div className="p-[13px] bg-blue-500 rounded-lg" />;
 const d = 'rgb(1, 2, 3)';
 const e = { backdropFilter: 'blur(4px)' };`)), ['raw colour', 'inline style value', 'tailwind arbitrary value', 'tailwind palette colour', 'tailwind look scale', 'raw colour', 'backdrop-filter (glass only in the design module)']);
   assert.deepEqual(checkTs(`// design-allow: chart library needs a literal series colour\nconst series = '#1f6feb';`), []);
+  assert.deepEqual(checkTs(`const c = <div className="ds-row" style={{ boxShadow: 'var(--ring-blue-500)' }} />;`), [], 'a custom property is not a Tailwind class');
 
   assert.ok(globToRegExp('src/foundation/**').test('src/foundation/design.css'));
   assert.ok(globToRegExp('src/brand/**').test('src/brand/omni.css'));

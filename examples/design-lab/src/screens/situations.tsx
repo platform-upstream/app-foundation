@@ -5,6 +5,7 @@ import { toast } from '../foundation/toast.js';
 import {
   Group, Row, SectionHead, KiPlace, IconChip, Button, TextAction, Segment, Field, TextArea, SelectField, Slider, Sheet, ListSheet,
   EmptyState, SkeletonGroup, ContextMenu, InfoTip, Status, Stamp, KeyValue, ChipRow, Chip, useBreakpoint, FieldRow, ButtonRow, ActionBar, Tabs, IN_PAGE_SWITCH,
+  Select, ChoiceCards, Banner, IconButton,
 } from '../foundation/Design.js';
 import { PageFooter } from '../foundation/DesignShell.js';
 import { viewTransition } from '../foundation/motion.js';
@@ -45,6 +46,10 @@ export function FormScreen() {
   const [shared, setShared] = useState(false);
   const [remind, setRemind] = useState(true);
   const [auto, setAuto] = useState(false);
+  const [currency, setCurrency] = useState('CHF');
+  const [symbol, setSymbol] = useState<string | null>('haus');
+  const [size, setSize] = useState('mittel');
+  const [paidBack, setPaidBack] = useState<'ja' | 'nein' | null>(null);
   const nameError = tried && !name.trim() ? 'Bitte einen Namen eingeben.' : undefined;
   const mailError = tried && mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail) ? 'Das sieht nicht wie eine Mail-Adresse aus.' : undefined;
   const save = () => {
@@ -87,6 +92,29 @@ export function FormScreen() {
         <Row title="Erinnern vor Fälligkeit" subtitle="3 Tage vorher" toggle={{ checked: remind, onChange: setRemind }} />
         <Row title="Automatisch ablegen" toggle={{ checked: auto, onChange: setAuto }} />
       </Group>
+      <SectionHead title="Darstellung" />
+      <Banner tone="accent" action={<TextAction onClick={() => toast('Vorlage geöffnet')}>Vorlage</TextAction>}>Ein Symbol und eine Grösse helfen, die Ausgabe in der Liste wiederzufinden.</Banner>
+      <div className="lab-form">
+        <Select label="Währung" value={currency} onChange={(e) => setCurrency(e.target.value)} help="Die Systemauswahl des Geräts.">
+          {['CHF', 'EUR', 'USD'].map((c) => <option key={c} value={c}>{c}</option>)}
+        </Select>
+        <ChoiceCards label="Symbol" value={symbol} onChange={setSymbol} columns={4} options={[
+          { value: 'haus', art: <IconChip icon="house" color={1} />, label: 'Haus' },
+          { value: 'auto', art: <IconChip icon="fuel" color={2} />, label: 'Auto' },
+          { value: 'reise', art: <IconChip icon="plane" color={5} />, label: 'Reise' },
+          { value: 'essen', art: <IconChip icon="utensils" color={6} />, label: 'Essen', disabled: true },
+        ]} />
+        <div>
+          <SectionHead title="Grösse" />
+          <ChipRow label="Grösse" wrap single>
+            {['klein', 'mittel', 'gross', 'sehr gross'].map((v) => <Chip key={v} selected={size === v} onClick={() => setSize(v)}>{v}</Chip>)}
+          </ChipRow>
+        </div>
+        <div>
+          <SectionHead title="Schon zurückbezahlt?" action={<IconButton icon="x" label="Antwort leeren" onClick={() => setPaidBack(null)} />} />
+          <Segment label="Schon zurückbezahlt?" value={paidBack} onChange={setPaidBack} options={[{ value: 'ja', label: 'Ja' }, { value: 'nein', label: 'Nein' }]} />
+        </div>
+      </div>
       {desk && (
         // The form's own action row on a desktop, buttons by content at the right (never full width)
         <ButtonRow>

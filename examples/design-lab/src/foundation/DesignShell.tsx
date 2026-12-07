@@ -297,9 +297,12 @@ export function PageHead({ barTitle, back, ...title }: PageHeadProps) {
 
 /** The shell's top bar for pages with a `PageHead`: title, back and `collapsed` come from the
  *  page; `title` and `back` given here are the fallback while no page has published. */
-export function PageTopBar({ title, back, ...rest }: Omit<TopBarProps, 'collapsed' | 'title'> & { title?: ReactNode }) {
+export function PageTopBar({ title, back, mode, ...rest }: Omit<TopBarProps, 'collapsed' | 'title'> & { title?: ReactNode }) {
   const head = usePageHeadState();
-  return <TopBar {...rest} title={head?.title ?? title ?? ''} back={head?.back ?? back} collapsed={head?.collapsed ?? false} />;
+  const to = head?.back ?? back;
+  // A page with Back shows the bar (and Back) from the start; the large mode would hide both
+  // until the title collapses. An explicit mode wins.
+  return <TopBar {...rest} mode={mode ?? (to != null ? 'bar' : 'large')} title={head?.title ?? title ?? ''} back={to} collapsed={head?.collapsed ?? false} />;
 }
 
 /** The app mark: a rounded square in the app colour (gradient to the partner) with a white glyph

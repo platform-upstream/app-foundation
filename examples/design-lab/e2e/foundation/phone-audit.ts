@@ -310,7 +310,9 @@ function domChecks(options: DomOptions): Finding[] {
     return false;
   };
   const range = document.createRange();
-  const controls = [...document.querySelectorAll(controlSelector)].filter((el) => !ignored(el) && visible(el));
+  // Rows under content-visibility: auto that have not been drawn yet have no layout to judge
+  const undrawn = (el: Element) => typeof el.checkVisibility === 'function' && !el.checkVisibility({ contentVisibilityAuto: true });
+  const controls = [...document.querySelectorAll(controlSelector)].filter((el) => !ignored(el) && visible(el) && !undrawn(el));
   for (const control of controls) {
     const box = control.getBoundingClientRect();
     const walker = document.createTreeWalker(control, NodeFilter.SHOW_TEXT);

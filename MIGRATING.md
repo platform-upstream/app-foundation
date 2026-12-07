@@ -406,6 +406,69 @@ the option off for the registry code may switch it on again.
     per scroll frame on a phone. Nothing to do.
   - `useEntrance(ref, ready, { once: 'session' })` (`motion`) plays a list's entrance only with
     the first view of the session; a list that rose on every page load (Paper `.rise`) uses it.
+  - New building blocks (each replaces an app's own; delete the app's version when it moves):
+    - `Select` (native `<select>` in the field frame, same height as `Field`, the module's
+      chevron, the system picker; `hideLabel`, `bare` for a filter row or table head) and the
+      class `.ds-input` for a free `<input>`/`<select>` outside `.ds-field` (same frame, focus,
+      error and iOS date rules). Replaces own `Select`/`NativeSelect` wrappers and field
+      classes. `SelectField` + `ListSheet` stays for many or rich options.
+    - `ChoiceCards` (a choice with pictures: radio group of tiles in 2 to 4 `columns`, arrow
+      keys, chosen tile tinted with a check; `art` is an image, an emoji, an `IconChip` or a
+      swatch; `ratio` for the picture). Replaces own choice tiles (symbols, colours, formats).
+    - `ChipRow wrap` (breaks into lines in its box, no fade, no bleed) and `ChipRow single`
+      (radio group; `Chip selected` becomes `aria-checked`). Chip and tab rows bleed to the
+      window edge only inside `.ds-content`; on a stage, in a sheet or a box they stay in their
+      parent (an app's negative-margin fix goes).
+    - `Banner` (`tone` neutral, accent, warning, negative, positive; `icon`, `action`): a
+      standing notice in the page; `negative` is an alert. Footer content on the column's edges:
+      wrap it in `<div className="ds-footcol">` (the width and centring of `.ds-content`).
+    - `IconButton` (44 target, 36 visible, `size="sm"` 32, `tone`, `pressed`, `filled`, `label`
+      required) and `CloseButton` (filled ×); `Sheet` uses `CloseButton`. Replaces `HeadButton`
+      at row ends and raw `ds-sheet__close` buttons outside a sheet.
+  - Changes in existing blocks:
+    - `PageTopBar` with `back` (from the page or its prop) is `mode="bar"` unless the app sets
+      a mode: Back shows on a sub-page from the start. An app's `mode={back ? 'bar' : 'large'}`
+      goes.
+    - `Row leadAlign="start"`: an app's own large lead (a medal, a thumbnail) stands at the top
+      of a tall row like the module's leads; `.ds-avatar` leads do it by themselves. An app's
+      `:has()` rule for its leads goes.
+    - `Logo`: a module icon (`svg.ds-i`) keeps its strokes (a line glyph); `.ds-logo--fill` on
+      the logo, or an `<svg>` without `ds-i`, fills as before.
+    - `Segment value={null}`: nothing chosen yet (no thumb, nothing pressed). Every option
+      carries `data-value`; `Sheet id`. Segments place their thumbs together in one frame (all
+      reads, then all writes): a page with several segments lays out once.
+    - Press state: segment options and text tabs show `--ds-color-bg-pressed` in the frame of
+      the touch (an app's own `:active` rules go).
+    - `.app-shell-main` has `scroll-padding-top: var(--ds-sticky-top)`: a focused field or an
+      anchor is not hidden under the top bar (an app's own rule goes).
+    - Page head: a text main action keeps the full page margin; the lead under a short title
+      always takes its own line (it never moves beside the title from 744); `.ds-prose code` is
+      exempt from `ds-text-inset`.
+  - Audit false alarms gone: `ds-text-inset` ignores text a sideways-scrolling box has scrolled
+    out; `text-overflow` skips rows under `content-visibility: auto` not yet drawn (`Group
+    long`); design-check no longer reads a custom property such as `var(--ring-blue-500)` as a
+    Tailwind class. An app's `skip`/`ignore` for these goes.
+  - Patterns without a new block (docs/design-language.md, "Patterns"):
+    - A sheet section and a repeatable group: `SectionHead` (with an `IconButton` "remove" as
+      `action`) + `FieldRow` + `ButtonRow` with a `TextAction` "add"; sections in a sheet body
+      separated by the section gap, no card in a card.
+    - A panel with a head: `SectionHead count action` + `Group`; a row with a figure: `Row value
+      meta`.
+    - `Row check` is a task (struck through when checked), `Row toggle` an option; `Row swipe`
+      with `start`/`end` actions exists.
+    - Token traps: `--ds-size-full` is the pill radius 999px (write `100%` for a full width);
+      `--ds-leading-N` is the line height for type size N; `--ds-stroke-*` are unitless SVG
+      stroke widths (lengths are `--ds-border-*`/`--ds-size-*`); `--ds-duration-instant` is
+      1 ms, a press state needs `transition: none`.
+    - Spacing between blocks comes from the module's sibling margins; an app wrapper with its
+      own `margin-top` or `display: flex; gap` doubles it.
+    - Segment widths: without a modifier the phone sizes options by their words; `small` and
+      `inline` options are equally wide.
+    - `import './x.css'` from JS cannot take `layer()`: wrap the file itself in
+      `@layer legacy { … }`. `ButtonLink` is the link that looks like a button. Own field
+      classes lack the iOS date rule: use `.ds-input`. An app without view transitions needs
+      nothing; fade only the content. A plain-JS app first moves to React on the template
+      (the blocks are React).
   - Side columns beside the wider sidebar: `PageLayout` puts its side column beside the main
     from a content width of 820 (`--ds-cq-aside`, was 800; 832 for `start`), so the main holds
     the narrowest table (date + title 200 + amount); a detail fills its reading column first

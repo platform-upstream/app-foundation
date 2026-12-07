@@ -731,6 +731,9 @@
     --ds-row-title-weight: var(--ds-weight-medium);
     --ds-row-title-weight-unread: var(--ds-weight-semibold);
     --ds-row-subtitle-weight: var(--ds-weight-regular);
+    --ds-choice-cols: 3;             /* ChoiceCards: columns (the columns prop sets it per group) */
+    --ds-choice-ratio: 1;
+    --ds-choice-min: var(--ds-size-80);   /* ChoiceCards: a tile never narrower (fewer columns on a phone) */            /* ChoiceCards: the picture's shape (ratio prop) */
     --ds-row-subtitle-lines: 3;      /* Row subtitleWrap: lines before it shortens */
     --ds-row-meta-weight: var(--ds-weight-regular);
     /* The hover and selection surface: 6 from the box's sides (and, with the group's own padding, from

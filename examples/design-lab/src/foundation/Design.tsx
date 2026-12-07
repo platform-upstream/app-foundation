@@ -4,6 +4,8 @@
 // app's: every visible or accessible word comes in as a prop.
 import {
   Children,
+  createContext,
+  useContext,
   Fragment,
   forwardRef,
   isValidElement,
@@ -23,6 +25,7 @@ import {
   type ReactElement,
   type ReactNode,
   type RefObject,
+  type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from 'react';
 import { ICONS, type IconName } from './design-icons.js';
@@ -323,6 +326,9 @@ export interface RowProps {
    *  `--ds-row-subtitle-lines` lines (3), the parts flow inline with " · ". */
   subtitleWrap?: boolean;
   lead?: ReactNode;
+  /** 'start': the lead stands at the top of a tall row with the row's air (as the module's own
+   *  large leads do), for an app's own lead (a medal, a thumbnail, a pair of avatars). */
+  leadAlign?: 'start';
   value?: ReactNode;
   valueTone?: Tone;
   meta?: ReactNode;
@@ -374,13 +380,13 @@ export interface RowProps {
 }
 
 export function Row(props: RowProps) {
-  const { title, subtitle, subtitleWrap, external, value, valueTone, meta, metaTone, href, unread, wrap, size, metaLine, expanded, actions, after, swipe, flush, more, link, className, id, endAction, check, toggle, selected } = props;
+  const { title, subtitle, subtitleWrap, external, value, valueTone, meta, metaTone, href, unread, wrap, size, metaLine, expanded, actions, after, swipe, flush, more, link, className, id, endAction, check, toggle, selected, leadAlign } = props;
   const lead = check ? <span className="ds-check" aria-hidden="true"><Icon name="check" /></span> : props.lead;
   const end = toggle ? <span className="ds-switch" aria-hidden="true"><span /></span> : props.end;
   const onClick = check ? () => check.onChange(!check.checked) : toggle ? () => toggle.onChange(!toggle.checked) : props.onClick;
   const chevron = !(external && href != null) && (props.chevron ?? more === true);
   const subtitleParts = Array.isArray(subtitle) ? subtitle.filter((p) => p != null && p !== '') : subtitle != null ? [subtitle] : [];
-  const rowClass = cx('ds-row', lead == null && 'ds-row--nolead', size && `ds-row--${size}`, metaLine != null && 'ds-row--grid', unread && 'ds-row--unread', more && 'ds-row--more', className);
+  const rowClass = cx('ds-row', lead == null && 'ds-row--nolead', size && `ds-row--${size}`, metaLine != null && 'ds-row--grid', unread && 'ds-row--unread', more && 'ds-row--more', leadAlign === 'start' && 'ds-row--lead-start', className);
   const content = (
     <>
       {lead != null && <span className="ds-row__lead">{lead}</span>}
@@ -621,12 +627,17 @@ export function DayHead({ title, sum, className }: { title: ReactNode; sum?: Rea
 
 // ================================================================ Chips, tabs, segment, search
 
-export function ChipRow({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
+/** A row of chips. By default one line that scrolls sideways and bleeds to the page edge (inside
+ *  `.ds-content`); `wrap` breaks into lines inside its box (a sheet, a group) without fade or
+ *  bleed; `single` makes it a radio group (one chosen: `Chip selected` is `aria-checked`). */
+const ChipSingle = createContext(false);
+
+export function ChipRow({ label, children, wrap, single, className }: { label: string; children: ReactNode; wrap?: boolean; single?: boolean; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useScrollEdges(ref);
   return (
-    <div className="ds-chips-wrap">
-      <div ref={ref} className={cx('ds-chips', 'edge-fade', className)} role="group" aria-label={label}>{children}</div>
+    <div className={cx('ds-chips-wrap', wrap && 'ds-chips-wrap--wrap')}>
+      <div ref={ref} className={cx('ds-chips', !wrap && 'edge-fade', wrap && 'ds-chips--wrap', className)} role={single ? 'radiogroup' : 'group'} aria-label={label} data-single={single ? '' : undefined}><ChipSingle.Provider value={!!single}>{children}</ChipSingle.Provider></div>
     </div>
   );
 }
@@ -646,11 +657,14 @@ export interface ChipProps {
 
 export function Chip({ children, selected, count, icon, menu, onRemove, removeLabel, onClick }: ChipProps) {
   const removable = onRemove != null;
+  const radio = useContext(ChipSingle) && !removable && !menu;
   return (
     <button
       type="button"
       className={cx('ds-chip', removable && 'ds-chip--remove')}
-      aria-pressed={removable || menu ? undefined : !!selected}
+      role={radio ? 'radio' : undefined}
+      aria-checked={radio ? !!selected : undefined}
+      aria-pressed={removable || menu || radio ? undefined : !!selected}
       aria-haspopup={menu ? 'dialog' : undefined}
       aria-label={removable ? removeLabel : undefined}
       data-selected={(removable || menu) && selected ? '' : undefined}
@@ -744,7 +758,8 @@ export function Tabs({ items, value, onChange, label, idBase, link }: { items: T
 export interface SegmentProps<T extends string> {
   /** `disabled` greys one option out (not choosable); `testId` lands on its button as data-testid. */
   options: Array<{ value: T; label: ReactNode; disabled?: boolean; testId?: string }>;
-  value: T;
+  /** null: nothing chosen yet (no thumb, no option pressed; a yes/no question still open). */
+  value: T | null;
   onChange: (value: T) => void;
   label: string;
   /** In a section head: smaller pill, same 44 target. */
@@ -759,8 +774,35 @@ export interface SegmentProps<T extends string> {
   className?: string;
 }
 
+// Every segment that needs its thumb placed waits for one frame: all reads first, then all writes,
+// so a page showing several segments at once lays out once, not once per segment.
+const segmentQueue = new Map<HTMLElement, number>();
+let segmentFrame = 0;
+function flushSegments(): void {
+  segmentFrame = 0;
+  const reads: Array<[HTMLElement, number, number]> = [];
+  for (const [el, index] of segmentQueue) {
+    if (!el.isConnected) continue;
+    const btn = el.querySelectorAll<HTMLElement>('.ds-segment__option')[index];
+    if (!btn) continue;
+    const inset = parseFloat(getComputedStyle(el).paddingLeft) || 0;
+    reads.push([el, btn.offsetLeft - inset, btn.offsetWidth]);
+  }
+  segmentQueue.clear();
+  for (const [el, x, w] of reads) {
+    el.style.setProperty('--ds-seg-x', `${x}px`);
+    el.style.setProperty('--ds-seg-w', `${w}px`);
+  }
+}
+function queueSegment(el: HTMLElement, index: number): void {
+  segmentQueue.set(el, index);
+  if (typeof requestAnimationFrame === 'undefined') { flushSegments(); return; }
+  if (!segmentFrame) segmentFrame = requestAnimationFrame(flushSegments);
+}
+
 export function Segment<T extends string>({ options, value, onChange, label, small, inline, wide, disabled, className }: SegmentProps<T>) {
-  const index = Math.max(0, options.findIndex((o) => o.value === value));
+  const found = options.findIndex((o) => o.value === value);
+  const index = Math.max(0, found);
   const style: Vars = { '--ds-seg-n': options.length, '--ds-seg-i': index };
   const track = useRef<HTMLDivElement>(null);
   // Options may differ in width (a phone sizes them by their words): the thumb takes the chosen
@@ -768,14 +810,9 @@ export function Segment<T extends string>({ options, value, onChange, label, sma
   useLayoutEffect(() => {
     const el = track.current;
     if (!el) return;
-    const place = () => {
-      const btn = el.querySelectorAll<HTMLElement>('.ds-segment__option')[index];
-      if (!btn) return;
-      const inset = parseFloat(getComputedStyle(el).paddingLeft) || 0;
-      el.style.setProperty('--ds-seg-x', `${btn.offsetLeft - inset}px`);
-      el.style.setProperty('--ds-seg-w', `${btn.offsetWidth}px`);
-    };
+    const place = () => queueSegment(el, index);
     place();
+    // jsdom and old engines: no observer (tests render the segment all the same)
     if (typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(place);
     ro.observe(el);
@@ -783,10 +820,10 @@ export function Segment<T extends string>({ options, value, onChange, label, sma
     return () => ro.disconnect();
   }, [index, options.length]);
   return (
-    <div ref={track} className={cx('ds-segment', small && 'ds-segment--sm', inline && 'ds-segment--inline', wide && 'ds-segment--wide', className)} role="group" aria-label={label} aria-disabled={disabled || undefined} style={style}>
+    <div ref={track} className={cx('ds-segment', small && 'ds-segment--sm', inline && 'ds-segment--inline', wide && 'ds-segment--wide', className)} role="group" aria-label={label} aria-disabled={disabled || undefined} data-empty={found < 0 ? '' : undefined} style={style}>
       <span className="ds-segment__thumb" aria-hidden="true" />
       {options.map((o) => (
-        <button key={o.value} type="button" className="ds-segment__option" aria-pressed={o.value === value} disabled={disabled || o.disabled} data-testid={o.testId} onClick={() => onChange(o.value)}><span className="ds-segment__label">{o.label}</span></button>
+        <button key={o.value} type="button" className="ds-segment__option" aria-pressed={o.value === value} disabled={disabled || o.disabled} data-value={o.value} data-testid={o.testId} onClick={() => onChange(o.value)}><span className="ds-segment__label">{o.label}</span></button>
       ))}
     </div>
   );
@@ -889,6 +926,34 @@ export function TextArea({ label, help, error, className, id, ...area }: FieldFr
   );
 }
 
+export type SelectProps = FieldFrame & SelectHTMLAttributes<HTMLSelectElement> & {
+  /** The label only for screen readers (a filter row with its own heading). */
+  hideLabel?: boolean;
+  /** Without the field frame's label line, help and error: a select in a filter row or a table
+   *  head; the label becomes its aria-label. Same height, border and chevron. */
+  bare?: boolean;
+};
+
+/** The native select in the field frame: as high as a `Field`, the module's chevron, the system
+ *  picker (the wheel on iOS). Options as children (`<option>`, `<optgroup>`). For many or rich
+ *  options use `SelectField` with a `ListSheet`. */
+export function Select({ label, help, error, hideLabel, bare, className, id, children, ...select }: SelectProps) {
+  const auto = useId();
+  const fid = id ?? auto;
+  const control = (
+    <div className="ds-field__control ds-field__control--select">
+      <select id={fid} className="ds-input" aria-label={bare && typeof label === 'string' ? label : undefined} aria-invalid={error ? true : undefined} aria-describedby={!bare && error ? `${fid}-error` : !bare && help ? `${fid}-help` : undefined} {...select}>{children}</select>
+      <Icon name="chevD" className="ds-field__chev" />
+    </div>
+  );
+  if (bare) return <div className={cx('ds-select-bare', className)}>{control}</div>;
+  return (
+    <FieldShell id={fid} label={label} help={help} error={error} className={cx(hideLabel && 'ds-field--hidelabel', className)}>
+      {control}
+    </FieldShell>
+  );
+}
+
 /** A choice that opens a list sheet: looks like a field, is a button. */
 export function SelectField({ label, value, placeholder, onOpen, help, error, className }: FieldFrame & { value?: ReactNode; placeholder?: ReactNode; onOpen: () => void }) {
   const fid = useId();
@@ -899,6 +964,51 @@ export function SelectField({ label, value, placeholder, onOpen, help, error, cl
         <Icon name="chevD" />
       </button>
     </FieldShell>
+  );
+}
+
+export interface ChoiceCard<T extends string> {
+  value: T;
+  /** The picture: an image, an emoji, a colour swatch, a small preview. */
+  art: ReactNode;
+  label: ReactNode;
+  hint?: ReactNode;
+  disabled?: boolean;
+}
+
+/** A choice with pictures (a format, a symbol, a colour): a radio group of tiles in 2 to 4
+ *  columns, arrow keys move the choice, the chosen tile tinted with a check. `ratio` sets the
+ *  picture's shape (default 1, square). */
+export function ChoiceCards<T extends string>({ label, options, value, onChange, columns = 3, ratio, className }: { label: string; options: ChoiceCard<T>[]; value: T | null; onChange: (value: T) => void; columns?: 2 | 3 | 4; ratio?: number; className?: string }) {
+  const refs = useRef<Array<HTMLButtonElement | null>>([]);
+  const enabled = options.map((o, i) => (o.disabled ? -1 : i)).filter((i) => i >= 0);
+  const current = options.findIndex((o) => o.value === value);
+  const focusable = current >= 0 ? current : enabled[0] ?? 0;
+  const move = (from: number, step: number) => {
+    const at = enabled.indexOf(from);
+    const next = enabled[(at + step + enabled.length) % enabled.length];
+    const option = next == null ? undefined : options[next];
+    if (next == null || !option) return;
+    onChange(option.value);
+    refs.current[next]?.focus();
+  };
+  const style: Vars = { '--ds-choice-cols': columns, ...(ratio ? { '--ds-choice-ratio': ratio } : {}) };
+  return (
+    <div className={cx('ds-choices', className)} role="radiogroup" aria-label={label} style={style}>
+      {options.map((o, i) => (
+        <button key={o.value} ref={(el) => { refs.current[i] = el; }} type="button" role="radio" className="ds-choice" aria-checked={o.value === value} disabled={o.disabled} tabIndex={i === focusable ? 0 : -1} data-value={o.value}
+          onClick={() => onChange(o.value)}
+          onKeyDown={(e) => {
+            const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+            if (step) { e.preventDefault(); move(i, step); }
+          }}>
+          <span className="ds-choice__art" aria-hidden="true">{o.art}</span>
+          <span className="ds-choice__label">{o.label}</span>
+          {o.hint != null && <span className="ds-choice__hint">{o.hint}</span>}
+          {o.value === value && <Icon name="check" className="ds-choice__check" />}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -1127,6 +1237,23 @@ export const TextAction = forwardRef<HTMLElement, TextActionOwn & Omit<ButtonHTM
 
 /** A form's actions in a row: on a phone they share the width, from the tablet on they are as wide
  *  as their words, at the end (`align="start"`: at the start). */
+/** A round icon button: 44 target, 36 visible (`size="sm"`: 32 visible), pressed state; for row
+ *  ends, tool rows and floating controls. `label` is required (the accessible name). */
+export const IconButton = forwardRef<HTMLButtonElement, Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & { icon: IconLike; label: string; tone?: 'neutral' | 'accent' | 'negative'; pressed?: boolean; filled?: boolean; size?: 'sm' }>(
+  function IconButton({ icon, label, tone, pressed, filled, size, className, type = 'button', ...rest }, ref) {
+    return (
+      <button ref={ref} type={type} className={cx('ds-iconbtn', tone && tone !== 'neutral' && `ds-iconbtn--${tone}`, filled && 'ds-iconbtn--filled', size === 'sm' && 'ds-iconbtn--sm', className)} aria-label={label} title={label} aria-pressed={pressed} {...rest}>
+        {renderIcon(icon)}
+      </button>
+    );
+  },
+);
+
+/** The close button of sheets and panels: a filled round IconButton with ×. */
+export function CloseButton({ label, onClick, className }: { label: string; onClick: () => void; className?: string }) {
+  return <IconButton icon="x" label={label} filled onClick={onClick} className={cx('ds-closebtn', className)} />;
+}
+
 export function ButtonRow({ children, align = 'end', className }: { children: ReactNode; align?: 'start' | 'end'; className?: string }) {
   return <div className={cx('ds-buttonrow', align === 'start' && 'ds-buttonrow--start', className)}>{children}</div>;
 }
@@ -1154,6 +1281,19 @@ export function ActionBar({ above, children, phoneOnly, className }: { above?: R
 }
 
 // ================================================================ Marks: badge, status, stamp
+
+/** A standing notice in the page (not a toast): a quiet surface with a hairline, an icon, the text
+ *  and an optional action at the end. `negative` is an alert, the others a status. */
+export function Banner({ tone = 'neutral', icon, action, children, className }: { tone?: 'neutral' | 'accent' | 'warning' | 'negative' | 'positive'; icon?: IconLike; action?: ReactNode; children: ReactNode; className?: string }) {
+  const glyph = icon ?? (tone === 'negative' || tone === 'warning' ? 'alert' : tone === 'positive' ? 'check' : 'info');
+  return (
+    <div className={cx('ds-banner', `ds-banner--${tone}`, className)} role={tone === 'negative' ? 'alert' : 'status'}>
+      {renderIcon(glyph, 'ds-banner__icon')}
+      <div className="ds-banner__text">{children}</div>
+      {action != null && <div className="ds-banner__action">{action}</div>}
+    </div>
+  );
+}
 
 export function Badge({ count, label, tone }: { count: number; label: string; tone?: 'accent' | 'neutral' }) {
   if (!(count > 0)) return null;
@@ -1481,12 +1621,14 @@ export interface SheetProps {
   /** Keep the body and foot rendered while closed (a form that keeps its input between openings).
    *  By default they render only while the sheet is open (and until its <dialog> has closed). */
   keepMounted?: boolean;
+  /** The <dialog>'s id (tests, aria-controls). */
+  id?: string;
   className?: string;
 }
 
 /** The sheet on the sheet module's <dialog> (focus, scroll lock, Escape, drag to close); opaque,
  *  glass with data-ds-sheet="glass". */
-export function Sheet({ open, onClose, title, closeLabel, tall, children, foot, lead, subtitle, keepMounted, className }: SheetProps) {
+export function Sheet({ open, onClose, title, closeLabel, tall, children, foot, lead, subtitle, keepMounted, id, className }: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
   // The content lives while the sheet is open and until the <dialog> has closed
   const [shown, setShown] = useState(open);
@@ -1528,14 +1670,14 @@ export function Sheet({ open, onClose, title, closeLabel, tall, children, foot, 
   useSheet(ref, open, onClose);
   useSheetDrag(ref, { onClose, below });
   return (
-    <dialog ref={ref} className={cx('ds-sheet', tall && 'ds-sheet--tall', className)} data-sheet="" aria-labelledby={titleId}>
+    <dialog ref={ref} id={id} className={cx('ds-sheet', tall && 'ds-sheet--tall', className)} data-sheet="" aria-labelledby={titleId}>
       <div className="ds-sheet__grab" data-sheet-handle="" aria-hidden="true"><span /></div>
       <header className="ds-sheet__head" data-sheet-handle="">
         {lead != null && <span className="ds-sheet__lead">{lead}</span>}
         {subtitle != null ? (
           <div className="ds-sheet__titles"><h2 id={titleId} tabIndex={-1}>{title}</h2><p className="ds-sheet__sub">{subtitle}</p></div>
         ) : <h2 id={titleId} tabIndex={-1}>{title}</h2>}
-        <button type="button" className="ds-sheet__close" aria-label={closeLabel} onClick={onClose}><Icon name="x" /></button>
+        <CloseButton label={closeLabel} onClick={onClose} className="ds-sheet__close" />
       </header>
       <div ref={body} className="ds-sheet__body">{live ? children : null}</div>
       {foot != null && live && <div className="ds-sheet__foot">{foot}</div>}

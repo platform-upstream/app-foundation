@@ -54,7 +54,7 @@ export const DESIGN_SMALL_TEXT_OK = '.ds-datelead__month, .ds-tab__label, .ds-ta
 /** Controls of the module judged like buttons (tap targets, text overflow). */
 export const DESIGN_CONTROLS = '.ds-chip, .ds-segment__option, .ds-tabs__tab, .ds-tab, .ds-tile, .ds-row, .ds-option, .ds-menu__item, .ds-textaction, .ds-headbtn';
 /** Round marks and the inside of fields: no text-inset rule. */
-const INSET_SKIP = '.ds-datelead, .ds-pagelead, .ds-ichip, .ds-avatar, .ds-initials, .ds-badge, .nav-badge, .ds-sidebar__count, .ds-logo, .ds-check, .ds-switch, .ds-dot, input, textarea, select, .ds-swatch, .ds-skel';
+const INSET_SKIP = '.ds-datelead, .ds-pagelead, .ds-ichip, .ds-avatar, .ds-initials, .ds-badge, .nav-badge, .ds-sidebar__count, .ds-logo, .ds-check, .ds-switch, .ds-dot, input, textarea, select, .ds-swatch, .ds-skel, .ds-prose code';
 /** Layers that float over or stick above the content and cover it by design. */
 const FLOATING = '.ds-dock, .app-shell-nav, .ds-topbar, .ds-monthhead, .ds-actionbar, .ds-toasts, .ds-search--sticky';
 /** Content that must keep the page margin; full-bleed rows (chips, tabs, month head) are separate. */
@@ -116,6 +116,8 @@ export function designRules(ignore?: string): PlatformRule[] {
         if (!visibleBox(s)) continue;
         const r = el.getBoundingClientRect();
         if (r.width < 1 || r.height < 1 || r.width >= vw - 1) continue;
+        // A box that scrolls sideways itself: text cut by its edge is scrolled away, not too close
+        const scrolls = s.overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 1;
         const range = document.createRange();
         const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
         for (let n = walker.nextNode(); n; n = walker.nextNode()) {
@@ -138,6 +140,7 @@ export function designRules(ignore?: string): PlatformRule[] {
             clipRight = Math.min(clipRight, cr.right);
           }
           for (const t of range.getClientRects()) {
+            if (scrolls && (t.left < r.left - 0.5 || t.right > r.right + 0.5)) continue;
             const tl = Math.max(t.left, clipLeft);
             const tr = Math.min(t.right, clipRight);
             if (tr - tl < 1) continue;

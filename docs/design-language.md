@@ -242,9 +242,9 @@ Every class works without React; the React components render exactly that markup
 | Lists | `Group` (`foot`), `Row` (swipe, actions, after, more, `endAction`, `check`, `toggle`, `selected`), `SectionHead` (count, info, action, total, fold), `MonthHead`, `DayHead`, `KeyValue` | `.ds-group`, `.ds-row`, `.ds-section`, `.ds-monthhead`, `.ds-dayhead`, `.ds-kv` |
 | Figures | `Amount`, `StatBand`, `Figure` (label, inline period, value), `Spark`, `Progress`, `Hero`, `useChartPalette` (canvas charts) | `.ds-amount`, `.ds-stats`, `.ds-figure`, `.ds-spark`, `.ds-progress`, `.ds-hero` |
 | Marks | `IconChip`, `Initials`, `Avatar`, `Badge`, `Status` (`pill`), `Stamp`, `Icon`, `CalendarLead`, `PageLead` | `.ds-ichip`, `.ds-initials`, `.ds-avatar`, `.ds-badge`, `.ds-status`, `.ds-stamp`, `.ds-datelead`, `.ds-pagelead` |
-| Input | `Button` (`variant="text"`), `ButtonRow`, `ButtonLink`, `TextAction`, `Field`, `FieldRow`, `TextArea`, `SelectField`, `Slider`, `Disclosure` + `DisclosureGroup`, `Segment` (inline), `ViewSwitch` (segment on a phone, text tabs beside the sidebar), `Search`, `ChipRow` + `Chip`, `Tabs` | `.ds-btn`, `.ds-buttonrow`, `.ds-field`, `.ds-fieldrow`, `.ds-segment`, `.ds-search`, `.ds-chips`, `.ds-tabs` |
+| Input | `Button` (`variant="text"`), `ButtonRow`, `ButtonLink`, `TextAction`, `IconButton` + `CloseButton`, `Field`, `FieldRow`, `TextArea`, `Select` (native, `bare`), `SelectField`, `ChoiceCards` (pictures), `Slider`, `Disclosure` + `DisclosureGroup`, `Segment` (inline), `ViewSwitch` (segment on a phone, text tabs beside the sidebar), `Search`, `ChipRow` (`wrap`, `single`) + `Chip`, `Tabs` | `.ds-btn`, `.ds-iconbtn`, `.ds-buttonrow`, `.ds-field`, `.ds-input`, `.ds-choices`, `.ds-fieldrow`, `.ds-segment`, `.ds-search`, `.ds-chips`, `.ds-tabs` |
 | Overlays | `Sheet` (`foot`: buttons stacked, or a `ButtonRow`), `ListSheet`, `ContextMenu`, `InfoTip`, `Toasts`, `ActionBar` | `.ds-sheet`, `.ds-menu`, `.ds-popover`, `.ds-toasts`, `.ds-actionbar` |
-| AI and states | `KiPlace`, `SuggestCard`, `EmptyState`, `Skeleton`, `SkeletonGroup`, `Prose` | `.ds-ki`, `.ds-suggest`, `.ds-empty`, `.ds-skel` |
+| AI and states | `KiPlace`, `SuggestCard`, `Banner` (a standing notice), `EmptyState`, `Skeleton`, `SkeletonGroup`, `Prose` | `.ds-ki`, `.ds-suggest`, `.ds-banner`, `.ds-empty`, `.ds-skel`, `.ds-footcol` (footer content on the column's edges) |
 
 Rules the components keep:
 
@@ -619,6 +619,28 @@ detail, supporting pane) https://developer.android.com/develop/adaptive-apps/gui
 Carbon data table row heights https://carbondesignsystem.com/components/data-table/style ;
 lists or tables https://design.procore.com/lists-vs-tables ; line length
 https://baymard.com/blog/line-length-readability .
+
+### Patterns
+
+Built from existing blocks, no component of their own:
+
+- **Sheet section, repeatable group**: `SectionHead` (an `IconButton` "remove" as `action` for
+  a repeated group) + `FieldRow` + a `ButtonRow` with a `TextAction` "add" under the last group;
+  sections in a sheet body keep the section gap, never a box inside the sheet's box.
+- **Panel with a head, row with a figure**: `SectionHead count action` + `Group`; `Row value
+  meta`.
+- **Task or option**: `Row check` is a task (struck through when done); `Row toggle` turns an
+  option on or off; `Row swipe` (`start`, `end`) adds swipe actions.
+- **Spacing**: the module spaces blocks by sibling margins (`--ds-group-gap`,
+  `--ds-section-to-group`); an app wrapper with its own margin or `gap` doubles them.
+- **Segment widths**: on a phone a plain segment sizes its options by their words; `small` and
+  `inline` options are equally wide.
+- **Token traps**: `--ds-size-full` is the pill radius (999px), not 100 %; `--ds-leading-N` is
+  the line height for type size N; `--ds-stroke-*` are unitless SVG stroke widths;
+  `--ds-duration-instant` is 1 ms, a press state also needs `transition: none`.
+- **CSS from JS**: `import './x.css'` cannot take `layer()`; wrap the file in `@layer legacy {}`.
+- **Logo**: a module icon keeps its strokes; `.ds-logo--fill` (or an `<svg>` without `ds-i`)
+  fills.
 
 ## App look over component tokens
 
