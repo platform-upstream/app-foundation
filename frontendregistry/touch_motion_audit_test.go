@@ -149,7 +149,7 @@ func TestPhoneAuditImports(t *testing.T) {
 	if !strings.Contains(ts, "await import('@axe-core/playwright')") {
 		t.Fatal("axe must be imported lazily")
 	}
-	for _, want := range []string{"width: 375, height: 667", "width: 390, height: 844", "serviceWorkers: 'block'", "hasTouch: true", "'wcag22aa'"} {
+	for _, want := range []string{"width: 375, height: 667", "width: 390, height: 844", "serviceWorkers: 'block'", "hasTouch: touch", "width: 820, height: 1180", "width: 2560, height: 1440, deviceScaleFactor: 1, touch: false", "'wcag22aa'"} {
 		if !strings.Contains(ts, want) {
 			t.Fatalf("phone-audit.ts lost %q", want)
 		}

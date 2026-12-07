@@ -10,6 +10,7 @@ import { BRAND_NAMES, BRAND_LOGOS, ROUTES, SCREEN_NAMES, routeTitle, routeIcon, 
 import { PaperHome, PaperList, PaperDetail, FinanceHome, FinanceList, FinanceDetail, OmniHome, OmniList, OmniDetail, AcmeHome, AcmeList, AcmeDetail, type HeroRef } from './screens/brands.js';
 import { FormScreen, SheetsScreen, StatesScreen } from './screens/situations.js';
 import { SettingsScreen } from './screens/settings.js';
+import { BenchList } from './screens/bench.js';
 import { LabVariants } from './screens/variants.js';
 
 const SCREENS: Record<BrandId, { home: (p: { open: () => void }) => ReactNode; list: (p: { open: () => void }) => ReactNode; detail: (p: { titleRef: HeroRef; actions?: ReactNode }) => ReactNode }> = {
@@ -101,9 +102,11 @@ export function App() {
   const kiButton = brand === 'omni' ? <Button variant="secondary" icon="sparkles" onClick={() => toast('KI fragen')}>KI</Button> : null;
   // Components, not calls: each screen keeps its own hooks.
   const { home: Home, list: List, detail: Detail } = SCREENS[brand];
+  // ?bench=1000: the list route shows that many rows (perf benchmark)
+  const bench = Math.min(5000, Number(new URLSearchParams(location.search).get('bench')) || 0);
   let body: ReactNode;
   if (route === 'home') body = <Home open={open} />;
-  else if (route === 'list') body = <List open={open} />;
+  else if (route === 'list') body = bench ? <BenchList count={bench} open={open} /> : <List open={open} />;
   // Desktop: the page's actions at the title block in the standard height (Hero), not at the window edge
   else if (route === 'detail') body = <Detail titleRef={heroRef} actions={desk ? detailActions : undefined} />;
   else if (route === 'form') body = <FormScreen />;

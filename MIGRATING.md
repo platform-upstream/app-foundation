@@ -381,6 +381,31 @@ the option off for the registry code may switch it on again.
     off-centre, anything past the window, columns more than 48 apart). An app's own copies of
     `double-scroll` and `glued-text` go. The phone audit's routes now add their `options` to the
     shared ones (`skip` and `platformRules` join, `ignore` widens) instead of replacing them.
+  - Phone audit on every size of the acceptance criteria: `viewports: ACCEPTANCE_VIEWPORTS`
+    (`phone-audit.ts`) runs the routes at 375 and 390, on the iPad at 820x1180 and 1180x820 and
+    on desktops with a mouse at 1440x900, 1920x1080 and 2560x1440 (`touch: false`: no touch, not
+    mobile, hover works; targets 24, inputs under 16 allowed, no touch swipe). `TABLET_VIEWPORTS`
+    and `DESKTOP_VIEWPORTS` alone exist too. `openProfileMenu` (`phone-audit-tests.ts`) opens the
+    profile menu as a route's `ready`: `{ path: '/', name: 'profile menu', ready: openProfileMenu }`.
+    The default stays the two phones; an app switches when it takes up this release.
+  - Performance audit: `e2e/foundation/perf-audit.ts` (module `phone-audit`). The app lists its
+    ways (a tab, a segment, an entry and Back) with a `ready` check; each runs 5 times at 4x CPU
+    in Chromium and the median meets the budget: first paint 100 ms (+30 %), no long task,
+    at most one style recalculation over half the DOM (trace), 3000 DOM elements. A way can
+    carry its own budget. Spec: `e2e/perf.spec.ts` with `perfAudit({ setup, steps })`; WebKit
+    skips it. The lab's benchmark is `?route=list&bench=1000` (`e2e/perf.spec.ts` there).
+  - Scroll memory (`pwa-shell`): `AppShell` keeps the scroll position of `.app-shell-main` per
+    history entry (a key in `history.state`, kept in sessionStorage) and restores it on Back and
+    Forward as soon as the content is tall enough (up to 1 s; a scroll, tap or key by the person
+    stops it). A push changes nothing (a tab with an address keeps its place). An app's own
+    scroll keeper for Back (Finance `useScrollKeeper` for Back/Forward) goes; `scrollMemory={false}`
+    turns it off. It patches `history.replaceState` so a router that replaces the state of the
+    same entry keeps the key.
+  - Glass is lighter: `--ds-raw-glass-filter` is `blur(8px) brightness(1.04)` (was 14 px with
+    `saturate(190%)`), the glass sheet's `blur(12px)` (was 22 px with `saturate(170%)`); cheaper
+    per scroll frame on a phone. Nothing to do.
+  - `useEntrance(ref, ready, { once: 'session' })` (`motion`) plays a list's entrance only with
+    the first view of the session; a list that rose on every page load (Paper `.rise`) uses it.
   - Side columns beside the wider sidebar: `PageLayout` puts its side column beside the main
     from a content width of 820 (`--ds-cq-aside`, was 800; 832 for `start`), so the main holds
     the narrowest table (date + title 200 + amount); a detail fills its reading column first

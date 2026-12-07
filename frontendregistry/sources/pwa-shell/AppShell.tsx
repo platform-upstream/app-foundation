@@ -1,6 +1,6 @@
 // Shared PWA shell mechanics (app-foundation registry module `pwa-shell`). Registry-owned: do not
 // edit in an application. Import ./shell.css before the application's own CSS.
-import { useEffect, useLayoutEffect, useRef, type ComponentPropsWithRef, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, type ComponentPropsWithRef, type ReactNode, type RefObject } from 'react';
 import { useNoShellRubberBand, useVisualViewport } from './viewport.js';
 
 export interface AppShellProps {
@@ -19,6 +19,9 @@ export interface AppShellProps {
   className?: string;
   /** Props for the scrolling <main>: id, tabIndex, ref, extra classes. */
   mainProps?: ComponentPropsWithRef<'main'>;
+  /** Keeps the scroll position of <main> per history entry and restores it on Back/Forward
+   *  (default true; see useScrollMemory). */
+  scrollMemory?: boolean;
   children: ReactNode;
 }
 
@@ -34,9 +37,11 @@ export interface AppShellProps {
  * `.app-shell-column[data-nav]` / `[data-footer]` while those slots render, and
  * `html[data-shell-statusbar]` with the apple-mobile-web-app-status-bar-style of the page.
  */
-export function AppShell({ topBar, nav, footer, sidebar, className, mainProps, children }: AppShellProps) {
+export function AppShell({ topBar, nav, footer, sidebar, className, mainProps, scrollMemory = true, children }: AppShellProps) {
   const keyboardOpen = useVisualViewport();
   useNoShellRubberBand();
+  const mainRef = useRef<HTMLElement | null>(null);
+  useScrollMemory(mainRef, scrollMemory);
   const navSlot = useRef<HTMLDivElement>(null);
   const footerSlot = useRef<HTMLDivElement>(null);
   const showNav = nav != null && !keyboardOpen;
@@ -47,13 +52,18 @@ export function AppShell({ topBar, nav, footer, sidebar, className, mainProps, c
 
   useLayoutEffect(markStatusBar, []);
 
-  const { className: mainClassName, ...main } = mainProps ?? {};
+  const { className: mainClassName, ref: outerRef, ...main } = mainProps ?? {};
+  const setMain = useCallback((el: HTMLElement | null) => {
+    mainRef.current = el;
+    if (typeof outerRef === 'function') outerRef(el);
+    else if (outerRef) (outerRef as { current: HTMLElement | null }).current = el;
+  }, [outerRef]);
   return (
     <div className={classes('app-shell', className)} data-sidebar={sidebar != null ? '' : undefined}>
       {sidebar}
       <div className="app-shell-column" data-nav={showNav ? '' : undefined} data-footer={showFooter ? '' : undefined}>
         {topBar}
-        <main {...main} className={classes('app-shell-main', mainClassName)}>
+        <main {...main} ref={setMain} className={classes('app-shell-main', mainClassName)}>
           {children}
         </main>
         {showFooter && <div ref={footerSlot} className="app-shell-footer">{footer}</div>}
@@ -65,6 +75,103 @@ export function AppShell({ topBar, nav, footer, sidebar, className, mainProps, c
       </div>
     </div>
   );
+}
+
+const SCROLL_KEY = '__dsScroll';
+const SCROLL_STORE = 'ds-scroll';
+let scrollSeq = 0;
+let replacePatched = false;
+
+/** The current history entry's key (written into history.state on first use). */
+function entryKey(): string {
+  const state: unknown = history.state;
+  const own = state && typeof state === 'object' ? (state as Record<string, unknown>)[SCROLL_KEY] : undefined;
+  if (typeof own === 'string') return own;
+  const key = `${Date.now().toString(36)}.${(scrollSeq++).toString(36)}`;
+  if (state == null || typeof state === 'object') {
+    try { history.replaceState({ ...(state as object | null), [SCROLL_KEY]: key }, ''); } catch { /* a frozen or cross-origin state: no memory */ }
+  }
+  return key;
+}
+
+/** A router that replaces the state of the same entry keeps the entry's key. */
+function patchReplaceState(): void {
+  if (replacePatched) return;
+  replacePatched = true;
+  const replace = history.replaceState.bind(history);
+  history.replaceState = (data: unknown, unused: string, url?: string | URL | null) => {
+    const current: unknown = history.state;
+    const key = current && typeof current === 'object' ? (current as Record<string, unknown>)[SCROLL_KEY] : undefined;
+    if (typeof key === 'string' && (data == null || (typeof data === 'object' && !(SCROLL_KEY in (data as object))))) data = { ...(data as object | null), [SCROLL_KEY]: key };
+    replace(data, unused, url);
+  };
+}
+
+function readStore(): Record<string, number> {
+  try { return JSON.parse(sessionStorage.getItem(SCROLL_STORE) ?? '{}') as Record<string, number>; } catch { return {}; }
+}
+
+/**
+ * Keeps the scroll position of the shell's <main> per history entry (key in history.state, kept in
+ * sessionStorage for a reload) and restores it on Back/Forward: every frame for up to 1 s, as soon
+ * as the new content is tall enough, until the user scrolls, taps or types. A push keeps whatever
+ * the application does (a tab with an address does not jump to the top). Router-neutral: it only
+ * reads popstate and history.state.
+ */
+export function useScrollMemory(ref: RefObject<HTMLElement | null>, enabled = true): void {
+  useEffect(() => {
+    const main = ref.current;
+    if (!enabled || !main || typeof history === 'undefined') return undefined;
+    patchReplaceState();
+    const store = readStore();
+    let frame = 0;
+    let saveFrame = 0;
+    let restoring = 0;
+    const save = () => {
+      saveFrame = 0;
+      store[entryKey()] = Math.round(main.scrollTop);
+      const keys = Object.keys(store);
+      for (const old of keys.slice(0, Math.max(0, keys.length - 100))) delete store[old];
+      try { sessionStorage.setItem(SCROLL_STORE, JSON.stringify(store)); } catch { /* storage full or off */ }
+    };
+    const onScroll = () => {
+      if (restoring) return;
+      if (!saveFrame) saveFrame = requestAnimationFrame(save);
+    };
+    const stop = () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      restoring = 0;
+    };
+    const restore = (target: number) => {
+      stop();
+      const start = performance.now();
+      restoring = 1;
+      const tick = () => {
+        const max = main.scrollHeight - main.clientHeight;
+        if (Math.abs(main.scrollTop - target) > 1 && max >= target - 1) main.scrollTop = target;
+        if (performance.now() - start < 1000) frame = requestAnimationFrame(tick);
+        else { stop(); save(); }
+      };
+      frame = requestAnimationFrame(tick);
+    };
+    const onPop = () => {
+      const target = store[entryKey()];
+      if (typeof target === 'number') restore(target);
+    };
+    const onUser = () => { if (restoring) { stop(); save(); } };
+    entryKey();
+    main.addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('popstate', onPop);
+    for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const) main.addEventListener(type, onUser, { passive: true });
+    return () => {
+      stop();
+      if (saveFrame) cancelAnimationFrame(saveFrame);
+      main.removeEventListener('scroll', onScroll);
+      removeEventListener('popstate', onPop);
+      for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const) main.removeEventListener(type, onUser);
+    };
+  }, [ref, enabled]);
 }
 
 /** The status bar style of the page as an attribute on <html> (shell.css reads it). */

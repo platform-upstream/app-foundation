@@ -14,6 +14,7 @@
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --strictPort",
     "test:matrix": "playwright test",
+    "test:perf": "LAB_PERF=1 playwright test e2e/perf.spec.ts --project=desktop-chromium-1440 --workers=1",
     "test:phone": "playwright test --project=iphone-402 --project=iphone-375 --project=iphone-320"
   },
   "dependencies": {

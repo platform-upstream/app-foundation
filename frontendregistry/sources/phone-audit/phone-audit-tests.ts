@@ -7,7 +7,12 @@
  *   phoneAudit({ setup: mockApi, routes: [{ path: '/' }, { path: '/settings' }] });
  *
  * One test per route and phone size (375x667, 390x844), then one reduced-motion test per route at
- * the last size. A failing test lists every finding; the findings are also attached as JSON. Every
+ * the last size. `viewports: ACCEPTANCE_VIEWPORTS` adds the iPad both ways and three desktops
+ * with a mouse (1440, 1920, 2560): there the target floor is 24, inputs may be under 16 and the
+ * touch swipe is left out. Every app audits its profile menu as one route:
+ *
+ *   { path: '/', name: 'profile menu', ready: openProfileMenu }
+ * A failing test lists every finding; the findings are also attached as JSON. Every
  * test is also an error gate: an uncaught exception, a console error or a failed request while the
  * route is open fails it (`allowErrors` accepts the application's documented noise, `skip` takes
  * `page-error`, `console-error`, `request-failed`).
@@ -15,6 +20,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
   PHONE_VIEWPORTS,
+  viewportFloors,
   auditPage,
   auditReducedMotion,
   formatFindings,
@@ -44,7 +50,7 @@ export interface PhoneAuditConfig extends AuditOptions {
   routes: PhoneRoute[];
   /** Fixtures for every route, before the route's own setup. */
   setup?: (page: Page) => Promise<void>;
-  /** Phone sizes; default PHONE_VIEWPORTS. */
+  /** Sizes; default PHONE_VIEWPORTS. ACCEPTANCE_VIEWPORTS adds iPad and desktop (see the head comment). */
   viewports?: readonly PhoneViewport[];
   /** Browser locale; default de-CH (long German words and ’ separators find the most breakage). */
   locale?: string;
@@ -64,6 +70,17 @@ async function open(page: Page, config: PhoneAuditConfig, route: PhoneRoute, set
   return () => errors().filter((finding) => !skip.has(finding.check));
 }
 
+/** Opens the profile menu (module `profile`): clicks the profile card in the sidebar, or the
+ *  compact one in the phone head, and waits until the menu is open and has stopped moving. */
+export async function openProfileMenu(page: Page): Promise<void> {
+  const card = page.locator('button.pf-card:visible').first();
+  await card.waitFor();
+  await card.click();
+  const menu = page.locator('dialog.pf-menu[open]');
+  await menu.waitFor();
+  await menu.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => undefined))));
+}
+
 async function report(findings: Finding[]): Promise<void> {
   await test.info().attach('phone-audit.json', { body: JSON.stringify(findings, null, 2), contentType: 'application/json' });
   expect(findings, formatFindings(findings)).toEqual([]);
@@ -81,9 +98,10 @@ export function phoneAudit(config: PhoneAuditConfig): void {
           const errors = await open(page, config, route, true);
           // A route's options add to the shared ones: skip and platformRules join, ignore widens
           const own = route.options ?? {};
+          const desktop = viewport.touch === false;
           const findings = await auditPage(page, {
-            ...shared, ...own,
-            skip: [...(shared.skip ?? []), ...(own.skip ?? [])],
+            ...viewportFloors(viewport), ...shared, ...own,
+            skip: [...(shared.skip ?? []), ...(own.skip ?? []), ...(desktop ? ['sideways-pan'] : [])],
             ignore: [shared.ignore, own.ignore].filter(Boolean).join(', ') || undefined,
             platformRules: [...(shared.platformRules ?? []), ...(own.platformRules ?? [])],
           });

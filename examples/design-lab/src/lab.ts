@@ -124,6 +124,9 @@ function write(s: LabState, push: boolean) {
   if (s.large) q.set('text', 'large');
   for (const k of Object.keys(VARIANTS) as VariantKey[]) if (s.v[k] !== VARIANTS[k][0]) q.set(k, s.v[k]);
   for (const k of Object.keys(VARIANT_ATTR) as (keyof typeof VARIANT_ATTR)[]) if (s.v[k] === VARIANTS[k][0] && s.set.has(k)) q.set(k, s.v[k]);
+  // The benchmark's row count stays across routes (perf test)
+  const bench = new URLSearchParams(location.search).get('bench');
+  if (bench) q.set('bench', bench);
   const url = `${location.pathname}?${q}`;
   // A state updater runs twice in StrictMode (dev): one history entry per change all the same
   if (!push) history.replaceState(null, '', url);

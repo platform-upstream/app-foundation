@@ -49,7 +49,7 @@
       "description": "Kid profiles in a game without a look: KidsProvider (de/en copy, the game's button classes), KidTiles (photos, \"+ Kind\" last, guest note, Bearbeiten, takeover banner), KidForm (name, optional 512px photo, the game's fields, remove), Adopt (guest kids after a sign-in), AccountActions, shrinkPhoto; backend: Go package kids."
     },
     "phone-audit": {
-      "description": "Playwright phone audit at 375x667 and 390x844 (touch): sideways pan, text and number overflow, 44px targets, 16px fields, 14px text, axe, autofocus, refetch layout shift, reduced motion, platform rules."
+      "description": "Playwright phone audit at 375x667 and 390x844 (touch; ACCEPTANCE_VIEWPORTS adds iPad 820/1180 and desktops 1440/1920/2560 with a mouse): sideways pan, text and number overflow, 44px targets, 16px fields, 14px text, axe, autofocus, refetch layout shift, reduced motion, platform rules; perf-audit.ts: ways at 4x CPU against a budget (first paint, long tasks, full style recalculations, DOM size)."
     },
     "design": {
       "description": "The shared design language (look-bearing, handbook 0006): tokens in four levels (brand, base, semantic, component; light and dark), components in @layer design.components, React building blocks and shell (large title, glass tab capsule, more sheet, sidebar), a kit page, design-check for app CI and phone-audit rules.",
@@ -103,6 +103,7 @@
     { "module": "kids", "source": "sources/kids/kids.css", "target": "src/foundation/kids.css" },
     { "module": "phone-audit", "source": "sources/phone-audit/phone-audit.ts", "target": "e2e/foundation/phone-audit.ts" },
     { "module": "phone-audit", "source": "sources/phone-audit/phone-audit-tests.ts", "target": "e2e/foundation/phone-audit-tests.ts" },
+    { "module": "phone-audit", "source": "sources/phone-audit/perf-audit.ts", "target": "e2e/foundation/perf-audit.ts" },
     { "module": "design", "source": "sources/design/tokens.css", "target": "src/foundation/design-tokens.css" },
     { "module": "design", "source": "sources/design/components.css", "target": "src/foundation/design.css" },
     { "module": "design", "source": "sources/design/design-core.ts", "target": "src/foundation/design-core.ts" },

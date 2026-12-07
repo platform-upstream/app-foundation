@@ -49,6 +49,8 @@ export interface PhoneViewport {
   width: number;
   height: number;
   deviceScaleFactor: number;
+  /** false: a desktop with mouse and hover (no touch, not mobile). Default true. */
+  touch?: boolean;
 }
 
 /** The smallest phone still in use (iPhone SE) and the common one (iPhone 12 to 16). */
@@ -57,13 +59,36 @@ export const PHONE_VIEWPORTS: readonly PhoneViewport[] = [
   { name: '390x844', width: 390, height: 844, deviceScaleFactor: 3 },
 ];
 
-/** Context options for a phone: touch, mobile viewport, no service worker (it would serve stale builds and hide routes). */
+/** iPad portrait and landscape, with touch. */
+export const TABLET_VIEWPORTS: readonly PhoneViewport[] = [
+  { name: '820x1180', width: 820, height: 1180, deviceScaleFactor: 2 },
+  { name: '1180x820', width: 1180, height: 820, deviceScaleFactor: 2 },
+];
+
+/** Desktops with a mouse: a laptop, a full-HD and a 27-inch screen. */
+export const DESKTOP_VIEWPORTS: readonly PhoneViewport[] = [
+  { name: '1440x900', width: 1440, height: 900, deviceScaleFactor: 2, touch: false },
+  { name: '1920x1080', width: 1920, height: 1080, deviceScaleFactor: 1, touch: false },
+  { name: '2560x1440', width: 2560, height: 1440, deviceScaleFactor: 1, touch: false },
+];
+
+/** Every size of the acceptance criteria: phones, iPad both ways, desktops. */
+export const ACCEPTANCE_VIEWPORTS: readonly PhoneViewport[] = [...PHONE_VIEWPORTS, ...TABLET_VIEWPORTS, ...DESKTOP_VIEWPORTS];
+
+/** Target and input-font floors for a viewport: 44 and 16 with touch; 24 (WCAG 2.5.8) and none with a mouse. */
+export function viewportFloors(viewport: PhoneViewport): Pick<AuditOptions, 'minTarget' | 'minInputFont'> {
+  return viewport.touch === false ? { minTarget: 24, minInputFont: 0 } : {};
+}
+
+/** Context options for a phone: touch, mobile viewport, no service worker (it would serve stale builds and hide routes).
+ *  A viewport with `touch: false` is a desktop: no touch, not mobile, hover works. */
 export function phoneContextOptions(viewport: PhoneViewport, extra: BrowserContextOptions = {}): BrowserContextOptions {
+  const touch = viewport.touch !== false;
   return {
     viewport: { width: viewport.width, height: viewport.height },
     deviceScaleFactor: viewport.deviceScaleFactor,
-    isMobile: true,
-    hasTouch: true,
+    isMobile: touch,
+    hasTouch: touch,
     serviceWorkers: 'block',
     locale: 'de-CH',
     ...extra,

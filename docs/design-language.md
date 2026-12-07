@@ -751,6 +751,104 @@ a phone, or links straight to the settings page.
 **Kit**: `<DesignKit logo={…} />` on a `/_kit` route shows every block, the app's palette, its
 contrast table and the box-over-page step (ΔL*), in light and dark.
 
+## Acceptance
+
+An app on this module is accepted when it meets the criteria below on every size: phones
+375x667 and 390x844, iPad 820x1180 and 1180x820, desktops 1440x900, 1920x1080 and 2560x1440
+(`ACCEPTANCE_VIEWPORTS`), in Chromium and WebKit, light and (where the app has it) dark, with
+demo data. Each criterion names its check: an audit rule (phone audit with `designAudit()`), an
+e2e building block, a budget (`perfAudit`) or, where no machine can judge it, a review question
+with the measurement the reviewer takes on a screenshot. An app's own exception to a rule
+(`ignore`, `skip`) needs a reason in its spec.
+
+Behaviour and speed
+
+1. Tab, segment and view switches are instant; no page transition, nothing shows through (head
+   and nav cover in every frame). Check: `ds-overlay`; lab `transitions.spec.ts` samples
+   `elementFromPoint` at 30, 70 and 110 ms; `perfAudit` first paint.
+2. At 4x CPU a tab or segment paints its content within 100 ms, no long task over 50 ms, at most
+   one style recalculation over half the DOM, at most 3000 DOM elements. Check: `perfAudit`
+   budget (fails the build); lab benchmark `?route=list&bench=1000`.
+3. No scroll jump: marking, filtering, switching views and row actions keep the position
+   (±2 px); Back restores it (±4 px). Check: `pwa-shell` scroll memory, lab `perf.spec.ts`;
+   review: `scrollTop` of `.app-shell-main` before and after each row action, ±2.
+4. Every button and link does something (an address, a dialog, a DOM change, a request). Review:
+   click every control of each main page once; count the ones without an effect (0).
+5. Menus, popovers and sheets: a second click on the trigger closes, as do Escape and a click
+   outside; nothing flickers. Check: the module's `Sheet`, `ContextMenu`, `ProfileMenu`
+   (lab tests); review for an app's own layer: the three ways, each closes in one action.
+6. Sheets and overlays are opaque, above every shell part, the page behind inert, no sideways
+   scroll, no rubber band without content to move. Check: `ds-no-glass`, `ds-overlay`,
+   `ds-overlay-scroll`, `ds-sheet-overflow`, `sideways-pan`.
+7. Motion only where it carries meaning (the sliding tab mark, a sheet), short; no entrance on
+   every page load. Check: `running-animation` under reduced motion; `useEntrance` with
+   `once: 'session'`; review: animations on a second visit of the same page (0).
+8. No console warning or error; errors appear as a sentence in the app's language, never as
+   browser or schema text. Check: the phone audit's error gate (`page-error`,
+   `console-error`, `request-failed`); review: the error states' wording.
+
+Spacing and alignment
+
+9. Nearness: a section head sits close to its own box (about 8), far from the box above (24 to
+   32). Check: `ds-section-proximity`.
+10. Hover and selection surfaces keep one visible inset to the box edge; a lead keeps the same
+    air left, top and bottom (±2); nothing moves when selected. Check: `ds-hover-radius`,
+    `ds-lead-air`, `ds-tab-shift`.
+11. One right content edge per panel: title actions, tables and boxes end there; only running
+    text may end earlier. Check: `ds-head-actions` (±2).
+12. Title actions centred on the title's first line, a section action on the head's line.
+    Check: `ds-head-actions`, lab "section heads are equally high".
+13. Actions side by side: at least 16 from text to text, surfaces never touch, the first action
+    flush with the text edge. Check: `ds-action-gap`.
+14. At most two left edges in a row; pills and chips in a row align. Check: `ds-page-margin`
+    (chips and tabs on the text edge); review: count the left edges per row (≤ 2).
+15. Columns of a multi-column page start level, first heads on one line, no unexplained
+    dividers. Main and side column form one block on wide screens: centred beside the sidebar
+    (±8), column gap ≤ 48, nothing past the window. Check: `ds-desktop-block` at 1920 and 2560;
+    review: the first heads' top edges (±2).
+16. No box with scrollbars both ways; content that fits does not scroll. Check:
+    `ds-double-scroll`, `ds-overlay-scroll`.
+17. A region that runs over sideways (a table, a matrix) shows it (an edge fade) and a mouse can
+    reach it (a scrollbar); wide content uses the full width, column heads without ellipsis.
+    Check: `Table` with `useTableReach` (`data-wide`), `.ds-page--wide`; review: column heads
+    whole at 1440.
+18. Forms: every field equally high (text, number, date, select), label above, help below and
+    left-aligned, no field wider than its container. Check: `ds-field-overflow`, lab "one
+    control height on a page"; review: field heights on the app's forms (equal ±1).
+19. Titles never overlap head buttons or pills, no title twice, no hyphenation in titles, no
+    word broken in a label (sidebar, menus, segments). Check: `ds-head-overlap`,
+    `ds-label-break`, `ds-sidebar-cut`, `ds-segment-cut`, `ds-glued-text`.
+
+Colour and hierarchy
+
+20. Data colours by meaning: income green, spending warm, neutral blue or grey; never by slot
+    number. Check: the tokens `--ds-color-data-positive|negative|neutral|muted` and the kit's
+    contrast table (≥ 3:1); review: charts read from the meaning tokens.
+21. One filled main action per region, secondary actions as text buttons; equals look equal;
+    buttons are never full width on a tablet or desktop. Check: lab "one button kind per
+    level"; review: filled buttons per region (≤ 1).
+22. At most two surface tones per screen; boxes white with a hairline; selection as a faint
+    brand tint without a ring; contrast AA. Check: `ds-contrast`; review: surface tones (≤ 2).
+23. Light, no dark sections; no glass capsule look. Check: `ds-no-glass`; review.
+
+Consistency between apps
+
+24. One shell, one page head, the same sheets, rows and switches from the module; an app's own
+    head or banner only with a reason. Check: `design-check` (no raw look values); review: own
+    chrome components (0 without a reason).
+25. The profile menu is slim and the same everywhere; settings live in one place (`/settings`).
+    Check: `profile` module; phone-audit route with `openProfileMenu` and `/settings` on every
+    size.
+26. The sidebar is wide enough for every entry without an ellipsis. Check: `ds-sidebar-cut`.
+27. A demo mode instead of disguise; only demo data in public. Review.
+
+Content
+
+28. List rows show a display name, not raw text; line 2 as grey text; a currency only when it
+    differs; the same leads; nothing important cut (wrap first, then shorten). Check:
+    `text-overflow`, `number-split`, `Row subtitleWrap`; review: rows at 320 with large text.
+29. Texts are concrete, without slogans, in the app's language with its number format. Review.
+
 ## The design lab and the device matrix
 
 `examples/design-lab/` is a real app built from `template` and the registry modules (`design`,
@@ -779,7 +877,7 @@ pnpm build              # static build with a relative base: dist/ runs from any
 ```
 
 The matrix (`playwright.config.ts`): WebKit iPhone 402×874, 375×667, 320×568; iPad 820×1180,
-1180×820, 1024×1366; Chromium 1440 and 1920; Firefox 1440. Every brand, route and theme passes the
+1180×820, 1024×1366; Chromium 1440, 1920 and 2560; Firefox 1440. `e2e/perf.spec.ts` holds the 1000-row benchmark and the scroll memory on Back. Every brand, route and theme passes the
 phone audit with the design rules (overlap, 44 px targets on touch, 8 px text inset, page margin,
 sideways overflow, AA contrast in light and dark, console errors, axe on one phone and one
 desktop), plus: the other tab bar for every brand, text +2, the system theme, reduced motion,

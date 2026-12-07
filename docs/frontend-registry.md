@@ -116,10 +116,12 @@ are a starting point, not a shared theme.
   `prefers-reduced-motion` query stay. Paper did it with a one-off PostCSS script; the registry
   ships none (it would add a Node dependency to a Go tool). Moving declarations to the end changes
   their cascade order: diff the result and check that no later rule meant to override them.
-- `phone-audit` (`e2e/foundation/phone-audit.ts`, `e2e/foundation/phone-audit-tests.ts`) is the
+- `phone-audit` (`e2e/foundation/phone-audit.ts`, `e2e/foundation/phone-audit-tests.ts`,
+  `e2e/foundation/perf-audit.ts`) is the
   phone check from Paper's overflow and pan scripts and Workbench's mobile spec, for Playwright.
   It opens each route at 375x667 and 390x844 (touch, `isMobile`, `serviceWorkers: 'block'`,
-  `de-CH`) and reports structured findings (`check`, `selector`, `detail`, `text`):
+  `de-CH`; `viewports: ACCEPTANCE_VIEWPORTS` adds the iPad both ways and desktops at 1440, 1920
+  and 2560 with a mouse, where targets are 24 and the touch swipe is left out) and reports structured findings (`check`, `selector`, `detail`, `text`):
   `page-overflow`, `wide-element`, `sideways-pan` (real CDP touch swipes at three heights, both
   ways: scroll, visual viewport, scroller, zoom or a history swipe), `text-overflow` (text outside
   its control; ellipsis and line clamp pass; visually hidden text such as `.sr-only` and
@@ -144,7 +146,10 @@ are a starting point, not a shared theme.
   `allowErrors(error) → boolean` takes out the app's documented noise (a preview its fixtures do
   not serve); `watchErrors(page, allow)` is the same gate for the app's own specs. `sideways-pan` and `layout-shift` need Chromium; elsewhere they report
   nothing. The app adds `@playwright/test` and `@axe-core/playwright` as devDependencies (or sets
-  `axe: false`), a Playwright config with its `baseURL` and server, and one spec it owns:
+  `axe: false`), a Playwright config with its `baseURL` and server, and one spec it owns.
+  `perfAudit({ setup, steps, budget })` (perf-audit.ts) measures ways through the app at 4x CPU
+  in Chromium, 5 runs, median against a budget (first paint 100 ms +30 %, no long task, at most
+  one style recalculation over half the DOM, 3000 DOM elements):
 
   ```ts
   // e2e/phone.spec.ts

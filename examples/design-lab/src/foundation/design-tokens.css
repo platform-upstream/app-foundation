@@ -396,8 +396,8 @@
       linear-gradient(140deg, light-dark(rgb(255 255 255 / 1), rgb(255 255 255 / 0.3)), light-dark(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.12)) 18%, light-dark(rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.03)) 40%, transparent 58%, light-dark(rgb(255 255 255 / 0.45), rgb(255 255 255 / 0.08)) 84%, light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.2))) border-box,
       linear-gradient(light-dark(rgb(0 0 0 / 0.13), rgb(0 0 0 / 0.5)), light-dark(rgb(0 0 0 / 0.13), rgb(0 0 0 / 0.5))) border-box;
     --ds-raw-lens-edge: inset 0 0 0 0.5px light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.1));
-    --ds-raw-glass-filter: blur(14px) saturate(190%) brightness(1.04);
-    --ds-raw-glass-filter-sheet: blur(22px) saturate(170%) brightness(1.04);
+    --ds-raw-glass-filter: blur(8px) brightness(1.04);           /* small radius, no saturate: cheaper per scroll frame (perf report 7) */
+    --ds-raw-glass-filter-sheet: blur(12px) brightness(1.04);
     --ds-raw-band-fade: linear-gradient(black calc(100% - 10px), rgb(0 0 0 / 0.6));
     --ds-raw-logo-angle: 160deg;
 
