@@ -472,6 +472,67 @@ export function designRules(ignore?: string): PlatformRule[] {
         const right = Math.max(...items.map((i) => i.getBoundingClientRect().right));
         if (Math.abs(edge - right) > 2) out.push({ check: name, selector: sel, text: title.textContent?.trim().slice(0, 40), detail: `actions end ${Math.round(right - edge)}px from the panel's right content edge` });
       }
+      // A section head's action (button, round button, segment, text action) on its title's line
+      for (const head of document.querySelectorAll<HTMLElement>('.ds-section')) {
+        const title = head.querySelector<HTMLElement>(':scope > h2');
+        const item = [...head.querySelectorAll<HTMLElement>(':scope > .ds-section__end > :is(.ds-btn, .ds-headbtn, .ds-segment, .ds-textaction)')].find((c) => c.checkVisibility());
+        if (!title || !item || head.closest(ignore) || !head.checkVisibility()) continue;
+        const ts = getComputedStyle(title);
+        const t = title.getBoundingClientRect();
+        const lineTop = t.top + parseFloat(ts.paddingTop);
+        const line = parseFloat(ts.lineHeight);
+        const a = item.getBoundingClientRect();
+        if (a.top >= lineTop + line) continue;
+        const off = (a.top + a.bottom) / 2 - (lineTop + line / 2);
+        if (Math.abs(off) > 2) out.push({ check: name, selector: '.ds-section__end', text: title.textContent?.trim().slice(0, 40), detail: `section action centred ${Math.round(off)}px off the title's line` });
+      }
+      return out;
+    }),
+    rule('ds-section-proximity', ({ name, ignore }) => {
+      // Nearness: a section head belongs to the box under it. Its title's text keeps about 8 to
+      // that box (at most 12, with a compact button), the box above keeps at least 20 and twice as
+      // much; a head is as high as --ds-section-head whatever it holds (an action with an icon, a
+      // sum, a fold, an info button), as long as its title is one line. Measured on the title's
+      // line boxes; an end that moved under the title is the head's last line.
+      const out: Finding[] = [];
+      const boxes = '.ds-group, .ds-kv, .ds-table-wrap, .ds-pane, .ds-disclosure, .ds-disclosures, .ds-ki, .ds-suggest, .ds-figure';
+      for (const head of document.querySelectorAll<HTMLElement>('.ds-section')) {
+        if (head.closest(ignore) || !head.checkVisibility()) continue;
+        const cs = getComputedStyle(head);
+        // A head drawn inside its box (--brand-head: inside) is the box's own top
+        if (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') continue;
+        const title = head.querySelector<HTMLElement>(':scope > h2');
+        if (!title) continue;
+        // The title's line boxes (not its glyphs: a display face overhangs its line)
+        const ts = getComputedStyle(title);
+        const t = title.getBoundingClientRect();
+        const line = parseFloat(ts.lineHeight);
+        const pad = parseFloat(ts.paddingBottom);
+        const text = { top: t.top + parseFloat(ts.paddingTop), bottom: t.bottom - pad, lines: 1 };
+        text.lines = Math.max(1, Math.round((text.bottom - text.top) / line));
+        // An end that moved under the title: its line is the head's last
+        const end = [...head.querySelectorAll<HTMLElement>(':scope > .ds-section__end')].find((e) => e.checkVisibility());
+        const er = end?.getBoundingClientRect();
+        const wrapped = !!er && er.top >= text.bottom - 1;
+        if (wrapped) text.bottom = Math.max(text.bottom, er!.bottom - (er!.height - line) / 2);
+        const label = title.textContent?.trim().slice(0, 40);
+        const want = line + parseFloat(ts.paddingTop) + pad;
+        const h = head.getBoundingClientRect();
+        if (text.lines === 1 && !wrapped && h.height > want + 1) out.push({ check: name, selector: '.ds-section', text: label, detail: `head ${Math.round(h.height)}px high, not ${Math.round(want)}` });
+        const next = head.nextElementSibling;
+        if (next?.matches(boxes) && next.checkVisibility()) {
+          const below = next.getBoundingClientRect().top - text.bottom;
+          if (below > 12 || below < 2) out.push({ check: name, selector: '.ds-section', text: label, detail: `title ${Math.round(below)}px from its box (about 8)` });
+          let prev = head.previousElementSibling;
+          if (!prev && head.parentElement?.matches('section')) prev = head.parentElement.previousElementSibling;
+          if (prev?.matches('section')) prev = prev.lastElementChild;
+          const pr = prev?.matches(boxes) && prev.checkVisibility() ? prev.getBoundingClientRect() : null;
+          if (pr && pr.bottom <= text.top) {
+            const above = text.top - pr.bottom;
+            if (above < 19.5 || above < 2 * below - 0.5) out.push({ check: name, selector: '.ds-section', text: label, detail: `box above ${Math.round(above)}px, own box ${Math.round(below)}px: the head reads as the upper box's` });
+          }
+        }
+      }
       return out;
     }),
     rule('ds-overlay', ({ name, ignore }) => {

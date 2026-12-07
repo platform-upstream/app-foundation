@@ -367,6 +367,8 @@ test.describe('top bar and detail head', () => {
     for (const text of ['normal', 'large'] as const) {
       for (const brand of ['paper', 'finance'] as const) {
         await open(page, `brand=${brand}&route=detail&theme=light${text === 'large' ? '&text=large' : ''}`);
+        // Room to scroll the title away, however short the demo detail is
+        await page.addStyleTag({ content: '.ds-content { padding-bottom: 100vh; }' });
         await page.locator('.app-shell-main').evaluate((m) => m.scrollTo(0, 600));
         await expect(page.locator('.ds-topbar')).toHaveAttribute('data-collapsed', '');
         const measure = () => page.evaluate(() => {
@@ -615,23 +617,84 @@ test.describe('layout', () => {
   });
 
   for (const brand of ['paper', 'finance', 'omni', 'acme']) {
-    test(`overview ${brand}: every section head keeps --ds-section-to-group to its box, with or without an action`, async ({ page }) => {
-      await open(page, `brand=${brand}&route=home&theme=light`);
-      const r = await page.evaluate(() => {
-        const want = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ds-section-to-group'));
-        const gaps: [string, number][] = [];
-        for (const h of document.querySelectorAll<HTMLElement>('.ds-section')) {
-          const next = h.nextElementSibling as HTMLElement | null;
-          if (!h.checkVisibility() || !next?.matches('.ds-group, .ds-kv')) continue;
-          // A head inside the box (Omni desktop) joins it: gap 0
-          const inside = getComputedStyle(h).backgroundColor !== 'rgba(0, 0, 0, 0)';
-          gaps.push([h.textContent ?? '', next.getBoundingClientRect().top - h.getBoundingClientRect().bottom - (inside ? 0 : want)]);
-        }
-        return gaps.filter(([, d]) => Math.abs(d) > 1);
-      });
-      expect(r).toEqual([]);
+    test(`overview ${brand}: nearness, the title's text --ds-section-to-group (8) from its box, every head --ds-section-head high whatever it holds; audit ds-section-proximity`, async ({ page }) => {
+      for (const route of ['home', 'list', 'detail', 'states', 'kit']) {
+        await open(page, `brand=${brand}&route=${route}&theme=light`);
+        const r = await page.evaluate(() => {
+          const root = getComputedStyle(document.documentElement);
+          const want = parseFloat(root.getPropertyValue('--ds-section-to-group'));
+          const air = parseFloat(root.getPropertyValue('--ds-section-action-air'));
+          const out: string[] = [];
+          const head = parseFloat(root.getPropertyValue('--ds-section-head'));
+          for (const h of document.querySelectorAll<HTMLElement>('.ds-section')) {
+            if (!h.checkVisibility()) continue;
+            const cs = getComputedStyle(h);
+            const title = h.querySelector<HTMLElement>(':scope > h2')!;
+            const ts = getComputedStyle(title);
+            const t = title.getBoundingClientRect();
+            const line = parseFloat(ts.lineHeight);
+            const textBottom = t.bottom - parseFloat(ts.paddingBottom);
+            const lines = Math.round((textBottom - t.top - parseFloat(ts.paddingTop)) / line);
+            const end = h.querySelector<HTMLElement>(':scope > .ds-section__end');
+            const beside = !end || end.getBoundingClientRect().top < textBottom - 1;
+            const hr = h.getBoundingClientRect();
+            // A one-line head is --ds-section-head high whatever it holds (inside a box: plus its 8 on top)
+            const inside = cs.backgroundColor !== 'rgba(0, 0, 0, 0)';
+            if (lines === 1 && beside && Math.abs(hr.height - head - (inside ? parseFloat(cs.paddingTop) : 0)) > 1) out.push(`${h.textContent}: head ${hr.height}`);
+            const next = h.nextElementSibling as HTMLElement | null;
+            if (!next?.matches('.ds-group, .ds-kv') || !beside) continue;
+            // A head inside the box (Omni desktop) joins it: no gap
+            if (inside) { if (Math.abs(next.getBoundingClientRect().top - hr.bottom) > 1) out.push(`${h.textContent}: inside, not joined`); continue; }
+            const below = next.getBoundingClientRect().top - textBottom;
+            const button = h.querySelector('.ds-section__end > :is(.ds-btn, .ds-headbtn, .ds-segment)');
+            // A text action's 44 target never reaches over the box: its head keeps at least the head's own air
+            const textaction = h.querySelector('.ds-section__end > .ds-textaction');
+            if (button) { if (next.getBoundingClientRect().top - button.getBoundingClientRect().bottom < air - 0.5) out.push(`${h.textContent}: button on the box`); }
+            else if (textaction) { if (below < want - 1 || below > Math.max(want, (head - line) / 2) + 1) out.push(`${h.textContent}: text ${Math.round(below)} from its box (text action)`); }
+            else if (Math.abs(below - want) > 1) out.push(`${h.textContent}: text ${Math.round(below)} from its box`);
+          }
+          return out;
+        });
+        expect(r, route).toEqual([]);
+      }
+      const found = await auditPage(page, designAudit({ axe: false, skip: ['tap-target', 'layout-shift', 'covered-target', 'ds-small-text', 'ds-text-inset', 'ds-contrast', 'ds-overlap', 'ds-page-margin', 'ds-overlay'] }));
+      expect(found.filter((f) => f.check === 'ds-section-proximity' || f.check === 'ds-head-actions')).toEqual([]);
     });
   }
+
+  test('audit ds-section-proximity finds a head nearer the box above than its own', async ({ page }) => {
+    await open(page, 'brand=paper&route=home&theme=light');
+    await page.addStyleTag({ content: '.ds-section { margin-top: 4px; margin-bottom: 24px; }' });
+    const found = (await auditPage(page, designAudit({ axe: false, skip: ['tap-target', 'layout-shift', 'covered-target', 'ds-small-text', 'ds-text-inset', 'ds-contrast', 'ds-overlap', 'ds-page-margin', 'ds-overlay'] }))).filter((f) => f.check === 'ds-section-proximity');
+    expect(found.length).toBeGreaterThan(0);
+  });
+
+  test('Stacks: sections stay whole, every column starts level at the top, columns end close (Omni and Finance overview)', async ({ page }, info) => {
+    test.skip(width(info) < 1200, 'columns beside the sidebar');
+    for (const [brand, w] of [['omni', 2560], ['finance', 2560], ['omni', 1920], ['finance', width(info)]] as const) {
+      await page.setViewportSize({ width: w, height: 1200 });
+      await open(page, `brand=${brand}&route=home&theme=light`);
+      const r = await page.evaluate(() => {
+        const box = document.querySelector<HTMLElement>('.ds-stacks')!;
+        const items = [...box.querySelectorAll<HTMLElement>(':scope > .ds-stacks__item')].map((i) => i.getBoundingClientRect());
+        const cols = new Map<number, DOMRect[]>();
+        for (const i of items) cols.set(Math.round(i.left), [...(cols.get(Math.round(i.left)) ?? []), i]);
+        const tops = [...cols.values()].map((c) => Math.min(...c.map((i) => i.top)));
+        const ends = [...cols.values()].map((c) => Math.max(...c.map((i) => i.bottom)));
+        // no overlap inside a column
+        const overlap = [...cols.values()].some((c) => c.sort((a, b) => a.top - b.top).some((i, n) => n > 0 && i.top < c[n - 1]!.bottom - 1));
+        const tallest = Math.max(...items.map((i) => i.height));
+        return { n: cols.size, tops, ends, overlap, tallest, placed: box.hasAttribute('data-placed') };
+      });
+      expect(r.overlap, `${brand} ${w}`).toBe(false);
+      if (r.n > 1) {
+        expect(r.placed).toBe(true);
+        expect(Math.max(...r.tops) - Math.min(...r.tops), `${brand} ${w}: tops level`).toBeLessThanOrEqual(1);
+        // greedy: no column ends later than another by more than its tallest block
+        expect(Math.max(...r.ends) - Math.min(...r.ends), `${brand} ${w}: columns end close`).toBeLessThanOrEqual(r.tallest + 1);
+      }
+    }
+  });
 
   for (const brand of ['paper', 'finance', 'omni', 'acme']) {
     test(`overview ${brand}: no cut meta line and no wrapped row title in the demo`, async ({ page }, info) => {

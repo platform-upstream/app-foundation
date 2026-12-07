@@ -237,7 +237,7 @@ Every class works without React; the React components render exactly that markup
 | Area | React | Classes |
 |---|---|---|
 | Shell | `TopBar` (tools, actions), `LargeTitle`, `useLargeTitle`, `PageProvider` + `PageHead` + `PageTopBar` + `PageFooter` (a head and foot the page renders), `Logo`, `HeadButton`, `TabBar`, `MoreSheet`, `Sidebar` (item `count` or `dot`), `SidebarProfile` | `.ds-topbar`, `.ds-largetitle`, `.ds-dock` + `.ds-tabbar` + `.ds-tab`, `.ds-sidebar` |
-| Page | `PageLayout` (main, aside, start, `variant="detail"`), `SplitView` (narrow, wide), `Table` (column `width`), `useBreakpoint` | `.ds-layout`, `.ds-split`, `.ds-cols`, `.ds-table`, `.ds-form-col`, `.ds-measure`, `.ds-stack`, `.ds-desk-only`, `.ds-phone-only` |
+| Page | `PageLayout` (main, aside, start, `variant="detail"`), `SplitView` (narrow, wide), `Stacks` (columns balanced by height), `Table` (column `width`), `useBreakpoint` | `.ds-layout`, `.ds-split`, `.ds-cols`, `.ds-table`, `.ds-form-col`, `.ds-measure`, `.ds-stack`, `.ds-desk-only`, `.ds-phone-only` |
 | Lists | `Group` (`foot`), `Row` (swipe, actions, after, more, `endAction`, `check`, `toggle`, `selected`), `SectionHead` (count, info, action, total, fold), `MonthHead`, `DayHead`, `KeyValue` | `.ds-group`, `.ds-row`, `.ds-section`, `.ds-monthhead`, `.ds-dayhead`, `.ds-kv` |
 | Figures | `Amount`, `StatBand`, `Figure` (label, inline period, value), `Spark`, `Progress`, `Hero`, `useChartPalette` (canvas charts) | `.ds-amount`, `.ds-stats`, `.ds-figure`, `.ds-spark`, `.ds-progress`, `.ds-hero` |
 | Marks | `IconChip`, `Initials`, `Avatar`, `Badge`, `Status` (`pill`), `Stamp`, `Icon`, `CalendarLead`, `PageLead` | `.ds-ichip`, `.ds-initials`, `.ds-avatar`, `.ds-badge`, `.ds-status`, `.ds-stamp`, `.ds-datelead`, `.ds-pagelead` |
@@ -371,16 +371,24 @@ Rules the components keep:
   start there; hover, pressed and focus are one inset surface over the whole entry (row, action
   line, end button), hover only with a mouse; a chevron only with `more` or `chevron`.
 - Section heads are as high as their compact action (`--ds-section-head` = `--ds-control-sm`: 36
-  on touch, 28 with a mouse) with or without one, and keep `--ds-section-to-group` (12) to their
-  box, so a head button never sits on the box. The head never wraps: the title takes the rest and
-  wraps inside itself, the end (count, sum, action) keeps its width; title, count and sum share a
+  on touch, 28 with a mouse) whatever they hold (an action with an icon, a sum in a display face,
+  a fold, an info button); everything in them is centred on the title line. Nearness: a head
+  belongs to the box under it. The title's text keeps `--ds-section-to-group` (8) to its box (a
+  head with a compact button at least `--ds-section-action-air`, 4, from button to box); the box
+  above keeps `--ds-section-gap` plus the head's own air (24 to 32 to the title). Audit
+  `ds-section-proximity` (title to its box at most 12, the box above at least 20 and twice that;
+  the head not taller than `--ds-section-head`). The title's line sits in the head's height, so a title on two lines keeps
+  the same air to its box; the end (sum, action) sits beside the first line and moves under the
+  title, right-aligned, only when it does not fit beside the title's longest word (no word is
+  squeezed); title, count and sum share a
   baseline. An action that does not fit beside title and count goes into the box's foot
   (`Group foot`: e.g. "Take as focus" filled and "Adjust" quiet, Omni today) or becomes a round
   `HeadButton`. The foot's buttons stand in one row by their words, from the text edge; on a
   phone (under 744) from the row padding, so a longer label keeps its room. A count
   never makes a head taller (regular and large). A filled button (`primary`, `ink`, `tinted`) in a section head is drawn as
   `secondary`: no main button in a head. A fold chevron follows the title, so the title stays on
-  the content edge.
+  the content edge. Inside the box (`--brand-head: inside`) every head is `--ds-section-head`
+  plus 8 high, the title 4 above its line's centre.
 - Row weights are tokens: `--ds-row-title-weight` (500), `--ds-row-title-weight-unread` (600),
   `--ds-row-subtitle-weight` and `--ds-row-meta-weight` (400); Omni sets 700 / 600.
 - Hover, chosen, focus (round 2): hover is a neutral 4 % (dark 6 %) surface, inset 4 on all four
@@ -545,8 +553,10 @@ measured against the current apps):
   column that is from about 1600; at 1440 the main column holds the boxes one under the other
   (most urgent first) and the side column stays beside it. A matrix test checks the demo
   overviews at every desktop width: no cut meta line, no wrapped row title. Boxes of different
-  height use `.ds-cols--flow` (flowing columns): each column stacks its boxes without the holes a
-  shared row height leaves (at most the group gap between two boxes).
+  height go in `Stacks` (columns balanced by height): each section (head and box) stays whole and
+  goes under the column that ends highest, every column starts level at the top, no hole under a
+  short box beside a tall one. `.ds-cols--flow` (CSS columns) is deprecated: the browser may break
+  a box at a column edge and start the next column lower.
 - **List and detail**: `SplitView` from 1024; `narrow` = list 440 (`--ds-split-list`, 480 from 2400) + detail (min 480; where that leaves the detail less than half, as on a 1024 iPad beside the sidebar, the list gives way), `wide` =
   `1fr : 1.12fr`. The detail is a box beside the list, the shown entry carries `selected`; below
   1024 the detail is a pushed page.

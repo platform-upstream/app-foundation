@@ -5,7 +5,7 @@ import { toast } from '../foundation/toast.js';
 import {
   Group, Row, SectionHead, StatBand, KiPlace, IconChip, Amount, Spark, Button, TextAction, Initials, ChipRow, Chip, Tabs,
   SuggestCard, MonthHead, DayHead, Status, Segment, Search, Hero, KeyValue, Progress, Field, ContextMenu, EmptyState,
-  useStoredToggle, Icon, registerIcons, CalendarLead, PageLead, Figure, ViewSwitch, Table, SplitView, PageLayout, useBreakpoint,
+  useStoredToggle, Icon, registerIcons, CalendarLead, PageLead, Figure, ViewSwitch, Table, SplitView, PageLayout, Stacks, useBreakpoint,
 } from '../foundation/Design.js';
 import { madeUpRows } from '../lab.js';
 
@@ -299,8 +299,9 @@ export function FinanceHome({ open }: ListProps) {
           {/* The AI's suggestion as in Paper: the main action filled, the second a clear text button */}
           <SuggestCard kind="Kategorie" from="Sonstiges" to="Mobilität › Bahn" source="2 Buchungen von Bahn"
             actions={<><Button variant="primary" size="small" onClick={() => toast('Übernommen')}>Übernehmen</Button><Button variant="text" size="small" onClick={() => toast('Ändern')}>Ändern</Button></>} />
-          {/* All account groups in columns: one beside the sidebar, more on a wide screen (no 1800 px list) */}
-          <div className="ds-cols">
+          {/* All account groups in columns balanced by height: one beside the sidebar, more on a
+              wide screen (no 1800 px list), every column level at the top */}
+          <Stacks>
           <section>
             <SectionHead title="Alltagskonten" action={<TextAction icon="check" onClick={() => toast('Alle gelesen')}>Alle gelesen</TextAction>} total={<Amount value={10816} decimals={0} />} />
             <Group>
@@ -331,7 +332,7 @@ export function FinanceHome({ open }: ListProps) {
               <Row title="Autokredit Beispiel" subtitle="noch 31 Raten" lead={<IconChip icon="fuel" color="neutral" size="md" />} value={<Amount value={-12400} decimals={0} />} onClick={open} />
             </Group>
           </section>
-          </div>
+          </Stacks>
         </>}
         aside={<>
           <section>
@@ -606,9 +607,10 @@ export function OmniHome({ open }: ListProps) {
       </>}
       main={<>
         <OmniFilter value={area} onChange={setArea} />
-        {/* All blocks in flowing columns: each column stacks on its own (no hole under a short
-            block beside a tall one), one on a phone, more on a wide screen */}
-        <div className="ds-cols ds-cols--flow">
+        {/* All blocks in columns balanced by height: each section stays whole and goes under the
+            column that ends highest (no hole under a short block beside a tall one, every column
+            level at the top), one on a phone, more on a wide screen */}
+        <Stacks>
         {review.length > 0 && (
           <section>
             <SectionHead title="Rückblick KW 49" count={`${review.length} offen`} action={<Button variant="secondary" size="small" onClick={() => toast('Durchgehen')}>Durchgehen</Button>} />
@@ -666,7 +668,7 @@ export function OmniHome({ open }: ListProps) {
               <Row title="Mail-Sortierer" subtitle="7 Mails als Vorschlag abgelegt" lead={<IconChip icon="mail" color="neutral" />} meta="07:30" onClick={open} />
             </Group>
           </section>
-        </div>
+        </Stacks>
       </>} />
   );
 }

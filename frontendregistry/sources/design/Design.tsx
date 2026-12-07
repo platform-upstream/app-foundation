@@ -3,6 +3,7 @@
 // classes of design.css and hold no look values: sizes, colours and timing are tokens. Copy is the
 // app's: every visible or accessible word comes in as a prop.
 import {
+  Children,
   Fragment,
   forwardRef,
   isValidElement,
@@ -1768,6 +1769,66 @@ export function PageLayout({ main, aside, extra, start, variant = 'overview', cl
       <div className="ds-layout__main">{main}</div>
       {aside != null && <aside className="ds-layout__aside">{aside}</aside>}
       {extra != null && variant === 'detail' && <div className="ds-layout__extra">{extra}</div>}
+    </div>
+  );
+}
+
+/** Where each block of `Stacks` goes: its column (1-based) and its top in px. */
+export interface StackPlace { col: number; top: number; span: number }
+
+/** Places blocks of the given heights in `columns` stacks: each block goes under the stack that
+ *  ends highest so far (reading order stays left to right, top to bottom; no stack runs long while
+ *  another is short). Pure, for tests and for apps that place blocks of their own. */
+export function placeStacks(heights: readonly number[], columns: number, gap: number): StackPlace[] {
+  const ends = Array.from({ length: Math.max(1, columns) }, () => 0);
+  return heights.map((h) => {
+    let col = 0;
+    for (let i = 1; i < ends.length; i++) if (ends[i]! < ends[col]! - 1) col = i;
+    // Whole pixels: grid lines take integers (a fraction drops the placement)
+    const top = ends[col]!;
+    const span = Math.max(1, Math.ceil(h));
+    ends[col] = top + span + Math.round(gap);
+    return { col: col + 1, top, span };
+  });
+}
+
+/** Columns of boxes balanced by height: as many columns as keep `--ds-cols-min` (420), each
+ *  child (a section: head and its box) stays whole and goes under the column that ends highest,
+ *  so all columns start level at the top and end close together. Instead of `.ds-cols--flow`
+ *  (CSS columns split a box at the column break and start the next column lower). One column on
+ *  a phone, a tablet and a narrow content: then the children simply stack. The children keep
+ *  their DOM place (no remount when the columns change): the placement is grid lines. */
+export function Stacks({ children, className, label }: { children: ReactNode; className?: string; label?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [place, setPlace] = useState<StackPlace[] | null>(null);
+  const count = Children.toArray(children).length;
+  useLayoutEffect(() => {
+    const box = ref.current;
+    if (!box) return;
+    let frame = 0;
+    const measure = () => {
+      const cs = getComputedStyle(box);
+      const min = parseFloat(cs.getPropertyValue('--ds-cols-min')) || 1;
+      const gap = parseFloat(cs.columnGap) || 0;
+      const rowGap = parseFloat(cs.getPropertyValue('--ds-group-gap')) || 0;
+      const columns = Math.max(1, Math.floor((box.clientWidth + gap) / (min + gap)));
+      const kids = [...box.children] as HTMLElement[];
+      const next = columns < 2 ? null : placeStacks(kids.map((k) => k.getBoundingClientRect().height), columns, rowGap);
+      box.style.setProperty('--ds-stacks', String(columns));
+      setPlace((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+    };
+    const ro = new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(measure); });
+    ro.observe(box);
+    for (const k of box.children) ro.observe(k);
+    measure();
+    return () => { ro.disconnect(); cancelAnimationFrame(frame); };
+  }, [count]);
+  return (
+    <div ref={ref} className={cx('ds-cols', 'ds-stacks', className)} data-placed={place ? '' : undefined} aria-label={label} role={label ? 'group' : undefined}>
+      {Children.toArray(children).map((child, i) => {
+        const p = place?.[i];
+        return <div key={isValidElement(child) && child.key != null ? child.key : i} className="ds-stacks__item" style={p ? ({ '--ds-stack-col': p.col, '--ds-stack-top': p.top + 1, '--ds-stack-span': p.span } as Vars) : undefined}>{child}</div>;
+      })}
     </div>
   );
 }

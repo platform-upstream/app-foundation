@@ -870,7 +870,9 @@
     --ds-group-ring: 0 0 0 var(--ds-border-box) var(--ds-color-line-box), var(--ds-box-shadow); /* flat: a line round the box (raised: and a faint shadow) */
     --ds-group-gap: var(--ds-space-24);     /* box to the next head or box (soft: 32) */
     --ds-section-head: var(--ds-control-sm); /* a section head is as high as its compact action (36 touch, 28 mouse), with or without one */
-    --ds-section-to-group: var(--ds-space-12); /* head (and its action) to the box: at least 12 */
+    --ds-section-to-group: var(--ds-space-8); /* nearness: the head's text to its own box (visible air) */
+    --ds-section-action-air: var(--ds-space-4); /* a head's compact button to its box, at least */
+    --ds-section-line: var(--ds-leading-14);  /* the head's title line */
     --ds-section-color: var(--ds-color-text);
     --ds-section-size: var(--ds-type-16);
     --ds-section-weight: var(--ds-weight-semibold);

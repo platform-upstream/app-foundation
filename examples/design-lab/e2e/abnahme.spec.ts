@@ -101,7 +101,7 @@ test.describe('P1', () => {
     for (const w of sizes) {
       await page.setViewportSize({ width: w, height: 1200 });
       await open(page, 'brand=omni&route=home&theme=light');
-      const cols = await page.$$eval('.ds-cols--flow > *', (els) => {
+      const cols = await page.$$eval('.ds-stacks > .ds-stacks__item', (els) => {
         const by = new Map<number, { top: number; bottom: number }[]>();
         for (const e of els) {
           const r = e.getBoundingClientRect();

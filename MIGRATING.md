@@ -273,6 +273,27 @@ the option off for the registry code may switch it on again.
     actions that end more than 2 px from the panel's content edge (a page head: its content's
     boxes, columns, split and tabs; a detail head: its column). Round head buttons are exempt
     from the edge (their icon is the edge).
+  - Section heads, nearness: everything in a head is centred on the title line, and a head is
+    `--ds-section-head` high whatever it holds (a `TextAction` with an icon made it 41, a fold or
+    a sum in a display face 39–44). `--ds-section-to-group` is now the visible air from the
+    title's text to its own box, 8 (was a 12 margin under a 36 head, about 28 visible, so a head
+    read as the box above's); a head with a compact button keeps at least
+    `--ds-section-action-air` (4) from button to box. New token `--ds-section-line` (the title
+    line; `SectionHead large` sets 22). Heads inside the box (`--brand-head: inside`) are one
+    height, `--ds-section-head` + 8. An app's own bridge (Finance `.fin-accounts`:
+    `--ds-section-to-group: 0`, centred head and fold) goes. New audit rule
+    `ds-section-proximity`: title to its box more than 12, the box above less than 20 or less than
+    twice that, or a one-line head taller than `--ds-section-head`. `ds-head-actions` now also
+    checks a section head's action on the title's line (±2). The head's end no longer squeezes
+    the title: when it does not fit beside the title's longest word it moves under the title,
+    right-aligned (it used to shrink the title into a column of broken words at 320).
+  - `Stacks` (new): columns of sections balanced by height. As many columns as keep
+    `--ds-cols-min`, each child (head and box) stays whole and goes under the column that ends
+    highest, all columns start level at the top; one column on a phone. Replaces
+    `.ds-cols--flow` (CSS columns broke a box at the column edge and started the next column
+    lower; it stays for now, deprecated). `placeStacks(heights, columns, gap)` is the placement
+    without React. Finance's overview stacks (`.fin-accounts` with two stacks by rows) move to
+    `<Stacks>{sections}</Stacks>`.
   - Phone audit: `designAudit({ ignore })` now leaves the ignored elements out of the `ds-*` rules
     too (an initial in a small circle of the app's own).
   - Breakpoints: an app's own breakpoints for "the shell has a sidebar" move to 900 (or

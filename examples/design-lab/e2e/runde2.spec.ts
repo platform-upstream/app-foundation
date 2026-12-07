@@ -239,7 +239,7 @@ test.describe('selection', () => {
 });
 
 test.describe('section heads', () => {
-  test('a head action is compact, on the title line, at least 12 above its box; the head never wraps (320–402, text +2)', async ({ page }, info) => {
+  test('a head action is compact, on the title line, at least --ds-section-action-air above its box; an end that does not fit moves under the title, right-aligned (320–402, text +2)', async ({ page }, info) => {
     for (const q of ['brand=paper&route=home', 'brand=paper&route=states', 'brand=omni&route=home', 'brand=paper&route=home&text=large']) {
       await open(page, `${q}&theme=light`);
       const heads = await page.$$eval('.ds-section', (hs) => hs.filter((h) => h.checkVisibility()).map((h) => {
@@ -248,15 +248,18 @@ test.describe('section heads', () => {
         while (box && !box.checkVisibility()) box = box.nextElementSibling;
         const t = h.querySelector('h2')!.getBoundingClientRect();
         const end = h.querySelector('.ds-section__end')?.getBoundingClientRect();
-        return {
+        const air = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ds-section-action-air'));
+        const head = h.getBoundingClientRect();
+        const endEl = h.querySelector('.ds-section__end');
+        return { air, right: head.right - (endEl ? parseFloat(getComputedStyle(endEl).marginRight) : 0),
           act: act ? { top: act.getBoundingClientRect().top, bottom: act.getBoundingClientRect().bottom, h: act.getBoundingClientRect().height, primary: /primary|ink/.test(act.className) ? getComputedStyle(act).backgroundColor : null } : null,
           boxTop: box ? box.getBoundingClientRect().top : null, title: t, end, inside: document.documentElement.getAttribute('data-ds-head') === 'inside',
         };
       }));
       for (const h of heads) {
-        if (h.end) expect(h.end.top, `${q}: the end stays on the title's line`).toBeLessThan(h.title.bottom);
+        if (h.end && h.end.top >= h.title.bottom - 1) expect(Math.abs(h.end.right - h.right), `${q}: an end under the title stays right-aligned`).toBeLessThanOrEqual(1);
         if (!h.act || h.boxTop == null || h.inside) continue;
-        expect(h.boxTop - h.act.bottom, `${q}: head button to box`).toBeGreaterThanOrEqual(11.5);
+        expect(h.boxTop - h.act.bottom, `${q}: head button to box`).toBeGreaterThanOrEqual(h.air - 0.5);
         expect(h.act.h).toBeLessThanOrEqual(touch(info) ? 36.5 : 28.5);
       }
     }

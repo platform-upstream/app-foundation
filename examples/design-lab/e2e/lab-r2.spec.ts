@@ -201,7 +201,7 @@ test.describe('wide screens', () => {
     await open(page, 'brand=paper&route=home&theme=light');
     expect(await page.locator('.ds-layout__main .ds-cols > section').count()).toBeGreaterThanOrEqual(4);
     await open(page, 'brand=finance&route=home&theme=light');
-    expect(await page.locator('.ds-layout__main .ds-cols > section').count()).toBeGreaterThanOrEqual(3);
+    expect(await page.locator('.ds-layout__main .ds-cols > .ds-stacks__item > section').count()).toBeGreaterThanOrEqual(3);
   });
 
   test('from 1920: the overviews, states and sheets put their lists in columns (no list over 1220)', async ({ page }, info) => {
