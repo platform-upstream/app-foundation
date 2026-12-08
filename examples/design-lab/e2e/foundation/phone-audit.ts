@@ -905,10 +905,11 @@ export async function openProfileMenu(page: Page): Promise<void> {
       const hit = document.elementFromPoint(x, y);
       return !!hit && (hit === el || el.contains(hit));
     };
+    // 1-based: waitForFunction waits while the value is falsy, and 0 is the first card
     const i = cards.findIndex(reachable);
-    return i < 0 ? null : i;
+    return i < 0 ? null : i + 1;
   }).then((handle) => handle.jsonValue() as Promise<number>);
-  const card = page.locator('.pf-card:is(button, a)').nth(index);
+  const card = page.locator('.pf-card:is(button, a)').nth(index - 1);
   if (await card.evaluate((el) => el.tagName === 'A')) {
     await card.click();
     await page.locator('a.pf-card[aria-current="page"]:visible').first().waitFor();

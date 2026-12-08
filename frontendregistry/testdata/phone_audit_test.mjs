@@ -180,6 +180,10 @@ document.getElementById('copy').onclick = () => { throw new Error('the copy was 
   await audit.openRoute(page, '/');
   await audit.openProfileMenu(page);
   assert.ok(await page.locator('dialog.pf-menu[open]').count(), 'openProfileMenu opens the menu through the reachable card');
+  // The reachable card first in the document (index 0) is found too
+  await page.evaluate(() => { document.querySelector('dialog').close(); document.querySelector('header').remove(); });
+  await audit.openProfileMenu(page);
+  assert.ok(await page.locator('dialog.pf-menu[open]').count(), 'openProfileMenu takes the first card when it is reachable');
   await context.close();
 }
 
