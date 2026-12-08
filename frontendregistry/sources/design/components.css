@@ -1721,3 +1721,47 @@
     .ds-inspector__grab { display: none; }
   }
 }
+
+@layer design.components {
+  /* ================= v1.24: app blocks, split detail scroller, media tiles, lightbox, action tiles ================= */
+  /* App blocks in the content: one gap between them, as between the module's own blocks */
+  .ds-flow > * + * { margin-top: var(--ds-group-gap); }
+  .ds-flow > .ds-section + * { margin-top: var(--ds-space-0); }
+  /* Split with its own detail scroller and a foot at the detail's bottom */
+  .ds-split__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-action-gap); margin-top: var(--ds-space-16); }
+  @media (width >= 1024px) {
+    .ds-split--scroll > .ds-split__detail { display: flex; flex-direction: column; max-height: calc(100dvh - var(--ds-sticky-top) - 2 * var(--ds-space-12)); padding: var(--ds-space-0); overflow: hidden; }
+    .ds-split--scroll > .ds-split__detail:not([data-alone]) { display: none; }
+    .ds-split--scroll > .ds-split__detail[data-alone], .ds-split--scroll:not(:has(> .ds-split__detail[data-alone])) > .ds-split__detail { display: flex; }
+    .ds-split--scroll .ds-split__scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--ds-space-16) var(--ds-space-20) var(--ds-space-20); }
+    .ds-split--scroll .ds-split__foot { flex: none; margin: var(--ds-space-0); padding: var(--ds-space-12) var(--ds-space-20); box-shadow: inset 0 var(--ds-border-hair) 0 var(--ds-color-line); }
+  }
+  /* Media tile: the cover in its ratio, the title (two lines) and a muted line under it */
+  .ds-media { display: flex; flex-direction: column; gap: var(--ds-space-2); min-width: 0; color: inherit; text-align: start; text-decoration: none; border-radius: var(--ds-media-radius); }
+  .ds-media__art { position: relative; display: block; overflow: hidden; aspect-ratio: var(--ds-media-ratio); margin-bottom: var(--ds-space-6); border-radius: var(--ds-media-radius); background: var(--ds-color-bg-fill); box-shadow: inset 0 0 0 var(--ds-border-hair) var(--ds-color-line); }
+  .ds-media__art > :is(img, svg, canvas) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .ds-media__art--round { border-radius: var(--ds-radius-round); }
+  .ds-media__badge { position: absolute; top: var(--ds-space-6); right: var(--ds-space-6); padding: var(--ds-space-0) var(--ds-space-6); border-radius: var(--ds-radius-full); background: var(--ds-color-bg-raised); color: var(--ds-color-text); font-size: var(--ds-type-12); font-weight: var(--ds-weight-semibold); line-height: var(--ds-leading-14); box-shadow: var(--ds-shadow-switch); }
+  .ds-media__title { display: -webkit-box; overflow: hidden; font-size: var(--ds-type-14); line-height: var(--ds-leading-14); font-weight: var(--ds-weight-semibold); overflow-wrap: break-word; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .ds-media__sub { overflow: hidden; font-size: var(--ds-type-14); line-height: var(--ds-leading-14); color: var(--ds-color-text-muted); white-space: nowrap; text-overflow: ellipsis; }
+  :is(a, button).ds-media:active { background: var(--ds-color-bg-pressed); }
+  .ds-shelf { --edge-fade-end: var(--ds-space-32); display: grid; grid-auto-flow: column; grid-auto-columns: var(--ds-media-shelf-tile); gap: var(--ds-space-12); margin: var(--ds-space-0) calc(-1 * var(--ds-page-margin)); padding: var(--ds-space-0) var(--ds-page-margin); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--ds-page-margin); scrollbar-width: none; list-style: none; }
+  .ds-shelf > li { scroll-snap-align: start; min-width: 0; }
+  .ds-tilegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--ds-media-tile-min), 1fr)); gap: var(--ds-space-16) var(--ds-space-12); margin: 0; padding: 0; list-style: none; }
+  .ds-tilegrid > li { min-width: 0; }
+  /* Lightbox: the picture as large as fits over a scrim */
+  dialog.ds-lightbox { box-sizing: border-box; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: calc(env(safe-area-inset-top, 0px) + var(--ds-lightbox-top)) var(--ds-space-16) calc(env(safe-area-inset-bottom, 0px) + var(--ds-space-16)); border: 0; background: transparent; }
+  dialog.ds-lightbox::backdrop { background: var(--ds-color-scrim-strong); }
+  .ds-lightbox__figure { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--ds-space-12); height: 100%; margin: 0; }
+  .ds-lightbox__figure > img { min-height: 0; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: var(--ds-radius-surface); }
+  .ds-lightbox__figure > figcaption { padding: var(--ds-space-6) var(--ds-space-12); border-radius: var(--ds-radius-control); background: var(--ds-color-bg-raised); color: var(--ds-color-text); font-size: var(--ds-type-14); text-align: center; }
+  .ds-lightbox__close { position: absolute; top: calc(env(safe-area-inset-top, 0px) + var(--ds-space-8)); right: var(--ds-space-12); }
+  /* Action tiles: one-tap entries, buttons in a grid */
+  .ds-actiontiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--ds-actiontile-min), 1fr)); gap: var(--ds-space-8); }
+  .ds-actiontile { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ds-space-2); min-width: 0; min-height: var(--ds-target); padding: var(--ds-space-12); border-radius: var(--ds-radius-surface); background: var(--ds-group-bg); box-shadow: var(--ds-group-ring); color: var(--ds-color-text); text-align: start; }
+  .ds-actiontile__icon { color: var(--ds-color-text-accent); margin-bottom: var(--ds-space-4); }
+  .ds-actiontile__title { font-size: var(--ds-type-16); line-height: var(--ds-leading-17); font-weight: var(--ds-weight-semibold); overflow-wrap: break-word; }
+  .ds-actiontile__numbers { font-family: var(--ds-font-numeric); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); color: var(--ds-color-text-muted); font-variant-numeric: tabular-nums; }
+  .ds-actiontile:active { background: var(--ds-color-bg-pressed); }
+  .ds-actiontile:disabled { opacity: var(--ds-ratio-disabled); }
+}

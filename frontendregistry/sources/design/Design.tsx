@@ -52,6 +52,7 @@ import {
   type Breakpoint,
   type ChartPalette,
 } from './design-core.js';
+import { createPortal } from 'react-dom';
 import { useScrollEdges } from './scroll-edges.js';
 import { useSheet, useSheetDrag } from './useSheet.js';
 import { ToastRegion } from './ToastRegion.js';
@@ -2188,11 +2189,118 @@ export function Table<R>({ columns, rows, rowKey, label, onRow, className }: { c
 /** List and detail side by side from the split breakpoint; below it the list alone, or the detail
  *  alone when `detailOnly` (the app's route opened one entry). `narrow`: a 380 list and the detail
  *  (mail, documents); `wide`: 1fr to 1.12fr for rich rows (Omni inbox). */
-export function SplitView({ list, detail, detailOnly, label, variant = 'narrow', className }: { list: ReactNode; detail: ReactNode; detailOnly?: boolean; label?: string; variant?: 'narrow' | 'wide'; className?: string }) {
+/** `detailScroll`: from the split on, the detail scrolls in its own box (as high as the window
+ *  below the sticky edge) beside a long list, for long reading views; `detailFoot` stays at its
+ *  bottom (the actions on what is read). Below the split the detail is a page as before, the foot
+ *  after it. */
+export function SplitView({ list, detail, detailOnly, label, variant = 'narrow', detailScroll, detailFoot, className }: { list: ReactNode; detail: ReactNode; detailOnly?: boolean; label?: string; variant?: 'narrow' | 'wide'; detailScroll?: boolean; detailFoot?: ReactNode; className?: string }) {
   return (
-    <div className={cx('ds-split', variant === 'wide' && 'ds-split--wide', className)}>
+    <div className={cx('ds-split', variant === 'wide' && 'ds-split--wide', detailScroll && 'ds-split--scroll', className)}>
       <div className="ds-split__list">{list}</div>
-      <section className="ds-split__detail" aria-label={label} data-alone={detailOnly ? '' : undefined}>{detail}</section>
+      <section className="ds-split__detail" aria-label={label} data-alone={detailOnly ? '' : undefined}>
+        {detailScroll || detailFoot != null ? <><div className="ds-split__scroll">{detail}</div>{detailFoot != null && <div className="ds-split__foot">{detailFoot}</div>}</> : detail}
+      </section>
+    </div>
+  );
+}
+
+// ================================================================ Media tiles, shelf, lightbox
+
+export interface MediaTileProps {
+  /** The picture (an <img>, a cover); `ratio` its shape (1 square, 16/9, 2/3 a poster). */
+  art: ReactNode;
+  title: ReactNode;
+  subtitle?: ReactNode;
+  ratio?: number;
+  /** A round picture (a person, an artist). */
+  round?: boolean;
+  /** A small mark on the picture's corner (a count, "neu"): text, on its own surface. */
+  badge?: ReactNode;
+  href?: string;
+  onClick?: () => void;
+  link?: TabsLink;
+  className?: string;
+}
+
+/** A picture with its title under it (an album, a book, a film): a link or a button as a whole. */
+export function MediaTile({ art, title, subtitle, ratio, round, badge, href, onClick, link, className }: MediaTileProps) {
+  const style: Vars | undefined = ratio ? { '--ds-media-ratio': ratio } : undefined;
+  const inner = (
+    <>
+      <span className={cx('ds-media__art', round && 'ds-media__art--round')} style={style}>{art}{badge != null && <span className="ds-media__badge">{badge}</span>}</span>
+      <span className="ds-media__title">{title}</span>
+      {subtitle != null && <span className="ds-media__sub">{subtitle}</span>}
+    </>
+  );
+  const cls = cx('ds-media', className);
+  if (href != null) return link ? <>{link({ href, className: cls, children: inner, onClick })}</> : <a href={href} className={cls} onClick={onClick}>{inner}</a>;
+  if (onClick) return <button type="button" className={cls} onClick={onClick}>{inner}</button>;
+  return <div className={cls}>{inner}</div>;
+}
+
+/** A row of media tiles that scrolls sideways (edge fade, snap), under its section head. */
+export function Shelf({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLUListElement>(null);
+  useScrollEdges(ref);
+  return <ul ref={ref} className={cx('ds-shelf', 'edge-fade', className)} aria-label={label}>{Children.map(children, (c) => (c == null ? null : <li>{c}</li>))}</ul>;
+}
+
+/** Media tiles in as many columns as fit (--ds-media-tile-min). */
+export function TileGrid({ label, children, className }: { label?: string; children: ReactNode; className?: string }) {
+  return <ul className={cx('ds-tilegrid', className)} aria-label={label}>{Children.map(children, (c) => (c == null ? null : <li>{c}</li>))}</ul>;
+}
+
+/** A picture large over the page (a modal <dialog>: top layer, Escape and a tap outside close,
+ *  focus returns). `caption` under it. */
+export function Lightbox({ open, onClose, src, alt, caption, closeLabel, className }: { open: boolean; onClose: () => void; src: string; alt: string; caption?: ReactNode; closeLabel: string; className?: string }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!open || !dialog) return;
+    const back = document.activeElement as HTMLElement | null;
+    if (!dialog.open) { if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', ''); }
+    const cancel = (e: Event) => { e.preventDefault(); onClose(); };
+    dialog.addEventListener('cancel', cancel);
+    return () => {
+      dialog.removeEventListener('cancel', cancel);
+      if (dialog.open) { if (typeof dialog.close === 'function') dialog.close(); else dialog.removeAttribute('open'); }
+      back?.focus?.({ preventScroll: true });
+    };
+  }, [open, onClose]);
+  if (!open) return null;
+  return createPortal(
+    <dialog ref={ref} className={cx('ds-lightbox', className)} aria-label={alt} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <CloseButton label={closeLabel} onClick={onClose} className="ds-lightbox__close" />
+      <figure className="ds-lightbox__figure" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+        <img src={src} alt={alt} />
+        {caption != null && <figcaption>{caption}</figcaption>}
+      </figure>
+    </dialog>,
+    document.body,
+  );
+}
+
+export interface ActionTile {
+  id: string;
+  title: ReactNode;
+  /** The figures of the template ("420 kcal · 32 g"), a muted line under the title. */
+  numbers?: ReactNode;
+  icon?: IconLike;
+  disabled?: boolean;
+}
+
+/** One-tap entries from templates (a usual meal, a usual booking): tiles that are buttons, not a
+ *  choice; a tap runs `onSelect` at once (arrow keys never enter anything). No picture needed. */
+export function ActionTiles({ label, items, onSelect, className }: { label: string; items: ActionTile[]; onSelect: (id: string) => void; className?: string }) {
+  return (
+    <div className={cx('ds-actiontiles', className)} role="group" aria-label={label}>
+      {items.map((it) => (
+        <button key={it.id} type="button" className="ds-actiontile" disabled={it.disabled} data-value={it.id} onClick={() => onSelect(it.id)}>
+          {it.icon != null && renderIcon(it.icon, 'ds-actiontile__icon')}
+          <span className="ds-actiontile__title">{it.title}</span>
+          {it.numbers != null && <span className="ds-actiontile__numbers">{it.numbers}</span>}
+        </button>
+      ))}
     </div>
   );
 }

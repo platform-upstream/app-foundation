@@ -228,6 +228,7 @@
     --ds-size-120: 120px;
     --ds-size-124: 124px;
     --ds-size-128: 128px;
+    --ds-size-144: 144px;
     --ds-size-180: 180px;
     --ds-size-200: 200px;
     --ds-size-220: 220px;
@@ -505,6 +506,7 @@
     --ds-color-bg-white: var(--ds-gray-0);       /* stays white in dark: switch knob, logo slot */
     --ds-color-bg-raised: light-dark(var(--brand-raised), var(--brand-raised-dark)); /* toast, popover, menu */
     --ds-color-scrim: light-dark(color-mix(in srgb, var(--ds-gray-1000) var(--ds-alpha-20), transparent), color-mix(in srgb, var(--ds-gray-1000) var(--ds-alpha-50), transparent));
+    --ds-color-scrim-strong: color-mix(in srgb, var(--ds-gray-1000) var(--ds-alpha-80), transparent); /* behind a picture shown large (Lightbox), light and dark */
     /* text */
     --ds-color-text: light-dark(var(--brand-ink), var(--brand-ink-dark));
     --ds-color-text-muted: light-dark(var(--brand-ink-muted), var(--brand-ink-muted-dark));
@@ -973,6 +975,13 @@
     --ds-inspector-width: var(--ds-size-360);
     --ds-inspector-max-phone: 50%;
     --ds-stage-inset: var(--ds-space-12);
+    /* Media tiles (MediaTile, Shelf, TileGrid): a cover with its title under it */
+    --ds-media-tile-min: var(--ds-size-128);       /* TileGrid: a column never narrower */
+    --ds-media-shelf-tile: var(--ds-size-144);     /* Shelf: a tile's width (two and a bit on a phone) */
+    --ds-media-ratio: 1;
+    --ds-media-radius: var(--ds-radius-max);
+    --ds-actiontile-min: var(--ds-size-144);       /* ActionTiles: a tile never narrower */
+    --ds-lightbox-top: var(--ds-size-56);          /* Lightbox: room for the close button over the picture */
     /* Trend pill (Trend): a circled arrow and the percentage, tinted by its sign */
     --ds-trend-height: var(--ds-size-24);
     --ds-trend-arrow: var(--ds-size-16);
