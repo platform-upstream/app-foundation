@@ -691,6 +691,10 @@
     /* A detail head (.ds-hero) with actions: title at --ds-col-title-min + gap + actions at most
        --ds-aside-w (200 + 24 + 360); narrower, the actions go under the head */
     --ds-cq-hero: 584px;
+    /* A stat band (.ds-stats) with four figures at --ds-stat-basis side by side, three column gaps
+       between them (4 × 120 + 3 × 24); narrower, figures go two a row (F158: by the band's own
+       width, a sheet on a desktop as a phone) */
+    --ds-cq-stats: 552px;
 
     /* ================= 3. Component ================= */
     /* Icons */
@@ -786,6 +790,7 @@
     --ds-dot-size: var(--ds-size-8);
     --ds-row-dot-size: var(--ds-size-6);          /* the unread dot in the 10 px air between the hover surface and the lead */
     --ds-swipe-action: var(--ds-size-84);
+    --ds-swipe-settle: 300;                 /* a swipe row's spring back at rest, in ms (useSwipe writes --ds-swipe-ms from the finger's speed, F167) */
     --ds-month-height: var(--ds-size-44);
     /* Icon chip: filled, 28, radius 22 % up to the surface maximum, glyph 0.56 at stroke 2 */
     --ds-ichip-size: var(--ds-size-28);
@@ -993,7 +998,7 @@
     --ds-inspector-width: var(--ds-size-360);
     --ds-inspector-pad: var(--ds-space-20);   /* the panel's inner edge: the phone page margin (F152) */
     --ds-inspector-max-phone: 50%;
-    --ds-inspector-max-window: 50dvh;   /* (kept for apps that read it; the window panel uses the stops below) */
+    --ds-inspector-max-window: 50dvh;   /* Inspector window from 900: at most half the window (F160) */
     --ds-inspector-max-large: 82%;      /* Inspector stops: the large height on a phone (F153) */
     --ds-inspector-stop-medium: 0.5;    /* a window panel's medium and large share of the room above the tab bar */
     --ds-inspector-stop-large: 0.82;

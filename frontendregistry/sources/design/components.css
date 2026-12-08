@@ -684,10 +684,19 @@
   .ds-li--swipe { position: relative; overflow: hidden; }
   .ds-li--swipe > .ds-row { position: relative; z-index: var(--ds-z-raised); touch-action: pan-y; transform: translateX(var(--ds-swipe-x, 0px)); }
   .ds-li--swipe > .ds-row-after { position: relative; z-index: var(--ds-z-raised); transform: translateX(var(--ds-swipe-x, 0px)); }
+  /* A check button of its own slides with its row (F159): it does not stay over the actions */
+  .ds-li--swipe > .ds-checkbtn { transform: translateX(var(--ds-swipe-x, 0px)); }
   /* At rest the row is transparent (the hover surface on the li shows); while it moves it covers the actions */
   .ds-li--swipe:is([data-swiping], [data-open]) > :is(.ds-row, .ds-row-after) { background: var(--ds-group-bg); }
-  .ds-swipe__acts { position: absolute; inset: 0 0 0 auto; display: flex; }
-  .ds-li--swipe:not([data-swiping], [data-open]) > .ds-swipe__acts { visibility: hidden; transition: visibility 0s var(--ds-duration-spatial); }
+  /* The actions widen with the row (--ds-swipe-w, the revealed width, F167): each button by its
+     share; past the commit line (data-armed) the first one takes it all, its label at the row's
+     edge, as in Mail. While the row springs back (data-settling) they stay as they were. */
+  .ds-swipe__acts { position: absolute; inset: 0 0 0 auto; display: flex; min-inline-size: var(--ds-swipe-w, 0px); }
+  .ds-swipe__acts > .ds-swipe__btn { flex: 1 0 auto; }
+  .ds-li--swipe[data-armed] .ds-swipe__btn:not(:first-child) { flex: 0 0 0; min-width: 0; padding-inline: 0; overflow: hidden; }
+  .ds-li--swipe[data-armed] > .ds-swipe__acts:not(.ds-swipe__acts--start) > .ds-swipe__btn:first-child { align-items: flex-start; }
+  .ds-li--swipe[data-armed] > .ds-swipe__acts--start > .ds-swipe__btn:first-child { align-items: flex-end; }
+  .ds-li--swipe:not([data-swiping], [data-open], [data-settling]) > .ds-swipe__acts { visibility: hidden; transition: visibility 0s var(--ds-duration-spatial); }
   .ds-swipe__acts--start { inset: 0 auto 0 0; }
   .ds-swipe__btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--ds-space-2); min-width: var(--ds-swipe-action); padding: var(--ds-space-0) var(--ds-space-12); background: var(--ds-color-data-8); color: var(--ds-color-text-on-color); font-size: var(--ds-type-14); font-weight: var(--ds-weight-semibold); }
   .ds-swipe__btn .ds-i { width: var(--ds-icon-lg); height: var(--ds-icon-lg); }
@@ -696,8 +705,15 @@
   .ds-swipe__btn[data-tone='accent'] { background: var(--ds-color-accent); color: var(--ds-color-text-on-accent); }
   .ds-swipe__btn[data-tone='warning'] { background: var(--ds-color-data-3); color: var(--ds-color-data-3-on); }
   .ds-li--swipe[data-swiping] .ds-hide-on-swipe { visibility: hidden; }
+  .ds-li--swipe[data-swiping] { user-select: none; -webkit-user-select: none; }
+  /* Only transform moves, its own layer only while the finger is on it */
+  .ds-li--swipe[data-swiping] > :is(.ds-row, .ds-row-after, .ds-checkbtn) { will-change: transform; }
   @media (prefers-reduced-motion: no-preference) {
-    .ds-li--swipe:not([data-swiping]) > :is(.ds-row, .ds-row-after) { transition: transform var(--ds-duration-spatial) var(--ds-ease-spatial); }
+    /* The spring back takes the finger's speed (--ds-swipe-ms, from useSwipe; at rest 300) */
+    .ds-li--swipe:not([data-swiping]) > :is(.ds-row, .ds-row-after, .ds-checkbtn) { transition: transform calc(var(--ds-swipe-ms, var(--ds-swipe-settle)) * var(--ds-ms-1)) var(--ds-ease-spatial); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ds-li--swipe:not([data-swiping]) > :is(.ds-row, .ds-row-after, .ds-checkbtn) { transition: transform var(--ds-duration-spatial) linear; }
   }
 
   /* ================= Key-value group ================= */
@@ -1614,7 +1630,11 @@
      column) moves nothing (F155) */
   .ds-stat__context { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--ds-stat-context-lines); overflow: hidden; margin: var(--ds-space-2) var(--ds-space-0) var(--ds-space-0); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); color: var(--ds-color-text-muted); }
   .ds-stats:not(.ds-stats--inline) .ds-stat__context { min-height: calc(var(--ds-stat-context-lines) * var(--ds-leading-14)); }
-  @media (width < 744px) {
+  /* The columns follow the band's own width, not the window's (F158): a band in a sheet or a side
+     column on a desktop is as narrow as one on a phone. Below --ds-cq-stats four figures at the
+     basis cannot stand side by side: two a row instead of three and one. */
+  .ds-stats:not(.ds-stats--inline) { container: ds-stats / inline-size; }
+  @container ds-stats (width < 552px) {
     .ds-stats:not(.ds-stats--inline) > .ds-stat { flex: 1 1 calc(50% - var(--ds-space-16)); }
     /* Up to three plain figures share one row (one with a chart or an action needs its half) */
     .ds-stats:not(.ds-stats--inline, :has(> .ds-stat[data-side])) > .ds-stat:first-child:nth-last-child(-n + 3),
@@ -1622,6 +1642,10 @@
   }
   /* The value's own box (its width is measured against the column); wraps only at the smallest size */
   .ds-stat__num { display: inline-flex; align-items: baseline; white-space: nowrap; }
+  /* The value's box from the first frame: one line of the value's type, the placeholder in its
+     middle, so the box does not move or grow when the number comes (F163: a cls source) */
+  .ds-stats:not(.ds-stats--inline) .ds-stat__num { min-block-size: 1lh; }
+  .ds-stat__num > .ds-skel--stat { align-self: center; }
   /* The value's line keeps its height whatever its size (a fit changes no height: no loop in the
      observer, nothing moves) */
   .ds-stats:not(.ds-stats--inline, [data-fit-wrap]) .ds-stat__value:has(> .ds-stat__num) { block-size: 1lh; }
@@ -1652,7 +1676,6 @@
   .ds-stat__aside > .ds-spark { width: var(--ds-stat-aside); }
   .ds-stat__action { grid-column: -1; }
   .ds-stat__aside + .ds-stat__action { grid-column: 3; }
-  .ds-stat__value:has(> .ds-skel--stat) { align-items: center; min-height: 1lh; }
   .ds-skel--stat { display: inline-block; width: var(--ds-skel-w, var(--ds-stat-skel)); height: calc(var(--ds-type-22) * var(--ds-ratio-count)); vertical-align: baseline; }
   .ds-stats--hero .ds-skel--stat { height: calc(var(--ds-type-34) * var(--ds-ratio-count)); }
   .ds-stat__context > .ds-skel--text { display: inline-block; vertical-align: middle; }
@@ -1829,17 +1852,23 @@
   .ds-inspector[data-stop='large']:not(.ds-inspector--window) { max-height: var(--ds-inspector-max-large); }
   @media (width < 900px) {
     :root[data-ds-inspector] .app-shell-main { margin-bottom: var(--ds-inspector-block, 0px); }
+    /* Details in the stop's height, not the content's (F166, as the docked panels before): a detail
+       that fills in after the first paint (photos, an index) moves neither the panel nor the stage
+       above it. At rest and with `fit` as high as the content. */
+    .ds-inspector--window:not([data-rest], [data-fit]) { block-size: calc(var(--ds-inspector-window-room) * var(--ds-inspector-stop-medium)); }
+    .ds-inspector--window[data-stop='large']:not([data-rest], [data-fit]) { block-size: calc(var(--ds-inspector-window-room) * var(--ds-inspector-stop-large)); }
   }
   /* Stops (F153): the grab line as a button, 44 high, switches the medium and the large height */
   .ds-inspector__grab--button { position: relative; display: grid; place-items: center; width: var(--ds-size-120); height: var(--ds-target); margin: var(--ds-space-0) auto calc(-1 * var(--ds-space-16)); padding: var(--ds-space-0); border: 0; border-radius: var(--ds-radius-control); background: none; cursor: pointer; z-index: var(--ds-z-raised); }
   .ds-inspector__grab--button > span { width: var(--ds-handle-width); height: var(--ds-handle-height); border-radius: var(--ds-radius-full); background: var(--ds-color-handle); }
+  .ds-inspector__grab--button:active { background: var(--ds-color-bg-pressed); }
   .ds-inspector__grab--button:focus-visible { outline: var(--ds-border-2) solid var(--ds-color-focus); outline-offset: calc(-1 * var(--ds-border-2)); }
   /* At rest (nothing chosen) without a title the content starts under the grab line */
   .ds-inspector[data-rest] > .ds-inspector__grab + .ds-inspector__body { padding-top: var(--ds-space-12); }
   @media (width >= 900px) {
-    /* From 900 at the bottom right, as high as its content (F152): the stage's bars and chips at
-       the top stay free */
-    .ds-inspector--window { inset: auto var(--ds-stage-inset) var(--ds-stage-inset) auto; max-height: none; height: fit-content; max-block-size: calc(100dvh - var(--ds-sticky-top) - 2 * var(--ds-stage-inset)); padding-bottom: var(--ds-space-0); }
+    /* From 900 at the bottom right, as high as its content (F152) and at most half the window
+       (F160): the stage's bars and chips at the top stay free, a long detail scrolls inside */
+    .ds-inspector--window { inset: auto var(--ds-stage-inset) var(--ds-stage-inset) auto; max-height: none; height: fit-content; max-block-size: var(--ds-inspector-max-window); padding-bottom: var(--ds-space-0); }
     .ds-inspector--window[data-stop='large'] { max-height: none; }
     .ds-inspector[data-stop='large']:not(.ds-inspector--window) { max-height: calc(100% - 2 * var(--ds-stage-inset)); }
     .ds-inspector__grab--button { display: none; }

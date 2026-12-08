@@ -125,8 +125,13 @@ function patchReplaceState(): void {
   };
 }
 
+// One store for every scroller of the page (the shell's main, a split's list pane): each hook wrote
+// its own copy before and the last writer dropped the other's positions
+let scrollStore: Record<string, number> | null = null;
 function readStore(): Record<string, number> {
-  try { return JSON.parse(sessionStorage.getItem(SCROLL_STORE) ?? '{}') as Record<string, number>; } catch { return {}; }
+  if (scrollStore) return scrollStore;
+  try { scrollStore = JSON.parse(sessionStorage.getItem(SCROLL_STORE) ?? '{}') as Record<string, number>; } catch { scrollStore = {}; }
+  return scrollStore;
 }
 
 /**
@@ -135,21 +140,26 @@ function readStore(): Record<string, number> {
  * as the new content is tall enough, until the user scrolls, taps or types. A push keeps whatever
  * the application does (a tab with an address does not jump to the top). Router-neutral: it only
  * reads popstate and history.state.
+ *
+ * `name` (F162): another scroller of a page (a split's list pane, `SplitView panes`) under its own
+ * name. Such a scroller usually mounts with its page after Back: it restores its entry's position
+ * when it mounts (a new entry has none), and on Back/Forward while it stays.
  */
-export function useScrollMemory(ref: RefObject<HTMLElement | null>, enabled = true): void {
+export function useScrollMemory(ref: RefObject<HTMLElement | null>, enabled = true, name?: string): void {
   useEffect(() => {
     const main = ref.current;
     if (!enabled || !main || typeof history === 'undefined') return undefined;
     patchReplaceState();
     const store = readStore();
+    const key = () => (name ? `${entryKey()}:${name}` : entryKey());
     let frame = 0;
     let saveFrame = 0;
     let restoring = 0;
     const save = () => {
       saveFrame = 0;
-      store[entryKey()] = Math.round(main.scrollTop);
+      store[key()] = Math.round(main.scrollTop);
       const keys = Object.keys(store);
-      for (const old of keys.slice(0, Math.max(0, keys.length - 100))) delete store[old];
+      for (const old of keys.slice(0, Math.max(0, keys.length - 200))) delete store[old];
       try { sessionStorage.setItem(SCROLL_STORE, JSON.stringify(store)); } catch { /* storage full or off */ }
     };
     const onScroll = () => {
@@ -174,11 +184,15 @@ export function useScrollMemory(ref: RefObject<HTMLElement | null>, enabled = tr
       frame = requestAnimationFrame(tick);
     };
     const onPop = () => {
-      const target = store[entryKey()];
+      const target = store[key()];
       if (typeof target === 'number') restore(target);
     };
     const onUser = () => { if (restoring) { stop(); save(); } };
     entryKey();
+    if (name) {
+      const target = store[key()];
+      if (typeof target === 'number' && target > 0) restore(target);
+    }
     main.addEventListener('scroll', onScroll, { passive: true });
     addEventListener('popstate', onPop);
     for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const) main.addEventListener(type, onUser, { passive: true });
@@ -189,7 +203,7 @@ export function useScrollMemory(ref: RefObject<HTMLElement | null>, enabled = tr
       removeEventListener('popstate', onPop);
       for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const) main.removeEventListener(type, onUser);
     };
-  }, [ref, enabled]);
+  }, [ref, enabled, name]);
 }
 
 /** The status bar style of the page as an attribute on <html> (shell.css reads it). */

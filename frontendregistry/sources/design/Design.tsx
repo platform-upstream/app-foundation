@@ -17,6 +17,7 @@ import {
   useState,
   type AnchorHTMLAttributes,
   type ButtonHTMLAttributes,
+  type HTMLAttributes,
   type CSSProperties,
   type InputHTMLAttributes,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -36,6 +37,8 @@ import {
   chartPalette,
   MASKED_AMOUNT,
   SWIPE_SLOP,
+  swipeArmed,
+  swipeSettleMs,
   formatAmount,
   placeAt,
   readToggle,
@@ -54,6 +57,7 @@ import {
 } from './design-core.js';
 import { createPortal } from 'react-dom';
 import { useScrollEdges } from './scroll-edges.js';
+import { useScrollMemory } from './AppShell.js';
 import { useSheet, useSheetDrag } from './useSheet.js';
 import { ToastRegion } from './ToastRegion.js';
 
@@ -470,7 +474,14 @@ export interface RowProps {
   link?: (props: { href: string; className: string; children: ReactNode }) => ReactNode;
   className?: string;
   id?: string;
+  /** Attributes of the row's own `<li>` (F159): a class and `data-*` (an entry's id), so keyboard
+   *  navigation, a focus return or an animation finds the entry without `closest('li')`. The module's
+   *  own classes stay; `ref`, `role` and children are the row's. */
+  liProps?: RowLiProps;
 }
+
+/** What `Row liProps` takes: a class, a style and `data-*` attributes of the entry's `<li>`. */
+export type RowLiProps = Pick<HTMLAttributes<HTMLLIElement>, 'className' | 'style' | 'title'> & { [data: `data-${string}`]: string | number | boolean | undefined };
 
 /** The round check of `Row checkButton`: a checkbox, or a mark when it cannot be pressed (paused,
  *  no onToggle). */
@@ -488,7 +499,7 @@ function CheckButton({ done, onToggle, label, ring, color, paused }: NonNullable
 }
 
 export function Row(props: RowProps) {
-  const { title, subtitle, subtitleWrap, external, value, valueTone, meta, metaTone, href, unread, wrap, size, metaLine, expanded, actions, after, swipe, flush, more, link, className, id, endAction, check, toggle, selected, leadAlign, option, disabled, select, checkButton, tags, middle, actionsLast } = props;
+  const { title, subtitle, subtitleWrap, external, value, valueTone, meta, metaTone, href, unread, wrap, size, metaLine, expanded, actions, after, swipe, flush, more, link, className, id, endAction, check, toggle, selected, leadAlign, option, disabled, select, checkButton, tags, middle, actionsLast, liProps } = props;
   const choice = useContext(GroupChoice);
   const grid = metaLine != null && metaLine !== false;
   const radio = choice != null && option != null;
@@ -538,11 +549,16 @@ export function Row(props: RowProps) {
   else row = <div className={rowClass} id={id}>{content}</div>;
 
   const swipeRef = useRef<HTMLLIElement>(null);
-  useSwipe(swipeRef, swipe);
+  const settling = useSwipe(swipeRef, swipe);
+  // While the row springs back after an action it keeps the actions it showed (F167: the app may
+  // already swap read for unread)
+  const shownSwipe = useRef(swipe);
+  if (!settling) shownSwipe.current = swipe;
+  const acts = settling ? shownSwipe.current : swipe;
   return (
-    <li ref={swipeRef} className={cx(flush && 'ds-li--flush', swipe && 'ds-li--swipe', endAction != null && 'ds-li--action', checkButton && 'ds-li--checkbtn')} role={choice ? 'none' : undefined}>
-      {swipe?.start && swipe.start.length > 0 && <SwipeActs side="start" actions={swipe.start} />}
-      {swipe?.end && swipe.end.length > 0 && <SwipeActs side="end" actions={swipe.end} />}
+    <li {...liProps} ref={swipeRef} className={cx(flush && 'ds-li--flush', swipe && 'ds-li--swipe', endAction != null && 'ds-li--action', checkButton && 'ds-li--checkbtn', liProps?.className)} role={choice ? 'none' : undefined}>
+      {acts?.start && acts.start.length > 0 && <SwipeActs side="start" actions={acts.start} />}
+      {acts?.end && acts.end.length > 0 && <SwipeActs side="end" actions={acts.end} />}
       {row}
       {checkButton && <CheckButton {...checkButton} />}
       {endAction != null && <div className="ds-row__action">{endAction}</div>}
@@ -571,14 +587,22 @@ function SwipeActs({ side, actions }: { side: 'start' | 'end'; actions: SwipeAct
 }
 
 /**
- * Swipe on a row's <li>: horizontal touch drags move the row (--ds-swipe-x), vertical ones scroll.
- * The actions are buttons behind the row; keyboard and screen reader users reach the same actions
- * through the row's own menu or detail page (the swipe is a shortcut, never the only way).
+ * Swipe on a row's <li>, as in Mail (F167): horizontal drags move the row (--ds-swipe-x), vertical
+ * ones scroll. A finger, a pen and the mouse (the main button: a drag on a desktop, F159) swipe; a
+ * click that ends a mouse swipe does not open the row. The actions behind the row widen with it;
+ * past the commit line the first one takes the whole width (`data-armed`) and runs on release. A
+ * tap on an action runs it and closes the row; closing springs back with the finger's speed
+ * (`--ds-swipe-ms`) and the row shows the actions it had until it is closed (`true` is returned
+ * while it settles: an app that swaps an action, read to unread, swaps it after). The widths are
+ * read once, when the drag is decided, never per move (a forced layout per move). Keyboard and
+ * screen reader users reach the same actions through the row's own menu, its check button or its
+ * detail page (the swipe is a shortcut, never the only way).
  */
-export function useSwipe(ref: RefObject<HTMLLIElement | null>, swipe: RowProps['swipe']): void {
+export function useSwipe(ref: RefObject<HTMLLIElement | null>, swipe: RowProps['swipe']): boolean {
   const actions = useRef(swipe);
   actions.current = swipe;
   const enabled = !!(swipe?.start?.length || swipe?.end?.length);
+  const [settling, setSettling] = useState(false);
   useEffect(() => {
     const li = ref.current;
     if (!li || !enabled) return;
@@ -587,18 +611,64 @@ export function useSwipe(ref: RefObject<HTMLLIElement | null>, swipe: RowProps['
     let offset = 0;
     let raw = 0;
     let last = { x: 0, t: 0 };
-    const widths = () => {
+    let size = { startWidth: 0, endWidth: 0, rowWidth: 0 };
+    // A mouse swipe ends in a click on the li (pointer capture): swallowed, the row does not open
+    let swallowClick = false;
+    let settleTimer = 0;
+    let settleEnd: (() => void) | null = null;
+    const measure = () => {
       const s = li.querySelector<HTMLElement>('[data-side="start"]');
       const e = li.querySelector<HTMLElement>('[data-side="end"]');
-      return { startWidth: s?.offsetWidth ?? 0, endWidth: e?.offsetWidth ?? 0 };
+      size = { startWidth: s?.offsetWidth ?? 0, endWidth: e?.offsetWidth ?? 0, rowWidth: li.offsetWidth };
     };
-    const set = (x: number) => {
+    const flag = (name: string, on: boolean) => { if (on !== li.hasAttribute(name)) li.toggleAttribute(name, on); };
+    // Only style writes here: no layout read while the finger moves
+    const draw = (x: number) => {
       offset = x;
       li.style.setProperty('--ds-swipe-x', `${x}px`);
-      li.toggleAttribute('data-open', x !== 0);
+      li.style.setProperty('--ds-swipe-w', `${Math.abs(x)}px`);
+      flag('data-open', x !== 0);
+    };
+    const settled = () => {
+      window.clearTimeout(settleTimer);
+      const end = settleEnd;
+      settleEnd = null;
+      end?.();
+    };
+    // To a place: open at the actions' width, or closed (the actions stay as they were until the
+    // row is back: their width, the armed look and, through `settling`, the rendered actions)
+    const settle = (x: number, velocity = 0) => {
+      settled();
+      const ms = swipeSettleMs(Math.abs(x - offset), velocity);
+      li.style.setProperty('--ds-swipe-ms', `${ms}`);
+      offset = x;
+      li.style.setProperty('--ds-swipe-x', `${x}px`);
+      if (x !== 0) {
+        li.style.setProperty('--ds-swipe-w', `${Math.abs(x)}px`);
+        flag('data-armed', false);
+        flag('data-open', true);
+        return;
+      }
+      flag('data-open', false);
+      flag('data-settling', true);
+      setSettling(true);
+      const row = li.querySelector(':scope > .ds-row');
+      const done = (e: TransitionEvent) => { if (e.target === row && e.propertyName === 'transform') settled(); };
+      li.addEventListener('transitionend', done);
+      settleEnd = () => {
+        li.removeEventListener('transitionend', done);
+        if (offset !== 0) return;
+        flag('data-settling', false);
+        flag('data-armed', false);
+        li.style.removeProperty('--ds-swipe-w');
+        setSettling(false);
+      };
+      // Reduced motion (no transition) or a row that left: the timer ends it
+      settleTimer = window.setTimeout(settled, ms + 80);
     };
     const down = (e: PointerEvent) => {
-      if (e.pointerType === 'mouse' || (e.target as Element).closest('.ds-swipe__acts')) return;
+      if ((e.pointerType === 'mouse' && e.button !== 0) || (e.target as Element).closest('.ds-swipe__acts')) return;
+      swallowClick = false;
       start = { x: e.clientX, y: e.clientY, t: e.timeStamp, id: e.pointerId, base: offset };
       last = { x: e.clientX, t: e.timeStamp };
       decided = null;
@@ -611,13 +681,20 @@ export function useSwipe(ref: RefObject<HTMLLIElement | null>, swipe: RowProps['
         if (Math.abs(dx) < SWIPE_SLOP && Math.abs(dy) < SWIPE_SLOP) return;
         decided = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
         if (decided === 'x') {
+          // A row still springing back is taken up where it is
+          settled();
+          measure();
           li.setAttribute('data-swiping', '');
-          li.setPointerCapture(e.pointerId);
+          // A synthetic or ended pointer cannot be captured (the drag goes on without)
+          try { li.setPointerCapture(e.pointerId); } catch { /* not an active pointer */ }
+          // The mouse: no text selection that follows the drag, no click at its end
+          if (e.pointerType === 'mouse') { swallowClick = true; getSelection()?.removeAllRanges(); }
         }
       }
       if (decided !== 'x') return;
       raw = start.base + dx;
-      set(swipeOffset(raw, widths()));
+      draw(swipeOffset(raw, size));
+      flag('data-armed', swipeArmed(raw, size));
       last = { x: e.clientX, t: e.timeStamp };
     };
     const up = (e: PointerEvent) => {
@@ -628,30 +705,42 @@ export function useSwipe(ref: RefObject<HTMLLIElement | null>, swipe: RowProps['
       start = null;
       li.removeAttribute('data-swiping');
       if (!wasX) return;
-      const w = widths();
-      // The release decides on the finger's real path, not the damped offset (a long pull commits)
-      const result = swipeRelease(raw, velocity, { ...w, rowWidth: li.offsetWidth });
+      // The release decides on the finger's real path (a long pull commits)
+      const result = swipeRelease(raw, velocity, size);
       if (result.commit) {
-        set(0);
         const list = result.commit === 'end' ? actions.current?.end : actions.current?.start;
+        settle(0, velocity);
         list?.[0]?.onAction();
         return;
       }
-      set(result.open === 'end' ? -w.endWidth : result.open === 'start' ? w.startWidth : 0);
+      settle(result.open === 'end' ? -size.endWidth : result.open === 'start' ? size.startWidth : 0, velocity);
     };
     const clickCapture = (e: MouseEvent) => {
-      // A tap on the open row closes it instead of following the row's link.
-      if (offset !== 0 && !(e.target as Element).closest('.ds-swipe__acts')) {
+      if (swallowClick) {
+        swallowClick = false;
         e.preventDefault();
         e.stopPropagation();
-        set(0);
+        return;
+      }
+      // A tap on an action runs it (its own handler, after this) and closes the row
+      if ((e.target as Element).closest('.ds-swipe__acts')) {
+        if (offset !== 0) settle(0);
+        return;
+      }
+      // A tap on the open row closes it instead of following the row's link.
+      if (offset !== 0) {
+        e.preventDefault();
+        e.stopPropagation();
+        settle(0);
       }
     };
     // An open row closes when the page scrolls or a finger goes down anywhere else
     const elsewhere = (e: Event) => {
-      if (offset !== 0 && !(e.target instanceof Node && li.contains(e.target))) set(0);
+      if (offset !== 0 && !(e.target instanceof Node && li.contains(e.target))) settle(0);
     };
-    const scrolled = () => { if (offset !== 0 && !start) set(0); };
+    const scrolled = () => { if (offset !== 0 && !start) settle(0); };
+    // A link dragged by the mouse would leave with the swipe
+    const noDrag = (e: DragEvent) => { if (start) e.preventDefault(); };
     document.addEventListener('pointerdown', elsewhere, true);
     document.addEventListener('scroll', scrolled, true);
     li.addEventListener('pointerdown', down);
@@ -659,7 +748,10 @@ export function useSwipe(ref: RefObject<HTMLLIElement | null>, swipe: RowProps['
     li.addEventListener('pointerup', up);
     li.addEventListener('pointercancel', up);
     li.addEventListener('click', clickCapture, true);
+    li.addEventListener('dragstart', noDrag);
     return () => {
+      window.clearTimeout(settleTimer);
+      li.removeEventListener('dragstart', noDrag);
       li.removeEventListener('pointerdown', down);
       li.removeEventListener('pointermove', move);
       li.removeEventListener('pointerup', up);
@@ -669,6 +761,7 @@ export function useSwipe(ref: RefObject<HTMLLIElement | null>, swipe: RowProps['
       document.removeEventListener('scroll', scrolled, true);
     };
   }, [ref, enabled]);
+  return settling;
 }
 
 // ================================================================ Section, month and day heads
@@ -1637,7 +1730,7 @@ export function StatBand({ items, hero, inline, loading, className, link }: { it
               {s.href != null ? (link ? link({ href: s.href, className: 'ds-stat__hit', children: label, onClick: s.onClick }) : <a href={s.href} className="ds-stat__hit" onClick={s.onClick}>{label}</a>)
                 : s.onClick != null ? <button type="button" className="ds-stat__hit" onClick={s.onClick}>{label}</button> : label}
             </dt>
-            <dd className="ds-stat__value" data-tone={wait ? undefined : s.tone}>{wait ? <span className="ds-skel ds-skel--stat" aria-hidden="true" /> : <span className="ds-stat__num">{s.value}</span>}</dd>
+            <dd className="ds-stat__value" data-tone={wait ? undefined : s.tone}><span className="ds-stat__num">{wait ? <span className="ds-skel ds-skel--stat" aria-hidden="true" /> : s.value}</span></dd>
             {s.delta != null && !wait && <dd className={cx('ds-stat__delta', s.deltaTone && `ds-tone-${s.deltaTone}`)}>{s.delta}</dd>}
             {s.context != null && <dd className="ds-stat__context">{wait ? <span className="ds-skel ds-skel--text" aria-hidden="true" /> : s.context}</dd>}
             {/* Loading, the chart's column keeps its width (the label does not wrap anew, F155) */}
@@ -1964,27 +2057,41 @@ export function StageControls({ children, place = 'top', className }: { children
   return <div className={cx('ds-stage__controls', `ds-stage__controls--${place}`, className)}>{children}</div>;
 }
 
+/** The page's room under an open window inspector on <html> (written only when it changes: a value
+ *  on <html> restyles the document). */
+function writeInspectorBlock(px: number): void {
+  const root = document.documentElement;
+  const v = `${Math.round(px)}px`;
+  if (root.style.getPropertyValue('--ds-inspector-block') !== v) root.style.setProperty('--ds-inspector-block', v);
+}
+
 /**
  * The details of what is chosen on a stage, beside it, not modal: no scrim, no focus trap, the
  * stage stays usable. On a phone it lies at the bottom (at most half the height, a grab line);
  * from 900 on it floats as a card at the stage's right, --ds-inspector-width wide. Escape inside
  * closes it. `lead`: a mark before the title (an icon chip, a symbol). Closing, the last content
  * fades out (--ds-duration-effects) instead of vanishing. `window` (F132, F152): one panel for
- * several stages of a page, fixed at the window's edge: on a phone above the tab bar and the footer,
- * the page's scroller ends above it (the stage shrinks with it, its controls stay clear); from 900
- * at the bottom right, as high as its content (the stage's bars and chips at the top stay free).
+ * several stages of a page, fixed at the window's edge: on a phone above the tab bar and the footer
+ * in its stop's height from the first frame (F166; `fit`: as high as its content), the page's
+ * scroller ends above it (the stage shrinks with it, its controls stay clear); from 900 at the
+ * bottom right, as high as its content and at most half the window (F160; the stage's bars and
+ * chips at the top stay free, a long detail scrolls inside).
  * While it is shown `<html data-ds-inspector>` and the stage controls keep clear of it
  * (--ds-inspector-room). `rest` (F153): what the panel shows while nothing is chosen (figures, a
  * hint); the panel then stays and `open` swaps in the details. `stops` (F153, below 900): two
  * heights, the medium (half) and the large one; the grab line becomes a button that switches them.
  */
-export function Inspector({ open, onClose, title, subtitle, lead, closeLabel, children, window: fixed, rest, stops, className }: {
+export function Inspector({ open, onClose, title, subtitle, lead, closeLabel, children, window: fixed, rest, stops, fit, className }: {
   open: boolean; onClose: () => void; title: ReactNode; subtitle?: ReactNode; lead?: ReactNode; closeLabel: string; children: ReactNode; window?: boolean; className?: string;
   /** Shown while nothing is chosen (`open` false): a title (optional), its name for assistive
    *  technology when there is no title, and the content. */
   rest?: { title?: ReactNode; label?: string; children: ReactNode };
   /** Two heights below 900; the labels of the grab button (to the large and back). */
   stops?: { grow: string; shrink: string };
+  /** A window panel below 900 as high as its content instead of its stop's height (F166): only
+   *  for details that are short and complete at the first paint; one that grows later moves the
+   *  stage above it. */
+  fit?: boolean;
 }) {
   const titleId = useId();
   // The last open content stays while it fades out (the app usually drops the selection at once)
@@ -2012,8 +2119,7 @@ export function Inspector({ open, onClose, title, subtitle, lead, closeLabel, ch
   const shown = open || leaving || resting;
   const present = fixed && (open || rest != null);
   // A window panel: <html data-ds-inspector> while it is there, and its height (on a phone the
-  // page's scroller ends above it); written only when it changes, from the observer (no layout read
-  // in the commit)
+  // page's scroller ends above it); written only when it changes, then from the observer
   useLayoutEffect(() => {
     if (!present) return;
     const root = document.documentElement;
@@ -2021,18 +2127,24 @@ export function Inspector({ open, onClose, title, subtitle, lead, closeLabel, ch
     const el = panel.current;
     const observer = el && typeof ResizeObserver !== 'undefined' ? new ResizeObserver((entries) => {
       const box = entries[entries.length - 1]?.borderBoxSize?.[0];
-      const v = `${Math.round(box ? box.blockSize : el.offsetHeight)}px`;
-      if (root.style.getPropertyValue('--ds-inspector-block') !== v) root.style.setProperty('--ds-inspector-block', v);
+      writeInspectorBlock(box ? box.blockSize : el.offsetHeight);
     }) : null;
     if (el) observer?.observe(el);
     return () => { observer?.disconnect(); root.removeAttribute('data-ds-inspector'); root.style.removeProperty('--ds-inspector-block'); };
   }, [present]);
+  // Below 900 the page's room in the commit that shows the panel or changes its height (a stop,
+  // details or rest), read once: the observer reports it only after the frame's own layout, and a
+  // stage that measures itself in that frame (or paints it) saw the full height and jumped (F166)
+  const narrow = present && typeof matchMedia === 'function' && matchMedia(`(width < ${BREAKPOINTS.desk}px)`).matches;
+  useLayoutEffect(() => {
+    if (narrow && panel.current) writeInspectorBlock(panel.current.offsetHeight);
+  }, [narrow, open, resting, large, fit]);
   if (!shown) return null;
   const view = open || leaving ? (open ? { title, subtitle, lead, children } : last.current) : null;
   const headTitle = view ? view.title : rest?.title;
   return (
     <aside ref={panel} className={cx('ds-inspector', fixed && 'ds-inspector--window', className)} aria-labelledby={headTitle != null ? titleId : undefined} aria-label={headTitle == null ? rest?.label : undefined}
-      data-leaving={open || resting ? undefined : ''} data-rest={resting ? '' : undefined} data-stop={stops && large ? 'large' : undefined} inert={open || resting ? undefined : true} aria-hidden={open || resting ? undefined : true}
+      data-leaving={open || resting ? undefined : ''} data-rest={resting ? '' : undefined} data-stop={stops && large ? 'large' : undefined} data-fit={fixed && fit ? '' : undefined} inert={open || resting ? undefined : true} aria-hidden={open || resting ? undefined : true}
       onKeyDown={(e) => { if (e.key === 'Escape' && open) { e.stopPropagation(); onClose(); } }}>
       {stops
         ? <button type="button" className="ds-inspector__grab ds-inspector__grab--button" aria-label={large ? stops.shrink : stops.grow} aria-expanded={large} onClick={() => setLarge((l) => !l)}><span aria-hidden="true" /></button>
@@ -2445,12 +2557,21 @@ export function Table<R>({ columns, rows, rowKey, label, onRow, className }: { c
 /** `panes` (F135, a reader beside its list as in Mail): from the split on, list and detail are two
  *  columns as high as the window under the sticky edge, each with its own scroller, a hairline
  *  between them instead of the detail's card; the page above them (the title) scrolls away first.
- *  The list keeps its scroll position while entries open beside it; `listRef` reaches its
- *  scroller (to scroll the chosen entry into view). Below the split as without it. */
+ *  The list keeps its scroll position while entries open beside it, and per history entry like the
+ *  shell's main (F162: Back to the page brings the list back where it was, also when its rows come
+ *  later); `listRef` reaches its scroller (to scroll the chosen entry into view). Below the split as
+ *  without it. */
 export function SplitView({ list, detail, detailOnly, label, variant = 'narrow', detailScroll, detailFoot, panes, listRef, className }: { list: ReactNode; detail: ReactNode; detailOnly?: boolean; label?: string; variant?: 'narrow' | 'wide'; detailScroll?: boolean; detailFoot?: ReactNode; panes?: boolean; listRef?: Ref<HTMLDivElement>; className?: string }) {
+  const pane = useRef<HTMLDivElement | null>(null);
+  useScrollMemory(pane, !!panes, 'ds-split-list');
+  const setList = useCallback((el: HTMLDivElement | null) => {
+    pane.current = el;
+    if (typeof listRef === 'function') listRef(el);
+    else if (listRef) (listRef as { current: HTMLDivElement | null }).current = el;
+  }, [listRef]);
   return (
     <div className={cx('ds-split', variant === 'wide' && 'ds-split--wide', detailScroll && !panes && 'ds-split--scroll', panes && 'ds-split--panes', className)}>
-      <div className="ds-split__list" ref={listRef}>{list}</div>
+      <div className="ds-split__list" ref={setList}>{list}</div>
       <section className="ds-split__detail" aria-label={label} data-alone={detailOnly ? '' : undefined}>
         {detailScroll || panes || detailFoot != null ? <><div className="ds-split__scroll">{detail}</div>{detailFoot != null && <div className="ds-split__foot">{detailFoot}</div>}</> : detail}
       </section>

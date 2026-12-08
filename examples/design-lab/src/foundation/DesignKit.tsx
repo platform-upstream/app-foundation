@@ -210,7 +210,11 @@ function NewIn125() {
       </Group>
       <SectionHead title="Aufgaben" hint="Farbe der Person, pausiert, erledigt im Verlauf" />
       <Group label="Aufgaben">
-        <Row title="Wäsche aufhängen" subtitle="Kim" checkButton={{ done: tasks.wash, onToggle: (d) => setTasks((t) => ({ ...t, wash: d })), label: 'Wäsche aufhängen erledigt', color: 'var(--ds-color-data-3)' }} onClick={() => toast('Aufgabe')} />
+        {/* Ring and swipe together (v1.27, F159): the ring slides with the row; the li carries the entry's id. The
+            start action swaps (done, open) as finance's read and unread (F167) */}
+        <Row title="Wäsche aufhängen" subtitle="Kim" checkButton={{ done: tasks.wash, onToggle: (d) => setTasks((t) => ({ ...t, wash: d })), label: 'Wäsche aufhängen erledigt', color: 'var(--ds-color-data-3)' }} onClick={() => toast('Aufgabe')}
+          liProps={{ className: 'kit-task', 'data-task': 'wash' }}
+          swipe={{ start: [tasks.wash ? { label: 'Offen', icon: 'refresh', tone: 'neutral', onAction: () => setTasks((t) => ({ ...t, wash: false })) } : { label: 'Erledigt', icon: 'check', tone: 'positive', onAction: () => setTasks((t) => ({ ...t, wash: true })) }], end: [{ label: 'Morgen', icon: 'calendar', tone: 'neutral', onAction: () => toast('Auf morgen verschoben') }] }} />
         <Row title="Pflanzen giessen" subtitle="Pausiert bis 3. Januar" checkButton={{ done: false, paused: true, label: 'Pflanzen giessen, pausiert' }} onClick={() => toast('Aufgabe')} />
         <Row title="Altpapier" subtitle="Heute erledigt, 8:12" checkButton={{ done: tasks.history, onToggle: (d) => setTasks((t) => ({ ...t, history: d })), label: 'Altpapier zurücknehmen', color: 'var(--ds-color-data-5)' }} />
         <Row title="Kehricht" subtitle="Erledigt, gestern" checkButton={{ done: true, label: 'Kehricht erledigt' }} />

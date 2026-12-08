@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 import { load, source } from './ts.mjs';
 
 const core = await load('design/design-core.ts');
-const { formatAmount, amountTone, MASKED_AMOUNT, sanitizeBrand, applyBrand, BRAND_KEYS, parseColor, toHex, contrastRatio, checkPalette, swipeRelease, swipeOffset, placeAt } = core;
+const { formatAmount, amountTone, MASKED_AMOUNT, sanitizeBrand, applyBrand, BRAND_KEYS, parseColor, toHex, contrastRatio, checkPalette, swipeRelease, swipeOffset, swipeArmed, swipeSettleMs, placeAt } = core;
 
 // Slider: values snap to steps from min without float noise, a pointer maps through the thumb's
 // travel, keys step, the scale takes round values with both ends.
@@ -152,9 +152,18 @@ const { formatAmount, amountTone, MASKED_AMOUNT, sanitizeBrand, applyBrand, BRAN
   assert.deepEqual(swipeRelease(50, 0, w), { open: 'start', commit: null });
   assert.deepEqual(swipeRelease(50, 0, { ...w, startWidth: 0 }), { open: null, commit: null });
   assert.equal(swipeOffset(-100, w), -100);
-  assert.equal(swipeOffset(-190, w), -170);
-  assert.equal(swipeOffset(110, w), 90);
+  assert.equal(swipeOffset(-190, { startWidth: 80, endWidth: 160 }), -170, 'without the row width: resisting');
+  assert.equal(swipeOffset(110, { startWidth: 80, endWidth: 160 }), 90);
   assert.equal(swipeOffset(40, { startWidth: 0, endWidth: 160 }), 0);
+  // A full swipe (F167): the row follows the finger up to its width, armed past the commit line
+  assert.equal(swipeOffset(-300, w), -300);
+  assert.equal(swipeOffset(-500, w), -360);
+  assert.equal(swipeArmed(-200, w), false);
+  assert.equal(swipeArmed(-230, w), true);
+  assert.equal(swipeArmed(230, { ...w, startWidth: 0 }), false);
+  assert.equal(swipeSettleMs(200, 0), 300);
+  assert.equal(swipeSettleMs(200, 1), 200);
+  assert.equal(swipeSettleMs(200, 5), 160);
 }
 
 // Popover placement: below and end-aligned, above when there is no room, inside the margins.
