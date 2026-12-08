@@ -1,3 +1,89 @@
+# Migrating to v1.26.0
+
+The building blocks the apps asked for in the v1.25.0 round (fundament register F146-F155).
+Registry files change in `design`, `pwa-shell` and `phone-audit`: after the pin bump `go tool
+frontend-registry sync`. Every new block is on the kit page (section "Neu in v1.26", at the top)
+and has a lab test (`examples/design-lab/e2e/v126.spec.ts`).
+
+**Breaking against v1.25.x** (an app that only bumps the pin meets these):
+
+- `StatBand` (F155, F148): the columns come from the count, no longer from the values. On a phone
+  figures go two a row; up to three plain ones (no `aside`, no `action`) share one row (a band
+  of five on a 375 phone wrapped by its contents before); from 744 each figure takes at least
+  `--ds-stat-basis` (120) and grows. A value wider than its column makes all values of the band
+  smaller together (down to 14 px of 22; a hero 18 of 34), never over the edge; below that it
+  wraps. A context takes at most two lines (`--ds-stat-context-lines`) and holds both from the
+  start (a loading band no longer grows when its contexts arrive; a band whose contexts are all
+  short is one line taller than before). Loading, an
+  `aside` keeps its column. The value sits in a new `.ds-stat__num` inside `.ds-stat__value`;
+  app CSS that selects `.ds-stat__value > …` adds the level. The hairline before a figure that
+  starts a row now lies in the gap (clipped) as intended, not at the figure's edge. Screenshots of
+  stat bands on a phone change.
+- `IconChip logo` (F149): the corner is 22.5 % of the edge (`--ds-ichip-logo-radius`), not
+  `min(22 %, lead radius)`; the hairline ring is gone. A logo on white (`logoFill` off) gets a
+  ring of 1.25 px in a cool blue-grey at 20 % (`--ds-border-logo`, `--ds-color-line-logo`); a filling logo gets none unless `light` is set. New
+  `LogoTile src fill size label onError` judges a filling picture's rim itself (light: the ring)
+  and `lightRim(img)` is exported.
+- `Inspector window` (F152): on a phone the panel lies above the tab bar and the footer (it no
+  longer covers them) and the page's scroller ends above it (`.app-shell-main` gets a bottom
+  margin of the panel's height, `--ds-inspector-block` on `<html>`), so a stage that fills the
+  page shrinks with it. From 900 it sits at the bottom right, as high as its content, no longer
+  at the top under the top bar. Head and body have the page margin inside (20, was 16), as
+  `ds-page-margin` asks. `<html data-ds-inspector>` is set in a layout effect (before the paint).
+- `SettingRow` (F151): `hint` wraps (`subtitleWrap`) instead of an ellipsis, as in the profile menu.
+- `LargeTitle` (F150) fits its title in the frame's animation callbacks instead of the layout
+  effect (still before the first paint, the frame's own layout); a head without logo and buttons
+  reads no layout. `AppShell` writes `--shell-nav-height`/`--shell-footer-height` in a layout
+  effect: a slot that leaves writes 0 at once, one that comes back its last height (the observer
+  corrects). The tab bar no longer reads its style on every inline style write on `<html>`. A
+  switch that shows the tab bar and drops a footer restyles the document once (was three times).
+- A red `Trend` pill has a fainter ground in dark (`--ds-trend-negative-bg`, 6 % instead of 10 %):
+  the night red on the old ground was 4.45:1 (axe color-contrast on a group in dark).
+- `design-audit` `ds-overlap` (F147) skips the body of a closed `<details>` (and any text
+  `checkVisibility()` calls hidden). `phone-audit` `text-overflow` (F154) skips a control that
+  carries `content-visibility: auto` itself while its content is not drawn yet.
+
+New in `design`:
+
+- `Trend good="down"` (costs, debt, prices: a rise is red, the arrow keeps the direction),
+  `text` (the change as the app writes it, an amount with its currency, instead of the
+  percentage; `value` still gives the direction), `context` (a muted line beside the pill,
+  "ggü. 2025", wraps under it) (F146).
+- `Inspector rest` (`{ title?, label?, children }`: the panel stays while nothing is chosen and
+  shows it; `open` swaps in the details, closing goes back to it without a fade) and `stops`
+  (`{ grow, shrink }`: below 900 a medium and a large height, the grab line a 44 button that
+  switches them, `data-stop="large"`) (F153).
+- `LogoTile`, `IconChip light` (F149).
+
+## Delete list per app (transitions from the register, column "Übergänge")
+
+- **console**: `frontend/src/styles/kit.css` block "Übergang (fundament-register,
+  StatBand-Ladezustand)": `flex: 1 1 34%` and `::before { left: … }` under 768 and
+  `.ds-stat__context { min-height: … }` under 1024 (F155). Check the Overview at 375 and Jobs at
+  820: the module now puts four and more figures two a row on a phone.
+- **finance**: `components/ui/Delta.tsx` `Delta`, the branches for `invert` and `asPct={false}` →
+  `Trend good="down"` and `Trend text={fmt.money(…)} context={…}` (F146); `components/ui/Parts.tsx`
+  `Fold`, `features/sync/parts.tsx` `PhoneFold`, `features/taxes/OrderExpenses.tsx`: the content
+  mounted only on the first opening may mount at once again (F147, optional: it also saves work);
+  `components/ui/Tiles.tsx` `KpiRow` (`@container`, `clamp(14px, 12cqi, 26px)`) → `StatBand`, or
+  keep the KPI tiles and drop only the container rule if they move to `StatBand` (F148);
+  `features/logos/Logo.tsx` `LogoTile` and `lightRim` → the module's `LogoTile src={logoSrc(logo)}
+  fill={logo.fill} onError={…}`, and `.fin-logo`, `.fin-logo--light` (and their `::after`, the
+  blue-grey 1.25 px ring) in `web/src/styles/fin.css` (F149; `.fin-logo-or*` sizes stay where
+  they set a list's size).
+- **haus**: `.detail*`, `--haus-panel`, `components/DetailSheet.tsx` → `Inspector window lead`
+  (F152; the plan and 3D pages no longer need their own panel above the tab bar or the right
+  offset of `.zoom`/`.h3d-bar`/`.h3d-reset`: the stage controls keep clear by
+  `--ds-inspector-room`, and on a phone the stage shrinks); `.cab-panel`, `.cab-panel.big`,
+  `.cab-grab` (`features/cabinet/cabinet.css`) → `Inspector rest={{ label, children: figures }}
+  stops={{ grow, shrink }}` (F153).
+- **paper**: nothing to delete for F154 (the 410 px estimate for cards with a due line is right
+  on its own).
+- **read**: nothing to delete for F150; `e2e/perf.spec.ts` "back to Today" should pass now
+  (one full style recalculation); hiding the tab bar in the story stays.
+- **color**, **garage**: nothing to delete for F151 (the settings hints wrap now; check
+  `/settings` at 375).
+
 # Migrating to v1.25.0
 
 The building blocks the apps asked for in the v1.24.0 round (fundament register, wave "next"),

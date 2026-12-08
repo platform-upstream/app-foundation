@@ -467,9 +467,14 @@ Rules the components keep:
   phone at most half the stage high at its bottom (`--ds-inspector-max-phone`), from 900 a card at
   its right (`--ds-inspector-width`). `lead` puts a mark before the title; closing, the last
   content fades out (`--ds-duration-effects`, none with reduced motion). `window`: one panel for
-  several stages of a page, fixed at the window's edge (from 900 at the right under the top bar,
-  on a phone at the bottom, at most `--ds-inspector-max-window`); while it is open
-  `<html data-ds-inspector>` sets `--ds-inspector-room` and stage controls keep clear of it.
+  several stages of a page, fixed at the window's edge (from 900 at the bottom right, as high as
+  its content, so the stage's bars and chips at the top stay free; on a phone above the tab bar
+  and the footer, the page's scroller ending above it, so the stage shrinks with it); while it is
+  there `<html data-ds-inspector>` sets `--ds-inspector-room` and stage controls keep clear of it.
+  `rest`: what the panel shows while nothing is chosen (figures, a hint; Apple Maps' and
+  Material's standard bottom sheet at their resting height); `stops` (below 900): a medium and a
+  large height (`--ds-inspector-stop-medium`, `-large`, as the medium and large detents of an
+  undimmed iOS sheet), the grab line a 44 button that switches them. Inside, the page margin.
 - Sheets on a phone are docked (v1.25, owner decision): the bottom edge and the sides of the
   screen, only the top corners round (`--ds-sheet-radius`), the tab bar under the scrim, the home
   indicator's room inside the sheet (the foot, or the body's end without a foot). This is the iOS
@@ -497,13 +502,21 @@ Rules the components keep:
   new was typed).
 - `StatBand`: a figure carries an `icon` in its label, a small chart at its end (`aside`: `Spark`,
   `Ticks`), one `action` (never inside the figure's link), `wide` (twice the share) and
-  `loading` (placeholders at the final size; the band keeps its height).
+  `loading` (placeholders at the final size; the band keeps its height). Its columns come from
+  the count, never from the values: two a row on a phone (up to three plain ones in one), from 744 as
+  many as fit at `--ds-stat-basis`; a value wider than its column makes the band's values smaller
+  together (down to 14 px, `--ds-stat-fit-min-22`) and wraps only below that; a context takes at
+  most two lines, held from the start.
 - `SplitView panes` (a reader beside its list, as in Mail): from 1024 list and detail are two
   columns as high as the window under the sticky edge, each with its own scroller and a hairline
   between them, no card; `listRef` reaches the list's scroller.
-- `LargeTitle` fits its title before the first paint (layout effect; again when a Suspense
-  boundary shows it anew, and before the paint on a text or count change); a hidden head (width
-  0) keeps its fit. A count in the title never makes the title line taller.
+- `LargeTitle` fits its title before the first paint (in the frame's animation callbacks, so the
+  frame's own layout is the only one; again when a Suspense boundary shows it anew, and before the
+  paint on a text or count change; a head without logo and buttons reads no layout); a hidden head
+  (width 0) keeps its fit. A count in the title never makes the title line taller.
+- `AppShell` writes `--shell-nav-height` and `--shell-footer-height` before the frame's style
+  recalculation (a slot that leaves 0, one that comes back its last height); a page switch that
+  shows the tab bar and drops a footer restyles the document once.
 - Toasts: a press on a toast's button while a field outside holds the focus keeps the focus in
   the field (the footer composer stays open, the toast does not move away under the finger).
 - Settings page: `/settings` (or `#/settings`), a sidebar entry on a desktop, opened from the
@@ -710,6 +723,13 @@ Built from existing blocks, no component of their own:
 - **Logo**: a module icon keeps its strokes; `.ds-logo--fill` (or an `<svg>` without `ds-i`)
   fills.
 - **Image as row lead**: `IconChip logo={<img …/>} logoFill` (an app's own thumbnail lead goes).
+- **Third-party logos** (banks, shops, an app's icon): `LogoTile src fill` as the App Store shows
+  app icons: one size per list, the corner 22.5 % of the edge, an app icon to the edge, a site's
+  icon on white; only a light picture (judged from its rim) gets a ring of 1.25 px in a cool
+  blue-grey at 20 % (`--ds-border-logo`, `--ds-color-line-logo`), drawn over the picture; never
+  the hairline, which vanishes on white.
+- **Costs and amounts as a change**: `Trend good="down"` (a rise is red, the arrow keeps the
+  direction), `text` with the amount as the app writes it, `context` for "ggü. 2025".
 - **Long page title beside head buttons**: `LargeTitle` shrinks the title to
   `--ds-largetitle-shrink-min` (0.8) and, below that, gives it its own line under the logo and
   the buttons (`data-shrunk`, `data-stacked`); keep the buttons' words, the title adapts.
