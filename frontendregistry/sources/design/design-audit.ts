@@ -12,10 +12,11 @@
  *                    ringed; a line under a band is not a box); round marks (badges, chips with initials, avatars) are left out;
  *                    in a box that scrolls sideways the side with more content beyond is no edge
  *   ds-overlap       the visible text of two elements overlaps (text clipped by an overflow box
- *                    counts only where it shows; floating layers such as the tab capsule, the top
- *                    bar and sticky heads cover the content by design)
+ *                    counts only where it shows, transparent text not at all; floating layers such
+ *                    as the tab capsule, the top bar and sticky heads cover the content by design)
  *   ds-contrast      text against its opaque background under WCAG AA (4.5:1, 3:1 from 24 px or
- *                    19 px bold); text over images, gradients or glass is left to axe
+ *                    19 px bold); text over images, gradients or glass is left to axe, transparent
+ *                    text (a placeholder that holds a width) is not read
  *   ds-head-overlap  the top bar's title text under Back or a head button
  *   ds-sheet-foot    a sheet's foot in another tone than the sheet, or more room under its last
  *                    button than the bottom space once
@@ -27,8 +28,8 @@
  *                    content fits the window (a tall sheet keeps its height by design)
  *   ds-double-scroll an element that scrolls both ways (two scrollbars)
  *   ds-glued-text    two texts side by side on one line with no space between ("StandCloudflare");
- *                    read-out-only text (.ds-sr, clipped copies) and letters cut off by an
- *                    ellipsis do not count
+ *                    read-out-only text (.ds-sr, clipped copies), letters cut off by an
+ *                    ellipsis and the parts of a picture (role="img", a rolling number) do not count
  *   ds-segment-cut   a segment (or radiogroup) with an option outside its track, a clipped
  *                    label, or a track past the window
  *   ds-text-on-image text of a row, link or button over its own image, photo or avatar (a name
@@ -224,7 +225,8 @@ export function designRules(ignore?: string): PlatformRule[] {
         const el = n.parentElement;
         if (!el || !n.textContent?.trim() || el.closest(ignore) || el.closest('[aria-hidden="true"], .ds-sr, dialog:not([open]), [popover]:not(:popover-open)')) continue;
         const s = getComputedStyle(el);
-        if (s.visibility === 'hidden' || parseFloat(s.opacity) === 0) continue;
+        // Hidden, or drawn transparent (a placeholder that holds a width, as in a rolling number)
+        if (s.visibility === 'hidden' || parseFloat(s.opacity) === 0 || s.color === 'transparent' || /^rgba\([^,]+,[^,]+,[^,]+,\s*0\)$|\/\s*0\)$/.test(s.color)) continue;
         range.selectNodeContents(n);
         const c = clip(el);
         // The floating layer the text is in (null: the content). Different layers cover each other
@@ -293,6 +295,8 @@ export function designRules(ignore?: string): PlatformRule[] {
         const bg = background(el);
         if (!bg) continue;
         const fg = rgba(s.color);
+        // Text drawn transparent holds a place (a rolling number's width digit): nothing to read
+        if (fg[3] === 0) continue;
         const f = fg[3] < 1 ? over(fg, bg) : fg.slice(0, 3);
         const l1 = lum(f);
         const l2 = lum(bg);
@@ -747,7 +751,8 @@ export function designRules(ignore?: string): PlatformRule[] {
       };
       for (const a of document.querySelectorAll('body *')) {
         const b = a.nextElementSibling;
-        if (!b || a.closest(ignore) || a.closest('[aria-hidden="true"], dialog:not([open]), .pf-sr, .ds-sr')) continue;
+        // Inside a picture (role="img": a rolling number's digit columns) the parts are one image
+        if (!b || a.closest(ignore) || a.closest('[aria-hidden="true"], [role="img"], dialog:not([open]), .pf-sr, .ds-sr')) continue;
         let between = '';
         for (let n = a.nextSibling; n && n !== b; n = n.nextSibling) between += n.textContent ?? '';
         if (between.length > 0) continue;
