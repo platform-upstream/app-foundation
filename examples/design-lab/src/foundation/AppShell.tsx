@@ -1,7 +1,7 @@
 // Shared PWA shell mechanics (app-foundation registry module `pwa-shell`). Registry-owned: do not
 // edit in an application. Import ./shell.css before the application's own CSS.
 import { useCallback, useEffect, useLayoutEffect, useRef, type ComponentPropsWithRef, type ReactNode, type RefObject } from 'react';
-import { useNoShellRubberBand, useVisualViewport } from './viewport.js';
+import { takesTyping, useNoShellRubberBand, useVisualViewport } from './viewport.js';
 
 export interface AppShellProps {
   /** Required. Carries the page title and pads env(safe-area-inset-top) itself. */
@@ -49,6 +49,22 @@ export function AppShell({ topBar, nav, footer, sidebar, className, mainProps, s
 
   useEffect(() => publishHeight(navSlot.current, '--shell-nav-height'), [showNav]);
   useEffect(() => publishHeight(footerSlot.current, '--shell-footer-height'), [showFooter]);
+  // A field in the footer (a composer) has the focus: <html data-footer-typing> (toasts move to
+  // the top, clear of what is typed; an attribute, not a :has() on the shell)
+  useEffect(() => {
+    const slot = footerSlot.current;
+    if (!slot) return;
+    const root = document.documentElement;
+    const update = () => {
+      const el = document.activeElement;
+      const typing = el != null && slot.contains(el) && takesTyping(el);
+      root.toggleAttribute('data-footer-typing', typing);
+    };
+    const later = () => queueMicrotask(update);
+    slot.addEventListener('focusin', update);
+    slot.addEventListener('focusout', later);
+    return () => { slot.removeEventListener('focusin', update); slot.removeEventListener('focusout', later); root.removeAttribute('data-footer-typing'); };
+  }, [showFooter]);
 
   useLayoutEffect(markStatusBar, []);
 

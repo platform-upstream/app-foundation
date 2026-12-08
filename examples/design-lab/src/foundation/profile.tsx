@@ -3,7 +3,7 @@
 // /api/me. Wrap the app in <ProfileProvider messages={…}>; use useT() for every visible string.
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Avatar as DsAvatar, Row, SettingRow, SettingsGroup, SettingsPage } from './Design.js';
+import { Avatar as DsAvatar, Banner, Button, Row, SettingRow, SettingsGroup, SettingsPage } from './Design.js';
 
 export type Language = 'de' | 'en';
 
@@ -62,6 +62,9 @@ const OWN: Messages = {
     'profile.account': 'Account',
     'profile.logout': 'Sign out',
     'profile.general': 'General',
+    'profile.loadFailed': 'Your profile could not be loaded.',
+    'profile.retry': 'Try again',
+    'profile.loading': 'Loading the profile',
   },
   de: {
     'profile.settings': 'Einstellungen',
@@ -90,6 +93,9 @@ const OWN: Messages = {
     'profile.account': 'Konto',
     'profile.logout': 'Abmelden',
     'profile.general': 'Allgemein',
+    'profile.loadFailed': 'Dein Profil konnte nicht geladen werden.',
+    'profile.retry': 'Erneut versuchen',
+    'profile.loading': 'Profil wird geladen',
   },
 };
 
@@ -153,6 +159,8 @@ interface Ctx {
   theme: Theme;
   /** The app pins its language (ProfileProvider language): no language choice on /settings. */
   languageFixed: boolean;
+  /** Loads /api/me again (after an error). */
+  reload: () => void;
 }
 
 const ProfileContext = createContext<Ctx | null>(null);
@@ -175,6 +183,8 @@ export function ProfileProvider({ messages, children, base = '/api/me', themes =
     return v === 'de' || v === 'en' ? v : '';
   });
 
+  const [attempt, setAttempt] = useState(0);
+  const reload = useCallback(() => { setError(''); setAttempt((n) => n + 1); }, []);
   useEffect(() => {
     let live = true;
     fetch(base, { credentials: 'same-origin', redirect: 'manual', headers: { Accept: 'application/json' } })
@@ -191,7 +201,7 @@ export function ProfileProvider({ messages, children, base = '/api/me', themes =
       })
       .catch((e: unknown) => live && setError(e instanceof Error ? e.message : String(e)));
     return () => { live = false; };
-  }, [base]);
+  }, [base, attempt]);
 
   const lang = language ?? (stored || browserLanguage());
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
@@ -272,9 +282,9 @@ export function ProfileProvider({ messages, children, base = '/api/me', themes =
   }, [profile, saveSettings]);
 
   const value = useMemo<Ctx>(() => ({
-    profile, error, lang, saveSettings, updateSettings, base, themes, theme, languageFixed: language != null, locale: lang === 'de' ? 'de-CH' : 'en-GB',
+    profile, error, lang, saveSettings, updateSettings, base, themes, theme, languageFixed: language != null, locale: lang === 'de' ? 'de-CH' : 'en-GB', reload,
     t: (key, vars) => translate(messages, lang, key, vars),
-  }), [profile, error, lang, saveSettings, updateSettings, base, themes, theme, language, messages]);
+  }), [profile, error, lang, saveSettings, updateSettings, base, themes, theme, language, messages, reload]);
   return <ProfileContext.Provider value={value}>{children}</ProfileContext.Provider>;
 }
 
@@ -287,7 +297,7 @@ function useCtx(): Ctx {
 /** t() for the current language. */
 export function useT() { return useCtx().t; }
 export function useLanguage() { const c = useCtx(); return { lang: c.lang, locale: c.locale }; }
-export function useProfile() { const c = useCtx(); return { profile: c.profile, error: c.error, saveSettings: c.saveSettings, updateSettings: c.updateSettings }; }
+export function useProfile() { const c = useCtx(); return { profile: c.profile, error: c.error, saveSettings: c.saveSettings, updateSettings: c.updateSettings, reload: c.reload }; }
 /** The app's own setting key (settings.extra), with a fallback until the profile has loaded. */
 export function useSetting<T>(key: string, fallback: T): T {
   const v = useCtx().profile?.settings.extra[key];
@@ -421,8 +431,9 @@ export type MenuItem =
   | { kind: 'choice'; key: string; label: string; options: { value: string; label: string }[]; default?: string }
   /** Runs something in the app; the menu closes unless keepOpen. */
   | { kind: 'action'; label: string; hint?: string; icon?: ReactNode; onSelect: () => void; disabled?: boolean; keepOpen?: boolean }
-  /** Opens a page (in the app, or elsewhere with external). */
-  | { kind: 'link'; label: string; href: string; hint?: string; icon?: ReactNode; external?: boolean }
+  /** Opens a page (in the app, or elsewhere with external). `onFollow` runs (awaited) before the
+   *  browser follows it (the module's sign-out entry uses it for `onLogout`). */
+  | { kind: 'link'; label: string; href: string; hint?: string; icon?: ReactNode; external?: boolean; onFollow?: () => void | Promise<void> }
   /** A fact about the person in this app. */
   | { kind: 'info'; label: string; value: ReactNode; icon?: ReactNode };
 
@@ -472,6 +483,16 @@ function useAt(href: string): boolean {
   }
 }
 
+/** Follows the sign-out link after the app's own clean-up (onLogout: clear a query cache, local
+ *  storage, the worker's shell cache); a failing clean-up does not keep the person signed in. */
+function logoutClick(href: string, onLogout?: () => void | Promise<void>) {
+  return (e: { preventDefault: () => void }) => {
+    if (!onLogout) return;
+    e.preventDefault();
+    void Promise.resolve().then(onLogout).catch(() => undefined).then(() => { location.assign(href); });
+  };
+}
+
 export interface ProfileMenuProps {
   /** The app's settings page (default `/settings`): language, appearance and the app's own
    *  settings live there (ProfileSettings). */
@@ -488,6 +509,9 @@ export interface ProfileMenuProps {
    *  `false` for none. With it the
    *  card always opens the menu (Settings and Sign out). */
   logoutHref?: string | false;
+  /** Runs before the sign-out link is followed (async: awaited): the app clears what the browser
+   *  keeps of the person (query cache, local storage, the worker's caches). */
+  onLogout?: () => void | Promise<void>;
   /** Gone: the menu shows no sections. They go to `ProfileSettings sections` (or SettingRows) on
    *  /settings; passing them here is a type error and logs one, so no setting disappears unseen. */
   sections?: never;
@@ -498,16 +522,23 @@ export interface ProfileMenuProps {
   defaultOpen?: boolean;
 }
 
+const LOGOUT_GLYPH = <><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" /><path d="M10 16l-4-4 4-4M6 12h10" /></>;
+
+/** The account entries with "Sign out" at the end (unless an entry already links there or has
+ *  that name, or logoutHref is false). */
+function withLogout(own: MenuItem[], logoutHref: string | false | undefined, onLogout: (() => void | Promise<void>) | undefined, label: string): MenuItem[] {
+  if (logoutHref === false || logoutHref == null || own.some((it) => (it.kind === 'link' && it.href === logoutHref) || it.label === label)) return own;
+  return [...own, { kind: 'link', label, href: logoutHref, icon: <Glyph d={LOGOUT_GLYPH} />, onFollow: onLogout }];
+}
+
 /** The profile card: bottom left in the sidebar (photo, name, role), compact (the photo alone) in
  *  the phone's top bar. A click opens the slim menu (the person, quick switches, Settings, the
  *  account); a second click closes it. Under 700px the menu is a bottom sheet, above it 360 wide
  *  beside the card. Sign out is always there (`logoutHref`), so the card opens the menu; only
  *  with `logoutHref={false}` and no other entries does it link to the settings page directly. It shows the directory photo, the initials only without one. */
-export function ProfileMenu({ settings = '/settings', onSettings, quick = [], account: own = [], logoutHref = '/cdn-cgi/access/logout', compact = false, defaultOpen = false, ...rest }: ProfileMenuProps) {
+export function ProfileMenu({ settings = '/settings', onSettings, quick = [], account: own = [], logoutHref = '/cdn-cgi/access/logout', onLogout, compact = false, defaultOpen = false, ...rest }: ProfileMenuProps) {
   const c = useCtx();
-  const account = logoutHref === false || own.some((it) => (it.kind === 'link' && it.href === logoutHref) || it.label === c.t('profile.logout'))
-    ? own
-    : [...own, { kind: 'link', label: c.t('profile.logout'), href: logoutHref, icon: <Glyph d={<><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" /><path d="M10 16l-4-4 4-4M6 12h10" /></>} /> } satisfies MenuItem];
+  const account = withLogout(own, logoutHref, onLogout, c.t('profile.logout'));
   const legacy = (rest as { sections?: unknown[] }).sections;
   useEffect(() => {
     if (legacy?.length) console.error('profile: ProfileMenu sections are not shown any more; move them to ProfileSettings sections on the settings page');
@@ -520,6 +551,7 @@ export function ProfileMenu({ settings = '/settings', onSettings, quick = [], ac
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDialogElement>(null);
   const [place, setPlace] = useState<CSSProperties>({});
+  const openedBy = useRef<'key' | 'pointer'>('pointer');
 
   // The panel is a modal <dialog> (top layer: nothing of the shell lies over it, the page behind
   // is inert) in <body> (no sidebar overflow or header stacking clips it); on wide screens
@@ -546,8 +578,13 @@ export function ProfileMenu({ settings = '/settings', onSettings, quick = [], ac
     const dialog = panel.current;
     if (!open || !dialog) return;
     setErr('');
-    if (!dialog.open) dialog.showModal();
-    dialog.querySelector<HTMLElement>('button, a[href]')?.focus({ preventScroll: true });
+    // jsdom has no showModal: the dialog is opened by its attribute (tests see the same menu)
+    if (!dialog.open) { if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', ''); }
+    // Opened by a keyboard: the first entry takes the focus (and shows its ring). Opened by a tap
+    // or a click: the menu itself takes it, without a ring, and Tab goes on to the first entry.
+    const first = dialog.querySelector<HTMLElement>('button, a[href]');
+    if (openedBy.current === 'key' && first) first.focus({ preventScroll: true });
+    else dialog.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
     // Escape closes; a click outside the panel (on the backdrop, also where the card is: a second
     // click on the card) closes
     const onCancel = (e: Event) => { e.preventDefault(); close(); };
@@ -557,7 +594,7 @@ export function ProfileMenu({ settings = '/settings', onSettings, quick = [], ac
     };
     dialog.addEventListener('cancel', onCancel);
     dialog.addEventListener('click', onClick);
-    return () => { dialog.removeEventListener('cancel', onCancel); dialog.removeEventListener('click', onClick); if (dialog.open) dialog.close(); };
+    return () => { dialog.removeEventListener('cancel', onCancel); dialog.removeEventListener('click', onClick); if (dialog.open) { if (typeof dialog.close === 'function') dialog.close(); else dialog.removeAttribute('open'); } };
   }, [open, close, profile]);
 
   if (!profile) return compact ? null : <div className="pf-card pf-loading" aria-hidden="true" />;
@@ -591,14 +628,14 @@ export function ProfileMenu({ settings = '/settings', onSettings, quick = [], ac
   return (
     <div ref={wrap} className={`pf-menu-wrap${compact ? ' pf-compact-wrap' : ''}`}>
       <button ref={trigger} type="button" className={`pf-card${compact ? ' pf-compact' : ''}${open ? ' pf-open' : ''}`}
-        aria-haspopup="dialog" aria-expanded={open} aria-label={profileButtonLabel(t('profile.menu'), shown, compact)} onClick={() => setOpen((o) => !o)}>
+        aria-haspopup="dialog" aria-expanded={open} aria-label={profileButtonLabel(t('profile.menu'), shown, compact)} onClick={(e) => { openedBy.current = e.detail === 0 ? 'key' : 'pointer'; setOpen((o) => !o); }}>
         <Avatar name={shown.name} photo={shown.photo} size={compact ? 32 : 36} />
         {!compact && <span className="pf-text"><span className="pf-sr">{t('profile.menu')}: </span><b>{shown.name}</b><span>{sub}</span></span>}
         {!compact && <span className="pf-chev" aria-hidden="true"><Glyph d={<path d="M8 10l4-4 4 4M8 14l4 4 4-4" />} size={16} /></span>}
       </button>
       {open && createPortal(
         <>
-          <dialog ref={panel} className={`pf-menu ${compact ? 'pf-down' : 'pf-up'}`} style={place} aria-label={t('profile.menu')}>
+          <dialog ref={panel} className={`pf-menu ${compact ? 'pf-down' : 'pf-up'}`} style={place} aria-label={t('profile.menu')} tabIndex={-1}>
             <div className="pf-grab" aria-hidden="true" />
             <div className="pf-menu-head">
               <Avatar name={shown.name} photo={shown.photo} size={48} />
@@ -633,7 +670,7 @@ export function ProfileMenu({ settings = '/settings', onSettings, quick = [], ac
 /** The settings page's own groups (route /settings; the app wraps them in its page head):
  *  Person (photo, name, role, address), General (language, appearance), then the app's groups
  *  (`children`: SettingsGroup with SettingRow) and the old menu `sections`, and the account. */
-export function ProfileSettings({ sections = [], account = [], children, directory }: {
+export function ProfileSettings({ sections = [], account: own = [], children, directory, general, logoutHref, onLogout }: {
   /** The app's settings as menu sections (the former ProfileMenu `sections`). */
   sections?: MenuSection[];
   /** Sign out, the directory profile: the last group. */
@@ -642,10 +679,36 @@ export function ProfileSettings({ sections = [], account = [], children, directo
   children?: ReactNode;
   /** A link to the person's directory profile (the photo and the name are kept there). */
   directory?: string;
+  /** The app's general rows (SettingRow): they join language and appearance in the first group,
+   *  "Allgemein", which every app's settings page starts with. */
+  general?: ReactNode;
+  /** "Sign out" at the end of the account group (the menu's `logoutHref`); none by default. */
+  logoutHref?: string | false;
+  /** Runs (awaited) before the sign-out link is followed (as ProfileMenu `onLogout`). */
+  onLogout?: () => void | Promise<void>;
 }) {
-  const { profile, updateSettings, themes, theme, languageFixed, t } = useCtx();
+  const { profile, error, reload, updateSettings, themes, theme, languageFixed, t } = useCtx();
   const [err, setErr] = useState('');
-  if (!profile) return <SettingsPage label={t('profile.settings')}><div className="pf-card pf-loading" aria-hidden="true" /></SettingsPage>;
+  const account = withLogout(own, logoutHref, onLogout, t('profile.logout'));
+  // Loading and failing never leave an empty page: the person row keeps its room (a loading row
+  // of the same height, no shift when the profile comes), and the app's own groups show at once.
+  if (!profile) {
+    return (
+      <SettingsPage label={t('profile.settings')}>
+        {error ? (
+          <Banner tone="negative" icon="alert" action={<Button size="small" onClick={reload}>{t('profile.retry')}</Button>}>{t('profile.loadFailed')}</Banner>
+        ) : (
+          <SettingsGroup>
+            <Row title={<span className="pf-skel" />} subtitle={<span className="pf-skel pf-skel--short" />} lead={<span className="ds-avatar ds-avatar--lg pf-skel-avatar" />} className="pf-loading-row" />
+          </SettingsGroup>
+        )}
+        {general != null && <SettingsGroup title={t('profile.general')}>{general}</SettingsGroup>}
+        {children}
+        {account.length > 0 && <SettingsGroup title={t('profile.account')}>{account.map((it, i) => <AccountRow key={i} item={it} />)}</SettingsGroup>}
+        {!error && <span className="ds-sr" role="status">{t('profile.loading')}</span>}
+      </SettingsPage>
+    );
+  }
   const save = (patch: Patch) => {
     setErr('');
     updateSettings(patch).catch((e: unknown) => setErr(t('profile.saveFailed', { error: e instanceof Error ? e.message : String(e) })));
@@ -661,7 +724,7 @@ export function ProfileSettings({ sections = [], account = [], children, directo
           : <SettingRow key={key} kind="choice" label={it.label} closeLabel={t('profile.close')} value={v} options={it.options} onChange={(x) => save({ extra: { [it.key]: x } })} />;
       }
       case 'action': return <SettingRow key={key} kind="link" label={it.label} hint={it.hint} onClick={it.disabled ? undefined : it.onSelect} />;
-      case 'link': return <SettingRow key={key} kind="link" label={it.label} hint={it.hint} href={it.href} external={it.external} />;
+      case 'link': return it.onFollow ? <AccountRow key={key} item={it} /> : <SettingRow key={key} kind="link" label={it.label} hint={it.hint} href={it.href} external={it.external} />;
       default: return <SettingRow key={key} kind="link" label={it.label} value={it.value} />;
     }
   };
@@ -672,7 +735,7 @@ export function ProfileSettings({ sections = [], account = [], children, directo
       <SettingsGroup>
         <Row title={<b>{shown.name}</b>} subtitle={[sub, profile.actor ? '' : profile.email]} lead={<DsAvatar name={shown.name} photo={shown.photo || undefined} large />} href={directory} external={directory != null && /^https?:/.test(directory)} />
       </SettingsGroup>
-      {(!languageFixed || themes) && (
+      {(!languageFixed || themes || general != null) && (
         <SettingsGroup title={t('profile.general')}>
           {!languageFixed && (
             <SettingRow kind="segment" label={t('profile.language')} segmentLabel={t('profile.language')} value={profile.settings.language || 'auto'}
@@ -684,6 +747,7 @@ export function ProfileSettings({ sections = [], account = [], children, directo
               options={(['auto', 'light', 'dark'] as const).map((v) => ({ value: v, label: t(`profile.theme.${v}`) }))}
               onChange={(v) => save({ extra: { theme: v } })} />
           )}
+          {general}
         </SettingsGroup>
       )}
       {children}
@@ -694,6 +758,13 @@ export function ProfileSettings({ sections = [], account = [], children, directo
       {err && <p className="pf-error" role="alert">{err}</p>}
     </SettingsPage>
   );
+}
+
+/** An account entry on the settings page that is a plain link, or the sign-out with the app's
+ *  clean-up before it. */
+function AccountRow({ item }: { item: MenuItem }) {
+  if (item.kind !== 'link') return <SettingRow kind="link" label={item.label} />;
+  return <Row title={item.label} subtitle={item.hint} href={item.href} external={item.external} link={item.onFollow ? ({ href, className, children }) => <a href={href} className={className} onClick={logoutClick(href, item.onFollow)}>{children}</a> : undefined} wrap />;
 }
 
 function Item({ item, extra, save, close }: {
@@ -722,7 +793,7 @@ function Item({ item, extra, save, close }: {
       );
     case 'link':
       return (
-        <a className="pf-item" href={item.href} {...(item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} onClick={() => close(false)}>
+        <a className="pf-item" href={item.href} {...(item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} onClick={(e) => { logoutClick(item.href, item.onFollow)(e); close(false); }}>
           {item.icon && <span className="pf-item-ic">{item.icon}</span>}
           <span className="pf-item-text"><span>{item.label}</span>{item.hint && <small>{item.hint}</small>}</span>
           <span className="pf-item-end"><Glyph d={item.external ? <><path d="M14 5h5v5" /><path d="M19 5l-8 8" /><path d="M18 14v5H5V6h5" /></> : <path d="M9 6l6 6-6 6" />} size={16} /></span>

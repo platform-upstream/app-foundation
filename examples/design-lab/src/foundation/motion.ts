@@ -58,16 +58,106 @@ export function sessionEntranceOpen(): boolean {
   if (sessionWindow === 'closed') return false;
   if (sessionWindow === 'open') {
     sessionWindow = 'closing';
-    const close = () => { sessionWindow = 'closed'; };
-    if (typeof globalThis.requestIdleCallback === 'function') globalThis.requestIdleCallback(close, { timeout: 1500 });
-    else setTimeout(close, 0);
+    scheduleClose();
   }
   return true;
+}
+
+// The first view of the session: components that hold it (useFirstView with ready false) keep the
+// session window open until their data is there, so a list that mounts with its data still plays.
+let firstViewHolds = 0;
+let firstViewDone = false;
+let firstViewResolve: (() => void) | null = null;
+let firstViewPromise: Promise<void> = new Promise((resolve) => { firstViewResolve = resolve; });
+/** Longest a first view may hold the window (a slow network shows the page without entrance). */
+export const FIRST_VIEW_MAX_MS = 5000;
+
+function scheduleClose(): void {
+  const close = () => {
+    if (firstViewHolds > 0) return; // closed by the last release
+    sessionWindow = 'closed';
+    finishFirstView();
+  };
+  if (typeof globalThis.requestIdleCallback === 'function') globalThis.requestIdleCallback(close, { timeout: 1500 });
+  else setTimeout(close, 0);
+}
+
+function finishFirstView(): void {
+  if (firstViewDone) return;
+  firstViewDone = true;
+  if (typeof document !== 'undefined') document.documentElement?.removeAttribute('data-first-view');
+  firstViewResolve?.();
+}
+
+/** Resolves once the session's first view has its data (every useFirstView holder ready, or none
+ *  held it) and the page was idle once: the moment to take a splash away. */
+export function firstViewReady(): Promise<void> {
+  return firstViewPromise;
+}
+
+/**
+ * Holds the session's first view open until `ready` (its data is there): entrances with
+ * `{ once: 'session' }` that mount until then still play, and `<html data-first-view>` marks the
+ * wait (a splash or a reserved frame may read it). Put it in the page frame of the routes a session
+ * can start on; on later views it does nothing. Never longer than FIRST_VIEW_MAX_MS.
+ *
+ *   useFirstView(query.isSuccess);
+ */
+export function useFirstView(ready: boolean): void {
+  useEffect(() => {
+    if (ready || firstViewDone || sessionWindow === 'closed') return;
+    firstViewHolds += 1;
+    if (typeof document !== 'undefined') document.documentElement?.setAttribute('data-first-view', 'loading');
+    let held = true;
+    const release = () => {
+      if (!held) return;
+      held = false;
+      clearTimeout(timer);
+      firstViewHolds -= 1;
+      if (firstViewHolds === 0) scheduleClose();
+    };
+    const timer = setTimeout(release, FIRST_VIEW_MAX_MS);
+    return release;
+  }, [ready]);
+}
+
+/**
+ * Takes a splash (an element of index.html, painted before the app) away when the first view has
+ * its data: at once on a warm start (the data was there within the first `quickMs`), else after at
+ * least `minMs` since the page started (no flash of a logo), never after `maxMs`. The fade is the
+ * app's CSS on `[data-leaving]`; the element goes after `fadeMs`.
+ */
+export function dismissSplash(element: HTMLElement | null, { minMs = 600, maxMs = 2000, quickMs = 150, fadeMs = 300 }: { minMs?: number; maxMs?: number; quickMs?: number; fadeMs?: number } = {}): Promise<void> {
+  if (!element) return Promise.resolve();
+  const started = typeof performance === 'undefined' ? 0 : performance.now();
+  const since = () => (typeof performance === 'undefined' ? 0 : performance.now()) - started;
+  return new Promise((resolve) => {
+    let gone = false;
+    const go = (fade: boolean) => {
+      if (gone) return;
+      gone = true;
+      if (!fade) { element.remove(); resolve(); return; }
+      element.setAttribute('data-leaving', '');
+      setTimeout(() => { element.remove(); resolve(); }, fadeMs);
+    };
+    const cap = setTimeout(() => go(true), maxMs);
+    // Nothing held the first view and no entrance opened the window: start its idle close now
+    if (sessionWindow === 'open') { sessionWindow = 'closing'; scheduleClose(); }
+    void firstViewReady().then(() => {
+      clearTimeout(cap);
+      const at = since();
+      if (at <= quickMs) go(false);
+      else setTimeout(() => go(true), Math.max(0, minMs - at));
+    });
+  });
 }
 
 /** Opens the session window again (tests). */
 export function resetSessionEntrance(): void {
   sessionWindow = 'open';
+  firstViewHolds = 0;
+  firstViewDone = false;
+  firstViewPromise = new Promise((resolve) => { firstViewResolve = resolve; });
 }
 
 export interface EntranceOptions {
