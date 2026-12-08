@@ -207,13 +207,19 @@ export interface LargeTitleProps {
  * beside three buttons on a 375 phone) would run under the buttons: the title first shrinks (down to
  * --ds-largetitle-shrink-min, `data-shrunk`), and a word still too wide takes its own line under
  * them (`data-stacked`). Measured from the words' widths at the natural size and the room the logo
- * and the buttons leave, so the result does not depend on itself; written in the next frame.
+ * and the buttons leave, so the result does not depend on itself. Measured before the first paint
+ * (layout effect, again when a Suspense boundary shows the head anew), on a text change (mutation
+ * observer, before the paint) and when fonts arrive; a resize writes in the next frame (a write in
+ * the observer's own callback would resize the head again in the same frame, a loop error). A head
+ * without width (display: none under Suspense) is not measured: it keeps what it had.
  */
 function useTitleFit(): RefCallback<HTMLDivElement> {
   const [head, setHead] = useState<HTMLDivElement | null>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!head || typeof ResizeObserver === 'undefined') return;
     const measure = () => {
+      // Hidden (Suspense, display: none) or not laid out: nothing to fit; keep the last result
+      if (head.clientWidth === 0) return;
       const h1 = head.querySelector<HTMLElement>(':scope > h1');
       const text = h1?.firstElementChild;
       const sides = [...head.querySelectorAll<HTMLElement>(':scope > .ds-logo, :scope > .ds-largetitle__actions')].filter((e) => e.getBoundingClientRect().width > 0);
@@ -255,10 +261,11 @@ function useTitleFit(): RefCallback<HTMLDivElement> {
     const resize = new ResizeObserver(later);
     resize.observe(head);
     for (const child of head.children) if (child.tagName !== 'H1') resize.observe(child);
-    const mutation = new MutationObserver(later);
+    // A new title or a count that arrives with the data: the observer runs before the paint
+    const mutation = new MutationObserver(measure);
     mutation.observe(head, { childList: true, subtree: true, characterData: true });
-    void document.fonts?.ready.then(later);
-    later();
+    void document.fonts?.ready.then(measure);
+    measure();
     return () => { cancelAnimationFrame(frame); resize.disconnect(); mutation.disconnect(); };
   }, [head]);
   return setHead;

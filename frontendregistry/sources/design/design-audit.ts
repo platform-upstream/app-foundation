@@ -66,7 +66,7 @@
 import type { AuditOptions, Finding, PlatformRule } from './phone-audit.js';
 
 /** Where 12 px text is part of the design (the audit's 14 px floor does not apply). */
-export const DESIGN_SMALL_TEXT_OK = '.ds-datelead__month, .ds-tab__label, .ds-tab__count, .ds-badge, .ds-media__badge, .ds-segment--stacked .ds-segment__label, .nav-badge, .ds-sidebar__count, .ds-swatch, .ds-ichip';
+export const DESIGN_SMALL_TEXT_OK = '.ds-datelead__month, .ds-choices--compact .ds-choice__hint, .ds-tab__label, .ds-tab__count, .ds-badge, .ds-media__badge, .ds-segment--stacked .ds-segment__label, .nav-badge, .ds-sidebar__count, .ds-swatch, .ds-ichip';
 /** Controls of the module judged like buttons (tap targets, text overflow). */
 export const DESIGN_CONTROLS = '.ds-chip, .ds-segment__option, .ds-tabs__tab, .ds-tab, .ds-tile, .ds-row, .ds-option, .ds-menu__item, .ds-textaction, .ds-headbtn';
 /** Round marks and the inside of fields: no text-inset rule. */
