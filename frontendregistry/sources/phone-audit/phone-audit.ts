@@ -601,7 +601,7 @@ async function coveredTargets(options: CoverOptions): Promise<Finding[]> {
     await frames();
   };
 
-  const state = new Map<Element, { clear: boolean; step?: number; finding?: Finding }>();
+  const state = new Map<Element, { clear: boolean; step?: number; again?: boolean; finding?: Finding }>();
   const probe = (step: number) => {
     for (const el of document.querySelectorAll(selector)) {
       if (state.get(el)?.clear || skipped(el)) continue;
@@ -621,7 +621,9 @@ async function coveredTargets(options: CoverOptions): Promise<Finding[]> {
         continue;
       }
       const cover = covers[0];
-      if (state.has(el) || !cover) continue;
+      const seen = state.get(el);
+      if (seen) { if (seen.step !== step) seen.again = true; continue; }
+      if (!cover) continue;
       const where = step === 0 ? 'on load' : `after scrolling ${Math.round(box.scrollTop)}px`;
       const coverText = label(cover);
       state.set(el, {
@@ -639,12 +641,21 @@ async function coveredTargets(options: CoverOptions): Promise<Finding[]> {
 
   await quiet();
   probe(0);
+  // A page that scrolled itself on load (a calendar at the current month): what lies above the
+  // start never comes free going down. Sweep from the top; a control covered only at the start
+  // position and never seen covered again (the page pulled itself back) is unknown (F119).
+  const selfScrolled = start > 1;
+  if (selfScrolled) {
+    box.scrollTo({ top: 0, behavior: 'instant' });
+    await quiet();
+    probe(1);
+  }
   const max = box.scrollHeight - box.clientHeight;
   // Half the scroller per step: a control at the bottom edge under the nav shows again above it
   // at the next step even with a tall top bar and nav on a small phone.
   const stride = Math.max(1, Math.round(box.clientHeight * 0.5));
   let last = 0;
-  for (let step = 1; step <= options.maxSteps && box.scrollTop < max - 1; step++) {
+  for (let step = selfScrolled ? 2 : 1; step <= options.maxSteps && box.scrollTop < max - 1; step++) {
     box.scrollTo({ top: Math.min(max, box.scrollTop + stride), behavior: 'instant' });
     await quiet();
     probe(step);
@@ -658,7 +669,11 @@ async function coveredTargets(options: CoverOptions): Promise<Finding[]> {
   box.scrollTo({ top: start, behavior: 'instant' });
   await quiet();
   const findings: Finding[] = [];
-  for (const entry of state.values()) if (!entry.clear && entry.finding && !(cut && entry.step === last)) findings.push(entry.finding);
+  for (const entry of state.values()) {
+    if (entry.clear || !entry.finding || (cut && entry.step === last)) continue;
+    if (selfScrolled && entry.step === 0 && !entry.again) continue;
+    findings.push(entry.finding);
+  }
   return findings;
 }
 

@@ -128,6 +128,22 @@ assert.ok(!ignoring.some((f) => /#tiny|#fine-print/.test(f.selector ?? '')), aud
   assert.ok(seen.some((f) => f.check === 'page-error' && f.detail.includes('Boom')), audit.formatFindings(seen));
   assert.ok(seen.some((f) => f.check === 'request-failed' && f.detail.includes('/api/broken')), audit.formatFindings(seen));
   assert.ok(!seen.some((f) => f.detail.includes('/api/slow')), audit.formatFindings(seen));
+  // A page that scrolls itself on load (F119): the control above the start position, under the
+  // sticky header there, is free when seen from the top; the audit leaves the page where it was.
+  await context.unroute(ORIGIN + '/**');
+  await context.route(ORIGIN + '/**', (route) => route.fulfill({ contentType: 'text/html', body: readFileSync(join(fixtures, 'selfscroll.html')) }));
+  await audit.openRoute(page, '/');
+  const startY = await page.evaluate(() => window.scrollY);
+  assert.ok(startY > 900, `the fixture scrolled itself: ${startY}`);
+  assert.ok(await page.evaluate(() => { const r = document.getElementById('month').getBoundingClientRect(); return r.top < 56; }), 'the month before starts under the header');
+  const selfScrolled = await audit.auditPage(page, { axe: false, skip: ['layout-shift', 'sideways-pan', 'small-text'] });
+  assert.ok(!selfScrolled.some((f) => f.check === 'covered-target'), audit.formatFindings(selfScrolled));
+  assert.equal(await page.evaluate(() => window.scrollY), startY);
+  await context.unroute(ORIGIN + '/**');
+  await context.route(ORIGIN + '/**', (route) => route.fulfill({ contentType: 'text/html', body: readFileSync(join(fixtures, 'covered.html')) }));
+  await context.route(ORIGIN + '/api/broken', (route) => route.abort('failed'));
+  await context.route(ORIGIN + '/api/slow', async (route) => { await new Promise((resolve) => setTimeout(resolve, 300)); await route.fulfill({ json: {} }).catch(() => {}); });
+  await audit.openRoute(page, '/');
   // allow takes documented noise out.
   const allowed = audit.watchErrors(page, (e) => e.kind === 'console-error');
   await page.reload();

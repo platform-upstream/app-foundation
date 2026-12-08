@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scrolls itself</title>
+<style>
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; }
+  header { position: sticky; top: 0; height: 56px; background: #fff; z-index: 2; }
+  button { display: block; font: inherit; min-height: 44px; margin: 0; }
+  .gap { height: 1000px; }
+  .tail { height: 1600px; }
+</style>
+</head>
+<body>
+  <header><button id="menu" type="button">Menü</button></header>
+  <div class="gap"></div>
+  <button id="month" type="button">November</button>
+  <button id="now" type="button">Dezember</button>
+  <div class="tail"></div>
+  <script>
+    // A calendar that opens at the current month: the month before lies under the header
+    document.scrollingElement.scrollTop = document.getElementById('now').offsetTop - 66;
+  </script>
+</body>
+</html>
