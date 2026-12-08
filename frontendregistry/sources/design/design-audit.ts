@@ -976,7 +976,7 @@ export function designRules(ignore?: string): PlatformRule[] {
       // (scroll-edges' data-more-end, or a mask) and the scrollbar is not hidden.
       const out: Finding[] = [];
       const label = (el: Element) => el.tagName.toLowerCase() + (el.id ? `#${el.id}` : '') + (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/)[0] : '');
-      for (const table of document.querySelectorAll<HTMLElement>('table')) {
+      for (const table of document.querySelectorAll<HTMLTableElement>('table')) {
         if (table.closest(ignore) || table.closest('[aria-hidden="true"], dialog:not([open])') || !table.checkVisibility({ visibilityProperty: true })) continue;
         // The box that holds the table: its nearest ancestor that cuts or scrolls sideways
         let box: HTMLElement | null = null;
