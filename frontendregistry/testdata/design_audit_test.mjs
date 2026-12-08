@@ -122,4 +122,22 @@ const ignoredRun = await (async () => {
 })();
 assert.ok(!ignoredRun.some((f) => f.check === 'ds-small-text' && (f.text ?? '').includes('Kleingedrucktes')), `the run's ignore reaches shared design rules\n${audit.formatFindings(ignoredRun)}`);
 
+// The band's copy of the head buttons (TopBar, large mode) is hidden until the title collapses: Tab
+// passes it by; collapsed, it is there.
+{
+  const bar = (collapsed) => page('light', '<button type="button" id="page-btn">Neu</button>').replace('<main', `<header class="ds-topbar"${collapsed ? ' data-collapsed=""' : ''}><div class="ds-topbar__band"><div class="ds-topbar__bar"><span class="ds-topbar__title" aria-hidden="true">Titel</span><div class="ds-topbar__actions"><button type="button" id="copy">Neu</button></div></div></div></header><main`);
+  const context = await browser.newContext({ ...audit.phoneContextOptions(audit.PHONE_VIEWPORTS[1]), baseURL: ORIGIN });
+  let html = bar(false);
+  await context.route(ORIGIN + '/**', (route) => route.fulfill({ contentType: 'text/html', body: html }));
+  const p = await context.newPage();
+  await audit.openRoute(p, '/');
+  await p.keyboard.press('Tab');
+  assert.equal(await p.evaluate(() => document.activeElement?.id), 'page-btn', 'Tab skips the band copy of the head buttons before the title collapses');
+  html = bar(true);
+  await audit.openRoute(p, '/');
+  await p.keyboard.press('Tab');
+  assert.equal(await p.evaluate(() => document.activeElement?.id), 'copy', 'collapsed, the band copy takes the focus');
+  await context.close();
+}
+
 await browser.close();

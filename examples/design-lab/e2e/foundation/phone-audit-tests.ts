@@ -25,6 +25,7 @@ import {
   auditReducedMotion,
   formatFindings,
   installLayoutShiftObserver,
+  openProfileMenu,
   openRoute,
   phoneContextOptions,
   watchErrors,
@@ -32,6 +33,8 @@ import {
   type Finding,
   type PhoneViewport,
 } from './phone-audit.ts';
+
+export { openProfileMenu };
 
 export interface PhoneRoute {
   /** The path to open, relative to the Playwright baseURL. */
@@ -68,24 +71,6 @@ async function open(page: Page, config: PhoneAuditConfig, route: PhoneRoute, set
   await installLayoutShiftObserver(page);
   await openRoute(page, route.path, route.ready, { animations: settleAnimations });
   return () => errors().filter((finding) => !skip.has(finding.check));
-}
-
-/** Opens the profile menu (module `profile`): clicks the profile card in the sidebar, or the
- *  compact one in the phone head, and waits until the menu is open and has stopped moving. A card
- *  without a menu (no quick switches, no account entries) is a direct link to the settings page:
- *  it follows the link and waits until the card marks that page as the current one. */
-export async function openProfileMenu(page: Page): Promise<void> {
-  const card = page.locator('.pf-card:is(button, a):visible').first();
-  await card.waitFor();
-  if (await card.evaluate((el) => el.tagName === 'A')) {
-    await card.click();
-    await page.locator('a.pf-card[aria-current="page"]:visible').first().waitFor();
-    return;
-  }
-  await card.click();
-  const menu = page.locator('dialog.pf-menu[open]');
-  await menu.waitFor();
-  await menu.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => undefined))));
 }
 
 async function report(findings: Finding[]): Promise<void> {

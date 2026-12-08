@@ -136,6 +136,27 @@ assert.ok(!ignoring.some((f) => /#tiny|#fine-print/.test(f.selector ?? '')), aud
   await context.close();
 }
 
+// openProfileMenu clicks the card a finger reaches: not the band's see-through copy that comes
+// first in the document (opacity 0, no pointer events), but the card in the page head.
+{
+  const html = `<!doctype html><html lang="de"><head><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body { margin: 0 } header { position: fixed; inset: 0 0 auto 0; height: 56px; pointer-events: none } header > div { opacity: 0 }
+.pf-card { width: 44px; height: 44px } main { padding-top: 64px }</style></head><body>
+<header><div><button type="button" class="pf-card" id="copy">P</button></div></header>
+<main><button type="button" class="pf-card" id="real">P</button></main>
+<dialog class="pf-menu" aria-label="Profil"><p>Menü</p></dialog>
+<script>document.getElementById('real').onclick = () => document.querySelector('dialog').showModal();
+document.getElementById('copy').onclick = () => { throw new Error('the copy was clicked'); };</script></body></html>`;
+  const context = await browser.newContext({ ...audit.phoneContextOptions(phone), baseURL: ORIGIN });
+  await context.route(ORIGIN + '/**', (route) => route.fulfill({ contentType: 'text/html', body: html }));
+  const page = await context.newPage();
+  page.setDefaultTimeout(5000);
+  await audit.openRoute(page, '/');
+  await audit.openProfileMenu(page);
+  assert.ok(await page.locator('dialog.pf-menu[open]').count(), 'openProfileMenu opens the menu through the reachable card');
+  await context.close();
+}
+
 const spinning = await run('defects.html', phone, { reducedMotion: 'reduce' });
 assert.ok(spinning.some((f) => f.check === 'running-animation' && f.selector === 'div.spin' && f.detail.includes('"spin"')), audit.formatFindings(spinning));
 

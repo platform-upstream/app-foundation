@@ -855,6 +855,42 @@ export function forbidComputedStyle(name: string, property: string, allowed: str
   };
 }
 
+/** Opens the profile menu (module `profile`): clicks the profile card a finger can reach (in the
+ *  sidebar, or the compact one in the phone head; not the band's copy that is hidden, inert or
+ *  see-through until the title collapses, nor one something else covers at its centre) and waits
+ *  until the menu is open and has stopped moving. A card without a menu (no quick switches, no
+ *  account entries) is a direct link to the settings page: it follows the link and waits until the
+ *  card marks that page as the current one. */
+export async function openProfileMenu(page: Page): Promise<void> {
+  const index = await page.waitForFunction(() => {
+    const cards = [...document.querySelectorAll<HTMLElement>('.pf-card:is(button, a)')];
+    const reachable = (el: HTMLElement) => {
+      if (el.closest('[inert]') || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
+      if (getComputedStyle(el).pointerEvents === 'none') return false;
+      const r = el.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) return false;
+      const x = r.left + r.width / 2;
+      const y = r.top + r.height / 2;
+      // Off screen (a sidebar's foot below the fold): the click scrolls it into view
+      if (x < 0 || y < 0 || x > window.innerWidth || y > window.innerHeight) return true;
+      const hit = document.elementFromPoint(x, y);
+      return !!hit && (hit === el || el.contains(hit));
+    };
+    const i = cards.findIndex(reachable);
+    return i < 0 ? null : i;
+  }).then((handle) => handle.jsonValue() as Promise<number>);
+  const card = page.locator('.pf-card:is(button, a)').nth(index);
+  if (await card.evaluate((el) => el.tagName === 'A')) {
+    await card.click();
+    await page.locator('a.pf-card[aria-current="page"]:visible').first().waitFor();
+    return;
+  }
+  await card.click();
+  const menu = page.locator('dialog.pf-menu[open]');
+  await menu.waitFor();
+  await menu.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => undefined))));
+}
+
 /** One line per finding, for a test failure message. */
 export function formatFindings(findings: Finding[]): string {
   if (findings.length === 0) return 'no findings';

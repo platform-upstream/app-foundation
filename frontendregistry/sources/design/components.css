@@ -143,7 +143,9 @@
   /* ================= Header: large title with logo, band when scrolled ================= */
   .ds-topbar { position: relative; z-index: var(--ds-z-header); flex: none; height: env(safe-area-inset-top, 0px); background: var(--ds-color-bg-page); }
   .ds-topbar__band { position: absolute; inset: 0 0 auto 0; height: calc(env(safe-area-inset-top, 0px) + var(--ds-topbar-height)); padding-top: env(safe-area-inset-top, 0px); pointer-events: none; }
-  .ds-topbar__bar { position: relative; display: flex; align-items: center; gap: var(--ds-space-4); min-height: var(--ds-topbar-height); padding: var(--ds-space-0) calc(var(--ds-page-margin) - var(--ds-space-12)) var(--ds-space-0) var(--ds-page-margin); opacity: 0; }
+  /* Until the title collapses the band's copy of the head buttons is hidden, not just see-through:
+     no Tab stop, no tap (TopBar also marks it inert); visibility follows the fade */
+  .ds-topbar__bar { position: relative; display: flex; align-items: center; gap: var(--ds-space-4); min-height: var(--ds-topbar-height); padding: var(--ds-space-0) calc(var(--ds-page-margin) - var(--ds-space-12)) var(--ds-space-0) var(--ds-page-margin); opacity: 0; visibility: hidden; }
   /* The title centred, clear of Back and the actions (--ds-topbar-need, measured by TopBar) */
   .ds-topbar__title { position: absolute; left: max(var(--ds-topbar-title-inset), var(--ds-topbar-need) + var(--ds-space-8)); pointer-events: none; right: max(var(--ds-topbar-title-inset), var(--ds-topbar-need) + var(--ds-space-8)); overflow: hidden; text-align: center; white-space: nowrap; text-overflow: ellipsis; font-size: var(--ds-type-17); font-weight: var(--ds-weight-semibold); letter-spacing: var(--ds-tracking-label); line-height: var(--ds-leading-17); }
   /* Too long to centre: the room between Back and the actions, from the start (TopBar sets it) */
@@ -154,11 +156,11 @@
   .ds-topbar[data-collapsed] .ds-topbar__band {
     pointer-events: auto; background: var(--ds-glass-band); box-shadow: 0 var(--ds-border-hair) 0 var(--ds-color-line);
   }
-  .ds-topbar[data-collapsed] .ds-topbar__bar { opacity: 1; }
+  .ds-topbar[data-collapsed] .ds-topbar__bar { opacity: 1; visibility: visible; }
   /* A plain bar (detail pages): in flow, page colour, title visible once the hero title scrolled away */
   .ds-topbar--bar { height: calc(env(safe-area-inset-top, 0px) + var(--ds-topbar-height)); }
   .ds-topbar--bar .ds-topbar__band { position: static; pointer-events: auto; }
-  .ds-topbar--bar .ds-topbar__bar { opacity: 1; }
+  .ds-topbar--bar .ds-topbar__bar { opacity: 1; visibility: visible; }
   .ds-topbar--bar:not([data-collapsed]) .ds-topbar__title[data-follows-hero] { opacity: 0; }
   .ds-topbar--bar[data-collapsed] { background: var(--ds-color-bg-page); }
 
@@ -321,7 +323,7 @@
     .ds-sidebar__item { transition: color var(--ds-duration-release) var(--ds-ease-standard); }
     .ds-tab { transition: transform var(--ds-duration-tap) var(--ds-ease-standard); }
     .ds-tab:active { transform: scale(var(--ds-ratio-tap)); }
-    .ds-topbar__bar { transition: opacity var(--ds-duration-release); }
+    .ds-topbar__bar { transition: opacity var(--ds-duration-release), visibility var(--ds-duration-release); }
     .ds-headbtn { transition: background-color var(--ds-duration-release) var(--ds-ease-standard); }
     .ds-headbtn:active { transition: none; }
   }
