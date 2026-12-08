@@ -223,13 +223,86 @@ export function lightRim(img: HTMLImageElement): boolean {
 
 /** A third party's logo picture as a tile like the App Store's (F149): `fill` (an app icon, an
  *  apple-touch-icon) fills the tile to the edge, else it sits on white; every tile has one size and
- *  corner (22.5 %), and only a light picture gets the ring (judged from the rim once loaded). */
-export function LogoTile({ src, fill, size, label, light, className, onError }: { src: string; fill?: boolean; size?: IconChipProps['size']; label?: string; light?: boolean; className?: string; onError?: () => void }) {
+ *  corner (22.5 %), and only a light picture gets the ring (judged from the rim once loaded).
+ *  Loading, the tile stands in its final size in the skeleton tone (no shift when the picture
+ *  comes); with `fallback` (F165: an app list's own glyph, initials) a picture that fails or is
+ *  missing (`src` empty, a 404 from the icon route) shows that chip in the same size instead. */
+export function LogoTile({ src, fill, size, label, light, className, onError, fallback }: {
+  src: string; fill?: boolean; size?: IconChipProps['size']; label?: string; light?: boolean; className?: string; onError?: () => void;
+  fallback?: Pick<IconChipProps, 'icon' | 'text' | 'color' | 'fill' | 'on' | 'extraIcons'>;
+}) {
   const [rim, setRim] = useState<boolean | null>(null);
+  // The state belongs to one picture: a new src starts over
+  const [state, setState] = useState<{ src: string; is: 'loading' | 'shown' | 'failed' }>({ src, is: src ? 'loading' : 'failed' });
+  const is = state.src === src ? state.is : src ? 'loading' : 'failed';
+  const img = useRef<HTMLImageElement>(null);
+  // A picture from the cache can be complete before React listens
+  useLayoutEffect(() => {
+    const el = img.current;
+    if (el?.complete) setState({ src, is: el.naturalWidth > 0 ? 'shown' : 'failed' });
+  }, [src]);
+  if (is === 'failed' && fallback) return <IconChip {...fallback} size={size} label={label} className={className} />;
   return (
-    <IconChip size={size} label={label} logoFill={fill} light={light ?? (fill ? rim === true : true)} className={className}
-      logo={<img src={src} alt="" loading="lazy" decoding="async" draggable={false} onError={onError}
-        onLoad={fill && light == null ? (e) => setRim(lightRim(e.currentTarget)) : undefined} />} />
+    <IconChip size={size} label={label} logoFill={fill} light={light ?? (fill ? rim === true : true)} className={cx(is === 'loading' && 'ds-ichip--loading', className)}
+      logo={<img ref={img} src={src || undefined} alt="" loading="lazy" decoding="async" draggable={false}
+        onError={() => { setState({ src, is: 'failed' }); onError?.(); }}
+        onLoad={(e) => { setState({ src, is: 'shown' }); if (fill && light == null) setRim(lightRim(e.currentTarget)); }} />} />
+  );
+}
+
+/** A look step as a small picture (F164): a real box at 60 % on the page tone, with the step's
+ *  corner (`shape`) or shadow (`elevation`); what is not given comes from the page as it is. */
+export function LookSwatch({ shape, elevation, className }: { shape?: string; elevation?: string; className?: string }) {
+  return (
+    <span className={cx('ds-lookswatch', className)} data-shape={shape} data-elevation={elevation} aria-hidden="true">
+      <span className="ds-lookswatch__box"><span className="ds-lookswatch__line" /><span className="ds-lookswatch__line ds-lookswatch__line--short" /></span>
+    </span>
+  );
+}
+
+export interface LookPickerProps<T extends string> {
+  /** The setting's name (Rundung, Schatten): the head of the entry and the radio group's name. */
+  label: string;
+  /** Which look the steps show: their corner or their shadow. */
+  kind: 'shape' | 'elevation';
+  options: Array<{ value: T; label: string }>;
+  value: T;
+  onChange: (value: T) => void;
+  /** At the end of the head: a text action (back to the app's own step). */
+  action?: ReactNode;
+}
+
+/** A setting with a few look steps side by side, each a picture with its word (F164; the profile
+ *  module's "Darstellung"): an entry of a SettingsGroup (a list item), a radio group with arrow keys.
+ *  The words wrap (at syllables), the pictures keep their size: a choice moves nothing. */
+export function LookPicker<T extends string>({ label, kind, options, value, onChange, action }: LookPickerProps<T>) {
+  const id = useId();
+  const refs = useRef<Array<HTMLButtonElement | null>>([]);
+  const at = Math.max(0, options.findIndex((o) => o.value === value));
+  const style: Vars = { '--ds-lookpick-n': options.length };
+  return (
+    <li className="ds-lookpick">
+      <div className="ds-lookpick__head"><span className="ds-lookpick__title" id={id}>{label}</span>{action}</div>
+      <div className="ds-lookpick__opts" role="radiogroup" aria-labelledby={id} style={style}>
+        {options.map((o, i) => (
+          <button key={o.value} ref={(el) => { refs.current[i] = el; }} type="button" role="radio" className="ds-lookpick__opt" aria-checked={o.value === value} tabIndex={i === at ? 0 : -1} data-value={o.value}
+            onClick={() => onChange(o.value)}
+            onKeyDown={(e) => {
+              const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+              if (!step) return;
+              e.preventDefault();
+              const next = (i + step + options.length) % options.length;
+              const option = options[next];
+              if (!option) return;
+              onChange(option.value);
+              refs.current[next]?.focus();
+            }}>
+            <LookSwatch {...(kind === 'shape' ? { shape: o.value } : { elevation: o.value })} />
+            <span className="ds-lookpick__label">{o.label}</span>
+          </button>
+        ))}
+      </div>
+    </li>
   );
 }
 

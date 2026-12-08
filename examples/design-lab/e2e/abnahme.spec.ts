@@ -257,8 +257,8 @@ test.describe('P2', () => {
 });
 
 test.describe('owner points', () => {
-  test('10: Omni rounder by its brand key (--brand-shape: soft — boxes 14, controls 10); others stay 10/8', async ({ page }) => {
-    for (const [brand, box, control] of [['omni', 14, 10], ['paper', 10, 8]] as const) {
+  test('10: Omni rounder by its brand key (--brand-shape: soft — boxes 18, controls 12 since v1.27); others stay 10/8', async ({ page }) => {
+    for (const [brand, box, control] of [['omni', 18, 12], ['paper', 10, 8]] as const) {
       await open(page, `brand=${brand}&route=home&theme=light`);
       const r = await page.evaluate(() => {
         const radius = (e: Element) => Math.max(...getComputedStyle(e).borderRadius.split(' ').map(parseFloat));

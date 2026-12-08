@@ -133,14 +133,14 @@ export function applyBrand(input: unknown, root: HTMLElement = document.document
 }
 
 /** The presets a brand chooses as data-ds-* on `root` (the first value is the default and writes
- *  no attribute): --brand-shape medium|sharp|soft, --brand-list flat|grouped, --brand-density
+ *  no attribute): --brand-shape medium|sharp|soft|round|rounder, --brand-list flat|grouped, --brand-density
  *  regular|compact, --brand-head outside|inside, --brand-nav side|top, --brand-surfaces v1|v2
  *  (data-ds-surface), --brand-sel tint|bar, --brand-accent2 off|on, --brand-elevation
- *  flat|raised, --brand-sheet solid|glass, --brand-content-align center|start
+ *  flat|raised|medium|deep|floating, --brand-sheet solid|glass, --brand-content-align center|start
  *  (data-ds-align), --brand-chip regular|large (data-ds-chip: the icon chip of rows 28 or 40, a 40 one
  *  stands at the top of a two-line row with the row's air). CSS cannot switch token blocks on a variable's value in every browser, an
  *  attribute can. An attribute already written in index.html wins (pass `force` to overwrite it). */
-export const PRESETS = { shape: ['medium', 'sharp', 'soft'], list: ['flat', 'grouped'], density: ['regular', 'compact'], head: ['outside', 'inside'], nav: ['side', 'top'], surface: ['v1', 'v2'], sel: ['tint', 'bar'], accent2: ['off', 'on'], elevation: ['flat', 'raised'], sheet: ['solid', 'glass'], align: ['center', 'start'], chip: ['regular', 'large'] } as const;
+export const PRESETS = { shape: ['medium', 'sharp', 'soft', 'round', 'rounder'], list: ['flat', 'grouped'], density: ['regular', 'compact'], head: ['outside', 'inside'], nav: ['side', 'top'], surface: ['v1', 'v2'], sel: ['tint', 'bar'], accent2: ['off', 'on'], elevation: ['flat', 'raised', 'medium', 'deep', 'floating'], sheet: ['solid', 'glass'], align: ['center', 'start'], chip: ['regular', 'large'] } as const;
 /** The brand key of a preset: --brand-<name>, except surface (--brand-surface is the box colour). */
 export const PRESET_KEYS: Record<keyof typeof PRESETS, BrandKey> = { shape: '--brand-shape', list: '--brand-list', density: '--brand-density', head: '--brand-head', nav: '--brand-nav', surface: '--brand-surfaces', sel: '--brand-sel', accent2: '--brand-accent2', elevation: '--brand-elevation', sheet: '--brand-sheet', align: '--brand-content-align', chip: '--brand-chip' };
 function setPreset(root: HTMLElement, name: string, value: string, standard: string): void {
@@ -155,6 +155,32 @@ export function applyPresets(root: HTMLElement = document.documentElement, force
     if (!force && root.hasAttribute(`data-ds-${name}`)) continue;
     const value = style.getPropertyValue(PRESET_KEYS[name as keyof typeof PRESETS]).trim();
     if ((allowed as readonly string[]).includes(value)) setPreset(root, name, value, allowed[0]);
+  }
+}
+
+/** The steps a person chooses on /settings (F164), the same words as the presets: radii from
+ *  sharp (boxes 6) over medium (10, the module's default) to rounder (28); the shadow under boxes
+ *  from flat (the line only, the default) to floating. In order, for a picker. */
+export const LOOK_STEPS = { shape: ['sharp', 'medium', 'soft', 'round', 'rounder'], elevation: ['flat', 'raised', 'medium', 'deep', 'floating'] } as const;
+export type LookKey = keyof typeof LOOK_STEPS;
+export type LookChoice = { shape?: (typeof PRESETS.shape)[number]; elevation?: (typeof PRESETS.elevation)[number] };
+/** Where a person's choice is kept (localStorage, per origin: one app) and the attribute on <html>
+ *  that profile-theme.js and applyLook write. */
+export const LOOK_STORAGE: Record<LookKey, string> = { shape: 'profile.shape', elevation: 'profile.elevation' };
+export const LOOK_ATTR: Record<LookKey, string> = { shape: 'data-ds-shape-choice', elevation: 'data-ds-elevation-choice' };
+/** DOM: the app's own step (the brand's preset on <html>, else the module's default). */
+export function lookDefault(key: LookKey, root: HTMLElement = document.documentElement): string {
+  const v = root.getAttribute(`data-ds-${key}`);
+  return v && (PRESETS[key] as readonly string[]).includes(v) ? v : PRESETS[key][0];
+}
+/** DOM: writes (or, with undefined, removes) a person's choice on <html>; unknown words are
+ *  dropped. The tokens switch at once, no reload. */
+export function applyLook(choice: LookChoice, root: HTMLElement = document.documentElement): void {
+  for (const key of Object.keys(LOOK_ATTR) as LookKey[]) {
+    if (!(key in choice)) continue;
+    const v = choice[key];
+    if (v && (PRESETS[key] as readonly string[]).includes(v)) root.setAttribute(LOOK_ATTR[key], v);
+    else root.removeAttribute(LOOK_ATTR[key]);
   }
 }
 

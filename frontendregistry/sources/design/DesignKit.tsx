@@ -16,7 +16,7 @@ import {
   Initials, KeyValue, KiPlace, ListSheet, MonthHead, Progress, Row, Search, SectionHead, Segment, SelectField, SkeletonGroup,
   Slider, Spark, Stamp, StatBand, Status, SuggestCard, Tabs, TextAction, useStoredToggle, type ChipColor,
   useChartPalette, SwitchButton, Stage, StageControls, Inspector, ChoiceCards, AddField, Stepper, MediaTile, Shelf, TileGrid,
-  Lightbox, ActionTiles, Ticks, Trend, LogoTile, SettingRow, SettingsGroup,
+  Lightbox, ActionTiles, Ticks, Trend, LogoTile, SettingRow, SettingsGroup, LookPicker,
 } from './Design.js';
 import { LargeTitle } from './DesignShell.js';
 
@@ -130,6 +130,30 @@ const APP_ICONS = [
   { name: 'Farbig', src: svgIcon('teal', 'white'), fill: true },
   { name: 'Website', src: svgIcon('white', 'royalblue'), fill: false },
 ];
+
+/** v1.27 (F164, F165): the look steps a person picks on /settings, shown here without changing
+ *  the page (the profile module applies them), and logo tiles while loading and without a picture. */
+function LookAndIcons() {
+  const [shape, setShape] = useState('medium');
+  const [elevation, setElevation] = useState('flat');
+  return (
+    <section aria-label="Darstellung und App-Icons">
+      <H>Neu in v1.27: Rundung und Schatten wählbar, App-Icons</H>
+      <SettingsGroup title="Darstellung (Vorschau)">
+        <LookPicker label="Rundung" kind="shape" value={shape} onChange={setShape}
+          options={[{ value: 'sharp', label: 'Eckig' }, { value: 'medium', label: 'Knapp' }, { value: 'soft', label: 'Weich' }, { value: 'round', label: 'Rund' }, { value: 'rounder', label: 'Sehr rund' }]} />
+        <LookPicker label="Schatten" kind="elevation" value={elevation} onChange={setElevation}
+          options={[{ value: 'flat', label: 'Aus' }, { value: 'raised', label: 'Leise' }, { value: 'medium', label: 'Mittel' }, { value: 'deep', label: 'Tief' }, { value: 'floating', label: 'Schwe\u00adbend' }]} />
+      </SettingsGroup>
+      <SectionHead title="App-Icons" hint="Vom eigenen Server geholt; beim Laden in Endgrösse, ohne Bild die eigene Glyphe" />
+      <Group label="App-Icons">
+        <Row lead={<LogoTile src={APP_ICONS[0]?.src ?? ''} fill size="md" fallback={{ icon: 'file', color: 3 }} />} title="Mit Icon" subtitle="/api/v1/apps/paper/icon" />
+        <Row lead={<LogoTile src="" fill size="md" fallback={{ icon: 'chart', color: 1 }} />} title="Ohne Icon" subtitle="404: die Glyphe der Liste" />
+        <Row lead={<LogoTile src="" fill size="md" fallback={{ text: 'Fi', color: 5 }} />} title="Ohne Icon und Glyphe" subtitle="Die Anfangsbuchstaben" />
+      </Group>
+    </section>
+  );
+}
 
 function NewIn126() {
   const [sound, setSound] = useState(true);
@@ -420,6 +444,7 @@ export function DesignKit({ logo, title = 'Kit', titleRef, theme, onThemeChange,
         )}
         {extra}
 
+        <LookAndIcons />
         <NewIn126 />
         <NewIn125 />
 

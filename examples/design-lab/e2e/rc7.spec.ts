@@ -43,7 +43,7 @@ test('profile card as a direct link: no underline, current on its page, openProf
 
 test('settings: a pinned language hides the language choice', async ({ page }) => {
   await open(page, 'brand=paper&route=settings&theme=light&lang=de');
-  await expect(page.locator('.ds-settings').getByRole('group', { name: 'Darstellung' })).toBeVisible();
+  await expect(page.locator('.ds-settings').getByRole('group', { name: 'Erscheinungsbild' })).toBeVisible();
   await expect(page.locator('.ds-settings').getByRole('group', { name: 'Sprache' })).toHaveCount(0);
   await open(page, 'brand=paper&route=settings&theme=light&lang=de&themes=off');
   await expect(page.locator('.ds-settings').getByText('Allgemein')).toHaveCount(0);

@@ -28,6 +28,9 @@
 // yet; data-query-key names a URL parameter (?theme=dark: light|dark|auto|system) that overrides
 // the stored choice for that page only (previews, screenshots, tests), never stored; it is kept in
 // data-theme-forced, which profile.tsx honours once loaded.
+//
+// It also applies the person's radii and shadow from /settings (localStorage profile.shape and
+// profile.elevation) as data-ds-shape-choice / data-ds-elevation-choice on <html> (F164).
 (function () {
   var root = document.documentElement;
   var script = document.currentScript;
@@ -92,6 +95,20 @@
     root.setAttribute('data-theme', theme);
   } catch (e) {
     // Never break the page over its theme.
+  }
+
+  // The person's radii and shadow (F164, /settings "Darstellung"): localStorage profile.shape and
+  // profile.elevation (per origin, so per app and device) as data-ds-shape-choice and
+  // data-ds-elevation-choice, which the design tokens read over the brand's preset. Attributes, not
+  // inline styles: nothing for a CSP to block, and set before the first paint (no flash, no shift).
+  var LOOKS = { shape: ['sharp', 'medium', 'soft', 'round', 'rounder'], elevation: ['flat', 'raised', 'medium', 'deep', 'floating'] };
+  for (var key in LOOKS) {
+    try {
+      var chosen = localStorage.getItem('profile.' + key);
+      if (chosen && LOOKS[key].indexOf(chosen) >= 0) root.setAttribute('data-ds-' + key + '-choice', chosen);
+    } catch (e) {
+      // storage blocked: the brand's look
+    }
   }
 
   // A computed colour as #rrggbb (theme-color takes no color-mix or oklch everywhere); '' when

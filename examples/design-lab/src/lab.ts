@@ -19,11 +19,11 @@ export type Bar = (typeof BARS)[number];
  *  (no storage), set as attributes on <html> that the module's tokens read (runde2-api). The first
  *  value of each is the module's default and leaves the attribute off. */
 export const VARIANTS = {
-  shape: ['medium', 'sharp', 'soft'],
+  shape: ['medium', 'sharp', 'soft', 'round', 'rounder'],
   surface: ['v1', 'v2'],
   sel: ['tint', 'bar'],
   accent2: ['off', 'on'],
-  shadow: ['off', 'on'],
+  shadow: ['off', 'on', 'medium', 'deep', 'floating'],
   omnifilter: ['chips', 'tabs'],
   tabaccent: ['off', 'on'],
   vt: ['off', 'page'],
@@ -38,16 +38,16 @@ export const VARIANT_ATTR: Record<Exclude<VariantKey, 'omnifilter' | 'tabaccent'
   surface: { attr: 'data-ds-surface' },
   sel: { attr: 'data-ds-sel' },
   accent2: { attr: 'data-ds-accent2' },
-  // The lab says shadow=on, the module's preset is elevation (flat | raised)
-  shadow: { attr: 'data-ds-elevation', value: (v) => (v === 'on' ? 'raised' : 'flat') },
+  // The lab says shadow=on (quiet), the module's preset is elevation (flat | raised | medium | deep | floating)
+  shadow: { attr: 'data-ds-elevation', value: (v) => (v === 'on' ? 'raised' : v === 'off' ? 'flat' : v) },
   align: { attr: 'data-ds-align' },
 };
 export const VARIANT_LABELS: { [K in VariantKey]: { title: string; options: Record<(typeof VARIANTS)[K][number], string> } } = {
-  shape: { title: 'Rundung', options: { medium: 'Mittel', sharp: 'Scharf', soft: 'Weich' } },
+  shape: { title: 'Rundung', options: { medium: 'Knapp', sharp: 'Eckig', soft: 'Weich', round: 'Rund', rounder: 'Sehr rund' } },
   surface: { title: 'Flächen', options: { v1: 'Seite getönt', v2: 'Sidebar getönt' } },
   sel: { title: 'Auswahl', options: { tint: 'Fläche', bar: 'Fläche + Strich' } },
   accent2: { title: 'Zweiter Akzent', options: { off: 'Aus', on: 'An' } },
-  shadow: { title: 'Box-Schatten', options: { off: 'Aus', on: 'An' } },
+  shadow: { title: 'Box-Schatten', options: { off: 'Aus', on: 'Leise', medium: 'Mittel', deep: 'Tief', floating: 'Schwebend' } },
   omnifilter: { title: 'Omni-Filter', options: { chips: 'Chips', tabs: 'Reiter' } },
   tabaccent: { title: 'Akzent-Tab', options: { off: 'Aus', on: 'An' } },
   vt: { title: 'Seitenübergang', options: { off: 'Aus', page: 'Seite' } },
