@@ -233,6 +233,16 @@ export function toastRegion(region: HTMLElement, { followModals = true }: { foll
     focused = false;
     update();
   };
+  // A press on a toast's button while a field outside holds the focus (the footer composer) keeps
+  // the focus in the field: the mousedown would blur it first, the keyboard would close and the
+  // region move (data-footer-typing) before the click arrives, and the click would miss.
+  const keepFocus = (event: MouseEvent) => {
+    const field = document.activeElement;
+    if (!(event.target instanceof Element) || !event.target.closest('button, [role="button"]')) return;
+    if (!field || region.contains(field) || !field.matches('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
+    event.preventDefault();
+  };
+  region.addEventListener('mousedown', keepFocus);
   region.addEventListener('pointerenter', enter);
   region.addEventListener('pointerleave', leave);
   region.addEventListener('focusin', focusIn);
@@ -249,6 +259,7 @@ export function toastRegion(region: HTMLElement, { followModals = true }: { foll
   return () => {
     unsubscribe();
     unwatch();
+    region.removeEventListener('mousedown', keepFocus);
     region.removeEventListener('pointerenter', enter);
     region.removeEventListener('pointerleave', leave);
     region.removeEventListener('focusin', focusIn);
