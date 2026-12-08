@@ -40,6 +40,15 @@ const clean = `
 <p>Formel <span><span style="position: absolute; clip: rect(1px, 1px, 1px, 1px); width: 1px; height: 1px; overflow: hidden">J</span><span>A</span></span></p>
 <pre style="overflow-x: auto; margin: 0; padding: 0 12px; background: var(--ds-color-bg-surface)"><code style="background: var(--ds-color-bg-fill); padding: 0 12px">const eineSehrLangeZeileDieSeitlichScrollt = berechneDieSummeAllerBuchungenImMonat(konto, monat, jahr);</code></pre>
 <div class="ds-pane"><div class="ds-chips-wrap ds-chips-wrap--wrap"><div class="ds-chips ds-chips--wrap" role="group" aria-label="Tage"><span>Mo</span><span>Di</span></div></div></div>
+<ul class="ds-group">
+  <li><div class="ds-row"><span class="ds-row__lead"><span style="position: relative; display: inline-grid"><span class="ds-initials" style="--ds-initials-size: 32px" aria-hidden="true">JP</span><span style="position: absolute; inset-inline-end: -8px; inset-block-end: -6px"><span class="ds-ichip ds-ichip--sm" data-color="2" aria-hidden="true"></span></span></span></span>
+    <span class="ds-row__body"><span class="ds-row__title"><span>Zugang erbeten</span></span></span></div></li>
+  <li><div class="ds-row ds-row--nolead"><span class="ds-row__body"><span class="ds-row__title"><span>Familie</span></span>
+    <span class="ds-row__subtitle"><span>Ein sehr langer Untertitel, der mit einer Ellipse endet und sonst unter die Endspalte reichen würde</span></span></span>
+    <span class="ds-row__end"><span class="ds-ichip" data-color="3" aria-hidden="true"></span><span class="ds-ichip" data-color="4" aria-hidden="true"></span></span></div></li>
+  <li><div class="ds-row ds-row--nolead"><span class="ds-row__body"><span class="ds-row__title"><span style="-webkit-line-clamp: 2">Eine Schlagzeile, die über vier Zeilen laufen würde, aber nach der zweiten Zeile geklemmt wird, damit die Quelle darunter frei bleibt und lesbar ist</span></span>
+    <span class="ds-row__subtitle"><span class="ds-ichip ds-ichip--sm" data-color="1" aria-hidden="true"></span><span>Quelle</span></span></span></div></li>
+</ul>
 <div class="ds-segment" role="group" aria-label="Hinweise"><span class="ds-segment__thumb" aria-hidden="true"></span><button type="button" class="ds-segment__option" aria-pressed="true"><span class="ds-segment__label">Alle <span class="ds-segment__count">2</span></span></button><button type="button" class="ds-segment__option" aria-pressed="false"><span class="ds-segment__label">Achtung <span class="ds-segment__count">1</span></span></button><button type="button" class="ds-segment__option" aria-pressed="false"><span class="ds-segment__label">Gut zu wissen <span class="ds-segment__count">1</span></span></button></div>`;
 
 const defects = `

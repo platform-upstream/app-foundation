@@ -32,7 +32,9 @@
  *   ds-segment-cut   a segment (or radiogroup) with an option outside its track, a clipped
  *                    label, or a track past the window
  *   ds-text-on-image text of a row, link or button over its own image, photo or avatar (a name
- *                    that starts inside the photo); badges placed on purpose (absolute) excepted
+ *                    that starts inside the photo); badges placed on purpose (absolute) excepted,
+ *                    as text or as the picture over a face's initials; text an ellipsis or a line
+ *                    clamp cuts off counts only where it shows
  *   ds-segment-parts a segment of 3 or more options where two neighbours that are not chosen
  *                    have no visible line between them (they read as loose words)
  *   ds-label-break   a word in a label (button, option, entry, row title, menu item) torn
@@ -789,23 +791,44 @@ export function designRules(ignore?: string): PlatformRule[] {
       // A row's text never lies over the row's own picture: the lead column must hold the photo.
       const out: Finding[] = [];
       const pictures = 'img, [role="img"], .ds-avatar, .pf-avatar, .ds-ichip, .ds-logo';
+      // A face: a picture or the initials that stand for one
+      const faces = `${pictures}, .ds-initials`;
+      const placedWithin = (el: HTMLElement, stop: HTMLElement) => {
+        for (let a: HTMLElement | null = el; a && a !== stop; a = a.parentElement) if (/absolute|fixed/.test(getComputedStyle(a).position)) return true;
+        return false;
+      };
+      // The part of a text's line boxes that shows: an overflow box (an ellipsis, a line clamp)
+      // cuts off the rest, which lies under the row's end or the next line without being seen
+      const shown = (host: HTMLElement, t: DOMRect) => {
+        let c = { left: t.left, right: t.right, top: t.top, bottom: t.bottom };
+        for (let e: HTMLElement | null = host; e && e !== document.body; e = e.parentElement) {
+          const s = getComputedStyle(e);
+          if (s.overflowX === 'visible' && s.overflowY === 'visible') continue;
+          const r = e.getBoundingClientRect();
+          if (s.overflowX !== 'visible') c = { ...c, left: Math.max(c.left, r.left), right: Math.min(c.right, r.right) };
+          if (s.overflowY !== 'visible') c = { ...c, top: Math.max(c.top, r.top), bottom: Math.min(c.bottom, r.bottom) };
+        }
+        return c;
+      };
       for (const pic of document.querySelectorAll<HTMLElement>(pictures)) {
         if (pic.closest(ignore) || pic.parentElement?.closest(pictures) || !pic.checkVisibility({ visibilityProperty: true })) continue;
         const p = pic.getBoundingClientRect();
         if (p.width < 16 || p.height < 16) continue;
         const box = pic.closest<HTMLElement>('.ds-row, li, a, button, [role="button"]') ?? pic.parentElement;
         if (!box) continue;
+        // A badge placed over a face on purpose (a crown, an app's corner): the face's own
+        // initials under it are not text over the badge
+        const badge = placedWithin(pic, box);
         const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
         for (let n = walker.nextNode(); n; n = walker.nextNode()) {
           const host = n.parentElement;
           if (!host || !n.textContent?.trim() || pic.contains(host) || host.closest('.ds-sr, .pf-sr')) continue;
           // Badges and marks placed over the picture on purpose
-          let placed = false;
-          for (let a: HTMLElement | null = host; a && a !== box; a = a.parentElement) if (/absolute|fixed/.test(getComputedStyle(a).position)) { placed = true; break; }
-          if (placed) continue;
+          if (placedWithin(host, box)) continue;
+          if (badge && host.closest(faces)) continue;
           const range = document.createRange();
           range.selectNodeContents(n);
-          const hit = [...range.getClientRects()].find((t) => t.width > 2 && Math.min(t.right, p.right) - Math.max(t.left, p.left) > 2 && Math.min(t.bottom, p.bottom) - Math.max(t.top, p.top) > 2);
+          const hit = [...range.getClientRects()].map((t) => shown(host, t)).find((t) => t.right - t.left > 2 && Math.min(t.right, p.right) - Math.max(t.left, p.left) > 2 && Math.min(t.bottom, p.bottom) - Math.max(t.top, p.top) > 2);
           if (hit) { out.push({ check: name, selector: pic.tagName.toLowerCase() + (typeof pic.className === 'string' && pic.className.trim() ? '.' + pic.className.trim().split(/\s+/)[0] : ''), text: n.textContent.trim().slice(0, 40), detail: `text over the picture (${Math.round(Math.min(hit.right, p.right) - Math.max(hit.left, p.left))}px)` }); break; }
         }
       }
