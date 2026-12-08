@@ -1597,7 +1597,7 @@
   .ds-stat__context { margin: var(--ds-space-2) var(--ds-space-0) var(--ds-space-0); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); color: var(--ds-color-text-muted); }
   .ds-stat--link { border-radius: var(--ds-radius-control); }
   .ds-stat__hit { color: var(--ds-color-text-link); text-decoration: none; }
-  .ds-stat__hit::after { content: ''; position: absolute; z-index: -1; inset: min(calc(-1 * var(--ds-space-4)), calc((100% - var(--ds-target)) / 2)) calc(-1 * var(--ds-space-8)); border-radius: var(--ds-radius-control); }
+  .ds-stat__hit::after { content: ''; position: absolute; z-index: var(--ds-z-behind); inset: min(calc(-1 * var(--ds-space-4)), calc((100% - var(--ds-target)) / 2)) calc(-1 * var(--ds-space-8)); border-radius: var(--ds-radius-control); }
   .ds-stat__hit:focus-visible { outline: none; }
   .ds-stat__hit:focus-visible::after { outline: var(--ds-border-2) solid var(--ds-color-focus); outline-offset: calc(-1 * var(--ds-border-2)); }
   .ds-stat--link:active .ds-stat__hit::after { background: var(--ds-color-bg-pressed); }

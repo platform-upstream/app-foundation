@@ -793,7 +793,7 @@ Inside `min()`, `max()` and `clamp()` a zero keeps its unit (`0px` or `var(--ds-
 loses the 44 px hit areas). Plain `0` elsewhere passes design-check.
 
 **design-audit** (`designAudit()` for `auditPage` of the phone audit) adds `ds-small-text` (14 px
-floor except the module's small places: tab labels, badges, sidebar counts, the calendar sheet's
+floor except the module's small places: tab labels, badges, media badges, stacked segment labels, sidebar counts, the calendar sheet's
 month), `ds-text-inset` (8 px; not inside the calendar sheet and page preview leads), `ds-overlap`
 (visible text of two elements), `ds-contrast` (WCAG AA against the opaque background) and
 `ds-page-margin` (20 px on phones; chips and tabs start on the content's text edge, which moves
