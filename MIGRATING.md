@@ -1,3 +1,92 @@
+# Migrating to v1.25.0
+
+The building blocks the apps asked for in the v1.24.0 round (fundament register, wave "next"),
+and the docked sheet on a phone. Registry files change in `design`, `toast` and `phone-audit`:
+after the pin bump `go tool frontend-registry sync`. Every new block is on the kit page (section
+"Neu in v1.25", at the top) and has a lab test (`examples/design-lab/e2e/v125.spec.ts`).
+
+**Breaking against v1.24.x** (an app that only bumps the pin meets these):
+
+- Sheets on a phone are docked (F127): bottom edge and sides of the screen, only the top corners
+  round, the tab bar under the scrim; the home indicator's room is inside the sheet (the foot, or
+  the end of the body without a foot). From 744 nothing changes (a centred dialog). Screenshots
+  of open sheets on a phone change. An app that wants the floating card back sets
+  `--ds-sheet-inset`, `--ds-sheet-gap` and `--ds-sheet-radius-bottom` in its brand file (with
+  tokens); none of the apps does today.
+- `design-check` reports `undefined token` (F130): a `var(--ds-*)` without a fallback that no
+  scanned file defines (`var(--ds-size-160)`: the scale has no 160, the browser drops the whole
+  declaration). Fix the token (the nearest size of the scale) or mark a real exception
+  (`design-allow:`). Known: chat `app.css` `--ds-size-160`, `-300`, `-400`, `-560`.
+- `Group long` draws its first 24 rows at once; `content-visibility` starts at the 25th (F129).
+- `Row middle` takes up to two lines (`--ds-row-middle-lines`) instead of one with an ellipsis.
+- `AddField`: a rejected `onAdd` no longer surfaces as an unhandled rejection; report the failure
+  in the app (a toast) inside `onAdd` before throwing.
+- `LargeTitle` fits its title before the first paint (F145); a hidden head (width 0, under
+  Suspense) keeps its fit. A count in the title no longer makes the title line taller (F140):
+  pages whose count arrives with the data do not move any more.
+- `phone-audit` `covered-target` (F119): on a page that scrolled itself on load (a calendar at the
+  current month) the check also sweeps from the top, and a control covered only at the start
+  position is unknown, not a finding.
+
+New in `design`:
+
+- `Row metaLine={true}` (F143): name and amount on the first line, the subtitle (the category)
+  under both to the row's end on a phone; with `middle` (the purpose) from 744 the middle and the
+  amount centred beside name and category. A Finanzguru-calm booking row is `Row lead={logo}
+  title={merchant} subtitle={category} metaLine middle={purpose} value={<Amount … signed
+  tone="positive" />} unread swipe={…}` (the unread dot stays a mark; marking read is a swipe
+  action, owner question open).
+- `Row checkButton` (F134): `color` (a person's colour or a token: ring and done fill),
+  `paused` (a dashed ring with a pause sign, no button), `onToggle` optional (without it the done
+  check is a mark that cannot be taken back; with it a done check in a history row takes it back).
+- `Row option disabled` in a `Group choice` (F131).
+- `ChoiceCards compact` with `hint`: 8 from the tile's edge, a 12 px hint that may wrap (F137);
+  option `icon` instead of `art`: a line icon in icon size, no picture square (F144).
+- `AddField value/onChange` (controlled) and `optimistic` (F136).
+- `StatItem icon`, `aside` (`Spark`, new `Ticks`), `action`, `wide`, `loading`; `StatBand loading`
+  (F139).
+- `SplitView panes` and `listRef` (F135): from 1024 list and detail as two full-height columns
+  with their own scrollers and a hairline between them.
+- `Inspector lead`, a fade out on closing, `Inspector window` (fixed at the window's edge,
+  `<html data-ds-inspector>`, stage controls keep clear via `--ds-inspector-room`) (F132).
+- `MediaTile` titles hyphenate (F133). Icon `pause`.
+
+New in `toast` (F142): a press on a toast's button while a field outside the region holds the
+focus keeps the focus in the field (the footer composer stays open, the region does not move
+before the click).
+
+## Delete list per app (transitions from the register, column "Übergänge")
+
+- **chat**: fix the undefined tokens in `app.css` (`--ds-size-160`, `-300`, `-400`, `-560`; F130).
+- **console**: `components/kit/Strip.tsx` (`Strip`, `Figure`, `Ticks`) and the `.kit-strip*`,
+  `.kit-fig*`, `.kit-ticks*` rules in `styles/kit.css` → `StatBand` with `icon`, `aside`
+  (`Ticks`, `Spark`), `action`, `wide`, `loading` (F139).
+- **cook**: `.cook-add*` in `features/ShoppingPantry.tsx` and `src/app.css` (Einkauf) →
+  `AddField value onChange optimistic` with a draft per list (F136).
+- **familien-todo**: `.check`/`.ring` in `views/rows.tsx` (TaskRow, doneRow) and their rules in
+  `app.css` (incl. `.check.paused`, `.check.done`, `.shop-row .check`) → `Row checkButton`
+  with `color`, `paused`, a mark without `onToggle` (F134); `App.tsx` `keepFocus` (mousedown
+  capture on `.toast-region button`, F142); `e2e/phone.spec.ts` route "Aufgabe im Sheet"
+  `skip: ['ds-text-inset']` (F137); `views/plan.tsx` `ratio={3}` and `.opt-icon` (`app.css`) → option `icon`
+  (F144). The task sheet is docked now (F127): check the screenshot, nothing to delete.
+- **ferien**: `e2e/phone.spec.ts` routes `kalender`, `kalender-monat`: the `ready` that sets the
+  scroll back to 0 (F119).
+- **finance**: `.fin-brow*` in `web/src/styles/fin.css`, the own grid in
+  `features/bookings/Row.tsx` and the booking rows in `features/contracts/Contracts.tsx` →
+  `Row metaLine middle unread swipe` (F143; Finanzguru-calm: merchant, only the category under
+  it, amount, income green with +, the dot for new). Nothing for F145 (the head mounts once).
+- **haus**: `.detail*`, `--haus-panel` and `components/DetailSheet.tsx` (own panel, 180 ms leave,
+  Escape listener) → `Inspector window lead` (F132); `.cab-panel` where it is the same panel.
+- **listen**: `src/app.css` `.ds-media__title { hyphens: auto }` (F133).
+- **paper**: `web/e2e/phone.spec.ts` `skip: ['cls']` on documents, me, profile menu, contracts,
+  senders (F140).
+- **read**: `.rd-split*` in `src/web/app.css`, `Today.tsx` (`listPane`, `readerPane`), `Radar.tsx`
+  (`.rd-split__list`) → `SplitView panes` (from 1024, the module's split breakpoint, instead of
+  1100) (F135). Nothing for F129 (the issue uses the plain `Group`).
+- **sticker**: `features/album/Stickers.tsx` `MethodChoice`: the disabled method as a row without
+  `option` → `Row option disabled` (F131).
+- **cook**, **familien-todo** and every app with sheets: nothing to delete for F127.
+
 # Migrating to v1.24.0
 
 The building blocks the apps asked for in the v1.23.0 round (fundament register, wave "rc.8"),
