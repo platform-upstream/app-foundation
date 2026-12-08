@@ -13,6 +13,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	modernsqlite "modernc.org/sqlite"
@@ -31,6 +32,9 @@ type Options struct {
 	CacheSizeKiB int
 	MaxOpenConns int
 	MaxIdleConns int
+	// Readers is the size of the read-only pool OpenDB opens beside the writer (DB.Read); zero means
+	// none, and DB.Read is the writer. Only OpenDB takes it.
+	Readers int
 	// Immutable is only valid with OpenReadOnly and only for isolated, self-contained snapshots
 	// that cannot have a live WAL. It maps to SQLite's immutable URI option.
 	Immutable bool
@@ -50,6 +54,9 @@ func Open(ctx context.Context, path string, options Options) (*sql.DB, error) {
 	if options.Immutable {
 		return nil, errors.New("immutable mode requires OpenReadOnly")
 	}
+	if options.Readers != 0 {
+		return nil, errors.New("SQLite readers require OpenDB")
+	}
 	return open(ctx, path, options, false)
 }
 
@@ -61,6 +68,9 @@ func OpenReadOnly(ctx context.Context, path string, options Options) (*sql.DB, e
 	}
 	if strings.ContainsAny(path, "?#") {
 		return nil, errors.New("read-only SQLite path may not contain '?' or '#'")
+	}
+	if options.Readers != 0 {
+		return nil, errors.New("SQLite readers require OpenDB")
 	}
 	absolute, err := filepath.Abs(path)
 	if err != nil {
@@ -163,7 +173,9 @@ func pragmaDSN(path string, options Options, readOnly bool) string {
 	return path + separator + pragmas
 }
 
-// Snapshot writes a consistent online-backup copy of the live database to a new path. It never
+// Snapshot writes a consistent online-backup copy of the live database to a new path. It reads
+// through its own connection on the database file, so db keeps serving reads and writes meanwhile;
+// the copy holds the state at the snapshot's start. It never
 // overwrites an existing destination. It publishes the finished copy with a hard link, or, where the
 // filesystem has none, by reserving the destination exclusively and renaming the copy over it. The caller must provide a context with an appropriate
 // deadline because snapshot duration depends on database size and concurrent transactions.
@@ -258,12 +270,79 @@ func publish(temporary, destination string) error {
 	return nil
 }
 
+// snapshotStep, when set, runs between backup steps; tests use it to hold a snapshot open.
+var snapshotStep atomic.Pointer[func()]
+
+// copySnapshot copies db's main database into destination with SQLite's online backup. For a
+// database file it reads through a connection of its own on that file, inside one read transaction:
+// the copy is the state at its start, db's pool stays free for requests, and with WAL a writer keeps
+// committing meanwhile (the backup does not restart, as it would when another connection changes the
+// source between steps). Only a database without a file (":memory:") is copied over one of db's
+// own connections.
 func copySnapshot(ctx context.Context, db *sql.DB, destination string) error {
-	source, err := db.Conn(ctx)
+	file, err := databaseFile(ctx, db)
+	if err != nil {
+		return err
+	}
+	if file == "" {
+		source, err := db.Conn(ctx)
+		if err != nil {
+			return err
+		}
+		defer source.Close()
+		return backupInto(ctx, source, destination)
+	}
+	sourceDB, err := open(ctx, readOnlyDSN(file), Options{}, true)
+	if err != nil {
+		return fmt.Errorf("open snapshot source: %w", err)
+	}
+	defer sourceDB.Close()
+	source, err := sourceDB.Conn(ctx)
 	if err != nil {
 		return err
 	}
 	defer source.Close()
+	if _, err := source.ExecContext(ctx, "BEGIN"); err != nil {
+		return err
+	}
+	defer source.ExecContext(context.Background(), "ROLLBACK")
+	var objects int
+	if err := source.QueryRowContext(ctx, "SELECT count(*) FROM sqlite_schema").Scan(&objects); err != nil {
+		return err // the read transaction, and with it the copied state, starts here
+	}
+	return backupInto(ctx, source, destination)
+}
+
+// readOnlyDSN is a mode=ro URI for an absolute database file.
+func readOnlyDSN(file string) string {
+	escaped := strings.NewReplacer("%", "%25", "?", "%3f", "#", "%23").Replace(filepath.ToSlash(file))
+	return "file:" + escaped + "?mode=ro"
+}
+
+// databaseFile is the file of db's main database, "" for one in memory.
+func databaseFile(ctx context.Context, db *sql.DB) (string, error) {
+	rows, err := db.QueryContext(ctx, "PRAGMA database_list")
+	if err != nil {
+		return "", err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var seq int
+		var name, file string
+		if err := rows.Scan(&seq, &name, &file); err != nil {
+			return "", err
+		}
+		if name == "main" {
+			return file, rows.Close()
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return "", err
+	}
+	return "", errors.New("SQLite main database not found")
+}
+
+func backupInto(ctx context.Context, source *sql.Conn, destination string) error {
 	return source.Raw(func(driverConnection any) (finalErr error) {
 		backuper, ok := driverConnection.(interface {
 			NewBackup(string) (*modernsqlite.Backup, error)
@@ -286,6 +365,9 @@ func copySnapshot(ctx context.Context, db *sql.DB, destination string) error {
 			}
 			if !more {
 				return nil
+			}
+			if step := snapshotStep.Load(); step != nil {
+				(*step)()
 			}
 		}
 	})
