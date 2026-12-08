@@ -738,6 +738,7 @@
     --ds-row-gap: var(--ds-space-12);
     --ds-row-lead: var(--ds-size-44);
     --ds-row-middle-width: var(--ds-size-180);   /* Row middle: the column from the tablet on */
+    --ds-row-middle-lines: 2;                     /* Row middle: lines before the ellipsis */
     --ds-row-chevron: var(--ds-size-13);
     --ds-row-value-min: 7ch;
     --ds-row-title-lines: 2;
@@ -801,6 +802,7 @@
     --ds-field-area: var(--ds-size-112);
     --ds-check-size: var(--ds-size-24);
     --ds-check-glyph: var(--ds-size-15);
+    --ds-check-pause: var(--ds-size-11); /* the pause sign in a paused check (filled, smaller than the tick) */
     --ds-switch-width: var(--ds-size-51);
     --ds-switch-height: var(--ds-size-31);
     --ds-switch-knob: var(--ds-size-27);
@@ -896,6 +898,12 @@
     --ds-sidebar-active-ring: var(--ds-shadow-none);
     --ds-sidebar-item: var(--ds-control-lg); /* 36 with a mouse, 44 on touch (iPad landscape) */
     --ds-sidebar-count: var(--ds-size-22);
+    --ds-stat-aside: var(--ds-size-64);           /* StatItem aside: a Spark's width beside the value */
+    --ds-stat-skel: var(--ds-size-40);            /* StatItem loading: the value placeholder (two digits) */
+    --ds-ticks-height: var(--ds-size-18);         /* Ticks: the bars' box */
+    --ds-ticks-height-tall: var(--ds-size-30);
+    --ds-tick-width: var(--ds-size-3);
+    --ds-tick-min: var(--ds-size-3);              /* a zero bar still shows as a stub */
     --ds-spark-height: var(--ds-size-32);
     --ds-spark-stroke: var(--ds-stroke-medium);
     --ds-spark-dot: var(--ds-size-6);
@@ -974,6 +982,8 @@
        lies at the bottom on a phone (at most half the stage) */
     --ds-inspector-width: var(--ds-size-360);
     --ds-inspector-max-phone: 50%;
+    --ds-inspector-max-window: 50dvh;   /* Inspector window on a phone: at most half the screen */
+    --ds-inspector-room: var(--ds-size-0); /* what an open window inspector takes from the stage's end (set on <html data-ds-inspector>) */
     --ds-stage-inset: var(--ds-space-12);
     /* Media tiles (MediaTile, Shelf, TileGrid): a cover with its title under it */
     --ds-media-tile-min: var(--ds-size-128);       /* TileGrid: a column never narrower */
@@ -1023,10 +1033,13 @@
     --ds-float-x: var(--ds-page-margin);
     --ds-float-bottom: max(var(--ds-size-12), calc(env(safe-area-inset-bottom, 0px) - var(--ds-size-13)));
     --ds-float-clear: calc(var(--ds-tabbar-height) + var(--ds-float-bottom));
-    /* Sheet: floating, 16 from the sides, corners concentric to the display */
-    --ds-sheet-inset: var(--ds-space-16);
-    --ds-sheet-gap: max(env(safe-area-inset-bottom, 0px), var(--ds-space-16));
+    /* Sheet on a phone: docked to the bottom edge and the sides like an iOS sheet (F127), only the
+       top corners round; it covers the tab bar, the safe area is padding inside it. An app that
+       wants the floating card back sets inset and gap (and --ds-sheet-radius-bottom). */
+    --ds-sheet-inset: var(--ds-space-0);
+    --ds-sheet-gap: var(--ds-space-0);
     --ds-sheet-radius: var(--ds-radius-sheet);
+    --ds-sheet-radius-bottom: 0;
     --ds-sheet-tall: 92dvh;
     --ds-dialog-max: 80dvh;
   }

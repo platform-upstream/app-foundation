@@ -165,7 +165,7 @@ from the CSS; the `Sidebar` calls it once; an attribute written in `index.html` 
 
 | Brand key | Attribute | Values (default first) |
 |---|---|---|
-| `--brand-shape` | `data-ds-shape` | `medium` (boxes, panels, tables, dialogs 10; buttons, fields, chips, segment, calendar sheet and icon chip 8; hover and chosen surface, tags 6; owner, round 2: "a bit more rounding"), `sharp` (6 / 4 / 4), `soft` (14 / 10 / 8). Tokens `--ds-radius-surface`, `-control`, `-field`, `-segment`, `-lead`, `-hover`, `-tag`, `-max`; the floating phone sheet stays 46 |
+| `--brand-shape` | `data-ds-shape` | `medium` (boxes, panels, tables, dialogs 10; buttons, fields, chips, segment, calendar sheet and icon chip 8; hover and chosen surface, tags 6; owner, round 2: "a bit more rounding"), `sharp` (6 / 4 / 4), `soft` (14 / 10 / 8). Tokens `--ds-radius-surface`, `-control`, `-field`, `-segment`, `-lead`, `-hover`, `-tag`, `-max`; the docked phone sheet's top corners stay 46 |
 | `--brand-list` | `data-ds-list` | `flat` (white box with a 1 px line on the tinted page), `grouped` |
 | `--brand-density` | `data-ds-density` | `regular`, `compact` |
 | `--brand-head` | `data-ds-head` | `outside` (section head above the box), `inside` (head in the box, desktop; Omni) |
@@ -239,11 +239,11 @@ Every class works without React; the React components render exactly that markup
 | Area | React | Classes |
 |---|---|---|
 | Shell | `TopBar` (tools, actions), `LargeTitle`, `useLargeTitle`, `PageProvider` + `PageHead` + `PageTopBar` + `PageFooter` (a head and foot the page renders), `Logo`, `HeadButton`, `TabBar`, `MoreSheet`, `Sidebar` (item `count` or `dot`), `SidebarProfile` | `.ds-topbar`, `.ds-largetitle`, `.ds-dock` + `.ds-tabbar` + `.ds-tab`, `.ds-sidebar` |
-| Page | `PageLayout` (main, aside, start, `variant="detail"`), `SplitView` (narrow, wide, `detailScroll`, `detailFoot`), `Stage` + `StageControls` + `Inspector` (a picture, map or canvas with floating controls and a non-modal detail panel), `Stacks` (columns balanced by height), `Table` (column `width`), `useBreakpoint` | `.ds-layout`, `.ds-split`, `.ds-cols`, `.ds-table`, `.ds-form-col`, `.ds-measure`, `.ds-stack`, `.ds-flow` (block spacing of app blocks), `.ds-stage`, `.ds-inspector`, `.ds-desk-only`, `.ds-phone-only` |
-| Lists | `Group` (`foot`, `choice`: a radiogroup of `Row option`), `Row` (swipe, actions, after, more, `endAction`, `check`, `toggle`, `selected`, `option`, `select`, `checkButton`, `tags`, `middle`, `actionsLast`), `SectionHead` (count, info, action, total, fold, `icon`, `status`, `hint`), `MonthHead`, `DayHead`, `KeyValue` (`dense`), `MediaTile` + `Shelf` + `TileGrid` | `.ds-group`, `.ds-row`, `.ds-section`, `.ds-monthhead`, `.ds-dayhead`, `.ds-kv`, `.ds-media`, `.ds-shelf`, `.ds-tilegrid` |
-| Figures | `Amount`, `StatBand` (`inline`, figures with `href`/`onClick`/`context`), `Figure` (label, inline period, value), `Spark`, `Progress`, `Hero`, `useChartPalette` (canvas charts) | `.ds-amount`, `.ds-stats`, `.ds-figure`, `.ds-spark`, `.ds-progress`, `.ds-hero` |
+| Page | `PageLayout` (main, aside, start, `variant="detail"`), `SplitView` (narrow, wide, `detailScroll`, `detailFoot`, `panes`), `Stage` + `StageControls` + `Inspector` (a picture, map or canvas with floating controls and a non-modal detail panel; `lead`, `window`), `Stacks` (columns balanced by height), `Table` (column `width`), `useBreakpoint` | `.ds-layout`, `.ds-split`, `.ds-cols`, `.ds-table`, `.ds-form-col`, `.ds-measure`, `.ds-stack`, `.ds-flow` (block spacing of app blocks), `.ds-stage`, `.ds-inspector`, `.ds-desk-only`, `.ds-phone-only` |
+| Lists | `Group` (`foot`, `choice`: a radiogroup of `Row option`), `Row` (swipe, actions, after, more, `endAction`, `check`, `toggle`, `selected`, `option` + `disabled`, `select`, `checkButton` (`color`, `paused`, a mark without `onToggle`), `tags`, `middle`, `metaLine`, `actionsLast`), `SectionHead` (count, info, action, total, fold, `icon`, `status`, `hint`), `MonthHead`, `DayHead`, `KeyValue` (`dense`), `MediaTile` + `Shelf` + `TileGrid` | `.ds-group`, `.ds-row`, `.ds-section`, `.ds-monthhead`, `.ds-dayhead`, `.ds-kv`, `.ds-media`, `.ds-shelf`, `.ds-tilegrid` |
+| Figures | `Amount`, `StatBand` (`inline`, `loading`, figures with `href`/`onClick`/`context`/`icon`/`aside`/`action`/`wide`/`loading`), `Ticks`, `Figure` (label, inline period, value), `Spark`, `Progress`, `Hero`, `useChartPalette` (canvas charts) | `.ds-amount`, `.ds-stats`, `.ds-figure`, `.ds-spark`, `.ds-progress`, `.ds-hero` |
 | Marks | `IconChip`, `Initials`, `Avatar`, `Badge`, `Status` (`pill`), `Stamp`, `Icon`, `CalendarLead`, `PageLead` | `.ds-ichip`, `.ds-initials`, `.ds-avatar`, `.ds-badge`, `.ds-status`, `.ds-stamp`, `.ds-datelead`, `.ds-pagelead` |
-| Input | `Button` (`variant="text"`), `ButtonRow`, `ButtonLink`, `TextAction` (`wrap`), `IconButton` + `CloseButton`, `SwitchButton` (a button that switches, `role="switch"`), `Field` (`action`), `AddField`, `Stepper`, `FieldRow`, `TextArea`, `Select` (native, `bare`), `SelectField`, `ChoiceCards` (pictures; `compact`, `allowEmpty`), `ActionTiles` (one-tap entries, not a choice), `Slider`, `Disclosure` + `DisclosureGroup`, `Segment` (inline, `floating`, `stacked`, option `icon`), `ViewSwitch` (segment on a phone, text tabs beside the sidebar), `Search`, `ChipRow` (`wrap`, `single`) + `Chip`, `Tabs` | `.ds-btn`, `.ds-iconbtn`, `.ds-buttonrow`, `.ds-field`, `.ds-input`, `.ds-choices`, `.ds-fieldrow`, `.ds-segment`, `.ds-search`, `.ds-chips`, `.ds-tabs` |
+| Input | `Button` (`variant="text"`), `ButtonRow`, `ButtonLink`, `TextAction` (`wrap`), `IconButton` + `CloseButton`, `SwitchButton` (a button that switches, `role="switch"`), `Field` (`action`), `AddField` (`value`/`onChange`, `optimistic`), `Stepper`, `FieldRow`, `TextArea`, `Select` (native, `bare`), `SelectField`, `ChoiceCards` (pictures or an option `icon`; `compact` with a 12 px hint, `allowEmpty`), `ActionTiles` (one-tap entries, not a choice), `Slider`, `Disclosure` + `DisclosureGroup`, `Segment` (inline, `floating`, `stacked`, option `icon`), `ViewSwitch` (segment on a phone, text tabs beside the sidebar), `Search`, `ChipRow` (`wrap`, `single`) + `Chip`, `Tabs` | `.ds-btn`, `.ds-iconbtn`, `.ds-buttonrow`, `.ds-field`, `.ds-input`, `.ds-choices`, `.ds-fieldrow`, `.ds-segment`, `.ds-search`, `.ds-chips`, `.ds-tabs` |
 | Overlays | `Sheet` (`foot`: buttons stacked, or a `ButtonRow`), `ListSheet` (option `hint`), `ContextMenu` (`sections` with titles, `checked` entries), `Lightbox`, `InfoTip`, `Toasts`, `ActionBar` | `.ds-sheet`, `.ds-menu`, `.ds-popover`, `.ds-toasts`, `.ds-actionbar` |
 | AI and states | `KiPlace`, `SuggestCard`, `Banner` (a standing notice), `EmptyState`, `Skeleton`, `SkeletonGroup`, `Prose` | `.ds-ki`, `.ds-suggest`, `.ds-banner`, `.ds-empty`, `.ds-skel`, `.ds-footcol` (footer content on the column's edges) |
 
@@ -325,7 +325,8 @@ Rules the components keep:
   panel's right content edge with its boxes and tables (a page head: the content; a detail head:
   its column or pane); only running text ends earlier. Audit `ds-head-actions` (±2).
 - Long lists: `Group long` skips rows off screen until they come near (`content-visibility`,
-  `--ds-row-estimate`); a sticky head inside the page sits at `top: var(--ds-sticky-top)`.
+  `--ds-row-estimate`) from the 25th row on: the first screen is drawn at once, so nothing under
+  it moves when an estimate meets the real height. Only for lists of 50 rows and more; a sticky head inside the page sits at `top: var(--ds-sticky-top)`.
 - `LargeTitle lead`: a sentence that explains the page, under the title on a reading measure.
 - Top bar on a phone: the band's title is centred where it fits between equal margins; a longer
   one fills the room between Back and the actions from the start and ends in an ellipsis
@@ -464,7 +465,47 @@ Rules the components keep:
   is only its variant does not say it is on.
 - `Inspector`: details beside a stage, not a dialog (no scrim, no focus trap; Escape closes); on a
   phone at most half the stage high at its bottom (`--ds-inspector-max-phone`), from 900 a card at
-  its right (`--ds-inspector-width`).
+  its right (`--ds-inspector-width`). `lead` puts a mark before the title; closing, the last
+  content fades out (`--ds-duration-effects`, none with reduced motion). `window`: one panel for
+  several stages of a page, fixed at the window's edge (from 900 at the right under the top bar,
+  on a phone at the bottom, at most `--ds-inspector-max-window`); while it is open
+  `<html data-ds-inspector>` sets `--ds-inspector-room` and stage controls keep clear of it.
+- Sheets on a phone are docked (v1.25, owner decision): the bottom edge and the sides of the
+  screen, only the top corners round (`--ds-sheet-radius`), the tab bar under the scrim, the home
+  indicator's room inside the sheet (the foot, or the body's end without a foot). This is the iOS
+  sheet at its large detent and the classic iOS sheet; iOS 26 lets partial-height sheets float
+  inset with a gap (https://developer.apple.com/design/human-interface-guidelines/sheets ,
+  https://nilcoalescing.com/blog/PresentingLiquidGlassSheetsInSwiftUI). A floating card read as
+  "does not cover the shell" in the review, half-visible tab labels under it. From 744 a sheet
+  stays a centred dialog. `--ds-sheet-inset`, `--ds-sheet-gap` and `--ds-sheet-radius-bottom`
+  bring the floating card back for an app that wants it.
+- Booking rows (finance, Finanzguru-calm): `Row metaLine` (`true`: only the subtitle) puts the
+  name and the amount on the first line and the category under both to the row's end on a
+  phone; with `middle` (the purpose, up to two lines, `--ds-row-middle-lines`) from 744 the
+  middle and the amount stand centred beside name and category. Income: `Amount signed
+  tone="positive"`; new: `unread` (the dot in the inset; marking read is a `swipe` action).
+- Check buttons in a person's colour (`checkButton.color`, a value of the data or a token), a
+  paused task (`paused`: a dashed ring with a pause sign, no button), a done entry that cannot be
+  taken back (no `onToggle`: a mark) and a history row (`done` with `onToggle` takes it back).
+- `Group choice`: `Row option disabled` is dimmed, `aria-disabled`, not chosen by a tap; arrow
+  keys skip it. Say why in the subtitle.
+- `ChoiceCards compact` with `hint`: the tile keeps the words 8 from its edge, the hint is a
+  12 px caption that may wrap. An option `icon` (a line icon) stands in icon size over the word
+  instead of filling the picture square.
+- `AddField value/onChange` (a draft per list kept by the app) and `optimistic` (empties at once,
+  takes the next entry while `onAdd` runs; a rejected add puts the text back unless something
+  new was typed).
+- `StatBand`: a figure carries an `icon` in its label, a small chart at its end (`aside`: `Spark`,
+  `Ticks`), one `action` (never inside the figure's link), `wide` (twice the share) and
+  `loading` (placeholders at the final size; the band keeps its height).
+- `SplitView panes` (a reader beside its list, as in Mail): from 1024 list and detail are two
+  columns as high as the window under the sticky edge, each with its own scroller and a hairline
+  between them, no card; `listRef` reaches the list's scroller.
+- `LargeTitle` fits its title before the first paint (layout effect; again when a Suspense
+  boundary shows it anew, and before the paint on a text or count change); a hidden head (width
+  0) keeps its fit. A count in the title never makes the title line taller.
+- Toasts: a press on a toast's button while a field outside holds the focus keeps the focus in
+  the field (the footer composer stays open, the toast does not move away under the finger).
 - Settings page: `/settings` (or `#/settings`), a sidebar entry on a desktop, opened from the
   profile card; the first group is "Allgemein" (`ProfileSettings general`); Back with
   `phoneOnly`; the page is centred at the form width (`SettingsPage` marks the shell
@@ -717,7 +758,7 @@ result; the design audit judges it. Often asked:
 | row title and meta weights | `--ds-row-title-weight`, `-title-weight-unread`, `-subtitle-weight`, `-meta-weight` |
 | section heads in the app colour | `--ds-section-color: var(--ds-color-text-accent)` |
 | a chart series away from the brand colour | `--brand-data-N`, `--brand-data-N-text` (brand keys) |
-| a sheet nearer the window side (more width for segments on a phone) | `--ds-sheet-inset` (default 16) |
+| a floating sheet card on a phone instead of the docked sheet | `--ds-sheet-inset` 16, `--ds-sheet-gap` `max(env(safe-area-inset-bottom), 16px)` as tokens, `--ds-sheet-radius-bottom` (default 0, docked) |
 
 The navigation breakpoint (sidebar or top bar from 900, tab bar below) is the same for every
 brand: media queries cannot read a variable, and one breakpoint keeps the device matrix whole.
@@ -785,7 +826,10 @@ transitions, weights), `backdropFilter`, gradients and Tailwind arbitrary, palet
 classes. Media and container query widths, shadows built from tokens and geometry outside a style
 object pass. Allowed: `src/foundation/**`, `src/brand.css`, `src/brand/**`, tests; exceptions with
 a reason (`design-allow:` on the line or the one before, `design-allow-file:` in the first five
-lines, `--allow` globs or `package.json` `designCheck.allow`). The rules are tested in
+lines, `--allow` globs or `package.json` `designCheck.allow`). It also reports `undefined token`:
+a `var(--ds-*)` without a fallback that no scanned file defines (the module's `src/foundation`
+included), such as `var(--ds-size-160)` where the scale has no 160; the browser drops the whole
+declaration without a word. The rule is off when no token file is among the scanned files. The rules are tested in
 `frontendregistry/testdata/design_check_test.mjs`.
 
 Inside `min()`, `max()` and `clamp()` a zero keeps its unit (`0px` or `var(--ds-space-0)`): a bare

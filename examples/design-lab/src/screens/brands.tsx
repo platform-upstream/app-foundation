@@ -171,7 +171,8 @@ export function PaperList({ open }: ListProps) {
   );
   // From the split breakpoint the chosen document stays beside the list
   return (
-    <SplitView label="Gewähltes Dokument" list={list} detail={(
+    // ?split=panes: list and detail as two columns with their own scrollers (a reader, v1.25)
+    <SplitView label="Gewähltes Dokument" panes={new URLSearchParams(location.search).get('split') === 'panes'} list={list} detail={(
       <>
         <Hero over={<><IconChip icon={doc.i} color={doc.c} size="sm" /> {doc.s[1]}</>} title={doc.t} sub={`eingegangen am ${doc.in}`} tags={doc.status ? <Status pill tone={doc.status.tone}>{doc.status.text}</Status> : undefined}
           actions={<><Button variant="secondary" icon="share" onClick={() => toast('Geteilt')}>Teilen</Button><Button variant="primary" icon="check" onClick={() => toast('Erledigt')}>Erledigt</Button></>} />

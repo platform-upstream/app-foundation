@@ -227,8 +227,10 @@ export interface GroupProps {
   /** The block's actions in a foot under the rows (from the text edge), for an action that does
    *  not fit into the section head: e.g. a primary and a quiet button. */
   foot?: ReactNode;
-  /** Hundreds of rows: a row off screen is skipped until it comes near (content-visibility), its
-   *  height taken from --ds-row-estimate ('media': --ds-row-estimate-media) until it was drawn. */
+  /** Hundreds of rows: from the 25th row on a row off screen is skipped until it comes near
+   *  (content-visibility), its height taken from --ds-row-estimate ('media':
+   *  --ds-row-estimate-media) until it was drawn. Only for long lists (50 rows and more); a short
+   *  list gains nothing. */
   long?: boolean | 'media';
   label?: string;
   /** The rows are a single choice (a radio group): each `Row option` is a radio with a check at
@@ -371,17 +373,25 @@ export interface RowProps {
   toggle?: { checked: boolean; onChange: (checked: boolean) => void };
   /** In a `Group choice`: this row's value; the row is a radio with a check at its end. */
   option?: string;
+  /** An option that cannot be chosen now (`option`; dimmed, aria-disabled, arrow keys skip it).
+   *  Say why in its subtitle. */
+  disabled?: boolean;
   /** A row of a multiple choice: a checkbox with the check at its end; the lead stays and a chosen
    *  title is not struck through (a pick, not a task done). */
   select?: { selected: boolean; onChange: (selected: boolean) => void; disabled?: boolean };
   /** Its own round check button in the lead column (a task you tick off) while the row itself
    *  still opens (href, onClick): two targets, the check 44 wide. `ring`: a coloured ring
-   *  (priority) around the open check. */
-  checkButton?: { done: boolean; onToggle: (done: boolean) => void; label: string; ring?: 'accent' | Tone };
+   *  (priority) around the open check. `color`: the ring and the done fill in a colour of the
+   *  data (a person's colour, a token: `var(--ds-color-data-3)`). `paused`: a dashed ring with a pause
+   *  mark and no button (it cannot be ticked off now). Without `onToggle` the check is a mark,
+   *  not a button (a done entry that cannot be taken back); with it a done check takes it back
+   *  (a history row). */
+  checkButton?: { done: boolean; onToggle?: (done: boolean) => void; label: string; ring?: 'accent' | Tone; color?: string; paused?: boolean };
   /** Small pills in the text column under the subtitle (labels, tags). */
   tags?: ReactNode;
-  /** A middle column from 744 on (a date, a person between the title and the value); hidden on a
-   *  phone, where the subtitle carries it. */
+  /** A middle column from 744 on (a date, a person, a booking's purpose between the title and the
+   *  value; up to two lines); hidden on a phone, where the subtitle carries it. With `metaLine`
+   *  the middle and the end stand centred beside title and meta line. */
   middle?: ReactNode;
   /** `actions` under `after` instead of above it (a text first, then what to do with it). */
   actionsLast?: boolean;
@@ -392,7 +402,10 @@ export interface RowProps {
   /** Title over up to three lines. */
   wrap?: boolean;
   size?: 'double' | 'media' | 'tall';
-  /** Two-line grid: value top right, `metaLine` under title and value to the end. */
+  /** Two-line grid: value top right, the subtitle and then `metaLine` under title and value to the
+   *  end (on a phone the title gets the width the value leaves, the second line the whole row).
+   *  `metaLine={true}`: only the subtitle, in that place (a booking: merchant and amount, the
+   *  category under both). */
   metaLine?: ReactNode;
   /** The row opens something in place (aria-expanded). */
   expanded?: boolean;
@@ -413,9 +426,25 @@ export interface RowProps {
   id?: string;
 }
 
+/** The round check of `Row checkButton`: a checkbox, or a mark when it cannot be pressed (paused,
+ *  no onToggle). */
+function CheckButton({ done, onToggle, label, ring, color, paused }: NonNullable<RowProps['checkButton']>) {
+  const style: Vars | undefined = color ? { '--ds-check-color': color } : undefined;
+  const mark = <span className="ds-check" aria-hidden="true"><Icon name={paused ? 'pause' : 'check'} /></span>;
+  if (paused || !onToggle) {
+    return <span className="ds-checkbtn ds-checkbtn--mark" role="img" aria-label={label} style={style} data-color={color ? '' : undefined} data-ring={paused ? undefined : ring} data-done={done && !paused ? '' : undefined} data-paused={paused ? '' : undefined}>{mark}</span>;
+  }
+  return (
+    <button type="button" className="ds-checkbtn" role="checkbox" aria-checked={done} aria-label={label} style={style} data-color={color ? '' : undefined} data-ring={ring} onClick={() => onToggle(!done)}>
+      {mark}
+    </button>
+  );
+}
+
 export function Row(props: RowProps) {
-  const { title, subtitle, subtitleWrap, external, value, valueTone, meta, metaTone, href, unread, wrap, size, metaLine, expanded, actions, after, swipe, flush, more, link, className, id, endAction, check, toggle, selected, leadAlign, option, select, checkButton, tags, middle, actionsLast } = props;
+  const { title, subtitle, subtitleWrap, external, value, valueTone, meta, metaTone, href, unread, wrap, size, metaLine, expanded, actions, after, swipe, flush, more, link, className, id, endAction, check, toggle, selected, leadAlign, option, disabled, select, checkButton, tags, middle, actionsLast } = props;
   const choice = useContext(GroupChoice);
+  const grid = metaLine != null && metaLine !== false;
   const radio = choice != null && option != null;
   const chosen = radio && choice.value === option;
   const lead = check ? <span className="ds-check" aria-hidden="true"><Icon name="check" /></span> : checkButton ? <span className="ds-checkbtn__room" aria-hidden="true" /> : props.lead;
@@ -425,7 +454,7 @@ export function Row(props: RowProps) {
     : radio ? () => choice.onChange(option) : select ? () => select.onChange(!select.selected) : props.onClick;
   const chevron = !(external && href != null) && (props.chevron ?? more === true);
   const subtitleParts = Array.isArray(subtitle) ? subtitle.filter((p) => p != null && p !== '') : subtitle != null ? [subtitle] : [];
-  const rowClass = cx('ds-row', lead == null && 'ds-row--nolead', size && `ds-row--${size}`, metaLine != null && 'ds-row--grid', unread && 'ds-row--unread', more && 'ds-row--more', leadAlign === 'start' && 'ds-row--lead-start', (radio || select) && 'ds-row--pick', middle != null && 'ds-row--middle', className);
+  const rowClass = cx('ds-row', lead == null && 'ds-row--nolead', size && `ds-row--${size}`, grid && 'ds-row--grid', unread && 'ds-row--unread', more && 'ds-row--more', leadAlign === 'start' && 'ds-row--lead-start', (radio || select) && 'ds-row--pick', middle != null && 'ds-row--middle', className);
   const content = (
     <>
       {lead != null && <span className="ds-row__lead">{lead}</span>}
@@ -434,7 +463,7 @@ export function Row(props: RowProps) {
           {unread && <span className="ds-dot" aria-hidden="true" />}
           <span>{title}</span>
         </span>
-        {subtitleParts.length > 0 && metaLine == null && (
+        {subtitleParts.length > 0 && !grid && (
           <span className={cx('ds-row__subtitle', subtitleWrap && 'ds-row__subtitle--wrap')}>{subtitleParts.map((p, i) => <span key={i}>{p}</span>)}</span>
         )}
         {tags != null && <span className="ds-row__tags">{tags}</span>}
@@ -445,19 +474,19 @@ export function Row(props: RowProps) {
       ) : value != null || meta != null ? (
         <span className="ds-row__end">
           {value != null && <span className="ds-row__value" data-tone={valueTone}>{value}</span>}
-          {meta != null && metaLine == null && <span className="ds-row__meta" data-tone={metaTone}>{meta}</span>}
+          {meta != null && !grid && <span className="ds-row__meta" data-tone={metaTone}>{meta}</span>}
         </span>
       ) : null}
       {chevron && <Icon name="chevR" className="ds-row__chev" />}
       {external && href != null && <Icon name="arrowUpRight" className="ds-row__chev" />}
-      {metaLine != null && <span className="ds-row__meta-line">{subtitleParts.map((p, i) => <span key={i}>{p}</span>)}{metaLine}</span>}
+      {grid && <span className="ds-row__meta-line">{subtitleParts.map((p, i) => <span key={i}>{p}</span>)}{metaLine === true ? null : metaLine}</span>}
     </>
   );
   let row: ReactNode;
   if (href != null && link) row = link({ href, className: rowClass, children: content });
   else if (href != null) row = <a href={href} className={rowClass} id={id} onClick={onClick} aria-current={selected ? 'true' : undefined} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>{content}</a>;
   else if (check || toggle) row = <button type="button" className={rowClass} id={id} role={check ? 'checkbox' : 'switch'} aria-checked={(check ?? toggle)!.checked} onClick={onClick}>{content}</button>;
-  else if (radio) row = <button type="button" className={rowClass} id={id} role="radio" aria-checked={chosen} tabIndex={chosen || choice.value == null ? 0 : -1} data-value={option} onClick={onClick}>{content}</button>;
+  else if (radio) row = <button type="button" className={rowClass} id={id} role="radio" aria-checked={chosen} aria-disabled={disabled || undefined} tabIndex={chosen || (choice.value == null && !disabled) ? 0 : -1} data-value={option} onClick={disabled ? undefined : onClick}>{content}</button>;
   else if (select) row = <button type="button" className={rowClass} id={id} role="checkbox" aria-checked={select.selected} aria-disabled={select.disabled || undefined} onClick={select.disabled ? undefined : onClick}>{content}</button>;
   else if (onClick != null) row = <button type="button" className={rowClass} id={id} onClick={onClick} aria-expanded={expanded} aria-current={selected ? 'true' : undefined}>{content}</button>;
   else row = <div className={rowClass} id={id}>{content}</div>;
@@ -469,11 +498,7 @@ export function Row(props: RowProps) {
       {swipe?.start && swipe.start.length > 0 && <SwipeActs side="start" actions={swipe.start} />}
       {swipe?.end && swipe.end.length > 0 && <SwipeActs side="end" actions={swipe.end} />}
       {row}
-      {checkButton && (
-        <button type="button" className="ds-checkbtn" role="checkbox" aria-checked={checkButton.done} aria-label={checkButton.label} data-ring={checkButton.ring} onClick={() => checkButton.onToggle(!checkButton.done)}>
-          <span className="ds-check" aria-hidden="true"><Icon name="check" /></span>
-        </button>
-      )}
+      {checkButton && <CheckButton {...checkButton} />}
       {endAction != null && <div className="ds-row__action">{endAction}</div>}
       {(actions != null || after != null) && (
         <div className="ds-row-after">
@@ -994,20 +1019,33 @@ export function Field({ label, help, error, unit, action, className, id, ...inpu
 }
 
 /** A field with an Add button on its line (a shopping item, a tag): Enter or the button adds the
- *  trimmed text and empties the field; the button is off while the field is empty. */
-export function AddField({ label, placeholder, addLabel, onAdd, hideLabel, className }: { label: ReactNode; placeholder?: string; addLabel: string; onAdd: (text: string) => void | Promise<void>; hideLabel?: boolean; className?: string }) {
-  const [text, setText] = useState('');
+ *  trimmed text and empties the field; the button is off while the field is empty. `value` and
+ *  `onChange` make it controlled (a draft kept per list by the app). `optimistic`: the field
+ *  empties at once and takes the next entry while `onAdd` runs; if it fails (rejects) the text
+ *  comes back, unless something new was typed meanwhile. */
+export function AddField({ label, placeholder, addLabel, onAdd, value, onChange, optimistic, hideLabel, className }: { label: ReactNode; placeholder?: string; addLabel: string; onAdd: (text: string) => void | Promise<void>; value?: string; onChange?: (text: string) => void; optimistic?: boolean; hideLabel?: boolean; className?: string }) {
+  const [own, setOwn] = useState('');
+  const text = value ?? own;
+  const latest = useRef(text);
+  latest.current = text;
+  const setText = (t: string) => { latest.current = t; if (value === undefined) setOwn(t); onChange?.(t); };
   const [busy, setBusy] = useState(false);
   const add = async () => {
-    const value = text.trim();
-    if (!value || busy) return;
+    const entry = text.trim();
+    if (!entry || (busy && !optimistic)) return;
+    if (optimistic) {
+      setText('');
+      try { await onAdd(entry); } catch (err) { if (latest.current === '') setText(entry); throw err; }
+      return;
+    }
     setBusy(true);
-    try { await onAdd(value); setText(''); } finally { setBusy(false); }
+    try { await onAdd(entry); setText(''); } finally { setBusy(false); }
   };
+  const run = () => { add().catch(() => { /* the app reports the failure (toast); the text is back */ }); };
   return (
     <Field label={label} placeholder={placeholder} value={text} enterKeyHint="done" className={cx(hideLabel && 'ds-field--hidelabel', className)}
-      onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void add(); } }}
-      action={<Button variant="primary" size="compact" icon="plus" busy={busy} disabled={!text.trim()} onClick={() => void add()}>{addLabel}</Button>} />
+      onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); run(); } }}
+      action={<Button variant="primary" size="compact" icon="plus" busy={busy} disabled={!text.trim()} onClick={run}>{addLabel}</Button>} />
   );
 }
 
@@ -1077,8 +1115,10 @@ export function SelectField({ label, value, placeholder, onOpen, help, error, cl
 
 export interface ChoiceCard<T extends string> {
   value: T;
-  /** The picture: an image, an emoji, a colour swatch, a small preview. */
-  art: ReactNode;
+  /** The picture: an image, an emoji, a colour swatch, a small preview (fills the square). */
+  art?: ReactNode;
+  /** A line icon instead of a picture: in icon size over the word, no picture area (F144). */
+  icon?: IconLike;
   label: ReactNode;
   hint?: ReactNode;
   disabled?: boolean;
@@ -1092,7 +1132,8 @@ export type ChoiceCardsProps<T extends string> = {
   label: string; options: ChoiceCard<T>[]; value: T | null; columns?: 2 | 3 | 4; ratio?: number;
   /** Many small pictures, the word read out only (48 a tile). */
   dense?: boolean;
-  /** Small tiles (64) with the word shown: four short choices ("2 Min", "1 Std") in a phone sheet. */
+  /** Small tiles (64) with the word shown: four short choices ("2 Min", "1 Std") in a phone sheet;
+   *  a hint there is 12 and may wrap (F137). */
   compact?: boolean;
   className?: string;
 } & (
@@ -1127,7 +1168,7 @@ export function ChoiceCards<T extends string>(props: ChoiceCardsProps<T>) {
             const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
             if (step) { e.preventDefault(); move(i, step); }
           }}>
-          <span className="ds-choice__art" aria-hidden="true">{o.art}</span>
+          {o.icon != null ? <span className="ds-choice__icon" aria-hidden="true">{renderIcon(o.icon)}</span> : <span className="ds-choice__art" aria-hidden="true">{o.art}</span>}
           <span className="ds-choice__label">{o.label}</span>
           {o.hint != null && <span className="ds-choice__hint">{o.hint}</span>}
           {o.value === value && <Icon name="check" className="ds-choice__check" />}
@@ -1463,26 +1504,58 @@ export interface StatItem {
   href?: string; onClick?: () => void;
   /** A muted line under the label ("seit 1. Januar", "von 12"). */
   context?: ReactNode;
+  /** An icon before the label (F139). */
+  icon?: IconLike;
+  /** A small chart at the figure's end beside the value (`Spark`, `Ticks`); decoration, the value
+   *  says it in words. */
+  aside?: ReactNode;
+  /** One control for this figure at its end (a small Button: skip, stop); never inside the link. */
+  action?: ReactNode;
+  /** The figure takes twice the share of the band's width (a long value, a value with context). */
+  wide?: boolean;
+  /** No data yet: value and context are placeholders at their final size (the band keeps its
+   *  height when the data comes). */
+  loading?: boolean;
 }
 
 /** Figures side by side, parted by hairlines; a figure that wraps to the next line starts without
  *  a line before it and on the same edge as the first. `inline`: value and label on one line (a
- *  compact band in a panel or a stage). */
-export function StatBand({ items, hero, inline, className, link }: { items: StatItem[]; hero?: boolean; inline?: boolean; className?: string; link?: TabsLink }) {
+ *  compact band in a panel or a stage). `loading`: every figure waits for the same data. */
+export function StatBand({ items, hero, inline, loading, className, link }: { items: StatItem[]; hero?: boolean; inline?: boolean; loading?: boolean; className?: string; link?: TabsLink }) {
   return (
-    <dl className={cx('ds-stats', hero && 'ds-stats--hero', inline && 'ds-stats--inline', className)}>
-      {items.map((s, i) => (
-        <div key={i} className={cx('ds-stat', (s.href != null || s.onClick != null) && 'ds-stat--link')}>
-          <dt className="ds-stat__label">
-            {s.href != null ? (link ? link({ href: s.href, className: 'ds-stat__hit', children: s.label, onClick: s.onClick }) : <a href={s.href} className="ds-stat__hit" onClick={s.onClick}>{s.label}</a>)
-              : s.onClick != null ? <button type="button" className="ds-stat__hit" onClick={s.onClick}>{s.label}</button> : s.label}
-          </dt>
-          <dd className="ds-stat__value" data-tone={s.tone}>{s.value}</dd>
-          {s.delta != null && <dd className={cx('ds-stat__delta', s.deltaTone && `ds-tone-${s.deltaTone}`)}>{s.delta}</dd>}
-          {s.context != null && <dd className="ds-stat__context">{s.context}</dd>}
-        </div>
-      ))}
+    <dl className={cx('ds-stats', hero && 'ds-stats--hero', inline && 'ds-stats--inline', className)} aria-busy={loading || undefined}>
+      {items.map((s, i) => {
+        const wait = loading || s.loading;
+        const label = s.icon != null ? <>{renderIcon(s.icon, 'ds-stat__icon')}{s.label}</> : s.label;
+        return (
+          <div key={i} className={cx('ds-stat', (s.href != null || s.onClick != null) && 'ds-stat--link', s.wide && 'ds-stat--wide')} data-side={s.aside != null || s.action != null ? '' : undefined}>
+            <dt className="ds-stat__label">
+              {s.href != null ? (link ? link({ href: s.href, className: 'ds-stat__hit', children: label, onClick: s.onClick }) : <a href={s.href} className="ds-stat__hit" onClick={s.onClick}>{label}</a>)
+                : s.onClick != null ? <button type="button" className="ds-stat__hit" onClick={s.onClick}>{label}</button> : label}
+            </dt>
+            <dd className="ds-stat__value" data-tone={wait ? undefined : s.tone}>{wait ? <span className="ds-skel ds-skel--stat" aria-hidden="true" /> : s.value}</dd>
+            {s.delta != null && !wait && <dd className={cx('ds-stat__delta', s.deltaTone && `ds-tone-${s.deltaTone}`)}>{s.delta}</dd>}
+            {s.context != null && <dd className="ds-stat__context">{wait ? <span className="ds-skel ds-skel--text" aria-hidden="true" /> : s.context}</dd>}
+            {s.aside != null && <dd className="ds-stat__aside" aria-hidden="true">{wait ? null : s.aside}</dd>}
+            {s.action != null && <dd className="ds-stat__action">{s.action}</dd>}
+          </div>
+        );
+      })}
     </dl>
+  );
+}
+
+/** Tiny bars for a figure's `aside` (runs per day, jobs per hour): one bar per value, the last one
+ *  full colour; `picked` marks the one the value reads out. Decoration: the value says it. */
+export function Ticks({ values, tone, tall, picked, className }: { values: number[]; tone?: Tone; tall?: boolean; picked?: number | null; className?: string }) {
+  const max = Math.max(1, ...values);
+  return (
+    <span className={cx('ds-ticks', tall && 'ds-ticks--tall', className)} data-tone={tone} data-picking={picked != null ? '' : undefined} aria-hidden="true">
+      {values.map((v, i) => {
+        const style: Vars = { '--ds-tick': Math.max(0, v) / max };
+        return <i key={i} style={style} data-zero={v <= 0 ? '' : undefined} data-picked={i === picked ? '' : undefined} />;
+      })}
+    </span>
   );
 }
 
@@ -1790,22 +1863,56 @@ export function StageControls({ children, place = 'top', className }: { children
  * The details of what is chosen on a stage, beside it, not modal: no scrim, no focus trap, the
  * stage stays usable. On a phone it lies at the bottom (at most half the height, a grab line);
  * from 900 on it floats as a card at the stage's right, --ds-inspector-width wide. Escape inside
- * closes it.
+ * closes it. `lead`: a mark before the title (an icon chip, a symbol). Closing, the last content
+ * fades out (--ds-duration-effects) instead of vanishing. `window` (F132): one panel for several
+ * stages of a page, fixed at the window's edge (from 900 at the right under the top bar, on a
+ * phone at the bottom); while it is open `<html data-ds-inspector>` and the stage controls keep
+ * clear of it (--ds-inspector-room).
  */
-export function Inspector({ open, onClose, title, subtitle, closeLabel, children, className }: { open: boolean; onClose: () => void; title: ReactNode; subtitle?: ReactNode; closeLabel: string; children: ReactNode; className?: string }) {
+export function Inspector({ open, onClose, title, subtitle, lead, closeLabel, children, window: fixed, className }: { open: boolean; onClose: () => void; title: ReactNode; subtitle?: ReactNode; lead?: ReactNode; closeLabel: string; children: ReactNode; window?: boolean; className?: string }) {
   const titleId = useId();
-  if (!open) return null;
+  // The last open content stays while it fades out (the app usually drops the selection at once)
+  const last = useRef({ title, subtitle, lead, children });
+  if (open) last.current = { title, subtitle, lead, children };
+  const [leaving, setLeaving] = useState(false);
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    setLeaving(!open);
+  }
+  const panel = useRef<HTMLElement>(null);
+  // Before the paint: without a fade (reduced motion) the panel goes in the same frame
+  useLayoutEffect(() => {
+    if (!leaving) return;
+    const el = panel.current;
+    const runs = el && typeof el.getAnimations === 'function' ? el.getAnimations().filter((a) => Number.isFinite(Number(a.effect?.getComputedTiming().endTime))) : [];
+    if (!runs.length) { setLeaving(false); return; }
+    let live = true;
+    void Promise.allSettled(runs.map((a) => a.finished)).then(() => { if (live) setLeaving(false); });
+    return () => { live = false; };
+  }, [leaving]);
+  const shown = open || leaving;
+  useEffect(() => {
+    if (!fixed || !open) return;
+    const root = document.documentElement;
+    root.setAttribute('data-ds-inspector', '');
+    return () => root.removeAttribute('data-ds-inspector');
+  }, [fixed, open]);
+  if (!shown) return null;
+  const view = open ? { title, subtitle, lead, children } : last.current;
   return (
-    <aside className={cx('ds-inspector', className)} aria-labelledby={titleId} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}>
+    <aside ref={panel} className={cx('ds-inspector', fixed && 'ds-inspector--window', className)} aria-labelledby={titleId} data-leaving={open ? undefined : ''} inert={open ? undefined : true} aria-hidden={open ? undefined : true}
+      onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}>
       <div className="ds-inspector__grab" aria-hidden="true" />
       <div className="ds-inspector__head">
+        {view.lead != null && <span className="ds-inspector__lead">{view.lead}</span>}
         <div className="ds-inspector__titles">
-          <h2 id={titleId} className="ds-inspector__title">{title}</h2>
-          {subtitle != null && <p className="ds-inspector__sub">{subtitle}</p>}
+          <h2 id={titleId} className="ds-inspector__title">{view.title}</h2>
+          {view.subtitle != null && <p className="ds-inspector__sub">{view.subtitle}</p>}
         </div>
         <CloseButton label={closeLabel} onClick={onClose} />
       </div>
-      <div className="ds-inspector__body">{children}</div>
+      <div className="ds-inspector__body">{view.children}</div>
     </aside>
   );
 }
@@ -2193,12 +2300,17 @@ export function Table<R>({ columns, rows, rowKey, label, onRow, className }: { c
  *  below the sticky edge) beside a long list, for long reading views; `detailFoot` stays at its
  *  bottom (the actions on what is read). Below the split the detail is a page as before, the foot
  *  after it. */
-export function SplitView({ list, detail, detailOnly, label, variant = 'narrow', detailScroll, detailFoot, className }: { list: ReactNode; detail: ReactNode; detailOnly?: boolean; label?: string; variant?: 'narrow' | 'wide'; detailScroll?: boolean; detailFoot?: ReactNode; className?: string }) {
+/** `panes` (F135, a reader beside its list as in Mail): from the split on, list and detail are two
+ *  columns as high as the window under the sticky edge, each with its own scroller, a hairline
+ *  between them instead of the detail's card; the page above them (the title) scrolls away first.
+ *  The list keeps its scroll position while entries open beside it; `listRef` reaches its
+ *  scroller (to scroll the chosen entry into view). Below the split as without it. */
+export function SplitView({ list, detail, detailOnly, label, variant = 'narrow', detailScroll, detailFoot, panes, listRef, className }: { list: ReactNode; detail: ReactNode; detailOnly?: boolean; label?: string; variant?: 'narrow' | 'wide'; detailScroll?: boolean; detailFoot?: ReactNode; panes?: boolean; listRef?: Ref<HTMLDivElement>; className?: string }) {
   return (
-    <div className={cx('ds-split', variant === 'wide' && 'ds-split--wide', detailScroll && 'ds-split--scroll', className)}>
-      <div className="ds-split__list">{list}</div>
+    <div className={cx('ds-split', variant === 'wide' && 'ds-split--wide', detailScroll && !panes && 'ds-split--scroll', panes && 'ds-split--panes', className)}>
+      <div className="ds-split__list" ref={listRef}>{list}</div>
       <section className="ds-split__detail" aria-label={label} data-alone={detailOnly ? '' : undefined}>
-        {detailScroll || detailFoot != null ? <><div className="ds-split__scroll">{detail}</div>{detailFoot != null && <div className="ds-split__foot">{detailFoot}</div>}</> : detail}
+        {detailScroll || panes || detailFoot != null ? <><div className="ds-split__scroll">{detail}</div>{detailFoot != null && <div className="ds-split__foot">{detailFoot}</div>}</> : detail}
       </section>
     </div>
   );

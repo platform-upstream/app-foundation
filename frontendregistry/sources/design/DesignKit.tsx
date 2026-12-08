@@ -16,7 +16,7 @@ import {
   Initials, KeyValue, KiPlace, ListSheet, MonthHead, Progress, Row, Search, SectionHead, Segment, SelectField, SkeletonGroup,
   Slider, Spark, Stamp, StatBand, Status, SuggestCard, Tabs, TextAction, useStoredToggle, type ChipColor,
   useChartPalette, SwitchButton, Stage, StageControls, Inspector, ChoiceCards, AddField, Stepper, MediaTile, Shelf, TileGrid,
-  Lightbox, ActionTiles,
+  Lightbox, ActionTiles, Ticks,
 } from './Design.js';
 import { LargeTitle } from './DesignShell.js';
 
@@ -116,6 +116,76 @@ function Sample({ busy }: { busy: boolean }) {
         <KiPlace busy={busy} busyText="Liest 3 Dokumente …">Zusammenfassung bereit</KiPlace>
       </div>
     </>
+  );
+}
+
+// ---------------------------------------------------------------- New in v1.25
+
+const TICKS = [3, 5, 0, 4, 6, 2, 7];
+
+function NewIn125() {
+  const [method, setMethod] = useState<string | null>('foto');
+  const [tasks, setTasks] = useState({ wash: false, history: true });
+  const [effort, setEffort] = useState<string | null>('kurz');
+  const [prio, setPrio] = useState<string | null>(null);
+  const [draft, setDraft] = useState('');
+  const [items, setItems] = useState<string[]>(['Milch']);
+  const [loading, setLoading] = useState(false);
+  const [panel, setPanel] = useState(false);
+  // An add that fails for the word "Fehler": the text comes back into the field
+  const add = async (text: string) => {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    if (/fehler/i.test(text)) { toast('Nicht gespeichert', { tone: 'error' }); throw new Error('failed'); }
+    setItems((xs) => [...xs, text]);
+    toast(`Eingetragen: ${text}`, { action: { label: 'Anzeigen', run: () => toast(`Angezeigt: ${text}`) } });
+  };
+  return (
+    <section aria-label="Neu in v1.25">
+      <H>Neu in v1.25: Buchungszeile, Haken, gesperrte Wahl</H>
+      <SectionHead title="Buchungen" hint="Händler, Kategorie darunter, Betrag; ab 744 der Zweck als Spalte" />
+      <Group label="Buchungen">
+        <Row unread lead={<IconChip icon="cart" color={2} />} title="Migros Zürich Bahnhofstrasse" subtitle="Lebensmittel" metaLine middle="Wocheneinkauf, Karte 1234, 4. Dezember" value={<Amount value={-84.6} />} onClick={() => toast('Buchung')} />
+        <Row lead={<IconChip icon="landmark" color={5} />} title="Arbeitgeber AG" subtitle="Lohn" metaLine middle="Lohn Dezember" value={<Amount value={6250} tone="positive" signed />} onClick={() => toast('Buchung')} />
+      </Group>
+      <SectionHead title="Aufgaben" hint="Farbe der Person, pausiert, erledigt im Verlauf" />
+      <Group label="Aufgaben">
+        <Row title="Wäsche aufhängen" subtitle="Kim" checkButton={{ done: tasks.wash, onToggle: (d) => setTasks((t) => ({ ...t, wash: d })), label: 'Wäsche aufhängen erledigt', color: 'var(--ds-color-data-3)' }} onClick={() => toast('Aufgabe')} />
+        <Row title="Pflanzen giessen" subtitle="Pausiert bis 3. Januar" checkButton={{ done: false, paused: true, label: 'Pflanzen giessen, pausiert' }} onClick={() => toast('Aufgabe')} />
+        <Row title="Altpapier" subtitle="Heute erledigt, 8:12" checkButton={{ done: tasks.history, onToggle: (d) => setTasks((t) => ({ ...t, history: d })), label: 'Altpapier zurücknehmen', color: 'var(--ds-color-data-5)' }} />
+        <Row title="Kehricht" subtitle="Erledigt, gestern" checkButton={{ done: true, label: 'Kehricht erledigt' }} />
+      </Group>
+      <SectionHead title="Motiv finden" hint="Eine Methode ist gerade nicht verfügbar" />
+      <Group choice={{ value: method, onChange: setMethod, label: 'Methode' }}>
+        <Row option="foto" title="Foto" subtitle="Ausschnitt aus dem Bild" />
+        <Row option="comic" title="Comic" subtitle="Nur für runde Formen" disabled />
+        <Row option="frei" title="Freisteller" subtitle="Hintergrund weg" />
+      </Group>
+
+      <H>Neu in v1.25: Kacheln mit Hinweis und Icon, Eingabe, Zahlen</H>
+      <div className="ds-stack">
+        <ChoiceCards compact allowEmpty label="Aufwand" value={effort} onChange={setEffort} columns={4} options={[{ value: 'kurz', icon: 'timer', label: 'Kurz', hint: 'nebenbei' }, { value: 'mittel', icon: 'clock', label: 'Mittel', hint: 'ein Block' }, { value: 'lang', icon: 'calendar', label: 'Lang', hint: 'halber Tag' }, { value: 'gross', icon: 'briefcase', label: 'Gross', hint: 'mehrere Tage' }]} />
+        <ChoiceCards compact allowEmpty label="Wie wichtig" value={prio} onChange={setPrio} columns={3} options={[{ value: 'tief', icon: 'leaf', label: 'Tief' }, { value: 'normal', icon: 'bell', label: 'Normal' }, { value: 'hoch', icon: 'flame', label: 'Hoch' }]} />
+        <AddField label="Einkauf" placeholder="Was fehlt? („Fehler“ scheitert)" addLabel="Hinzufügen" value={draft} onChange={setDraft} optimistic onAdd={add} />
+        <p className="ds-kit-note">{items.join(' · ')}</p>
+        <StatBand loading={loading} items={[
+          { label: 'Läufe', icon: 'refresh', value: '42', context: 'heute', aside: <Ticks values={TICKS} />, href: '#' },
+          { label: 'Fehler', icon: 'alert', value: '2', tone: 'negative', context: 'seit 8 Uhr', action: <Button variant="secondary" size="small" onClick={() => toast('Übersprungen')}>Überspringen</Button> },
+          { label: 'Auslastung', icon: 'cpu', value: '63 %', context: 'Mittel der letzten Stunde', wide: true, aside: <Spark values={[40, 52, 48, 70, 63]} /> },
+        ]} />
+        <div className="ds-actions--row">
+          <Button variant="secondary" size="compact" onClick={() => setLoading((l) => !l)}>{loading ? 'Daten zeigen' : 'Laden zeigen'}</Button>
+          <Button variant="secondary" size="compact" onClick={() => setPanel(true)}>Panel am Fensterrand</Button>
+        </div>
+      </div>
+      <Shelf label="Hörspiele">
+        {['Weihnachtsgeschichten', 'Schatzinsel', 'Wintermärchen'].map((t, i) => (
+          <MediaTile key={t} art={<span className="ds-kit-art" style={{ background: `var(${SERIES[(i + 2) % 8]})` }} />} title={t} subtitle="Hörspiel" onClick={() => toast(t)} />
+        ))}
+      </Shelf>
+      <Inspector window open={panel} onClose={() => setPanel(false)} lead={<IconChip icon="zap" color={4} />} title="Steckdose Küche" subtitle="Aktor 1.1.4 · Kanal A3" closeLabel="Schliessen">
+        <KeyValue dense items={[{ label: 'Stromkreis', value: 'F12' }, { label: 'Kabel', value: 'NYM 3×1.5' }]} />
+      </Inspector>
+    </section>
   );
 }
 
@@ -288,6 +358,8 @@ export function DesignKit({ logo, title = 'Kit', titleRef, theme, onThemeChange,
           </>
         )}
         {extra}
+
+        <NewIn125 />
 
         <NewIn124 />
 
