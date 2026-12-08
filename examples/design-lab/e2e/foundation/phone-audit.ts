@@ -32,6 +32,11 @@
  *   nav-on-focus       focusing a text field drops the shell's nav (`.app-shell-nav`) although no
  *                      keyboard came up: only a real keyboard may hide it (iOS keeps a field focused
  *                      after the keyboard is gone, and the nav stayed away)
+ *   cls                the page's layout shifts from the first paint until it settled (openRoute)
+ *                      add up to more than `clsBudget` (0.05; shifts right after an input do not
+ *                      count); the finding names the moved elements. Chromium only (Layout
+ *                      Instability API, installLayoutShiftObserver before page.goto; without it
+ *                      or in WebKit and Firefox the check is left out)
  *   layout-shift       something moves during a refetch window (Layout Instability API, Chromium
  *                      only; needs installLayoutShiftObserver before page.goto)
  *   axe                axe-core violations of wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa
@@ -137,6 +142,9 @@ export interface AuditOptions {
   refetchWindowMs?: number;
   /** The largest summed layout-shift score allowed in that window (default 0.001: none). */
   maxLayoutShift?: number;
+  /** The largest summed layout-shift score from the first paint until the page settled (check
+   *  `cls`, default 0.05; web.dev's "good" is 0.1 over a whole visit). */
+  clsBudget?: number;
   platformRules?: PlatformRule[];
   /** Scroll steps of covered-target after the first look (default 24, each half the scroller). */
   coverSteps?: number;
@@ -690,6 +698,23 @@ export function watchErrors(page: Page, allow?: (error: PageError) => boolean): 
     .map((error) => ({ check: error.kind, detail: error.text.slice(0, 300) + (error.url ? ` (${error.url})` : '') }));
 }
 
+/** The layout shifts recorded since the first paint (installLayoutShiftObserver), held against
+ *  `clsBudget`. auditPage reads them first, while the page is as openRoute left it. */
+async function cumulativeShift(page: Page, options: AuditOptions): Promise<Finding[]> {
+  const entries = await page.evaluate(() => {
+    const store = (window as unknown as { __phoneAuditShifts?: { supported: boolean; entries: { value: number; sources: string[] }[] } }).__phoneAuditShifts;
+    return store?.supported ? store.entries.slice() : null;
+  });
+  if (!entries) return []; // no observer installed, or no Layout Instability API (WebKit, Firefox)
+  const budget = options.clsBudget ?? 0.05;
+  const score = entries.reduce((sum, entry) => sum + entry.value, 0);
+  if (score <= budget) return [];
+  // The elements of the largest shifts first
+  const sources = [...new Set([...entries].sort((a, b) => b.value - a.value).flatMap((entry) => entry.sources))].slice(0, 6);
+  const largest = [...entries].sort((a, b) => b.value - a.value).slice(0, 3).map((entry) => entry.value.toFixed(3)).join(', ');
+  return [{ check: 'cls', selector: sources.join(', ') || undefined, detail: `layout shifted by ${score.toFixed(3)} from the first paint until the page settled (budget ${budget}; ${entries.length} shift${entries.length === 1 ? '' : 's'}, largest ${largest})` }];
+}
+
 async function layoutShift(page: Page, options: AuditOptions): Promise<Finding[]> {
   const supported = await page.evaluate(() => {
     const store = (window as unknown as { __phoneAuditShifts?: { supported: boolean; entries: unknown[] } }).__phoneAuditShifts;
@@ -783,11 +808,14 @@ async function axe(page: Page, options: AuditOptions): Promise<Finding[]> {
 
 /**
  * Audits the loaded page (open it with openRoute after installLayoutShiftObserver). Order matters:
- * the focus check runs first, the swipe last (it may move or navigate the page).
+ * the build-up's layout shifts (cls) are read first, then the focus check; the swipe runs last (it may
+ * move or navigate the page).
  */
 export async function auditPage(page: Page, options: AuditOptions = {}): Promise<Finding[]> {
   const skip = new Set(options.skip ?? []);
   const findings: Finding[] = [];
+  // First: the shifts of the page's own build-up, before any check focuses or scrolls
+  if (!skip.has('cls')) findings.push(...await cumulativeShift(page, options));
   if (!skip.has('autofocus')) findings.push(...await page.evaluate(focusedField, options.ignore ?? ''));
   if (!skip.has('nav-on-focus')) findings.push(...await page.evaluate(navOnFocus, options.ignore ?? ''));
   findings.push(...await page.evaluate(domChecks, {
