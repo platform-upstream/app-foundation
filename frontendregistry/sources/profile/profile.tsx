@@ -335,7 +335,8 @@ export function profileButtonLabel(what: string, person: { name: string; photo: 
 export function ProfileCard({ compact = false, onOpen }: { compact?: boolean; onOpen: () => void }) {
   const { profile } = useProfile();
   const t = useT();
-  if (!profile) return compact ? null : <div className="pf-card pf-loading" aria-hidden="true" />;
+  // While the profile loads the card keeps its room (compact too: the head does not shift)
+  if (!profile) return <div className={`pf-card pf-loading${compact ? ' pf-compact' : ''}`} aria-hidden="true" />;
   const sub = profile.actor ? t('profile.actingFor', { name: profile.name }) : t(`profile.role.${profile.role}`);
   const shown = profile.actor ? { name: profile.actor.name, photo: '' } : profile;
   return (
@@ -597,7 +598,8 @@ export function ProfileMenu({ settings = '/settings', onSettings, quick = [], ac
     return () => { dialog.removeEventListener('cancel', onCancel); dialog.removeEventListener('click', onClick); if (dialog.open) { if (typeof dialog.close === 'function') dialog.close(); else dialog.removeAttribute('open'); } };
   }, [open, close, profile]);
 
-  if (!profile) return compact ? null : <div className="pf-card pf-loading" aria-hidden="true" />;
+  // While the profile loads the card keeps its room (compact too: the head does not shift)
+  if (!profile) return <div className={`pf-card pf-loading${compact ? ' pf-compact' : ''}`} aria-hidden="true" />;
   const save = (patch: Patch) => {
     setErr('');
     updateSettings(patch).catch((e: unknown) => setErr(t('profile.saveFailed', { error: e instanceof Error ? e.message : String(e) })));
@@ -690,30 +692,15 @@ export function ProfileSettings({ sections = [], account: own = [], children, di
   const { profile, error, reload, updateSettings, themes, theme, languageFixed, t } = useCtx();
   const [err, setErr] = useState('');
   const account = withLogout(own, logoutHref, onLogout, t('profile.logout'));
-  // Loading and failing never leave an empty page: the person row keeps its room (a loading row
-  // of the same height, no shift when the profile comes), and the app's own groups show at once.
-  if (!profile) {
-    return (
-      <SettingsPage label={t('profile.settings')}>
-        {error ? (
-          <Banner tone="negative" icon="alert" action={<Button size="small" onClick={reload}>{t('profile.retry')}</Button>}>{t('profile.loadFailed')}</Banner>
-        ) : (
-          <SettingsGroup>
-            <Row title={<span className="pf-skel" />} subtitle={<span className="pf-skel pf-skel--short" />} lead={<span className="ds-avatar ds-avatar--lg pf-skel-avatar" />} className="pf-loading-row" />
-          </SettingsGroup>
-        )}
-        {general != null && <SettingsGroup title={t('profile.general')}>{general}</SettingsGroup>}
-        {children}
-        {account.length > 0 && <SettingsGroup title={t('profile.account')}>{account.map((it, i) => <AccountRow key={i} item={it} />)}</SettingsGroup>}
-        {!error && <span className="ds-sr" role="status">{t('profile.loading')}</span>}
-      </SettingsPage>
-    );
-  }
+  // Loading and failing never leave an empty page or shift it: the page is built as it will be
+  // (General with its switches at their defaults, the app's groups, the account), only the person
+  // row waits (a loading row of the same height) or shows the error with a retry; no save meanwhile.
   const save = (patch: Patch) => {
+    if (!profile) return;
     setErr('');
     updateSettings(patch).catch((e: unknown) => setErr(t('profile.saveFailed', { error: e instanceof Error ? e.message : String(e) })));
   };
-  const extra = profile.settings.extra;
+  const extra = profile?.settings.extra ?? {};
   const row = (it: MenuItem, key: number) => {
     switch (it.kind) {
       case 'toggle': return <SettingRow key={key} kind="switch" label={it.label} hint={it.hint} checked={(extra[it.key] ?? it.default ?? false) === true} onChange={(v) => save({ extra: { [it.key]: v } })} />;
@@ -728,17 +715,23 @@ export function ProfileSettings({ sections = [], account: own = [], children, di
       default: return <SettingRow key={key} kind="link" label={it.label} value={it.value} />;
     }
   };
-  const shown = profile.actor ? { name: profile.actor.name, photo: '' } : profile;
-  const sub = profile.actor ? t('profile.actingFor', { name: profile.name }) : t(`profile.role.${profile.role}`);
+  const person = profile ? (() => {
+    const shown = profile.actor ? { name: profile.actor.name, photo: '' } : profile;
+    const sub = profile.actor ? t('profile.actingFor', { name: profile.name }) : t(`profile.role.${profile.role}`);
+    return <Row title={<b>{shown.name}</b>} subtitle={[sub, profile.actor ? '' : profile.email]} lead={<DsAvatar name={shown.name} photo={shown.photo || undefined} large />} href={directory} external={directory != null && /^https?:/.test(directory)} />;
+  })() : error ? null : (
+    <Row title={<span className="pf-skel" />} subtitle={<span className="pf-skel pf-skel--short" />} lead={<span className="ds-avatar ds-avatar--lg pf-skel-avatar" />} className="pf-loading-row" />
+  );
   return (
     <SettingsPage label={t('profile.settings')}>
-      <SettingsGroup>
-        <Row title={<b>{shown.name}</b>} subtitle={[sub, profile.actor ? '' : profile.email]} lead={<DsAvatar name={shown.name} photo={shown.photo || undefined} large />} href={directory} external={directory != null && /^https?:/.test(directory)} />
-      </SettingsGroup>
+      {person ? <SettingsGroup>{person}</SettingsGroup> : (
+        <Banner tone="negative" icon="alert" action={<Button size="small" onClick={reload}>{t('profile.retry')}</Button>}>{t('profile.loadFailed')}</Banner>
+      )}
+      {!profile && !error && <span className="ds-sr" role="status">{t('profile.loading')}</span>}
       {(!languageFixed || themes || general != null) && (
         <SettingsGroup title={t('profile.general')}>
           {!languageFixed && (
-            <SettingRow kind="segment" label={t('profile.language')} segmentLabel={t('profile.language')} value={profile.settings.language || 'auto'}
+            <SettingRow kind="segment" label={t('profile.language')} segmentLabel={t('profile.language')} value={profile?.settings.language || 'auto'}
               options={[{ value: 'auto', label: t('profile.lang.auto') }, { value: 'de', label: 'DE' }, { value: 'en', label: 'EN' }]}
               onChange={(v) => save({ language: v === 'auto' ? '' : (v as Language) })} />
           )}

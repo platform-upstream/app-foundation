@@ -34,6 +34,7 @@
   /* Read out, not shown: what the card button does, before the name. */
   .pf-text .pf-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
   .pf-card.pf-loading { height: var(--ds-size-56, 56px); }
+  .pf-card.pf-compact.pf-loading { width: var(--ds-size-44, 44px); height: var(--ds-size-44, 44px); padding: 0; }
   /* The settings page while the profile loads: the person row with the same height as when loaded */
   .pf-skel { display: inline-block; width: var(--ds-size-180, 160px); max-width: 100%; height: 1em; border-radius: var(--ds-radius-tag, 4px); background: var(--ds-color-bg-fill, #ece9e4); vertical-align: middle; }
   .pf-skel--short { width: var(--ds-size-100, 100px); }
