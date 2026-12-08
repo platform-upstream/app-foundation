@@ -9,7 +9,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { source } from './ts.mjs';
 
-const { checkCss, checkTs, checkShellHas, scan, main } = await import(pathToFileURL(resolve(source('design/design-check.mjs'))).href);
+const { checkCss, checkTs, checkShellHas, checkUndefinedTokens, definedTokens, scan, main } = await import(pathToFileURL(resolve(source('design/design-check.mjs'))).href);
 const rules = (found) => found.map((f) => f.rule);
 
 // CSS: sizes, borders, outlines, transforms are lengths too.
@@ -144,6 +144,36 @@ for (const file of ['design/components.css', 'design/tokens.css', 'pwa-shell/she
   const path = source(file);
   if (!existsSync(path)) continue;
   assert.deepEqual(checkShellHas(readFileSync(path, 'utf8')), [], `${file}: no :has() on the shell`);
+}
+
+// Undefined tokens (F130): a var(--ds-*) without a fallback that no file defines drops the whole
+// declaration; definitions come from every scanned file, the module's own included.
+{
+  const defined = definedTokens(':root { --ds-color-text: #000; --ds-size-180: 180px; }');
+  definedTokens(`el.style.setProperty('--ds-local', '1'); const s = { '--ds-cols': 3 };`, defined);
+  assert.deepEqual(checkUndefinedTokens(`.a { grid-template-columns: repeat(auto-fill, minmax(var(--ds-size-160), 1fr)); }
+.b { width: var(--ds-size-180); max-width: var(--ds-size-300, 100%); }
+.c { --ds-own: 4px; gap: var(--ds-own); color: var(--ds-color-text); }
+.d { flex: var(--ds-cols); height: var( --ds-local ); }
+/* var(--ds-size-999) in a comment */
+.e { width: var(--ds-size-400); } /* design-allow: set by the embedding page */`, definedTokens('.c { --ds-own: 4px; }', defined)).map((f) => f.text), ['var(--ds-size-160)'], 'with a fallback, defined in the app, by a style key or setProperty, in a comment and allowed: pass');
+  assert.deepEqual(checkUndefinedTokens(`const s = { width: 'var(--ds-size-560)' };`, defined, 'ts').map((f) => f.rule), ['undefined token']);
+  // A scan with the module's tokens finds them; without a token file the rule is off
+  const dir = mkdtempSync(join(tmpdir(), 'design-check-tokens-'));
+  try {
+    mkdirSync(join(dir, 'src/foundation'), { recursive: true });
+    writeFileSync(join(dir, 'src/app.css'), '.tiles { width: var(--ds-size-160); }');
+    assert.deepEqual(scan({ root: dir }), [], 'no token file: off');
+    writeFileSync(join(dir, 'src/foundation/design-tokens.css'), ':root { --ds-color-text: #000; --ds-size-180: 180px; }');
+    assert.deepEqual(scan({ root: dir }).map((f) => `${f.file}:${f.line}:${f.rule}`), ['src/app.css:1:undefined token']);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  // The module's own components read only tokens it defines
+  const { readFileSync } = await import('node:fs');
+  const moduleDefined = new Set();
+  for (const file of ['design/tokens.css', 'design/components.css', 'design/Design.tsx', 'design/DesignShell.tsx', 'design/DesignKit.tsx']) definedTokens(readFileSync(source(file), 'utf8'), moduleDefined);
+  for (const file of ['design/components.css']) assert.deepEqual(checkUndefinedTokens(readFileSync(source(file), 'utf8'), moduleDefined).map((f) => `${f.line}: ${f.text}`), [], `${file}: every token it reads is defined`);
 }
 
 console.log('design-check ok');

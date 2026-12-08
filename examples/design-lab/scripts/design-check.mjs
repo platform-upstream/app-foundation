@@ -15,6 +15,11 @@
 // arbitrary or palette values in TS/TSX. The app reads tokens (var(--ds-*)) instead. Media and
 // container queries are layout, not looks: their widths pass.
 //
+// Also fails on a var(--ds-*) without a fallback that no file defines (a typo or a size the scale
+// does not have, var(--ds-size-160)): the browser drops the whole declaration without a word. The
+// definitions are read from every scanned file, the module's own (src/foundation) included; with
+// no token file among them (no --ds-color-text) this rule is off.
+//
 // Paths: --root is the app (package.json, the globs below); --dir (repeatable, default src) is
 // scanned under it. Globs match relative to the root and to the parent of each --dir, so
 // --dir web/src from a repository root treats web/src/foundation like src/foundation.
@@ -276,6 +281,35 @@ export function checkTs(source) {
   return findings;
 }
 
+// A definition is any --ds-* name outside a var(): a declaration, a style key, a setProperty.
+const TOKEN_NAME = /--ds-[\w-]+/g;
+const TOKEN_USE = /var\(\s*(--ds-[\w-]+)\s*\)/g;
+
+/** The --ds-* names a source defines (every name that is not the first argument of a var()). */
+export function definedTokens(source, into = new Set()) {
+  for (const m of source.matchAll(TOKEN_NAME)) {
+    if (/var\(\s*$/.test(source.slice(Math.max(0, m.index - 8), m.index))) continue;
+    into.add(m[0]);
+  }
+  return into;
+}
+
+/** Uses of a --ds-* token without a fallback that `defined` does not hold: [{ line, rule, text }]. */
+export function checkUndefinedTokens(source, defined, kind = 'css') {
+  const { allowed, fileAllowed } = allowedLines(source);
+  if (fileAllowed) return [];
+  const text = blankComments(source, kind);
+  const findings = [];
+  const seen = new Set();
+  for (const m of text.matchAll(TOKEN_USE)) {
+    const line = lineOf(text, m.index);
+    if (defined.has(m[1]) || allowed.has(line) || seen.has(`${line}:${m[1]}`)) continue;
+    seen.add(`${line}:${m[1]}`);
+    findings.push({ line, rule: 'undefined token', text: m[0] });
+  }
+  return findings;
+}
+
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
     if (name === 'node_modules' || name === 'dist' || name.startsWith('.')) continue;
@@ -293,6 +327,8 @@ export function scan({ root = process.cwd(), dirs = ['src'], allow = [] } = {}) 
   const globs = [...DEFAULT_ALLOW, ...allow].map(globToRegExp);
   const results = [];
   const absRoot = resolve(root);
+  const defined = new Set();
+  const checked = [];
   for (const d of dirs) {
     const abs = resolve(absRoot, d);
     if (!existsSync(abs)) continue;
@@ -300,11 +336,19 @@ export function scan({ root = process.cwd(), dirs = ['src'], allow = [] } = {}) 
     for (const file of walk(abs)) {
       const rel = relative(absRoot, file).split(sep).join('/');
       const inApp = relative(app, file).split(sep).join('/');
-      if (globs.some((g) => g.test(rel) || g.test(inApp))) continue;
       const source = readFileSync(file, 'utf8');
-      const found = file.endsWith('.css') ? checkCss(source) : checkTs(source);
-      for (const f of found) results.push({ file: rel, ...f });
+      definedTokens(source, defined);
+      if (globs.some((g) => g.test(rel) || g.test(inApp))) continue;
+      checked.push({ rel, source, css: file.endsWith('.css') });
     }
+  }
+  // Undefined tokens only where the module's tokens were found among the scanned files
+  const tokens = defined.has('--ds-color-text');
+  for (const { rel, source, css } of checked) {
+    const found = css ? checkCss(source) : checkTs(source);
+    if (tokens) found.push(...checkUndefinedTokens(source, defined, css ? 'css' : 'ts'));
+    found.sort((a, b) => a.line - b.line);
+    for (const f of found) results.push({ file: rel, ...f });
   }
   return results;
 }
@@ -338,6 +382,7 @@ export const HINTS = {
   'raw z-index': '--ds-z-* (raised, sticky, header, nav, overlay)',
   'raw value in var() fallback': 'drop the fallback: the module defines every --ds-* token',
   'inline style value': 'a class with tokens, or a --ds-* value in the style object',
+  'undefined token': 'a token the module defines (tokens.css, docs/design-language.md); the browser drops the whole declaration',
   'shell :has() (set an attribute instead)': 'a class or data-* on the page or <html>, set by the component (AppShell data-nav, TabBar data-dock, showSheet data-sheet-open)',
 };
 const MECHANICAL = new Set(['raw length', 'raw line height', 'raw font weight', 'raw duration', 'raw easing', 'raw z-index']);
