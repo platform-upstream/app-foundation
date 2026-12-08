@@ -128,6 +128,15 @@ func TestTemplateIsPhoneReady(t *testing.T) {
 			t.Errorf("%s does not contain %q", want[0], want[1])
 		}
 	}
+	// WebKit logs an unknown viewport key as a console error on every load (interactive-widget is
+	// Chromium's); the shell follows the keyboard through visualViewport in every engine.
+	index, err := os.ReadFile(filepath.Join(target, "index.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(index), `content="width=device-width, initial-scale=1.0, viewport-fit=cover"`) || strings.Contains(string(index), "interactive-widget") {
+		t.Errorf("index.html: the viewport meta is width=device-width, initial-scale=1.0, viewport-fit=cover, without interactive-widget")
+	}
 }
 
 func TestInstallPreflightsBeforeWriting(t *testing.T) {

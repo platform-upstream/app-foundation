@@ -674,14 +674,15 @@ export interface PageError {
  * Collects page errors from now on: uncaught exceptions (`pageerror`), console messages of type
  * error and failed requests. Call before page.goto; the returned function gives the findings so far
  * (checks `page-error`, `console-error`, `request-failed`). Not counted: requests the page aborted
- * itself (net::ERR_ABORTED: a navigation, a cancelled fetch), WebKit's notice about the template's
- * interactive-widget viewport key, and whatever `allow` accepts, the
+ * itself (net::ERR_ABORTED: a navigation, a cancelled fetch), WebKit's notice about an
+ * interactive-widget viewport key (in index.html of apps from before v1.24), and whatever `allow` accepts, the
  * application's documented noise (a request its mocks fail on purpose, a third-party warning).
  */
 export function watchErrors(page: Page, allow?: (error: PageError) => boolean): () => Finding[] {
   const errors: PageError[] = [];
-  // WebKit logs the template's viewport key interactive-widget (read by Chrome on Android, the
-  // keyboard resizes the content there) as an error; it is ignored there by design.
+  // WebKit logs the viewport key interactive-widget (Chromium's) as an error. The template has
+  // dropped it (v1.24); apps installed earlier still carry it in their own index.html, so the
+  // notice stays engine noise here.
   const engineNoise = /^Viewport argument key "interactive-widget" not recognized/;
   page.on('pageerror', (error) => errors.push({ kind: 'page-error', text: String(error?.stack ?? error).split('\n').slice(0, 3).join(' | ') }));
   page.on('console', (message) => {

@@ -60,8 +60,9 @@ export function documentNeedsReset({ open, scrollY }: { open: boolean; scrollY: 
 
 /**
  * Mirrors window.visualViewport into CSS custom properties so the shell can follow the soft
- * keyboard. iOS standalone PWAs ignore `interactive-widget=resizes-content` and Safari has no
- * VirtualKeyboard API, so the shell shrinks to the visible viewport instead.
+ * keyboard. Safari has neither the viewport key `interactive-widget` nor the VirtualKeyboard API,
+ * so the shell shrinks to the visible viewport instead; Chrome on Android, without the key, also
+ * keeps its layout viewport and shrinks the visual one (resizes-visual), so both take this path.
  *
  * Scrolls a document iOS left scrolled back to the top (documentNeedsReset).
  * On <html>: --app-height, --vv-offset-top, --vv-bottom (px), and the `keyboard-open` class while
