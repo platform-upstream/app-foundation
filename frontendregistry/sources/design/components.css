@@ -679,9 +679,10 @@
     .ds-switch > span { transition: transform var(--ds-duration-spatial) var(--ds-ease-spatial); }
   }
 
-  /* Swipe actions behind a row (useSwipe in Design.tsx), both sides: the row slides, the actions stay */
-  .ds-li--swipe { overflow: hidden; }
-  .ds-li--swipe > .ds-row { z-index: var(--ds-z-raised); touch-action: pan-y; transform: translateX(var(--ds-swipe-x, 0px)); }
+  /* Swipe actions behind a row (useSwipe in Design.tsx), both sides: the row slides, the actions stay; the row positions its own actions, also in a list
+     that is not a module group (F156) */
+  .ds-li--swipe { position: relative; overflow: hidden; }
+  .ds-li--swipe > .ds-row { position: relative; z-index: var(--ds-z-raised); touch-action: pan-y; transform: translateX(var(--ds-swipe-x, 0px)); }
   .ds-li--swipe > .ds-row-after { position: relative; z-index: var(--ds-z-raised); transform: translateX(var(--ds-swipe-x, 0px)); }
   /* At rest the row is transparent (the hover surface on the li shows); while it moves it covers the actions */
   .ds-li--swipe:is([data-swiping], [data-open]) > :is(.ds-row, .ds-row-after) { background: var(--ds-group-bg); }
