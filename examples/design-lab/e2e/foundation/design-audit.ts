@@ -227,6 +227,11 @@ export function designRules(ignore?: string): PlatformRule[] {
       for (let n = walker.nextNode(); n && boxes.length < 600; n = walker.nextNode()) {
         const el = n.parentElement;
         if (!el || !n.textContent?.trim() || el.closest(ignore) || el.closest('[aria-hidden="true"], .ds-sr, dialog:not([open]), [popover]:not(:popover-open)')) continue;
+        // The body of a closed <details> has boxes (Chromium lays it out under content-visibility:
+        // hidden) but is not shown: only its summary counts (F147)
+        const fold = el.closest('details:not([open])');
+        if (fold && !el.closest('summary')?.parentElement?.isSameNode(fold)) continue;
+        if (!el.checkVisibility()) continue;
         const s = getComputedStyle(el);
         // Hidden, or drawn transparent (a placeholder that holds a width, as in a rolling number)
         if (s.visibility === 'hidden' || parseFloat(s.opacity) === 0 || s.color === 'transparent' || /^rgba\([^,]+,[^,]+,[^,]+,\s*0\)$|\/\s*0\)$/.test(s.color)) continue;

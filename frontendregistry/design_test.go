@@ -173,7 +173,7 @@ func TestDesignVariablesDefined(t *testing.T) {
 	for _, m := range regexp.MustCompile(`(--(?:ds|brand)-[\w-]+)\s*:`).FindAllStringSubmatch(tokens, -1) {
 		defined[m[1]] = true
 	}
-	runtime := regexp.MustCompile(`^--ds-(seg-[inwx]|check-color|tick|progress|range|fill-to|swipe-x|ichip-bg|ichip-fg|initials-bg|initials-fg|monthhead-top|progress-color|tiles-columns|stacks|stack-col|stack-top|stack-span|skel-[hw]|edge-fade-[\w-]+)$`)
+	runtime := regexp.MustCompile(`^--ds-(seg-[inwx]|check-color|tick|progress|range|fill-to|swipe-x|ichip-bg|ichip-fg|initials-bg|initials-fg|monthhead-top|progress-color|tiles-columns|stacks|stack-col|stack-top|stack-span|skel-[hw]|stat-scale|inspector-block|edge-fade-[\w-]+)$`)
 	files := []string{"components.css", "Design.tsx", "DesignShell.tsx", "DesignKit.tsx"}
 	used := regexp.MustCompile(`var\((--(?:ds|brand)-[\w-]+)`)
 	for _, file := range files {

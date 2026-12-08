@@ -55,6 +55,10 @@
     <details class="card"><summary>Verlauf</summary><button type="button">Rückgängig</button></details>
     <div class="rows"><button type="button">Zeile 1</button><button type="button">Zeile 2</button><button type="button">Zeile 3</button><button type="button">Zeile 4</button><button type="button">Zeile 5</button><button type="button">Zeile 6</button><button type="button">Zeile 7</button><button type="button">Zeile 8</button><button type="button">Zeile 9</button><button type="button">Zeile 10</button><button type="button">Zeile 11</button><button type="button">Zeile 12</button><button type="button">Zeile 13</button><button type="button">Zeile 14</button><button type="button">Zeile 15</button><button type="button">Zeile 16</button><button type="button">Zeile 17</button><button type="button">Zeile 18</button><button type="button">Zeile 19</button><button type="button">Zeile 20</button><button type="button">Zeile 21</button><button type="button">Zeile 22</button><button type="button">Zeile 23</button><button type="button">Zeile 24</button><button type="button">Zeile 25</button><button type="button">Zeile 26</button><button type="button">Zeile 27</button><button type="button">Zeile 28</button><button type="button">Zeile 29</button><button type="button">Zeile 30</button></div>
     <div class="scroller"><span>Eins</span><span>Zwei</span><span>Drei</span></div>
+    <!-- F154: a card far below that is itself content-visibility: auto and not drawn yet: its box has
+         the estimate, its text the real layout; not judged until drawn -->
+    <div style="height: 3000px"></div>
+    <a href="#later" style="display: block; content-visibility: auto; contain-intrinsic-size: auto 60px"><span style="display: block">Spätere Karte</span><span style="display: block; margin-top: 120px">Frist am 4. Januar</span></a>
   </main>
   <nav aria-label="Hauptnavigation"><a href="#a">Start</a><a href="#b"><span class="nav-badge-anchor"><span aria-hidden="true">S</span><span class="nav-badge" role="img" aria-label="12 neue">12</span></span>Suche</a></nav>
 </div>

@@ -47,8 +47,10 @@ export function AppShell({ topBar, nav, footer, sidebar, className, mainProps, s
   const showNav = nav != null && !keyboardOpen;
   const showFooter = footer != null;
 
-  useEffect(() => publishHeight(navSlot.current, '--shell-nav-height'), [showNav]);
-  useEffect(() => publishHeight(footerSlot.current, '--shell-footer-height'), [showFooter]);
+  // In the layout effect: the slot's last known height is written before the frame's style
+  // recalculation (one restyle of the document, not a second one after the observer, F150)
+  useLayoutEffect(() => publishHeight(navSlot.current, '--shell-nav-height'), [showNav]);
+  useLayoutEffect(() => publishHeight(footerSlot.current, '--shell-footer-height'), [showFooter]);
   // A field in the footer (a composer) has the focus: <html data-footer-typing> (toasts move to
   // the top, clear of what is typed; an attribute, not a :has() on the shell)
   useEffect(() => {
@@ -196,18 +198,28 @@ function markStatusBar(): void {
   if (meta?.content) document.documentElement.setAttribute('data-shell-statusbar', meta.content);
 }
 
-/** Keeps a slot's height on <html> as `name` (0px while the slot is not rendered). */
+// The last height each slot had (a tab bar comes back at the height it left with)
+const lastHeight = new Map<string, number>();
+
+/** Keeps a slot's height on <html> as `name` (0px while the slot is not rendered). A slot that
+ *  leaves writes 0 at once and one that comes back its last height, both before the frame's style
+ *  recalculation, so a page switch that shows the tab bar and drops a footer restyles the document
+ *  once; the observer corrects a height that changed (a footer of another size). */
 function publishHeight(slot: HTMLElement | null, name: string): (() => void) | undefined {
   const root = document.documentElement;
   // Written only when it changes: a value on <html> restyles the whole document.
   const write = (px: number) => { const v = `${px}px`; if (root.style.getPropertyValue(name) !== v) root.style.setProperty(name, v); };
   if (!slot) { write(0); return undefined; }
+  const known = lastHeight.get(name);
+  if (known != null) write(known);
   if (typeof ResizeObserver === 'undefined') { write(slot.offsetHeight); return undefined; }
   // The height comes from the observer (after the browser's layout, before the paint), never
   // from a read here, which would lay out the page in the middle of the commit.
   const observer = new ResizeObserver((entries) => {
     const box = entries[entries.length - 1]?.borderBoxSize?.[0];
-    write(Math.round(box ? box.blockSize : slot.offsetHeight));
+    const px = Math.round(box ? box.blockSize : slot.offsetHeight);
+    lastHeight.set(name, px);
+    write(px);
   });
   observer.observe(slot);
   return () => observer.disconnect();

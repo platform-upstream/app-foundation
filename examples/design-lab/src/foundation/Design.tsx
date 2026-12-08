@@ -161,22 +161,28 @@ export interface IconChipProps {
   round?: boolean;
   /** Not yet there (planned): an outline instead of the fill. */
   outline?: boolean;
-  /** A third party's logo (an <img> or <svg>): white box with a hairline ring. */
+  /** A third party's logo (an <img> or <svg>) as the App Store shows app icons: the corner 22.5 %
+   *  of the edge, one size in every list (F149). For a picture `LogoTile` judges the ring itself. */
   logo?: ReactNode;
-  /** The logo fills the box instead of sitting at 64 %. */
+  /** The logo fills the box to the edge (an app icon) instead of sitting at 64 % on white. */
   logoFill?: boolean;
+  /** A visible ring (1.25 px, a cool blue-grey at 20 %): a light logo (white or near white at its rim) would
+   *  melt into a white page without it. Default: on for a logo on white, off for a filling one
+   *  (a dark or coloured app icon stands on its own). */
+  light?: boolean;
   label?: string;
   className?: string;
   extraIcons?: Record<string, string>;
 }
 
-export function IconChip({ icon, text, color, fill, on, size, round, outline, logo, logoFill, label, className, extraIcons }: IconChipProps) {
+export function IconChip({ icon, text, color, fill, on, size, round, outline, logo, logoFill, light, label, className, extraIcons }: IconChipProps) {
   const style: Vars | undefined = fill ? { '--ds-ichip-bg': fill, ...(on ? { '--ds-ichip-fg': on } : {}) } : undefined;
   return (
     <span
       className={cx('ds-ichip', size && `ds-ichip--${size}`, round && 'ds-ichip--round', outline && 'ds-ichip--outline', logo != null && 'ds-ichip--logo', className)}
       data-color={color != null && !fill && !logo ? String(color) : undefined}
       data-fill={logo != null && logoFill ? '' : undefined}
+      data-light={logo != null && (light ?? !logoFill) ? '' : undefined}
       style={style}
       role={label ? 'img' : undefined}
       aria-label={label}
@@ -184,6 +190,46 @@ export function IconChip({ icon, text, color, fill, on, size, round, outline, lo
     >
       {logo ?? (icon ? (isValidElement(icon) ? icon : <Icon name={icon as string} extra={extraIcons} />) : text)}
     </span>
+  );
+}
+
+/** A picture reads light when most of its rim is near white (or clear): it needs the ring. A
+ *  picture the canvas may not read (another origin without CORS) counts as light. */
+export function lightRim(img: HTMLImageElement): boolean {
+  // A picture without its own size (an SVG with only a viewBox) cannot be drawn reliably
+  if (!img.naturalWidth || !img.naturalHeight) return true;
+  try {
+    const n = 12;
+    const c = document.createElement('canvas');
+    c.width = c.height = n;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    if (!x) return true;
+    x.drawImage(img, 0, 0, n, n);
+    const d = x.getImageData(0, 0, n, n).data;
+    let light = 0;
+    let all = 0;
+    for (let i = 0; i < n; i++) {
+      for (const [px, py] of [[i, 0], [i, n - 1], [0, i], [n - 1, i]] as const) {
+        const k = (py * n + px) * 4;
+        all++;
+        if ((d[k + 3] ?? 0) < 20 || Math.min(d[k] ?? 0, d[k + 1] ?? 0, d[k + 2] ?? 0) >= 225) light++;
+      }
+    }
+    return light / all >= 0.6;
+  } catch {
+    return true;
+  }
+}
+
+/** A third party's logo picture as a tile like the App Store's (F149): `fill` (an app icon, an
+ *  apple-touch-icon) fills the tile to the edge, else it sits on white; every tile has one size and
+ *  corner (22.5 %), and only a light picture gets the ring (judged from the rim once loaded). */
+export function LogoTile({ src, fill, size, label, light, className, onError }: { src: string; fill?: boolean; size?: IconChipProps['size']; label?: string; light?: boolean; className?: string; onError?: () => void }) {
+  const [rim, setRim] = useState<boolean | null>(null);
+  return (
+    <IconChip size={size} label={label} logoFill={fill} light={light ?? (fill ? rim === true : true)} className={className}
+      logo={<img src={src} alt="" loading="lazy" decoding="async" draggable={false} onError={onError}
+        onLoad={fill && light == null ? (e) => setRim(lightRim(e.currentTarget)) : undefined} />} />
   );
 }
 
@@ -1518,12 +1564,70 @@ export interface StatItem {
   loading?: boolean;
 }
 
+/**
+ * Fits a band's values to their columns (F148): when a value is wider than its column, every value
+ * of the band gets the same smaller size (`--ds-stat-scale`), down to `--ds-stat-fit-min` of the
+ * natural size; a value still too wide there wraps (`data-fit-wrap`), never cut. Measured when the
+ * band changes size (resize observer, after the browser's layout) and when its values change
+ * (in the next frame before its paint), never in the middle of a commit.
+ */
+function useStatFit(band: RefObject<HTMLDListElement | null>, inline?: boolean) {
+  useLayoutEffect(() => {
+    const dl = band.current;
+    if (!dl || inline || typeof ResizeObserver === 'undefined') return;
+    let frame = 0;
+    // A wrapped band stays wrapped until it is wider than when it wrapped (measured wrapped, its
+    // values fit their columns: no flip-flop)
+    let wrappedAt = 0;
+    const setWrap = (wrap: boolean) => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => dl.toggleAttribute('data-fit-wrap', wrap)); };
+    const fit = () => {
+      if (dl.hasAttribute('data-fit-wrap')) {
+        if (dl.clientWidth > wrappedAt) setWrap(false);
+        return;
+      }
+      const nums = dl.querySelectorAll<HTMLElement>('.ds-stat__num');
+      const scale = parseFloat(dl.style.getPropertyValue('--ds-stat-scale')) || 1;
+      let ratio = Infinity;
+      for (const num of nums) {
+        const need = num.getBoundingClientRect().width;
+        const room = num.parentElement?.clientWidth ?? 0;
+        if (need > 0 && room > 0) ratio = Math.min(ratio, room / need);
+      }
+      if (ratio === Infinity) return;
+      const floor = parseFloat(getComputedStyle(dl).getPropertyValue('--ds-stat-fit-min')) || 1;
+      const want = scale * ratio;
+      const next = Math.max(floor, Math.min(1, Math.floor(want * 100) / 100));
+      if (Math.abs(next - scale) >= 0.01) {
+        if (next < 1) dl.style.setProperty('--ds-stat-scale', String(next));
+        else dl.style.removeProperty('--ds-stat-scale');
+      }
+      // Wrapping changes the band's height: in the next frame (in the observer's callback that
+      // would resize the observed band again in the same frame, a loop error)
+      if (want < floor) { wrappedAt = dl.clientWidth; setWrap(true); }
+    };
+    // The band's own size from the observer (only the band: a value's line keeps its height, so a
+    // fit changes nothing the observer watches, no loop); new values from a mutation observer,
+    // fitted in the coming frame's animation callbacks (before its paint, in its own layout)
+    const observer = new ResizeObserver(fit);
+    observer.observe(dl);
+    let next = 0;
+    const changed = new MutationObserver(() => { cancelAnimationFrame(next); next = requestAnimationFrame(fit); });
+    changed.observe(dl, { childList: true, subtree: true, characterData: true });
+    return () => { cancelAnimationFrame(frame); cancelAnimationFrame(next); observer.disconnect(); changed.disconnect(); };
+  }, [band, inline]);
+}
+
 /** Figures side by side, parted by hairlines; a figure that wraps to the next line starts without
- *  a line before it and on the same edge as the first. `inline`: value and label on one line (a
- *  compact band in a panel or a stage). `loading`: every figure waits for the same data. */
+ *  a line before it and on the same edge as the first. The columns do not follow the values (F155):
+ *  two a row on a phone, from 744 as many as fit at --ds-stat-basis, so the band keeps its shape
+ *  when the data come; a value wider than its column shrinks with the band's others (F148).
+ *  `inline`: value and label on one line (a compact band in a panel or a stage). `loading`: every
+ *  figure waits for the same data. */
 export function StatBand({ items, hero, inline, loading, className, link }: { items: StatItem[]; hero?: boolean; inline?: boolean; loading?: boolean; className?: string; link?: TabsLink }) {
+  const band = useRef<HTMLDListElement>(null);
+  useStatFit(band, inline);
   return (
-    <dl className={cx('ds-stats', hero && 'ds-stats--hero', inline && 'ds-stats--inline', className)} aria-busy={loading || undefined}>
+    <dl ref={band} className={cx('ds-stats', hero && 'ds-stats--hero', inline && 'ds-stats--inline', className)} aria-busy={loading || undefined}>
       {items.map((s, i) => {
         const wait = loading || s.loading;
         const label = s.icon != null ? <>{renderIcon(s.icon, 'ds-stat__icon')}{s.label}</> : s.label;
@@ -1533,10 +1637,11 @@ export function StatBand({ items, hero, inline, loading, className, link }: { it
               {s.href != null ? (link ? link({ href: s.href, className: 'ds-stat__hit', children: label, onClick: s.onClick }) : <a href={s.href} className="ds-stat__hit" onClick={s.onClick}>{label}</a>)
                 : s.onClick != null ? <button type="button" className="ds-stat__hit" onClick={s.onClick}>{label}</button> : label}
             </dt>
-            <dd className="ds-stat__value" data-tone={wait ? undefined : s.tone}>{wait ? <span className="ds-skel ds-skel--stat" aria-hidden="true" /> : s.value}</dd>
+            <dd className="ds-stat__value" data-tone={wait ? undefined : s.tone}>{wait ? <span className="ds-skel ds-skel--stat" aria-hidden="true" /> : <span className="ds-stat__num">{s.value}</span>}</dd>
             {s.delta != null && !wait && <dd className={cx('ds-stat__delta', s.deltaTone && `ds-tone-${s.deltaTone}`)}>{s.delta}</dd>}
             {s.context != null && <dd className="ds-stat__context">{wait ? <span className="ds-skel ds-skel--text" aria-hidden="true" /> : s.context}</dd>}
-            {s.aside != null && <dd className="ds-stat__aside" aria-hidden="true">{wait ? null : s.aside}</dd>}
+            {/* Loading, the chart's column keeps its width (the label does not wrap anew, F155) */}
+            {s.aside != null && <dd className="ds-stat__aside" aria-hidden="true">{wait ? <span className="ds-skel ds-skel--aside" /> : s.aside}</dd>}
             {s.action != null && <dd className="ds-stat__action">{s.action}</dd>}
           </div>
         );
@@ -1864,12 +1969,23 @@ export function StageControls({ children, place = 'top', className }: { children
  * stage stays usable. On a phone it lies at the bottom (at most half the height, a grab line);
  * from 900 on it floats as a card at the stage's right, --ds-inspector-width wide. Escape inside
  * closes it. `lead`: a mark before the title (an icon chip, a symbol). Closing, the last content
- * fades out (--ds-duration-effects) instead of vanishing. `window` (F132): one panel for several
- * stages of a page, fixed at the window's edge (from 900 at the right under the top bar, on a
- * phone at the bottom); while it is open `<html data-ds-inspector>` and the stage controls keep
- * clear of it (--ds-inspector-room).
+ * fades out (--ds-duration-effects) instead of vanishing. `window` (F132, F152): one panel for
+ * several stages of a page, fixed at the window's edge: on a phone above the tab bar and the footer,
+ * the page's scroller ends above it (the stage shrinks with it, its controls stay clear); from 900
+ * at the bottom right, as high as its content (the stage's bars and chips at the top stay free).
+ * While it is shown `<html data-ds-inspector>` and the stage controls keep clear of it
+ * (--ds-inspector-room). `rest` (F153): what the panel shows while nothing is chosen (figures, a
+ * hint); the panel then stays and `open` swaps in the details. `stops` (F153, below 900): two
+ * heights, the medium (half) and the large one; the grab line becomes a button that switches them.
  */
-export function Inspector({ open, onClose, title, subtitle, lead, closeLabel, children, window: fixed, className }: { open: boolean; onClose: () => void; title: ReactNode; subtitle?: ReactNode; lead?: ReactNode; closeLabel: string; children: ReactNode; window?: boolean; className?: string }) {
+export function Inspector({ open, onClose, title, subtitle, lead, closeLabel, children, window: fixed, rest, stops, className }: {
+  open: boolean; onClose: () => void; title: ReactNode; subtitle?: ReactNode; lead?: ReactNode; closeLabel: string; children: ReactNode; window?: boolean; className?: string;
+  /** Shown while nothing is chosen (`open` false): a title (optional), its name for assistive
+   *  technology when there is no title, and the content. */
+  rest?: { title?: ReactNode; label?: string; children: ReactNode };
+  /** Two heights below 900; the labels of the grab button (to the large and back). */
+  stops?: { grow: string; shrink: string };
+}) {
   const titleId = useId();
   // The last open content stays while it fades out (the app usually drops the selection at once)
   const last = useRef({ title, subtitle, lead, children });
@@ -1878,8 +1994,9 @@ export function Inspector({ open, onClose, title, subtitle, lead, closeLabel, ch
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
-    setLeaving(!open);
+    setLeaving(!open && rest == null);
   }
+  const [large, setLarge] = useState(false);
   const panel = useRef<HTMLElement>(null);
   // Before the paint: without a fade (reduced motion) the panel goes in the same frame
   useLayoutEffect(() => {
@@ -1891,28 +2008,46 @@ export function Inspector({ open, onClose, title, subtitle, lead, closeLabel, ch
     void Promise.allSettled(runs.map((a) => a.finished)).then(() => { if (live) setLeaving(false); });
     return () => { live = false; };
   }, [leaving]);
-  const shown = open || leaving;
-  useEffect(() => {
-    if (!fixed || !open) return;
+  const resting = !open && !leaving && rest != null;
+  const shown = open || leaving || resting;
+  const present = fixed && (open || rest != null);
+  // A window panel: <html data-ds-inspector> while it is there, and its height (on a phone the
+  // page's scroller ends above it); written only when it changes, from the observer (no layout read
+  // in the commit)
+  useLayoutEffect(() => {
+    if (!present) return;
     const root = document.documentElement;
     root.setAttribute('data-ds-inspector', '');
-    return () => root.removeAttribute('data-ds-inspector');
-  }, [fixed, open]);
+    const el = panel.current;
+    const observer = el && typeof ResizeObserver !== 'undefined' ? new ResizeObserver((entries) => {
+      const box = entries[entries.length - 1]?.borderBoxSize?.[0];
+      const v = `${Math.round(box ? box.blockSize : el.offsetHeight)}px`;
+      if (root.style.getPropertyValue('--ds-inspector-block') !== v) root.style.setProperty('--ds-inspector-block', v);
+    }) : null;
+    if (el) observer?.observe(el);
+    return () => { observer?.disconnect(); root.removeAttribute('data-ds-inspector'); root.style.removeProperty('--ds-inspector-block'); };
+  }, [present]);
   if (!shown) return null;
-  const view = open ? { title, subtitle, lead, children } : last.current;
+  const view = open || leaving ? (open ? { title, subtitle, lead, children } : last.current) : null;
+  const headTitle = view ? view.title : rest?.title;
   return (
-    <aside ref={panel} className={cx('ds-inspector', fixed && 'ds-inspector--window', className)} aria-labelledby={titleId} data-leaving={open ? undefined : ''} inert={open ? undefined : true} aria-hidden={open ? undefined : true}
-      onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}>
-      <div className="ds-inspector__grab" aria-hidden="true" />
-      <div className="ds-inspector__head">
-        {view.lead != null && <span className="ds-inspector__lead">{view.lead}</span>}
-        <div className="ds-inspector__titles">
-          <h2 id={titleId} className="ds-inspector__title">{view.title}</h2>
-          {view.subtitle != null && <p className="ds-inspector__sub">{view.subtitle}</p>}
+    <aside ref={panel} className={cx('ds-inspector', fixed && 'ds-inspector--window', className)} aria-labelledby={headTitle != null ? titleId : undefined} aria-label={headTitle == null ? rest?.label : undefined}
+      data-leaving={open || resting ? undefined : ''} data-rest={resting ? '' : undefined} data-stop={stops && large ? 'large' : undefined} inert={open || resting ? undefined : true} aria-hidden={open || resting ? undefined : true}
+      onKeyDown={(e) => { if (e.key === 'Escape' && open) { e.stopPropagation(); onClose(); } }}>
+      {stops
+        ? <button type="button" className="ds-inspector__grab ds-inspector__grab--button" aria-label={large ? stops.shrink : stops.grow} aria-expanded={large} onClick={() => setLarge((l) => !l)}><span aria-hidden="true" /></button>
+        : <div className="ds-inspector__grab" aria-hidden="true" />}
+      {headTitle != null && (
+        <div className="ds-inspector__head">
+          {view?.lead != null && <span className="ds-inspector__lead">{view.lead}</span>}
+          <div className="ds-inspector__titles">
+            <h2 id={titleId} className="ds-inspector__title">{headTitle}</h2>
+            {view?.subtitle != null && <p className="ds-inspector__sub">{view.subtitle}</p>}
+          </div>
+          {view != null && <CloseButton label={closeLabel} onClick={onClose} />}
         </div>
-        <CloseButton label={closeLabel} onClick={onClose} />
-      </div>
-      <div className="ds-inspector__body">{view.children}</div>
+      )}
+      <div className="ds-inspector__body">{view ? view.children : rest?.children}</div>
     </aside>
   );
 }
@@ -2142,26 +2277,33 @@ export function LogoLead({ src, alt = '' }: { src: string; alt?: string }) {
 
 /** A change as a pill: a circled arrow and the percentage ("↑ 5.95 %"), green up, red down, muted
  *  at zero. Written in the locale's numbers (de-CH); read out as "plus 5.95 %" or "minus …".
- *  `label` replaces the spoken words before the number (e.g. "seit Vormonat"). */
-export function Trend({ value, decimals = 2, locale, unit = '%', label, words = { up: 'plus', down: 'minus' } }: { value: number; decimals?: number; locale?: string; unit?: string; label?: string; words?: { up: string; down: string } }) {
-  const shown = formatAmount(Math.abs(value), { decimals, locale });
-  const zero = Number(Math.abs(value).toFixed(decimals)) === 0;
+ *  `label` replaces the spoken words before the number (e.g. "seit Vormonat").
+ *  `good="down"` (F146): a fall is good (costs, debt, prices): up is red, down green, the arrow
+ *  still shows the direction. `text`: the change as the app writes it (an amount, "1’234 €", with
+ *  the app's own currency and sign rules) instead of the percentage; `value` still gives the
+ *  direction. `context`: a muted line beside the pill ("ggü. 2025"), wrapping under it when narrow. */
+export function Trend({ value, decimals = 2, locale, unit = '%', label, words = { up: 'plus', down: 'minus' }, good = 'up', text, context }: { value: number; decimals?: number; locale?: string; unit?: string; label?: string; words?: { up: string; down: string }; good?: 'up' | 'down'; text?: string; context?: ReactNode }) {
+  const zero = text != null ? value === 0 : Number(Math.abs(value).toFixed(decimals)) === 0;
   const tone = zero ? 'flat' : value > 0 ? 'up' : 'down';
-  const said = `${tone === 'up' ? `${words.up} ` : tone === 'down' ? `${words.down} ` : ''}${shown} ${unit}`;
-  return (
+  const number = formatAmount(Math.abs(value), { decimals, locale });
+  const shown = text ?? `${number}\u00a0${unit}`;
+  const said = `${tone === 'up' ? `${words.up} ` : tone === 'down' ? `${words.down} ` : ''}${text ?? `${number} ${unit}`}`;
+  const pill = (
     <>
-    <span className="ds-trend" data-tone={tone} aria-hidden="true">
+    <span className="ds-trend" data-tone={tone} data-good={good === 'down' ? 'down' : undefined} aria-hidden="true">
       <span className="ds-trend__arrow">
         <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
           {tone === 'flat' ? <path d="M2.5 6h7M7 3.5 9.5 6 7 8.5" /> : tone === 'up' ? <path d="M6 9.5v-7M3.5 5 6 2.5 8.5 5" /> : <path d="M6 2.5v7M3.5 7 6 9.5 8.5 7" />}
         </svg>
       </span>
-      <span>{shown}{'\u00a0'}{unit}</span>
+      <span>{shown}</span>
     </span>
     {/* Read out beside the pill (inside, a screen reader would also meet the bare digits) */}
     <span className="ds-sr">{label ? `${label}: ${said}` : said}</span>
     </>
   );
+  if (context == null) return pill;
+  return <span className="ds-trendline">{pill}<span className="ds-trendline__context">{context}</span></span>;
 }
 
 // ================================================================ Layout: breakpoint, figure, views, table, split
@@ -2525,7 +2667,7 @@ export function SettingsGroup({ title, foot, children, id, className }: { title?
 
 interface SettingRowBase {
   label: ReactNode;
-  /** One muted line under the label (what the setting does). */
+  /** A muted sentence under the label (what the setting does); it wraps, never cut (F151). */
   hint?: ReactNode;
   icon?: IconLike;
 }
@@ -2546,17 +2688,17 @@ export function SettingRow(props: SettingRowProps) {
   const lead = props.icon != null ? <IconChip icon={props.icon} /> : undefined;
   switch (props.kind) {
     case 'switch':
-      return <Row title={props.label} subtitle={props.hint} lead={lead} wrap toggle={{ checked: props.checked, onChange: props.onChange }} />;
+      return <Row title={props.label} subtitle={props.hint} subtitleWrap lead={lead} wrap toggle={{ checked: props.checked, onChange: props.onChange }} />;
     case 'segment':
-      return <Row title={props.label} subtitle={props.hint} lead={lead} wrap className="ds-setting--segment" end={<Segment inline label={props.segmentLabel} value={props.value} options={props.options} onChange={props.onChange} />} />;
+      return <Row title={props.label} subtitle={props.hint} subtitleWrap lead={lead} wrap className="ds-setting--segment" end={<Segment inline label={props.segmentLabel} value={props.value} options={props.options} onChange={props.onChange} />} />;
     case 'choice': {
       const shown = props.options.find((o) => o.value === props.value)?.label ?? props.value;
       // The sheet sits in the row's slot (inside its list item, not between the items)
       const sheet = <ListSheet open={open} onClose={() => setOpen(false)} title={props.label} closeLabel={props.closeLabel} options={props.options} value={props.value} onChange={(v) => props.onChange(String(v))} />;
-      return <Row title={props.label} subtitle={props.hint} lead={lead} wrap value={shown} chevron onClick={() => setOpen(true)} after={open ? sheet : undefined} />;
+      return <Row title={props.label} subtitle={props.hint} subtitleWrap lead={lead} wrap value={shown} chevron onClick={() => setOpen(true)} after={open ? sheet : undefined} />;
     }
     default:
-      return <Row title={props.label} subtitle={props.hint} lead={lead} wrap value={props.value} chevron={props.href != null || props.onClick != null} external={props.external} href={props.href} onClick={props.onClick} link={props.external ? undefined : props.link} />;
+      return <Row title={props.label} subtitle={props.hint} subtitleWrap lead={lead} wrap value={props.value} chevron={props.href != null || props.onClick != null} external={props.external} href={props.href} onClick={props.onClick} link={props.external ? undefined : props.link} />;
   }
 }
 

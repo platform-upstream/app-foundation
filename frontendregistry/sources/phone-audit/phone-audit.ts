@@ -323,13 +323,20 @@ function domChecks(options: DomOptions): Finding[] {
   const range = document.createRange();
   // Rows under content-visibility: auto that have not been drawn yet have no layout to judge
   const undrawn = (el: Element) => typeof el.checkVisibility === 'function' && !el.checkVisibility({ contentVisibilityAuto: true });
-  const controls = [...document.querySelectorAll(controlSelector)].filter((el) => !ignored(el) && visible(el) && !undrawn(el));
+  // A control that carries content-visibility: auto itself is "visible" while its content is
+  // skipped: its box has the estimate (contain-intrinsic-size), its text the real layout (F154).
+  // Its content counts as not drawn when its first child element is skipped.
+  const skipsContent = (el: Element) => {
+    const first = el.firstElementChild;
+    return first != null && getComputedStyle(el).contentVisibility === 'auto' && undrawn(first);
+  };
+  const controls = [...document.querySelectorAll(controlSelector)].filter((el) => !ignored(el) && visible(el) && !undrawn(el) && !skipsContent(el));
   for (const control of controls) {
     const box = control.getBoundingClientRect();
     const walker = document.createTreeWalker(control, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const owner = node.parentElement;
-      if (!node.nodeValue?.trim() || !owner || owner.closest(controlSelector) !== control || !visible(owner) || visuallyHidden(owner) || outOfFlowWithin(owner, control) || truncated(owner, control)) continue;
+      if (!node.nodeValue?.trim() || !owner || owner.closest(controlSelector) !== control || !visible(owner) || (owner !== control && undrawn(owner)) || visuallyHidden(owner) || outOfFlowWithin(owner, control) || truncated(owner, control)) continue;
       range.selectNodeContents(node);
       const slack = Math.max(2.5, 0.3 * parseFloat(getComputedStyle(owner).fontSize));
       for (const line of range.getClientRects()) {
