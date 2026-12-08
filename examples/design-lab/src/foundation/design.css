@@ -1563,7 +1563,8 @@
   .ds-segment--floating > .ds-segment__thumb { background: var(--ds-segment-float-thumb); }
   .ds-segment--floating .ds-segment__option { color: var(--ds-segment-float-text); }
   .ds-segment--floating .ds-segment__option:is([aria-pressed='true'], [aria-checked='true']) { color: var(--ds-segment-float-text-active); }
-  .ds-segment--floating .ds-segment__option + .ds-segment__option::after { opacity: 0; }
+  /* Each option a finger wide even when the track hugs its words (narrow phones) */
+  .ds-segment--floating .ds-segment__option { min-width: var(--ds-target); }
   /* An option with an icon: the icon before the word; stacked: over it */
   .ds-segment__option:has(> .ds-i) { grid-auto-flow: column; gap: var(--ds-space-6); }
   .ds-segment__option > .ds-i { width: var(--ds-icon-sm); height: var(--ds-icon-sm); }
@@ -1587,16 +1588,19 @@
   /* Stat band: every figure has the line before it and the same padding; the band reaches one gap
      further to the start and clips that strip, so a figure that starts a line (the first, or one
      that wrapped) shows neither the line nor a different edge */
-  .ds-stats { margin-inline-start: calc(-1 * var(--ds-space-12)); clip-path: inset(calc(-1 * var(--ds-clip-out)) calc(-1 * var(--ds-clip-out)) calc(-1 * var(--ds-clip-out)) var(--ds-space-12)); }
-  .ds-stat, .ds-stat:first-child { padding-inline: var(--ds-space-12); }
-  .ds-stat::before { content: ''; position: absolute; top: var(--ds-space-4); bottom: var(--ds-space-4); left: 0; border-left: var(--ds-border-hair) solid var(--ds-color-line); }
+  /* Figures parted by a column gap with the hairline in its middle; the hairline of a figure that
+     starts a line lies left of the band and is clipped: no line before it, the box stays on the
+     page edge. */
+  .ds-stats { column-gap: calc(2 * var(--ds-space-12)); clip-path: inset(calc(-1 * var(--ds-clip-out)) calc(-1 * var(--ds-clip-out)) calc(-1 * var(--ds-clip-out)) var(--ds-space-0)); }
+  .ds-stat, .ds-stat:first-child { padding-inline: var(--ds-space-0); isolation: isolate; }
+  .ds-stat::before { content: ''; position: absolute; top: var(--ds-space-4); bottom: var(--ds-space-4); left: calc(-1 * var(--ds-space-12)); border-left: var(--ds-border-hair) solid var(--ds-color-line); }
   .ds-stat__context { margin: var(--ds-space-2) var(--ds-space-0) var(--ds-space-0); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); color: var(--ds-color-text-muted); }
   .ds-stat--link { border-radius: var(--ds-radius-control); }
   .ds-stat__hit { color: var(--ds-color-text-link); text-decoration: none; }
-  .ds-stat__hit::after { content: ''; position: absolute; inset: calc(-1 * var(--ds-space-4)) var(--ds-space-0); min-height: var(--ds-target); border-radius: var(--ds-radius-control); }
+  .ds-stat__hit::after { content: ''; position: absolute; z-index: -1; inset: min(calc(-1 * var(--ds-space-4)), calc((100% - var(--ds-target)) / 2)) calc(-1 * var(--ds-space-8)); border-radius: var(--ds-radius-control); }
   .ds-stat__hit:focus-visible { outline: none; }
   .ds-stat__hit:focus-visible::after { outline: var(--ds-border-2) solid var(--ds-color-focus); outline-offset: calc(-1 * var(--ds-border-2)); }
-  .ds-stat--link:active { background: var(--ds-color-bg-pressed); }
+  .ds-stat--link:active .ds-stat__hit::after { background: var(--ds-color-bg-pressed); }
   .ds-stats--inline { row-gap: var(--ds-space-6); padding-block: var(--ds-space-0); box-shadow: none; }
   .ds-stats--inline .ds-stat { flex: 0 1 auto; flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: var(--ds-space-6); }
   .ds-stats--inline .ds-stat__value { font-size: var(--ds-type-17); line-height: var(--ds-leading-17); }
@@ -1743,11 +1747,11 @@
     .ds-split--scroll .ds-split__foot { flex: none; margin: var(--ds-space-0); padding: var(--ds-space-12) var(--ds-space-20); box-shadow: inset 0 var(--ds-border-hair) 0 var(--ds-color-line); }
   }
   /* Media tile: the cover in its ratio, the title (two lines) and a muted line under it */
-  .ds-media { display: flex; flex-direction: column; gap: var(--ds-space-2); min-width: 0; color: inherit; text-align: start; text-decoration: none; border-radius: var(--ds-media-radius); }
+  .ds-media { display: flex; flex-direction: column; gap: var(--ds-space-2); inline-size: 100%; min-width: 0; color: inherit; text-align: start; text-decoration: none; border-radius: var(--ds-media-radius); }
   .ds-media__art { position: relative; display: block; overflow: hidden; aspect-ratio: var(--ds-media-ratio); margin-bottom: var(--ds-space-6); border-radius: var(--ds-media-radius); background: var(--ds-color-bg-fill); box-shadow: inset 0 0 0 var(--ds-border-hair) var(--ds-color-line); }
   .ds-media__art > :is(img, svg, canvas) { display: block; width: 100%; height: 100%; object-fit: cover; }
   .ds-media__art--round { border-radius: var(--ds-radius-round); }
-  .ds-media__badge { position: absolute; top: var(--ds-space-6); right: var(--ds-space-6); padding: var(--ds-space-0) var(--ds-space-6); border-radius: var(--ds-radius-full); background: var(--ds-color-bg-raised); color: var(--ds-color-text); font-size: var(--ds-type-12); font-weight: var(--ds-weight-semibold); line-height: var(--ds-leading-14); box-shadow: var(--ds-shadow-switch); }
+  .ds-media__badge { position: absolute; top: var(--ds-space-6); right: var(--ds-space-6); padding: var(--ds-space-0) var(--ds-space-8); border-radius: var(--ds-radius-full); background: var(--ds-color-bg-raised); color: var(--ds-color-text); font-size: var(--ds-type-12); font-weight: var(--ds-weight-semibold); line-height: var(--ds-leading-14); box-shadow: var(--ds-shadow-switch); }
   .ds-media__title { display: -webkit-box; overflow: hidden; font-size: var(--ds-type-14); line-height: var(--ds-leading-14); font-weight: var(--ds-weight-semibold); overflow-wrap: break-word; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
   .ds-media__sub { overflow: hidden; font-size: var(--ds-type-14); line-height: var(--ds-leading-14); color: var(--ds-color-text-muted); white-space: nowrap; text-overflow: ellipsis; }
   :is(a, button).ds-media:active { background: var(--ds-color-bg-pressed); }

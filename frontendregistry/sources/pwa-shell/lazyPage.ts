@@ -2,8 +2,11 @@
 // edit in an application.
 import { createElement, lazy, useState, type ComponentType, type ReactElement } from 'react';
 
-/** A page loaded on demand that can start loading early (`preload`). */
-export type LazyPage<P> = ((props: P) => ReactElement) & { preload: () => void };
+/** A page loaded on demand that can start loading early (`preload`). `preload()` resolves once
+ *  the chunk is here (never rejects; a failed load resolves too and is tried again on the next
+ *  call): a router awaits it before it switches, so the first switch to a page shows the page,
+ *  not the Suspense fallback that React holds for 300 ms. */
+export type LazyPage<P> = ((props: P) => ReactElement) & { preload: () => Promise<void> };
 
 type PropsOf<C> = C extends ComponentType<infer P> ? P : never;
 
@@ -38,5 +41,5 @@ export function lazyPage<M, K extends keyof M>(load: PageLoader<M>, name: K): La
     });
     return createElement(Shown, props);
   }
-  return Object.assign(Page as unknown as (props: PropsOf<M[K]>) => ReactElement, { preload: () => void get().catch(() => undefined) });
+  return Object.assign(Page as unknown as (props: PropsOf<M[K]>) => ReactElement, { preload: () => get().then(() => undefined, () => undefined) });
 }

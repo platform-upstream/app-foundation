@@ -85,6 +85,12 @@ meanwhile), `firstViewReady()` resolves then. `dismissSplash(el, { minMs, maxMs,
 keeps a splash at least `minMs` only while data is missing; with data already there (warm start)
 it goes after `quickMs`.
 
+New in `pwa-shell` (F128): `lazyPage(…).preload()` returns a promise that resolves once the
+chunk is here (never rejects; a failed load is tried again on the next call). A router awaits it
+before it switches (`await Page.preload(); navigate(path)`): the first switch to a page shows the
+page instead of the Suspense fallback React holds for 300 ms. paper's own `chunk()` loader with
+`loaded()` and its promise beside `lazyPage` go.
+
 New in `profile` (F123): `ProfileMenu onLogout` and `ProfileSettings onLogout` run (awaited)
 before the sign-out link is followed: clear caches and stores there. `useProfile().reload`.
 
