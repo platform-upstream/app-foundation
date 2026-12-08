@@ -138,10 +138,10 @@
   @media (prefers-reduced-motion: reduce) { .pf-menu { animation: none; } }
 
   .pf-menu-head { display: flex; align-items: center; gap: var(--ds-space-12, 12px); padding: var(--ds-space-12, 10px) var(--ds-space-8, 10px) var(--ds-space-12, 12px); }
-  .pf-menu-head .pf-who b { font-size: var(--ds-type-17, 17px); font-weight: var(--ds-weight-bold, 700); overflow-wrap: break-word; }
+  .pf-menu-head .pf-who b { font-size: var(--ds-type-17, 17px); line-height: var(--ds-leading-17, 22px); font-weight: var(--ds-weight-bold, 700); overflow-wrap: break-word; }
   /* Never a break inside a word (at least 360 wide on a tablet and a desktop): an address wraps at
      its spaces, a single long word is cut at the edge */
-  .pf-menu-head .pf-who span { font-size: var(--ds-type-14, 14px); color: var(--pf-c-muted); overflow-wrap: break-word; }
+  .pf-menu-head .pf-who span { font-size: var(--ds-type-14, 14px); line-height: var(--ds-leading-14, 20px); color: var(--pf-c-muted); overflow-wrap: break-word; }
   .pf-menu { overflow-wrap: normal; hyphens: manual; -webkit-hyphens: manual; }
   .pf-group { border-top: var(--pf-hair) solid var(--pf-c-line); padding: var(--ds-space-6, 6px) 0; display: flex; flex-direction: column; }
   .pf-group-title {

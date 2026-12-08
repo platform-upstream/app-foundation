@@ -133,20 +133,25 @@ function write(s: LabState, push: boolean) {
   else if (`${location.pathname}${location.search}` !== url) history.pushState(null, '', url);
 }
 
+/** The lab's attributes on <html>. Set before the first render too (as an app's index.html and
+ *  pre-paint script do): a child's layout effect (Stacks measuring its blocks) runs before the
+ *  App's, and would measure the page without the brand or the text size. */
+function applyRoot(state: LabState): void {
+  const root = document.documentElement;
+  root.dataset.brand = state.brand;
+  // data-theme only: profile-theme.js keeps color-scheme and theme-color in step with it.
+  root.dataset.theme = state.theme;
+  // Each lab brand sets its presets in brand.css (Omni: top bar, heads inside): re-read them.
+  applyPresets(root, true);
+  if (state.large) root.dataset.textSize = 'large';
+  else delete root.dataset.textSize;
+  if (state.bar !== 'brand') root.dataset.tabbar = state.bar;
+  else delete root.dataset.tabbar;
+}
+
 export function useLab() {
-  const [state, setState] = useState<LabState>(read);
-  useLayoutEffect(() => {
-    const root = document.documentElement;
-    root.dataset.brand = state.brand;
-    // data-theme only: profile-theme.js keeps color-scheme and theme-color in step with it.
-    root.dataset.theme = state.theme;
-    // Each lab brand sets its presets in brand.css (Omni: top bar, heads inside): re-read them.
-    applyPresets(root, true);
-    if (state.large) root.dataset.textSize = 'large';
-    else delete root.dataset.textSize;
-    if (state.bar !== 'brand') root.dataset.tabbar = state.bar;
-    else delete root.dataset.tabbar;
-  }, [state.brand, state.theme, state.large, state.bar]);
+  const [state, setState] = useState<LabState>(() => { const s = read(); applyRoot(s); return s; });
+  useLayoutEffect(() => applyRoot(state), [state.brand, state.theme, state.large, state.bar]);
   useLayoutEffect(() => {
     // After the brand's presets (applyPresets above): a switch in the URL wins over the brand file,
     // its default written out (the module reads a missing and a default attribute the same).

@@ -730,14 +730,20 @@ test.describe('layout', () => {
             const ts = getComputedStyle(title);
             const t = title.getBoundingClientRect();
             const line = parseFloat(ts.lineHeight);
-            const textBottom = t.bottom - parseFloat(ts.paddingBottom);
+            let textBottom = t.bottom - parseFloat(ts.paddingBottom);
             const lines = Math.round((textBottom - t.top - parseFloat(ts.paddingTop)) / line);
+            // A hint under the title (SectionHead hint) is part of the head: the head grows by it,
+            // its last line keeps the 8 to the box
+            const hint = h.querySelector<HTMLElement>(':scope > .ds-section__hint');
+            const hinted = !!hint?.checkVisibility();
+            const hintGrow = hinted ? hint!.getBoundingClientRect().height - parseFloat(ts.paddingBottom) : 0;
+            if (hinted) textBottom = hint!.getBoundingClientRect().bottom - parseFloat(getComputedStyle(hint!).paddingBottom);
             const end = h.querySelector<HTMLElement>(':scope > .ds-section__end');
             const beside = !end || end.getBoundingClientRect().top < textBottom - 1;
             const hr = h.getBoundingClientRect();
             // A one-line head is --ds-section-head high whatever it holds (inside a box: plus its 8 on top)
             const inside = cs.backgroundColor !== 'rgba(0, 0, 0, 0)';
-            if (lines === 1 && beside && Math.abs(hr.height - head - (inside ? parseFloat(cs.paddingTop) : 0)) > 1) out.push(`${h.textContent}: head ${hr.height}`);
+            if (lines === 1 && beside && Math.abs(hr.height - head - hintGrow - (inside ? parseFloat(cs.paddingTop) : 0)) > 1) out.push(`${h.textContent}: head ${hr.height}`);
             const next = h.nextElementSibling as HTMLElement | null;
             if (!next?.matches('.ds-group, .ds-kv') || !beside) continue;
             // A head inside the box (Omni desktop) joins it: no gap
