@@ -36,6 +36,19 @@ function Anchor({ link, href, className, current, onClick, children }: { link?: 
 // ================================================================ Header
 
 /**
+ * Calls `run` whenever web fonts have finished loading (the `loadingdone` event), until the returned
+ * function is called. Not `document.fonts.ready`: in Chromium the getter itself updates style and
+ * layout of the whole document, which in a commit lays out the new page a second time (F157). A font
+ * that was loaded before the call needs nothing: the caller measures in its first frame anyway.
+ */
+function onFontsLoaded(run: () => void): () => void {
+  const fonts = typeof document === 'undefined' ? undefined : document.fonts;
+  if (!fonts || typeof fonts.addEventListener !== 'function') return () => {};
+  fonts.addEventListener('loadingdone', run);
+  return () => fonts.removeEventListener('loadingdone', run);
+}
+
+/**
  * Collapsed when the large title has scrolled under the bar: its bottom edge is within 6 px of the
  * bar's bottom. Reads the shell's scroller (.app-shell-main). `titleRef` is a callback ref: when
  * the title unmounts and comes back (a detail page and back), the hook follows the new element.
@@ -53,11 +66,14 @@ export function useLargeTitle(): { titleRef: RefCallback<HTMLDivElement>; collap
       const barBottom = document.querySelector<HTMLElement>('.ds-topbar__band')?.getBoundingClientRect().bottom ?? 0;
       setCollapsed(h1.getBoundingClientRect().bottom <= barBottom + 6);
     };
-    check();
+    // The first look in the coming frame's animation callbacks, not here: an effect of a tap runs in
+    // the navigation's task, where a read lays out the whole new page a second time (F157)
+    const frame = requestAnimationFrame(check);
     const target: HTMLElement | Window = scroller ?? window;
     target.addEventListener('scroll', check, { passive: true });
     window.addEventListener('resize', check);
     return () => {
+      cancelAnimationFrame(frame);
       target.removeEventListener('scroll', check);
       window.removeEventListener('resize', check);
     };
@@ -141,8 +157,9 @@ function useTitleRoom(): RefCallback<HTMLDivElement> {
     watch();
     const mutate = new MutationObserver(() => { watch(); later(); });
     mutate.observe(bar, { childList: true, subtree: true, characterData: true });
-    void document.fonts?.ready.then(later);
+    const fonts = onFontsLoaded(later);
     return () => {
+      fonts();
       cancelAnimationFrame(frame);
       resize?.disconnect();
       mutate.disconnect();
@@ -274,9 +291,9 @@ function useTitleFit(): RefCallback<HTMLDivElement> {
     // A new title or a count that arrives with the data: measured in the coming frame, before its paint
     const mutation = new MutationObserver(later);
     mutation.observe(head, { childList: true, subtree: true, characterData: true });
-    void document.fonts?.ready.then(later);
+    const fonts = onFontsLoaded(later);
     later();
-    return () => { cancelAnimationFrame(frame); resize.disconnect(); mutation.disconnect(); };
+    return () => { fonts(); cancelAnimationFrame(frame); resize.disconnect(); mutation.disconnect(); };
   }, [head]);
   return setHead;
 }

@@ -467,14 +467,34 @@ export function swipeRelease(
   return { open: dist > width / 2 || flick ? side : null, commit: null };
 }
 
-/** The drawn offset: free up to the actions, then resisting (a third of the rest). */
-export function swipeOffset(dx: number, { startWidth, endWidth }: { startWidth: number; endWidth: number }): number {
+/** The drawn offset: free up to the actions, then resisting (a third of the rest). With the row's
+ *  width (a full swipe, as in Mail, F167) it follows the finger all the way, up to the row's width. */
+export function swipeOffset(dx: number, { startWidth, endWidth, rowWidth = 0 }: { startWidth: number; endWidth: number; rowWidth?: number }): number {
   const limit = dx < 0 ? endWidth : startWidth;
   if (limit === 0) return 0;
   const dist = Math.abs(dx);
+  if (rowWidth > 0) return Math.sign(dx) * Math.min(dist, rowWidth);
   const drawn = dist <= limit ? dist : limit + (dist - limit) / 3;
   return Math.sign(dx) * drawn;
 }
+
+/** Past the commit line of a full swipe (the share of the row's width `swipeRelease` commits at):
+ *  the first action of that side has taken the whole revealed width and runs on release. */
+export function swipeArmed(dx: number, { startWidth, endWidth, rowWidth, commit = 0.6 }: { startWidth: number; endWidth: number; rowWidth: number; commit?: number }): boolean {
+  const width = dx < 0 ? endWidth : startWidth;
+  return width > 0 && rowWidth > 0 && Math.abs(dx) > rowWidth * commit;
+}
+
+/** How long the row springs to its place (ms): the finger's speed carries it (`distance` px,
+ *  `velocity` px/ms), between 160 and 300 ms; without speed the full 300. */
+export function swipeSettleMs(distance: number, velocity: number): number {
+  const speed = Math.abs(velocity);
+  if (!(speed > 0) || distance <= 0) return SWIPE_SETTLE_MS;
+  return Math.round(Math.min(SWIPE_SETTLE_MS, Math.max(SWIPE_SETTLE_MIN_MS, distance / speed)));
+}
+/** The spring back of a swipe row at rest speed, and its shortest. */
+export const SWIPE_SETTLE_MS = 300;
+export const SWIPE_SETTLE_MIN_MS = 160;
 
 // ---------------------------------------------------------------- popover geometry
 

@@ -1,3 +1,101 @@
+# Migrating to v1.27.0
+
+## Fixes from the v1.26.0 round (fundament register F157-F163, F166, F167)
+
+What the apps found after pinning v1.26.0. Registry files change in `design` and `pwa-shell`: after
+the pin bump `go tool frontend-registry sync`. Each fix has a lab test
+(`examples/design-lab/e2e/v127-fix.spec.ts`) that failed before it.
+
+**Breaking against v1.26.x** (an app that only bumps the pin meets these):
+
+- `StatBand` (F158): the columns follow the band's own width (a container query on `.ds-stats`,
+  `--ds-cq-stats` 552 = four figures at `--ds-stat-basis` and their gaps), no longer the window's
+  (`width < 744px`). A band in a sheet or a side column on a desktop goes two a row like on a phone
+  (four figures in a 450 sheet were three and one); a band wider than 552 in a window under 744 (a
+  phone in landscape) puts its figures side by side. `.ds-stats` (not `inline`) is now an
+  inline-size container: it takes its width from its parent, so a band inside a box that sizes to
+  its content (an `inline-flex`, a float, an `auto` grid column) needs a width there.
+- `StatBand loading` (F163): the value's `.ds-stat__num` is there while loading too (the
+  placeholder inside it) and one line of the value's type high, so its box does not move when the
+  number comes (it was 17 px high and 5 px lower: a `cls` source in every band). App CSS that
+  selects `.ds-stat__value > .ds-skel--stat` adds the level (`.ds-stat__num > .ds-skel--stat`).
+- `Inspector window` below 900 (F166): details stand in the stop's height (half the room above the
+  tab bar, `large` 82 %), not the content's, from the first frame; the page's bottom room
+  (`--ds-inspector-block`) is written in the commit that shows the panel (one read of its height),
+  not a frame later by the observer. A detail that fills in after the first paint (photos, an
+  index, a trace) moves neither the panel nor the stage. Short details leave room under them;
+  `fit` keeps a panel as high as its content (only for details complete at the first paint). At
+  rest (`rest`) the panel stays as high as its content.
+- `Inspector window` from 900 (F160): at most half the window (`--ds-inspector-max-window`, 50dvh)
+  instead of up to the top bar; a long detail scrolls inside and no longer covers the stage's bar,
+  chips and switches.
+- `useSwipe` / `Row swipe` (F159): the mouse swipes too (main button, a drag on a desktop or a
+  trackpad click-drag); the click that ends a mouse swipe does not open the row, the text under it
+  is not selected and its link not dragged.
+- `Row swipe` as in Mail (F167): a tap on an action runs it and closes the row at once (it stayed
+  open until the next tap); the row follows the finger past its actions (no resistance) up to its
+  width, the actions widen with it, and past the commit line (60 % of the row) the first action
+  takes the whole width, its label at the row's edge (`data-armed`), and runs on release; the row
+  springs back with the finger's speed (160 to 300 ms, `--ds-swipe-ms`; reduced motion: at once).
+  While it springs back the row keeps the actions it showed (`data-settling`): an app that swaps
+  an action on its run (read to unread, the other side and colour) shows the new one only once
+  the row is closed. The widths are read once when the drag is decided, not on every move (a
+  forced layout per move before). `useSwipe` returns `true` while the row settles (it returned
+  nothing); `swipeOffset` follows the finger when given `rowWidth`. Screenshots of an open or
+  swiping row change.
+
+Fixed without an API change:
+
+- `LargeTitle`, `TopBar` and `useLargeTitle` (F157): no read of `document.fonts.ready` (in
+  Chromium the getter lays out the whole new page in the commit: the head waits for the
+  `loadingdone` event instead), and `useLargeTitle` takes its first look in the coming frame's
+  animation callbacks instead of in the effect. A tap that opens a page with a large title lays out
+  the page once (read: "back to Today" two full recalculations and a long task before).
+- `Row checkButton` with `swipe` (F159): the check slides with the row (it stayed and covered the
+  start actions).
+- `Inspector stops` (F161): the grab button shows a pressed state (`--ds-color-bg-pressed`).
+- `SplitView panes` (F162): the list pane keeps its scroll position per history entry like the
+  shell's main and restores it when the page comes back (Back), also while its rows still load
+  (every frame for up to 1 s).
+
+New:
+
+- `Row liProps` (F159): a class, a style and `data-*` on the entry's own `<li>` (keyboard
+  navigation, a focus return or an animation finds the entry without `closest('li')`). Type
+  `RowLiProps`.
+- `Inspector fit` (F166, see above).
+- `useScrollMemory(ref, enabled, name)` (`pwa-shell`, F162): another scroller of a page under its
+  own name; a named scroller restores its entry's position when it mounts. All scrollers share one
+  store (each hook wrote its own copy before, the last writer dropped the others' positions).
+- Token `--ds-cq-stats` (552), `--ds-swipe-settle` (300); `swipeArmed`, `swipeSettleMs` in
+  `design-core`.
+
+### Delete list per app (transitions from the register, column "Übergänge")
+
+- **haus**: `web/src/app.css` block "Übergang F160" (`:is(.sel-panel, .cab-inspector).ds-inspector--window
+  { max-block-size: var(--ds-inspector-max-window) }` from 900) and block "Übergang F166" (the stop
+  heights under 900 and the `:root[data-ds-inspector][data-haus-panel] .app-shell-main` margin);
+  `usePanelRoom` in `web/src/components/Selection.tsx` and its calls (`Selection.tsx`,
+  `features/cabinet/Cabinet.tsx`); the board's own measuring of its area before `reveal`
+  (`Cabinet.tsx` `requestAnimationFrame(() => board.current?.reveal(…))` may call it at once: the
+  stage has its final size in the commit). `web/e2e/phone.spec.ts` pressed-state check: drop the
+  `.ds-inspector__grab--button` exclusion (F161). A panel whose details are short and complete at
+  once may take `fit`.
+- **familien-todo**: `.check`/`.ring`, `.task*`, `.swipe-bg` (`web/src/app.css`), `enableSwipe` and
+  the own swipe of `web/src/views/rows.tsx` → `Row checkButton` with `swipe` (`start`: tick off,
+  `end`: move) and `liProps={{ 'data-id': … }}` for the keyboard navigation, the focus return from
+  the sheet and the tick animation (tasks, done, shopping, sheet head in one go).
+- **read**: `e2e/perf.spec.ts` "back to Today" and "settings" turn green with the pin (F157,
+  nothing to delete); `src/web/Today.tsx` layout effect that sets the list pane from
+  `session.scroll` and `src/web/Radar.tsx` `remember` (F162: `SplitView panes` brings the pane
+  back itself; the main's position stays with the shell's `scrollMemory`).
+- **finance**: nothing to delete for the swipe (F167): read and unread in the bookings close by
+  themselves after a tap and swap only once closed (checked on a seeded instance with this
+  module); the contract sheet (`features/contracts/ContractSheet.tsx`)
+  shows its four figures two a row by itself (F158; check at 1440).
+- **console**: nothing to delete; the stat bands are no `cls` source any more (F163; Jobs and
+  Overview at 375 to 1440).
+
 # Migrating to v1.26.0
 
 The building blocks the apps asked for in the v1.25.0 round (fundament register F146-F155).

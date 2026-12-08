@@ -468,8 +468,11 @@ Rules the components keep:
   its right (`--ds-inspector-width`). `lead` puts a mark before the title; closing, the last
   content fades out (`--ds-duration-effects`, none with reduced motion). `window`: one panel for
   several stages of a page, fixed at the window's edge (from 900 at the bottom right, as high as
-  its content, so the stage's bars and chips at the top stay free; on a phone above the tab bar
-  and the footer, the page's scroller ending above it, so the stage shrinks with it); while it is
+  its content and at most half the window, `--ds-inspector-max-window`, so the stage's bars and
+  chips at the top stay free and a long detail scrolls inside; on a phone above the tab bar and the
+  footer in its stop's height from the first frame, details that fill in later move nothing, `fit`
+  for a short detail as high as its content; the page's scroller ends above it, so the stage
+  shrinks with it); while it is
   there `<html data-ds-inspector>` sets `--ds-inspector-room` and stage controls keep clear of it.
   `rest`: what the panel shows while nothing is chosen (figures, a hint; Apple Maps' and
   Material's standard bottom sheet at their resting height); `stops` (below 900): a medium and a
@@ -503,13 +506,16 @@ Rules the components keep:
 - `StatBand`: a figure carries an `icon` in its label, a small chart at its end (`aside`: `Spark`,
   `Ticks`), one `action` (never inside the figure's link), `wide` (twice the share) and
   `loading` (placeholders at the final size; the band keeps its height). Its columns come from
-  the count, never from the values: two a row on a phone (up to three plain ones in one), from 744 as
-  many as fit at `--ds-stat-basis`; a value wider than its column makes the band's values smaller
+  the count and the band's own width, never from the values or the window: two a row in a band
+  narrower than `--ds-cq-stats` (552, a phone or a sheet; up to three plain ones in one), wider as
+  many as fit at `--ds-stat-basis`; loading, the value's box (`.ds-stat__num`) already has its
+  final place and height; a value wider than its column makes the band's values smaller
   together (down to 14 px, `--ds-stat-fit-min-22`) and wraps only below that; a context takes at
   most two lines, held from the start.
 - `SplitView panes` (a reader beside its list, as in Mail): from 1024 list and detail are two
   columns as high as the window under the sticky edge, each with its own scroller and a hairline
-  between them, no card; `listRef` reaches the list's scroller.
+  between them, no card; `listRef` reaches the list's scroller. The list pane keeps its position
+  per history entry like the shell's main (`useScrollMemory(ref, enabled, name)`).
 - `LargeTitle` fits its title before the first paint (in the frame's animation callbacks, so the
   frame's own layout is the only one; again when a Suspense boundary shows it anew, and before the
   paint on a text or count change; a head without logo and buttons reads no layout); a hidden head
@@ -617,7 +623,7 @@ measured against the current apps):
 
 - Breakpoints (tokens `--ds-bp-*`, JS `BREAKPOINTS`): 360 narrow, 744 tablet (centred column 720,
   sheets as dialogs), 900 desk (sidebar or top bar, page head with actions, no tab bar), 1024 split
-  (side column, list beside detail), 1240 wide, 1600 xwide, 1920 huge, 2400 full. Container widths `--ds-cq-aside` 820 and `--ds-cq-aside-start` 832 (on `.ds-content`) are the column sums the side column needs (a main that holds the narrowest table, date + title 200 + amount = 440, plus gutter and side column); `--ds-cq-table-1`/`-2` (tables), `--ds-cq-detail-2` 1180 (facts column at 520), `--ds-cq-detail-3` 1400 (third detail column) and `--ds-cq-hero` 584 (detail head actions) are sums too, a test checks each.
+  (side column, list beside detail), 1240 wide, 1600 xwide, 1920 huge, 2400 full. Container widths `--ds-cq-aside` 820 and `--ds-cq-aside-start` 832 (on `.ds-content`) are the column sums the side column needs (a main that holds the narrowest table, date + title 200 + amount = 440, plus gutter and side column); `--ds-cq-table-1`/`-2` (tables), `--ds-cq-detail-2` 1180 (facts column at 520), `--ds-cq-detail-3` 1400 (third detail column) `--ds-cq-hero` 584 (detail head actions) and `--ds-cq-stats` 552 (four figures of a stat band) are sums too, a test checks each.
 - **Content block** (owner, 2026-12-07, replaces "content on edge A, the rest free on the
   right"): head, main column and side column form one block up to `--brand-content-max` (1440)
   plus the page pads (`--ds-page-pad`: 24 at 900–1239, 32, 40 from 1600). Below the maximum it
@@ -705,7 +711,10 @@ Built from existing blocks, no component of their own:
 - **Panel with a head, row with a figure**: `SectionHead count action` + `Group`; `Row value
   meta`.
 - **Task or option**: `Row check` is a task (struck through when done); `Row toggle` turns an
-  option on or off; `Row swipe` (`start`, `end`) adds swipe actions.
+  option on or off; `Row swipe` (`start`, `end`) adds swipe actions as in Mail (a finger or the
+  mouse; a tap on an action runs it and closes the row; a full swipe past 60 % runs the first
+  action, which then fills the row; the row springs back with the finger's speed and keeps its
+  actions until it is closed; a `checkButton` slides with the row); `Row liProps` gives the entry's `<li>` a class and `data-*`.
 - **Spacing**: the module spaces blocks by sibling margins (`--ds-group-gap`,
   `--ds-section-to-group`); an app wrapper with its own margin or `gap` doubles them.
 - **Segment widths**: on a phone a plain segment sizes its options by their words; `small` and
