@@ -80,3 +80,43 @@ func Example() {
 	// notes: 1
 	// in snapshot: 1
 }
+
+// OpenDB adds a read-only pool beside the writer and a change counter. Parallel queries of one page
+// go through Read; the writer keeps BEGIN IMMEDIATE transactions. A cache keyed by Generation takes
+// the key before the read it caches.
+func ExampleOpenDB() {
+	ctx := context.Background()
+	dir, err := os.MkdirTemp("", "example")
+	if err != nil {
+		panic(err)
+	}
+	defer os.RemoveAll(dir)
+
+	db, err := sqlite.OpenDB(ctx, filepath.Join(dir, "app.sqlite"), sqlite.Options{Readers: 4})
+	if err != nil {
+		panic(err)
+	}
+	defer db.Close()
+	if _, err := db.ExecContext(ctx, `CREATE TABLE notes (id INTEGER PRIMARY KEY, text TEXT NOT NULL)`); err != nil {
+		panic(err)
+	}
+
+	before, err := db.Generation(ctx)
+	if err != nil {
+		panic(err)
+	}
+	if _, err := db.ExecContext(ctx, `INSERT INTO notes (text) VALUES ('milk')`); err != nil {
+		panic(err)
+	}
+	after, err := db.Generation(ctx)
+	if err != nil {
+		panic(err)
+	}
+	var count int
+	if err := db.Read().QueryRowContext(ctx, `SELECT count(*) FROM notes`).Scan(&count); err != nil {
+		panic(err)
+	}
+	fmt.Println("notes:", count, "changed:", after > before)
+	// Output:
+	// notes: 1 changed: true
+}

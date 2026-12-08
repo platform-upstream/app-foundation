@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 
 const flushed = [];
 const stubs = {
-  react: 'export const useEffect = () => {}; export const useLayoutEffect = () => {}; export const useState = (v) => [typeof v === \'function\' ? v() : v, () => {}]; export const useSyncExternalStore = (s, get) => get();',
+  react: 'export const useEffect = (fn) => { globalThis.__effects?.push(fn); }; export const useRef = (v) => ({ current: v }); export const useLayoutEffect = () => {}; export const useState = (v) => [typeof v === \'function\' ? v() : v, () => {}]; export const useSyncExternalStore = (s, get) => get();',
   'react-dom': 'export const flushSync = (fn) => { globalThis.__flushed.push(true); return fn(); };',
 };
 globalThis.__flushed = flushed;
@@ -155,6 +155,42 @@ await motion.animationsSettled({}); // no getAnimations: at once
   assert.equal(m('page', env({ supported: false })), 'none');
   assert.equal(m('push', env({ reduced: true, coarse: true })), 'none');
   assert.equal(m('push', env({ visible: false })), 'none');
+}
+
+// useFirstView: a first view waiting for its data holds the session window open (a list that
+// mounts with the data still plays), firstViewReady resolves after the release and the idle close.
+{
+  const idle = [];
+  globalThis.requestIdleCallback = (fn) => { idle.push(fn); };
+  globalThis.__effects = [];
+  motion.resetSessionEntrance();
+  let ready = false;
+  void motion.firstViewReady().then(() => { ready = true; });
+  motion.useFirstView(false);
+  const release = globalThis.__effects.shift()();
+  assert.equal(typeof release, 'function', 'the hold returns its release');
+  assert.equal(motion.sessionEntranceOpen(), true, 'the shell mounts: open');
+  idle.shift()(); // the page is idle, but the first view still waits for data
+  assert.equal(motion.sessionEntranceOpen(), true, 'held: a list mounting with its data still plays');
+  release(); // the data is there
+  assert.equal(idle.length >= 1, true, 'the release schedules the close');
+  idle.shift()();
+  assert.equal(motion.sessionEntranceOpen(), false, 'after the first view: closed');
+  await Promise.resolve();
+  assert.equal(ready, true, 'firstViewReady resolved');
+  // a later view (window closed) does not hold
+  motion.useFirstView(false);
+  assert.equal(globalThis.__effects.shift()(), undefined, 'no hold after the first view');
+  // dismissSplash: a warm start (data at once) removes the splash without the minimum
+  motion.resetSessionEntrance();
+  let removed = 0;
+  const splash = { remove() { removed += 1; }, setAttribute() { throw new Error('no fade on a warm start'); } };
+  const done = motion.dismissSplash(splash, { minMs: 600, maxMs: 2000, quickMs: 150 });
+  idle.shift()(); // nothing held: the idle close finishes the first view at once
+  await done;
+  assert.equal(removed, 1, 'warm start: gone at once');
+  delete globalThis.requestIdleCallback;
+  globalThis.__effects = undefined;
 }
 
 console.log('motion ok');

@@ -139,6 +139,7 @@
     --brand-nav: side;                /* navigation beside the sidebar breakpoint: side (sidebar) | top (a bar over the content) */
     --brand-content-max: var(--ds-size-1440); /* the content block beside the sidebar, main and side column together (Omni 1376) */
     --brand-content-align: center;    /* the block in the room beside the sidebar: center (equal room left and right) | start (on the sidebar's edge) */
+    --brand-chip: regular;            /* the icon chip of rows: regular (28) | large (40, stands at the top of a two-line row); data-ds-chip */
 
     /* ================= 1. Base: the only literal values ================= */
     /* Length scale (px). The name is the value; nothing else in the module writes a length. Every
@@ -227,6 +228,7 @@
     --ds-size-120: 120px;
     --ds-size-124: 124px;
     --ds-size-128: 128px;
+    --ds-size-144: 144px;
     --ds-size-180: 180px;
     --ds-size-200: 200px;
     --ds-size-220: 220px;
@@ -504,6 +506,7 @@
     --ds-color-bg-white: var(--ds-gray-0);       /* stays white in dark: switch knob, logo slot */
     --ds-color-bg-raised: light-dark(var(--brand-raised), var(--brand-raised-dark)); /* toast, popover, menu */
     --ds-color-scrim: light-dark(color-mix(in srgb, var(--ds-gray-1000) var(--ds-alpha-20), transparent), color-mix(in srgb, var(--ds-gray-1000) var(--ds-alpha-50), transparent));
+    --ds-color-scrim-strong: color-mix(in srgb, var(--ds-gray-1000) var(--ds-alpha-80), transparent); /* behind a picture shown large (Lightbox), light and dark */
     /* text */
     --ds-color-text: light-dark(var(--brand-ink), var(--brand-ink-dark));
     --ds-color-text-muted: light-dark(var(--brand-ink-muted), var(--brand-ink-muted-dark));
@@ -734,6 +737,7 @@
     --ds-lead-block: var(--ds-size-10);
     --ds-row-gap: var(--ds-space-12);
     --ds-row-lead: var(--ds-size-44);
+    --ds-row-middle-width: var(--ds-size-180);   /* Row middle: the column from the tablet on */
     --ds-row-chevron: var(--ds-size-13);
     --ds-row-value-min: 7ch;
     --ds-row-title-lines: 2;
@@ -748,6 +752,7 @@
     --ds-choice-ratio: 1;            /* ChoiceCards: the picture's shape (ratio prop) */
     --ds-choice-min: var(--ds-size-80);   /* ChoiceCards: a tile never narrower (fewer columns on a phone) */
     --ds-choice-max: var(--ds-size-200);  /* ChoiceCards: a tile never wider (two columns on a desktop stay tiles) */
+    --ds-choice-min-compact: var(--ds-size-64);   /* ChoiceCards compact: four tiles with their word in a 298 sheet */
     --ds-choice-min-dense: var(--ds-size-48); /* ChoiceCards dense: many small pictures (emojis, colours), a finger wide */
     --ds-row-subtitle-lines: 3;      /* Row subtitleWrap: lines before it shortens */
     --ds-row-meta-weight: var(--ds-weight-regular);
@@ -871,6 +876,7 @@
     /* Wide enough for every entry with a count in the default type (no ellipsis; audit
        ds-sidebar-cut): "Verträge & Abos 3" needs 21 more than 220 gave */
     --ds-sidebar-width: var(--ds-size-256);
+    --ds-sidebar-logo: var(--ds-logo-size);   /* the logo in the sidebar's brand line: one size in every app (Logo small or not) */
     --ds-sidebar-width-narrow: var(--ds-size-248);  /* 900 to 1239 */
     --ds-topnav-height: var(--ds-size-64);          /* --brand-nav: top */
     --ds-topnav-top: var(--ds-space-16);
@@ -951,6 +957,31 @@
     --ds-segment-divider: color-mix(in srgb, var(--ds-color-text-muted) var(--ds-alpha-30), transparent);
     --ds-segment-track-ring: inset 0 0 0 var(--ds-border-1) var(--ds-color-line);
     --ds-segment-count: var(--ds-color-text-muted);
+    /* Floating segment (Segment floating, over a photo, a canvas, a map): an opaque raised track,
+       so the words never depend on what lies under it (AA on light, dark and colourful ground),
+       the thumb tinted (a white thumb on a white track would vanish), a shadow lifts both */
+    --ds-segment-float-track: var(--ds-color-bg-raised);
+    --ds-segment-float-shadow: var(--ds-shadow-md);
+    --ds-segment-float-thumb: var(--ds-color-bg-selected);
+    --ds-segment-float-text: var(--ds-color-text-muted);
+    --ds-segment-float-text-active: var(--ds-color-text);
+    --ds-segment-icon: var(--ds-size-20);   /* stacked: the icon over its word */
+    /* A floating control on a stage (.ds-float, SwitchButton floating): the same raised surface */
+    --ds-float-bg: var(--ds-color-bg-raised);
+    --ds-float-shadow: var(--ds-shadow-md);
+    --ds-clip-out: 100vmax;                 /* a clip-path that cuts one side only reaches this far out on the others */
+    /* Stage and inspector (Stage, Inspector): the inspector floats at the stage's right from 900 on,
+       lies at the bottom on a phone (at most half the stage) */
+    --ds-inspector-width: var(--ds-size-360);
+    --ds-inspector-max-phone: 50%;
+    --ds-stage-inset: var(--ds-space-12);
+    /* Media tiles (MediaTile, Shelf, TileGrid): a cover with its title under it */
+    --ds-media-tile-min: var(--ds-size-128);       /* TileGrid: a column never narrower */
+    --ds-media-shelf-tile: var(--ds-size-144);     /* Shelf: a tile's width (two and a bit on a phone) */
+    --ds-media-ratio: 1;
+    --ds-media-radius: var(--ds-radius-max);
+    --ds-actiontile-min: var(--ds-size-144);       /* ActionTiles: a tile never narrower */
+    --ds-lightbox-top: var(--ds-size-56);          /* Lightbox: room for the close button over the picture */
     /* Trend pill (Trend): a circled arrow and the percentage, tinted by its sign */
     --ds-trend-height: var(--ds-size-24);
     --ds-trend-arrow: var(--ds-size-16);
@@ -1047,6 +1078,7 @@
   }
   :root[data-ds-elevation='raised'] { --ds-box-shadow: var(--ds-shadow-box); }
   :root[data-ds-align='start'] { --ds-content-center: 0; }
+  :root[data-ds-chip='large'] { --ds-ichip-size: var(--ds-ichip-size-md); }
   /* Glass sheets (opt-in): the tint at 84 % over a blurred backdrop, with sheen and edge */
   :root[data-ds-sheet='glass'] {
     --ds-glass-alpha-sheet: var(--ds-alpha-84);

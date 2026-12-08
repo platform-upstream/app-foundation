@@ -30,6 +30,8 @@ func TestSheetLogic(t *testing.T) { runNodeTSTest(t, "sheet_test.mjs", "sheet/sh
 
 func TestToastStore(t *testing.T) { runNodeTSTest(t, "toast_test.mjs", "toast/toast.ts") }
 
+func TestLazyPage(t *testing.T) { runNodeTSTest(t, "lazypage_test.mjs", "pwa-shell/lazyPage.ts") }
+
 func TestPullToRefreshLogic(t *testing.T) {
 	runNodeTSTest(t, "pull_test.mjs", "pull-refresh/pull.ts")
 }

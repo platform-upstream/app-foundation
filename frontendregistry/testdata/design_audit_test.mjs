@@ -40,6 +40,17 @@ const clean = `
 <p>Formel <span><span style="position: absolute; clip: rect(1px, 1px, 1px, 1px); width: 1px; height: 1px; overflow: hidden">J</span><span>A</span></span></p>
 <pre style="overflow-x: auto; margin: 0; padding: 0 12px; background: var(--ds-color-bg-surface)"><code style="background: var(--ds-color-bg-fill); padding: 0 12px">const eineSehrLangeZeileDieSeitlichScrollt = berechneDieSummeAllerBuchungenImMonat(konto, monat, jahr);</code></pre>
 <div class="ds-pane"><div class="ds-chips-wrap ds-chips-wrap--wrap"><div class="ds-chips ds-chips--wrap" role="group" aria-label="Tage"><span>Mo</span><span>Di</span></div></div></div>
+<ul class="ds-group">
+  <li><div class="ds-row"><span class="ds-row__lead"><span style="position: relative; display: inline-grid"><span class="ds-initials" style="--ds-initials-size: 32px" aria-hidden="true">JP</span><span style="position: absolute; inset-inline-end: -8px; inset-block-end: -6px"><span class="ds-ichip ds-ichip--sm" data-color="2" aria-hidden="true"></span></span></span></span>
+    <span class="ds-row__body"><span class="ds-row__title"><span>Zugang erbeten</span></span></span></div></li>
+  <li><div class="ds-row ds-row--nolead"><span class="ds-row__body"><span class="ds-row__title"><span>Familie</span></span>
+    <span class="ds-row__subtitle"><span>Ein sehr langer Untertitel, der mit einer Ellipse endet und sonst unter die Endspalte reichen würde</span></span></span>
+    <span class="ds-row__end"><span class="ds-ichip" data-color="3" aria-hidden="true"></span><span class="ds-ichip" data-color="4" aria-hidden="true"></span></span></div></li>
+  <li><div class="ds-row ds-row--nolead"><span class="ds-row__body"><span class="ds-row__title"><span style="-webkit-line-clamp: 2">Eine Schlagzeile, die über vier Zeilen laufen würde, aber nach der zweiten Zeile geklemmt wird, damit die Quelle darunter frei bleibt und lesbar ist</span></span>
+    <span class="ds-row__subtitle"><span class="ds-ichip ds-ichip--sm" data-color="1" aria-hidden="true"></span><span>Quelle</span></span></span></div></li>
+</ul>
+<p style="line-height: 24px">Saldo <span role="img" aria-label="CHF 42" style="display: inline-flex"><span>CHF</span><span style="position: relative; display: inline-block; overflow: hidden; height: 24px"><span style="color: transparent">4</span><span style="position: absolute; left: 0; top: -96px; display: flex; flex-direction: column"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></span></span><span style="position: relative; display: inline-block; overflow: hidden; height: 24px"><span style="color: transparent">2</span><span style="position: absolute; left: 0; top: -48px; display: flex; flex-direction: column"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></span></span></span></p>
+<div class="ds-table-wrap" data-more-end=""><table class="ds-table" aria-label="Zugänge" style="width: 640px"><thead><tr><th scope="col">Person</th><th scope="col">Lesen</th><th scope="col">Schreiben</th><th scope="col">Verwalten</th><th scope="col">Zuletzt</th></tr></thead><tbody><tr><td>Anna</td><td>ja</td><td>ja</td><td>nein</td><td>gestern</td></tr></tbody></table></div>
 <div class="ds-segment" role="group" aria-label="Hinweise"><span class="ds-segment__thumb" aria-hidden="true"></span><button type="button" class="ds-segment__option" aria-pressed="true"><span class="ds-segment__label">Alle <span class="ds-segment__count">2</span></span></button><button type="button" class="ds-segment__option" aria-pressed="false"><span class="ds-segment__label">Achtung <span class="ds-segment__count">1</span></span></button><button type="button" class="ds-segment__option" aria-pressed="false"><span class="ds-segment__label">Gut zu wissen <span class="ds-segment__count">1</span></span></button></div>`;
 
 const defects = `
@@ -49,6 +60,8 @@ const defects = `
 <p id="faint" style="color: var(--ds-gray-200)">Kaum lesbar</p>
 <div class="ds-row" style="display: block; position: relative"><span class="ds-avatar" style="display: inline-block; width: 64px; height: 64px; background: #ccc"></span><span style="position: relative; margin-left: -40px">Name im Bild</span></div>
 <ul class="ds-group" id="edge" style="margin-inline: -16px"><li><div class="ds-row"><span class="ds-row__body"><span class="ds-row__title"><span>Zu nah am Rand</span></span></span></div></li></ul>
+<div class="ds-table-wrap" id="cut" style="overflow-x: hidden"><table class="ds-table" aria-label="Zugänge" style="width: 640px"><thead><tr><th scope="col">Person</th><th scope="col">Lesen</th><th scope="col">Schreiben</th><th scope="col">Verwalten</th><th scope="col">Zuletzt</th></tr></thead><tbody><tr><td>Anna</td><td>ja</td><td>ja</td><td>nein</td><td>gestern</td></tr></tbody></table></div>
+<div class="ds-table-wrap" id="bare" style="scrollbar-width: none"><table class="ds-table" aria-label="Zugänge" style="width: 640px"><thead><tr><th scope="col">Person</th><th scope="col">Lesen</th><th scope="col">Schreiben</th><th scope="col">Verwalten</th><th scope="col">Zuletzt</th></tr></thead><tbody><tr><td>Anna</td><td>ja</td><td>ja</td><td>nein</td><td>gestern</td></tr></tbody></table></div>
 <div class="ds-segment" role="group" aria-label="Lose Wörter" style="--ds-segment-divider: transparent"><span class="ds-segment__thumb" aria-hidden="true"></span><button type="button" class="ds-segment__option" aria-pressed="true"><span class="ds-segment__label">Alle <span class="ds-segment__count">2</span></span></button><button type="button" class="ds-segment__option" aria-pressed="false"><span class="ds-segment__label">Achtung <span class="ds-segment__count">1</span></span></button><button type="button" class="ds-segment__option" aria-pressed="false"><span class="ds-segment__label">Gut zu wissen <span class="ds-segment__count">1</span></span></button></div>`;
 // A page without its content column: settings flush with the window (outside main.ds-content)
 const loose = (theme) => page(theme, '').replace('<main class="ds-content"></main>', '<div class="ds-settings"><ul class="ds-group"><li><div class="ds-row"><span class="ds-row__body"><span class="ds-row__title"><span>Sprache</span></span></span></div></li></ul></div>');
@@ -68,7 +81,7 @@ async function run(html, viewport) {
 const options = design.designAudit({ skip: ['layout-shift'], controls: '.app-button' });
 assert.ok(options.skip.includes('small-text') && options.skip.includes('layout-shift'), 'the built-in small-text gives way to ds-small-text');
 assert.ok(options.controls.includes('.ds-chip') && options.controls.includes('.app-button'));
-assert.deepEqual(design.designRules().map((r) => r.name), ['ds-small-text', 'ds-text-inset', 'ds-overlap', 'ds-contrast', 'ds-page-margin', 'ds-head-overlap', 'ds-sheet-foot', 'ds-sheet-overflow', 'ds-field-overflow', 'ds-lead-air', 'ds-action-gap', 'ds-sidebar-cut', 'ds-tab-shift', 'ds-hover-radius', 'ds-head-actions', 'ds-section-proximity', 'ds-overlay', 'ds-overlay-scroll', 'ds-double-scroll', 'ds-glued-text', 'ds-segment-cut', 'ds-text-on-image', 'ds-segment-parts', 'ds-label-break', 'ds-desktop-block', 'ds-no-glass']);
+assert.deepEqual(design.designRules().map((r) => r.name), ['ds-small-text', 'ds-text-inset', 'ds-overlap', 'ds-contrast', 'ds-page-margin', 'ds-head-overlap', 'ds-sheet-foot', 'ds-sheet-overflow', 'ds-field-overflow', 'ds-lead-air', 'ds-action-gap', 'ds-sidebar-cut', 'ds-tab-shift', 'ds-hover-radius', 'ds-head-actions', 'ds-section-proximity', 'ds-overlay', 'ds-overlay-scroll', 'ds-double-scroll', 'ds-glued-text', 'ds-segment-cut', 'ds-text-on-image', 'ds-segment-parts', 'ds-label-break', 'ds-desktop-block', 'ds-table-reach', 'ds-no-glass']);
 assert.ok(!design.designAudit({ skip: ['ds-overlap'] }).platformRules.some((r) => r.name === 'ds-overlap'));
 
 for (const viewport of audit.PHONE_VIEWPORTS) {
@@ -89,6 +102,9 @@ for (const [check, needle] of [
   ['ds-page-margin', 'ul.ds-group'],
   ['ds-segment-parts', 'Lose Wörter'],
   ['ds-text-on-image', 'Name im Bild'],
+  ['ds-table-reach', '#cut'],
+  ['ds-table-reach', 'hidden (scrollbar-width: none)'],
+  ['ds-table-reach', 'without an end fade'],
 ]) assert.ok(has(check, needle), `defects: expected ${check} (${needle})\n${report}`);
 
 const outside = await run(loose('light'), audit.PHONE_VIEWPORTS[1]);
@@ -105,5 +121,23 @@ const ignoredRun = await (async () => {
   return f;
 })();
 assert.ok(!ignoredRun.some((f) => f.check === 'ds-small-text' && (f.text ?? '').includes('Kleingedrucktes')), `the run's ignore reaches shared design rules\n${audit.formatFindings(ignoredRun)}`);
+
+// The band's copy of the head buttons (TopBar, large mode) is hidden until the title collapses: Tab
+// passes it by; collapsed, it is there.
+{
+  const bar = (collapsed) => page('light', '<button type="button" id="page-btn">Neu</button>').replace('<main', `<header class="ds-topbar"${collapsed ? ' data-collapsed=""' : ''}><div class="ds-topbar__band"><div class="ds-topbar__bar"><span class="ds-topbar__title" aria-hidden="true">Titel</span><div class="ds-topbar__actions"><button type="button" id="copy">Neu</button></div></div></div></header><main`);
+  const context = await browser.newContext({ ...audit.phoneContextOptions(audit.PHONE_VIEWPORTS[1]), baseURL: ORIGIN });
+  let html = bar(false);
+  await context.route(ORIGIN + '/**', (route) => route.fulfill({ contentType: 'text/html', body: html }));
+  const p = await context.newPage();
+  await audit.openRoute(p, '/');
+  await p.keyboard.press('Tab');
+  assert.equal(await p.evaluate(() => document.activeElement?.id), 'page-btn', 'Tab skips the band copy of the head buttons before the title collapses');
+  html = bar(true);
+  await audit.openRoute(p, '/');
+  await p.keyboard.press('Tab');
+  assert.equal(await p.evaluate(() => document.activeElement?.id), 'copy', 'collapsed, the band copy takes the focus');
+  await context.close();
+}
 
 await browser.close();

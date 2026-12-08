@@ -238,15 +238,19 @@ const e = { backdropFilter: 'blur(4px)' };`)), ['raw colour', 'inline style valu
     '.c { line-height: 1.2; letter-spacing: -0.02em; inset: min(0px, calc((100% - 44px) / 2)); }',
     '.d { color: #123456; box-shadow: 0 1px 2px rgba(0,0,0,.1); }',
     '.f { transition: transform 300ms cubic-bezier(0.2, 0, 0, 1); gap: 0; }',
+    '.g { padding: 1px 3px; margin: 2px; border-radius: 2px; border-top-left-radius: 14px; }',
     '.e { width: 13px; } /* design-allow: a printed page */',
   ].join('\n');
-  const { css, changes } = convertCss(scales, input);
+  const { css, changes, kept } = convertCss(scales, input);
   const out = css.split('\n');
   assert.equal(out[0], '.a { padding: var(--ds-space-12) var(--ds-space-16); margin-top: calc(-1 * var(--ds-space-8)); font-size: var(--ds-type-16); font-weight: var(--ds-weight-semibold); z-index: var(--ds-z-above); }');
   assert.equal(out[1], '.b { width: var(--ds-size-19); height: var(--ds-size-68); border-radius: var(--ds-radius-surface); border: var(--ds-border-1) solid #ddd; transition: opacity var(--ds-duration-effects) ease; }');
   assert.equal(out[2], '.c { line-height: var(--ds-leading-snug); letter-spacing: var(--ds-tracking-title); inset: min(var(--ds-space-0), calc((100% - var(--ds-size-44)) / 2)); }');
   assert.equal(out[3], input.split('\n')[3], 'colours and shadows stay for a person');
-  assert.equal(out[5], input.split('\n')[5], 'a design-allow line stays');
+  assert.equal(out[6], input.split('\n')[6], 'a design-allow line stays');
   assert.equal(out[4], '.f { transition: transform var(--ds-duration-slow) var(--ds-ease-standard); gap: 0; }');
   assert.ok(changes.length >= 12 && changes.every((c) => c.line && c.from && c.to));
+  // No near step (1 or 3 px of spacing, a 2 or 14 px radius): the value stays and is reported
+  assert.equal(out[5], '.g { padding: 1px 3px; margin: var(--ds-space-2); border-radius: 2px; border-top-left-radius: 14px; }');
+  assert.deepEqual(kept.map((k) => `${k.line} ${k.prop} ${k.value}`), ['6 padding 1px', '6 padding 3px', '6 border-radius 2px', '6 border-top-left-radius 14px']);
 }

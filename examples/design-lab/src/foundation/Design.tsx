@@ -52,6 +52,7 @@ import {
   type Breakpoint,
   type ChartPalette,
 } from './design-core.js';
+import { createPortal } from 'react-dom';
 import { useScrollEdges } from './scroll-edges.js';
 import { useSheet, useSheetDrag } from './useSheet.js';
 import { ToastRegion } from './ToastRegion.js';
@@ -230,15 +231,32 @@ export interface GroupProps {
    *  height taken from --ds-row-estimate ('media': --ds-row-estimate-media) until it was drawn. */
   long?: boolean | 'media';
   label?: string;
+  /** The rows are a single choice (a radio group): each `Row option` is a radio with a check at
+   *  its end; arrow keys move and choose, as in a native radio group. `label` names the group. */
+  choice?: { value: string | null; onChange: (value: string) => void; label: string };
   className?: string;
 }
 
+const GroupChoice = createContext<GroupProps['choice'] | null>(null);
+
 /** A calm surface of rows (a <ul>; Row renders the <li>). Nothing in a group is a card again. */
-export function Group({ children, flush, lead40, tall, foot, long, label, className }: GroupProps) {
+export function Group({ children, flush, lead40, tall, foot, long, label, choice, className }: GroupProps) {
+  const onKeyDown = choice ? (e: ReactKeyboardEvent<HTMLUListElement>) => {
+    const step = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step) return;
+    const radios = [...e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]:not([aria-disabled="true"])')];
+    const at = radios.indexOf(document.activeElement as HTMLElement);
+    if (at < 0) return;
+    e.preventDefault();
+    const next = radios[(at + step + radios.length) % radios.length];
+    next?.focus();
+    const value = next?.dataset.value;
+    if (value != null) choice.onChange(value);
+  } : undefined;
   return (
-    <ul className={cx('ds-group', flush && 'ds-group--flush', tall && 'ds-group--60', long && 'ds-group--long', className)} aria-label={label} data-lead40={lead40 ? '' : undefined} data-media={long === 'media' ? '' : undefined}>
-      {children}
-      {foot != null && <li className="ds-group__foot">{foot}</li>}
+    <ul className={cx('ds-group', flush && 'ds-group--flush', tall && 'ds-group--60', long && 'ds-group--long', className)} aria-label={choice?.label ?? label} role={choice ? 'radiogroup' : undefined} onKeyDown={onKeyDown} data-lead40={lead40 ? '' : undefined} data-media={long === 'media' ? '' : undefined}>
+      <GroupChoice.Provider value={choice ?? null}>{children}</GroupChoice.Provider>
+      {foot != null && <li className="ds-group__foot" role={choice ? 'none' : undefined}>{foot}</li>}
     </ul>
   );
 }
@@ -351,6 +369,22 @@ export interface RowProps {
   check?: { checked: boolean; onChange: (checked: boolean) => void };
   /** A switch row: the row is a switch with the switch at the end. */
   toggle?: { checked: boolean; onChange: (checked: boolean) => void };
+  /** In a `Group choice`: this row's value; the row is a radio with a check at its end. */
+  option?: string;
+  /** A row of a multiple choice: a checkbox with the check at its end; the lead stays and a chosen
+   *  title is not struck through (a pick, not a task done). */
+  select?: { selected: boolean; onChange: (selected: boolean) => void; disabled?: boolean };
+  /** Its own round check button in the lead column (a task you tick off) while the row itself
+   *  still opens (href, onClick): two targets, the check 44 wide. `ring`: a coloured ring
+   *  (priority) around the open check. */
+  checkButton?: { done: boolean; onToggle: (done: boolean) => void; label: string; ring?: 'accent' | Tone };
+  /** Small pills in the text column under the subtitle (labels, tags). */
+  tags?: ReactNode;
+  /** A middle column from 744 on (a date, a person between the title and the value); hidden on a
+   *  phone, where the subtitle carries it. */
+  middle?: ReactNode;
+  /** `actions` under `after` instead of above it (a text first, then what to do with it). */
+  actionsLast?: boolean;
   /** Bold title and a dot before it. */
   unread?: boolean;
   /** The entry shown beside the list (SplitView): a ring on the entry, aria-current. */
@@ -380,13 +414,18 @@ export interface RowProps {
 }
 
 export function Row(props: RowProps) {
-  const { title, subtitle, subtitleWrap, external, value, valueTone, meta, metaTone, href, unread, wrap, size, metaLine, expanded, actions, after, swipe, flush, more, link, className, id, endAction, check, toggle, selected, leadAlign } = props;
-  const lead = check ? <span className="ds-check" aria-hidden="true"><Icon name="check" /></span> : props.lead;
-  const end = toggle ? <span className="ds-switch" aria-hidden="true"><span /></span> : props.end;
-  const onClick = check ? () => check.onChange(!check.checked) : toggle ? () => toggle.onChange(!toggle.checked) : props.onClick;
+  const { title, subtitle, subtitleWrap, external, value, valueTone, meta, metaTone, href, unread, wrap, size, metaLine, expanded, actions, after, swipe, flush, more, link, className, id, endAction, check, toggle, selected, leadAlign, option, select, checkButton, tags, middle, actionsLast } = props;
+  const choice = useContext(GroupChoice);
+  const radio = choice != null && option != null;
+  const chosen = radio && choice.value === option;
+  const lead = check ? <span className="ds-check" aria-hidden="true"><Icon name="check" /></span> : checkButton ? <span className="ds-checkbtn__room" aria-hidden="true" /> : props.lead;
+  const end = toggle ? <span className="ds-switch" aria-hidden="true"><span /></span>
+    : radio || select ? <span className="ds-row__pick" aria-hidden="true"><Icon name="check" /></span> : props.end;
+  const onClick = check ? () => check.onChange(!check.checked) : toggle ? () => toggle.onChange(!toggle.checked)
+    : radio ? () => choice.onChange(option) : select ? () => select.onChange(!select.selected) : props.onClick;
   const chevron = !(external && href != null) && (props.chevron ?? more === true);
   const subtitleParts = Array.isArray(subtitle) ? subtitle.filter((p) => p != null && p !== '') : subtitle != null ? [subtitle] : [];
-  const rowClass = cx('ds-row', lead == null && 'ds-row--nolead', size && `ds-row--${size}`, metaLine != null && 'ds-row--grid', unread && 'ds-row--unread', more && 'ds-row--more', leadAlign === 'start' && 'ds-row--lead-start', className);
+  const rowClass = cx('ds-row', lead == null && 'ds-row--nolead', size && `ds-row--${size}`, metaLine != null && 'ds-row--grid', unread && 'ds-row--unread', more && 'ds-row--more', leadAlign === 'start' && 'ds-row--lead-start', (radio || select) && 'ds-row--pick', middle != null && 'ds-row--middle', className);
   const content = (
     <>
       {lead != null && <span className="ds-row__lead">{lead}</span>}
@@ -398,7 +437,9 @@ export function Row(props: RowProps) {
         {subtitleParts.length > 0 && metaLine == null && (
           <span className={cx('ds-row__subtitle', subtitleWrap && 'ds-row__subtitle--wrap')}>{subtitleParts.map((p, i) => <span key={i}>{p}</span>)}</span>
         )}
+        {tags != null && <span className="ds-row__tags">{tags}</span>}
       </span>
+      {middle != null && <span className="ds-row__middle">{middle}</span>}
       {end != null ? (
         <span className="ds-row__end">{end}</span>
       ) : value != null || meta != null ? (
@@ -416,21 +457,29 @@ export function Row(props: RowProps) {
   if (href != null && link) row = link({ href, className: rowClass, children: content });
   else if (href != null) row = <a href={href} className={rowClass} id={id} onClick={onClick} aria-current={selected ? 'true' : undefined} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>{content}</a>;
   else if (check || toggle) row = <button type="button" className={rowClass} id={id} role={check ? 'checkbox' : 'switch'} aria-checked={(check ?? toggle)!.checked} onClick={onClick}>{content}</button>;
+  else if (radio) row = <button type="button" className={rowClass} id={id} role="radio" aria-checked={chosen} tabIndex={chosen || choice.value == null ? 0 : -1} data-value={option} onClick={onClick}>{content}</button>;
+  else if (select) row = <button type="button" className={rowClass} id={id} role="checkbox" aria-checked={select.selected} aria-disabled={select.disabled || undefined} onClick={select.disabled ? undefined : onClick}>{content}</button>;
   else if (onClick != null) row = <button type="button" className={rowClass} id={id} onClick={onClick} aria-expanded={expanded} aria-current={selected ? 'true' : undefined}>{content}</button>;
   else row = <div className={rowClass} id={id}>{content}</div>;
 
   const swipeRef = useRef<HTMLLIElement>(null);
   useSwipe(swipeRef, swipe);
   return (
-    <li ref={swipeRef} className={cx(flush && 'ds-li--flush', swipe && 'ds-li--swipe', endAction != null && 'ds-li--action')}>
+    <li ref={swipeRef} className={cx(flush && 'ds-li--flush', swipe && 'ds-li--swipe', endAction != null && 'ds-li--action', checkButton && 'ds-li--checkbtn')} role={choice ? 'none' : undefined}>
       {swipe?.start && swipe.start.length > 0 && <SwipeActs side="start" actions={swipe.start} />}
       {swipe?.end && swipe.end.length > 0 && <SwipeActs side="end" actions={swipe.end} />}
       {row}
+      {checkButton && (
+        <button type="button" className="ds-checkbtn" role="checkbox" aria-checked={checkButton.done} aria-label={checkButton.label} data-ring={checkButton.ring} onClick={() => checkButton.onToggle(!checkButton.done)}>
+          <span className="ds-check" aria-hidden="true"><Icon name="check" /></span>
+        </button>
+      )}
       {endAction != null && <div className="ds-row__action">{endAction}</div>}
       {(actions != null || after != null) && (
         <div className="ds-row-after">
-          {actions != null && <div className="ds-row-actions">{actions}</div>}
+          {actions != null && !actionsLast && <div className="ds-row-actions">{actions}</div>}
           {after}
+          {actions != null && actionsLast && <div className="ds-row-actions">{actions}</div>}
         </div>
       )}
     </li>
@@ -574,15 +623,25 @@ export interface SectionHeadProps {
   fold?: { open: boolean; onToggle: () => void; controls?: string };
   /** 22 instead of 16 (a page's main lists). */
   large?: boolean;
+  /** A symbol before the title, as tall as its line (the head keeps its height). */
+  icon?: IconLike;
+  /** A Status after the title ("live", "3 offen"), in the title's line: the head keeps its height
+   *  and the count stays on the title's baseline. */
+  status?: ReactNode;
+  /** A short muted line under the title ("auf deiner Merkliste"); `count` is for numbers, a
+   *  Banner for a standing note with its own surface. */
+  hint?: ReactNode;
   id?: string;
   className?: string;
 }
 
-export function SectionHead({ title, count, info, action, total, totalTone, fold, large, id, className }: SectionHeadProps) {
+export function SectionHead({ title, count, info, action, total, totalTone, fold, large, icon, status, hint, id, className }: SectionHeadProps) {
   const heading = (
     <>
+      {icon != null && renderIcon(icon, 'ds-section__icon')}
       <span>{title}</span>
       {count != null && <span className="ds-count">{count}</span>}
+      {status != null && <span className="ds-section__status">{status}</span>}
     </>
   );
   return (
@@ -602,6 +661,7 @@ export function SectionHead({ title, count, info, action, total, totalTone, fold
           {total != null && <span className="ds-section__total" data-tone={totalTone}>{total}</span>}
         </div>
       )}
+      {hint != null && <p className="ds-section__hint">{hint}</p>}
     </div>
   );
 }
@@ -758,7 +818,8 @@ export function Tabs({ items, value, onChange, label, idBase, link }: { items: T
 export interface SegmentProps<T extends string> {
   /** `disabled` greys one option out (not choosable); `testId` lands on its button as data-testid. */
   /** `count`: a number after the label, muted ("Alle 2"); part of the option's name. */
-  options: Array<{ value: T; label: ReactNode; count?: ReactNode; disabled?: boolean; testId?: string }>;
+  /** `icon`: a symbol before the word (with `stacked` above it). */
+  options: Array<{ value: T; label: ReactNode; count?: ReactNode; disabled?: boolean; testId?: string; icon?: IconLike }>;
   /** null: nothing chosen yet (no thumb, no option pressed; a yes/no question still open). */
   value: T | null;
   onChange: (value: T) => void;
@@ -772,6 +833,11 @@ export interface SegmentProps<T extends string> {
   wide?: boolean;
   /** The choice shows but cannot change (while a change is saved, for readers without the right). */
   disabled?: boolean;
+  /** Over a photo, a canvas or a map (a stage): an opaque raised track with a shadow and a tinted
+   *  thumb, so the words read (AA) on any background, light, dark or colourful. */
+  floating?: boolean;
+  /** The option's icon (20) over a 14 word, --ds-control-lg high (a format, a tool). */
+  stacked?: boolean;
   className?: string;
 }
 
@@ -806,7 +872,7 @@ function queueSegment(el: HTMLElement, index: number): void {
   if (!segmentFrame) segmentFrame = requestAnimationFrame(flushSegments);
 }
 
-export function Segment<T extends string>({ options, value, onChange, label, small, inline, wide, disabled, className }: SegmentProps<T>) {
+export function Segment<T extends string>({ options, value, onChange, label, small, inline, wide, disabled, floating, stacked, className }: SegmentProps<T>) {
   const found = options.findIndex((o) => o.value === value);
   const index = Math.max(0, found);
   const style: Vars = { '--ds-seg-n': options.length, '--ds-seg-i': index };
@@ -826,10 +892,10 @@ export function Segment<T extends string>({ options, value, onChange, label, sma
     return () => ro.disconnect();
   }, [index, options.length]);
   return (
-    <div ref={track} className={cx('ds-segment', small && 'ds-segment--sm', inline && 'ds-segment--inline', wide && 'ds-segment--wide', className)} role="group" aria-label={label} aria-disabled={disabled || undefined} data-empty={found < 0 ? '' : undefined} style={style}>
+    <div ref={track} className={cx('ds-segment', small && 'ds-segment--sm', inline && 'ds-segment--inline', wide && 'ds-segment--wide', floating && 'ds-segment--floating', stacked && 'ds-segment--stacked', className)} role="group" aria-label={label} aria-disabled={disabled || undefined} data-empty={found < 0 ? '' : undefined} style={style}>
       <span className="ds-segment__thumb" aria-hidden="true" />
       {options.map((o) => (
-        <button key={o.value} type="button" className="ds-segment__option" aria-pressed={o.value === value} disabled={disabled || o.disabled} data-value={o.value} data-testid={o.testId} onClick={() => onChange(o.value)}><span className="ds-segment__label">{o.label}{o.count != null && <> <span className="ds-segment__count">{o.count}</span></>}</span></button>
+        <button key={o.value} type="button" className="ds-segment__option" aria-pressed={o.value === value} disabled={disabled || o.disabled} data-value={o.value} data-testid={o.testId} onClick={() => onChange(o.value)}>{renderIcon(o.icon)}<span className="ds-segment__label">{o.label}{o.count != null && <> <span className="ds-segment__count">{o.count}</span></>}</span></button>
       ))}
     </div>
   );
@@ -906,19 +972,55 @@ function FieldShell({ id, label, help, error, className, children }: FieldFrame 
 export type FieldProps = FieldFrame & InputHTMLAttributes<HTMLInputElement> & {
   /** A unit inside the field's end (number fields: "CHF", "%"). */
   unit?: ReactNode;
+  /** A button at the field's end on the same line (Add, Search): a Button size="compact". */
+  action?: ReactNode;
 };
 
-export function Field({ label, help, error, unit, className, id, ...input }: FieldProps) {
+export function Field({ label, help, error, unit, action, className, id, ...input }: FieldProps) {
   const auto = useId();
   const fid = id ?? auto;
   const described = error ? `${fid}-error` : help ? `${fid}-help` : undefined;
+  const control = (
+    <div className="ds-field__control">
+      <input id={fid} aria-invalid={error ? true : undefined} aria-describedby={described} inputMode={input.type === 'number' ? 'decimal' : undefined} {...input} />
+      {unit != null && <span className="ds-field__unit" aria-hidden="true">{unit}</span>}
+    </div>
+  );
   return (
     <FieldShell id={fid} label={label} help={help} error={error} className={className}>
-      <div className="ds-field__control">
-        <input id={fid} aria-invalid={error ? true : undefined} aria-describedby={described} inputMode={input.type === 'number' ? 'decimal' : undefined} {...input} />
-        {unit != null && <span className="ds-field__unit" aria-hidden="true">{unit}</span>}
-      </div>
+      {action != null ? <div className="ds-field__line">{control}<div className="ds-field__action">{action}</div></div> : control}
     </FieldShell>
+  );
+}
+
+/** A field with an Add button on its line (a shopping item, a tag): Enter or the button adds the
+ *  trimmed text and empties the field; the button is off while the field is empty. */
+export function AddField({ label, placeholder, addLabel, onAdd, hideLabel, className }: { label: ReactNode; placeholder?: string; addLabel: string; onAdd: (text: string) => void | Promise<void>; hideLabel?: boolean; className?: string }) {
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const add = async () => {
+    const value = text.trim();
+    if (!value || busy) return;
+    setBusy(true);
+    try { await onAdd(value); setText(''); } finally { setBusy(false); }
+  };
+  return (
+    <Field label={label} placeholder={placeholder} value={text} enterKeyHint="done" className={cx(hideLabel && 'ds-field--hidelabel', className)}
+      onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void add(); } }}
+      action={<Button variant="primary" size="compact" icon="plus" busy={busy} disabled={!text.trim()} onClick={() => void add()}>{addLabel}</Button>} />
+  );
+}
+
+/** − value + on its own (out of the Slider): 44 targets, the value between them; fits a section
+ *  head's action or a row's end. `text` writes the value ("3 Portionen"). */
+export function Stepper({ value, min = -Infinity, max = Infinity, step = 1, onChange, label, text, less, more, disabled, className }: { value: number; min?: number; max?: number; step?: number; onChange: (value: number) => void; label: string; text?: (value: number) => ReactNode; less: string; more: string; disabled?: boolean; className?: string }) {
+  const set = (v: number) => onChange(snapValue(v, Number.isFinite(min) ? min : v, Number.isFinite(max) ? max : v, step));
+  return (
+    <div className={cx('ds-stepper', className)} role="group" aria-label={label}>
+      <button type="button" className="ds-slider-field__step" aria-label={less} disabled={disabled || value <= min} onClick={() => set(value - step)}><Icon name="minus" /></button>
+      <output className="ds-stepper__value" aria-live="polite">{text ? text(value) : value}</output>
+      <button type="button" className="ds-slider-field__step" aria-label={more} disabled={disabled || value >= max} onClick={() => set(value + step)}><Icon name="plus" /></button>
+    </div>
   );
 }
 
@@ -986,7 +1088,23 @@ export interface ChoiceCard<T extends string> {
  *  columns, arrow keys move the choice, the chosen tile tinted with a check. `ratio` sets the
  *  picture's shape (default 1, square). `dense`: many small pictures (24 emojis, 8 colours) as
  *  many tiles a row as fit, each a finger wide (48), the label read out but not shown. */
-export function ChoiceCards<T extends string>({ label, options, value, onChange, columns = 3, ratio, dense, className }: { label: string; options: ChoiceCard<T>[]; value: T | null; onChange: (value: T) => void; columns?: 2 | 3 | 4; ratio?: number; dense?: boolean; className?: string }) {
+export type ChoiceCardsProps<T extends string> = {
+  label: string; options: ChoiceCard<T>[]; value: T | null; columns?: 2 | 3 | 4; ratio?: number;
+  /** Many small pictures, the word read out only (48 a tile). */
+  dense?: boolean;
+  /** Small tiles (64) with the word shown: four short choices ("2 Min", "1 Std") in a phone sheet. */
+  compact?: boolean;
+  className?: string;
+} & (
+  /** A second tap on the chosen tile clears the choice (value null): an optional answer. */
+  | { allowEmpty: true; onChange: (value: T | null) => void }
+  | { allowEmpty?: false; onChange: (value: T) => void }
+);
+
+export function ChoiceCards<T extends string>(props: ChoiceCardsProps<T>) {
+  const { label, options, value, columns = 3, ratio, dense, compact, className } = props;
+  const onChange = props.onChange as (value: T | null) => void;
+  const tap = (v: T) => onChange(props.allowEmpty && v === value ? null : v);
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
   const enabled = options.map((o, i) => (o.disabled ? -1 : i)).filter((i) => i >= 0);
   const current = options.findIndex((o) => o.value === value);
@@ -1001,10 +1119,10 @@ export function ChoiceCards<T extends string>({ label, options, value, onChange,
   };
   const style: Vars = { '--ds-choice-cols': columns, ...(ratio ? { '--ds-choice-ratio': ratio } : {}) };
   return (
-    <div className={cx('ds-choices', dense && 'ds-choices--dense', className)} role="radiogroup" aria-label={label} style={style}>
+    <div className={cx('ds-choices', dense && 'ds-choices--dense', compact && 'ds-choices--compact', className)} role="radiogroup" aria-label={label} style={style}>
       {options.map((o, i) => (
         <button key={o.value} ref={(el) => { refs.current[i] = el; }} type="button" role="radio" className="ds-choice" aria-checked={o.value === value} disabled={o.disabled} tabIndex={i === focusable ? 0 : -1} data-value={o.value}
-          onClick={() => onChange(o.value)}
+          onClick={() => tap(o.value)}
           onKeyDown={(e) => {
             const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
             if (step) { e.preventDefault(); move(i, step); }
@@ -1227,14 +1345,17 @@ export function ButtonLink({ variant = 'secondary', size, block, icon, className
 }
 
 type TextActionOwn = { icon?: IconLike; muted?: boolean; inline?: boolean; className?: string; children: ReactNode; href?: string;
+  /** Long words (an address, a file name) wrap at their spaces instead of shortening; the target
+   *  stays 44 high (in a KeyValue value it wraps by itself). */
+  wrap?: boolean;
   /** With `href`: opens in a new tab (target=_blank, rel=noopener noreferrer) with a small arrow after the words. */
   external?: boolean; target?: string; rel?: string };
 
 /** A text button in the brand colour (a link with `href`). Takes a button's attributes (disabled,
  *  type="submit", form, aria-*) and a ref (an anchor for a sheet or a menu): any element ref
  *  (`useRef<HTMLButtonElement>()` too). */
-export const TextAction = forwardRef<HTMLElement, TextActionOwn & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'>>(function TextAction({ icon, muted, inline, className, children, href, onClick, type = 'button', external, target, rel, ...rest }, ref) {
-  const cls = cx('ds-textaction', muted && 'ds-textaction--muted', inline && 'ds-textaction--inline', className);
+export const TextAction = forwardRef<HTMLElement, TextActionOwn & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'>>(function TextAction({ icon, muted, inline, wrap, className, children, href, onClick, type = 'button', external, target, rel, ...rest }, ref) {
+  const cls = cx('ds-textaction', muted && 'ds-textaction--muted', inline && 'ds-textaction--inline', wrap && 'ds-textaction--wrap', className);
   const inner = <>{renderIcon(icon)}<span>{children}</span>{external && href != null && <Icon name="arrowUpRight" className="ds-textaction__ext" />}</>;
   if (href != null) {
     return <a ref={ref as Ref<HTMLAnchorElement>} className={cls} href={href} target={target ?? (external ? '_blank' : undefined)} rel={rel ?? (external ? 'noopener noreferrer' : undefined)} onClick={onClick as unknown as MouseEventHandler<HTMLAnchorElement>} {...(rest as AnchorHTMLAttributes<HTMLAnchorElement>)}>{inner}</a>;
@@ -1255,6 +1376,23 @@ export const IconButton = forwardRef<HTMLButtonElement, Omit<ButtonHTMLAttribute
     );
   },
 );
+
+/**
+ * A button that switches something on or off (a layer, a mode on a stage: "Möbliert", "Leitungen"):
+ * `role="switch"` with `aria-checked`, the switch drawn at its end, the whole surface the target.
+ * The state reads from the switch, never from the button's variant alone. `floating`: on a photo, a
+ * canvas or a map (an opaque raised surface with a shadow, like Segment floating). For a setting in
+ * a list use `Row toggle` or `SettingRow kind="switch"`.
+ */
+export function SwitchButton({ checked, onChange, children, icon, floating, size, disabled, className, ...rest }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onChange' | 'role' | 'children'> & { checked: boolean; onChange: (checked: boolean) => void; children: ReactNode; icon?: IconLike; floating?: boolean; size?: 'compact' | 'small' }) {
+  return (
+    <button type="button" role="switch" aria-checked={checked} disabled={disabled} className={cx('ds-btn', 'ds-btn--secondary', 'ds-btn--switch', size && `ds-btn--${size}`, floating && 'ds-float', className)} onClick={() => onChange(!checked)} {...rest}>
+      {renderIcon(icon)}
+      <span className="ds-btn__label">{children}</span>
+      <span className="ds-switch" aria-hidden="true"><span /></span>
+    </button>
+  );
+}
 
 /** The close button of sheets and panels: a filled round IconButton with ×. */
 export function CloseButton({ label, onClick, className }: { label: string; onClick: () => void; className?: string }) {
@@ -1319,16 +1457,29 @@ export function Stamp({ tone, children }: { tone?: 'accent' | Tone; children: Re
 
 // ================================================================ Figures
 
-export interface StatItem { label: ReactNode; value: ReactNode; tone?: Tone; delta?: ReactNode; deltaTone?: Tone }
+export interface StatItem {
+  label: ReactNode; value: ReactNode; tone?: Tone; delta?: ReactNode; deltaTone?: Tone;
+  /** The figure opens its list (the whole figure is the link, 44 high at least). */
+  href?: string; onClick?: () => void;
+  /** A muted line under the label ("seit 1. Januar", "von 12"). */
+  context?: ReactNode;
+}
 
-export function StatBand({ items, hero, className }: { items: StatItem[]; hero?: boolean; className?: string }) {
+/** Figures side by side, parted by hairlines; a figure that wraps to the next line starts without
+ *  a line before it and on the same edge as the first. `inline`: value and label on one line (a
+ *  compact band in a panel or a stage). */
+export function StatBand({ items, hero, inline, className, link }: { items: StatItem[]; hero?: boolean; inline?: boolean; className?: string; link?: TabsLink }) {
   return (
-    <dl className={cx('ds-stats', hero && 'ds-stats--hero', className)}>
+    <dl className={cx('ds-stats', hero && 'ds-stats--hero', inline && 'ds-stats--inline', className)}>
       {items.map((s, i) => (
-        <div key={i} className="ds-stat">
-          <dt className="ds-stat__label">{s.label}</dt>
+        <div key={i} className={cx('ds-stat', (s.href != null || s.onClick != null) && 'ds-stat--link')}>
+          <dt className="ds-stat__label">
+            {s.href != null ? (link ? link({ href: s.href, className: 'ds-stat__hit', children: s.label, onClick: s.onClick }) : <a href={s.href} className="ds-stat__hit" onClick={s.onClick}>{s.label}</a>)
+              : s.onClick != null ? <button type="button" className="ds-stat__hit" onClick={s.onClick}>{s.label}</button> : s.label}
+          </dt>
           <dd className="ds-stat__value" data-tone={s.tone}>{s.value}</dd>
           {s.delta != null && <dd className={cx('ds-stat__delta', s.deltaTone && `ds-tone-${s.deltaTone}`)}>{s.delta}</dd>}
+          {s.context != null && <dd className="ds-stat__context">{s.context}</dd>}
         </div>
       ))}
     </dl>
@@ -1385,9 +1536,10 @@ export interface KeyValueItem {
   href?: string;
 }
 
-export function KeyValue({ items, label, className }: { items: KeyValueItem[]; label?: string; className?: string }) {
+/** `dense`: rows 44 high (the target) with a 14 label, for facts in a panel or a narrow column. */
+export function KeyValue({ items, label, dense, className }: { items: KeyValueItem[]; label?: string; dense?: boolean; className?: string }) {
   return (
-    <div className={cx('ds-kv', className)} role={label ? 'group' : undefined} aria-label={label}>
+    <div className={cx('ds-kv', dense && 'ds-kv--dense', className)} role={label ? 'group' : undefined} aria-label={label}>
       {items.map((it, i) => {
         const cls = cx('ds-kv__row', it.stack && 'ds-kv__row--stack');
         const inner = (
@@ -1503,14 +1655,22 @@ export interface MenuItem {
   /** negative for a destructive entry (red, at the end). */
   tone?: 'negative';
   disabled?: boolean;
+  /** A choice in the menu (sort by, show as): a check before the chosen entry, read out as a
+   *  menuitemradio. Leave undefined for a plain action. */
+  checked?: boolean;
   onSelect: () => void;
 }
+
+/** A group of entries with an optional title (a short muted line over it: "Sortieren nach"). */
+export interface MenuSection { title?: string; items: MenuItem[] }
 
 export interface ContextMenuProps {
   /** The menu button's accessible name ("More actions for …"). */
   label: string;
-  /** Groups of entries, separated by a line. */
-  groups: MenuItem[][];
+  /** Groups of entries, separated by a line (or `sections` with titles). */
+  groups?: MenuItem[][];
+  /** Groups with a title each; replaces `groups`. */
+  sections?: MenuSection[];
   /** Also open on long press, right click and Shift+F10 / the menu key on this element. */
   target?: RefObject<HTMLElement | null>;
   /** The button's content (default: the ellipsis icon). */
@@ -1522,7 +1682,9 @@ export interface ContextMenuProps {
  * A menu at a ⋯ button (and optionally on long press of a row): entries 44 high, groups with a
  * line, a destructive entry in red; arrows, Home, End, Escape; focus returns to the button.
  */
-export function ContextMenu({ label, groups, target, trigger, className }: ContextMenuProps) {
+export function ContextMenu({ label, groups = [], sections, target, trigger, className }: ContextMenuProps) {
+  const parts: MenuSection[] = sections ?? groups.map((items) => ({ items }));
+  const ITEM = '[role="menuitem"], [role="menuitemradio"]';
   const btn = useRef<HTMLButtonElement>(null);
   const pop = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -1538,7 +1700,7 @@ export function ContextMenu({ label, groups, target, trigger, className }: Conte
     const toggle = (e: Event) => {
       const now = (e as ToggleEvent).newState === 'open';
       setOpen(now);
-      if (now) requestAnimationFrame(() => p.querySelector<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])')?.focus());
+      if (now) requestAnimationFrame(() => p.querySelector<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"]), [role="menuitemradio"]:not([aria-disabled="true"])')?.focus());
     };
     p.addEventListener('toggle', toggle);
     return () => p.removeEventListener('toggle', toggle);
@@ -1577,7 +1739,7 @@ export function ContextMenu({ label, groups, target, trigger, className }: Conte
     btn.current?.focus();
   };
   const onKey = (e: ReactKeyboardEvent) => {
-    const items = [...(pop.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])') ?? [])];
+    const items = [...(pop.current?.querySelectorAll<HTMLElement>(ITEM.split(', ').map((r) => `${r}:not([aria-disabled="true"])`).join(', ')) ?? [])];
     const i = items.indexOf(document.activeElement as HTMLElement);
     const next = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 : null;
     if (e.key === 'Escape') { e.preventDefault(); close(); return; }
@@ -1592,10 +1754,12 @@ export function ContextMenu({ label, groups, target, trigger, className }: Conte
         {trigger ?? <Icon name="ellipsis" />}
       </button>
       <div ref={pop} id={id} className="ds-menu" popover="auto" role="menu" aria-label={label} onKeyDown={onKey}>
-        {groups.map((g, gi) => (
-          <div key={gi} className="ds-menu__group" role="group">
-            {g.map((it) => (
-              <button key={it.label} type="button" role="menuitem" className="ds-menu__item" data-tone={it.tone} aria-disabled={it.disabled || undefined} tabIndex={-1} onClick={() => { close(); it.onSelect(); }}>
+        {parts.map((g, gi) => (
+          <div key={gi} className="ds-menu__group" role="group" aria-label={g.title}>
+            {g.title != null && <div className="ds-menu__title" aria-hidden="true">{g.title}</div>}
+            {g.items.map((it) => (
+              <button key={it.label} type="button" role={it.checked != null ? 'menuitemradio' : 'menuitem'} aria-checked={it.checked} className={cx('ds-menu__item', it.checked != null && 'ds-menu__item--pick')} data-tone={it.tone} aria-disabled={it.disabled || undefined} tabIndex={-1} onClick={() => { close(); it.onSelect(); }}>
+                {it.checked != null && <Icon name="check" className="ds-menu__check" />}
                 <span>{it.label}</span>
                 {renderIcon(it.icon)}
               </button>
@@ -1604,6 +1768,45 @@ export function ContextMenu({ label, groups, target, trigger, className }: Conte
         ))}
       </div>
     </>
+  );
+}
+
+// ================================================================ Stage and inspector
+
+/**
+ * A stage: a photo, a canvas, a map or a 3D view that fills its box, with controls floating on it
+ * (Segment floating, SwitchButton floating, `.ds-float`) and an Inspector. Positions its children.
+ */
+export function Stage({ children, label, className }: { children: ReactNode; label?: string; className?: string }) {
+  return <div className={cx('ds-stage', className)} role={label ? 'region' : undefined} aria-label={label}>{children}</div>;
+}
+
+/** Controls floating on a stage, at a corner or an edge; they wrap and never cover each other. */
+export function StageControls({ children, place = 'top', className }: { children: ReactNode; place?: 'top' | 'bottom' | 'top-end' | 'bottom-end'; className?: string }) {
+  return <div className={cx('ds-stage__controls', `ds-stage__controls--${place}`, className)}>{children}</div>;
+}
+
+/**
+ * The details of what is chosen on a stage, beside it, not modal: no scrim, no focus trap, the
+ * stage stays usable. On a phone it lies at the bottom (at most half the height, a grab line);
+ * from 900 on it floats as a card at the stage's right, --ds-inspector-width wide. Escape inside
+ * closes it.
+ */
+export function Inspector({ open, onClose, title, subtitle, closeLabel, children, className }: { open: boolean; onClose: () => void; title: ReactNode; subtitle?: ReactNode; closeLabel: string; children: ReactNode; className?: string }) {
+  const titleId = useId();
+  if (!open) return null;
+  return (
+    <aside className={cx('ds-inspector', className)} aria-labelledby={titleId} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}>
+      <div className="ds-inspector__grab" aria-hidden="true" />
+      <div className="ds-inspector__head">
+        <div className="ds-inspector__titles">
+          <h2 id={titleId} className="ds-inspector__title">{title}</h2>
+          {subtitle != null && <p className="ds-inspector__sub">{subtitle}</p>}
+        </div>
+        <CloseButton label={closeLabel} onClick={onClose} />
+      </div>
+      <div className="ds-inspector__body">{children}</div>
+    </aside>
   );
 }
 
@@ -1695,7 +1898,8 @@ export function Sheet({ open, onClose, title, closeLabel, tall, children, foot, 
   );
 }
 
-export interface ListOption { value: string; label: ReactNode; count?: ReactNode }
+/** `hint`: a muted line under the label (what the option does), `count` a number at the end. */
+export interface ListOption { value: string; label: ReactNode; count?: ReactNode; hint?: ReactNode }
 
 /** A choice as a sheet: one (closes on pick) or many (a done button in the foot). */
 export function ListSheet({ open, onClose, title, closeLabel, options, value, onChange, multiple, doneLabel }: {
@@ -1715,7 +1919,7 @@ export function ListSheet({ open, onClose, title, closeLabel, options, value, on
       <div className="ds-group" role="listbox" aria-labelledby={titleId} aria-multiselectable={multiple || undefined}>
         {options.map((o) => (
           <button key={o.value} type="button" role="option" className="ds-option" aria-selected={selected.has(o.value)} onClick={() => pick(o.value)}>
-            <span className="ds-option__label">{o.label}</span>
+            {o.hint != null ? <span className="ds-option__text"><span className="ds-option__label">{o.label}</span><span className="ds-option__hint">{o.hint}</span></span> : <span className="ds-option__label">{o.label}</span>}
             {o.count != null && <span className="ds-option__count">{o.count}</span>}
             <Icon name="check" className="ds-option__check" />
           </button>
@@ -1985,11 +2189,118 @@ export function Table<R>({ columns, rows, rowKey, label, onRow, className }: { c
 /** List and detail side by side from the split breakpoint; below it the list alone, or the detail
  *  alone when `detailOnly` (the app's route opened one entry). `narrow`: a 380 list and the detail
  *  (mail, documents); `wide`: 1fr to 1.12fr for rich rows (Omni inbox). */
-export function SplitView({ list, detail, detailOnly, label, variant = 'narrow', className }: { list: ReactNode; detail: ReactNode; detailOnly?: boolean; label?: string; variant?: 'narrow' | 'wide'; className?: string }) {
+/** `detailScroll`: from the split on, the detail scrolls in its own box (as high as the window
+ *  below the sticky edge) beside a long list, for long reading views; `detailFoot` stays at its
+ *  bottom (the actions on what is read). Below the split the detail is a page as before, the foot
+ *  after it. */
+export function SplitView({ list, detail, detailOnly, label, variant = 'narrow', detailScroll, detailFoot, className }: { list: ReactNode; detail: ReactNode; detailOnly?: boolean; label?: string; variant?: 'narrow' | 'wide'; detailScroll?: boolean; detailFoot?: ReactNode; className?: string }) {
   return (
-    <div className={cx('ds-split', variant === 'wide' && 'ds-split--wide', className)}>
+    <div className={cx('ds-split', variant === 'wide' && 'ds-split--wide', detailScroll && 'ds-split--scroll', className)}>
       <div className="ds-split__list">{list}</div>
-      <section className="ds-split__detail" aria-label={label} data-alone={detailOnly ? '' : undefined}>{detail}</section>
+      <section className="ds-split__detail" aria-label={label} data-alone={detailOnly ? '' : undefined}>
+        {detailScroll || detailFoot != null ? <><div className="ds-split__scroll">{detail}</div>{detailFoot != null && <div className="ds-split__foot">{detailFoot}</div>}</> : detail}
+      </section>
+    </div>
+  );
+}
+
+// ================================================================ Media tiles, shelf, lightbox
+
+export interface MediaTileProps {
+  /** The picture (an <img>, a cover); `ratio` its shape (1 square, 16/9, 2/3 a poster). */
+  art: ReactNode;
+  title: ReactNode;
+  subtitle?: ReactNode;
+  ratio?: number;
+  /** A round picture (a person, an artist). */
+  round?: boolean;
+  /** A small mark on the picture's corner (a count, "neu"): text, on its own surface. */
+  badge?: ReactNode;
+  href?: string;
+  onClick?: () => void;
+  link?: TabsLink;
+  className?: string;
+}
+
+/** A picture with its title under it (an album, a book, a film): a link or a button as a whole. */
+export function MediaTile({ art, title, subtitle, ratio, round, badge, href, onClick, link, className }: MediaTileProps) {
+  const style: Vars | undefined = ratio ? { '--ds-media-ratio': ratio } : undefined;
+  const inner = (
+    <>
+      <span className={cx('ds-media__art', round && 'ds-media__art--round')} style={style}>{art}{badge != null && <span className="ds-media__badge">{badge}</span>}</span>
+      <span className="ds-media__title">{title}</span>
+      {subtitle != null && <span className="ds-media__sub">{subtitle}</span>}
+    </>
+  );
+  const cls = cx('ds-media', className);
+  if (href != null) return link ? <>{link({ href, className: cls, children: inner, onClick })}</> : <a href={href} className={cls} onClick={onClick}>{inner}</a>;
+  if (onClick) return <button type="button" className={cls} onClick={onClick}>{inner}</button>;
+  return <div className={cls}>{inner}</div>;
+}
+
+/** A row of media tiles that scrolls sideways (edge fade, snap), under its section head. */
+export function Shelf({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLUListElement>(null);
+  useScrollEdges(ref);
+  return <ul ref={ref} className={cx('ds-shelf', 'edge-fade', className)} aria-label={label}>{Children.map(children, (c) => (c == null ? null : <li>{c}</li>))}</ul>;
+}
+
+/** Media tiles in as many columns as fit (--ds-media-tile-min). */
+export function TileGrid({ label, children, className }: { label?: string; children: ReactNode; className?: string }) {
+  return <ul className={cx('ds-tilegrid', className)} aria-label={label}>{Children.map(children, (c) => (c == null ? null : <li>{c}</li>))}</ul>;
+}
+
+/** A picture large over the page (a modal <dialog>: top layer, Escape and a tap outside close,
+ *  focus returns). `caption` under it. */
+export function Lightbox({ open, onClose, src, alt, caption, closeLabel, className }: { open: boolean; onClose: () => void; src: string; alt: string; caption?: ReactNode; closeLabel: string; className?: string }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!open || !dialog) return;
+    const back = document.activeElement as HTMLElement | null;
+    if (!dialog.open) { if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', ''); }
+    const cancel = (e: Event) => { e.preventDefault(); onClose(); };
+    dialog.addEventListener('cancel', cancel);
+    return () => {
+      dialog.removeEventListener('cancel', cancel);
+      if (dialog.open) { if (typeof dialog.close === 'function') dialog.close(); else dialog.removeAttribute('open'); }
+      back?.focus?.({ preventScroll: true });
+    };
+  }, [open, onClose]);
+  if (!open) return null;
+  return createPortal(
+    <dialog ref={ref} className={cx('ds-lightbox', className)} aria-label={alt} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <CloseButton label={closeLabel} onClick={onClose} className="ds-lightbox__close" />
+      <figure className="ds-lightbox__figure" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+        <img src={src} alt={alt} />
+        {caption != null && <figcaption>{caption}</figcaption>}
+      </figure>
+    </dialog>,
+    document.body,
+  );
+}
+
+export interface ActionTile {
+  id: string;
+  title: ReactNode;
+  /** The figures of the template ("420 kcal · 32 g"), a muted line under the title. */
+  numbers?: ReactNode;
+  icon?: IconLike;
+  disabled?: boolean;
+}
+
+/** One-tap entries from templates (a usual meal, a usual booking): tiles that are buttons, not a
+ *  choice; a tap runs `onSelect` at once (arrow keys never enter anything). No picture needed. */
+export function ActionTiles({ label, items, onSelect, className }: { label: string; items: ActionTile[]; onSelect: (id: string) => void; className?: string }) {
+  return (
+    <div className={cx('ds-actiontiles', className)} role="group" aria-label={label}>
+      {items.map((it) => (
+        <button key={it.id} type="button" className="ds-actiontile" disabled={it.disabled} data-value={it.id} onClick={() => onSelect(it.id)}>
+          {it.icon != null && renderIcon(it.icon, 'ds-actiontile__icon')}
+          <span className="ds-actiontile__title">{it.title}</span>
+          {it.numbers != null && <span className="ds-actiontile__numbers">{it.numbers}</span>}
+        </button>
+      ))}
     </div>
   );
 }
@@ -2081,8 +2392,12 @@ export function Stacks({ children, className, label }: { children: ReactNode; cl
  *  one column at the reading measure. Groups in this order: the person (photo, name, account),
  *  general (language, appearance), the app's own switches and choices, connections, pages below.
  *  The profile menu keeps at most two quick switches and one entry to this page. */
+/** The settings page's column. It marks its shell (`data-ds-page="form"`), so head and column
+ *  stand together in the middle of a wide screen, as `.ds-page--form` does for a form page. */
 export function SettingsPage({ children, label, className }: { children: ReactNode; label?: string; className?: string }) {
-  return <div className={cx('ds-settings', className)} role={label ? 'group' : undefined} aria-label={label}>{children}</div>;
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => markAncestor(ref.current, '.app-shell', 'data-ds-page', 'form'), []);
+  return <div ref={ref} className={cx('ds-settings', className)} role={label ? 'group' : undefined} aria-label={label}>{children}</div>;
 }
 
 /** One group of settings: a section head over its rows, an optional note under the box. */

@@ -20,6 +20,8 @@ function installStandIn() {
   window.fetch = async (input, init) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
     if (!url.startsWith(BASE)) return real(input, init);
+    // ?me=fail: the person does not load (the settings page shows its error with a retry)
+    if (new URLSearchParams(location.search).get('me') === 'fail' && !init?.method) return new Response('{}', { status: 503 });
     if (url.endsWith('/settings') && init?.method === 'PUT') stored = JSON.parse(String(init.body));
     const body = url.endsWith('/settings') ? stored : {
       id: 'demo', name: 'Sam Lee', group: 'demo', // a long address: the person row keeps it beside the photo (cut, never over it)

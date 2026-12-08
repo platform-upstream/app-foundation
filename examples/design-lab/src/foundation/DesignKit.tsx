@@ -15,7 +15,8 @@ import {
   Amount, Badge, Button, Chip, ChipRow, ContextMenu, DayHead, Disclosure, DisclosureGroup, EmptyState, Field, Group, Hero, Icon, IconChip, InfoTip,
   Initials, KeyValue, KiPlace, ListSheet, MonthHead, Progress, Row, Search, SectionHead, Segment, SelectField, SkeletonGroup,
   Slider, Spark, Stamp, StatBand, Status, SuggestCard, Tabs, TextAction, useStoredToggle, type ChipColor,
-  useChartPalette,
+  useChartPalette, SwitchButton, Stage, StageControls, Inspector, ChoiceCards, AddField, Stepper, MediaTile, Shelf, TileGrid,
+  Lightbox, ActionTiles,
 } from './Design.js';
 import { LargeTitle } from './DesignShell.js';
 
@@ -118,6 +119,126 @@ function Sample({ busy }: { busy: boolean }) {
   );
 }
 
+// ---------------------------------------------------------------- New in v1.24
+
+/** Drawn backgrounds for the stage demo: light, dark and colourful, so the floating controls
+ *  prove their contrast on each (the words stay ≥ 4.5:1 on their own opaque track). */
+function StageArt({ kind }: { kind: 'light' | 'dark' | 'bunt' }) {
+  return (
+    <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      {kind === 'light' && (
+        <>
+          <rect width="400" height="240" style={{ fill: 'var(--ds-gray-50)' }} />
+          <ellipse cx="90" cy="70" rx="80" ry="28" style={{ fill: 'var(--ds-gray-0)' }} />
+          <ellipse cx="300" cy="50" rx="70" ry="22" style={{ fill: 'var(--ds-gray-0)' }} />
+          <rect y="170" width="400" height="70" style={{ fill: 'var(--ds-gray-200)' }} />
+        </>
+      )}
+      {kind === 'dark' && (
+        <>
+          <rect width="400" height="240" style={{ fill: 'var(--ds-gray-900)' }} />
+          <circle cx="60" cy="40" r="2" style={{ fill: 'var(--ds-gray-450)' }} /><circle cx="210" cy="30" r="2" style={{ fill: 'var(--ds-gray-450)' }} /><circle cx="340" cy="70" r="2" style={{ fill: 'var(--ds-gray-450)' }} />
+          <rect y="180" width="400" height="60" style={{ fill: 'var(--ds-gray-850)' }} />
+        </>
+      )}
+      {kind === 'bunt' && SERIES.slice(0, 6).map((t) => `var(${t})`).map((c, i) => (
+        <rect key={c} x={i * 70 - 40} y="-40" width="70" height="340" style={{ fill: c }} transform="rotate(18 200 120)" />
+      ))}
+    </svg>
+  );
+}
+
+function StageDemo({ kind, label }: { kind: 'light' | 'dark' | 'bunt'; label: string }) {
+  const [floor, setFloor] = useState('eg');
+  const [light, setLight] = useState(kind !== 'dark');
+  const [open, setOpen] = useState(false);
+  return (
+    <Stage label={label} className="ds-kit-stage">
+      <StageArt kind={kind} />
+      <StageControls place="top">
+        <Segment floating label={`Ansicht ${label}`} value={floor} onChange={setFloor} options={[{ value: 'eg', label: 'EG' }, { value: 'ug', label: 'UG' }, { value: '3d', label: '3D', icon: 'grid' }]} />
+      </StageControls>
+      <StageControls place="bottom">
+        <SwitchButton floating checked={light} onChange={setLight} icon="sun">Licht</SwitchButton>
+        <button type="button" className="ds-float ds-btn ds-btn--compact" onClick={() => setOpen(true)}>Details</button>
+      </StageControls>
+      <Inspector open={open} onClose={() => setOpen(false)} title="Küche" subtitle="Aktor 1.1.4" closeLabel="Schliessen">
+        <KeyValue dense items={[{ label: 'Stromkreis', value: 'F12' }, { label: 'Kabel', value: 'NYM 3×1.5' }]} />
+      </Inspector>
+    </Stage>
+  );
+}
+
+function NewIn124() {
+  const [view, setView] = useState<string | null>('liste');
+  const [picks, setPicks] = useState<string[]>(['milch']);
+  const [done, setDone] = useState(false);
+  const [notify, setNotify] = useState(true);
+  const [mins, setMins] = useState<'2' | '10' | '60' | null>('10');
+  const [count, setCount] = useState(4);
+  const [items, setItems] = useState<string[]>(['Brot']);
+  const [sheet, setSheet] = useState(false);
+  const [sheetValue, setSheetValue] = useState('a');
+  const [sort, setSort] = useState('neu');
+  const [shown, setShown] = useState(false);
+  const toggle = (v: string) => setPicks((ps) => (ps.includes(v) ? ps.filter((x) => x !== v) : [...ps, v]));
+  return (
+    <section aria-label="Neu in v1.24">
+      <H>Neu in v1.24: schwebende Bedienung auf Bild und Canvas</H>
+      <div className="ds-kit-stages">
+        <StageDemo kind="light" label="Bühne hell" />
+        <StageDemo kind="dark" label="Bühne dunkel" />
+        <StageDemo kind="bunt" label="Bühne bunt" />
+      </div>
+
+      <H>Neu in v1.24: Auswahl, Zeilen, Köpfe</H>
+      <SectionHead title="Ansicht" icon="sliders" status={<Status tone="positive">live</Status>} hint="Eine Wahl in der Gruppe, Pfeiltasten wechseln" />
+      <Group choice={{ value: view, onChange: setView, label: 'Ansicht' }}>
+        <Row option="liste" title="Liste" subtitle="Zeilen untereinander" />
+        <Row option="kacheln" title="Kacheln" subtitle="Bilder im Raster" />
+      </Group>
+      <SectionHead title="Einkauf" count={String(picks.length)} hint="Mehrfachwahl: der Haken am Ende" />
+      <Group>
+        {([['milch', 'Milch'], ['eier', 'Eier'], ['brot', 'Brot']] as const).map(([v, l]) => (
+          <Row key={v} lead={<IconChip icon="basket" color={3} />} title={l} select={{ selected: picks.includes(v), onChange: () => toggle(v) }} />
+        ))}
+      </Group>
+      <Group>
+        <Row title="Steuererklärung" subtitle="bis 31. März" checkButton={{ done, onToggle: setDone, label: 'Steuererklärung erledigt', ring: 'warning' }} tags={<><Stamp>Familie</Stamp><Stamp tone="warning">Frist</Stamp></>} middle="31. März" value="hoch" href="#" />
+        <Row title="Mitteilungen" subtitle="SwitchButton als Knopf" end={<SwitchButton checked={notify} onChange={setNotify} size="compact">Ein</SwitchButton>} />
+      </Group>
+
+      <H>Neu in v1.24: Zahlen, Eingaben, Menüs</H>
+      <div className="ds-stack">
+        <StatBand inline items={[{ label: 'offen', value: '4', href: '#' }, { label: 'heute', value: '2', context: 'seit 8 Uhr' }, { label: 'überfällig', value: '1', tone: 'negative' }]} />
+        <KeyValue dense items={[{ label: 'Gerät', value: 'Küche' }, { label: 'Kanal', value: 'A3' }, { label: 'Sicherung', value: 'F12' }]} />
+        <ChoiceCards compact allowEmpty label="Erinnern" value={mins} onChange={setMins} columns={4} options={[{ value: '2', art: <Icon name="timer" />, label: '2 Min' }, { value: '10', art: <Icon name="timer" />, label: '10 Min' }, { value: '60', art: <Icon name="clock" />, label: '1 Std' }]} />
+        <Stepper label="Portionen" value={count} min={1} max={12} onChange={setCount} less="Eine Portion weniger" more="Eine Portion mehr" text={(v) => `${v} Portionen`} />
+        <AddField label="Neuer Eintrag" placeholder="Was fehlt?" addLabel="Hinzufügen" onAdd={(t) => setItems((xs) => [...xs, t])} />
+        <p className="ds-kit-note">{items.join(' · ')}</p>
+        <div className="ds-actions--row">
+          <Button variant="secondary" size="compact" onClick={() => setSheet(true)}>Liste mit Unterzeile</Button>
+          <ContextMenu label="Sortieren" sections={[{ title: 'Sortieren nach', items: [{ label: 'Neueste', checked: sort === 'neu', onSelect: () => setSort('neu') }, { label: 'Name', checked: sort === 'name', onSelect: () => setSort('name') }] }, { items: [{ label: 'Löschen', icon: 'trash', tone: 'negative', onSelect: () => toast('Gelöscht') }] }]} />
+          <Button variant="secondary" size="compact" onClick={() => toast('Gespeichert', { detail: '3 Einträge, eben jetzt' })}>Toast mit Detail</Button>
+        </div>
+        <ListSheet open={sheet} onClose={() => setSheet(false)} title="Konto" closeLabel="Schliessen" value={sheetValue} onChange={(v) => { setSheetValue(v as string); setSheet(false); }} options={[{ value: 'a', label: 'Privat', hint: 'Lohnkonto, Karte' }, { value: 'b', label: 'Gemeinsam', hint: 'Haushalt, 2 Personen' }]} />
+      </div>
+
+      <H>Neu in v1.24: Bilder, Regale, Vorlagen</H>
+      <Shelf label="Zuletzt gehört">
+        {['Herbst', 'Nacht', 'Meer', 'Wald', 'Stadt'].map((t, i) => (
+          <MediaTile key={t} art={<span className="ds-kit-art" style={{ background: `var(${SERIES[i % 8]})` }} />} title={t} subtitle="Album" badge={i === 0 ? 'neu' : undefined} onClick={() => setShown(true)} />
+        ))}
+      </Shelf>
+      <TileGrid label="Personen">
+        {['Anna', 'Ben', 'Cleo'].map((t, i) => <MediaTile key={t} round art={<span className="ds-kit-art" style={{ background: `var(${SERIES[i + 3]})` }} />} title={t} />)}
+      </TileGrid>
+      <ActionTiles label="Übliche Mahlzeiten" onSelect={(id) => toast(`Eingetragen: ${id}`)} items={[{ id: 'Müesli', title: 'Müesli', numbers: '420 kcal · 14 g', icon: 'wheat' }, { id: 'Salat', title: 'Salat', numbers: '310 kcal · 22 g', icon: 'leaf' }, { id: 'Suppe', title: 'Suppe', numbers: '280 kcal · 9 g', icon: 'soup' }]} />
+      <Lightbox open={shown} onClose={() => setShown(false)} src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'%3E%3Crect width='4' height='3' fill='steelblue'/%3E%3C/svg%3E" alt="Albumbild gross" caption="Herbst" closeLabel="Schliessen" />
+    </section>
+  );
+}
+
 export interface DesignKitProps {
   /** The app's Logo, shown before the title. */
   logo?: ReactNode;
@@ -167,6 +288,8 @@ export function DesignKit({ logo, title = 'Kit', titleRef, theme, onThemeChange,
           </>
         )}
         {extra}
+
+        <NewIn124 />
 
         <H>Hell und dunkel nebeneinander</H>
         <div className="ds-kit-modes">

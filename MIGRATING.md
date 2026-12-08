@@ -1,3 +1,178 @@
+# Migrating to v1.24.0
+
+The building blocks the apps asked for in the v1.23.0 round (fundament register, wave "rc.8"),
+plus fixes from the v1.23.0 review. Registry files change in `design`, `profile`, `motion`,
+`toast`, `pwa-shell`, `phone-audit` and `sqlite` (Go): after the pin bump `go tool
+frontend-registry sync`. Every new block is on the kit page (section "Neu in v1.24", at the top)
+and has a lab test (`examples/design-lab/e2e/v124.spec.ts`).
+
+**Breaking against v1.23.x** (an app that only bumps the pin meets these):
+
+- `phone-audit`: new check `cls` (budget 0.05 per route, layout shifts without input); an app
+  that shifts on load fails where it passed before. Causes the module removes itself: the
+  settings page builds its full layout while the profile loads (only the person row waits, at
+  its loaded height), the compact profile card keeps its 44 while loading, and the sidebar's
+  room is reserved before the first render when index.html carries `data-ds-sidebar` on
+  `<html>` (add it in apps with a sidebar).
+- Profile card in the sidebar: name and role wrap to two lines instead of an ellipsis; the
+  profile menu head wraps too. An app's own `white-space`/`text-overflow` overrides go.
+- Profile menu: opened by a tap or click, the focus lands on the menu without a ring (keyboard
+  opening still focuses the first entry). Tests that expect the first entry focused after a
+  click change to a keyboard opening.
+- `ProfileSettings` while loading or failing: a loading person row, or an error with "Erneut
+  versuchen" (`useProfile().reload`); General, the app's groups and the account always render.
+  New props `general` (rows that join language and appearance in the first group "Allgemein"),
+  `logoutHref` and `onLogout` (as on `ProfileMenu`).
+- `ContextMenu groups` is optional (`sections` with titles replaces it).
+- `StatBand`: a figure that wraps to the next line has no leading hairline and starts on the
+  first figure's edge (`--ds-clip-out` trick); an app's own separator fixes go.
+- Toasts: inside an open dialog and while a field in the footer has the focus
+  (`<html data-footer-typing>`, set by `AppShell`) they come at the top; the detail line
+  (`toast(text, { detail })`) is visible under the text. App overrides of `.toast-region`
+  for these cases go.
+- `--brand-chip: regular | large` (`data-ds-chip`): `large` makes the row icon chips `md` and
+  aligns the lead to the top (F68). An app that set `--ds-ichip-size` in its brand file sets
+  `--brand-chip: large` instead.
+- `SettingsPage` marks `.app-shell` with `data-ds-page="form"` (as `.ds-page--form`): the head
+  and content of a settings or form page are centred at the form width on wide screens (2560
+  no longer starts left).
+- `TopBar back.phoneOnly` (and `PageTopBar`): Back only below 900; on desk, split and wide the
+  page keeps its large head (the sidebar is the way back). Settings pages pass `phoneOnly`.
+- Sidebar logo: one size in every app (`--ds-sidebar-logo`, the Logo's own size); `Logo small`
+  in the sidebar brand line no longer changes it.
+- `Row select` titles are not struck through (a pick, not a task); check rows (`check`) still are.
+
+New in `design` (kit section "Neu in v1.24"):
+
+- Floating controls on a picture, map or canvas (F124, F28): `Segment floating` (an opaque raised
+  track with a shadow and a tinted thumb, `--ds-segment-float-*`), `.ds-float` for any button,
+  `Stage` (the picture fills its box), `StageControls place` (top, bottom, top-end, bottom-end;
+  they wrap, never overlap), `Inspector` (details beside the stage, not modal: no scrim, no focus
+  trap, Escape closes; a bottom panel of at most half the height on a phone, a card at the right
+  from 900). Like the iOS floating material and Material 3 floating toolbars, the control carries
+  its own opaque surface, so its words keep 4.5:1 on light, dark and colourful pictures (lab test
+  measures each option on all three, in light and dark).
+- `SwitchButton` (F125): a button that switches on and off (`role="switch"`, `aria-checked`, a
+  small switch at its end, `floating` for a stage, `size`). Replaces knob buttons whose state was
+  only the variant.
+- `Segment options[].icon` (F27, an icon over the word with `stacked`), `TextAction wrap`,
+  `KeyValue dense` (F25).
+- `Group choice={{ value, onChange, label }}` with `Row option` (F26): a radiogroup of rows,
+  arrow keys move the choice, a check at the chosen row's end.
+- `Row select` (F78, multiple choice: check at the end, the lead stays), `Row checkButton` (F33,
+  its own round check in the lead column, 44 on touch, optional `ring` for a priority), `Row tags`
+  (F32, pills under the subtitle), `Row middle` (F32, a middle column from 744), `Row actionsLast`
+  (F76).
+- `SectionHead icon`, `status` (F61, in the title line, the head keeps its height) and `hint`
+  (F74, a muted line under the title).
+- `StatBand inline`, `StatItem href/onClick/context`, `StatBand link` (F29).
+- `ChoiceCards compact` (F122, 64 tiles with the word shown: four fit a phone sheet) and
+  `allowEmpty` (a second tap clears).
+- `AddField` (F36, a field with an add button, Enter adds, empties after), `Stepper` (F35, minus,
+  value, plus without a slider), `Field action`.
+- `ListOption hint` (a muted line under the option instead of abusing `count`).
+- `ContextMenu sections` (F34, titled groups) and `MenuItem checked` (a choice inside the menu,
+  `menuitemradio` with a check).
+- `MediaTile`, `Shelf`, `TileGrid` (F79), `Lightbox` (F80, a modal `<dialog>`), `ActionTiles`
+  (F97, one-tap entries from templates with a figures line), `.ds-flow` (F81, block spacing for
+  app blocks in `.ds-content`), `SplitView detailScroll` and `detailFoot` (F75, a detail with its
+  own scroller and foot).
+- Select fields end a long value with an ellipsis; date fields in WebKit keep their value vertically centred (it no longer sticks to the top).
+
+New in `motion` (F121, splash): `useFirstView(ready)` holds the session entrance until the first
+view's data is there (at most `FIRST_VIEW_MAX_MS`, 5 s; `<html data-first-view="loading">`
+meanwhile), `firstViewReady()` resolves then. `dismissSplash(el, { minMs, maxMs, quickMs, fadeMs })`
+keeps a splash at least `minMs` only while data is missing; with data already there (warm start)
+it goes after `quickMs`.
+
+New in `pwa-shell` (F128): `lazyPage(…).preload()` returns a promise that resolves once the
+chunk is here (never rejects; a failed load is tried again on the next call). A router awaits it
+before it switches (`await Page.preload(); navigate(path)`): the first switch to a page shows the
+page instead of the Suspense fallback React holds for 300 ms. paper's own `chunk()` loader with
+`loaded()` and its promise beside `lazyPage` go.
+
+New in `profile` (F123): `ProfileMenu onLogout` and `ProfileSettings onLogout` run (awaited)
+before the sign-out link is followed: clear caches and stores there. `useProfile().reload`.
+
+Settings route (recommendation, not enforced): the settings page lives at `/settings` (history
+routing) or `#/settings` (hash routing), is a sidebar entry on a desktop, opens from the profile
+card, and starts with the group "Allgemein" (`ProfileSettings general`). Its Back is
+`phoneOnly`.
+
+`phone-audit` and `design-audit`:
+
+- `cls` (above, Breaking): Chromium only, the finding names the shifting elements, `skip: ['cls']`
+  per route turns it off; `perfAudit` measures `cls` per path with the same budget.
+- `ds-text-on-image` (F117) no longer reports an absolutely placed badge picture over a face's
+  initials (a crown, an app corner), and text under an ellipsis or a line clamp counts only where
+  it is visible. `ds-contrast` and `ds-overlap` skip transparent text (the placeholder digit of a
+  rolling number), `ds-glued-text` skips the parts of a `role="img"` (F118).
+- New rule `ds-table-reach` (F63): a table wider than its box scrolls sideways, its last column
+  is reachable, the end fades, the scrollbar is not hidden (with `useTableReach`).
+- `TopBar` large mode (F120): the bar with the copy of the head buttons is `inert` and hidden
+  until the title collapses: neither Tab nor a tap reaches the copy. `openProfileMenu` lives in
+  `phone-audit.ts` (re-exported by `phone-audit-tests.ts`) and clicks the card that is visible,
+  not inert and hittable at its centre: an app's own copy of it goes.
+- `design-codemod` (F39): a spacing under 4 beside the grid (1, 3) and a radius more than 2 away
+  from every role are kept and listed as `kept`, not rounded.
+- Template: the viewport meta has no `interactive-widget` key any more (WebKit logs it as a
+  console error on every load; the shell follows the keyboard through `visualViewport`). Apps
+  delete `interactive-widget=resizes-content` from their index.html; the audit's console
+  exception for it stays for apps that still carry it.
+
+`sqlite` (F126): snapshots on their own connection, `OpenDB` with readers and `Generation`.
+
+`Snapshot` (and the periodic snapshots from `APP_SNAPSHOT_DIR`) now reads through a connection of its
+own on the database file, inside one read transaction: requests no longer wait for a running snapshot,
+writes go on (WAL), and the copy is the state at its start. Nothing to change.
+
+New: `sqlite.OpenDB(ctx, path, sqlite.Options{Readers: n})` returns a `*sqlite.DB` that embeds the
+`*sql.DB` `Open` returns (same writer, BEGIN IMMEDIATE, snapshots), so existing code keeps compiling
+on it. `db.Read()` is a read-only pool of `n` connections (the writer when `Readers` is 0): send a
+page's parallel queries there; keep reads that decide a write inside the write transaction.
+`db.Generation(ctx)` grows after every commit to the file, from any connection or process, and stays
+put otherwise. `Open` and `OpenReadOnly` reject `Readers`.
+
+Apps: a cache keyed by `total_changes()` plus `PRAGMA data_version` on the single connection is wrong
+once reads use a pool. Key it by `db.Generation(ctx)` instead, taken before the read it caches, and
+delete the old key query. Example: paper switches its catalogue cache key to `Generation`, opens with
+`OpenDB` and `Readers: 4`, and routes its list and detail queries through `db.Read()`.
+
+Delete list per app (what the new blocks replace; remove after the bump, check the kit):
+
+- All apps with UI: `interactive-widget=resizes-content` out of the viewport meta; `data-ds-sidebar` on `<html>` in index.html (apps with a sidebar); settings
+  route `/settings` or `#/settings` (chat, cook, listen, read: `#settings` → `#/settings`;
+  familien-todo: `#/einstellungen` → `#/settings`; sticker's album settings stay where they are);
+  app rows of the first settings group into `ProfileSettings general`; the settings page's Back
+  with `phoneOnly`; form pages in `.ds-page--form` or `SettingsPage`; own sidebar logo sizes.
+- chat: `ListSheet` options that put a sentence into `count` → `hint`.
+- console: the `openProfileMenu` workaround for the copied head buttons and the jsdom polyfills
+  for `TopBar` (`Range.getBoundingClientRect`, `ResizeObserver`) and `dialog.showModal` in
+  `src/test-setup.ts`; the `Strip` figures → `StatBand inline`.
+- cook: `useAccount()` sign-out entry → `onLogout` on `ProfileMenu`/`ProfileSettings`; own
+  portion stepper → `Stepper`; `.cook-add*` → `AddField`; list menu with titles → `ContextMenu
+  sections`.
+- directory: skips for the profile card in the audit; `.dir-grp__dot` → `SectionHead status`/`icon`.
+- familien-todo: `OptionGrid` / `.opt-grid` → `ChoiceCards compact` (with `allowEmpty` for an
+  optional answer); own "Abmelden" entry on the settings page (now in the module); toast region
+  overrides; `backFor()` → `back.phoneOnly`; own check button in the lead → `Row checkButton`.
+- finance: `.fin-brow__dot` and the own middle column → `Row middle`; StatBand separator fixes.
+- fit: `.fit-presets` → `ActionTiles`.
+- haus: knob buttons and `.ds-switch` markup → `SwitchButton`; `.detail`, `.cab-panel`,
+  `.h3d-float` → `Stage`, `StageControls`, `Inspector`, `Segment floating`; own `StatBand`,
+  `TextAction` and `KeyValue` overrides → `StatBand inline`, `TextAction wrap`, `KeyValue dense`.
+- listen: `Tile`, `AlbumCard`, `Shelf`, `CardGrid`, `.lst-tile/.lst-shelf/.lst-grid/.lst-cover*`
+  → `MediaTile`, `Shelf`, `TileGrid`; `Lightbox` and `.lst-lightbox` → `Lightbox`; `toggle` rows
+  in AdminAdd, AdminInbox, Playlists → `Row select`; `src/layers.css` → `.ds-flow`.
+- omni: `--ds-ichip-size` in the brand file → `--brand-chip: large`; the `ds-lead-air` audit
+  skip; own splash timing → `dismissSplash`.
+- paper: `Tags` in `after` → `Row tags`; `useFirstViewRise` → `useFirstView`; the catalogue cache
+  key (`total_changes()` + `data_version`) → `db.Generation` (see sqlite below).
+- read: `.rd-hint` → `SectionHead hint`; `.rd-split*` → `SplitView detailScroll`/`detailFoot`;
+  `.ds-row-actions` at the end of `after` → `Row actionsLast`; clamp skips in the audit.
+- sticker: `FormatChoice` and similar radio tiles of rows → `Group choice` with `Row option`;
+  segment icons drawn by hand → `Segment options[].icon`.
+
 # Migrating to v1.23.0
 
 The first stable release of the design language (the v1.23.0 pre-releases are summed up here; an

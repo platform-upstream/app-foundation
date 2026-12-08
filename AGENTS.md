@@ -9,7 +9,7 @@ Small Go primitives for the platforms' first-party apps; a toolkit, not a framew
 - `agentkit`: shared parts of an app's MCP tools (caller ceilings, references, runs, cut results, `AddTool`, the `/mcp` `Handler`).
 - `httpx`: request IDs, bounded JSON decoding, `{"error":"..."}` envelope, API 404.
 - `server`: bounded `http.Server`, `Health` (/healthz), `Ready` (/readyz), `Version` (/version from `APP_VERSION`/`APP_COMMIT`), `Probes` (all three), graceful shutdown.
-- `sqlite`: bounded pure-Go SQLite (WAL, BEGIN IMMEDIATE), read-only, snapshots, forward-only migrations.
+- `sqlite`: bounded pure-Go SQLite (WAL, BEGIN IMMEDIATE), read-only, `OpenDB` (reader pool, `Generation`), snapshots on their own connection, forward-only migrations.
 - `web`: embedded SPA with cache rules, `PublicFiles` for /pwa/, security `Headers`.
 - `googleauth`: a person's Google grant (consent URL, code exchange, refresh token sealed in Omni's format, cached access tokens); storage stays in apps, never revoke.
 - `llm`, `memory`, `push`: clients; `frontendregistry`: frontend source installer; `appscaffold`: app generator.

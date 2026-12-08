@@ -19,7 +19,7 @@ import { createContext, forwardRef, useCallback, useContext, useEffect, useLayou
 import { createPortal } from 'react-dom';
 import { NavBadge } from './NavBadge.js';
 import { useSlidingIndicator } from './motion.js';
-import { Avatar, Icon, Sheet, markAncestor, renderIcon, type IconLike } from './Design.js';
+import { Avatar, Icon, Sheet, markAncestor, renderIcon, useBreakpoint, type IconLike } from './Design.js';
 import { applyPresets } from './design-core.js';
 
 const cx = (...parts: Array<string | false | null | undefined>) => parts.filter(Boolean).join(' ');
@@ -76,8 +76,9 @@ export interface TopBarProps {
   mode?: 'large' | 'bar';
   /** In bar mode: hide the title until `collapsed` (the hero title scrolled away). */
   titleFollows?: boolean;
-  /** Back with the previous page's name. */
-  back?: { label: string; href?: string; onClick?: () => void };
+  /** Back with the previous page's name. `phoneOnly`: only below 900 (a page that is a sidebar
+   *  entry on a desktop, such as the settings: there the sidebar is the way back). */
+  back?: { label: string; href?: string; onClick?: () => void; phoneOnly?: boolean };
   /** Header buttons (HeadButton, avatar). On a page with a large title they belong to LargeTitle. */
   actions?: ReactNode;
   /** Wide screens: tools in the band (period, currency, "as of"). */
@@ -115,7 +116,9 @@ function useTitleRoom(): RefCallback<HTMLDivElement> {
       // The text's own width (scrollWidth is at least the box, which is wider in fill mode)
       const range = document.createRange();
       range.selectNodeContents(title);
-      const fill = range.getBoundingClientRect().width > Math.floor(centred) + 1 && Math.abs(start - end) > 1;
+      // jsdom has no Range.getBoundingClientRect: no fill mode there
+      const text = typeof range.getBoundingClientRect === 'function' ? range.getBoundingClientRect().width : 0;
+      const fill = text > Math.floor(centred) + 1 && Math.abs(start - end) > 1;
       if (fill !== bar.hasAttribute('data-title-fill')) bar.toggleAttribute('data-title-fill', fill);
     };
     measure();
@@ -127,8 +130,10 @@ function useTitleRoom(): RefCallback<HTMLDivElement> {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(measure);
     };
-    const resize = new ResizeObserver(later);
+    // jsdom and old engines: no ResizeObserver (the bar is measured on mutations only)
+    const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(later);
     const watch = () => {
+      if (!resize) return;
       resize.disconnect();
       resize.observe(bar);
       for (const child of bar.children) if (!child.classList.contains('ds-topbar__title')) resize.observe(child);
@@ -139,7 +144,7 @@ function useTitleRoom(): RefCallback<HTMLDivElement> {
     void document.fonts?.ready.then(later);
     return () => {
       cancelAnimationFrame(frame);
-      resize.disconnect();
+      resize?.disconnect();
       mutate.disconnect();
     };
   }, [bar]);
@@ -170,8 +175,10 @@ export function TopBar({ title, collapsed = false, mode = 'large', titleFollows,
   return (
     <header className={cx('ds-topbar', mode === 'bar' && 'ds-topbar--bar', className)} data-collapsed={collapsed ? '' : undefined}>
       <div className="ds-topbar__band">
-        <div className="ds-topbar__bar" ref={room}>
-          {back && (back.href != null ? <Anchor link={link} href={back.href} className="ds-back" onClick={back.onClick}>{backInner}</Anchor> : <button type="button" className="ds-back" onClick={back.onClick}>{backInner}</button>)}
+        {/* Large mode: the bar (Back, title, a copy of the head buttons) shows once the title has
+            collapsed; until then it is inert, so neither Tab nor a tap reaches the copy */}
+        <div className="ds-topbar__bar" ref={room} inert={mode === 'large' && !collapsed ? true : undefined}>
+          {back && (back.href != null ? <Anchor link={link} href={back.href} className={cx('ds-back', back.phoneOnly && 'ds-back--phone')} onClick={back.onClick}>{backInner}</Anchor> : <button type="button" className={cx('ds-back', back.phoneOnly && 'ds-back--phone')} onClick={back.onClick}>{backInner}</button>)}
           <span className="ds-topbar__title" aria-hidden={mode === 'large' && !collapsed ? true : undefined} data-follows-hero={titleFollows ? '' : undefined}>{title}</span>
           {tools != null && <div className="ds-topbar__tools">{tools}</div>}
           {actions != null && <div className="ds-topbar__actions">{actions}</div>}
@@ -382,9 +389,12 @@ export function PageHead({ barTitle, back, ...title }: PageHeadProps) {
 export function PageTopBar({ title, back, mode, ...rest }: Omit<TopBarProps, 'collapsed' | 'title'> & { title?: ReactNode }) {
   const head = usePageHeadState();
   const to = head?.back ?? back;
+  const bp = useBreakpoint();
+  // A phone-only Back on a desktop: no Back, the page keeps its large head
+  const shown = to?.phoneOnly && (bp === 'desk' || bp === 'split' || bp === 'wide') ? undefined : to;
   // A page with Back shows the bar (and Back) from the start; the large mode would hide both
   // until the title collapses. An explicit mode wins.
-  return <TopBar {...rest} mode={mode ?? (to != null ? 'bar' : 'large')} title={head?.title ?? title ?? ''} back={to} collapsed={head?.collapsed ?? false} />;
+  return <TopBar {...rest} mode={mode ?? (shown != null ? 'bar' : 'large')} title={head?.title ?? title ?? ''} back={shown} collapsed={head?.collapsed ?? false} />;
 }
 
 /** The app mark: a rounded square in the app colour (gradient to the partner) with a white glyph

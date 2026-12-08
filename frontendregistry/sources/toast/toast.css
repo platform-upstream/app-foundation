@@ -34,4 +34,12 @@
   html.keyboard-open .toast-region {
     inset: calc(var(--vv-offset-top, 0px) + env(safe-area-inset-top, 0px)) 0 auto 0;
   }
+
+  /* Inside an open dialog (a sheet: its actions sit at the bottom) and while a field in the footer
+     (a composer) has the focus (pwa-shell's AppShell sets data-footer-typing on <html>), the toasts
+     come at the top, clear of what is being done. */
+  dialog[open] > .toast-region,
+  html[data-footer-typing] .toast-region {
+    inset: calc(env(safe-area-inset-top, 0px) + var(--ds-space-8, 8px)) 0 auto 0;
+  }
 }

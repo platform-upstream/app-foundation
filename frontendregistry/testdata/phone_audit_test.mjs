@@ -136,8 +136,72 @@ assert.ok(!ignoring.some((f) => /#tiny|#fine-print/.test(f.selector ?? '')), aud
   await context.close();
 }
 
+// cls: a page that jumps after its first paint (a banner pushes the content down) is over the
+// budget and names what moved; a route may skip it, and the budget is the app's to raise.
+{
+  const html = `<!doctype html><html lang="de"><head><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body { margin: 0; font: 16px/1.5 sans-serif } p { margin: 0 20px 12px }</style></head><body>
+<main id="content">${'<p>Eine Zeile Inhalt, die beim Laden nach unten springt.</p>'.repeat(20)}</main>
+<script>fetch('/api/late').then(() => { const b = document.createElement('div'); b.id = 'late-banner'; b.style.height = '160px'; b.textContent = 'Spät'; document.body.prepend(b); });</script></body></html>`;
+  const jump = async (options) => {
+    const context = await browser.newContext({ ...audit.phoneContextOptions(phone), baseURL: ORIGIN });
+    await context.route(ORIGIN + '/**', (route) => route.fulfill({ contentType: 'text/html', body: html }));
+    // The data comes late: the banner it brings pushes the painted content down
+    await context.route(ORIGIN + '/api/late', async (route) => { await new Promise((resolve) => setTimeout(resolve, 600)); await route.fulfill({ json: {} }); });
+    const page = await context.newPage();
+    await audit.installLayoutShiftObserver(page);
+    await audit.openRoute(page, '/');
+    const f = await audit.auditPage(page, { axe: false, skip: ['layout-shift', 'sideways-pan', 'covered-target'], ...options });
+    await context.close();
+    return f;
+  };
+  const jumped = await jump({});
+  const cls = jumped.find((f) => f.check === 'cls');
+  assert.ok(cls && /layout shifted by 0\.\d+ from the first paint/.test(cls.detail) && /main#content/.test(cls.selector ?? ''), audit.formatFindings(jumped));
+  assert.ok(!(await jump({ skip: ['cls', 'layout-shift', 'sideways-pan', 'covered-target'] })).some((f) => f.check === 'cls'), 'skip: cls leaves it out');
+  assert.ok(!(await jump({ clsBudget: 5 })).some((f) => f.check === 'cls'), 'clsBudget raises the budget');
+}
+
+// openProfileMenu clicks the card a finger reaches: not the band's see-through copy that comes
+// first in the document (opacity 0, no pointer events), but the card in the page head.
+{
+  const html = `<!doctype html><html lang="de"><head><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body { margin: 0 } header { position: fixed; inset: 0 0 auto 0; height: 56px; pointer-events: none } header > div { opacity: 0 }
+.pf-card { width: 44px; height: 44px } main { padding-top: 64px }</style></head><body>
+<header><div><button type="button" class="pf-card" id="copy">P</button></div></header>
+<main><button type="button" class="pf-card" id="real">P</button></main>
+<dialog class="pf-menu" aria-label="Profil"><p>Menü</p></dialog>
+<script>document.getElementById('real').onclick = () => document.querySelector('dialog').showModal();
+document.getElementById('copy').onclick = () => { throw new Error('the copy was clicked'); };</script></body></html>`;
+  const context = await browser.newContext({ ...audit.phoneContextOptions(phone), baseURL: ORIGIN });
+  await context.route(ORIGIN + '/**', (route) => route.fulfill({ contentType: 'text/html', body: html }));
+  const page = await context.newPage();
+  page.setDefaultTimeout(5000);
+  await audit.openRoute(page, '/');
+  await audit.openProfileMenu(page);
+  assert.ok(await page.locator('dialog.pf-menu[open]').count(), 'openProfileMenu opens the menu through the reachable card');
+  // The reachable card first in the document (index 0) is found too
+  await page.evaluate(() => { document.querySelector('dialog').close(); document.querySelector('header').remove(); });
+  await audit.openProfileMenu(page);
+  assert.ok(await page.locator('dialog.pf-menu[open]').count(), 'openProfileMenu takes the first card when it is reachable');
+  await context.close();
+}
+
 const spinning = await run('defects.html', phone, { reducedMotion: 'reduce' });
 assert.ok(spinning.some((f) => f.check === 'running-animation' && f.selector === 'div.spin' && f.detail.includes('"spin"')), audit.formatFindings(spinning));
+
+// perf-audit (the sibling module): a way's layout shifts are a measured value with a budget.
+{
+  const nodeModule = await import('node:module');
+  const stub = 'data:text/javascript,' + encodeURIComponent('export const expect = () => {}; export const test = { describe() {}, use() {}, skip() {}, info() {} };');
+  nodeModule.registerHooks({ resolve: (specifier, context, next) => (specifier === '@playwright/test' ? { url: stub, shortCircuit: true } : next(specifier, context)) });
+  const perf = await import(pathToFileURL(join(dirname(process.argv[2]), 'perf-audit.ts')).href);
+  const run = (cls) => ({ firstPaint: 50, settle: 200, longTasks: 0, longTaskMax: 0, fullRecalcs: 0, nodes: 100, cls });
+  const median = perf.medianResult([run(0), run(0.2), run(0.08)]);
+  assert.equal(median.cls, 0.08);
+  assert.deepEqual(perf.overBudget(median), ['layout shifted by 0.080, budget 0.05']);
+  assert.deepEqual(perf.overBudget(median, { cls: 0.1 }), []);
+}
 
 await browser.close();
 console.log('phone-audit ok');

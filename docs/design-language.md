@@ -174,6 +174,7 @@ from the CSS; the `Sidebar` calls it once; an attribute written in `index.html` 
 | `--brand-sel` | `data-ds-sel` | `tint` (the chosen entry a soft brand tone, no ring), `bar` (plus a 3 px mark in the indicator at its start) |
 | `--brand-accent2` | `data-ds-accent2` | `off`, `on` (the main action in `--brand-accent-2`) |
 | `--brand-elevation` | `data-ds-elevation` | `flat` (the box line only), `raised` (plus a faint shadow, `0 1px 2px` 6 % and `0 1px 1px` 4 % ink, light mode only; in dark the box is lighter than the page instead) |
+| `--brand-chip` | `data-ds-chip` | `regular`, `large` (row icon chips `md`, the lead aligned to the top) |
 | `--brand-sheet` | `data-ds-sheet` | `solid` (opaque sheet, no blur, a plain shadow and hairline), `glass` (the tint at 84 % over a 22 px blur, with sheen and edge; the system's reduced transparency and more contrast make it opaque again) |
 
 The brand key of the surface preset is `--brand-surfaces` (plural): `--brand-surface` is the box
@@ -238,12 +239,12 @@ Every class works without React; the React components render exactly that markup
 | Area | React | Classes |
 |---|---|---|
 | Shell | `TopBar` (tools, actions), `LargeTitle`, `useLargeTitle`, `PageProvider` + `PageHead` + `PageTopBar` + `PageFooter` (a head and foot the page renders), `Logo`, `HeadButton`, `TabBar`, `MoreSheet`, `Sidebar` (item `count` or `dot`), `SidebarProfile` | `.ds-topbar`, `.ds-largetitle`, `.ds-dock` + `.ds-tabbar` + `.ds-tab`, `.ds-sidebar` |
-| Page | `PageLayout` (main, aside, start, `variant="detail"`), `SplitView` (narrow, wide), `Stacks` (columns balanced by height), `Table` (column `width`), `useBreakpoint` | `.ds-layout`, `.ds-split`, `.ds-cols`, `.ds-table`, `.ds-form-col`, `.ds-measure`, `.ds-stack`, `.ds-desk-only`, `.ds-phone-only` |
-| Lists | `Group` (`foot`), `Row` (swipe, actions, after, more, `endAction`, `check`, `toggle`, `selected`), `SectionHead` (count, info, action, total, fold), `MonthHead`, `DayHead`, `KeyValue` | `.ds-group`, `.ds-row`, `.ds-section`, `.ds-monthhead`, `.ds-dayhead`, `.ds-kv` |
-| Figures | `Amount`, `StatBand`, `Figure` (label, inline period, value), `Spark`, `Progress`, `Hero`, `useChartPalette` (canvas charts) | `.ds-amount`, `.ds-stats`, `.ds-figure`, `.ds-spark`, `.ds-progress`, `.ds-hero` |
+| Page | `PageLayout` (main, aside, start, `variant="detail"`), `SplitView` (narrow, wide, `detailScroll`, `detailFoot`), `Stage` + `StageControls` + `Inspector` (a picture, map or canvas with floating controls and a non-modal detail panel), `Stacks` (columns balanced by height), `Table` (column `width`), `useBreakpoint` | `.ds-layout`, `.ds-split`, `.ds-cols`, `.ds-table`, `.ds-form-col`, `.ds-measure`, `.ds-stack`, `.ds-flow` (block spacing of app blocks), `.ds-stage`, `.ds-inspector`, `.ds-desk-only`, `.ds-phone-only` |
+| Lists | `Group` (`foot`, `choice`: a radiogroup of `Row option`), `Row` (swipe, actions, after, more, `endAction`, `check`, `toggle`, `selected`, `option`, `select`, `checkButton`, `tags`, `middle`, `actionsLast`), `SectionHead` (count, info, action, total, fold, `icon`, `status`, `hint`), `MonthHead`, `DayHead`, `KeyValue` (`dense`), `MediaTile` + `Shelf` + `TileGrid` | `.ds-group`, `.ds-row`, `.ds-section`, `.ds-monthhead`, `.ds-dayhead`, `.ds-kv`, `.ds-media`, `.ds-shelf`, `.ds-tilegrid` |
+| Figures | `Amount`, `StatBand` (`inline`, figures with `href`/`onClick`/`context`), `Figure` (label, inline period, value), `Spark`, `Progress`, `Hero`, `useChartPalette` (canvas charts) | `.ds-amount`, `.ds-stats`, `.ds-figure`, `.ds-spark`, `.ds-progress`, `.ds-hero` |
 | Marks | `IconChip`, `Initials`, `Avatar`, `Badge`, `Status` (`pill`), `Stamp`, `Icon`, `CalendarLead`, `PageLead` | `.ds-ichip`, `.ds-initials`, `.ds-avatar`, `.ds-badge`, `.ds-status`, `.ds-stamp`, `.ds-datelead`, `.ds-pagelead` |
-| Input | `Button` (`variant="text"`), `ButtonRow`, `ButtonLink`, `TextAction`, `IconButton` + `CloseButton`, `Field`, `FieldRow`, `TextArea`, `Select` (native, `bare`), `SelectField`, `ChoiceCards` (pictures), `Slider`, `Disclosure` + `DisclosureGroup`, `Segment` (inline), `ViewSwitch` (segment on a phone, text tabs beside the sidebar), `Search`, `ChipRow` (`wrap`, `single`) + `Chip`, `Tabs` | `.ds-btn`, `.ds-iconbtn`, `.ds-buttonrow`, `.ds-field`, `.ds-input`, `.ds-choices`, `.ds-fieldrow`, `.ds-segment`, `.ds-search`, `.ds-chips`, `.ds-tabs` |
-| Overlays | `Sheet` (`foot`: buttons stacked, or a `ButtonRow`), `ListSheet`, `ContextMenu`, `InfoTip`, `Toasts`, `ActionBar` | `.ds-sheet`, `.ds-menu`, `.ds-popover`, `.ds-toasts`, `.ds-actionbar` |
+| Input | `Button` (`variant="text"`), `ButtonRow`, `ButtonLink`, `TextAction` (`wrap`), `IconButton` + `CloseButton`, `SwitchButton` (a button that switches, `role="switch"`), `Field` (`action`), `AddField`, `Stepper`, `FieldRow`, `TextArea`, `Select` (native, `bare`), `SelectField`, `ChoiceCards` (pictures; `compact`, `allowEmpty`), `ActionTiles` (one-tap entries, not a choice), `Slider`, `Disclosure` + `DisclosureGroup`, `Segment` (inline, `floating`, `stacked`, option `icon`), `ViewSwitch` (segment on a phone, text tabs beside the sidebar), `Search`, `ChipRow` (`wrap`, `single`) + `Chip`, `Tabs` | `.ds-btn`, `.ds-iconbtn`, `.ds-buttonrow`, `.ds-field`, `.ds-input`, `.ds-choices`, `.ds-fieldrow`, `.ds-segment`, `.ds-search`, `.ds-chips`, `.ds-tabs` |
+| Overlays | `Sheet` (`foot`: buttons stacked, or a `ButtonRow`), `ListSheet` (option `hint`), `ContextMenu` (`sections` with titles, `checked` entries), `Lightbox`, `InfoTip`, `Toasts`, `ActionBar` | `.ds-sheet`, `.ds-menu`, `.ds-popover`, `.ds-toasts`, `.ds-actionbar` |
 | AI and states | `KiPlace`, `SuggestCard`, `Banner` (a standing notice), `EmptyState`, `Skeleton`, `SkeletonGroup`, `Prose` | `.ds-ki`, `.ds-suggest`, `.ds-banner`, `.ds-empty`, `.ds-skel`, `.ds-footcol` (footer content on the column's edges) |
 
 Rules the components keep:
@@ -448,6 +449,26 @@ Rules the components keep:
 - Figures: a stat label never hyphenates (`hyphens: manual`); a figure's tools (inline segment)
   end on the amount edge like section heads; a spark ends `--ds-spark-end` inside its box, so the
   end dot stays whole.
+- Floating on a picture (`Stage`): a control carries its own opaque surface (`Segment floating`:
+  a raised track `--ds-segment-float-track` with `--ds-segment-float-shadow` and a tinted thumb;
+  `.ds-float` for buttons; `SwitchButton floating`), never a see-through fill: its words keep
+  4.5:1 on light, dark and colourful pictures (the lab measures each option on all three). This
+  follows the iOS floating material (Liquid Glass keeps its content legible by adjusting to what
+  is behind it) and Material 3 floating toolbars (an opaque container colour with elevation); a
+  web blur cannot adapt its tint, so the opaque surface is the dependable form. Sources:
+  https://developer.apple.com/design/human-interface-guidelines/materials ;
+  https://developer.android.com/reference/kotlin/androidx/compose/material3/FloatingToolbarDefaults .
+- A switch as a button (`SwitchButton`): the whole button toggles, it reads as a switch
+  (`role="switch"`, `aria-checked`) and shows a small switch at its end, as a switch list tile
+  does (Flutter `SwitchListTile`, Compose `toggleable(role = Role.Switch)`); a button whose state
+  is only its variant does not say it is on.
+- `Inspector`: details beside a stage, not a dialog (no scrim, no focus trap; Escape closes); on a
+  phone at most half the stage high at its bottom (`--ds-inspector-max-phone`), from 900 a card at
+  its right (`--ds-inspector-width`).
+- Settings page: `/settings` (or `#/settings`), a sidebar entry on a desktop, opened from the
+  profile card; the first group is "Allgemein" (`ProfileSettings general`); Back with
+  `phoneOnly`; the page is centred at the form width (`SettingsPage` marks the shell
+  `data-ds-page="form"`, as `.ds-page--form`).
 - Toasts fade out: the toast module keeps a dismissed toast with `data-leaving` while an animation
   runs on it; `.ds-toast[data-leaving]` fades it (none with reduced motion).
 
@@ -772,7 +793,7 @@ Inside `min()`, `max()` and `clamp()` a zero keeps its unit (`0px` or `var(--ds-
 loses the 44 px hit areas). Plain `0` elsewhere passes design-check.
 
 **design-audit** (`designAudit()` for `auditPage` of the phone audit) adds `ds-small-text` (14 px
-floor except the module's small places: tab labels, badges, sidebar counts, the calendar sheet's
+floor except the module's small places: tab labels, badges, media badges, stacked segment labels, sidebar counts, the calendar sheet's
 month), `ds-text-inset` (8 px; not inside the calendar sheet and page preview leads), `ds-overlap`
 (visible text of two elements), `ds-contrast` (WCAG AA against the opaque background) and
 `ds-page-margin` (20 px on phones; chips and tabs start on the content's text edge, which moves
@@ -784,7 +805,7 @@ everything outside an open modal are left out. Further rules: `ds-head-overlap`,
 (an overlay that scrolls sideways, or with a scrollbar although its content fits the window),
 `ds-double-scroll` (two scrollbars on one box), `ds-segment-cut` (a segment option cut or
 outside its track), `ds-segment-parts` (three or more options without a line between two that are not chosen), `ds-text-on-image` (text over its row's own picture), `ds-label-break` (a word in a label broken across lines), `ds-glued-text`
-(two texts touching without a space), `ds-desktop-block` (see Desktop layout) and `ds-no-glass`.
+(two texts touching without a space), `ds-desktop-block` (see Desktop layout), `ds-table-reach` (a table wider than its box: the last column reachable by scrolling, an end fade, no hidden scrollbar) and `ds-no-glass`. The phone audit itself checks `cls` on every route: the layout shifts of the page's build (no input before them) add up to at most `clsBudget` (0.05); `perfAudit` reports `cls` against the same budget.
 `ds-page-margin` also reports settings groups and boxes outside `.ds-content` that touch the
 window side on a phone; `ds-desktop-block` reports `.ds-settings` outside `.ds-content` and a
 footer-slot child (composer, banner) off the centred block. An `ignore` a route adds reaches the
