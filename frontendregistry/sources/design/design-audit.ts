@@ -52,6 +52,9 @@
  *   ds-action-gap    two text actions side by side (no fill, no frame) closer than 16 px text to
  *                    text, or their hover surfaces closer than 8 px (also on a wrapped line); not
  *                    inside a dense grid ([data-ds-grid])
+ *   ds-table-reach   a table wider than its box: the box scrolls sideways, the last column can be
+ *                    scrolled into view, the end fades (data-more-end or a mask), the scrollbar
+ *                    is not hidden (useTableReach, scroll-edges)
  *   ds-page-margin   page content (groups, sections, search, figures, panes) closer than 20 px
  *                    to the window side on a phone (under 900 px), also boxes outside .ds-content,
  *                    and a chip row whose first chip does not start on the content's text edge
@@ -964,6 +967,44 @@ export function designRules(ignore?: string): PlatformRule[] {
           const gap = b.left - a.right;
           if (gap > 48.5) out.push({ check: name, selector: label(grid), detail: `columns ${Math.round(gap)}px apart (at most 48)` });
         }
+      }
+      return out;
+    }),
+    rule('ds-table-reach', ({ name, ignore }) => {
+      // A table wider than its box (useTableReach marks it data-wide) scrolls sideways in that
+      // box: its last column can be scrolled into the box, the end fades while more lies beyond
+      // (scroll-edges' data-more-end, or a mask) and the scrollbar is not hidden.
+      const out: Finding[] = [];
+      const label = (el: Element) => el.tagName.toLowerCase() + (el.id ? `#${el.id}` : '') + (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/)[0] : '');
+      for (const table of document.querySelectorAll<HTMLElement>('table')) {
+        if (table.closest(ignore) || table.closest('[aria-hidden="true"], dialog:not([open])') || !table.checkVisibility({ visibilityProperty: true })) continue;
+        // The box that holds the table: its nearest ancestor that cuts or scrolls sideways
+        let box: HTMLElement | null = null;
+        for (let a = table.parentElement; a && a !== document.body; a = a.parentElement) if (getComputedStyle(a).overflowX !== 'visible') { box = a; break; }
+        if (!box || box.clientWidth < 1 || box.scrollWidth <= box.clientWidth + 1) continue;
+        const cs = getComputedStyle(box);
+        const where = label(box);
+        const over = `${box.scrollWidth - box.clientWidth}px`;
+        if (!/(auto|scroll)/.test(cs.overflowX)) { out.push({ check: name, selector: where, detail: `the table runs ${over} past its box, which does not scroll (overflow-x: ${cs.overflowX}): the last column cannot be reached` }); continue; }
+        if (cs.scrollbarWidth === 'none') out.push({ check: name, selector: where, detail: 'the sideways scrollbar is hidden (scrollbar-width: none): nothing shows that the table goes on' });
+        const mask = (cs as unknown as Record<string, string>).maskImage || (cs as unknown as Record<string, string>).webkitMaskImage || 'none';
+        const before = box.scrollLeft;
+        box.scrollTo({ left: 0, behavior: 'instant' });
+        if (!box.hasAttribute('data-more-end') && mask === 'none') out.push({ check: name, selector: where, detail: `the table runs ${over} past its box without an end fade (scroll-edges data-more-end or a mask)` });
+        box.scrollTo({ left: box.scrollWidth, behavior: 'instant' });
+        const row = table.rows[0];
+        const last = row?.cells[row.cells.length - 1]?.getBoundingClientRect();
+        // Where the box shows: cut by the boxes around it and the window
+        const r = box.getBoundingClientRect();
+        const b = { left: Math.max(0, r.left), right: Math.min(document.documentElement.clientWidth, r.right) };
+        for (let a = box.parentElement; a && a !== document.body; a = a.parentElement) {
+          if (getComputedStyle(a).overflowX === 'visible') continue;
+          const ar = a.getBoundingClientRect();
+          b.left = Math.max(b.left, ar.left);
+          b.right = Math.min(b.right, ar.right);
+        }
+        if (last && (last.right > b.right + 1 || last.left < b.left - 1)) out.push({ check: name, selector: where, detail: `scrolled to the end, the last column (${Math.round(last.left)}–${Math.round(last.right)}) is still outside the visible box (${Math.round(b.left)}–${Math.round(b.right)})` });
+        box.scrollTo({ left: before, behavior: 'instant' });
       }
       return out;
     }),
