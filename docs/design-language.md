@@ -165,7 +165,7 @@ from the CSS; the `Sidebar` calls it once; an attribute written in `index.html` 
 
 | Brand key | Attribute | Values (default first) |
 |---|---|---|
-| `--brand-shape` | `data-ds-shape` | `medium` (boxes, panels, tables, dialogs 10; buttons, fields, chips, segment, calendar sheet and icon chip 8; hover and chosen surface, tags 6; owner, round 2: "a bit more rounding"), `sharp` (6 / 4 / 4), `soft` (14 / 10 / 8). Tokens `--ds-radius-surface`, `-control`, `-field`, `-segment`, `-lead`, `-hover`, `-tag`, `-max`; the docked phone sheet's top corners stay 46 |
+| `--brand-shape` | `data-ds-shape` | `medium` ("Knapp", the default: boxes, panels, tables, dialogs 10; buttons, fields, chips, segment, calendar sheet and icon chip 8; tags 6; hover and chosen surface 4, concentric: the box minus the hover inset 6), `sharp` ("Eckig" 6 / 4 / 4, hover 0), `soft` ("Weich" 18 / 12 / 8, hover 12; was 14 / 10 / 8 before v1.27), `round` ("Rund" 24 / 14 / 10, hover 18), `rounder` ("Sehr rund" 28 / 16 / 12, hover 22) (F164). Tokens `--ds-radius-surface`, `-control`, `-field`, `-segment`, `-lead`, `-hover`, `-tag`, `-max`; the docked phone sheet's top corners stay 46, a logo tile 22.5 % |
 | `--brand-list` | `data-ds-list` | `flat` (white box with a 1 px line on the tinted page), `grouped` |
 | `--brand-density` | `data-ds-density` | `regular`, `compact` |
 | `--brand-head` | `data-ds-head` | `outside` (section head above the box), `inside` (head in the box, desktop; Omni) |
@@ -173,7 +173,7 @@ from the CSS; the `Sidebar` calls it once; an attribute written in `index.html` 
 | `--brand-surfaces` | `data-ds-surface` | `v1` (sidebar white, the box tone, with a 1 px line; main on the page tone; boxes white; owner decision), `v2` (sidebar on the page tone, main white, boxes white with their line). Below 900 both are the tinted page |
 | `--brand-sel` | `data-ds-sel` | `tint` (the chosen entry a soft brand tone, no ring), `bar` (plus a 3 px mark in the indicator at its start) |
 | `--brand-accent2` | `data-ds-accent2` | `off`, `on` (the main action in `--brand-accent-2`) |
-| `--brand-elevation` | `data-ds-elevation` | `flat` (the box line only), `raised` (plus a faint shadow, `0 1px 2px` 6 % and `0 1px 1px` 4 % ink, light mode only; in dark the box is lighter than the page instead) |
+| `--brand-elevation` | `data-ds-elevation` | the shadow under boxes (F164), light mode only (dark keeps the box line, never a dark cloud): `flat` ("Aus", the default: the box line only; none in a grouped list), `raised` ("Leise": a 0.5 hairline at 6 % plus `0 1px 2px` 5 % and `0 10px 24px -10px` 16 % slate), `medium` ("Mittel"), `deep` ("Tief": a long drop, `0 26px 50px -18px` 26 %), `floating` ("Schwebend": the long drop in a cool grey, no line). A step draws in a grouped list too. The page ends at least `--ds-box-reach` below its last box (0 / 16 / 24 / 44 / 52), so no scroller cuts the shadow (audit `ds-shadow-clip`) |
 | `--brand-chip` | `data-ds-chip` | `regular`, `large` (row icon chips `md`, the lead aligned to the top) |
 | `--brand-sheet` | `data-ds-sheet` | `solid` (opaque sheet, no blur, a plain shadow and hairline), `glass` (the tint at 84 % over a 22 px blur, with sheen and edge; the system's reduced transparency and more contrast make it opaque again) |
 
@@ -181,6 +181,15 @@ The brand key of the surface preset is `--brand-surfaces` (plural): `--brand-sur
 colour. `PRESET_KEYS` in `design-core.ts` maps each preset to its key.
 
 There is no chip preset: chips follow `--ds-chip-*` tokens and the shape.
+
+**A person's choice (F164).** Radii and shadow are also the person's: the profile module's
+`/settings` page has a group "Darstellung" (light and dark, "Rundung", "Schatten"; `LookPicker`,
+five steps each as small pictures, the app's own step named in the head). A choice applies at
+once, is kept per app and device (localStorage `profile.shape`, `profile.elevation`) and is set
+before the first paint by `profile-theme.js` as `data-ds-shape-choice` / `data-ds-elevation-choice`
+on `<html>`; these win over the brand's preset (`data-ds-shape`, `data-ds-elevation`), which stays
+the app's default. Picking the app's own step removes the choice. Attributes, not inline styles:
+nothing for the app's CSP to allow.
 
 ### Palette choice
 

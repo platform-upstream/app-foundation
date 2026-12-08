@@ -150,7 +150,7 @@ test.describe('surfaces', () => {
 });
 
 test.describe('shape and accent', () => {
-  test('shape medium is the standard (box 10, control 8, hover 4: concentric 6 inside the box); sharp and soft as presets', async ({ page }) => {
+  test('shape medium is the standard (box 10, control 8, hover 4: concentric 6 inside the box); sharp, soft, round, rounder as presets', async ({ page }) => {
     await open(page, 'brand=finance&route=kit&theme=light');
     const radii = () => page.evaluate(() => ({
       box: parseFloat(getComputedStyle(document.querySelector('.ds-content .ds-group')!).borderTopLeftRadius),
@@ -160,9 +160,14 @@ test.describe('shape and accent', () => {
     }));
     expect(await radii()).toEqual({ box: 10, btn: 8, hover: 4, lead: 8 });
     await presets(page, { 'data-ds-shape': 'sharp' });
-    expect(await radii()).toEqual({ box: 6, btn: 4, hover: 2, lead: 4 });
+    // F164: five steps, the hover exactly concentric (box minus 6)
+    expect(await radii()).toEqual({ box: 6, btn: 4, hover: 0, lead: 4 });
     await presets(page, { 'data-ds-shape': 'soft' });
-    expect(await radii()).toEqual({ box: 14, btn: 10, hover: 8, lead: 10 });
+    expect(await radii()).toEqual({ box: 18, btn: 12, hover: 12, lead: 12 });
+    await presets(page, { 'data-ds-shape': 'round' });
+    expect(await radii()).toEqual({ box: 24, btn: 14, hover: 18, lead: 14 });
+    await presets(page, { 'data-ds-shape': 'rounder' });
+    expect(await radii()).toEqual({ box: 28, btn: 16, hover: 22, lead: 16 });
   });
 
   test('accent2 on: the primary button in the second accent (ink), the app colour stays on links and counts', async ({ page }) => {

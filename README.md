@@ -21,6 +21,10 @@ The initial packages are:
   results and tool errors; `AddTool` registers a tool (schema from its input struct with enums,
   hints from its class, the ceiling check, the summary-plus-JSON answer) and `Handler` serves
   `/mcp` (Streamable HTTP behind `GuardRemote`, no-store). Each app keeps its tools, write log and undo.
+- `appicon`: an app's icon for app lists (directory, console): fetched on the server from the app's
+  Service (`/pwa/icon-180.png`, `/pwa/icon.svg`, `/apple-touch-icon.png`, `/favicon.ico`), checked (PNG,
+  JPEG, ICO, SVG rebuilt from an allowlist; at most 256 KiB), cached in memory and files with a daily
+  refresh, served under the caller's origin with an ETag; only the targets the caller resolves are fetched.
 - `appscaffold`: a one-time repository-local Docker/CI/Helm scaffold generator.
 - `httpx`: opt-in request IDs, strict bounded JSON decoding, an explicit JSON API 404, and the
   standard `{"error":"..."}` shape with application-owned copy and status semantics.

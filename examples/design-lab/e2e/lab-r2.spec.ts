@@ -31,15 +31,17 @@ test.describe('switches for the alternatives', () => {
     await open(page, 'brand=finance&route=kit&theme=light');
     const box = page.locator('.lab-kit-variants');
     await box.scrollIntoViewIfNeeded();
-    await expect(box.locator('.ds-segment')).toHaveCount(7);
-    await box.locator('.lab-variant', { hasText: 'Rundung' }).getByText('Weich', { exact: true }).click();
-    await box.locator('.lab-variant', { hasText: 'Box-Schatten' }).getByText('An', { exact: true }).click();
+    // radii and shadow have five steps each (F164): a select, the rest segments
+    await expect(box.locator('.ds-segment')).toHaveCount(5);
+    await expect(box.locator('select')).toHaveCount(2);
+    await box.locator('.lab-variant', { hasText: 'Rundung' }).locator('select').selectOption('soft');
+    await box.locator('.lab-variant', { hasText: 'Box-Schatten' }).locator('select').selectOption('on');
     await expect(page.locator('html')).toHaveAttribute('data-ds-shape', 'soft');
     await expect(page.locator('html')).toHaveAttribute('data-ds-elevation', 'raised');
     expect(page.url()).toContain('shape=soft');
     expect(page.url()).toContain('shadow=on');
     // Back to the default writes it out (a brand preset must not win over the switch)
-    await box.locator('.lab-variant', { hasText: 'Rundung' }).getByText('Mittel', { exact: true }).click();
+    await box.locator('.lab-variant', { hasText: 'Rundung' }).locator('select').selectOption('medium');
     await expect(page.locator('html')).toHaveAttribute('data-ds-shape', 'medium');
   });
 

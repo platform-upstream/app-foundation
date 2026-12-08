@@ -200,4 +200,19 @@ assert.equal(page({ matchMediaThrows: true }).theme(), 'light');
   assert.equal(missing.getAttribute('content'), '#ffffff');
 }
 
+// The person's radii and shadow (F164): known words become data-ds-*-choice before the first
+// paint, unknown words and blocked storage leave the brand's look.
+{
+  const p = page({ stored: { 'profile.shape': 'rounder', 'profile.elevation': 'deep' } });
+  assert.equal(p.root.getAttribute('data-ds-shape-choice'), 'rounder');
+  assert.equal(p.root.getAttribute('data-ds-elevation-choice'), 'deep');
+  const odd = page({ stored: { 'profile.shape': 'url(x)', 'profile.elevation': 'raised' } });
+  assert.equal(odd.root.has('data-ds-shape-choice'), false);
+  assert.equal(odd.root.getAttribute('data-ds-elevation-choice'), 'raised');
+  const none = page({});
+  assert.equal(none.root.has('data-ds-shape-choice') || none.root.has('data-ds-elevation-choice'), false);
+  const blocked = page({ storage: 'blocked' });
+  assert.equal(blocked.root.has('data-ds-shape-choice'), false);
+}
+
 console.log('profile-theme ok');

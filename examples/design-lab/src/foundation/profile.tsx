@@ -3,7 +3,8 @@
 // /api/me. Wrap the app in <ProfileProvider messages={…}>; use useT() for every visible string.
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Avatar as DsAvatar, Banner, Button, Row, SettingRow, SettingsGroup, SettingsPage } from './Design.js';
+import { Avatar as DsAvatar, Banner, Button, LookPicker, Row, SettingRow, SettingsGroup, SettingsPage } from './Design.js';
+import { applyLook, lookDefault, LOOK_STEPS, LOOK_STORAGE, type LookKey } from './design-core.js';
 
 export type Language = 'de' | 'en';
 
@@ -52,7 +53,21 @@ const OWN: Messages = {
     'profile.space.own': 'Your own',
     'profile.space.family': 'Shared with family {id}',
     'profile.menu': 'Menu',
-    'profile.theme': 'Appearance',
+    'profile.theme': 'Mode',
+    'profile.appearance': 'Appearance',
+    'profile.shape': 'Corners',
+    'profile.shape.sharp': 'Square',
+    'profile.shape.medium': 'Tight',
+    'profile.shape.soft': 'Soft',
+    'profile.shape.round': 'Round',
+    'profile.shape.rounder': 'Very round',
+    'profile.elevation': 'Shadows',
+    'profile.elevation.flat': 'Off',
+    'profile.elevation.raised': 'Subtle',
+    'profile.elevation.medium': 'Medium',
+    'profile.elevation.deep': 'Deep',
+    'profile.elevation.floating': 'Float\u00ading',
+    'profile.look.default': 'Default: {step}',
     'profile.theme.auto': 'Auto',
     'profile.theme.light': 'Light',
     'profile.theme.dark': 'Dark',
@@ -83,7 +98,21 @@ const OWN: Messages = {
     'profile.space.own': 'Deine eigenen',
     'profile.space.family': 'Geteilt mit Familie {id}',
     'profile.menu': 'Menü',
-    'profile.theme': 'Darstellung',
+    'profile.theme': 'Erscheinungsbild',
+    'profile.appearance': 'Darstellung',
+    'profile.shape': 'Rundung',
+    'profile.shape.sharp': 'Eckig',
+    'profile.shape.medium': 'Knapp',
+    'profile.shape.soft': 'Weich',
+    'profile.shape.round': 'Rund',
+    'profile.shape.rounder': 'Sehr rund',
+    'profile.elevation': 'Schatten',
+    'profile.elevation.flat': 'Aus',
+    'profile.elevation.raised': 'Leise',
+    'profile.elevation.medium': 'Mittel',
+    'profile.elevation.deep': 'Tief',
+    'profile.elevation.floating': 'Schwe\u00adbend',
+    'profile.look.default': 'Standard: {step}',
     'profile.theme.auto': 'Auto',
     'profile.theme.light': 'Hell',
     'profile.theme.dark': 'Dunkel',
@@ -304,6 +333,62 @@ export function useSetting<T>(key: string, fallback: T): T {
   return v === undefined ? fallback : (v as T);
 }
 export function useTheme() { const c = useCtx(); return { theme: c.theme, enabled: c.themes }; }
+
+type LookSteps = { [K in LookKey]: (typeof LOOK_STEPS)[K][number] };
+
+function storedLook<K extends LookKey>(key: K): LookSteps[K] | null {
+  try {
+    const v = typeof localStorage === 'undefined' ? null : localStorage.getItem(LOOK_STORAGE[key]);
+    return v != null && (LOOK_STEPS[key] as readonly string[]).includes(v) ? (v as LookSteps[K]) : null;
+  } catch {
+    return null; // storage blocked
+  }
+}
+
+/** The person's radii and shadow on this device (F164): what the page shows (`look`), the app's
+ *  own steps (`defaults`: the brand's preset, else the module's) and `choose`, which applies a step
+ *  at once and keeps it in localStorage (profile.shape, profile.elevation: per origin, so per app
+ *  and device) for profile-theme.js, which sets it before the first paint. Choosing the app's own
+ *  step removes the choice: the person follows the app again. Without the profile provider. */
+export function useLook() {
+  const [chosen, setChosen] = useState<{ [K in LookKey]: LookSteps[K] | null }>(() => ({ shape: storedLook('shape'), elevation: storedLook('elevation') }));
+  const defaults = useMemo(() => ({
+    shape: (typeof document === 'undefined' ? LOOK_STEPS.shape[1] : lookDefault('shape')) as LookSteps['shape'],
+    elevation: (typeof document === 'undefined' ? LOOK_STEPS.elevation[0] : lookDefault('elevation')) as LookSteps['elevation'],
+  }), []);
+  const choose = useCallback(<K extends LookKey>(key: K, value: LookSteps[K]) => {
+    const own = value === defaults[key] ? null : value;
+    try {
+      if (own) localStorage.setItem(LOOK_STORAGE[key], own);
+      else localStorage.removeItem(LOOK_STORAGE[key]);
+    } catch {
+      // storage blocked: the choice lasts for this page
+    }
+    applyLook({ [key]: own ?? undefined });
+    setChosen((c) => ({ ...c, [key]: own }));
+  }, [defaults]);
+  const look = { shape: chosen.shape ?? defaults.shape, elevation: chosen.elevation ?? defaults.elevation };
+  return { look, defaults, choose };
+}
+
+/** The settings entries of "Darstellung" for radii and shadow (F164): the steps side by side as
+ *  pictures, the app's own step named in the head. ProfileSettings shows them; an app that builds
+ *  its own settings page puts this into a SettingsGroup. */
+export function LookSettings() {
+  const { t } = useCtx();
+  const { look, defaults, choose } = useLook();
+  const keys: LookKey[] = ['shape', 'elevation'];
+  return (
+    <>
+      {keys.map((key) => (
+        <LookPicker key={key} kind={key} label={t(`profile.${key}`)} value={look[key]}
+          options={(LOOK_STEPS[key] as readonly string[]).map((v) => ({ value: v, label: t(`profile.${key}.${v}`) }))}
+          onChange={(v) => choose(key, v as never)}
+          action={<span className="pf-look-default">{t('profile.look.default', { step: t(`profile.${key}.${defaults[key]}`) })}</span>} />
+      ))}
+    </>
+  );
+}
 
 export function initials(name: string): string {
   const w = name.trim().split(/\s+/).filter(Boolean);
@@ -672,7 +757,7 @@ export function ProfileMenu({ settings = '/settings', onSettings, quick = [], ac
 /** The settings page's own groups (route /settings; the app wraps them in its page head):
  *  Person (photo, name, role, address), General (language, appearance), then the app's groups
  *  (`children`: SettingsGroup with SettingRow) and the old menu `sections`, and the account. */
-export function ProfileSettings({ sections = [], account: own = [], children, directory, general, logoutHref, onLogout }: {
+export function ProfileSettings({ sections = [], account: own = [], children, directory, general, logoutHref, onLogout, look = true }: {
   /** The app's settings as menu sections (the former ProfileMenu `sections`). */
   sections?: MenuSection[];
   /** Sign out, the directory profile: the last group. */
@@ -688,6 +773,9 @@ export function ProfileSettings({ sections = [], account: own = [], children, di
   logoutHref?: string | false;
   /** Runs (awaited) before the sign-out link is followed (as ProfileMenu `onLogout`). */
   onLogout?: () => void | Promise<void>;
+  /** Radii and shadow in "Darstellung" (F164); off for an app whose look is not the person's to
+   *  change (a kids' game). Light and dark (ProfileProvider `themes`) stay. */
+  look?: boolean;
 }) {
   const { profile, error, reload, updateSettings, themes, theme, languageFixed, t } = useCtx();
   const [err, setErr] = useState('');
@@ -728,19 +816,24 @@ export function ProfileSettings({ sections = [], account: own = [], children, di
         <Banner tone="negative" icon="alert" action={<Button size="small" onClick={reload}>{t('profile.retry')}</Button>}>{t('profile.loadFailed')}</Banner>
       )}
       {!profile && !error && <span className="ds-sr" role="status">{t('profile.loading')}</span>}
-      {(!languageFixed || themes || general != null) && (
+      {(!languageFixed || general != null) && (
         <SettingsGroup title={t('profile.general')}>
           {!languageFixed && (
             <SettingRow kind="segment" label={t('profile.language')} segmentLabel={t('profile.language')} value={profile?.settings.language || 'auto'}
               options={[{ value: 'auto', label: t('profile.lang.auto') }, { value: 'de', label: 'DE' }, { value: 'en', label: 'EN' }]}
               onChange={(v) => save({ language: v === 'auto' ? '' : (v as Language) })} />
           )}
+          {general}
+        </SettingsGroup>
+      )}
+      {(themes || look) && (
+        <SettingsGroup title={t('profile.appearance')}>
           {themes && (
             <SettingRow kind="segment" label={t('profile.theme')} segmentLabel={t('profile.theme')} value={theme}
               options={(['auto', 'light', 'dark'] as const).map((v) => ({ value: v, label: t(`profile.theme.${v}`) }))}
               onChange={(v) => save({ extra: { theme: v } })} />
           )}
-          {general}
+          {look && <LookSettings />}
         </SettingsGroup>
       )}
       {children}

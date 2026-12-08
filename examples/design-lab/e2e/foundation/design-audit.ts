@@ -47,6 +47,10 @@
  *   ds-no-glass      glass: a visible element with a backdrop-filter, or an open sheet, dialog or
  *                    [aria-modal] layer with a translucent fill (an app that chooses glass sheets
  *                    or the tab capsule skips it)
+ *   ds-shadow-clip   a box's shadow (an elevation step, F164) cut by an ancestor that clips or
+ *                    scrolls: past its padding box, or past the end of what it scrolls (a shadow
+ *                    adds nothing to the scroll area); visible means at least 2 % opacity, the
+ *                    window's own edge does not count
  *   ds-lead-air      a row lead (36 px or higher) whose air to the hover/selection surface differs
  *                    left and top by more than 2 px
  *   ds-action-gap    two text actions side by side (no fill, no frame) closer than 16 px text to
@@ -1019,6 +1023,85 @@ export function designRules(ignore?: string): PlatformRule[] {
         }
         if (last && (last.right > b.right + 1 || last.left < b.left - 1)) out.push({ check: name, selector: where, detail: `scrolled to the end, the last column (${Math.round(last.left)}–${Math.round(last.right)}) is still outside the visible box (${Math.round(b.left)}–${Math.round(b.right)})` });
         box.scrollTo({ left: before, behavior: 'instant' });
+      }
+      return out;
+    }),
+    rule('ds-shadow-clip', ({ name, ignore }) => {
+      // How far each side of a box's shadow stays visible (2 % opacity): per layer the offset,
+      // the spread and the blur's Gaussian (sigma = blur / 2) where alpha * tail falls under 2 %.
+      const out: Finding[] = [];
+      const visible = 0.02;
+      const erf = (x: number) => {
+        const t = 1 / (1 + 0.3275911 * Math.abs(x));
+        const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+        return x >= 0 ? y : -y;
+      };
+      const tail = (z: number) => 0.5 * (1 - erf(z / Math.SQRT2));
+      const reachOf = (shadow: string) => {
+        const reach = { top: 0, right: 0, bottom: 0, left: 0 };
+        if (!shadow || shadow === 'none') return reach;
+        for (const layer of shadow.split(/,(?![^(]*\))/)) {
+          if (/\binset\b/.test(layer)) continue;
+          const colour = /(?:rgba?|color|oklab|oklch|lab|lch|hsla?)\([^)]*\)/.exec(layer)?.[0] ?? '';
+          const parts = colour.replace(/^[a-z]+\(/, '').replace(/\)$/, '').split(/[\s,/]+/).filter(Boolean);
+          const alpha = /transparent/.test(layer) ? 0 : colour.startsWith('rgba') || colour.includes('/') ? parseFloat(parts[parts.length - 1] ?? '1') : 1;
+          if (!(alpha >= visible)) continue;
+          const [x = 0, y = 0, blur = 0, spread = 0] = (layer.replace(/(?:rgba?|color|oklab|oklch|lab|lch|hsla?)\([^)]*\)/g, '').match(/-?[\d.]+px/g) ?? []).map(parseFloat);
+          let d = 0;
+          if (blur > 0) {
+            // the distance past the spread edge where the tail falls under 2 % / alpha (bisection)
+            let lo = 0;
+            let hi = 8;
+            for (let i = 0; i < 30; i++) { const mid = (lo + hi) / 2; if (alpha * tail(mid) > visible) lo = mid; else hi = mid; }
+            d = lo * (blur / 2);
+          }
+          reach.top = Math.max(reach.top, spread + d - y);
+          reach.bottom = Math.max(reach.bottom, spread + d + y);
+          reach.left = Math.max(reach.left, spread + d - x);
+          reach.right = Math.max(reach.right, spread + d + x);
+        }
+        return reach;
+      };
+      const vw = document.documentElement.clientWidth;
+      const vh = window.innerHeight;
+      for (const el of document.querySelectorAll<HTMLElement>('.ds-group, .ds-kv, .ds-disclosures, .ds-disclosure, .ds-table-wrap, .ds-pane, .ds-split__detail, .ds-actiontile')) {
+        if (el.closest(ignore) || !el.checkVisibility({ visibilityProperty: true })) continue;
+        if (el.parentElement?.closest('.ds-disclosures') && el.matches('.ds-disclosure')) continue;
+        const reach = reachOf(getComputedStyle(el).boxShadow);
+        if (reach.bottom <= 1 && reach.top <= 1 && reach.left <= 1 && reach.right <= 1) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width < 1 || r.height < 1) continue;
+        for (let a = el.parentElement; a && a !== document.documentElement; a = a.parentElement) {
+          const cs = getComputedStyle(a);
+          if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
+          const ar = a.getBoundingClientRect();
+          const left0 = ar.left + a.clientLeft;
+          const top0 = ar.top + a.clientTop;
+          const scrollsX = cs.overflowX === 'auto' || cs.overflowX === 'scroll';
+          const scrollsY = cs.overflowY === 'auto' || cs.overflowY === 'scroll';
+          // A scroller clips at the end of what it scrolls, a clipping box at its padding box
+          const box = {
+            left: scrollsX ? left0 - a.scrollLeft : left0,
+            right: scrollsX ? left0 - a.scrollLeft + a.scrollWidth : left0 + a.clientWidth,
+            top: scrollsY ? top0 - a.scrollTop : top0,
+            bottom: scrollsY ? top0 - a.scrollTop + a.scrollHeight : top0 + a.clientHeight,
+          };
+          const cuts: string[] = [];
+          const edge = (v: number, limit: number) => Math.abs(v - limit) <= 1; // the window's own edge
+          if (cs.overflowY !== 'visible') {
+            if (r.bottom + reach.bottom > box.bottom + 1 && !edge(box.bottom, vh)) cuts.push(`bottom by ${Math.round(r.bottom + reach.bottom - box.bottom)}px`);
+            if (r.top - reach.top < box.top - 1 && !edge(box.top, 0)) cuts.push(`top by ${Math.round(box.top - r.top + reach.top)}px`);
+          }
+          if (cs.overflowX !== 'visible') {
+            if (r.right + reach.right > box.right + 1 && !edge(box.right, vw)) cuts.push(`right by ${Math.round(r.right + reach.right - box.right)}px`);
+            if (r.left - reach.left < box.left - 1 && !edge(box.left, 0)) cuts.push(`left by ${Math.round(box.left - r.left + reach.left)}px`);
+          }
+          if (cuts.length) {
+            const label = (e: Element) => e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/)[0] : '');
+            out.push({ check: name, selector: label(el), text: el.textContent?.trim().slice(0, 40), detail: `its shadow is cut ${cuts.join(', ')} by ${label(a)} (overflow ${cs.overflowX} ${cs.overflowY})` });
+            break;
+          }
+        }
       }
       return out;
     }),

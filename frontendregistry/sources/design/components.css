@@ -64,7 +64,7 @@
   /* Rhythm: boxes (groups, key-value, panes, tables, AI place, figures) keep --ds-group-gap to the
      next box or section head; a head keeps --ds-section-to-group to its box. No component carries
      an outer margin of its own beyond these. */
-  .ds-content { container: ds-content / inline-size; padding: var(--ds-space-0) var(--ds-page-margin) var(--ds-space-32); }
+  .ds-content { container: ds-content / inline-size; padding: var(--ds-space-0) var(--ds-page-margin) max(var(--ds-space-32), var(--ds-box-reach)); }
   .ds-content > :first-child { margin-top: var(--ds-space-12); }
   .ds-largetitle + .ds-content > :first-child:not(.ds-search, .ds-chips-wrap, .ds-tabs-wrap) { margin-top: var(--ds-largetitle-gap); }
   /* A page that renders its own head (PageHead, or LargeTitle as the first child of .ds-content):
@@ -663,6 +663,9 @@
      hairline vanished on white and the tile read smaller than a coloured one. */
   .ds-ichip--logo { --ds-ichip-fg: var(--ds-color-text-on-white); border-radius: var(--ds-ichip-logo-radius); background: var(--ds-color-bg-white); }
   .ds-ichip--logo > :is(img, svg) { width: calc(100% * var(--ds-ichip-logo)); height: calc(100% * var(--ds-ichip-logo)); object-fit: contain; }
+  /* A logo tile while its picture loads (F165): the final size in the skeleton tone, the picture hidden until it is there */
+  .ds-ichip--logo.ds-ichip--loading { background: var(--ds-color-bg-skeleton); }
+  .ds-ichip--loading > img { opacity: 0; }
   .ds-ichip--logo[data-fill] > :is(img, svg) { width: 100%; height: 100%; object-fit: cover; }
   .ds-ichip--logo[data-light]::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 var(--ds-border-logo) var(--ds-color-line-logo); pointer-events: none; }
 
@@ -1794,6 +1797,40 @@
   .ds-choices--compact > .ds-choice:has(> .ds-choice__hint) { padding-inline: var(--ds-text-inset); }
   .ds-choices--compact .ds-choice__hint { font-size: var(--ds-type-12); line-height: var(--ds-leading-12); }
   /* An icon instead of a picture (F144): icon size over the word, no square */
+  /* LookSwatch and LookPicker (F164): the steps of a look side by side in a settings box, each a
+     picture with its word; the chosen one ringed in the indicator colour with a gap (no weight
+     change: the words keep their lines). The picture: a real box at 60 % on the page tone,
+     its corner or shadow the step's, the other as the page has it. */
+  .ds-lookswatch { --ds-look-r: var(--ds-radius-surface); --ds-look-ring: var(--ds-group-ring); position: relative; display: block; inline-size: 100%; block-size: var(--ds-look-tile-h); overflow: hidden; border-radius: var(--ds-radius-control); background: var(--ds-color-bg-page); }
+  .ds-lookswatch__box { position: absolute; top: var(--ds-look-box-top); left: 50%; display: grid; align-content: start; gap: var(--ds-look-line); inline-size: var(--ds-look-box-w); block-size: var(--ds-look-box-h); margin-left: calc(var(--ds-look-box-w) / -2); padding: var(--ds-look-box-pad); box-sizing: border-box; border-radius: var(--ds-look-r); background: var(--ds-group-bg); box-shadow: var(--ds-look-ring); transform: scale(var(--ds-look-scale)); transform-origin: 50% 0; }
+  .ds-lookswatch__line { display: block; inline-size: 100%; block-size: var(--ds-look-line); border-radius: var(--ds-radius-full); background: var(--ds-color-bg-fill); }
+  .ds-lookswatch__line--short { inline-size: 60%; }
+  .ds-lookswatch[data-shape='sharp'] { --ds-look-r: var(--ds-look-r-sharp); }
+  .ds-lookswatch[data-shape='medium'] { --ds-look-r: var(--ds-look-r-medium); }
+  .ds-lookswatch[data-shape='soft'] { --ds-look-r: var(--ds-look-r-soft); }
+  .ds-lookswatch[data-shape='round'] { --ds-look-r: var(--ds-look-r-round); }
+  .ds-lookswatch[data-shape='rounder'] { --ds-look-r: var(--ds-look-r-rounder); }
+  .ds-lookswatch[data-elevation='flat'] { --ds-look-ring: var(--ds-look-ring-flat); }
+  .ds-lookswatch[data-elevation='raised'] { --ds-look-ring: var(--ds-look-ring-raised); }
+  .ds-lookswatch[data-elevation='medium'] { --ds-look-ring: var(--ds-look-ring-medium); }
+  .ds-lookswatch[data-elevation='deep'] { --ds-look-ring: var(--ds-look-ring-deep); }
+  .ds-lookswatch[data-elevation='floating'] { --ds-look-ring: var(--ds-look-ring-floating); }
+  .ds-lookpick { display: grid; gap: var(--ds-space-12); padding: var(--ds-space-12) var(--ds-row-pad) var(--ds-space-16); container-type: inline-size; }
+  .ds-lookpick__head { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-space-12); min-block-size: var(--ds-leading-17); }
+  .ds-lookpick__title { min-width: 0; font-size: var(--ds-type-16); line-height: var(--ds-leading-17); font-weight: var(--ds-row-title-weight); }
+  .ds-lookpick__opts { display: grid; grid-template-columns: repeat(var(--ds-lookpick-n, 5), minmax(0, 1fr)); gap: var(--ds-look-gap); inline-size: min(100%, calc(var(--ds-lookpick-n, 5) * var(--ds-look-tile-max) + (var(--ds-lookpick-n, 5) - 1) * var(--ds-look-gap))); }
+  .ds-lookpick__opt { display: grid; align-content: start; justify-items: center; gap: var(--ds-space-6); min-width: 0; min-height: var(--ds-target); padding: var(--ds-space-0); border: 0; background: none; color: var(--ds-color-text-muted); font: inherit; cursor: pointer; }
+  .ds-lookpick__opt > .ds-lookswatch { transition: box-shadow var(--ds-duration-effects) var(--ds-ease-effects); }
+  .ds-lookpick__opt[aria-checked='true'] { color: var(--ds-color-text-accent); }
+  .ds-lookpick__opt[aria-checked='true'] > .ds-lookswatch { box-shadow: 0 0 0 var(--ds-look-ring-gap) var(--ds-group-bg), 0 0 0 calc(var(--ds-look-ring-gap) + var(--ds-border-2)) var(--ds-color-indicator); }
+  .ds-lookpick__opt:focus-visible { outline: 0; }
+  .ds-lookpick__opt:focus-visible > .ds-lookswatch { box-shadow: 0 0 0 var(--ds-look-ring-gap) var(--ds-group-bg), 0 0 0 calc(var(--ds-look-ring-gap) + var(--ds-border-2)) var(--ds-color-focus); }
+  .ds-lookpick__opt:active > .ds-lookswatch { scale: var(--ds-press-scale); }
+  .ds-lookpick__label { max-width: 100%; font-size: var(--ds-type-14); line-height: var(--ds-leading-14); text-align: center; overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; }
+  /* Five tiles need 44 each and room for the longest label: under 312 (a 320 phone) and with large
+     text the steps stand in three columns (3 + 2), every tile keeps its target and its label */
+  @container (inline-size < 312px) { .ds-lookpick__opts { grid-template-columns: repeat(min(var(--ds-lookpick-n, 5), 3), minmax(0, 1fr)); row-gap: var(--ds-space-16); } }
+  :root[data-text-size='large'] .ds-lookpick__opts { grid-template-columns: repeat(min(var(--ds-lookpick-n, 5), 3), minmax(0, 1fr)); row-gap: var(--ds-space-16); }
   .ds-choice__icon { display: grid; place-items: center; padding-block: var(--ds-space-4); color: var(--ds-color-text-muted); }
   .ds-choice__icon > :is(svg, .ds-i) { width: var(--ds-icon); height: var(--ds-icon); }
   .ds-choice[aria-checked='true'] > .ds-choice__icon { color: var(--ds-color-text-accent); }
@@ -1897,7 +1934,7 @@
     /* Panes (F135): two columns as high as the window under the sticky edge, each its own
        scroller, a hairline between them, no card; the title above scrolls away first */
     .ds-split--panes { position: sticky; top: var(--ds-sticky-top); height: calc(100dvh - var(--ds-sticky-top)); align-items: stretch; gap: var(--ds-space-0); }
-    .ds-split--panes > .ds-split__list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-inline-end: var(--ds-gutter); padding-bottom: var(--ds-space-32); box-shadow: inset calc(-1 * var(--ds-border-hair)) 0 0 var(--ds-color-line); }
+    .ds-split--panes > .ds-split__list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-inline-end: var(--ds-gutter); padding-bottom: max(var(--ds-space-32), var(--ds-box-reach)); box-shadow: inset calc(-1 * var(--ds-border-hair)) 0 0 var(--ds-color-line); }
     .ds-split--panes > .ds-split__detail { position: static; display: flex; flex-direction: column; min-height: 0; padding: var(--ds-space-0); border-radius: 0; background: none; box-shadow: none; }
     .ds-split--panes > .ds-split__detail:not([data-alone]) { display: flex; }
     .ds-split--panes .ds-split__scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--ds-space-0) var(--ds-space-0) var(--ds-space-32) var(--ds-gutter); }

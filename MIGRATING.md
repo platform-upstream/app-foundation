@@ -1,5 +1,100 @@
 # Migrating to v1.27.0
 
+Radii and shadow as a person's choice (fundament register F164) and app icons for app lists
+(F165). Registry files change in `design` and `profile` (`public/profile-theme.js` too): after
+the pin bump `go tool frontend-registry sync`; an app whose Dockerfile copies registry files into
+a check stage copies `public/profile-theme.js` there as before. New Go package `appicon`. Both
+are on the kit page (section "Neu in v1.27: Rundung und Schatten wählbar, App-Icons") and have lab
+tests (`examples/design-lab/e2e/v127-look.spec.ts`).
+
+**Breaking against v1.26.x** (an app that only bumps the pin meets these):
+
+- `/settings` (`ProfileSettings`): light and dark moved from "Allgemein" into a new group
+  "Darstellung" (`profile.appearance`), together with "Rundung" and "Schatten". The row is now
+  called "Erscheinungsbild" / "Mode" (`profile.theme`); a test that finds the segment by the name
+  "Darstellung" asks for "Erscheinungsbild". "Allgemein" shows only the language and the app's
+  `general` rows (none: no group). An app whose look is not the person's to change (kids'
+  games) passes `look={false}`; light and dark stay with `themes`.
+- `--brand-shape` / `data-ds-shape` has five steps: `sharp` (Eckig, boxes 6), `medium` (Knapp, 10,
+  the default, unchanged), `soft` (Weich, **18 instead of 14**; controls, fields, segment and leads
+  12, tags 8, hover 12), `round` (Rund, 24) and `rounder` (Sehr rund, 28). The hover surface is
+  exactly concentric everywhere (box minus 6): `sharp` hover 0 (was 2), max radius 6 (was 8).
+  omni (`soft`) gets rounder boxes; to keep 14 there is no step (open question to the owner).
+- `--brand-elevation` / `data-ds-elevation`: `flat` (Aus, default, unchanged), `raised` (Leise:
+  a 0.5 px hairline at 6 % and a soft drop, **was** a 1-2 px shadow), `medium` (Mittel), `deep`
+  (Tief), `floating` (Schwebend, no line, a cool grey). A step now draws **in a grouped list too**
+  (`data-ds-list="grouped"` used to drop the whole ring, shadow included). finance sets
+  `data-ds-elevation="raised"` with `grouped`: its boxes had no shadow so far and get Leise now. To
+  keep today's look (owner 2026-12-08: the standard stays today's picture) remove
+  `data-ds-elevation="raised"` from `index.html` and `--brand-elevation: raised` from `brand.css`.
+- The box ring is `--ds-group-ring: var(--ds-box-line), var(--ds-box-shadow)`; a grouped list
+  empties `--ds-box-line-std` instead of setting the ring to `none`. App CSS that sets
+  `--ds-group-ring` itself still wins (and then ignores the person's shadow: check, register F164
+  column "Übergänge"). In dark mode every step is the box line of today (no shadow).
+- `.ds-content` and the list column of `SplitView panes` end at least `--ds-box-reach` below the
+  last box (0 at `flat`: unchanged; up to 52 at `floating`) so the shadow is not cut.
+- `LogoTile` stands in the skeleton tone (`.ds-ichip--loading`) until its picture has loaded; with
+  `fallback` it shows that chip when the picture fails.
+- `design-audit`: new rule `ds-shadow-clip` (a box's shadow cut by an ancestor that clips or
+  scrolls, at 2 % opacity; the window's edge does not count). A box in the app's own scroller or
+  `overflow: hidden` wrapper with too little room under or beside it trips it once a person picks
+  a deeper step: give the wrapper padding of `var(--ds-box-reach)` (bottom) or let it overflow.
+
+New in `design`: `LookPicker` (a settings entry with steps as pictures; radio group with arrow
+keys), `LookSwatch`, `LogoTile fallback`, tokens `--ds-radius-*` per step,
+`--ds-shadow-quiet|medium|deep|floating`, `--ds-box-line`, `--ds-box-reach`; in `design-core`
+`LOOK_STEPS`, `LOOK_STORAGE`, `LOOK_ATTR`, `applyLook`, `lookDefault`. New in `profile`: `useLook`,
+`LookSettings` (the two pickers for an app with its own settings page), `ProfileSettings look`.
+`profile-theme.js` sets `data-ds-shape-choice` / `data-ds-elevation-choice` from localStorage
+`profile.shape` / `profile.elevation` before the first paint; these win over the brand preset.
+Nothing for the CSP: attributes, no inline style.
+
+What an app does: bump, sync, run its audit with a deeper step once (`localStorage` in an
+`addInitScript`: `profile.elevation = 'floating'`, `profile.shape = 'rounder'`) and fix own radii
+(`border-radius` with numbers in app CSS instead of `--ds-radius-*`) and own rings. omni: decide
+`soft` (18) or `medium`; finance: drop `raised` (above).
+
+## App icons in app lists (F165): directory and console
+
+`appicon.New(Options{Resolve, Dir})` fetches an app's icon inside the cluster, checks it, caches
+it (memory + `Dir`, a day, then refreshed in the background with the app's ETag) and
+`Serve(w, r, key)` answers `GET /api/v1/apps/{key}/icon` (ETag, 304, 404 without an icon). Only
+what `Resolve` returns is fetched; the dialer refuses loopback, link-local (metadata) and
+multicast; a redirect stays on its host. No CSP change: the browser loads `/api/...` of its own
+origin. In the frontend `LogoTile src={'/api/v1/apps/' + key + '/icon'} fill fallback={…}` (the
+list's glyph as fallback: same size, shown on 404).
+
+**directory** (Start, Apps, Matrix):
+
+1. `internal/kube/kube.go`: read each Ingress rule's backend (`spec.rules[].http.paths[].backend.service.name`
+   and `.port.number`) into `exposure.Ingress` (`Service string`: `http://<name>.<namespace>.svc.cluster.local:<port>`,
+   the path `/` or the first path; a named port: read the Service, or skip the icon).
+2. Server: one `appicon.Icons` (Dir under the app's data volume, `Resolve` = key → that Service URL,
+   the key the app id the API already hands out), route `GET /api/v1/apps/{key}/icon` behind the
+   same identity middleware as the rest of `/api/`. A NetworkPolicy that limits directory's egress
+   allows the app namespaces' Services (port of the web container).
+3. Web: `components/ui.tsx` `AppIcon` renders `LogoTile` with the icon route and, as
+   `fallback`, today's glyph from `lib/glyphs.ts` (`appLook`: glyph and colour, else the letter).
+   The `<labelDomain>/icon` annotation stays only as that fallback glyph ("pot #6B8F5E"). Delete:
+   the `GLYPHS` word list entries for apps that now show their icon only after checking each in
+   the screenshot (keep the list as fallback).
+4. Tests: a fake `Resolve` with `httptest` in the handler test; the web test checks the tile
+   size equals the glyph size (no shift while loading).
+
+**console** (Services, favourites on the overview; Applications/Jobs where an app is known):
+
+1. `gateway/services.go`: read the backend Service of each annotated Ingress next to the
+   annotations (same as directory, `ingressList` gets `http.paths[].backend.service`) and give
+   `ServiceEntry` a `key` (the Ingress namespace/name, or the release) for the icon route; the
+   hand-kept host entries (SERVICES_HOST) get none.
+2. Gateway: `appicon.Icons` with `Resolve` from that list (refreshed with the directory list),
+   route `GET /api/v1/services/{key}/icon` (or `/api/v1/apps/{key}/icon`).
+3. Frontend `features/links/ServiceIcon.tsx`: `LogoTile` with the route when the entry has a key,
+   `fallback` = today's Lucide choice (`BY_ICON` for the annotation, `BY_NAME`, `Globe2`) as an
+   `IconChip` glyph of the same size; `BY_NAME` stays as the fallback table. The annotation
+   `console.<labelDomain>/icon` keeps meaning the fallback glyph only (directory reads the same
+   annotation as glyph + colour: one meaning, "a glyph name and an optional colour").
+
 ## Fixes from the v1.26.0 round (fundament register F157-F163, F166, F167)
 
 What the apps found after pinning v1.26.0. Registry files change in `design` and `pwa-shell`: after

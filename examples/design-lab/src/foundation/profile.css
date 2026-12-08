@@ -85,6 +85,8 @@
   .pf-spaces { margin: 0; padding-left: var(--ds-space-20, 18px); font-size: var(--ds-type-16, 15px); color: var(--pf-c-muted); }
   .pf-actions { display: flex; align-items: center; gap: var(--ds-space-12, 10px); justify-content: flex-end; flex-wrap: wrap; }
   .pf-error { color: var(--pf-c-negative); font-size: var(--ds-type-14, 14px); margin-right: auto; }
+  /* The app's own step beside "Rundung" / "Schatten" (F164): muted, never cut */
+  .pf-look-default { flex: none; color: var(--pf-muted, var(--ds-color-text-muted, #68625b)); font-size: var(--ds-type-14, 14px); line-height: var(--ds-leading-14, 20px); }
   .pf-btn {
     border: var(--pf-hair) solid var(--pf-c-line); background: var(--pf-c-surface); color: inherit; padding: var(--ds-space-8, 9px) var(--ds-space-16, 16px);
     border-radius: var(--ds-radius-control, 10px); font: inherit; font-weight: var(--ds-weight-semibold, 600); cursor: pointer;
