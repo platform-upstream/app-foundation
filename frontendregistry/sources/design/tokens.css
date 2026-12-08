@@ -148,6 +148,7 @@
     --ds-size-0: 0px;
     --ds-size-0_5: 0.5px;
     --ds-size-1: 1px;
+    --ds-size-1_25: 1.25px;
     --ds-size-1_5: 1.5px;
     --ds-size-2: 2px;
     --ds-size-3: 3px;
@@ -358,6 +359,7 @@
     --ds-ratio-icon-fill: 0.32;
     --ds-ratio-glyph: 0.56;
     --ds-ratio-logo: 0.64;
+    --ds-ratio-appicon: 22.5%;    /* an app icon's corner per edge (App Store tiles) */
     --ds-ratio-logo-glyph: 0.61;
     --ds-ratio-initials: 0.38;
     --ds-ratio-unit: 0.65;
@@ -393,6 +395,7 @@
     --ds-raw-shadow-box: 0 1px 2px light-dark(rgb(0 0 0 / 0.06), transparent), 0 1px 1px light-dark(rgb(0 0 0 / 0.04), transparent);
     --ds-raw-shadow-none: 0 0 0 0 transparent;
     --ds-raw-line-box: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.12));
+    --ds-raw-line-logo: light-dark(rgb(40 60 100 / 0.2), rgb(200 215 240 / 0.2)); /* a cool blue-grey, not ink (owner 2026-12-08, F149) */
     --ds-raw-shadow-switch: 0 2px 4px rgb(0 0 0 / 0.16), 0 0 0 0.5px rgb(0 0 0 / 0.08);
     --ds-raw-shadow-thumb: 0 1px 2px light-dark(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.4)), 0 0 0 0.5px light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
     --ds-raw-shadow-sheet: 0 12px 28px -12px light-dark(rgb(0 0 0 / 0.32), rgb(0 0 0 / 0.7)), 0 2px 6px -2px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.4));
@@ -438,6 +441,7 @@
     --ds-border-mark: var(--ds-size-1_5);
     --ds-border-2: var(--ds-size-2);
     --ds-border-box: var(--ds-size-1);      /* the line round a box and the sidebar: one CSS px, clearer than a hairline */
+    --ds-border-logo: var(--ds-size-1_25);  /* the ring round a light logo tile (the App Store's, F149) */
 
     /* Radii, preset "medium" (default): 10 boxes (groups, panels, tables, dialogs); 8 buttons,
        fields, chips, segment track and leads (calendar sheet, icon chip); 6 the hover and chosen
@@ -522,6 +526,7 @@
     --ds-color-text-on-white: var(--ds-gray-900); /* a glyph on a slot that stays white in dark (logo) */
     /* lines */
     --ds-color-line: light-dark(var(--brand-line), var(--brand-line-dark));
+    --ds-color-line-logo: var(--ds-raw-line-logo); /* the ring round a light logo tile: cool blue-grey at 20 % */
     --ds-color-line-box: var(--ds-raw-line-box);   /* the hairline round a box (12 % ink): clearer than a separator */
     --ds-color-line-tint: color-mix(in srgb, var(--ds-color-indicator) var(--ds-alpha-24), transparent); /* a tinted tile's edge */
     --ds-color-line-input: light-dark(var(--ds-gray-500), var(--ds-night-input));
@@ -790,6 +795,7 @@
     --ds-ichip-radius: min(22%, var(--ds-radius-lead));
     --ds-ichip-glyph: var(--ds-ratio-glyph);
     --ds-ichip-logo: var(--ds-ratio-logo);
+    --ds-ichip-logo-radius: var(--ds-ratio-appicon); /* a logo tile's corner: the App Store's app icon (F149) */
     --ds-mark-size: var(--ds-size-40);
     /* Controls */
     --ds-button-height: var(--ds-control-xl);
@@ -900,6 +906,10 @@
     --ds-sidebar-count: var(--ds-size-22);
     --ds-stat-aside: var(--ds-size-64);           /* StatItem aside: a Spark's width beside the value */
     --ds-stat-skel: var(--ds-size-40);            /* StatItem loading: the value placeholder (two digits) */
+    --ds-stat-basis: var(--ds-size-120);          /* StatBand from 744: a column's share before it grows (F155) */
+    --ds-stat-context-lines: 2;                   /* StatItem context: at most two lines, held from the start */
+    --ds-stat-fit-min-22: 0.64;                   /* a value shrinks to fit its column down to 14 of 22 (F148) */
+    --ds-stat-fit-min-34: 0.53;                   /* a hero value down to 18 of 34 */
     --ds-ticks-height: var(--ds-size-18);         /* Ticks: the bars' box */
     --ds-ticks-height-tall: var(--ds-size-30);
     --ds-tick-width: var(--ds-size-3);
@@ -981,8 +991,13 @@
     /* Stage and inspector (Stage, Inspector): the inspector floats at the stage's right from 900 on,
        lies at the bottom on a phone (at most half the stage) */
     --ds-inspector-width: var(--ds-size-360);
+    --ds-inspector-pad: var(--ds-space-20);   /* the panel's inner edge: the phone page margin (F152) */
     --ds-inspector-max-phone: 50%;
-    --ds-inspector-max-window: 50dvh;   /* Inspector window on a phone: at most half the screen */
+    --ds-inspector-max-window: 50dvh;   /* (kept for apps that read it; the window panel uses the stops below) */
+    --ds-inspector-max-large: 82%;      /* Inspector stops: the large height on a phone (F153) */
+    --ds-inspector-stop-medium: 0.5;    /* a window panel's medium and large share of the room above the tab bar */
+    --ds-inspector-stop-large: 0.82;
+    --ds-inspector-window-room: calc(100dvh - var(--shell-nav-height, 0px) - var(--shell-footer-height, 0px));
     --ds-inspector-room: var(--ds-size-0); /* what an open window inspector takes from the stage's end (set on <html data-ds-inspector>) */
     --ds-stage-inset: var(--ds-space-12);
     /* Media tiles (MediaTile, Shelf, TileGrid): a cover with its title under it */
@@ -995,6 +1010,7 @@
     /* Trend pill (Trend): a circled arrow and the percentage, tinted by its sign */
     --ds-trend-height: var(--ds-size-24);
     --ds-trend-arrow: var(--ds-size-16);
+    --ds-trend-negative-bg: light-dark(var(--ds-color-negative-soft), color-mix(in srgb, var(--ds-color-negative) var(--ds-alpha-6), transparent)); /* a red pill's ground: fainter in dark, the night red keeps 4.5:1 on it */
     /* Logo lead (LogoLead): logos of any shape in one frame, the same optical area */
     --ds-logolead-size: var(--ds-size-40);
     --ds-logo-ar: 1;                   /* LogoLead sets the logo's width / height on its frame */

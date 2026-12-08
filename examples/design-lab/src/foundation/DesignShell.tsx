@@ -207,17 +207,27 @@ export interface LargeTitleProps {
  * beside three buttons on a 375 phone) would run under the buttons: the title first shrinks (down to
  * --ds-largetitle-shrink-min, `data-shrunk`), and a word still too wide takes its own line under
  * them (`data-stacked`). Measured from the words' widths at the natural size and the room the logo
- * and the buttons leave, so the result does not depend on itself. Measured before the first paint
- * (layout effect, again when a Suspense boundary shows the head anew), on a text change (mutation
- * observer, before the paint) and when fonts arrive; a resize writes in the next frame (a write in
- * the observer's own callback would resize the head again in the same frame, a loop error). A head
- * without width (display: none under Suspense) is not measured: it keeps what it had.
+ * and the buttons leave, so the result does not depend on itself. Measured before the first paint,
+ * in the frame's animation callbacks (F150): the layout read there is the one the frame does anyway,
+ * where a read in the layout effect laid out the whole new page a second time in the middle of the
+ * commit. Scheduled on mount (again when a Suspense boundary shows the head anew), on a text change
+ * (mutation observer), when fonts arrive and on a resize (a write in the resize observer's own
+ * callback would resize the head again in the same frame, a loop error). A head without logo and
+ * buttons has nothing to fit: no layout read at all. A head without width (display: none under
+ * Suspense) is not measured: it keeps what it had.
  */
 function useTitleFit(): RefCallback<HTMLDivElement> {
   const [head, setHead] = useState<HTMLDivElement | null>(null);
   useLayoutEffect(() => {
     if (!head || typeof ResizeObserver === 'undefined') return;
     const measure = () => {
+      // Nothing beside the title: nothing can get tight (no layout read)
+      if (!head.querySelector(':scope > .ds-logo, :scope > .ds-largetitle__actions')) {
+        head.style.removeProperty('--ds-largetitle-shrink');
+        if (head.hasAttribute('data-shrunk')) head.removeAttribute('data-shrunk');
+        if (head.hasAttribute('data-stacked')) head.removeAttribute('data-stacked');
+        return;
+      }
       // Hidden (Suspense, display: none) or not laid out: nothing to fit; keep the last result
       if (head.clientWidth === 0) return;
       const h1 = head.querySelector<HTMLElement>(':scope > h1');
@@ -261,11 +271,11 @@ function useTitleFit(): RefCallback<HTMLDivElement> {
     const resize = new ResizeObserver(later);
     resize.observe(head);
     for (const child of head.children) if (child.tagName !== 'H1') resize.observe(child);
-    // A new title or a count that arrives with the data: the observer runs before the paint
-    const mutation = new MutationObserver(measure);
+    // A new title or a count that arrives with the data: measured in the coming frame, before its paint
+    const mutation = new MutationObserver(later);
     mutation.observe(head, { childList: true, subtree: true, characterData: true });
-    void document.fonts?.ready.then(measure);
-    measure();
+    void document.fonts?.ready.then(later);
+    later();
     return () => { cancelAnimationFrame(frame); resize.disconnect(); mutation.disconnect(); };
   }, [head]);
   return setHead;
@@ -475,8 +485,19 @@ function useTokenTabbarStyle(el: RefObject<HTMLElement | null>, fixed?: TabBarSt
     const read = () => setStyle(readTabbarStyle(el.current));
     read();
     if (typeof MutationObserver === 'undefined') return;
-    const observer = new MutationObserver(read);
-    observer.observe(document.documentElement, { attributes: true });
+    // Inline style on <html> changes often (the shell's heights, a sheet's scroll lock): only a
+    // change of the inline tab bar values is read again, never every write (each read restyled the
+    // whole document at once, F150)
+    const root = document.documentElement;
+    const inline = () => `${root.style.getPropertyValue('--brand-tabbar-style')}|${root.style.getPropertyValue('--ds-tabbar-style')}`;
+    let seen = inline();
+    const observer = new MutationObserver((records) => {
+      const now = inline();
+      if (records.every((r) => r.attributeName === 'style') && now === seen) return;
+      seen = now;
+      read();
+    });
+    observer.observe(root, { attributes: true });
     observer.observe(document.head, { childList: true });
     return () => observer.disconnect();
   }, [el, fixed]);

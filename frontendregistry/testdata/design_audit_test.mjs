@@ -51,11 +51,14 @@ const clean = `
 </ul>
 <p style="line-height: 24px">Saldo <span role="img" aria-label="CHF 42" style="display: inline-flex"><span>CHF</span><span style="position: relative; display: inline-block; overflow: hidden; height: 24px"><span style="color: transparent">4</span><span style="position: absolute; left: 0; top: -96px; display: flex; flex-direction: column"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></span></span><span style="position: relative; display: inline-block; overflow: hidden; height: 24px"><span style="color: transparent">2</span><span style="position: absolute; left: 0; top: -48px; display: flex; flex-direction: column"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></span></span></span></p>
 <div class="ds-table-wrap" data-more-end=""><table class="ds-table" aria-label="Zugänge" style="width: 640px"><thead><tr><th scope="col">Person</th><th scope="col">Lesen</th><th scope="col">Schreiben</th><th scope="col">Verwalten</th><th scope="col">Zuletzt</th></tr></thead><tbody><tr><td>Anna</td><td>ja</td><td>ja</td><td>nein</td><td>gestern</td></tr></tbody></table></div>
-<div class="ds-segment" role="group" aria-label="Hinweise"><span class="ds-segment__thumb" aria-hidden="true"></span><button type="button" class="ds-segment__option" aria-pressed="true"><span class="ds-segment__label">Alle <span class="ds-segment__count">2</span></span></button><button type="button" class="ds-segment__option" aria-pressed="false"><span class="ds-segment__label">Achtung <span class="ds-segment__count">1</span></span></button><button type="button" class="ds-segment__option" aria-pressed="false"><span class="ds-segment__label">Gut zu wissen <span class="ds-segment__count">1</span></span></button></div>`;
+<div class="ds-segment" role="group" aria-label="Hinweise"><span class="ds-segment__thumb" aria-hidden="true"></span><button type="button" class="ds-segment__option" aria-pressed="true"><span class="ds-segment__label">Alle <span class="ds-segment__count">2</span></span></button><button type="button" class="ds-segment__option" aria-pressed="false"><span class="ds-segment__label">Achtung <span class="ds-segment__count">1</span></span></button><button type="button" class="ds-segment__option" aria-pressed="false"><span class="ds-segment__label">Gut zu wissen <span class="ds-segment__count">1</span></span></button></div>
+<details><summary style="display: flex; align-items: center; min-height: 44px">Weitere Angaben</summary><p style="margin: -48px 0 0">Der Inhalt einer geschlossenen Faltung</p><p>und noch eine Zeile</p></details>
+<p>Text unter der Faltung</p>`;
 
 const defects = `
 <p id="fine" style="font-size: 11px">Kleingedrucktes</p>
 <div id="tight" style="background: var(--ds-color-bg-surface); width: 200px">Text am Rand</div>
+<details open><summary>Offen</summary><p style="margin: -40px 0 0">Offene Faltung überlappt</p></details>
 <div style="position: relative; height: 40px"><span id="o1" style="position: absolute; left: 20px">Überlappung eins</span><span id="o2" style="position: absolute; left: 40px">Überlappung zwei</span></div>
 <p id="faint" style="color: var(--ds-gray-200)">Kaum lesbar</p>
 <div class="ds-row" style="display: block; position: relative"><span class="ds-avatar" style="display: inline-block; width: 64px; height: 64px; background: #ccc"></span><span style="position: relative; margin-left: -40px">Name im Bild</span></div>
@@ -98,6 +101,7 @@ for (const [check, needle] of [
   ['ds-small-text', 'Kleingedrucktes'],
   ['ds-text-inset', 'Text am Rand'],
   ['ds-overlap', 'Überlappung eins'],
+  ['ds-overlap', 'Offene Faltung'],
   ['ds-contrast', 'Kaum lesbar'],
   ['ds-page-margin', 'ul.ds-group'],
   ['ds-segment-parts', 'Lose Wörter'],

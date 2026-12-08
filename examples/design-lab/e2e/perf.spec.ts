@@ -40,6 +40,16 @@ if (process.env.LAB_PERF) perfAudit({
       ready: () => !!document.querySelector('dialog[open]'),
       budget: { firstPaint: 150, longTasks: 1, fullRecalcs: 1, nodes: 18000 },
     },
+    {
+      // A detail with its action bar back to a tab page: the footer leaves, the large title comes
+      // (F150: one full style recalculation, not three; the shell heights are written before the
+      // frame's style, the title is fitted in the frame's own layout)
+      name: 'detail back to home',
+      path: '?brand=paper&route=detail',
+      act: (page) => page.locator('.ds-tabbar .ds-tab').first().click(),
+      ready: () => !document.querySelector('.app-shell-footer') && !!document.querySelector('.ds-largetitle'),
+      budget: { firstPaint: 150, longTasks: 1, fullRecalcs: 1 },
+    },
   ],
   runs: 3,
 });

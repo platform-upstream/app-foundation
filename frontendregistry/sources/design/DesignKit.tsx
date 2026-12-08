@@ -16,7 +16,7 @@ import {
   Initials, KeyValue, KiPlace, ListSheet, MonthHead, Progress, Row, Search, SectionHead, Segment, SelectField, SkeletonGroup,
   Slider, Spark, Stamp, StatBand, Status, SuggestCard, Tabs, TextAction, useStoredToggle, type ChipColor,
   useChartPalette, SwitchButton, Stage, StageControls, Inspector, ChoiceCards, AddField, Stepper, MediaTile, Shelf, TileGrid,
-  Lightbox, ActionTiles, Ticks,
+  Lightbox, ActionTiles, Ticks, Trend, LogoTile, SettingRow, SettingsGroup,
 } from './Design.js';
 import { LargeTitle } from './DesignShell.js';
 
@@ -116,6 +116,67 @@ function Sample({ busy }: { busy: boolean }) {
         <KiPlace busy={busy} busyText="Liest 3 Dokumente …">Zusammenfassung bereit</KiPlace>
       </div>
     </>
+  );
+}
+
+// ---------------------------------------------------------------- New in v1.26
+
+// App icons as pictures (data URIs: the canvas may read them): a light one, a dark one, a coloured
+// one, and a site's small icon on white
+const svgIcon = (bg: string, fg: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60"><rect width="60" height="60" fill="${bg}"/><circle cx="30" cy="30" r="14" fill="${fg}"/></svg>`)}`;
+const APP_ICONS = [
+  { name: 'Hell', src: svgIcon('white', 'crimson'), fill: true },
+  { name: 'Dunkel', src: svgIcon('midnightblue', 'orange'), fill: true },
+  { name: 'Farbig', src: svgIcon('teal', 'white'), fill: true },
+  { name: 'Website', src: svgIcon('white', 'royalblue'), fill: false },
+];
+
+function NewIn126() {
+  const [sound, setSound] = useState(true);
+  const [picked, setPicked] = useState(false);
+  const [busy, setBusy] = useState(true);
+  return (
+    <section aria-label="Neu in v1.26">
+      <H>Neu in v1.26: Trend, Logo-Kacheln, Kennzahlen, Panel mit Stufen</H>
+      <SectionHead title="Trend" hint="Kosten: steigt ist rot; Betrag im Text der App; Kontext daneben" />
+      <Group label="Veränderungen">
+        <Row title="Depot" value={<Trend value={5.95} label="Rendite" context="seit Januar" />} />
+        <Row title="Nebenkosten" value={<Trend value={12.4} good="down" label="Kosten" text="1’234 CHF" context="ggü. 2025" />} />
+        <Row title="Hypothek" value={<Trend value={-3.1} good="down" label="Schulden" />} />
+      </Group>
+      <SectionHead title="Logo-Kacheln" hint="Wie im App Store: Icon bis zum Rand, Rand nur bei hellen" />
+      <Group label="Logos">
+        {APP_ICONS.map((l) => <Row key={l.name} lead={<LogoTile src={l.src} fill={l.fill} size="md" />} title={l.name} subtitle={l.fill ? 'App-Icon' : 'Website-Icon auf Weiss'} />)}
+      </Group>
+      <SettingsGroup title="Einstellungen">
+        <SettingRow kind="switch" label="Töne" hint="Plopp bei jedem Schritt, Fanfare am Schluss, wenn alle Sticker eines Albums gefunden sind" checked={sound} onChange={setSound} />
+      </SettingsGroup>
+      <SectionHead title="Kennzahlen in schmaler Spalte" hint="Die Zahlen werden kleiner statt über den Rand zu laufen" />
+      <div className="ds-kit-narrow">
+        <StatBand loading={busy} items={[
+          { label: 'Vermögen', value: '1’284’930 CHF', context: 'alle Konten und Depots' },
+          { label: 'Monat', value: '−4’812 CHF', tone: 'negative', context: 'bis heute' },
+          { label: 'Sparquote', value: '23 %', context: 'Mittel 12 Monate' },
+          { label: 'Läufe', value: '42', context: 'heute', aside: <Ticks values={TICKS} /> },
+        ]} />
+      </div>
+      <div className="ds-actions--row">
+        <Button variant="secondary" size="compact" onClick={() => setBusy((b) => !b)}>{busy ? 'Daten zeigen' : 'Laden zeigen'}</Button>
+      </div>
+      <div className="ds-kit-stages">
+        <Stage label="Plan mit Panel" className="ds-kit-stage">
+          <StageArt kind="light" />
+          <StageControls place="top">
+            <button type="button" className="ds-float ds-btn ds-btn--compact" onClick={() => setPicked(true)}>Steckdose wählen</button>
+          </StageControls>
+          <Inspector open={picked} onClose={() => setPicked(false)} title="Steckdose Küche" subtitle="Aktor 1.1.4" closeLabel="Schliessen"
+            stops={{ grow: 'Panel vergrössern', shrink: 'Panel verkleinern' }}
+            rest={{ label: 'Übersicht', children: <StatBand inline items={[{ label: 'Stromkreise', value: '24' }, { label: 'Aktoren', value: '61' }, { label: 'offen', value: '3', tone: 'warning' }]} /> }}>
+            <KeyValue dense items={[{ label: 'Stromkreis', value: 'F12' }, { label: 'Kabel', value: 'NYM 3×1.5' }, { label: 'Leitung', value: 'Küche Ost' }, { label: 'Gerät', value: 'Kühlschrank' }]} />
+          </Inspector>
+        </Stage>
+      </div>
+    </section>
   );
 }
 
@@ -359,6 +420,7 @@ export function DesignKit({ logo, title = 'Kit', titleRef, theme, onThemeChange,
         )}
         {extra}
 
+        <NewIn126 />
         <NewIn125 />
 
         <NewIn124 />

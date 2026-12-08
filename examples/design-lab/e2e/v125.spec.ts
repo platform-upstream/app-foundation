@@ -36,12 +36,14 @@ test('large title: fitted before the first paint, no later change (F145)', async
   await page.addInitScript(() => {
     const w = window as unknown as { __heads: string[] };
     w.__heads = [];
-    // After every change of the page, note the head as the next frame paints it
+    // After every change of the page, note the head as the next frame paints it: read once that
+    // frame's rendering is done (a task after its animation callbacks, where the head is fitted
+    // since v1.26, F150)
     new MutationObserver(() => {
-      requestAnimationFrame(() => {
+      requestAnimationFrame(() => setTimeout(() => {
         const head = document.querySelector('.ds-largetitle');
         if (head) w.__heads.push(`${head.hasAttribute('data-stacked')}/${head.hasAttribute('data-shrunk')}`);
-      });
+      }));
     }).observe(document, { childList: true, subtree: true, characterData: true });
   });
   // Fonts in first (a font swap changes the fit by itself), then a new head by a route switch
@@ -214,7 +216,8 @@ test('inspector at the window edge: a lead, html marked while open, a fade out o
   const box = (await panel.boundingBox())!;
   const view = page.viewportSize()!;
   if (view.width >= 900) expect(view.width - (box.x + box.width)).toBeLessThanOrEqual(16);
-  else expect(view.height - (box.y + box.height)).toBeLessThanOrEqual(0.5);
+  // On a phone above the tab bar since v1.26 (F152; v126.spec.ts)
+  else expect(Math.abs(view.height - (box.y + box.height) - (await page.locator('.app-shell-nav').first().evaluate((n) => n.getBoundingClientRect().height)))).toBeLessThanOrEqual(1);
   await panel.getByRole('button', { name: 'Schliessen' }).click();
   await expect(page.locator('.ds-inspector--window')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.hasAttribute('data-ds-inspector'))).toBe(false);
