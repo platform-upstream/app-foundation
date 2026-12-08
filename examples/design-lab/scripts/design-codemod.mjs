@@ -10,7 +10,8 @@
 // Scales come from the token file, so the codemod follows the module's version. It handles CSS
 // declarations only (not TSX inline styles, not @media widths): lengths (spacing → --ds-space-*,
 // font-size → --ds-type-*, radius → the radius roles, hairlines → --ds-border-*, anything else →
-// --ds-size-*; a width far from every step stays), font weights, z-index, line heights, letter
+// --ds-size-*; a width far from every step stays, as does spacing under 4 px off the grid and a
+// radius more than 2 px from every role: those are listed as kept), font weights, z-index, line heights, letter
 // spacing, durations and cubic-bezier easings. Colours, shadows and gradients stay for a person: their meaning (accent, line, fill)
 // is not in the number. A line with `design-allow` is left alone, and so is a zero inside min(),
 // max() or clamp() (a bare 0 there would make the declaration invalid). Read the result, then run
@@ -61,12 +62,15 @@ const v = (name) => `var(${name})`;
 const neg = (s, minus) => (minus ? `calc(-1 * ${s})` : s);
 const SPACING = /^(?:margin|padding|gap|row-gap|column-gap|inset|top|right|bottom|left|scroll-margin|scroll-padding)/;
 
-/** The token for a length `px` (absolute value) under `prop`. */
-function lengthToken(scales, prop, px) {
+/** The token for a length `px` (absolute value) under `prop`; a value with no step near enough
+ *  is noted in `kept` and stays. */
+function lengthToken(scales, prop, px, kept) {
   if (prop === 'font-size' && scales.type.length) return v(`--ds-type-${nearest(scales.type, px).n}`);
   if (SPACING.test(prop) && scales.space.length) {
     const s = nearest(scales.space, px);
-    if (Math.abs(s.n - px) <= 1) return v(s.name);
+    // Under 4 px a step one off is no near step (1 px would become 0, 3 px 2 or 4): it stays
+    if (px < 4 ? s.n === px : Math.abs(s.n - px) <= 1) return v(s.name);
+    if (px < 4) { kept.push({ raw: `${px}px`, reason: 'no spacing step near it' }); return null; }
   }
   if (/^(?:border|outline)(?!-radius)|-width$/.test(prop) && px <= 2 && scales.border.length) return v(nearest(scales.border, px).name);
   // A layout width far from every step (340 between 320 and 360) stays raw for a person to decide
@@ -74,14 +78,18 @@ function lengthToken(scales, prop, px) {
   return Math.abs(step.n - px) <= Math.max(2, px * 0.03) ? v(step.name) : null;
 }
 
-function radiusToken(scales, px) {
+function radiusToken(scales, px, kept) {
   if (px >= 99) return 'var(--ds-radius-full)';
   if (px === 0) return 'var(--ds-radius-0)';
-  return v(nearest(scales.radius, px).name);
+  const r = nearest(scales.radius, px);
+  // A radius more than 2 px from every role (1 to 3 px, 14 px) is the app's own: it stays
+  if (Math.abs(r.n - px) > 2) { kept.push({ raw: `${px}px`, reason: 'no radius role near it' }); return null; }
+  return v(r.name);
 }
 
-/** The value with its raw numbers on tokens (unchanged when nothing applies). */
-export function convertValue(scales, prop, value) {
+/** The value with its raw numbers on tokens (unchanged when nothing applies). Values left alone
+ *  because no step is near them (1 px of spacing, a 2 px radius) are pushed to `kept`. */
+export function convertValue(scales, prop, value, kept = []) {
   const p = prop.toLowerCase();
   const t = value.trim();
   if (p === 'font-weight') {
@@ -109,34 +117,38 @@ export function convertValue(scales, prop, value) {
     return out;
   }
   if (/radius/.test(p)) {
-    return out.replace(/(?<![\w.-])(\d*\.?\d+)(px|rem)\b/g, (raw, n, unit) => radiusToken(scales, Number(n) * (unit === 'rem' ? 16 : 1)));
+    return out.replace(/(?<![\w.-])(\d*\.?\d+)(px|rem)\b/g, (raw, n, unit) => radiusToken(scales, Number(n) * (unit === 'rem' ? 16 : 1), kept) ?? raw);
   }
   if (/shadow|gradient|color|background|fill|stroke(?!-width)/.test(p) || /gradient\(/.test(out)) return value;
   // Lengths; a zero inside min(), max() or clamp() keeps a unit (var(--ds-space-0))
   return out.replace(/(?<![\w.#-])(-?)(\d*\.?\d+)(px|rem)\b/g, (raw, sign, n, unit, offset, whole) => {
     const px = Number(n) * (unit === 'rem' ? 16 : 1);
     if (px === 0) return /(?:min|max|clamp)\([^()]*$/.test(whole.slice(0, offset)) ? 'var(--ds-space-0)' : '0';
-    const token = lengthToken(scales, p, px);
+    const token = lengthToken(scales, p, px, kept);
     return token ? neg(token, sign === '-') : raw;
   });
 }
 
-/** The CSS with its declarations converted, and the list of changes. */
+/** The CSS with its declarations converted, the list of changes, and the values kept because no
+ *  step is near them (for a person to decide). */
 export function convertCss(scales, css) {
   const changes = [];
+  const kept = [];
   const lines = css.split('\n');
   const out = lines.map((line, i) => {
     if (/design-allow/.test(line) || /design-allow/.test(lines[i - 1] ?? '')) return line;
     return line.replace(/(^|[{;\s])([a-zA-Z-]+)(\s*:\s*)([^;{}]+?)(\s*(?:;|$|(?=})))/g, (all, pre, prop, colon, value, end) => {
       if (prop.startsWith('-') && !prop.startsWith('--')) return all; // vendor prefixes stay as they are
       if (/var\(--ds-/.test(value) && !/\d(?:px|rem|ms|s)\b/.test(value)) return all;
-      const next = convertValue(scales, prop, value);
+      const notes = [];
+      const next = convertValue(scales, prop, value, notes);
+      for (const n of notes) kept.push({ line: i + 1, prop, value: n.raw, reason: n.reason });
       if (next === value) return all;
       changes.push({ line: i + 1, prop, from: value.trim(), to: next.trim() });
       return pre + prop + colon + next + end;
     });
   });
-  return { css: out.join('\n'), changes };
+  return { css: out.join('\n'), changes, kept };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -152,9 +164,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const scales = readScales(readFileSync(tokensPath, 'utf8'));
   let total = 0;
   for (const file of files) {
-    const { css, changes } = convertCss(scales, readFileSync(file, 'utf8'));
+    const { css, changes, kept } = convertCss(scales, readFileSync(file, 'utf8'));
     total += changes.length;
     for (const c of changes) console.log(`${file}:${c.line}  ${c.prop}: ${c.from} → ${c.to}`);
+    for (const k of kept) console.log(`${file}:${k.line}  ${k.prop}: ${k.value} kept (${k.reason}; a token of your own or design-allow)`);
     if (write && changes.length) writeFileSync(file, css);
   }
   console.log(`design-codemod: ${total} change${total === 1 ? '' : 's'}${write ? ' written' : ' (dry run; --write applies them)'}`);

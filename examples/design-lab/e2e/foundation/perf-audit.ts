@@ -18,6 +18,8 @@
  *   longTasks    long tasks (> 50 ms) until the page is quiet (budget 0)
  *   fullRecalcs  style recalculations that touch more than half the DOM (trace, budget 1)
  *   nodes        DOM elements once quiet (budget 3000)
+ *   cls          summed layout shifts until the page is quiet, without those right after the input
+ *                (Layout Instability API: the new content pushing what was painted; budget 0.05)
  * Counts are exact; times get the tolerance, CI runners vary. WebKit has no long-task observer and
  * no CPU throttling: the audit runs in Chromium only and skips elsewhere.
  */
@@ -48,6 +50,8 @@ export interface PerfBudget {
   fullRecalcs?: number;
   /** DOM elements on the page once quiet (default 3000). */
   nodes?: number;
+  /** Summed layout-shift score of the way (default 0.05). */
+  cls?: number;
   /** Tolerance on times, 0.3 = 30 % (default 0.3). */
   tolerance?: number;
 }
@@ -59,6 +63,7 @@ export interface PerfResult {
   longTaskMax: number;
   fullRecalcs: number;
   nodes: number;
+  cls: number;
 }
 
 export interface PerfAuditConfig {
@@ -75,19 +80,20 @@ export interface PerfAuditConfig {
   locale?: string;
 }
 
-const DEFAULT_BUDGET: Required<PerfBudget> = { firstPaint: 100, longTasks: 0, fullRecalcs: 1, nodes: 3000, tolerance: 0.3 };
+const DEFAULT_BUDGET: Required<PerfBudget> = { firstPaint: 100, longTasks: 0, fullRecalcs: 1, nodes: 3000, cls: 0.05, tolerance: 0.3 };
 
-/** In-page instruments: long tasks, a frame clock, the input time. */
+/** In-page instruments: long tasks, layout shifts, a frame clock, the input time. */
 const INSTRUMENT = `(() => {
-  const P = window.__dsPerf = { longtasks: [], t0: 0, armed: false };
+  const P = window.__dsPerf = { longtasks: [], shifts: [], t0: 0, armed: false };
   try { new PerformanceObserver((l) => { for (const e of l.getEntries()) P.longtasks.push([e.startTime, e.duration]); }).observe({ type: 'longtask', buffered: true }); } catch {}
+  try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) P.shifts.push([e.startTime, e.value]); }).observe({ type: 'layout-shift', buffered: true }); } catch {}
   for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { if (P.armed) { P.t0 = performance.now(); P.armed = false; } }, { capture: true });
 })();`;
 
 /** Waits in the page for `ready`, then until nothing animates and no long task ran for 300 ms. */
-async function watch(page: Page, ready: string, maxMs: number): Promise<{ firstPaint: number; settle: number; longTasks: number; longTaskMax: number; nodes: number }> {
+async function watch(page: Page, ready: string, maxMs: number): Promise<{ firstPaint: number; settle: number; longTasks: number; longTaskMax: number; nodes: number; cls: number }> {
   return page.evaluate(({ ready, maxMs }) => new Promise((resolve) => {
-    const P = (window as unknown as { __dsPerf: { longtasks: [number, number][]; t0: number } }).__dsPerf;
+    const P = (window as unknown as { __dsPerf: { longtasks: [number, number][]; shifts: [number, number][]; t0: number } }).__dsPerf;
     // The start is read again each frame: the input (pointerdown, keydown) moves it to the moment
     // of the touch, after Playwright's own waiting for the element to be still
     let t0 = P.t0;
@@ -109,6 +115,7 @@ async function watch(page: Page, ready: string, maxMs: number): Promise<{ firstP
           longTasks: tasks.length,
           longTaskMax: Math.max(0, ...tasks.map((t) => t[1])),
           nodes: document.getElementsByTagName('*').length,
+          cls: P.shifts.filter(([s]) => s >= t0 - 5).reduce((sum, [, v]) => sum + v, 0),
         });
       } else requestAnimationFrame(tick);
     };
@@ -163,7 +170,7 @@ function median(values: number[]): number {
 /** The medians of several runs. */
 export function medianResult(runs: PerfResult[]): PerfResult {
   const pick = (key: keyof PerfResult) => median(runs.map((r) => r[key]));
-  return { firstPaint: pick('firstPaint'), settle: pick('settle'), longTasks: pick('longTasks'), longTaskMax: pick('longTaskMax'), fullRecalcs: pick('fullRecalcs'), nodes: pick('nodes') };
+  return { firstPaint: pick('firstPaint'), settle: pick('settle'), longTasks: pick('longTasks'), longTaskMax: pick('longTaskMax'), fullRecalcs: pick('fullRecalcs'), nodes: pick('nodes'), cls: pick('cls') };
 }
 
 /** What breaks the budget, as readable lines (empty: within budget). */
@@ -175,6 +182,7 @@ export function overBudget(result: PerfResult, budget: PerfBudget = {}): string[
   if (result.longTasks > b.longTasks) out.push(`${result.longTasks} long tasks (largest ${Math.round(result.longTaskMax)} ms), budget ${b.longTasks}`);
   if (result.fullRecalcs > b.fullRecalcs) out.push(`${result.fullRecalcs} full style recalculations, budget ${b.fullRecalcs}`);
   if (result.nodes > b.nodes) out.push(`${result.nodes} DOM elements, budget ${b.nodes}`);
+  if (result.cls > b.cls) out.push(`layout shifted by ${result.cls.toFixed(3)}, budget ${b.cls}`);
   return out;
 }
 

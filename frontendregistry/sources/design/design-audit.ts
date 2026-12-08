@@ -12,10 +12,11 @@
  *                    ringed; a line under a band is not a box); round marks (badges, chips with initials, avatars) are left out;
  *                    in a box that scrolls sideways the side with more content beyond is no edge
  *   ds-overlap       the visible text of two elements overlaps (text clipped by an overflow box
- *                    counts only where it shows; floating layers such as the tab capsule, the top
- *                    bar and sticky heads cover the content by design)
+ *                    counts only where it shows, transparent text not at all; floating layers such
+ *                    as the tab capsule, the top bar and sticky heads cover the content by design)
  *   ds-contrast      text against its opaque background under WCAG AA (4.5:1, 3:1 from 24 px or
- *                    19 px bold); text over images, gradients or glass is left to axe
+ *                    19 px bold); text over images, gradients or glass is left to axe, transparent
+ *                    text (a placeholder that holds a width) is not read
  *   ds-head-overlap  the top bar's title text under Back or a head button
  *   ds-sheet-foot    a sheet's foot in another tone than the sheet, or more room under its last
  *                    button than the bottom space once
@@ -27,12 +28,14 @@
  *                    content fits the window (a tall sheet keeps its height by design)
  *   ds-double-scroll an element that scrolls both ways (two scrollbars)
  *   ds-glued-text    two texts side by side on one line with no space between ("StandCloudflare");
- *                    read-out-only text (.ds-sr, clipped copies) and letters cut off by an
- *                    ellipsis do not count
+ *                    read-out-only text (.ds-sr, clipped copies), letters cut off by an
+ *                    ellipsis and the parts of a picture (role="img", a rolling number) do not count
  *   ds-segment-cut   a segment (or radiogroup) with an option outside its track, a clipped
  *                    label, or a track past the window
  *   ds-text-on-image text of a row, link or button over its own image, photo or avatar (a name
- *                    that starts inside the photo); badges placed on purpose (absolute) excepted
+ *                    that starts inside the photo); badges placed on purpose (absolute) excepted,
+ *                    as text or as the picture over a face's initials; text an ellipsis or a line
+ *                    clamp cuts off counts only where it shows
  *   ds-segment-parts a segment of 3 or more options where two neighbours that are not chosen
  *                    have no visible line between them (they read as loose words)
  *   ds-label-break   a word in a label (button, option, entry, row title, menu item) torn
@@ -49,6 +52,9 @@
  *   ds-action-gap    two text actions side by side (no fill, no frame) closer than 16 px text to
  *                    text, or their hover surfaces closer than 8 px (also on a wrapped line); not
  *                    inside a dense grid ([data-ds-grid])
+ *   ds-table-reach   a table wider than its box: the box scrolls sideways, the last column can be
+ *                    scrolled into view, the end fades (data-more-end or a mask), the scrollbar
+ *                    is not hidden (useTableReach, scroll-edges)
  *   ds-page-margin   page content (groups, sections, search, figures, panes) closer than 20 px
  *                    to the window side on a phone (under 900 px), also boxes outside .ds-content,
  *                    and a chip row whose first chip does not start on the content's text edge
@@ -222,7 +228,8 @@ export function designRules(ignore?: string): PlatformRule[] {
         const el = n.parentElement;
         if (!el || !n.textContent?.trim() || el.closest(ignore) || el.closest('[aria-hidden="true"], .ds-sr, dialog:not([open]), [popover]:not(:popover-open)')) continue;
         const s = getComputedStyle(el);
-        if (s.visibility === 'hidden' || parseFloat(s.opacity) === 0) continue;
+        // Hidden, or drawn transparent (a placeholder that holds a width, as in a rolling number)
+        if (s.visibility === 'hidden' || parseFloat(s.opacity) === 0 || s.color === 'transparent' || /^rgba\([^,]+,[^,]+,[^,]+,\s*0\)$|\/\s*0\)$/.test(s.color)) continue;
         range.selectNodeContents(n);
         const c = clip(el);
         // The floating layer the text is in (null: the content). Different layers cover each other
@@ -291,6 +298,8 @@ export function designRules(ignore?: string): PlatformRule[] {
         const bg = background(el);
         if (!bg) continue;
         const fg = rgba(s.color);
+        // Text drawn transparent holds a place (a rolling number's width digit): nothing to read
+        if (fg[3] === 0) continue;
         const f = fg[3] < 1 ? over(fg, bg) : fg.slice(0, 3);
         const l1 = lum(f);
         const l2 = lum(bg);
@@ -745,7 +754,8 @@ export function designRules(ignore?: string): PlatformRule[] {
       };
       for (const a of document.querySelectorAll('body *')) {
         const b = a.nextElementSibling;
-        if (!b || a.closest(ignore) || a.closest('[aria-hidden="true"], dialog:not([open]), .pf-sr, .ds-sr')) continue;
+        // Inside a picture (role="img": a rolling number's digit columns) the parts are one image
+        if (!b || a.closest(ignore) || a.closest('[aria-hidden="true"], [role="img"], dialog:not([open]), .pf-sr, .ds-sr')) continue;
         let between = '';
         for (let n = a.nextSibling; n && n !== b; n = n.nextSibling) between += n.textContent ?? '';
         if (between.length > 0) continue;
@@ -789,23 +799,44 @@ export function designRules(ignore?: string): PlatformRule[] {
       // A row's text never lies over the row's own picture: the lead column must hold the photo.
       const out: Finding[] = [];
       const pictures = 'img, [role="img"], .ds-avatar, .pf-avatar, .ds-ichip, .ds-logo';
+      // A face: a picture or the initials that stand for one
+      const faces = `${pictures}, .ds-initials`;
+      const placedWithin = (el: HTMLElement, stop: HTMLElement) => {
+        for (let a: HTMLElement | null = el; a && a !== stop; a = a.parentElement) if (/absolute|fixed/.test(getComputedStyle(a).position)) return true;
+        return false;
+      };
+      // The part of a text's line boxes that shows: an overflow box (an ellipsis, a line clamp)
+      // cuts off the rest, which lies under the row's end or the next line without being seen
+      const shown = (host: HTMLElement, t: DOMRect) => {
+        let c = { left: t.left, right: t.right, top: t.top, bottom: t.bottom };
+        for (let e: HTMLElement | null = host; e && e !== document.body; e = e.parentElement) {
+          const s = getComputedStyle(e);
+          if (s.overflowX === 'visible' && s.overflowY === 'visible') continue;
+          const r = e.getBoundingClientRect();
+          if (s.overflowX !== 'visible') c = { ...c, left: Math.max(c.left, r.left), right: Math.min(c.right, r.right) };
+          if (s.overflowY !== 'visible') c = { ...c, top: Math.max(c.top, r.top), bottom: Math.min(c.bottom, r.bottom) };
+        }
+        return c;
+      };
       for (const pic of document.querySelectorAll<HTMLElement>(pictures)) {
         if (pic.closest(ignore) || pic.parentElement?.closest(pictures) || !pic.checkVisibility({ visibilityProperty: true })) continue;
         const p = pic.getBoundingClientRect();
         if (p.width < 16 || p.height < 16) continue;
         const box = pic.closest<HTMLElement>('.ds-row, li, a, button, [role="button"]') ?? pic.parentElement;
         if (!box) continue;
+        // A badge placed over a face on purpose (a crown, an app's corner): the face's own
+        // initials under it are not text over the badge
+        const badge = placedWithin(pic, box);
         const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
         for (let n = walker.nextNode(); n; n = walker.nextNode()) {
           const host = n.parentElement;
           if (!host || !n.textContent?.trim() || pic.contains(host) || host.closest('.ds-sr, .pf-sr')) continue;
           // Badges and marks placed over the picture on purpose
-          let placed = false;
-          for (let a: HTMLElement | null = host; a && a !== box; a = a.parentElement) if (/absolute|fixed/.test(getComputedStyle(a).position)) { placed = true; break; }
-          if (placed) continue;
+          if (placedWithin(host, box)) continue;
+          if (badge && host.closest(faces)) continue;
           const range = document.createRange();
           range.selectNodeContents(n);
-          const hit = [...range.getClientRects()].find((t) => t.width > 2 && Math.min(t.right, p.right) - Math.max(t.left, p.left) > 2 && Math.min(t.bottom, p.bottom) - Math.max(t.top, p.top) > 2);
+          const hit = [...range.getClientRects()].map((t) => shown(host, t)).find((t) => t.right - t.left > 2 && Math.min(t.right, p.right) - Math.max(t.left, p.left) > 2 && Math.min(t.bottom, p.bottom) - Math.max(t.top, p.top) > 2);
           if (hit) { out.push({ check: name, selector: pic.tagName.toLowerCase() + (typeof pic.className === 'string' && pic.className.trim() ? '.' + pic.className.trim().split(/\s+/)[0] : ''), text: n.textContent.trim().slice(0, 40), detail: `text over the picture (${Math.round(Math.min(hit.right, p.right) - Math.max(hit.left, p.left))}px)` }); break; }
         }
       }
@@ -936,6 +967,44 @@ export function designRules(ignore?: string): PlatformRule[] {
           const gap = b.left - a.right;
           if (gap > 48.5) out.push({ check: name, selector: label(grid), detail: `columns ${Math.round(gap)}px apart (at most 48)` });
         }
+      }
+      return out;
+    }),
+    rule('ds-table-reach', ({ name, ignore }) => {
+      // A table wider than its box (useTableReach marks it data-wide) scrolls sideways in that
+      // box: its last column can be scrolled into the box, the end fades while more lies beyond
+      // (scroll-edges' data-more-end, or a mask) and the scrollbar is not hidden.
+      const out: Finding[] = [];
+      const label = (el: Element) => el.tagName.toLowerCase() + (el.id ? `#${el.id}` : '') + (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/)[0] : '');
+      for (const table of document.querySelectorAll<HTMLTableElement>('table')) {
+        if (table.closest(ignore) || table.closest('[aria-hidden="true"], dialog:not([open])') || !table.checkVisibility({ visibilityProperty: true })) continue;
+        // The box that holds the table: its nearest ancestor that cuts or scrolls sideways
+        let box: HTMLElement | null = null;
+        for (let a = table.parentElement; a && a !== document.body; a = a.parentElement) if (getComputedStyle(a).overflowX !== 'visible') { box = a; break; }
+        if (!box || box.clientWidth < 1 || box.scrollWidth <= box.clientWidth + 1) continue;
+        const cs = getComputedStyle(box);
+        const where = label(box);
+        const over = `${box.scrollWidth - box.clientWidth}px`;
+        if (!/(auto|scroll)/.test(cs.overflowX)) { out.push({ check: name, selector: where, detail: `the table runs ${over} past its box, which does not scroll (overflow-x: ${cs.overflowX}): the last column cannot be reached` }); continue; }
+        if (cs.scrollbarWidth === 'none') out.push({ check: name, selector: where, detail: 'the sideways scrollbar is hidden (scrollbar-width: none): nothing shows that the table goes on' });
+        const mask = (cs as unknown as Record<string, string>).maskImage || (cs as unknown as Record<string, string>).webkitMaskImage || 'none';
+        const before = box.scrollLeft;
+        box.scrollTo({ left: 0, behavior: 'instant' });
+        if (!box.hasAttribute('data-more-end') && mask === 'none') out.push({ check: name, selector: where, detail: `the table runs ${over} past its box without an end fade (scroll-edges data-more-end or a mask)` });
+        box.scrollTo({ left: box.scrollWidth, behavior: 'instant' });
+        const row = table.rows[0];
+        const last = row?.cells[row.cells.length - 1]?.getBoundingClientRect();
+        // Where the box shows: cut by the boxes around it and the window
+        const r = box.getBoundingClientRect();
+        const b = { left: Math.max(0, r.left), right: Math.min(document.documentElement.clientWidth, r.right) };
+        for (let a = box.parentElement; a && a !== document.body; a = a.parentElement) {
+          if (getComputedStyle(a).overflowX === 'visible') continue;
+          const ar = a.getBoundingClientRect();
+          b.left = Math.max(b.left, ar.left);
+          b.right = Math.min(b.right, ar.right);
+        }
+        if (last && (last.right > b.right + 1 || last.left < b.left - 1)) out.push({ check: name, selector: where, detail: `scrolled to the end, the last column (${Math.round(last.left)}–${Math.round(last.right)}) is still outside the visible box (${Math.round(b.left)}–${Math.round(b.right)})` });
+        box.scrollTo({ left: before, behavior: 'instant' });
       }
       return out;
     }),

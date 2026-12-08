@@ -175,7 +175,9 @@ export function TopBar({ title, collapsed = false, mode = 'large', titleFollows,
   return (
     <header className={cx('ds-topbar', mode === 'bar' && 'ds-topbar--bar', className)} data-collapsed={collapsed ? '' : undefined}>
       <div className="ds-topbar__band">
-        <div className="ds-topbar__bar" ref={room}>
+        {/* Large mode: the bar (Back, title, a copy of the head buttons) shows once the title has
+            collapsed; until then it is inert, so neither Tab nor a tap reaches the copy */}
+        <div className="ds-topbar__bar" ref={room} inert={mode === 'large' && !collapsed ? true : undefined}>
           {back && (back.href != null ? <Anchor link={link} href={back.href} className={cx('ds-back', back.phoneOnly && 'ds-back--phone')} onClick={back.onClick}>{backInner}</Anchor> : <button type="button" className={cx('ds-back', back.phoneOnly && 'ds-back--phone')} onClick={back.onClick}>{backInner}</button>)}
           <span className="ds-topbar__title" aria-hidden={mode === 'large' && !collapsed ? true : undefined} data-follows-hero={titleFollows ? '' : undefined}>{title}</span>
           {tools != null && <div className="ds-topbar__tools">{tools}</div>}
