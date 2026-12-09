@@ -20,8 +20,9 @@
 // Icons live in memory and, with Options.Dir, in files that survive a restart. An icon older than
 // Options.Refresh (a day) is served as it is while a fresh copy is fetched in the background (with
 // the app's ETag, a 304 keeps it); an app without an icon is asked again after Options.Retry (an
-// hour). Serve answers with an ETag of the icon's bytes (304 on If-None-Match) and 404 when there
-// is none, so the frontend shows its fallback glyph.
+// hour). Serve answers with an ETag of the icon's bytes (304 on If-None-Match) and 204 No Content
+// when there is none: the <img> fails as on a 404, so the frontend shows its fallback glyph, but
+// the browser logs no failed request in the console (a 404 is one console error per tile).
 //
 //	icons, err := appicon.New(appicon.Options{Dir: "/data/icons", Resolve: func(key string) (string, bool) {
 //		app, ok := apps[key]
@@ -351,17 +352,17 @@ func looksSVG(body []byte) bool {
 	return strings.HasPrefix(s, "<?xml") || strings.HasPrefix(s, "<svg") || strings.HasPrefix(s, "<!--")
 }
 
-// Serve writes the key's icon (ETag, 304 on If-None-Match, a day in the browser's cache) or 404.
-// An SVG goes out with a CSP that forbids scripts and loading anything.
+// Serve writes the key's icon (ETag, 304 on If-None-Match, a day in the browser's cache) or, when
+// the app has none (or the key is unknown), 204 No Content without a body: an <img> fires its error
+// event (LogoTile shows its fallback) and the browser logs nothing, where a 404 is a console error
+// per tile (F169). An SVG goes out with a CSP that forbids scripts and loading anything.
 func (i *Icons) Serve(w http.ResponseWriter, r *http.Request, key string) {
 	icon, err := i.Get(r.Context(), key)
 	h := w.Header()
 	h.Set("X-Content-Type-Options", "nosniff")
 	if err != nil {
 		h.Set("Cache-Control", "private, max-age=300")
-		h.Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusNotFound)
-		_, _ = io.WriteString(w, `{"error":"no icon"}`+"\n")
+		w.WriteHeader(http.StatusNoContent)
 		return
 	}
 	h.Set("Cache-Control", "private, max-age=86400")

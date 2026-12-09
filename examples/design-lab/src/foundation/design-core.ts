@@ -476,19 +476,20 @@ export type SwipeSide = 'start' | 'end';
 /**
  * Where a row settles when the finger lifts. `dx` is the drag (negative: to the left, which
  * reveals the end actions), `velocity` px/ms, `reveal` the width of the actions on that side.
- * Past half the actions or on a flick it opens; past `commit` (fraction of the row width, a full
- * swipe) it runs the first action of that side.
+ * Past half the actions or on a flick it opens; past the commit line (`commit` of the row width,
+ * half as in Mail, F170, and never before the actions are fully out: `swipeCommitLine`) it runs
+ * the first action of that side.
  */
 export function swipeRelease(
   dx: number,
   velocity: number,
-  { startWidth, endWidth, rowWidth, commit = 0.6 }: { startWidth: number; endWidth: number; rowWidth: number; commit?: number },
+  { startWidth, endWidth, rowWidth, commit = SWIPE_COMMIT }: { startWidth: number; endWidth: number; rowWidth: number; commit?: number },
 ): { open: SwipeSide | null; commit: SwipeSide | null } {
   const side: SwipeSide | null = dx < 0 && endWidth > 0 ? 'end' : dx > 0 && startWidth > 0 ? 'start' : null;
   if (!side) return { open: null, commit: null };
   const width = side === 'end' ? endWidth : startWidth;
   const dist = Math.abs(dx);
-  if (rowWidth > 0 && dist > rowWidth * commit) return { open: null, commit: side };
+  if (rowWidth > 0 && dist > swipeCommitLine(width, rowWidth, commit)) return { open: null, commit: side };
   const flick = Math.abs(velocity) > 0.5 && Math.sign(velocity) === Math.sign(dx);
   return { open: dist > width / 2 || flick ? side : null, commit: null };
 }
@@ -504,11 +505,25 @@ export function swipeOffset(dx: number, { startWidth, endWidth, rowWidth = 0 }: 
   return Math.sign(dx) * drawn;
 }
 
-/** Past the commit line of a full swipe (the share of the row's width `swipeRelease` commits at):
- *  the first action of that side has taken the whole revealed width and runs on release. */
-export function swipeArmed(dx: number, { startWidth, endWidth, rowWidth, commit = 0.6 }: { startWidth: number; endWidth: number; rowWidth: number; commit?: number }): boolean {
+/** The share of the row's width past which a full swipe runs the first action: half, as in Mail
+ *  (owner 2026-12-08, F170; 0.6 before). */
+export const SWIPE_COMMIT = 0.5;
+
+/** How far past its fully shown actions a finger may slip before a full swipe commits. */
+export const SWIPE_OVERSHOOT = 24;
+
+/** Where a full swipe commits (px from the row's edge): `commit` of the row's width, but never
+ *  before the side's actions are fully out and a finger's slip beyond (three actions on a narrow
+ *  phone are wider than half the row: pulling them open must not run the first). */
+export function swipeCommitLine(actionsWidth: number, rowWidth: number, commit = SWIPE_COMMIT): number {
+  return Math.max(rowWidth * commit, actionsWidth + SWIPE_OVERSHOOT);
+}
+
+/** Past the commit line of a full swipe (where `swipeRelease` commits): the first action of that
+ *  side has taken the whole revealed width and runs on release. */
+export function swipeArmed(dx: number, { startWidth, endWidth, rowWidth, commit = SWIPE_COMMIT }: { startWidth: number; endWidth: number; rowWidth: number; commit?: number }): boolean {
   const width = dx < 0 ? endWidth : startWidth;
-  return width > 0 && rowWidth > 0 && Math.abs(dx) > rowWidth * commit;
+  return width > 0 && rowWidth > 0 && Math.abs(dx) > swipeCommitLine(width, rowWidth, commit);
 }
 
 /** How long the row springs to its place (ms): the finger's speed carries it (`distance` px,

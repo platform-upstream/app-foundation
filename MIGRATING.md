@@ -1,3 +1,124 @@
+# Migrating to v1.28.0
+
+The fixes and two owner decisions from the v1.27.0 round (fundament register F70, F168-F176).
+Registry files change in `design`: after the pin bump `go tool frontend-registry sync`. Go: `appicon`, `profile`, `server`. Each frontend fix has a
+lab test (`examples/design-lab/e2e/v128.spec.ts`) that failed before it; the Go parts have tests in
+their packages, the audit rules in `frontendregistry/testdata/design_audit_test.mjs`.
+
+**Breaking against v1.27.x** (an app that only bumps the pin meets these):
+
+- `Row swipe` / `swipeRelease` / `swipeArmed` (F170, owner 2026-12-08): a full swipe commits past
+  **half** the row as in Mail (`SWIPE_COMMIT` 0.5, was 0.6), and never before the side's actions
+  are fully out and a finger's slip of 24 px beyond (`swipeCommitLine(actionsWidth, rowWidth)`,
+  `SWIPE_OVERSHOOT`: three actions wider than half a narrow phone row open first). A test that swipes to 50-60 % to open a row now runs the first action:
+  swipe to the actions' width instead. `commit` still takes another share.
+- `appicon.Serve` (F169): an app without an icon (or an unknown key) gets **204 No Content** without
+  a body instead of 404 `{"error":"no icon"}`. The `<img>` fails the same way (`LogoTile` shows its
+  `fallback`), but the browser logs nothing; a 404 was one console error per tile. A test that
+  expects 404 asks for 204.
+- `profile.Handler` (F171): any request of an Access service token other than GET is refused with
+  403, also when `identity.Middleware` resolved the token to a person
+  (`identity.Options.ServiceTokens`; that mapping then decides who it is), and so is a token that
+  acts for someone else (`X-Act-For`). Settings are the person's own; an agent only reads them.
+- `--ds-trend-negative-bg` (F173): a red `Trend` pill has a 6 % ground in light mode too (was 10 %;
+  dark kept 6 %): the red holds 4.5:1 on the page and nested tones (on #f2f3f6 it was 4.47:1, in
+  omni's palette 4.32:1). Screenshots of red pills change slightly.
+- `design-audit` `ds-shadow-clip` (F172): a scroller locked with `overflow: hidden` (a sheet's
+  scroll lock on the page's main, `data-scroll-locked`) counts as a scroller (it clips at the end
+  of what it scrolls, not at the window); the nearest scroller is the last ancestor asked; a modal
+  `<dialog>` or an open popover ends the search (a sheet rendered inside a settings group was
+  judged by the group). Findings that
+  only came from these three cases are gone; real ones stay.
+
+Fixed without an API change:
+
+- `TopBar` / `PageTopBar` (F168): the title's room (`--ds-topbar-need`, `data-title-fill`) is
+  measured in the coming frame's animation callbacks, also the first time; a route that renders its
+  own top bar no longer lays out the new page a second time in the middle of the commit.
+- `Row swipe` (F174): the row keeps its ground while it springs back (`data-settling`), so the
+  actions no longer show through its title and meta line; once the row is back they hide at once
+  (they stayed visible through the transparent row for one more `--ds-duration-spatial`).
+- Deep shadows in the module's own scrollers and clips (F172, F175): new token
+  `--ds-box-reach-side` (0 / 4 / 8 / 18 / 24 by elevation step, the room a box's shadow needs at
+  its sides). At `flat` (the default) nothing changes. From `raised` on: `.ds-sheet__body` keeps
+  `max(16, reach-side)` at its sides and `max(32, --ds-box-reach)` at its end; `.ds-disclosure__clip`
+  has room for the shadow of a box inside (padding given back by a negative margin: nothing moves;
+  only its content takes taps, the room over what follows does not);
+  the panes of `SplitView panes` (from 1024) have `--ds-box-reach-side` at their outer side (given
+  back by a negative margin: the content stays on the page's edge), at least that much at the
+  hairline and `--ds-box-reach` at their end. With `floating`/`rounder` the lab shows no
+  `ds-shadow-clip` in open sheets over a locked page, open disclosures with a box inside and both
+  panes at 375 to 2560.
+
+New:
+
+- `server.Long(h, d)` (F176): one route gets `d` to read its request and write its answer
+  (`http.ResponseController` moves both deadlines when the handler starts); every other route keeps
+  `server.New`'s 20 s. For a large upload, an export, an image computed on request.
+- `profile.Handler.ServiceTokens` (F171, owner 2026-12-08): an accepted Access service token's
+  client ID → the id of the person it reads as (like `identity.Options.ServiceTokens`). GET
+  `/api/me`, `/photo`, `/apps`, `/settings` answer for that person (with `Lookup` the directory
+  person by that id, photo included; one named after the id only while directory cannot answer, a
+  person directory does not know gets 401); anything but GET 403, unlisted tokens 401.
+  The id is the one the handler keys the person by: the directory id with `Lookup` (or identity),
+  the e-mail with `FromAccess` alone.
+- `design-core`: `SWIPE_COMMIT`, `SWIPE_OVERSHOOT`, `swipeCommitLine`; token `--ds-box-reach-side`.
+- `ds-glued-text` (F70, on main since v1.23.0): its test now also covers read-out-only text
+  (`.ds-sr`) as the element after the seam and inside the element before it (a sidebar count's
+  label, "2 offen|Besorgungen").
+
+### Service tokens for the profile (F171): omni, familien-todo, cook, read, listen
+
+The agent that verifies a deployment calls with an Access service token; the app's
+Access configuration must already accept that token (`access.Config.ServiceTokenClientIDs`, e.g.
+`CF_ACCESS_SERVICE_TOKENS`). Then map it to the person whose profile it may read, in the app's
+config (an environment variable such as `PROFILE_SERVICE_TOKENS=<client id>=<person id>`, parsed
+at start; the client ID is not a secret, the token's secret stays in the platform's secret store):
+
+- **omni** (`internal/omni/profile.go`), **cook** (`auth.go`), **read** (`cmd/read/profile.go`),
+  **listen** (`internal/httpapi/profile.go`): after `profile.New(…).FromAccess().Lookup(…)` set
+  `me.ServiceTokens = map[string]string{clientID: personID}` (the directory id; without directory
+  configured, the e-mail the app keys the person by). Nothing else: the handler reads the token from
+  `access.CallerFrom`. A write route of the app's own stays closed to the token as before.
+- **familien-todo** (`internal/web/profile.go`): `profile()` serves only members its own `authed`
+  resolved. In front of it, a request whose `access.CallerFrom(r.Context())` carries a
+  `ServiceToken` goes to `s.Profile.ServeHTTP(w, r)` directly (no identity context: the handler
+  resolves the token itself), and `cmd/server/main.go` builds the handler with
+  `profile.New(db, people, web.ProfilePrefix).Lookup(srv.People)` and sets `ServiceTokens` (the
+  member's directory id; the handler answers 401 for any other token, 403 for any write).
+- Test per app: a GET of `/api/me` (familien-todo `/api/profile`) with
+  `access.NewContext(ctx, access.Caller{ServiceToken: "agent"})` answers the mapped person, a PUT of
+  `…/settings` 403.
+
+### Long routes (F176): sticker
+
+`server.New` keeps 20 s for every route. Wrap only the routes that need more:
+`mux.Handle("POST /api/…/upload", server.Long(upload, 5*time.Minute))` and the same for the cut-out
+(Freisteller) route; then drop the server-wide 5 minutes.
+
+### Delete list per app (transitions from the register, column "Übergänge")
+
+- **directory**: `internal/api/icons.go` `noIconWriter` and its use (call `i.icons.Serve(w, r, …)`
+  directly; F169). `web/e2e/api.ts` keeps answering 204 for an app without an icon (that is now
+  the real answer): drop the "Übergang F169" note there.
+- **console**: `gateway/appicons.go` `noIconWriter` and its use, the "Übergang F169" comment
+  (F169).
+- **finance**: `web/src/styles/fin.css` block "Übergang F173" (`.bg-sunken .ds-trend {
+  --ds-trend-negative-bg: … }`); the comparison pills in the report's `bg-sunken` boxes hold 4.5:1
+  with the module's ground (F173; check the Monatsbericht from 820 with axe).
+- **sticker**: the server-wide 5-minute read and write timeout → `server.Long` on the upload and
+  the cut-out route (F176, above).
+- **directory, console, listen, chat, cook, ferien, read**: nothing to delete for F172/F175 (the
+  findings came from the module); run the audit once more with `profile.elevation = 'floating'`,
+  `profile.shape = 'rounder'`: `ds-shadow-clip` should be gone in sheets, disclosures, open
+  search and the panes. What remains is the app's own scroller or clip (give it
+  `--ds-box-reach` / `--ds-box-reach-side`, as the module does).
+- **familien-todo**: nothing to delete (F174 fixes the swipe rows of tasks and shopping); the full
+  swipe now commits at half the row (F170): a test that swipes 50-60 % to open asks for less.
+- **omni, familien-todo, cook, read, listen**: switch on `ServiceTokens` (above, F171); nothing to
+  delete.
+- F168, F70: nothing to delete.
+
 # Migrating to v1.27.0
 
 Radii and shadow as a person's choice (fundament register F164) and app icons for app lists

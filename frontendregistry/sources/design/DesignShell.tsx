@@ -107,6 +107,8 @@ export interface TopBarProps {
  * Keeps the centred title clear of Back and the actions: measures how far they reach into the bar
  * and writes it as --ds-topbar-need on the bar (the title's inset is the larger of that and
  * --ds-topbar-title-inset), so a long title ends in an ellipsis instead of running under them.
+ * Measured in the frame's animation callbacks (like useTitleFit), never in the layout effect: a
+ * bar that mounts with a new page reads no layout in the commit (F168).
  */
 function useTitleRoom(): RefCallback<HTMLDivElement> {
   const [bar, setBar] = useState<HTMLDivElement | null>(null);
@@ -137,15 +139,17 @@ function useTitleRoom(): RefCallback<HTMLDivElement> {
       const fill = text > Math.floor(centred) + 1 && Math.abs(start - end) > 1;
       if (fill !== bar.hasAttribute('data-title-fill')) bar.toggleAttribute('data-title-fill', fill);
     };
-    measure();
-    // Written in the next frame, and the title (which the values resize) is not observed: no
-    // ResizeObserver loop. Children that come later (actions after load) and a new title text are
-    // picked up by the MutationObserver; fonts may widen the title once loaded.
+    // Written in the next frame, also the first time (F168: a read here, in the layout effect, laid
+    // out a new page a second time in the middle of the commit whenever a route brought its own
+    // bar), and the title (which the values resize) is not observed: no ResizeObserver loop.
+    // Children that come later (actions after load) and a new title text are picked up by the
+    // MutationObserver; fonts may widen the title once loaded.
     let frame = 0;
     const later = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(measure);
     };
+    later();
     // jsdom and old engines: no ResizeObserver (the bar is measured on mutations only)
     const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(later);
     const watch = () => {

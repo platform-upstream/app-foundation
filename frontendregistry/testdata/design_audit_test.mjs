@@ -36,6 +36,8 @@ const clean = `
 <p class="ds-note">Leise Notiz in gedämpfter Farbe.</p>
 <div class="ds-actions"><button class="ds-btn ds-btn--primary" type="button">Speichern</button><button class="ds-btn ds-btn--tinted" type="button">Annehmen</button></div>
 <p>Woche: <span style="display: inline-flex"><span><span aria-hidden="true">●</span><span class="ds-sr">Noah</span></span><span>So</span></span></p>
+<p style="display: flex">Seite: <span><span>Haushalt</span><span class="ds-sr">2 offen</span></span><span>Besorgungen</span></p>
+<p style="display: flex">Zähler: <span>Besorgungen</span><span class="ds-sr">2 offen</span><span>Einkauf</span></p>
 <p style="display: flex; width: 200px"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0">Ablegen in Ordner mit sehr langem Namen Datei.pdf</span><span>schon dort</span></p>
 <p>Formel <span><span style="position: absolute; clip: rect(1px, 1px, 1px, 1px); width: 1px; height: 1px; overflow: hidden">J</span><span>A</span></span></p>
 <pre style="overflow-x: auto; margin: 0; padding: 0 12px; background: var(--ds-color-bg-surface)"><code style="background: var(--ds-color-bg-fill); padding: 0 12px">const eineSehrLangeZeileDieSeitlichScrollt = berechneDieSummeAllerBuchungenImMonat(konto, monat, jahr);</code></pre>
@@ -103,6 +105,48 @@ for (const [shape, elevation] of [['rounder', 'floating'], ['sharp', 'deep'], ['
     const steps = await run(html, audit.PHONE_VIEWPORTS[1]);
     assert.deepEqual(steps, [], `clean page with ${shape}/${elevation} (${theme}):\n${audit.formatFindings(steps)}`);
   }
+}
+
+// F70: read-out-only text (.ds-sr) glued to visible text on either side is no glued text, also
+// inside the element before or as the element after (a sidebar count's label "2 offen|Besorgungen");
+// the same words visible are
+{
+  const glued = await run(page('light', '<p style="display: flex">Seite: <span><span>Haushalt</span><span>2 offen</span></span><span>Besorgungen</span></p>'), audit.PHONE_VIEWPORTS[1]);
+  assert.ok(glued.some((f) => f.check === 'ds-glued-text' && (f.text ?? '').includes('2 offen|Besorgungen')), `visible text glued: expected ds-glued-text\n${audit.formatFindings(glued)}`);
+}
+
+// F172: at the deepest step the module's own scrollers and clips leave a box's shadow room (a
+// sheet's body, an open disclosure), a page locked by a sheet (overflow: hidden on the scroller)
+// judges a box below the fold by what it scrolls, and a box in the top layer (a modal dialog
+// inside a clipping group) is not judged by the page around the dialog
+{
+  const box = (t) => `<ul class="ds-group"><li><div class="ds-row"><span class="ds-row__body"><span class="ds-row__title"><span>${t}</span></span></span></div></li></ul>`;
+  const body = `
+<div class="ds-sheet__body" style="block-size: 260px">${box('Im Sheet')}${box('Zweite Gruppe')}</div>
+<section class="ds-disclosure" data-open=""><h3 class="ds-disclosure__h"><button type="button" class="ds-disclosure__head"><span class="ds-disclosure__text"><span class="ds-disclosure__title">Grundlagen</span></span></button></h3>
+  <div class="ds-disclosure__panel"><div class="ds-disclosure__clip"><div class="ds-disclosure__body">${box('Aufgeklappt')}</div></div></div></section>
+<div id="locked" data-scroll-locked="" style="overflow: hidden; block-size: 240px; margin-inline: -20px"><div class="ds-content"><div style="block-size: 420px"></div>${box('Unter dem Rand')}</div></div>
+<ul class="ds-group" style="overflow: hidden"><li><div class="ds-row"><span class="ds-row__body"><span class="ds-row__title"><span>Einstellung</span></span></span></div>
+  <dialog id="top" style="padding: 56px; border: 0; overflow: visible; background: var(--ds-color-bg-surface)">${box('Im Dialog')}</dialog></li></ul>
+<script>document.getElementById('top').showModal(); document.getElementById('locked').scrollTop = 0;</script>`;
+  for (const [shape, elevation] of [['rounder', 'floating'], ['medium', 'flat']]) {
+    const html = page('light', body).replace('<html lang="de"', `<html lang="de" data-ds-shape-choice="${shape}" data-ds-elevation-choice="${elevation}"`);
+    const cut = (await run(html, audit.PHONE_VIEWPORTS[1])).filter((f) => f.check === 'ds-shadow-clip');
+    assert.deepEqual(cut, [], `module scrollers and clips with ${shape}/${elevation}:\n${audit.formatFindings(cut)}`);
+  }
+  // Flat stays the picture of today: the sheet body keeps 16 at its sides and 32 at its end, the
+  // disclosure clip no room
+  const ctx = await browser.newContext({ ...audit.phoneContextOptions(audit.PHONE_VIEWPORTS[1]), baseURL: ORIGIN });
+  await ctx.route(ORIGIN + '/**', (route) => route.fulfill({ contentType: 'text/html', body: page('light', body) }));
+  const p = await ctx.newPage();
+  await p.goto(ORIGIN + '/');
+  const flat = await p.evaluate(() => {
+    const b = getComputedStyle(document.querySelector('.ds-sheet__body'));
+    const c = getComputedStyle(document.querySelector('.ds-disclosure__clip'));
+    return [b.paddingLeft, b.paddingRight, b.paddingBottom, c.paddingLeft, c.paddingBottom, c.marginLeft, c.marginBottom];
+  });
+  assert.deepEqual(flat, ['16px', '16px', '32px', '0px', '0px', '0px', '0px'], 'flat: the module\'s own room as before');
+  await ctx.close();
 }
 
 const found = await run(page('light', defects), audit.PHONE_VIEWPORTS[1]);

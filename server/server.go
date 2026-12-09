@@ -32,6 +32,29 @@ func New(address string, handler http.Handler) *http.Server {
 	}
 }
 
+// Long gives one route more time than the server's limits (New: 20 s to read the request, 20 s to
+// write the answer): a large upload, an export, an image computed on request. It moves the read
+// and write deadline of this request's connection to d from the moment the handler starts
+// (http.ResponseController), so every other route keeps the server's limits; no need to raise
+// them for the whole server. The header still has ReadHeaderTimeout. d <= 0 lifts both deadlines
+// for the request (avoid: a stalled client then holds the connection). The writer must be the
+// server's own or a wrapper with Unwrap() http.ResponseWriter; otherwise the deadlines stay as
+// they were (http.ErrNotSupported) and the route keeps the server's limits.
+//
+//	mux.Handle("POST /api/upload", server.Long(upload, 5*time.Minute))
+func Long(h http.Handler, d time.Duration) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var deadline time.Time
+		if d > 0 {
+			deadline = time.Now().Add(d)
+		}
+		rc := http.NewResponseController(w)
+		_ = rc.SetReadDeadline(deadline)
+		_ = rc.SetWriteDeadline(deadline)
+		h.ServeHTTP(w, r)
+	})
+}
+
 // Health returns a shallow, private-data-free process health endpoint for liveness (/healthz):
 // it answers 200 while the process serves HTTP. The variadic argument only keeps v0.1 source
 // compatibility; checks passed to it are ignored, and passing any is deprecated. Use Ready for

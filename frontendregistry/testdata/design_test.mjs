@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 import { load, source } from './ts.mjs';
 
 const core = await load('design/design-core.ts');
-const { formatAmount, amountTone, MASKED_AMOUNT, sanitizeBrand, applyBrand, BRAND_KEYS, parseColor, toHex, contrastRatio, checkPalette, swipeRelease, swipeOffset, swipeArmed, swipeSettleMs, placeAt } = core;
+const { formatAmount, amountTone, MASKED_AMOUNT, sanitizeBrand, applyBrand, BRAND_KEYS, parseColor, toHex, contrastRatio, checkPalette, swipeRelease, swipeOffset, swipeArmed, swipeCommitLine, SWIPE_COMMIT, swipeSettleMs, placeAt } = core;
 
 // Slider: values snap to steps from min without float noise, a pointer maps through the thumb's
 // travel, keys step, the scale takes round values with both ends.
@@ -158,9 +158,25 @@ const { formatAmount, amountTone, MASKED_AMOUNT, sanitizeBrand, applyBrand, BRAN
   // A full swipe (F167): the row follows the finger up to its width, armed past the commit line
   assert.equal(swipeOffset(-300, w), -300);
   assert.equal(swipeOffset(-500, w), -360);
-  assert.equal(swipeArmed(-200, w), false);
-  assert.equal(swipeArmed(-230, w), true);
+  // Half the row, as in Mail (F170): 180 of 360
+  assert.equal(SWIPE_COMMIT, 0.5);
+  assert.equal(swipeArmed(-170, w), false);
+  assert.equal(swipeArmed(-190, w), true);
   assert.equal(swipeArmed(230, { ...w, startWidth: 0 }), false);
+  assert.deepEqual(swipeRelease(-190, 0, w), { open: null, commit: 'end' });
+  assert.deepEqual(swipeRelease(-170, 0, w), { open: 'end', commit: null });
+  // Actions wider than half the row (three on a narrow phone): pulling them fully out opens them,
+  // only past their width does it commit
+  // (and a finger's slip of 24 beyond them)
+  const wide = { startWidth: 80, endWidth: 222, rowWidth: 320 };
+  assert.equal(swipeCommitLine(222, 320), 246);
+  assert.equal(swipeArmed(-200, wide), false);
+  assert.deepEqual(swipeRelease(-222, 0, wide), { open: 'end', commit: null });
+  assert.deepEqual(swipeRelease(-240, 0, wide), { open: 'end', commit: null }, 'a slip past the actions still opens');
+  assert.equal(swipeArmed(-250, wide), true);
+  assert.deepEqual(swipeRelease(-250, 0, wide), { open: null, commit: 'end' });
+  // An explicit commit share still wins
+  assert.equal(swipeArmed(-200, { ...w, commit: 0.6 }), false);
   assert.equal(swipeSettleMs(200, 0), 300);
   assert.equal(swipeSettleMs(200, 1), 200);
   assert.equal(swipeSettleMs(200, 5), 160);

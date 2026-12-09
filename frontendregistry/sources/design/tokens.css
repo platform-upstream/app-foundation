@@ -655,6 +655,7 @@
     --ds-box-line: var(--ds-box-line-std);
     --ds-box-shadow: var(--ds-shadow-none);   /* under a box: none (flat) or an elevation step (light only) */
     --ds-box-reach: var(--ds-size-0);         /* how far the shadow shows under a box: the page ends at least this far below its last box */
+    --ds-box-reach-side: var(--ds-size-0);    /* how far it shows beside a box: the module's scrollers and clips keep this much room at their sides (F172, F175) */
 
     /* Glass: only on the floating layer (tab capsule, collapsed header band, sheet) */
     --ds-glass-alpha: var(--ds-alpha-72);
@@ -1065,7 +1066,7 @@
     /* Trend pill (Trend): a circled arrow and the percentage, tinted by its sign */
     --ds-trend-height: var(--ds-size-24);
     --ds-trend-arrow: var(--ds-size-16);
-    --ds-trend-negative-bg: light-dark(var(--ds-color-negative-soft), color-mix(in srgb, var(--ds-color-negative) var(--ds-alpha-6), transparent)); /* a red pill's ground: fainter in dark, the night red keeps 4.5:1 on it */
+    --ds-trend-negative-bg: color-mix(in srgb, var(--ds-color-negative) var(--ds-alpha-6), transparent); /* a red pill's ground, 6 % in both modes: the red keeps 4.5:1 on it on the page tone too (10 % on #f2f3f6 was 4.47:1, F173) */
     /* Logo lead (LogoLead): logos of any shape in one frame, the same optical area */
     --ds-logolead-size: var(--ds-size-40);
     --ds-logo-ar: 1;                   /* LogoLead sets the logo's width / height on its frame */
@@ -1208,11 +1209,11 @@
   /* Elevation (F164): a brand's preset (data-ds-elevation) or a person's choice
      (data-ds-elevation-choice, the doubled :root wins). After the grouped list, so a step draws its
      shadow there too; flat keeps the list's own line (none when grouped). */
-  :root[data-ds-elevation='flat'], :root:root[data-ds-elevation-choice='flat'] { --ds-box-line: var(--ds-box-line-std); --ds-box-shadow: var(--ds-shadow-none); --ds-box-reach: var(--ds-size-0); }
-  :root[data-ds-elevation='raised'], :root:root[data-ds-elevation-choice='raised'] { --ds-box-line: var(--ds-box-line-night); --ds-box-shadow: var(--ds-shadow-quiet); --ds-box-reach: var(--ds-size-16); }
-  :root[data-ds-elevation='medium'], :root:root[data-ds-elevation-choice='medium'] { --ds-box-line: var(--ds-box-line-night); --ds-box-shadow: var(--ds-shadow-medium); --ds-box-reach: var(--ds-size-24); }
-  :root[data-ds-elevation='deep'], :root:root[data-ds-elevation-choice='deep'] { --ds-box-line: var(--ds-box-line-night); --ds-box-shadow: var(--ds-shadow-deep); --ds-box-reach: var(--ds-size-44); }
-  :root[data-ds-elevation='floating'], :root:root[data-ds-elevation-choice='floating'] { --ds-box-line: var(--ds-box-line-night); --ds-box-shadow: var(--ds-shadow-floating); --ds-box-reach: var(--ds-size-52); }
+  :root[data-ds-elevation='flat'], :root:root[data-ds-elevation-choice='flat'] { --ds-box-line: var(--ds-box-line-std); --ds-box-shadow: var(--ds-shadow-none); --ds-box-reach: var(--ds-size-0); --ds-box-reach-side: var(--ds-size-0); }
+  :root[data-ds-elevation='raised'], :root:root[data-ds-elevation-choice='raised'] { --ds-box-line: var(--ds-box-line-night); --ds-box-shadow: var(--ds-shadow-quiet); --ds-box-reach: var(--ds-size-16); --ds-box-reach-side: var(--ds-size-4); }
+  :root[data-ds-elevation='medium'], :root:root[data-ds-elevation-choice='medium'] { --ds-box-line: var(--ds-box-line-night); --ds-box-shadow: var(--ds-shadow-medium); --ds-box-reach: var(--ds-size-24); --ds-box-reach-side: var(--ds-size-8); }
+  :root[data-ds-elevation='deep'], :root:root[data-ds-elevation-choice='deep'] { --ds-box-line: var(--ds-box-line-night); --ds-box-shadow: var(--ds-shadow-deep); --ds-box-reach: var(--ds-size-44); --ds-box-reach-side: var(--ds-size-18); }
+  :root[data-ds-elevation='floating'], :root:root[data-ds-elevation-choice='floating'] { --ds-box-line: var(--ds-box-line-night); --ds-box-shadow: var(--ds-shadow-floating); --ds-box-reach: var(--ds-size-52); --ds-box-reach-side: var(--ds-size-24); }
   :root[data-ds-density='compact'] {
     --ds-row-height: var(--ds-size-44);
     --ds-lead-block: var(--ds-size-6);

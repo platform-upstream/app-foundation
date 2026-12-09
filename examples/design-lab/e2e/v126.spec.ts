@@ -21,8 +21,8 @@ test('trend: good="down" swaps the colours, the app writes the amount, a context
   const bg = (l: typeof rendite) => l.evaluate((e) => getComputedStyle(e).backgroundColor);
   const tone = (name: string) => page.evaluate((n) => { const p = document.createElement('i'); p.style.background = `var(${n})`; document.body.append(p); const c = getComputedStyle(p).backgroundColor; p.remove(); return c; }, name);
   expect(await bg(rendite)).toBe(await tone('--ds-color-positive-soft'));
-  // costs up: red, the arrow still up
-  expect(await bg(kosten)).toBe(await tone('--ds-color-negative-soft'));
+  // costs up: red (the pill's own red ground, 6 % since F173), the arrow still up
+  expect(await bg(kosten)).toBe(await tone('--ds-trend-negative-bg'));
   await expect(kosten).toHaveAttribute('data-tone', 'up');
   await expect(kosten).toContainText('1’234 CHF');
   // debt down: green

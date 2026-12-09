@@ -148,7 +148,7 @@ function LookAndIcons() {
       <SectionHead title="App-Icons" hint="Vom eigenen Server geholt; beim Laden in Endgrösse, ohne Bild die eigene Glyphe" />
       <Group label="App-Icons">
         <Row lead={<LogoTile src={APP_ICONS[0]?.src ?? ''} fill size="md" fallback={{ icon: 'file', color: 3 }} />} title="Mit Icon" subtitle="/api/v1/apps/paper/icon" />
-        <Row lead={<LogoTile src="" fill size="md" fallback={{ icon: 'chart', color: 1 }} />} title="Ohne Icon" subtitle="404: die Glyphe der Liste" />
+        <Row lead={<LogoTile src="" fill size="md" fallback={{ icon: 'chart', color: 1 }} />} title="Ohne Icon" subtitle="204 (kein Icon): die Glyphe der Liste" />
         <Row lead={<LogoTile src="" fill size="md" fallback={{ text: 'Fi', color: 5 }} />} title="Ohne Icon und Glyphe" subtitle="Die Anfangsbuchstaben" />
       </Group>
     </section>
@@ -557,6 +557,11 @@ export function DesignKit({ logo, title = 'Kit', titleRef, theme, onThemeChange,
         <H>Aufklappen</H>
         <Disclosure icon="book" title="Grundlagen und Grenzen" summary="Annahmen, Quellen und was die Rechnung nicht kann">
           <p className="ds-prose">Die Rechnung nimmt heutige Werte, ohne Teuerung. Renten aus der ersten Säule kommen aus der Skala des Vorjahres.</p>
+          {/* A box inside: its shadow has room in the clip at every elevation step (F172) */}
+          <Group label="Quellen">
+            <Row title="Skala 44" value="2026" />
+            <Row title="Steuertarif" value="2025" />
+          </Group>
         </Disclosure>
         <DisclosureGroup label="Fragen">
           <Disclosure icon="help" title="Wie wird gerundet?" summary="Auf ganze Franken" defaultOpen>

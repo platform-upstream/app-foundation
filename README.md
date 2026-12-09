@@ -24,7 +24,8 @@ The initial packages are:
 - `appicon`: an app's icon for app lists (directory, console): fetched on the server from the app's
   Service (`/pwa/icon-180.png`, `/pwa/icon.svg`, `/apple-touch-icon.png`, `/favicon.ico`), checked (PNG,
   JPEG, ICO, SVG rebuilt from an allowlist; at most 256 KiB), cached in memory and files with a daily
-  refresh, served under the caller's origin with an ETag; only the targets the caller resolves are fetched.
+  refresh, served under the caller's origin with an ETag (204 without one: no console error); only the
+  targets the caller resolves are fetched.
 - `appscaffold`: a one-time repository-local Docker/CI/Helm scaffold generator.
 - `httpx`: opt-in request IDs, strict bounded JSON decoding, an explicit JSON API 404, and the
   standard `{"error":"..."}` shape with application-owned copy and status semantics.
@@ -39,7 +40,8 @@ The initial packages are:
   `Notify` hands the owner's messages to a platform's hub instead, when one is configured.
 - `memory`: the proven shared Memory service client, including the identical Cook/Watch SQLite
   cache, durable outbox, and conflict behavior.
-- `server`: explicit HTTP server limits, shallow liveness (`Health`), bounded readiness (`Ready`),
+- `server`: explicit HTTP server limits (20 s to read and to write; `Long` gives one route more,
+  a large upload or a computed image), shallow liveness (`Health`), bounded readiness (`Ready`),
   the release on `/version` (`Version`: `APP_VERSION`/`APP_COMMIT`, else the build information),
   all three in one call (`Probes`),
   and graceful context-driven shutdown with a bounded deadline.

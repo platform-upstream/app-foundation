@@ -67,6 +67,18 @@ type Settings struct {
 // Handler serves GET /api/me, GET /api/me/photo and GET/PUT /api/me/settings. prefix is where it
 // is mounted ("/api/me"); db holds the settings.
 type Handler struct {
+	// ServiceTokens maps an accepted Access service token's client ID (access.Caller.ServiceToken)
+	// to the id of the person it reads as, like identity.Options.ServiceTokens: an agent that
+	// verifies a deployment reads that person's profile, photo, apps and settings (F171). The id is
+	// the one the handler keys the person by (the directory id with Lookup or identity, the e-mail
+	// with FromAccess alone); with Lookup the person comes from directory by that id, else one
+	// named after it (only while directory cannot answer: a person directory does not know is
+	// refused). Read only: any write by a service token is refused (403), also when
+	// identity.Middleware resolved the token to a person (its own ServiceTokens mapping then
+	// decides who that is), and a token never reads for someone else (no act-for). Unlisted tokens
+	// get 401. Set it before the handler serves.
+	ServiceTokens map[string]string
+
 	db     *sql.DB
 	photos Photos
 	prefix string
@@ -131,6 +143,9 @@ func (h *Handler) caller(r *http.Request) (identity.Person, bool) {
 	if p, ok := identity.From(r.Context()); ok {
 		return p, true
 	}
+	if c, ok := access.CallerFrom(r.Context()); ok && c.ServiceToken != "" {
+		return h.tokenPerson(r, c.ServiceToken)
+	}
 	if h.lookup == nil && !h.anyCaller {
 		return identity.Person{}, false
 	}
@@ -153,11 +168,39 @@ func (h *Handler) caller(r *http.Request) (identity.Person, bool) {
 	return identity.Person{ID: email, Name: name, Emails: []string{email}, Role: "member", Spaces: []identity.Space{{Kind: identity.SpacePerson, ID: email}}}, true
 }
 
+// tokenPerson is the person a listed service token reads as (see ServiceTokens).
+func (h *Handler) tokenPerson(r *http.Request, token string) (identity.Person, bool) {
+	id, listed := h.ServiceTokens[token]
+	if !listed || id == "" {
+		return identity.Person{}, false
+	}
+	if h.lookup != nil {
+		p, err := h.lookup.ByID(r.Context(), id)
+		switch {
+		case err == nil:
+			return p, true
+		case errors.Is(err, identity.ErrUnknown):
+			return identity.Person{}, false
+		}
+	}
+	return identity.Person{ID: id, Name: id, Role: "member", Spaces: []identity.Space{{Kind: identity.SpacePerson, ID: id}}}, true
+}
+
 func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	person, ok := h.caller(r)
 	if !ok {
 		_ = httpx.WriteError(w, http.StatusUnauthorized, "Please sign in again.")
 		return
+	}
+	// A service token only reads (F171), and only its own person: no settings written in a
+	// person's name by an agent, no act-for (identity.Middleware honours X-Act-For for the person
+	// the token maps to)
+	if c, ok := access.CallerFrom(r.Context()); ok && c.ServiceToken != "" {
+		actor, acting := identity.ActorFrom(r.Context())
+		if r.Method != http.MethodGet || (acting && actor.ID != person.ID) {
+			_ = httpx.WriteError(w, http.StatusForbidden, "A service token only reads its own profile.")
+			return
+		}
 	}
 	if err := h.init(r.Context()); err != nil {
 		_ = httpx.WriteError(w, http.StatusInternalServerError, "Something went wrong.")
