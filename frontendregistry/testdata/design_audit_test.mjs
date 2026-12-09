@@ -115,6 +115,17 @@ for (const [shape, elevation] of [['rounder', 'floating'], ['sharp', 'deep'], ['
   assert.ok(glued.some((f) => f.check === 'ds-glued-text' && (f.text ?? '').includes('2 offen|Besorgungen')), `visible text glued: expected ds-glued-text\n${audit.formatFindings(glued)}`);
 }
 
+// F181: a text scrolled out of a scroller (below its end) is not glued to the text beside the
+// scroller on the same line (a sheet's last row under the body's end beside the foot's button);
+// the same text inside the scroller's view is
+{
+  const side = (height) => `<div style="display: flex; align-items: flex-start; font-size: 16px; line-height: 20px"><div style="overflow: hidden; block-size: ${height}; inline-size: 120px; text-align: end"><div style="block-size: 60px"></div><span>Bezahlt</span></div><span style="padding-block-start: 60px">Hinzufügen</span></div>`;
+  const hidden = (await run(page('light', side('40px')), audit.PHONE_VIEWPORTS[1])).filter((f) => f.check === 'ds-glued-text');
+  assert.deepEqual(hidden, [], `scrolled out below the scroller's end: no ds-glued-text\n${audit.formatFindings(hidden)}`);
+  const shown = await run(page('light', side('80px')), audit.PHONE_VIEWPORTS[1]);
+  assert.ok(shown.some((f) => f.check === 'ds-glued-text' && (f.text ?? '').includes('Bezahlt|Hinzufügen')), `inside the view: expected ds-glued-text\n${audit.formatFindings(shown)}`);
+}
+
 // F172: at the deepest step the module's own scrollers and clips leave a box's shadow room (a
 // sheet's body, an open disclosure), a page locked by a sheet (overflow: hidden on the scroller)
 // judges a box below the fold by what it scrolls, and a box in the top layer (a modal dialog

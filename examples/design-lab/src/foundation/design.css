@@ -646,6 +646,9 @@
   /* Icon chip: filled in the category or app colour, the glyph light on it. Colour through
      --ds-ichip-bg/-fg (React: color prop) or data-color="1".."8" | "accent" | "neutral". */
   .ds-ichip { --ds-ichip-bg: var(--ds-color-accent); --ds-ichip-fg: var(--ds-color-text-on-accent); position: relative; display: grid; place-items: center; flex: none; width: var(--ds-ichip-size); height: var(--ds-ichip-size); overflow: hidden; border-radius: var(--ds-ichip-radius); background: var(--ds-ichip-bg); color: var(--ds-ichip-fg); font-size: calc(var(--ds-ichip-size) * var(--ds-ratio-initials)); font-weight: var(--ds-weight-semibold); line-height: var(--ds-leading-none); letter-spacing: var(--ds-tracking-none); }
+  /* The letter as generated content, as Avatar's initials (F179): a link or button named by
+     aria-label ("Color öffnen") shows no text its name lacks (axe label-content-name-mismatch) */
+  .ds-ichip[data-text]::before { content: attr(data-text); }
   .ds-ichip > .ds-i { width: calc(var(--ds-ichip-size) * var(--ds-ichip-glyph)); height: calc(var(--ds-ichip-size) * var(--ds-ichip-glyph)); stroke-width: var(--ds-stroke-medium); }
   .ds-ichip--sm { --ds-ichip-size: var(--ds-ichip-size-sm); }
   .ds-ichip--md { --ds-ichip-size: var(--ds-ichip-size-md); }
@@ -1682,7 +1685,12 @@
   .ds-stat__icon { flex: none; width: var(--ds-icon-sm); height: var(--ds-icon-sm); color: var(--ds-color-text-subtle); }
   .ds-stat--wide { flex-grow: 2; }
   .ds-stat[data-side] { display: grid; grid-template-columns: minmax(var(--ds-size-0), 1fr); grid-auto-columns: auto; align-content: start; column-gap: var(--ds-space-12); }
-  .ds-stat[data-side] > :is(.ds-stat__value, .ds-stat__label, .ds-stat__delta, .ds-stat__context) { grid-column: 1; }
+  .ds-stat[data-side] > :is(.ds-stat__value, .ds-stat__label) { grid-column: 1; }
+  /* Delta and context stand under the chart (it spans value and label only): over the figure's full
+     width, the chart's column and the action's included (F178; they had 46-83 px beside an empty
+     room and cut a context at two lines). The chart's columns are implicit: a span, not 1 / -1. */
+  .ds-stat[data-side] > :is(.ds-stat__delta, .ds-stat__context) { grid-column: 1 / span 2; }
+  .ds-stat[data-side]:has(> .ds-stat__aside + .ds-stat__action) > :is(.ds-stat__delta, .ds-stat__context) { grid-column: 1 / span 3; }
   .ds-stat__aside, .ds-stat__action { grid-row: 1 / span 2; align-self: center; margin: var(--ds-space-0); }
   .ds-stat__aside { grid-column: 2; display: flex; justify-content: flex-end; min-width: 0; }
   .ds-stat__aside > .ds-spark { width: var(--ds-stat-aside); }

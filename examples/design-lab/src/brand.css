@@ -57,8 +57,11 @@
     --brand-ink-subtle-dark: #8c8a83;
     --brand-line-dark: #3d3c39;
     --brand-fill-dark: #3a3a37;
-    /* The warm dark box is lighter than the module's: a lighter red keeps 4.5:1 on it. */
-    --brand-negative-dark: #ff7a70;
+    /* The warm dark box and the raised layer (#3a3a37) are lighter than the module's: a lighter red
+       and green keep 4.5:1 on them, as text and as a trend pill (F177: #ff7a70 was 4.17:1 as a pill,
+       the module's green 4.34:1). */
+    --brand-negative-dark: #ff9088;
+    --brand-positive-dark: #60d27e;
     /* Desktop like the app today: a floating top bar instead of the sidebar, the content centred
        on 1376, each block's head inside its box; the chosen tab an ink pill with the amber icon. */
     --brand-nav: top;

@@ -29,6 +29,7 @@ export const BRAND_KEYS = [
   '--brand-indicator-dark',
   '--brand-soft-dark',
   '--brand-negative-dark',
+  '--brand-positive-dark',
   '--brand-surface-dark',
   '--brand-page-dark',
   '--brand-ink',
