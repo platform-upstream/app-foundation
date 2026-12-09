@@ -173,7 +173,7 @@ from the CSS; the `Sidebar` calls it once; an attribute written in `index.html` 
 | `--brand-surfaces` | `data-ds-surface` | `v1` (sidebar white, the box tone, with a 1 px line; main on the page tone; boxes white; owner decision), `v2` (sidebar on the page tone, main white, boxes white with their line). Below 900 both are the tinted page |
 | `--brand-sel` | `data-ds-sel` | `tint` (the chosen entry a soft brand tone, no ring), `bar` (plus a 3 px mark in the indicator at its start) |
 | `--brand-accent2` | `data-ds-accent2` | `off`, `on` (the main action in `--brand-accent-2`) |
-| `--brand-elevation` | `data-ds-elevation` | the shadow under boxes (F164), light mode only (dark keeps the box line, never a dark cloud): `flat` ("Aus", the default: the box line only; none in a grouped list), `raised` ("Leise": a 0.5 hairline at 6 % plus `0 1px 2px` 5 % and `0 10px 24px -10px` 16 % slate), `medium` ("Mittel"), `deep` ("Tief": a long drop, `0 26px 50px -18px` 26 %), `floating` ("Schwebend": the long drop in a cool grey, no line). A step draws in a grouped list too. The page ends at least `--ds-box-reach` below its last box (0 / 16 / 24 / 44 / 52), so no scroller cuts the shadow (audit `ds-shadow-clip`) |
+| `--brand-elevation` | `data-ds-elevation` | the shadow under boxes (F164), light mode only (dark keeps the box line, never a dark cloud): `flat` ("Aus", the default: the box line only; none in a grouped list), `raised` ("Leise": a 0.5 hairline at 6 % plus `0 1px 2px` 5 % and `0 10px 24px -10px` 16 % slate), `medium` ("Mittel"), `deep` ("Tief": a long drop, `0 26px 50px -18px` 26 %), `floating` ("Schwebend": the long drop in a cool grey, no line). A step draws in a grouped list too. The page ends at least `--ds-box-reach` below its last box (0 / 16 / 24 / 44 / 52), so no scroller cuts the shadow (audit `ds-shadow-clip`); the module's own side scrollers and clips (sheet body, disclosure, the panes of a split) keep `--ds-box-reach-side` beside it (0 / 4 / 8 / 18 / 24) |
 | `--brand-chip` | `data-ds-chip` | `regular`, `large` (row icon chips `md`, the lead aligned to the top) |
 | `--brand-sheet` | `data-ds-sheet` | `solid` (opaque sheet, no blur, a plain shadow and hairline), `glass` (the tint at 84 % over a 22 px blur, with sheen and edge; the system's reduced transparency and more contrast make it opaque again) |
 
@@ -721,7 +721,7 @@ Built from existing blocks, no component of their own:
   meta`.
 - **Task or option**: `Row check` is a task (struck through when done); `Row toggle` turns an
   option on or off; `Row swipe` (`start`, `end`) adds swipe actions as in Mail (a finger or the
-  mouse; a tap on an action runs it and closes the row; a full swipe past 60 % runs the first
+  mouse; a tap on an action runs it and closes the row; a full swipe past half the row (and past its actions) runs the first
   action, which then fills the row; the row springs back with the finger's speed and keeps its
   actions until it is closed; a `checkButton` slides with the row); `Row liProps` gives the entry's `<li>` a class and `data-*`.
 - **Spacing**: the module spaces blocks by sibling margins (`--ds-group-gap`,

@@ -3,10 +3,12 @@ package server
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"testing"
 	"time"
 )
@@ -193,5 +195,86 @@ func TestReadyBoundsAHangingCheck(t *testing.T) {
 	Ready(hanging).ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/readyz", nil).WithContext(ctx))
 	if w.Code != http.StatusServiceUnavailable || time.Since(start) > ReadyCheckTimeout {
 		t.Fatalf("hanging check: %d after %v", w.Code, time.Since(start))
+	}
+}
+
+// F176: Long lifts the server's read and write limits for one route only. The server's limits
+// are cut to 300 ms here (the fields New sets), the slow client and the slow answer take 1.2 s.
+func TestLongExtendsOneRoute(t *testing.T) {
+	const limit = 300 * time.Millisecond
+	const slow = 1200 * time.Millisecond
+	upload := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		n, err := io.Copy(io.Discard, r.Body)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		_, _ = io.WriteString(w, strconv.FormatInt(n, 10))
+	})
+	answer := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		time.Sleep(slow)
+		_, _ = io.WriteString(w, "done")
+	})
+	mux := http.NewServeMux()
+	mux.Handle("POST /long/upload", Long(upload, 5*time.Second))
+	mux.Handle("POST /upload", upload)
+	mux.Handle("GET /long/answer", Long(answer, 5*time.Second))
+	mux.Handle("GET /answer", answer)
+	srv := New("", mux)
+	srv.ReadTimeout, srv.WriteTimeout = limit, limit
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	go func() { _ = srv.Serve(listener) }()
+	t.Cleanup(func() { _ = srv.Close() })
+	base := "http://" + listener.Addr().String()
+	// A fresh connection per request: a deadline belongs to its connection
+	client := &http.Client{Transport: &http.Transport{DisableKeepAlives: true}, Timeout: 10 * time.Second}
+
+	// The body comes in seven pieces, spread over `slow`
+	post := func(path string) (string, error) {
+		body, feed := io.Pipe()
+		go func() {
+			for i := 0; i < 7; i++ {
+				if _, err := feed.Write(make([]byte, 1024)); err != nil {
+					return
+				}
+				time.Sleep(slow / 7)
+			}
+			_ = feed.Close()
+		}()
+		resp, err := client.Post(base+path, "application/octet-stream", body)
+		if err != nil {
+			return "", err
+		}
+		defer resp.Body.Close()
+		b, err := io.ReadAll(resp.Body)
+		if resp.StatusCode != http.StatusOK {
+			return string(b), fmt.Errorf("status %d", resp.StatusCode)
+		}
+		return string(b), err
+	}
+	get := func(path string) (string, error) {
+		resp, err := client.Get(base + path)
+		if err != nil {
+			return "", err
+		}
+		defer resp.Body.Close()
+		b, err := io.ReadAll(resp.Body)
+		return string(b), err
+	}
+
+	if got, err := post("/long/upload"); err != nil || got != "7168" {
+		t.Fatalf("slow upload with Long: %q %v", got, err)
+	}
+	if got, err := post("/upload"); err == nil {
+		t.Fatalf("slow upload without Long went through: %q", got)
+	}
+	if got, err := get("/long/answer"); err != nil || got != "done" {
+		t.Fatalf("slow answer with Long: %q %v", got, err)
+	}
+	if got, err := get("/answer"); err == nil && got == "done" {
+		t.Fatal("slow answer without Long went through")
 	}
 }

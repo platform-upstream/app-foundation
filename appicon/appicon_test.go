@@ -178,8 +178,10 @@ func TestAppWithoutIcon(t *testing.T) {
 	c := &clock{t: time.Unix(1_800_000_000, 0)}
 	i := icons(t, map[string]string{"spa": spa.srv.URL, "odd": odd.srv.URL}, Options{Now: c.now})
 	for _, key := range []string{"spa", "odd", "unknown", "../etc", ""} {
-		if w := serve(i, key, nil); w.Code != http.StatusNotFound || !strings.Contains(w.Body.String(), "no icon") {
-			t.Errorf("%q: %d %s", key, w.Code, w.Body.String())
+		// No icon is 204 without a body (F169): the <img> fails and shows the fallback, the browser
+		// logs nothing (a 404 is a console error per tile)
+		if w := serve(i, key, nil); w.Code != http.StatusNoContent || w.Body.Len() != 0 || w.Header().Get("Content-Type") != "" || w.Header().Get("ETag") != "" {
+			t.Errorf("%q: %d %q %v", key, w.Code, w.Body.String(), w.Header())
 		}
 	}
 	if spa.total() != 4 || odd.total() != 4 {

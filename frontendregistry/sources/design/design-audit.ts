@@ -50,7 +50,11 @@
  *   ds-shadow-clip   a box's shadow (an elevation step, F164) cut by an ancestor that clips or
  *                    scrolls: past its padding box, or past the end of what it scrolls (a shadow
  *                    adds nothing to the scroll area); visible means at least 2 % opacity, the
- *                    window's own edge does not count
+ *                    window's own edge does not count. A scroller locked with overflow: hidden
+ *                    (a sheet's scroll lock, data-scroll-locked) still counts as a scroller, the
+ *                    nearest scroller is the last ancestor asked (what lies outside it is its own
+ *                    matter), and a modal dialog or an open popover ends the search (the top
+ *                    layer: F172)
  *   ds-lead-air      a row lead (36 px or higher) whose air to the hover/selection surface differs
  *                    left and top by more than 2 px
  *   ds-action-gap    two text actions side by side (no fill, no frame) closer than 16 px text to
@@ -1072,13 +1076,21 @@ export function designRules(ignore?: string): PlatformRule[] {
         const r = el.getBoundingClientRect();
         if (r.width < 1 || r.height < 1) continue;
         for (let a = el.parentElement; a && a !== document.documentElement; a = a.parentElement) {
+          // A box in the top layer (an open modal dialog, a popover) is not cut by the dialog's
+          // ancestors in the page (a sheet rendered inside a settings group, F172): the dialog is
+          // the last one asked
+          const top = a.matches(':modal, :popover-open');
           const cs = getComputedStyle(a);
-          if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
+          if (cs.overflowX === 'visible' && cs.overflowY === 'visible') { if (top) break; continue; }
           const ar = a.getBoundingClientRect();
           const left0 = ar.left + a.clientLeft;
           const top0 = ar.top + a.clientTop;
-          const scrollsX = cs.overflowX === 'auto' || cs.overflowX === 'scroll';
-          const scrollsY = cs.overflowY === 'auto' || cs.overflowY === 'scroll';
+          // A scroller locked by the sheet (data-scroll-locked: overflow hidden on the page's
+          // main, F172) clips at the end of what it scrolls, like any scroller; any other
+          // overflow: hidden is a clip at its padding box
+          const locked = a.hasAttribute('data-scroll-locked');
+          const scrollsX = cs.overflowX === 'auto' || cs.overflowX === 'scroll' || (locked && cs.overflowX === 'hidden');
+          const scrollsY = cs.overflowY === 'auto' || cs.overflowY === 'scroll' || (locked && cs.overflowY === 'hidden');
           // A scroller clips at the end of what it scrolls, a clipping box at its padding box
           const box = {
             left: scrollsX ? left0 - a.scrollLeft : left0,
@@ -1101,6 +1113,9 @@ export function designRules(ignore?: string): PlatformRule[] {
             out.push({ check: name, selector: label(el), text: el.textContent?.trim().slice(0, 40), detail: `its shadow is cut ${cuts.join(', ')} by ${label(a)} (overflow ${cs.overflowX} ${cs.overflowY})` });
             break;
           }
+          // The nearest scroller decides: an ancestor outside it sees the box somewhere in the
+          // scrolled content (below the fold of a locked page), not where it shows
+          if (scrollsX || scrollsY || top) break;
         }
       }
       return out;

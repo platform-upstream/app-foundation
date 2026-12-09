@@ -230,7 +230,7 @@ export function lightRim(img: HTMLImageElement): boolean {
  *  corner (22.5 %), and only a light picture gets the ring (judged from the rim once loaded).
  *  Loading, the tile stands in its final size in the skeleton tone (no shift when the picture
  *  comes); with `fallback` (F165: an app list's own glyph, initials) a picture that fails or is
- *  missing (`src` empty, a 404 from the icon route) shows that chip in the same size instead. */
+ *  missing (`src` empty, a 204 or 404 from the icon route) shows that chip in the same size instead. */
 export function LogoTile({ src, fill, size, label, light, className, onError, fallback }: {
   src: string; fill?: boolean; size?: IconChipProps['size']; label?: string; light?: boolean; className?: string; onError?: () => void;
   fallback?: Pick<IconChipProps, 'icon' | 'text' | 'color' | 'fill' | 'on' | 'extraIcons'>;

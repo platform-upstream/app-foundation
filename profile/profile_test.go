@@ -191,3 +191,140 @@ func TestOtherApps(t *testing.T) {
 		t.Fatalf("no lister %+v", got)
 	}
 }
+
+type byID map[string]identity.Person
+
+func (d byID) ByEmail(context.Context, string) (identity.Person, error) {
+	return identity.Person{}, identity.ErrUnknown
+}
+func (d byID) ByID(_ context.Context, id string) (identity.Person, error) {
+	if p, ok := d[id]; ok {
+		return p, nil
+	}
+	if id == "down" {
+		return identity.Person{}, identity.ErrUnavailable
+	}
+	return identity.Person{}, identity.ErrUnknown
+}
+
+// F171: a listed Access service token reads the profile of the person it is mapped to (profile,
+// photo, apps, settings), never writes; an unlisted token gets nothing.
+func TestServiceTokensReadOnly(t *testing.T) {
+	call := func(h http.Handler, c access.Caller, method, path string, body any) *httptest.ResponseRecorder {
+		var b []byte
+		if body != nil {
+			b, _ = json.Marshal(body)
+		}
+		req := httptest.NewRequest(method, path, bytes.NewReader(b))
+		req.Header.Set("Content-Type", "application/json")
+		req = req.WithContext(access.NewContext(req.Context(), c))
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		return rec
+	}
+	agent := access.Caller{ServiceToken: "agent.access"}
+	for name, h := range map[string]*Handler{
+		"with lookup":      setup(t).Lookup(byID{"alice": alice}).FromAccess(),
+		"identity only":    setup(t),
+		"no ServiceTokens": setup(t).Lookup(byID{"alice": alice}).FromAccess(),
+	} {
+		t.Run(name, func(t *testing.T) {
+			if name != "no ServiceTokens" {
+				h.ServiceTokens = map[string]string{"agent.access": "alice"}
+			}
+			// Alice's own settings, written by her
+			if rec := do(h, alice, alice, http.MethodPut, "/api/me/settings", Settings{Language: "en"}); rec.Code != 200 {
+				t.Fatalf("alice put %d", rec.Code)
+			}
+			rec := call(h, agent, http.MethodGet, "/api/me", nil)
+			if name == "no ServiceTokens" {
+				if rec.Code != 401 {
+					t.Fatalf("a token without ServiceTokens: %d", rec.Code)
+				}
+				return
+			}
+			var m Me
+			if err := json.Unmarshal(rec.Body.Bytes(), &m); err != nil || rec.Code != 200 || m.ID != "alice" || m.Settings.Language != "en" {
+				t.Fatalf("token read %d %s", rec.Code, rec.Body.String())
+			}
+			if name == "with lookup" {
+				if m.Name != "Alice" || m.Photo == "" {
+					t.Fatalf("directory person %+v", m)
+				}
+				if rec := call(h, agent, http.MethodGet, "/api/me/photo", nil); rec.Code != 200 || rec.Body.String() != "jpeg" {
+					t.Fatalf("photo %d", rec.Code)
+				}
+			} else if m.Name != "alice" || m.Photo != "" {
+				t.Fatalf("without lookup: named after the id %+v", m)
+			}
+			if rec := call(h, agent, http.MethodGet, "/api/me/settings", nil); rec.Code != 200 {
+				t.Fatalf("settings get %d", rec.Code)
+			}
+			if rec := call(h, agent, http.MethodGet, "/api/me/apps", nil); rec.Code != 200 {
+				t.Fatalf("apps %d", rec.Code)
+			}
+			// Writing stays forbidden, the stored settings unchanged
+			for _, method := range []string{http.MethodPut, http.MethodPost, http.MethodDelete, http.MethodPatch} {
+				if rec := call(h, agent, method, "/api/me/settings", Settings{Language: "de"}); rec.Code != http.StatusForbidden {
+					t.Fatalf("token %s: %d", method, rec.Code)
+				}
+			}
+			if s, err := h.Get(context.Background(), "alice"); err != nil || s.Language != "en" {
+				t.Fatalf("settings changed by a token: %+v %v", s, err)
+			}
+			// An unlisted token, and a listed one mapped to nobody
+			if rec := call(h, access.Caller{ServiceToken: "other"}, http.MethodGet, "/api/me", nil); rec.Code != 401 {
+				t.Fatalf("unlisted token %d", rec.Code)
+			}
+			h.ServiceTokens["empty"] = ""
+			if rec := call(h, access.Caller{ServiceToken: "empty"}, http.MethodGet, "/api/me", nil); rec.Code != 401 {
+				t.Fatalf("token for no one %d", rec.Code)
+			}
+			if name == "with lookup" {
+				// A person directory does not know: refused; directory down: named after the id
+				h.ServiceTokens["gone"], h.ServiceTokens["later"] = "olga", "down"
+				if rec := call(h, access.Caller{ServiceToken: "gone"}, http.MethodGet, "/api/me", nil); rec.Code != 401 {
+					t.Fatalf("token for a person directory does not know %d", rec.Code)
+				}
+				if rec := call(h, access.Caller{ServiceToken: "later"}, http.MethodGet, "/api/me", nil); rec.Code != 200 {
+					t.Fatalf("token while directory is down %d", rec.Code)
+				}
+			}
+		})
+	}
+	// Behind identity.Middleware with its own ServiceTokens the person is already resolved: the
+	// token still only reads
+	h := setup(t)
+	req := httptest.NewRequest(http.MethodPut, "/api/me/settings", bytes.NewReader([]byte(`{"language":"de"}`)))
+	req = req.WithContext(identity.NewContext(access.NewContext(req.Context(), agent), alice, alice))
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("identity-resolved token put %d", rec.Code)
+	}
+	req = httptest.NewRequest(http.MethodGet, "/api/me", nil)
+	req = req.WithContext(identity.NewContext(access.NewContext(req.Context(), agent), alice, alice))
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if rec.Code != 200 {
+		t.Fatalf("identity-resolved token get %d", rec.Code)
+	}
+	// Through identity.Middleware the token's person may act for a kid (X-Act-For): the token
+	// still reads only its own person
+	req = httptest.NewRequest(http.MethodGet, "/api/me", nil)
+	req = req.WithContext(identity.NewContext(access.NewContext(req.Context(), agent), alice, emma))
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("token acting for a kid %d", rec.Code)
+	}
+	// Only GET: any other method of a token, HEAD included, is refused
+	req = httptest.NewRequest(http.MethodHead, "/api/me/settings", nil)
+	req = req.WithContext(access.NewContext(req.Context(), agent))
+	rec = httptest.NewRecorder()
+	h.ServiceTokens = map[string]string{"agent.access": "alice"}
+	h.ServeHTTP(rec, req)
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("token HEAD %d", rec.Code)
+	}
+}

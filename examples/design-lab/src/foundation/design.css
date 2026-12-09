@@ -352,9 +352,11 @@
   .ds-sheet__head h2:focus { outline: none; }
   .ds-sheet__close { display: grid; place-items: center; flex: none; width: var(--ds-target); height: var(--ds-target); border-radius: var(--ds-radius-round); background: var(--ds-color-bg-fill); color: var(--ds-color-text); }
   .ds-sheet__close .ds-i { width: var(--ds-icon-lg); height: var(--ds-icon-lg); }
-  .ds-sheet__body { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: var(--ds-space-4) var(--ds-space-16) var(--ds-space-32); }
+  /* The body scrolls and clips its sides: room for a box's shadow at a deeper elevation step
+     (F172; flat: 16 and 32 as always) */
+  .ds-sheet__body { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: var(--ds-space-4) max(var(--ds-space-16), var(--ds-box-reach-side)) max(var(--ds-space-32), var(--ds-box-reach)); }
   /* Docked without a foot: the end of the body clears the home indicator */
-  .ds-sheet__body:last-child { padding-bottom: calc(var(--ds-space-32) + max(var(--ds-space-0), env(safe-area-inset-bottom, 0px) - var(--ds-sheet-gap))); }
+  .ds-sheet__body:last-child { padding-bottom: calc(max(var(--ds-space-32), var(--ds-box-reach)) + max(var(--ds-space-0), env(safe-area-inset-bottom, 0px) - var(--ds-sheet-gap))); }
   .ds-sheet__top { margin-bottom: var(--ds-space-16); }
   /* Blocks after the sheet's own content: 16 between boxes, a section head keeps its nearness */
   .ds-sheet__extra { margin-top: var(--ds-space-8); }
@@ -534,8 +536,12 @@
   .ds-disclosure[data-open] .ds-disclosure__chev { rotate: var(--ds-rotate-half); }
   .ds-disclosure__panel { display: grid; grid-template-rows: 0fr; opacity: 0; }
   .ds-disclosure[data-open] > .ds-disclosure__panel { grid-template-rows: 1fr; opacity: 1; }
-  .ds-disclosure__clip { min-height: 0; overflow: hidden; }
-  .ds-disclosure__body { padding: var(--ds-row-pad); box-shadow: inset 0 var(--ds-border-box) 0 var(--ds-color-line); }
+  /* The clip (for the height animation) has room for the shadow of a box inside at a deeper step
+     (F172): padding past the body's own inset, given back by a negative margin, so nothing moves
+     (flat: none) */
+  .ds-disclosure__clip { min-height: 0; overflow: hidden; pointer-events: none; padding: var(--ds-space-0) max(var(--ds-space-0), var(--ds-box-reach-side) - var(--ds-row-pad)) var(--ds-box-reach); margin: var(--ds-space-0) min(var(--ds-space-0), var(--ds-row-pad) - var(--ds-box-reach-side)) calc(-1 * var(--ds-box-reach)); }
+  /* The clip's room hangs over what follows the box: only its content takes taps */
+  .ds-disclosure__body { pointer-events: auto; padding: var(--ds-row-pad); box-shadow: inset 0 var(--ds-border-box) 0 var(--ds-color-line); }
   .ds-disclosure:not([data-open]) > .ds-disclosure__panel { visibility: hidden; }
   .ds-disclosure__body > :first-child { margin-top: var(--ds-space-0); }
   .ds-disclosure__body > :last-child { margin-bottom: var(--ds-space-0); }
@@ -689,8 +695,9 @@
   .ds-li--swipe > .ds-row-after { position: relative; z-index: var(--ds-z-raised); transform: translateX(var(--ds-swipe-x, 0px)); }
   /* A check button of its own slides with its row (F159): it does not stay over the actions */
   .ds-li--swipe > .ds-checkbtn { transform: translateX(var(--ds-swipe-x, 0px)); }
-  /* At rest the row is transparent (the hover surface on the li shows); while it moves it covers the actions */
-  .ds-li--swipe:is([data-swiping], [data-open]) > :is(.ds-row, .ds-row-after) { background: var(--ds-group-bg); }
+  /* At rest the row is transparent (the hover surface on the li shows); while it moves, stands open
+     or springs back (data-settling, F174) it covers the actions */
+  .ds-li--swipe:is([data-swiping], [data-open], [data-settling]) > :is(.ds-row, .ds-row-after) { background: var(--ds-group-bg); }
   /* The actions widen with the row (--ds-swipe-w, the revealed width, F167): each button by its
      share; past the commit line (data-armed) the first one takes it all, its label at the row's
      edge, as in Mail. While the row springs back (data-settling) they stay as they were. */
@@ -699,7 +706,9 @@
   .ds-li--swipe[data-armed] .ds-swipe__btn:not(:first-child) { flex: 0 0 0; min-width: 0; padding-inline: 0; overflow: hidden; }
   .ds-li--swipe[data-armed] > .ds-swipe__acts:not(.ds-swipe__acts--start) > .ds-swipe__btn:first-child { align-items: flex-start; }
   .ds-li--swipe[data-armed] > .ds-swipe__acts--start > .ds-swipe__btn:first-child { align-items: flex-end; }
-  .ds-li--swipe:not([data-swiping], [data-open], [data-settling]) > .ds-swipe__acts { visibility: hidden; transition: visibility 0s var(--ds-duration-spatial); }
+  /* Hidden once the row is back (data-settling spans the spring back; a delay here let the actions
+     show through the transparent row at rest, F174) */
+  .ds-li--swipe:not([data-swiping], [data-open], [data-settling]) > .ds-swipe__acts { visibility: hidden; }
   .ds-swipe__acts--start { inset: 0 auto 0 0; }
   .ds-swipe__btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--ds-space-2); min-width: var(--ds-swipe-action); padding: var(--ds-space-0) var(--ds-space-12); background: var(--ds-color-data-8); color: var(--ds-color-text-on-color); font-size: var(--ds-type-14); font-weight: var(--ds-weight-semibold); }
   .ds-swipe__btn .ds-i { width: var(--ds-icon-lg); height: var(--ds-icon-lg); }
@@ -1934,10 +1943,12 @@
     /* Panes (F135): two columns as high as the window under the sticky edge, each its own
        scroller, a hairline between them, no card; the title above scrolls away first */
     .ds-split--panes { position: sticky; top: var(--ds-sticky-top); height: calc(100dvh - var(--ds-sticky-top)); align-items: stretch; gap: var(--ds-space-0); }
-    .ds-split--panes > .ds-split__list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-inline-end: var(--ds-gutter); padding-bottom: max(var(--ds-space-32), var(--ds-box-reach)); box-shadow: inset calc(-1 * var(--ds-border-hair)) 0 0 var(--ds-color-line); }
+    /* Each pane scrolls: room for the boxes' shadow at their sides too (F175), the start given back
+       by a negative margin (the content stays on the page's edge; flat: none) */
+    .ds-split--panes > .ds-split__list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-inline-start: calc(-1 * var(--ds-box-reach-side)); padding-inline: var(--ds-box-reach-side) max(var(--ds-gutter), var(--ds-box-reach-side)); padding-bottom: max(var(--ds-space-32), var(--ds-box-reach)); box-shadow: inset calc(-1 * var(--ds-border-hair)) 0 0 var(--ds-color-line); }
     .ds-split--panes > .ds-split__detail { position: static; display: flex; flex-direction: column; min-height: 0; padding: var(--ds-space-0); border-radius: 0; background: none; box-shadow: none; }
     .ds-split--panes > .ds-split__detail:not([data-alone]) { display: flex; }
-    .ds-split--panes .ds-split__scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--ds-space-0) var(--ds-space-0) var(--ds-space-32) var(--ds-gutter); }
+    .ds-split--panes .ds-split__scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-inline-end: calc(-1 * var(--ds-box-reach-side)); padding: var(--ds-space-0) var(--ds-box-reach-side) max(var(--ds-space-32), var(--ds-box-reach)) max(var(--ds-gutter), var(--ds-box-reach-side)); }
     .ds-split--panes .ds-split__foot { flex: none; margin: var(--ds-space-0); padding: var(--ds-space-12) var(--ds-space-0) var(--ds-space-12) var(--ds-gutter); box-shadow: inset 0 var(--ds-border-hair) 0 var(--ds-color-line); }
   }
   /* Media tile: the cover in its ratio, the title (two lines) and a muted line under it */
