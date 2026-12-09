@@ -192,7 +192,8 @@ test('app icons (F165): a logo tile and its fallback glyph are one size, the loa
   await expect(tiles.nth(0)).toHaveClass(/ds-ichip--logo/);
   await expect(tiles.nth(0)).not.toHaveClass(/ds-ichip--loading/);
   await expect(tiles.nth(1)).not.toHaveClass(/ds-ichip--logo/);
-  await expect(tiles.nth(2)).toHaveText('Fi');
+  // The letters as generated content since v1.29 (F179)
+  await expect(tiles.nth(2)).toHaveAttribute('data-text', 'Fi');
   const sizes = await tiles.evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
   expect(new Set(sizes.map((s) => s.join('x'))).size).toBe(1);
 });

@@ -155,7 +155,8 @@ export type ChipColor = 'accent' | 'neutral' | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
 export interface IconChipProps {
   icon?: IconLike;
-  /** Text instead of an icon (initials, a number); white on the fill. */
+  /** Text instead of an icon (initials, a number); white on the fill. Drawn as generated content
+   *  (`data-text`), like Avatar's initials: no text in the name of a link or button around it. */
   text?: string;
   /** A data slot, accent or neutral; or `fill` (a CSS colour token, e.g. var(--area-3)) with `on`. */
   color?: ChipColor;
@@ -187,12 +188,14 @@ export function IconChip({ icon, text, color, fill, on, size, round, outline, lo
       data-color={color != null && !fill && !logo ? String(color) : undefined}
       data-fill={logo != null && logoFill ? '' : undefined}
       data-light={logo != null && (light ?? !logoFill) ? '' : undefined}
+      data-text={logo == null && !icon && text ? text : undefined}
       style={style}
       role={label ? 'img' : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
     >
-      {logo ?? (icon ? (isValidElement(icon) ? icon : <Icon name={icon as string} extra={extraIcons} />) : text)}
+      {/* A text is drawn from data-text (generated content, F179), never as a text node */}
+      {logo ?? (icon ? (isValidElement(icon) ? icon : <Icon name={icon as string} extra={extraIcons} />) : null)}
     </span>
   );
 }

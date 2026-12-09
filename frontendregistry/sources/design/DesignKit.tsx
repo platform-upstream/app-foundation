@@ -44,6 +44,9 @@ function useContrast(scope: RefObject<HTMLElement | null>, key: unknown, mode: '
       ['muted on page', '--ds-color-text-muted', '--ds-color-bg-page', 4.5],
       ['negative on surface', '--ds-color-text-negative', '--ds-color-bg-surface', 4.5],
       ['positive on surface', '--ds-color-text-positive', '--ds-color-bg-surface', 4.5],
+      // The raised layer (toast, popover, menu) is the lightest ground in dark (F177)
+      ['negative on raised', '--ds-color-text-negative', '--ds-color-bg-raised', 4.5],
+      ['positive on raised', '--ds-color-text-positive', '--ds-color-bg-raised', 4.5],
       ['warning on surface', '--ds-color-text-warning', '--ds-color-bg-surface', 4.5],
       ['tab ink on glass', '--ds-glass-ink', '--ds-color-bg-surface', 4.5],
     ].map(([pair, fg, bg, min]) => {
@@ -207,6 +210,28 @@ function NewIn126() {
 // ---------------------------------------------------------------- New in v1.25
 
 const TICKS = [3, 5, 0, 4, 6, 2, 7];
+
+// ---------------------------------------------------------------- New in v1.29
+
+/** F178: a figure with a chart beside it keeps its delta and context under the chart over the
+ *  figure's full width (a long context of an overview: two lines, not cut). F179: a chip's letter
+ *  is generated content, so a link or button named by aria-label shows no other text. */
+function NewIn129() {
+  return (
+    <section aria-label="Neu in v1.29">
+      <H>Neu in v1.29: Kontext unter dem Diagramm, Buchstabe im Chip</H>
+      <StatBand items={[
+        { label: 'Jobs', value: '12', context: 'laufen · 0 fehlgeschlagen', aside: <Ticks values={TICKS} /> },
+        { label: 'Vorfälle', value: '0', context: 'offen · 0 in 7 Tagen', aside: <Ticks values={[0, 1, 0, 0, 2, 0, 0]} /> },
+        { label: 'Speicher', value: '71 %', delta: '+3 % seit gestern', deltaTone: 'negative', context: 'Mittel der letzten Stunde', aside: <Spark values={[52, 60, 58, 66, 71]} />, action: <Button variant="secondary" size="small" onClick={() => toast('Geleert')}>Leeren</Button> },
+      ]} />
+      <div className="ds-actions--row" data-kit="f179">
+        <a className="ds-btn ds-btn--secondary" href="#color" aria-label="Color öffnen"><LogoTile src="" fill size="sm" fallback={{ text: 'C', color: 2 }} />Color</a>
+        <button type="button" className="ds-btn ds-btn--secondary" aria-label="Console öffnen" onClick={() => toast('Console')}><IconChip text="Co" size="sm" color={4} />Console</button>
+      </div>
+    </section>
+  );
+}
 
 function NewIn125() {
   const [method, setMethod] = useState<string | null>('foto');
@@ -448,6 +473,7 @@ export function DesignKit({ logo, title = 'Kit', titleRef, theme, onThemeChange,
         )}
         {extra}
 
+        <NewIn129 />
         <LookAndIcons />
         <NewIn126 />
         <NewIn125 />

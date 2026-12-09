@@ -764,13 +764,19 @@ export function designRules(ignore?: string): PlatformRule[] {
         const rect = rects[last ? rects.length - 1 : 0];
         if (!rect || rect.width <= 0) return null;
         // Only a letter that shows: not read-out-only text (clipped to nothing: .ds-sr, a MathML
-        // copy), not one cut off by an overflow box (an ellipsis shows "…" there instead)
+        // copy), not one cut off by an overflow box (an ellipsis shows "…" there instead), not one
+        // scrolled out of a scroller above or below its edge (F181: a sheet's last row under the
+        // body's end beside the foot's button)
         for (let e = found.parentElement; e && e !== document.body; e = e.parentElement) {
           const cs = getComputedStyle(e);
           if (cs.clipPath.startsWith('inset(50%') || (cs.clip !== 'auto' && cs.clip !== '' && /absolute|fixed/.test(cs.position))) return null;
-          if (cs.overflowX === 'visible') continue;
+          const clipX = cs.overflowX !== 'visible';
+          const clipY = cs.overflowY !== 'visible';
+          if (!clipX && !clipY) continue;
           const box = e.getBoundingClientRect();
-          if (box.width <= 1 || box.height <= 1 || rect.right > box.right + 0.5 || rect.left < box.left - 0.5) return null;
+          if (box.width <= 1 || box.height <= 1) return null;
+          if (clipX && (rect.right > box.right + 0.5 || rect.left < box.left - 0.5)) return null;
+          if (clipY && (rect.bottom <= box.top + 0.5 || rect.top >= box.bottom - 0.5)) return null;
         }
         return { node: found, rect };
       };

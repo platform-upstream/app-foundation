@@ -94,7 +94,8 @@
     --brand-indicator-dark: var(--brand-core-dark);
     --brand-text-dark: color-mix(in oklab, var(--brand-core), #ffffff 45%);
     --brand-soft-dark: color-mix(in oklab, var(--brand-core) 30%, #1c1d21);
-    --brand-negative-dark: var(--ds-hue-red-night);
+    --brand-negative-dark: var(--ds-hue-red-night);   /* at least 4.5:1 on --brand-raised-dark and on --brand-fill-dark over the page, also as a pill */
+    --brand-positive-dark: var(--ds-hue-green-night); /* the green of text and marks in dark; a brand with lighter dark grounds sets a lighter one (F177) */
     --brand-surface-dark: #1c1d22;    /* lighter than the page: height by lightness, at least 6 L* */
     --brand-page-dark: #0b0c0f;
     --brand-ink-dark: var(--ds-night-text);
@@ -291,7 +292,9 @@
     --ds-night-handle: rgb(235 235 245 / 0.3);
     /* Hues (status) */
     --ds-hue-red: #c8102e;
-    --ds-hue-red-night: #ff453a;
+    /* The night red as Apple's accessible one (#ff6961, not systemRed #ff453a): red text and a red
+       trend pill hold 4.5:1 on a raised layer (toast, popover, menu) and a fill in dark too (F177) */
+    --ds-hue-red-night: #ff6961;
     --ds-hue-green: #17733a;
     --ds-hue-green-night: #4cc76b;
     --ds-hue-green-mark: #1a7f37;
@@ -534,7 +537,7 @@
     --ds-color-text-subtle: light-dark(var(--brand-ink-subtle), var(--brand-ink-subtle-dark));
     --ds-color-text-accent: light-dark(var(--brand-text), var(--brand-text-dark));
     --ds-color-text-link: var(--ds-color-text-accent);
-    --ds-color-text-positive: light-dark(var(--brand-positive-text), var(--ds-hue-green-night));
+    --ds-color-text-positive: light-dark(var(--brand-positive-text), var(--brand-positive-dark));
     --ds-color-text-negative: var(--ds-color-negative);
     --ds-color-text-warning: light-dark(var(--ds-hue-amber), var(--ds-hue-amber-night));
     --ds-color-text-on-accent: light-dark(var(--brand-on-core), var(--brand-on-core-dark));
@@ -550,8 +553,8 @@
     --ds-color-line-mark: light-dark(color-mix(in srgb, var(--ds-gray-1000) var(--ds-alpha-8), transparent), color-mix(in srgb, var(--ds-night-1000) var(--ds-alpha-10), transparent));
     --ds-color-handle: light-dark(var(--ds-gray-handle), var(--ds-night-handle));
     /* status (the same in every app) */
-    --ds-color-positive: light-dark(var(--brand-positive-text), var(--ds-hue-green-night));
-    --ds-color-positive-mark: light-dark(var(--brand-positive), var(--ds-hue-green-night));
+    --ds-color-positive: light-dark(var(--brand-positive-text), var(--brand-positive-dark));
+    --ds-color-positive-mark: light-dark(var(--brand-positive), var(--brand-positive-dark));
     /* Pill grounds of a trend or status: the mark colour faint on the box (text stays the dark variant) */
     --ds-color-positive-soft: color-mix(in srgb, var(--ds-color-positive-mark) var(--ds-alpha-12), transparent);
     --ds-color-negative-mark: var(--ds-color-negative);

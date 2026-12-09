@@ -223,13 +223,25 @@ export interface LargeTitleProps {
   className?: string;
 }
 
+/** True until the person's first input (pointer, key, click, history): the app is loading, no
+ *  navigation of the person runs, and a head may be fitted in its layout effect (F180). A router's
+ *  own replaceState or redirect while loading still counts as loading (the Navigation API's
+ *  `navigate` is no signal: a router fires it on load). Registered when the module is evaluated, in
+ *  the capture phase: before a router's own listeners. */
+let beforeInput = typeof window !== 'undefined';
+if (beforeInput) {
+  const done = () => { beforeInput = false; };
+  for (const type of ['pointerdown', 'keydown', 'click', 'popstate'] as const) addEventListener(type, done, { capture: true, once: true, passive: true });
+}
+
 /**
  * A title word wider than the room beside the logo and the head buttons (one long word, "Einstellungen"
  * beside three buttons on a 375 phone) would run under the buttons: the title first shrinks (down to
  * --ds-largetitle-shrink-min, `data-shrunk`), and a word still too wide takes its own line under
  * them (`data-stacked`). Measured from the words' widths at the natural size and the room the logo
- * and the buttons leave, so the result does not depend on itself. Measured before the first paint,
- * in the frame's animation callbacks (F150): the layout read there is the one the frame does anyway,
+ * and the buttons leave, so the result does not depend on itself. Measured before the first paint:
+ * while the app loads (before the first input) in the layout effect (F180), after that in the
+ * frame's animation callbacks (F150); the layout read there is the one the frame does anyway,
  * where a read in the layout effect laid out the whole new page a second time in the middle of the
  * commit. Scheduled on mount (again when a Suspense boundary shows the head anew), on a text change
  * (mutation observer), when fonts arrive and on a resize (a write in the resize observer's own
@@ -296,7 +308,14 @@ function useTitleFit(): RefCallback<HTMLDivElement> {
     const mutation = new MutationObserver(later);
     mutation.observe(head, { childList: true, subtree: true, characterData: true });
     const fonts = onFontsLoaded(later);
-    later();
+    // While the app loads (no input yet), the first fit is read here, before the first paint
+    // (F180): a page that mounts in a commit after the frame's animation callbacks was painted
+    // with the title beside the logo and moved ~43 px a frame later (a frame scheduled then comes
+    // one paint late; a resize observer's first callback too: Chromium counts its writes as a
+    // shift). No navigation runs then, so the read lays out no page a second time in a navigation
+    // (F150, F168). After the first input every fit is read in the frame's animation callbacks.
+    if (beforeInput) measure();
+    else later();
     return () => { fonts(); cancelAnimationFrame(frame); resize.disconnect(); mutation.disconnect(); };
   }, [head]);
   return setHead;

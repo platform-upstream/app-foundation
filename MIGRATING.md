@@ -1,3 +1,92 @@
+# Migrating to v1.29.0
+
+Five fixes from the v1.28.0 round (fundament register F177-F181), all in the registry module
+`design`: after the pin bump `go tool frontend-registry sync`. No Go change. Each fix has a lab
+test (`examples/design-lab/e2e/v129.spec.ts`; F181 in `frontendregistry/testdata/design_audit_test.mjs`);
+the contrast, StatBand, chip, title and audit tests failed before the fix. F178 and F179 have a case in the kit (section "Neu in v1.29").
+
+**Breaking against v1.28.x** (an app that only bumps the pin meets these):
+
+- Dark red (F177): `--ds-hue-red-night`, the default of `--brand-negative-dark`, is Apple's
+  accessible night red `#ff6961` (was systemRed `#ff453a`). Red text and a red `Trend` pill now
+  hold 4.5:1 on the raised layer (toast, popover, menu) and on a fill on the page in dark too
+  (measured in Chromium by the lab test): a red pill on `--ds-color-bg-raised` was 4.30:1 (text
+  4.50), on a fill 4.16:1 (text 4.36); now 4.79:1 at the lowest of every lab brand. A fill inside
+  a box (a control in a group) stays darker: red text there is about 4.4:1 (no module part puts
+  red text on it; register F182). Dark screenshots with red change slightly. The light image is
+  unchanged (red, green, raised and fill keep their values; a test checks).
+- `IconChip text` (F179, also `LogoTile fallback={{ text }}`): the letters are generated content
+  (`data-text` on `.ds-ichip`, drawn by `::before`), as `Avatar`'s initials, no longer a text node.
+  A link or button named by `aria-label` around the chip ("Color öffnen" around "C Color") no
+  longer fails axe `label-content-name-mismatch`. A test that reads the chip's text
+  (`toHaveText('Fi')`) reads `data-text` instead (`toHaveAttribute('data-text', 'Fi')`). An app's
+  own `::before` on `.ds-ichip` would replace the letter.
+- `StatBand` (F178): a figure with `aside` or `action` keeps its `delta` and `context` under the
+  chart over the figure's full width (the chart's and the action's columns included; they stood
+  in the first column beside an empty room and a context was cut after two lines at 46-83 px).
+  Value and label stay beside the chart. Screenshots of such figures change: the context is
+  wider and wraps less.
+
+Fixed without an API change:
+
+- `design-audit` `ds-glued-text` (F181): a text scrolled out of a scroller above or below its edge
+  (overflow other than visible on that axis) is no longer compared with the text beside it. A
+  sheet's last row under the body's end no longer "touches" the foot's button (ferien "Ausgabe
+  erfassen" at 375×667 with the deepest step: "two texts touch with 1.6px"). Findings that came
+  only from this are gone; text cut at the side was already left out.
+- `LargeTitle` (F180): while the app loads (before the person's first pointer, key or history
+  input) a head is fitted in its layout effect, before the first paint. A page that mounted in a
+  commit after the frame's animation callbacks was painted with its title beside the logo and
+  moved ~43 px a frame later (cls 0.05-0.08 on a 375 phone under CPU throttling, finance
+  `/income`, `/wealth`, `/report`). After the first input every fit stays in the frame's animation
+  callbacks: a navigation reads no layout of the head in its task (F150, F168). Lab: six cold
+  loads of a stacked title at 320 under 4x throttling, cls 0 (was 0.064); a route switch 0.006.
+
+New:
+
+- `--brand-positive-dark` (F177; default `--ds-hue-green-night`, `#4cc76b`): the green of text,
+  marks and the green pill in dark, as `--brand-negative-dark` is the red's. A brand whose dark
+  grounds are lighter than the module's sets lighter tones for both (the lab's Omni on
+  `#3a3a37`: `#ff9088` and `#60d27e`; its old red `#ff7a70` was 4.17:1 as a pill on its raised
+  layer, the module's green 4.34:1). In `BRAND_KEYS` for `/brand.json`.
+- Kit contrast table: "negative on raised" and "positive on raised" (dark: the lightest ground).
+- Lab test (F173 extended): every trend pill tone and red and green text on page, surface,
+  nested, raised and fill, light and dark, every lab brand, at least 4.5:1. Pills on a fill only
+  in dark: a fill is a control's ground (switch, segment, search, secondary button), no pill
+  stands there, and in light they are 4.04-4.41:1 there; changing that would change the light
+  image.
+
+### Dark grounds of your own (F177): listen, read, chat, ferien
+
+An app that sets its own `--brand-raised-dark` or `--brand-fill-dark` lighter than the module's
+checks red and green on them in dark (the kit's contrast table shows "on raised"; for pills the
+lab test's way: the pill on the ground, composited). Below 4.5:1 it sets `--brand-negative-dark`
+and `--brand-positive-dark` in its brand file (a brand value, not a transition). Computed from the
+brand files (opaque grounds, the module's red `#ff6961` and green `#4cc76b`):
+
+- **listen** (`--brand-raised-dark: #263a33`): red text 4.29:1, red pill 4.00, green pill 4.46 →
+  set `--brand-negative-dark: #ff857d` (text 5.13, pill 4.72; on its fill `#22332e` 5.13 as a
+  pill) and `--brand-positive-dark: #5cd07a` (pill 4.88). Check a toast with an error in dark.
+- **chat** (`--brand-fill-dark: #2a2e36`): red pill 4.44 → `--brand-negative-dark: #ff746c`
+  (pill 4.75) if a red pill or red text stands on a fill; text alone holds (4.83).
+- **read** (`--brand-fill-dark: #3d3d3a`, own `--brand-negative-dark: #f0a097`: pill 4.73) and
+  **ferien** (`--brand-fill-dark: #19282a`: 5.02): nothing to do.
+
+### Delete list per app (transitions from the register, column "Übergänge")
+
+- **console**: nothing to delete (F178). The German wording "laufen · {n} Fehler" may stay (a
+  choice of words, not a transition). Check the overview at 1024 and 1180 (Chromium and WebKit
+  iPad): the contexts of Jobs and Vorfälle are no longer cut.
+- **directory**: nothing to delete (F179; the fixtures give color and console an icon as in
+  production). An app without an icon in the start launcher now passes axe
+  `label-content-name-mismatch` with its letter; a test reading the chip's text reads `data-text`.
+- **every app**: nothing to delete for F177 (there was no transition); dark red is lighter.
+- **ferien**: nothing to delete for F181 (there was no transition; the finding showed only in a
+  diagnosis run at the deepest step).
+- **finance**: nothing to delete for F180; `/income`, `/wealth`, `/wealth?tab=property` and
+  `/report` at 375×667 should show no cls from the head any more (the phone title of `/report`
+  without the month is content, it may stay).
+
 # Migrating to v1.28.0
 
 The fixes and two owner decisions from the v1.27.0 round (fundament register F70, F168-F176).
