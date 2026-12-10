@@ -1,4 +1,4 @@
-// Fixes for the next release (fundament register F183): the trend pill's air after Finanzguru's.
+// The fix of v1.30.0 (fundament register F183): the trend pill's air after Finanzguru's.
 import { expect, test } from '@playwright/test';
 
 test('the trend pill: 8 px before the arrow, 6 px to the figure, 10 px after it, medium weight, at least 26 px tall (F183)', async ({ page }, info) => {
