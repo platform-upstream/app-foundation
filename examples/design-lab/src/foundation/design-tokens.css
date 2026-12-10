@@ -1075,6 +1075,9 @@
     --ds-trend-pad-end: var(--ds-size-10);
     --ds-trend-gap: var(--ds-size-6);
     --ds-trend-weight: var(--ds-weight-medium);
+    /* Corners like a small panel, as Finanzguru's (owner 2026-12-10, F184): the box's radius, never the
+       circle's 50 % (on a wide pill that drew an ellipse); a rounder preset ends in a stadium, never an oval */
+    --ds-trend-radius: var(--ds-radius-surface);
     --ds-trend-negative-bg: color-mix(in srgb, var(--ds-color-negative) var(--ds-alpha-6), transparent); /* a red pill's ground, 6 % in both modes: the red keeps 4.5:1 on it on the page tone too (10 % on #f2f3f6 was 4.47:1, F173) */
     /* Logo lead (LogoLead): logos of any shape in one frame, the same optical area */
     --ds-logolead-size: var(--ds-size-40);

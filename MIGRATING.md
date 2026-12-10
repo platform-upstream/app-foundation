@@ -1,3 +1,10 @@
+# Migrating to v1.30.1
+
+- `Trend` pill (F184, owner's find 2026-12-10): corners like a small panel (`--ds-trend-radius`,
+  the box radius, 10 px by default) instead of the circle's 50 %, which drew an ellipse on the wide
+  pill. A rounder shape preset ends in a stadium, never an oval. Screenshots with a pill change.
+  After the pin bump `go tool frontend-registry sync`; nothing to delete in the apps.
+
 # Migrating to v1.30.0
 
 - `Trend` pill (F183, owner's find 2026-12-10, Finanzguru's pill as the model): more air and a
