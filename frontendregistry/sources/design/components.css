@@ -1579,7 +1579,7 @@
 @layer design.components {
   /* Trend: "↑ 5.95 %" in a pill at a row's end; green up, red down, muted at zero. The number is
      the dark text variant on a faint mark tint (AA); the arrow sits in a circle of the mark colour. */
-  .ds-trend { display: inline-flex; align-items: center; gap: var(--ds-space-4); flex: none; min-height: var(--ds-trend-height); padding: var(--ds-space-0) var(--ds-space-8) var(--ds-space-0) var(--ds-space-4); border-radius: var(--ds-radius-round); background: var(--ds-color-bg-fill); color: var(--ds-color-text-muted); font-family: var(--ds-font-numeric); font-size: var(--ds-type-14); font-weight: var(--ds-weight-semibold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ds-trend { display: inline-flex; align-items: center; gap: var(--ds-trend-gap); flex: none; min-height: var(--ds-trend-height); padding: var(--ds-space-0) var(--ds-trend-pad-end) var(--ds-space-0) var(--ds-trend-pad-start); border-radius: var(--ds-radius-round); background: var(--ds-color-bg-fill); color: var(--ds-color-text-muted); font-family: var(--ds-font-numeric); font-size: var(--ds-type-14); font-weight: var(--ds-trend-weight); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .ds-trend__arrow { display: grid; place-items: center; width: var(--ds-trend-arrow); height: var(--ds-trend-arrow); border-radius: var(--ds-radius-round); background: var(--ds-color-text-muted); color: var(--ds-color-bg-surface); }
   .ds-trend__arrow svg { width: var(--ds-size-12); height: var(--ds-size-12); }
   .ds-trend[data-tone='up'] { background: var(--ds-color-positive-soft); color: var(--ds-color-text-positive); }

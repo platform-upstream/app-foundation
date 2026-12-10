@@ -1067,8 +1067,14 @@
     --ds-actiontile-min: var(--ds-size-144);       /* ActionTiles: a tile never narrower */
     --ds-lightbox-top: var(--ds-size-56);          /* Lightbox: room for the close button over the picture */
     /* Trend pill (Trend): a circled arrow and the percentage, tinted by its sign */
-    --ds-trend-height: var(--ds-size-24);
+    /* The pill's air after Finanzguru's (owner 2026-12-10, F183): a wider start before the arrow, more
+       room to the figure and after it, the figure at medium weight, a touch taller */
+    --ds-trend-height: var(--ds-size-26);
     --ds-trend-arrow: var(--ds-size-16);
+    --ds-trend-pad-start: var(--ds-size-8);
+    --ds-trend-pad-end: var(--ds-size-10);
+    --ds-trend-gap: var(--ds-size-6);
+    --ds-trend-weight: var(--ds-weight-medium);
     --ds-trend-negative-bg: color-mix(in srgb, var(--ds-color-negative) var(--ds-alpha-6), transparent); /* a red pill's ground, 6 % in both modes: the red keeps 4.5:1 on it on the page tone too (10 % on #f2f3f6 was 4.47:1, F173) */
     /* Logo lead (LogoLead): logos of any shape in one frame, the same optical area */
     --ds-logolead-size: var(--ds-size-40);
