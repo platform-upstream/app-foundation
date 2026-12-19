@@ -1,6 +1,7 @@
 // The generated data (scripts/gen.mjs) and the loaders the router and the prerender share: a
 // page's JSON, the example modules it shows and the token/icon data its widgets read are loaded
 // before the page renders, on the server (prerender) and in the browser alike.
+import { loadVisuals } from './visualsLoader';
 import type { ComponentType } from 'react';
 import navData from './generated/nav.json';
 import metaData from './generated/meta.json';
@@ -90,6 +91,7 @@ export async function loadPage(slug: string): Promise<Loaded> {
   }));
   if (page.widgets.some((w) => TOKEN_WIDGETS.has(w) || w.startsWith('v-'))) out.tokens = await loadTokens();
   if (page.widgets.some((w) => w === 'icons' || w.startsWith('v-icon'))) out.icons = await loadIcons();
+  if (page.widgets.some((w) => w.startsWith('v-'))) await loadVisuals();
   return out;
 }
 

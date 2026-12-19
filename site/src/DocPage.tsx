@@ -11,6 +11,7 @@ import { Link, useLinkCapture, useRouter } from './router';
 import { Widget } from './widgets';
 import { Playground } from './Playground';
 import { Anatomy } from './Anatomy';
+import { SectionChip } from './sections';
 
 const SECTION_TITLE: Record<string, string> = { 'getting-started': 'Getting started', foundations: 'Foundations', components: 'Components', patterns: 'Patterns', templates: 'Templates', content: 'Content', accessibility: 'Accessibility' };
 
@@ -454,7 +455,7 @@ export function DocPage() {
     <section className="docs-related">
       <h2 id="related">Related</h2>
       <ul className="docs-related__list">
-        {page.related.map((r) => <li key={r.slug}><Link to={`${r.slug}/`}><Icon name="arrowRight" />{r.title}</Link></li>)}
+        {page.related.map((r) => { const sec = r.slug.split('/')[0]!; return <li key={r.slug}><Link to={`${r.slug}/`}><SectionChip id={sec} /><span className="docs-related__t">{r.title}</span><span className="docs-related__s">{nav.sections.find((x) => x.id === sec)?.title}</span><Icon name="chevR" className="docs-related__go" /></Link></li>; })}
       </ul>
     </section>
   );

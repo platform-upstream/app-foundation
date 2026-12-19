@@ -30,7 +30,7 @@ function Shot({ name, kind, brand, eager }: { name: string; kind: 'phone' | 'des
   const img = (theme: 'light' | 'dark') => (
     <picture className="docs-shot" data-theme-img={theme}>
       <source type="image/avif" srcSet={`${BASE}screens/${name}-${kind}${own ? `-${brand}` : ''}-${theme}.avif`} />
-      <img src={`${BASE}screens/${name}-${kind}-${theme}.webp`} alt="" width={kind === 'phone' ? 390 : 960} height={kind === 'phone' ? 844 : 600} loading={eager ? 'eager' : 'lazy'} decoding="async" draggable={false} />
+      <img src={`${BASE}screens/${name}-${kind}-${theme}.webp`} alt="" width={kind === 'phone' ? 390 : 960} height={kind === 'phone' ? 844 : 600} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager && theme === 'light' ? 'high' : undefined} decoding={eager ? 'sync' : 'async'} draggable={false} />
     </picture>
   );
   return <>{img('light')}{img('dark')}</>;
