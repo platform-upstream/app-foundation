@@ -150,11 +150,16 @@ type GetComponentOut struct {
 	Import  string `json:"import"`
 	Native  string `json:"native,omitempty"`
 	// Keywords are the German search terms of the component.
-	Keywords []string          `json:"keywords"`
-	Props    []designdocs.Prop `json:"props"`
-	Rules    []designdocs.Rule `json:"rules"`
-	URL      string            `json:"url"`
-	Page     string            `json:"page"`
+	Keywords []string `json:"keywords"`
+	// Status is stable, beta or deprecated; Since and Changed are releases (vX.Y.Z).
+	Status      string            `json:"status"`
+	Replacement string            `json:"replacement,omitempty"`
+	Since       string            `json:"since"`
+	Changed     string            `json:"changed"`
+	Props       []designdocs.Prop `json:"props"`
+	Rules       []designdocs.Rule `json:"rules"`
+	URL         string            `json:"url"`
+	Page        string            `json:"page"`
 }
 
 // findComponent is the component named name, ignoring case; else an error naming the closest three.
@@ -188,13 +193,20 @@ func getComponent(_ context.Context, _ *mcp.CallToolRequest, in GetComponentIn) 
 	if err != nil {
 		return nil, GetComponentOut{}, err
 	}
-	out := GetComponentOut{Name: c.Name, Group: c.Group, Summary: c.Summary, Import: c.Import, Native: c.Native, Keywords: c.Keywords, Props: c.Props, URL: c.URL, Rules: []designdocs.Rule{}}
+	out := GetComponentOut{Name: c.Name, Group: c.Group, Summary: c.Summary, Import: c.Import, Native: c.Native, Keywords: c.Keywords, Status: c.Status, Replacement: c.Replacement, Since: c.Since, Changed: c.Changed, Props: c.Props, URL: c.URL, Rules: []designdocs.Rule{}}
 	var b strings.Builder
 	fmt.Fprintf(&b, "# %s\n\n%s\n\n```tsx\n%s\n```\n\nGroup: %s. Docs: %s\n", c.Name, c.Summary, c.Import, c.Group, c.URL)
 	if len(c.Keywords) > 0 {
 		fmt.Fprintf(&b, "German search terms: %s.\n", strings.Join(c.Keywords, ", "))
 	}
-	b.WriteString("\n## Props\n\n")
+	fmt.Fprintf(&b, "Status: %s, since %s, last changed %s.", c.Status, c.Since, c.Changed)
+	switch {
+	case c.Status == "deprecated" && c.Replacement != "":
+		fmt.Fprintf(&b, " Deprecated: use %s instead.", c.Replacement)
+	case c.Status == "beta":
+		b.WriteString(" Beta: its props may still change in a minor release.")
+	}
+	b.WriteString("\n\n## Props\n\n")
 	if len(c.Props) == 0 {
 		b.WriteString("No props of its own.\n")
 	} else {

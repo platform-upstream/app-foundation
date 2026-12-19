@@ -3,6 +3,7 @@
 > Every look value is a CSS variable in four levels (brand, base, semantic, component); apps read semantic and component tokens and set only brand keys.
 
 Source: https://platform-upstream.github.io/app-foundation/foundations/tokens/
+
 Everything that decides the look is a variable in `design-tokens.css`, and every number appears
 once. Each level reads only the levels before it; tests hold that rule.
 

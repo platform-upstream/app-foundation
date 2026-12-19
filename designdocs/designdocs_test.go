@@ -455,3 +455,15 @@ func TestCheckStructure(t *testing.T) {
 		}
 	}
 }
+
+func TestComponentStatus(t *testing.T) {
+	all, err := Components()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range all {
+		if c.Since == "" || c.Changed == "" || (c.Status != "stable" && c.Status != "beta" && c.Status != "deprecated") {
+			t.Errorf("%s: status %q since %q changed %q", c.Name, c.Status, c.Since, c.Changed)
+		}
+	}
+}

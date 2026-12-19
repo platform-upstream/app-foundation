@@ -3,6 +3,7 @@
 > German UI text that is concrete and short, neutral noun titles with their total, verbs on buttons, explanations behind a tap and errors with the way out.
 
 Source: https://platform-upstream.github.io/app-foundation/content/language/
+
 The apps speak German in Swiss spelling (ss, never ß). Text says what is there and what happens,
 in the fewest words that are still clear. The interface explains itself through its structure;
 prose is the exception.

@@ -16,6 +16,8 @@ Common mistakes: a second filled button in a region; a full-width button on a de
 
 - [Apps](https://platform-upstream.github.io/app-foundation/getting-started/apps.md): Install the design module into an app, wire its CSS, brand file and index.html, build a first page and keep it checked in CI
 - [Agents](https://platform-upstream.github.io/app-foundation/getting-started/agents.md): How AI coding agents find components, tokens, icons and rules, and check their own UI code against the design system
+- [Changelog](https://platform-upstream.github.io/app-foundation/getting-started/changelog.md): What changed in each release of app-foundation since the design module came (v1.23.0), newest first
+- [Contributing](https://platform-upstream.github.io/app-foundation/getting-started/contributing.md): How to report a problem, change a page or an example, add a component and get it released
 
 ## Foundations
 

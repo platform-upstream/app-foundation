@@ -4,9 +4,12 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/slider/
 
+Status: Stable · since v1.23.0 · last changed v1.23.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+
 ```tsx
 import { Slider } from './foundation/Design.js';
 ```
+
 A `Slider` sets a number between `min` and `max`. The value stands large next to the label, a
 scale sits under the track (`scale`), a standard can be marked (`mark`) and `stepper` adds −/+
 buttons for fine steps. The value moves inside the slider while the finger or the keys move it
@@ -160,6 +163,12 @@ German search terms: Schieberegler, Regler, Wert, Bereich, Prozent, einstellen, 
 | `help` | `ReactNode` |  | A sentence under the field that helps to fill it ("Komma oder Punkt, beides geht."). |
 | `error` | `ReactNode` |  | The error under the field, a sentence with the way out ("Bitte einen Betrag eingeben."); it replaces the help, marks the field invalid and is linked to it (aria-describedby). |
 | `className` | `string` |  | Classes on the field's frame (its width in a layout); never a look of its own. |
+
+## Changes
+
+- v1.23.0: `Slider` is a building block of its own (no native range input): the value next to the label, large and live while dragging (`format`), a scale under the track (`scale`: true for round values with both ends, or the values), a marked value (`mark`), −/+ buttons (`stepper={{ less, more }}`, their spoken names), a 44 target on touch, keys (arrows, Page Up/Down a tenth, Home/End). New `onCommit`: called once when the gesture ends (release, keys or −/+ resting 400 ms, blur); save there, not in `onChange`. The slider keeps the committed value until `value` follows, so a save that answers late never jumps back. A tap on the track sets one value; on touch a gesture the page takes for a scroll sets nothing. The old props (`label`, `value`, `min`, `max`, `step`, `onChange`, `valueText`, `help`) keep working. Apps replace their own range inputs and draft hooks (Finance: `RangeInput`, `useSliderDraft`, the sliders in pension and investments) with `Slider` and `onCommit`. Cause of the jump in the own versions: the draft was dropped on release before the saved value came back, so the slider showed the old value for a moment.
+
+All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 
 ## Related
 

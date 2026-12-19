@@ -4,9 +4,12 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/skeleton/
 
+Status: Stable · since v1.23.0 · last changed v1.23.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+
 ```tsx
 import { Skeleton, SkeletonGroup } from './foundation/Design.js';
 ```
+
 A skeleton holds the place of content that has not arrived yet. `SkeletonGroup` draws rows of a
 list (a lead chip and two lines) and announces the wait; `Skeleton` is one shape for other places
 (a figure, a line of text, a chip, a block).

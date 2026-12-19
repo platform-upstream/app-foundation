@@ -17,7 +17,10 @@ export interface PageData {
   pairs: { do: PairHalf | null; dont: PairHalf | null }[]; rules: Rule[]; examples: string[];
   exampleData: Record<string, ExampleData>; props: Record<string, ComponentProps>; widgets: string[];
   prev: { slug: string; title: string } | null; next: { slug: string; title: string } | null;
+  status: PageStatus | null; changes: { version: string; html: string[] }[]; source: string;
 }
+export interface PageStatus { status: 'stable' | 'beta' | 'deprecated'; since: string; changed: string; replacement: string | null; new: boolean; a11y: { reviewed: string; scope: string } | null }
+export interface SiteVersion { release: string; describe: string; commit: string; short: string; date: string }
 export interface NavPage { slug: string; title: string; summary: string; section: string; group: string | null; components: string[] }
 export interface TokenEntry {
   name: string; path: string[]; level: number; type: string | null; description: string; raw: string;
@@ -29,8 +32,8 @@ export interface TokenEntry {
 export interface TokenData { index: TokenEntry[]; situations: string[]; presets: string[]; media: string[]; brands: string[] }
 export interface IconEntry { name: string; keywords: string[]; en: string[]; de: string[]; svg: string }
 
-export const nav = navData as unknown as { nav: { id: string; title: string; pages: { slug: string; title: string; group: string | null }[] }[]; sections: { id: string; title: string }[]; groups: string[]; pages: NavPage[] };
-export const meta = metaData as { siteUrl: string; components: number; tokens: number; icons: number; rules: number; lint: number };
+export const nav = navData as unknown as { nav: { id: string; title: string; pages: { slug: string; title: string; group: string | null; badge: string | null }[] }[]; sections: { id: string; title: string }[]; groups: string[]; pages: NavPage[] };
+export const meta = metaData as { version: SiteVersion; latestRelease: string; siteUrl: string; components: number; tokens: number; icons: number; rules: number; lint: number };
 
 const pageModules = import.meta.glob<{ default: PageData }>('./generated/pages/*.json');
 const exampleModules = import.meta.glob<{ default: ComponentType }>('../content/examples/**/*.tsx');

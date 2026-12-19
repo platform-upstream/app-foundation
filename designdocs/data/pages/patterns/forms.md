@@ -3,6 +3,7 @@
 > Labels on top, help and errors at the field, one control height, amounts in a NumberField, dates with the native picker, save in the page head on a desktop and in the action bar on a phone.
 
 Source: https://platform-upstream.github.io/app-foundation/patterns/forms/
+
 A form is a column of labelled fields, the module's controls and one main action. Everything a
 person types or picks goes through `Field`, `TextArea`, `Select`/`SelectField`, `Stepper`,
 `Slider`, `Segment`, `ChoiceCards` or a `Row check/toggle`; no raw inputs.

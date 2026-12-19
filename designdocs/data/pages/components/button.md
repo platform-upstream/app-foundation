@@ -4,9 +4,12 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/button/
 
+Status: Stable · since v1.23.0 · last changed v1.32.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+
 ```tsx
 import { Button, ButtonLink, ButtonRow, ActionBar } from './foundation/Design.js';
 ```
+
 Buttons start something: save, send, delete, open a sheet. A button that only moves to another
 place is a `ButtonLink` (an `<a>` with the button's look) or, in running text and under rows, a
 `TextAction`.
@@ -202,6 +205,18 @@ German search terms: Aktionsleiste, Fußleiste, Knöpfe, speichern, unten.
 | `above` | `ReactNode` |  |  |
 | `phoneOnly` | `boolean` |  |  |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
+
+## Changes
+
+- v1.32.0: `Button busy` is `aria-disabled` and ignores clicks (a form's submit too) until busy ends; it is not dimmed.
+- v1.23.0: Page and box: the page has a light tint (`--ds-color-bg-page`, per app `--brand-page` and `--brand-page-dark`), boxes are white with a 1 px line (`--ds-color-bg-surface`, in dark lighter than the page). The box is at least 3.5 L* lighter than the page, 6 in dark (`BOX_GAP`); the kit and the lab matrix check it per brand, so a brand page like `#f7f6f2` (3.1) needs a deeper tone. Control heights come from `--ds-control-lg` and `--ds-control-sm`; controls on one page share one, buttons included (page head, top bar, detail head and everything beside the sidebar `lg`; only the phone's `ActionBar` keeps `--ds-control-xl`).
+- v1.23.0: Building blocks for forms and details: `FieldRow` (fields side by side, aligned by subgrid), `ButtonRow` (a form's actions; from 744 px as wide as their words, at the end), `Button variant="text"`, `Group foot` (an action under the box instead of a crowded head), `Status pill`, `PageLayout variant="detail"`, `TableColumn.width` (fixed table layout). A filled button in a section head is drawn as secondary; on a `SuggestCard` the main action is `variant="primary"`. Breakpoints `huge` 1920 and `full` 2400 widen the content on large screens; from 1920 a box, table or head stops at `--ds-group-max` (1200), so a list page on a large screen wants columns or a side column (the split detail grows; its list is 440, 480 from 2400). `TableColumn.drop` (1, 2) lets a column step aside so the title column keeps `--ds-col-title-min`; `PageLayout extra` adds a third detail column from 1400 container width; `.ds-cols--flow` stacks boxes of different height without holes; `--brand-shape: soft` is the rounder shape (14/10) as a brand key. `PageLayout start` puts the side column first only once it stands beside the main (an app that passed `start` only from the split breakpoint can pass it always). `DesignKit extra` takes app content after the mode switch.
+- v1.23.0: Sheets and toasts: `design` requires `sheet`, `toast` and `scroll-edges`. An app with its own sheets, dialogs or toasts (Omni) moves them onto `useSheet` and the toast store; two mechanisms side by side fight over focus, scroll lock and the toast region. Error toasts are `role="alert"`, the others `role="status"`: tests that look for `status` on an error change. A toast holds one action; a choice of two (update now / later) is a sheet or a row, not a toast. A `Sheet` `foot` stacks its buttons; a row of buttons is a `ButtonRow` in the foot. `--ds-sheet-inset` (16) is a component token the brand file may lower.
+- v1.23.0: Shell structure as attributes, never `:has()` (a `:has()` on the shell restyled the whole document on every badge or row change; traced: style and layout per page change about halved): `AppShell` sets `data-sidebar` on `.app-shell` and `data-nav`/`data-footer` on `.app-shell-column`, `TabBar` sets `data-dock="docked|floating"` on the column, a phone-only `ActionBar` sets `data-phone-only` on the footer, `showSheet` sets `data-sheet-open` on `<html>`, `AppShell` writes the status bar style to `html[data-shell-statusbar]`. An app's own rules on `html:has(…)`, `:root:has(…)`, `body:has(…)` or `.app-shell…:has(…)` move to a class or attribute that the page or component sets (Paper: `.app-shell-main:has(.askpage)` becomes a class on `main`); design-check now reports them (`shell :has()`). A `:has()` inside the page (a group, a row) stays allowed.
+- v1.23.0: `TextAction` takes a button's attributes and a ref (`disabled`, `type="submit"`, `form`, an anchor for a sheet); raw `<button class="ds-textaction">` can go. Row actions start every wrapped line at the text edge and keep their targets apart; a `ButtonRow` with a main button and a text action keeps the button's words.
+- v1.23.0: Patterns without a new block (docs/design-language.md, "Patterns"): - A sheet section and a repeatable group: `SectionHead` (with an `IconButton` "remove" as `action`) + `FieldRow` + `ButtonRow` with a `TextAction` "add"; sections in a sheet body separated by the section gap, no card in a card. - A panel with a head: `SectionHead count action` + `Group`; a row with a figure: `Row value meta`. - `Row check` is a task (struck through when checked), `Row toggle` an option; `Row swipe` with `start`/`end` actions exists. - Token traps: `--ds-size-full` is the pill radius 999px (write `100%` for a full width); `--ds-leading-N` is the line height for type size N; `--ds-stroke-*` are unitless SVG stroke widths (lengths are `--ds-border-*`/`--ds-size-*`); `--ds-duration-instant` is 1 ms, a press state needs `transition: none`. - Spacing between blocks comes from the module's sibling margins; an app wrapper with its own `margin-top` or `display: flex; gap` doubles it. - Segment widths: without a modifier the phone sizes options by their words; `small` and `inline` options are equally wide. - `import './x.css'` from JS cannot take `layer()`: wrap the file itself in `@layer legacy { … }`. `ButtonLink` is the link that looks like a button. Own field classes lack the iOS date rule: use `.ds-input`. An app without view transitions needs nothing; fade only the content. A plain-JS app first moves to React on the template (the blocks are React).
+
+All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 
 ## Related
 

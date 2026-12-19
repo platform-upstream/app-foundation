@@ -3,6 +3,7 @@
 > A 4 px grid of space tokens, a 20 px page margin on phones, and block spacing that the module's components already carry.
 
 Source: https://platform-upstream.github.io/app-foundation/foundations/spacing/
+
 Space between things reads `--ds-space-*`, steps of the 4 px grid (with 2 and 6 for fine
 work). Sizes of things (an icon, a tile, a chart) read the length scale `--ds-size-*`, which has
 every whole px from 0 to 64 and every 4 px up to 128. A value that is not on a scale is a sign

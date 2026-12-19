@@ -4,9 +4,12 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/amount/
 
+Status: Stable · since v1.23.0 · last changed v1.33.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+
 ```tsx
 import { Amount, Trend } from './foundation/Design.js';
 ```
+
 `Amount` formats a number the Swiss way: an apostrophe (’) groups the thousands, a real minus
 (−) marks money out, figures are tabular, and a three-letter currency code stands before the
 number (`CHF 1’240.50`) while a symbol or a word follows it (`84.60 €`, `12 pro Monat`). `Trend`
@@ -180,6 +183,14 @@ German search terms: Trend, Veränderung, Prozent, Anstieg, Rückgang, Pfeil.
 | `good` | `'up' \| 'down'` | `'up'` |  |
 | `text` | `string` |  |  |
 | `context` | `ReactNode` |  |  |
+
+## Changes
+
+- v1.33.0: A masked `Amount` (`data-masked`) shows its dots in `--ds-color-text-muted` instead of `-subtle`. `--ds-color-text-subtle` is for icons, chevrons and decorations only (3:1), never words.
+- v1.30.1: `Trend` pill (owner's find 2026-12-10): corners like a small panel (`--ds-trend-radius`, the box radius, 10 px by default) instead of the circle's 50 %, which drew an ellipse on the wide pill. A rounder shape preset ends in a stadium, never an oval. Screenshots with a pill change. After the pin bump `go tool frontend-registry sync`; nothing to delete in the apps.
+- v1.30.0: `Trend` pill (owner's find 2026-12-10, Finanzguru's pill as the model): more air and a calmer figure. 8 px before the arrow (was 4), 6 px to the figure (was 4), 10 px after it (was 8), the figure at medium weight (was semibold), 26 px tall (was 24). New tokens `--ds-trend-pad-start`, `--ds-trend-pad-end`, `--ds-trend-gap`, `--ds-trend-weight`. A pill is about 8 px wider: in a tight row a long title may wrap one line earlier. Screenshots with a pill change. After the pin bump `go tool frontend-registry sync`; nothing to delete in the apps. Lab test `examples/design-lab/e2e/v130.spec.ts`.
+
+All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 
 ## Related
 

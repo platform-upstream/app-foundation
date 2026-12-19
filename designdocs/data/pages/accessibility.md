@@ -3,6 +3,7 @@
 > AA contrast in light and dark, 44 px touch targets, 16 px fields, a 14 px text floor, keyboard focus, labels, live regions and the system's motion, contrast and text-size settings, checked by the phone audit.
 
 Source: https://platform-upstream.github.io/app-foundation/accessibility/
+
 The module's components already carry roles, names, focus handling and the sizes below. An app
 keeps them by using the components, giving every control its words, and passing the phone audit
 in light and dark on every route.

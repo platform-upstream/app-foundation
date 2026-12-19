@@ -3,6 +3,7 @@
 > Short movement only where it carries meaning, durations and easings as tokens, nothing moving under reduced motion.
 
 Source: https://platform-upstream.github.io/app-foundation/foundations/motion/
+
 Motion explains a change of place: the tab mark slides to the chosen tab, a sheet rises from the
 edge, a dismissed toast fades. It never decorates. Every movement runs under
 `prefers-reduced-motion: no-preference`; with reduced motion the spatial durations become

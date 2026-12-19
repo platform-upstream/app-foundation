@@ -4,9 +4,12 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/settings/
 
+Status: Stable · since v1.23.0 · last changed v1.27.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+
 ```tsx
 import { SettingsPage, SettingsGroup, SettingRow, LookPicker, LookSwatch } from './foundation/Design.js';
 ```
+
 Settings live on one page, `/settings`, as iOS does: groups of rows under section heads, one column
 at the form width, centred on a wide screen. `SettingRow` covers the four kinds of setting;
 `LookPicker` shows a few look steps (corners, shadows) as pictures.
@@ -241,6 +244,15 @@ German search terms: Aussehen, Darstellung, Muster, Vorschau, Stil.
 | `shape` | `string` |  |  |
 | `elevation` | `string` |  |  |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
+
+## Changes
+
+- v1.27.0: New in `design`: `LookPicker` (a settings entry with steps as pictures; radio group with arrow keys), `LookSwatch`, `LogoTile fallback`, tokens `--ds-radius-*` per step, `--ds-shadow-quiet|medium|deep|floating`, `--ds-box-line`, `--ds-box-reach`; in `design-core` `LOOK_STEPS`, `LOOK_STORAGE`, `LOOK_ATTR`, `applyLook`, `lookDefault`. New in `profile`: `useLook`, `LookSettings` (the two pickers for an app with its own settings page), `ProfileSettings look`. `profile-theme.js` sets `data-ds-shape-choice` / `data-ds-elevation-choice` from localStorage `profile.shape` / `profile.elevation` before the first paint; these win over the brand preset. Nothing for the CSP: attributes, no inline style.
+- v1.26.0: `SettingRow`: `hint` wraps (`subtitleWrap`) instead of an ellipsis, as in the profile menu.
+- v1.24.0: `SettingsPage` marks `.app-shell` with `data-ds-page="form"` (as `.ds-page--form`): the head and content of a settings or form page are centred at the form width on wide screens (2560 no longer starts left).
+- v1.24.0: All apps with UI: `interactive-widget=resizes-content` out of the viewport meta; `data-ds-sidebar` on `<html>` in index.html (apps with a sidebar); settings route `/settings` or `#/settings` (chat, cook, listen, read: `#settings` → `#/settings`; familien-todo: `#/einstellungen` → `#/settings`; sticker's album settings stay where they are); app rows of the first settings group into `ProfileSettings general`; the settings page's Back with `phoneOnly`; form pages in `.ds-page--form` or `SettingsPage`; own sidebar logo sizes.
+
+All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 
 ## Related
 

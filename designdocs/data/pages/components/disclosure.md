@@ -4,9 +4,12 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/disclosure/
 
+Status: Stable · since v1.23.0 · last changed v1.23.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+
 ```tsx
 import { Disclosure, DisclosureGroup } from './foundation/Design.js';
 ```
+
 A `Disclosure` is a head (icon chip, title, summary, a chevron that turns) and content that opens
 under a separator in the same box. Alone it is its own box; several in a `DisclosureGroup` share
 one box with lines between them.
@@ -173,6 +176,12 @@ German search terms: aufklappen, Akkordeon, Gruppe, Details.
 | `children` (required) | `ReactNode` |  | The content. |
 | `label` | `string` |  |  |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
+
+## Changes
+
+- v1.23.0: `Disclosure` (new): a box that opens in place. Head with an icon chip (`icon`), title (600), a muted `summary` line, a chevron that turns; `aria-expanded`, Enter and Space; the content under a separator at the box's inset, height and opacity animated (grid rows), still under reduced motion. `open`/`onToggle` or `defaultOpen`. Several in a `DisclosureGroup` share one box with separators. The head's hover surface is concentric with the box (6 inside, radius minus 6); a closed box alone takes the hover as a whole with its own radius. Apps replace their own `details`/`summary` styles and accordions (Finance pension "Grundlagen und Grenzen") with it. New audit rule `ds-hover-radius`: a hover or selection surface near a box corner whose radius is not the box's minus its inset (±2).
+
+All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 
 ## Related
 

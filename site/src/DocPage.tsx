@@ -1,9 +1,9 @@
 // One documentation page: head (title, summary, copy as Markdown), the generated body with live
 // examples, widgets and do/don't pairs in place, the props of its components, related pages.
 import { Fragment, useRef, useState, type ComponentType, type ReactNode } from 'react';
-import { Button, ButtonLink, HeadingLevel, Icon, IconButton, TextAction } from '@ds/Design';
+import { Button, ContextMenu, HeadingLevel, Icon, IconButton, Status, TextAction } from '@ds/Design';
 import { copyText } from './copy';
-import { BASE, meta, type ComponentProps, type ExampleData, type PageData, type PairHalf } from './data';
+import { BASE, meta, type ComponentProps, type ExampleData, type PageData, type PageStatus, type PairHalf } from './data';
 import { Link, useLinkCapture, useRouter } from './router';
 import { Widget } from './widgets';
 
@@ -155,14 +155,73 @@ function Toc({ page }: { page: PageData }) {
   );
 }
 
-export function DocPage() {
-  const { loaded } = useRouter();
-  const page = loaded.page as PageData;
+const REPO = 'https://github.com/platform-upstream/app-foundation';
+/** A release after the one this site was built from: in MIGRATING.md, not tagged yet. */
+const later = (v: string) => { const a = v.slice(1).split('.').map(Number); const b = meta.version.release.slice(1).split('.').map(Number); return a[0]! - b[0]! || a[1]! - b[1]! || a[2]! - b[2]!; };
+const release = (v: string) => (later(v) > 0 ? `${v} (next)` : v);
+const STATUS_TONE = { stable: 'positive', beta: 'warning', deprecated: 'negative' } as const;
+const STATUS_LABEL = { stable: 'Stable', beta: 'Beta', deprecated: 'Deprecated' } as const;
+
+/** Status, release and accessibility of a component page, one line under the summary. */
+function StatusLine({ status }: { status: PageStatus }) {
+  return (
+    <dl className="docs-status">
+      <div><dt className="docs-sr">Status</dt><dd><Status tone={STATUS_TONE[status.status]} pill>{STATUS_LABEL[status.status]}{status.replacement ? ` · use ${status.replacement}` : ''}</Status></dd></div>
+      <div><dt>Since</dt><dd><Link to="getting-started/changelog/">{release(status.since)}</Link></dd></div>
+      <div><dt>Changed</dt><dd>{status.changed !== status.since ? <a href="#changes">{release(status.changed)}</a> : release(status.changed)}</dd></div>
+      <div><dt>Accessibility</dt><dd><Link to="accessibility/">{status.a11y ? `reviewed ${status.a11y.reviewed}` : 'axe on every build'}</Link></dd></div>
+    </dl>
+  );
+}
+
+/** The page's own Markdown for an agent: copy it, open it, or hand it to a chat assistant. */
+function AgentActions({ page }: { page: PageData }) {
   const mdUrl = `${BASE}${page.slug}.md`;
+  const absolute = `${meta.siteUrl}/${page.slug}.md`;
+  const prompt = `Read ${absolute} and help me use "${page.title}" of this design system in my React app. Follow its rules; the index of all pages is ${meta.siteUrl}/llms.txt.`;
   const copyMarkdown = async () => {
     const res = await fetch(mdUrl);
     await copyText(await res.text(), 'Page as Markdown');
   };
+  const open = (url: string) => { window.open(url, '_blank', 'noopener'); };
+  return (
+    <div className="docs-split" role="group" aria-label="Page for agents">
+      <Button size="compact" icon="clip" onClick={() => void copyMarkdown()}>Copy for agents</Button>
+      <ContextMenu
+        label="More ways to use this page with an agent"
+        className="docs-split__more"
+        trigger={<Icon name="chevD" />}
+        groups={[
+          [
+            { label: 'View as Markdown', icon: 'file', onSelect: () => { location.href = mdUrl; } },
+            { label: 'Copy Markdown link', icon: 'share', onSelect: () => void copyText(absolute, 'Link') },
+          ],
+          [
+            { label: 'Open in Claude', icon: 'arrowUpRight', onSelect: () => open(`https://claude.ai/new?q=${encodeURIComponent(prompt)}`) },
+            { label: 'Open in ChatGPT', icon: 'arrowUpRight', onSelect: () => open(`https://chatgpt.com/?hints=search&q=${encodeURIComponent(prompt)}`) },
+          ],
+          [{ label: 'Set up the MCP server', icon: 'zap', onSelect: () => { location.href = `${BASE}getting-started/agents/#mcp-server`; } }],
+        ]}
+      />
+    </div>
+  );
+}
+
+/** Edit the page's source on GitHub or open an issue with the page filled in. */
+function PageFoot({ page }: { page: PageData }) {
+  const issue = `${REPO}/issues/new?title=${encodeURIComponent(`Docs: ${page.title}`)}&body=${encodeURIComponent(`Page: ${meta.siteUrl}/${page.slug}/\nVersion: ${meta.version.describe}\n\nWhat I saw (width 390 or 1440, light or dark, browser):\n\nWhat I expected:\n`)}`;
+  return (
+    <div className="docs-page-foot">
+      <a href={`${REPO}/edit/main/${page.source}`}><Icon name="pencil" />Edit this page</a>
+      <a href={issue}><Icon name="alert" />Report a problem</a>
+      <Link to="getting-started/contributing/">Contributing</Link>
+    </div>
+  );
+}
+
+export function DocPage() {
+  const { loaded } = useRouter();
+  const page = loaded.page as PageData;
   return (
     <div className="docs-page">
       <article className="docs-article">
@@ -170,9 +229,9 @@ export function DocPage() {
           <p className="docs-eyebrow">{SECTION_TITLE[page.section] ?? page.section}{page.group ? ` · ${page.group}` : ''}</p>
           <h1 tabIndex={-1}>{page.title}</h1>
           <p className="docs-lead">{page.summary}</p>
+          {page.status && <StatusLine status={page.status} />}
           <div className="docs-page-actions">
-            <Button size="compact" icon="clip" onClick={() => void copyMarkdown()}>Copy for agents</Button>
-            <ButtonLink variant="quiet" size="compact" icon="file" href={mdUrl}>View .md</ButtonLink>
+            <AgentActions page={page} />
           </div>
         </header>
         <Body page={page} importBlock={page.importHtml && page.importCode ? <Code html={page.importHtml} code={page.importCode} label="Import" /> : null} />
@@ -183,6 +242,18 @@ export function DocPage() {
             {page.components.map((c) => page.props[c] && <PropsTable key={c} comp={page.props[c]} />)}
           </section>
         )}
+        {page.changes.length > 0 && (
+          <section className="docs-changes">
+            <h2 id="changes"><a className="docs-anchor" href="#changes" aria-hidden="true" tabIndex={-1}>#</a>Changes</h2>
+            <p className="docs-muted">The last releases that changed {page.components.length > 1 ? 'these components' : page.components[0]}; all of them in the <Link to="getting-started/changelog/">changelog</Link>.</p>
+            {page.changes.map((r) => (
+              <div key={r.version} className="docs-changes__release">
+                <h3>{r.version}</h3>
+                <ul>{r.html.map((h, i) => <li key={i} dangerouslySetInnerHTML={{ __html: h }} />)}</ul>
+              </div>
+            ))}
+          </section>
+        )}
         {page.related.length > 0 && (
           <section className="docs-related">
             <h2 id="related">Related</h2>
@@ -191,6 +262,7 @@ export function DocPage() {
             </ul>
           </section>
         )}
+        <PageFoot page={page} />
         <nav className="docs-pager" aria-label="Previous and next page">
           {page.prev ? <Link to={`${page.prev.slug}/`} className="docs-pager__prev"><span>Previous</span>{page.prev.title}</Link> : <span />}
           {page.next ? <Link to={`${page.next.slug}/`} className="docs-pager__next"><span>Next</span>{page.next.title}</Link> : <span />}

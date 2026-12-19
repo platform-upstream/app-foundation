@@ -4,9 +4,12 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/stepper/
 
+Status: Stable · since v1.24.0 · last changed v1.32.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+
 ```tsx
 import { Stepper } from './foundation/Design.js';
 ```
+
 A `Stepper` changes a number by `step` between `min` and `max`: a minus button, the value, a plus
 button. `text` writes the value as words ("3 Portionen"). It fits a section head's action or a
 row's end.
@@ -133,6 +136,14 @@ German search terms: Anzahl, Menge, plus, minus, erhöhen, verringern, zählen, 
 | `text` | `(value: number) => ReactNode` |  |  |
 | `disabled` | `boolean` |  |  |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
+
+## Changes
+
+- v1.32.0: The `Stepper`'s and the slider stepper's −/+ at min/max are `aria-disabled` (still dimmed) and keep the focus; `disabled` only when the whole control is.
+- v1.24.0: `AddField` (F36, a field with an add button, Enter adds, empties after), `Stepper` (F35, minus, value, plus without a slider), `Field action`.
+- v1.24.0: cook: `useAccount()` sign-out entry → `onLogout` on `ProfileMenu`/`ProfileSettings`; own portion stepper → `Stepper`; `.cook-add*` → `AddField`; list menu with titles → `ContextMenu sections`.
+
+All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 
 ## Related
 

@@ -4,9 +4,12 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/media/
 
+Status: Stable · since v1.24.0 · last changed v1.25.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+
 ```tsx
 import { MediaTile, Shelf, TileGrid } from './foundation/Design.js';
 ```
+
 A `MediaTile` is a picture with a title and a subtitle under it, a link or a button as a whole.
 A `Shelf` puts tiles in one row that scrolls sideways under its section head; a `TileGrid` puts
 them in as many columns as fit.
@@ -202,6 +205,14 @@ German search terms: Raster, Kacheln, Galerie, Medien, Bilder.
 | `children` (required) | `ReactNode` |  | The content. |
 | `label` | `string` |  |  |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
+
+## Changes
+
+- v1.25.0: `MediaTile` titles hyphenate. Icon `pause`.
+- v1.24.0: `MediaTile`, `Shelf`, `TileGrid` (F79), `Lightbox` (F80, a modal `<dialog>`), `ActionTiles` (F97, one-tap entries from templates with a figures line), `.ds-flow` (F81, block spacing for app blocks in `.ds-content`), `SplitView detailScroll` and `detailFoot` (F75, a detail with its own scroller and foot).
+- v1.24.0: listen: `Tile`, `AlbumCard`, `Shelf`, `CardGrid`, `.lst-tile/.lst-shelf/.lst-grid/.lst-cover*` → `MediaTile`, `Shelf`, `TileGrid`; `Lightbox` and `.lst-lightbox` → `Lightbox`; `toggle` rows in AdminAdd, AdminInbox, Playlists → `Row select`; `src/layers.css` → `.ds-flow`.
+
+All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 
 ## Related
 

@@ -4,9 +4,12 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/hero/
 
+Status: Stable · since v1.23.0 · last changed v1.34.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+
 ```tsx
 import { Hero, HeadingLevel } from './foundation/Design.js';
 ```
+
 `Hero` heads a detail: what kind of thing it is (`over`), its name (`title`, the page's `<h1>`),
 one line of when or how much (`sub`), its state (`tags`), links into its parts (`jumps`) and the
 detail's buttons (`actions`, on the right of the title in the head's control height).
@@ -147,6 +150,14 @@ German search terms: Überschrift, Ebene, h1, h2, Vorschau, Gliederung.
 |---|---|---|---|
 | `level` (required) | `1 \| 2 \| 3 \| 4` |  |  |
 | `children` | `ReactNode` |  | The content. |
+
+## Changes
+
+- v1.34.0: Every component has a status (`stable`, `beta`, `deprecated`), the release it came in (`since`) and the newest release whose notes name it (`changed`): in the page head, as a badge in the menu, in `components.json` and in the MCP tool `get_component` (Go: `designdocs.Component` gains the fields Status, Replacement, Since and Changed). `NumberField` and `HeadingLevel` are `beta`. New components without an entry in `site/content/component-status.yaml` count as new in the next release.
+- v1.33.0: New `HeadingLevel level={2|3|4}`: `Hero` and `LargeTitle` inside render `<h2>`… instead of `<h1>` (a page shown inside another page); the look stays. CSS that targets `.ds-largetitle h1` should use `.ds-largetitle > :is(h1, h2, h3, h4)`.
+- v1.23.0: Title actions: in a page head (`LargeTitle`, `PageHead`) and a detail head (`Hero` with actions) the actions centre on the title's first line, also when the title wraps (before, a wrapped page title pulled them and the logo to its middle, and a count moved them 2 px); the logo sits on that line too. A detail head's actions end on the right content edge of their column, where its boxes and tables end; only the title keeps the reading measure (before, the whole head did, so the actions stopped short of the boxes). Under `--ds-cq-hero` they go under the title as before. An app's own offsets for head actions go. New audit rule `ds-head-actions`: actions off the title's first line by more than 2 px, or text-button actions that end more than 2 px from the panel's content edge (a page head: its content's boxes, columns, split and tabs; a detail head: its column). Round head buttons are exempt from the edge (their icon is the edge).
+
+All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 
 ## Related
 

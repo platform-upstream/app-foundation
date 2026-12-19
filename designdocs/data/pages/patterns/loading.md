@@ -3,6 +3,7 @@
 > Every wait is visible with a busy button, skeletons at the final size, the old content kept until the new one is there, status text for long jobs, no layout shift.
 
 Source: https://platform-upstream.github.io/app-foundation/patterns/loading/
+
 Every action shows feedback in the same frame, and every background job shows its state. A
 person never wonders whether a tap was taken or whether something still runs.
 

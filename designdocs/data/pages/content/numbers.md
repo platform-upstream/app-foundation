@@ -3,6 +3,7 @@
 > de-CH formats for amounts, percentages, dates and times, written by the module's helpers and read back by NumberField (comma, point and apostrophe alike).
 
 Source: https://platform-upstream.github.io/app-foundation/content/numbers/
+
 All numbers follow de-CH: the apostrophe groups thousands, the point separates decimals, a
 negative number has a real minus sign. `Amount` and `Trend` write them; code that formats on its
 own uses `formatAmount` from `design-core.ts` or `Intl.NumberFormat('de-CH')`.

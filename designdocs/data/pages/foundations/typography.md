@@ -3,6 +3,7 @@
 > The system font, a fixed type scale from 12 to 34 in px with fixed line heights, tabular figures and a 14 px floor.
 
 Source: https://platform-upstream.github.io/app-foundation/foundations/typography/
+
 Type uses the platform's own face: SF on Apple, Segoe on Windows, Roboto on Android, and on Linux
 Inter if the app ships it, then Noto Sans, Liberation Sans, Arial. A brand may name its own face
 (Foundations, Brands). Sizes are px, not rem: the design must not change with an app's root font

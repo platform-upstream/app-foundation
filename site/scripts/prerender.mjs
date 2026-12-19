@@ -39,7 +39,11 @@ writeFileSync(join(dist, '404.html'), page(missing).replace('<head>', '<head>\n 
 // Agent files
 for (const f of ['llms.txt', 'components.json', 'components-index.json', 'synonyms.json', 'tokens.json', 'tokens-index.json', 'icons.json', 'rules.json', 'resolver.json']) cpSync(join(data, f), join(dist, f));
 cpSync(join(data, 'modes'), join(dist, 'modes'), { recursive: true });
-const full = [readFileSync(join(data, 'llms.txt'), 'utf8').trim()];
+// The published llms.txt says which build it describes (the committed one cannot: gen --check)
+const v = meta.version;
+const versionLine = `Version: ${v.release} (site built from ${v.describe}${v.short ? `, commit ${v.short}` : ''}${v.date ? ` of ${v.date}` : ''}); changes: ${meta.siteUrl}/getting-started/changelog.md`;
+writeFileSync(join(dist, 'llms.txt'), readFileSync(join(data, 'llms.txt'), 'utf8').split('\n\n').toSpliced(2, 0, versionLine).join('\n\n'));
+const full = [readFileSync(join(dist, 'llms.txt'), 'utf8').trim()];
 for (const slug of slugs) {
   const md = readFileSync(join(data, 'pages', `${slug}.md`), 'utf8');
   writeFileSync(join(dist, `${slug}.md`), md);

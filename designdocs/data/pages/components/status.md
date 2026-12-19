@@ -4,9 +4,12 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/status/
 
+Status: Stable · since v1.23.0 · last changed v1.23.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+
 ```tsx
 import { Status, Stamp, Badge } from './foundation/Design.js';
 ```
+
 `Status` says the state of an entry in its colour: a dot or an icon and a word ("Bezahlt",
 "Überfällig"); `pill` tints it, for a detail's state in its head. `Stamp` is a framed mark: a
 stamp on a document or a tag under a row. `Badge` is a small count on an icon or a nav entry.
@@ -162,6 +165,12 @@ German search terms: Zähler, Anzahl, Plakette, ungelesen, neu, Zahl.
 | `count` (required) | `number` |  |  |
 | `label` (required) | `string` |  |  |
 | `tone` | `'accent' \| 'neutral'` |  |  |
+
+## Changes
+
+- v1.23.0: Building blocks for forms and details: `FieldRow` (fields side by side, aligned by subgrid), `ButtonRow` (a form's actions; from 744 px as wide as their words, at the end), `Button variant="text"`, `Group foot` (an action under the box instead of a crowded head), `Status pill`, `PageLayout variant="detail"`, `TableColumn.width` (fixed table layout). A filled button in a section head is drawn as secondary; on a `SuggestCard` the main action is `variant="primary"`. Breakpoints `huge` 1920 and `full` 2400 widen the content on large screens; from 1920 a box, table or head stops at `--ds-group-max` (1200), so a list page on a large screen wants columns or a side column (the split detail grows; its list is 440, 480 from 2400). `TableColumn.drop` (1, 2) lets a column step aside so the title column keeps `--ds-col-title-min`; `PageLayout extra` adds a third detail column from 1400 container width; `.ds-cols--flow` stacks boxes of different height without holes; `--brand-shape: soft` is the rounder shape (14/10) as a brand key. `PageLayout start` puts the side column first only once it stands beside the main (an app that passed `start` only from the split breakpoint can pass it always). `DesignKit extra` takes app content after the mode switch.
+
+All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 
 ## Related
 

@@ -4,9 +4,12 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/table/
 
+Status: Stable · since v1.23.0 · last changed v1.33.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+
 ```tsx
 import { Table } from './foundation/Design.js';
 ```
+
 `Table` shows many entries with the same columns where there is room: a month of bookings on a
 desktop. Column widths come from tokens, so two tables of one kind line up; the head stays in
 view while the page scrolls, and a table wider than its box scrolls sideways inside it.
@@ -148,6 +151,14 @@ German search terms: Tabelle, Spalten, Zeilen, Daten, Liste.
 | `label` (required) | `string` |  |  |
 | `onRow` | `(row: R) => void` |  |  |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
+
+## Changes
+
+- v1.33.0: `Search` names its `role="search"` landmark with the placeholder; a `Table` wider than its box is a Tab stop (tabindex 0) so a keyboard can scroll it.
+- v1.32.0: `Table onRow`: rows are Tab stops (focus ring), Enter or Space opens.
+- v1.23.0: Wide tables: a `Table` wider than its box scrolls sideways in it (thin bar, fading end; `data-wide` from `useTableReach`, also exported for an app's own `.ds-table-wrap`); a table that fits keeps its head sticky to the page as before.
+
+All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 
 ## Related
 

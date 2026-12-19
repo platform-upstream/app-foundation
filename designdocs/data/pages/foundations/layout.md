@@ -3,6 +3,7 @@
 > Phone first at 390 × 844, breakpoints as tokens, a 20 px page margin, one centred content block on the desktop, columns of boxes and a fixed layer order.
 
 Source: https://platform-upstream.github.io/app-foundation/foundations/layout/
+
 The phone at 390 × 844 is the main target; the desktop must not get worse. A phone screen shows
 real content without scrolling past a tall header: the title, the most important figure or the
 first rows of the list are in the first view. New features go high on the page where people

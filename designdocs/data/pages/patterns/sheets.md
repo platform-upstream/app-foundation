@@ -3,6 +3,7 @@
 > Short tasks and choices open in a sheet over the page; on a phone it docks at the bottom with one main action, from the tablet on it is a centred dialog.
 
 Source: https://platform-upstream.github.io/app-foundation/patterns/sheets/
+
 A sheet holds a short task that belongs to the page under it: a new entry, a choice, a confirm,
 details that need no page of their own. It is the `sheet` module's `<dialog>`: focus moves in,
 the page behind is inert, Escape and a tap outside close it, and on touch it can be dragged down.

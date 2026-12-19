@@ -142,3 +142,13 @@ test('the site never sets words in --ds-color-text-subtle (3:1, icons and decora
   const rules = [...css.matchAll(/([^{}]+)\{([^{}]*--ds-color-text-subtle[^{}]*)\}/g)].map((m) => m[1].trim());
   assert.deepEqual(rules.filter((sel) => !/__go\b|__chev|\.ds-i\b/.test(sel)), []);
 });
+
+test('changelog: releases, changes per component, last changed', async () => {
+  const { readChangelog, changesOf, lastChanged } = await import('./lib/changelog.mjs');
+  const md = '# Migrating to v1.2.0\n\n## Kit\n\n- `Button busy` spins.\n- `ButtonRow` wraps.\n\n## Delete list per app\n\n- `Button` in app x\n\n# Migrating to v1.1.0\n\n- New `<Button>`.\n';
+  const r = readChangelog(md);
+  assert.deepEqual(r.map((x) => x.version), ['v1.2.0', 'v1.1.0']);
+  assert.equal(r[0].blocks.length, 2, 'the per-app section stays out');
+  assert.equal(lastChanged(r, 'Button'), 'v1.2.0');
+  assert.deepEqual(changesOf(r, ['Button']).map((x) => x.texts.length), [1, 1], '`ButtonRow` is not `Button`');
+});

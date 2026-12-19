@@ -3,6 +3,7 @@
 > A docked tab bar of up to four or five destinations plus More on phones, a sidebar from 900, a page head with title and actions, and Back that restores the place.
 
 Source: https://platform-upstream.github.io/app-foundation/patterns/navigation/
+
 The shell stays put while pages change: top bar, tab bar or sidebar never fade or move with the
 content. Which nav shows depends only on the width, the same for every brand: tab bar below 900,
 sidebar (or a top bar, `--brand-nav: top`) from 900.

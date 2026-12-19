@@ -44,9 +44,17 @@ type Component struct {
 	Summary  string `json:"summary"`
 	// Keywords are German search terms (the apps' UI language): "Betrag", "Datum wählen".
 	Keywords []string `json:"keywords"`
-	Import   string   `json:"import"`
-	Source   string   `json:"source"`
-	Props    []Prop   `json:"props"`
+	// Status is stable, beta (new; its API may still change in a minor release) or deprecated
+	// (Replacement names the component to use instead).
+	Status      string `json:"status"`
+	Replacement string `json:"replacement,omitempty"`
+	// Since is the release that first exported the component, Changed the newest release whose
+	// notes (MIGRATING.md) name it.
+	Since   string `json:"since"`
+	Changed string `json:"changed"`
+	Import  string `json:"import"`
+	Source  string `json:"source"`
+	Props   []Prop `json:"props"`
 	// Native names the HTML element whose attributes the component passes on ("native <button>
 	// attributes"); empty when it takes only its own props.
 	Native   string   `json:"native,omitempty"`

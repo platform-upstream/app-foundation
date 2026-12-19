@@ -4,9 +4,12 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/key-value/
 
+Status: Stable · since v1.23.0 · last changed v1.24.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+
 ```tsx
 import { KeyValue } from './foundation/Design.js';
 ```
+
 `KeyValue` shows the facts of one thing as rows of label and value: the sender of a bill, its due
 date, its amount. A row with `onClick` or `href` becomes a button or a link with a chevron, or a
 pen with `edit`.
@@ -146,6 +149,13 @@ German search terms: Fakten, Eigenschaften, Details, Angaben, Schlüssel, Wert, 
 | `label` | `string` |  |  |
 | `dense` | `boolean` |  |  |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
+
+## Changes
+
+- v1.24.0: `Segment options[].icon` (F27, an icon over the word with `stacked`), `TextAction wrap`, `KeyValue dense` (F25).
+- v1.24.0: haus: knob buttons and `.ds-switch` markup → `SwitchButton`; `.detail`, `.cab-panel`, `.h3d-float` → `Stage`, `StageControls`, `Inspector`, `Segment floating`; own `StatBand`, `TextAction` and `KeyValue` overrides → `StatBand inline`, `TextAction wrap`, `KeyValue dense`.
+
+All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 
 ## Related
 

@@ -3,6 +3,7 @@
 > Boxes lie flat on the page with a hairline by default; a brand or person may add one of four shadow steps, in light mode only.
 
 Source: https://platform-upstream.github.io/app-foundation/foundations/elevation/
+
 Boxes are separated from the page by tone and a 1 px line, not by shadow. A shadow is an option,
 chosen by the brand (`--brand-elevation`, attribute `data-ds-elevation`) or the person
 ("Schatten" in settings, `data-ds-elevation-choice`), and it applies in light mode only. Dark

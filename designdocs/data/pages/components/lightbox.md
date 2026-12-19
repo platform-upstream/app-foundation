@@ -4,9 +4,12 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/lightbox/
 
+Status: Stable · since v1.24.0 · last changed v1.32.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+
 ```tsx
 import { Lightbox } from './foundation/Design.js';
 ```
+
 A `Lightbox` puts one picture over the whole page: a photo, a scanned document, an attachment.
 It is a modal `<dialog>` in the top layer, rendered into `document.body`; Escape, the × and a tap
 beside the picture close it, and the focus returns to what opened it.
@@ -110,6 +113,14 @@ German search terms: Bild, Vergrößerung, Vollbild, Foto, Beleg, anzeigen, zoom
 | `closeLabel` (required) | `string` |  |  |
 | `caption` | `ReactNode` |  |  |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
+
+## Changes
+
+- v1.32.0: `Lightbox` keeps `onClose` in a ref: an inline handler no longer closes, refocuses and reopens it on every render of the parent.
+- v1.24.0: `MediaTile`, `Shelf`, `TileGrid` (F79), `Lightbox` (F80, a modal `<dialog>`), `ActionTiles` (F97, one-tap entries from templates with a figures line), `.ds-flow` (F81, block spacing for app blocks in `.ds-content`), `SplitView detailScroll` and `detailFoot` (F75, a detail with its own scroller and foot).
+- v1.24.0: listen: `Tile`, `AlbumCard`, `Shelf`, `CardGrid`, `.lst-tile/.lst-shelf/.lst-grid/.lst-cover*` → `MediaTile`, `Shelf`, `TileGrid`; `Lightbox` and `.lst-lightbox` → `Lightbox`; `toggle` rows in AdminAdd, AdminInbox, Playlists → `Row select`; `src/layers.css` → `.ds-flow`.
+
+All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 
 ## Related
 

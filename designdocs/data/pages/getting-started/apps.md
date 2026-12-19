@@ -3,6 +3,7 @@
 > Install the design module into an app, wire its CSS, brand file and index.html, build a first page and keep it checked in CI.
 
 Source: https://platform-upstream.github.io/app-foundation/getting-started/apps/
+
 The design system is the registry module `design`. It is source, not a package: the registry
 copies reviewable files into the app, and `check` keeps them identical to the release the app
 pins in its `go.mod`. The app keeps its brand file, its content and the few visuals that are

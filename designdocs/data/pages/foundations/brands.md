@@ -3,6 +3,7 @@
 > An app's look comes from a few brand keys in its brand file, presets written as data-ds-* attributes, dark keys, fonts and an optional /brand.json at run time.
 
 Source: https://platform-upstream.github.io/app-foundation/foundations/brands/
+
 Every app shares one design language and keeps its own colour and a few choices of feel. The
 lab shows four brands: Finance (blue, the default of this site), Paper (red-orange on a warm
 page), Omni (amber with warm neutrals, a top bar and heads in the box) and Acme (green with its

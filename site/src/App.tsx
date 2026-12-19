@@ -8,7 +8,7 @@ import { configureToasts } from '@ds/toast';
 
 // The examples speak German: the toast's undo shorthand too
 configureToasts({ undoLabel: 'Rückgängig' });
-import { nav } from './data';
+import { meta, nav } from './data';
 import { Link, useRouter } from './router';
 import { BRANDS, usePrefs, type BrandId } from './prefs';
 import { SearchSheet } from './Search';
@@ -31,7 +31,7 @@ function NavTree({ current, onPick }: { current: string; onPick?: () => void }) 
                 <ul>
                   {section.pages.filter((p) => !g || p.group === g).map((p) => (
                     <li key={p.slug}>
-                      <Link to={`${p.slug}/`} aria-current={current === p.slug ? 'page' : undefined} onClick={onPick}>{p.title}</Link>
+                      <Link to={`${p.slug}/`} aria-current={current === p.slug ? 'page' : undefined} onClick={onPick}>{p.title}{p.badge && <span className="docs-nav__badge" data-badge={p.badge.toLowerCase()}>{p.badge}</span>}</Link>
                     </li>
                   ))}
                 </ul>
@@ -40,6 +40,7 @@ function NavTree({ current, onPick }: { current: string; onPick?: () => void }) 
           </div>
         );
       })}
+      <p className="docs-nav__version"><Link to="getting-started/changelog/" onClick={onPick}>Version {meta.version.release}</Link>{meta.version.short && <> · <a href={`https://github.com/platform-upstream/app-foundation/commit/${meta.version.commit}`}>{meta.version.short}</a></>}</p>
     </nav>
   );
 }
@@ -94,6 +95,7 @@ export function App() {
             <span className="docs-logo__mark" aria-hidden="true"><Icon name="grid" /></span>
             <span className="docs-logo__name">Design system</span>
           </Link>
+          <Link to="getting-started/changelog/" className="docs-version" title={`Built from ${meta.version.describe}`}>{meta.version.release}</Link>
         </div>
         <button type="button" className="docs-search-btn" onClick={() => setSearch(true)}>
           <Icon name="search" />

@@ -4,9 +4,12 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/icon/
 
+Status: Stable · since v1.23.0 · last changed v1.23.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+
 ```tsx
 import { Icon } from './foundation/Design.js';
 ```
+
 `Icon` draws one glyph of the module's line set (Lucide, `design-icons.ts`) as an inline SVG. Most
 of the time you do not render it yourself: every `icon` prop (Button, Row lead via IconChip,
 Status, SectionHead, tabs, sidebar) takes the name and renders it. The full set with keywords is

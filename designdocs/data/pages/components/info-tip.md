@@ -4,9 +4,12 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/info-tip/
 
+Status: Stable · since v1.23.0 · last changed v1.32.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+
 ```tsx
 import { InfoTip } from './foundation/Design.js';
 ```
+
 An `InfoTip` keeps a page calm: a term or a figure gets its explanation behind an i button, not
 as a paragraph under it. The note opens at the button, stays inside the window and closes on a
 second tap, Escape or a tap outside.
@@ -128,6 +131,12 @@ German search terms: Info, Hilfe, Erklärung, Hinweis, Tooltip, Fragezeichen.
 | `label` (required) | `string` |  |  |
 | `children` (required) | `ReactNode` |  | The content. |
 | `title` | `ReactNode` |  |  |
+
+## Changes
+
+- v1.32.0: `InfoTip`: the button is the popover's invoker (`popoverTarget`): a second tap closes it (it opened again).
+
+All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 
 ## Related
 

@@ -3,6 +3,7 @@
 > Light pages with white boxes, one brand colour for actions and marks, data colours by meaning, AA contrast in light and dark.
 
 Source: https://platform-upstream.github.io/app-foundation/foundations/colour/
+
 The look is light and calm: a tinted page, white boxes with a hairline, ink for text. Colour
 sits in icons, marks and data, not in containers. Each app keeps its own brand colour at the
 balanced level: on the active tab, the primary action, marks (indicator, progress, dots),

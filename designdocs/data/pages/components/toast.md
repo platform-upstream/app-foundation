@@ -4,9 +4,12 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/toast/
 
+Status: Stable · since v1.23.0 · last changed v1.32.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+
 ```tsx
 import { Toasts } from './foundation/Design.js';
 ```
+
 A toast reports what just happened ("Gespeichert", "Gelöscht") and goes by itself. The app calls
 `toast()` from `./foundation/toast.js` wherever the action ends, also outside React; `Toasts`
 renders the toast module's region in the module's look, mounted once.
@@ -173,6 +176,12 @@ German search terms: Meldung, Benachrichtigung, Rückmeldung, gespeichert, rück
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` (required) | `string` |  | The region's name for screen readers, the app's word ("Mitteilungen"). |
+
+## Changes
+
+- v1.32.0: Toasts (`toast` module, `ToastRegion`, the design module's `Toasts`): a toast's element no longer carries `role="status"`/`"alert"` and `aria-atomic`; it has `data-role` instead. The region holds two live regions that stay mounted (`.toast-live`, `role="status"` and `role="alert"`, visually hidden by toast.css) and the new toast's words are written into them: a live region inserted with its text was often not read by VoiceOver in Safari, and the region rendered anew on a modal's open or close read its toasts twice. The region's element is made once and moved between the page and the topmost modal (`toastRegion(…, { followModals: true })`). A test that finds a toast by `.toast-region [role=status]` uses `[data-toast-id]` (or the text); an app CSS rule on `.toast-region > [role=…]` uses `[data-role=…]`; `.toast-region > *` now also matches the two live regions (hidden; they are `position: absolute`, no flex item).
+
+All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 
 ## Related
 

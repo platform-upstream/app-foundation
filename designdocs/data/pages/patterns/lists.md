@@ -3,6 +3,7 @@
 > Section heads with their box of rows, one text edge and one amount edge, tasks and options as rows, and lists that keep their place while people act on them.
 
 Source: https://platform-upstream.github.io/app-foundation/patterns/lists/
+
 Most screens are lists: a `SectionHead` names a box, a `Group` holds the rows. The box is white
 on the tinted page with a hairline; nothing in a group is a card again.
 

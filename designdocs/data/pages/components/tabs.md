@@ -4,9 +4,12 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/tabs/
 
+Status: Stable · since v1.23.0 · last changed v1.23.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+
 ```tsx
 import { Tabs } from './foundation/Design.js';
 ```
+
 `Tabs` are text tabs for the views of one page: a tablist with arrow keys, the chosen tab
 underlined, an optional `count` after the word. Many tabs scroll sideways with a fade at the
 edge, and the chosen one scrolls into view. When every item has an `href`, the views are routes:
@@ -156,6 +159,12 @@ German search terms: Reiter, Registerkarte, Ansicht, Ansichten, wechseln, Naviga
 | `onChange` | `(id: string) => void` |  |  |
 | `idBase` | `string` |  |  |
 | `link` | `TabsLink` |  |  |
+
+## Changes
+
+- v1.23.0: Pages that render their own head and foot: `PageProvider` around the `AppShell`, `PageTopBar` in the `topBar` slot, `PageHead` in the page (before or inside `.ds-content`); no negative margins in the app. A page's phone action bar goes through `<PageFooter><ActionBar phoneOnly>…</ActionBar></PageFooter>` and the function form `<PageProvider>{({ footer }) => <AppShell footer={footer} …/>}</PageProvider>`; an app's own footer portal or save ref can go. `Tabs` with an `href` on every item render route links (`nav`, `aria-current="page"`, `link` for the router) instead of a tablist. Sidebar entries take `dot: { label, tone }`; canvas charts read `useChartPalette()` (hex, follows mode and brand) instead of hex copies; a brand moves a series with `--brand-data-N` / `--brand-data-N-text`. An accent tab in the docked bar no longer covers its label.
+
+All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 
 ## Related
 

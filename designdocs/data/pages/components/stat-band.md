@@ -4,9 +4,12 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/stat-band/
 
+Status: Stable · since v1.23.0 · last changed v1.32.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+
 ```tsx
 import { StatBand, Figure } from './foundation/Design.js';
 ```
+
 A `StatBand` shows two to four key figures of a page side by side, parted by hairlines. Its
 columns come from the number of figures and the band's own width, never from the values, so the
 band keeps its shape when the data arrive. A `Figure` is one figure in its own box: a label with a
@@ -206,6 +209,15 @@ German search terms: Kennzahl, Zahl, Wert, Zeitraum, Diagramm.
 | `delta` | `ReactNode` |  |  |
 | `children` | `ReactNode` |  | The content. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
+
+## Changes
+
+- v1.32.0: `StatBand`: in a band below `--ds-cq-stats` (two figures a row) a figure's `action` stands under the figure on its text edge (it covered the label "Fehler" at 390).
+- v1.29.0: `StatBand`: a figure with `aside` or `action` keeps its `delta` and `context` under the chart over the figure's full width (the chart's and the action's columns included; they stood in the first column beside an empty room and a context was cut after two lines at 46-83 px). Value and label stay beside the chart. Screenshots of such figures change: the context is wider and wraps less.
+- v1.27.0: `StatBand`: the columns follow the band's own width (a container query on `.ds-stats`, `--ds-cq-stats` 552 = four figures at `--ds-stat-basis` and their gaps), no longer the window's (`width < 744px`). A band in a sheet or a side column on a desktop goes two a row like on a phone (four figures in a 450 sheet were three and one); a band wider than 552 in a window under 744 (a phone in landscape) puts its figures side by side. `.ds-stats` (not `inline`) is now an inline-size container: it takes its width from its parent, so a band inside a box that sizes to its content (an `inline-flex`, a float, an `auto` grid column) needs a width there.
+- v1.27.0: `StatBand loading`: the value's `.ds-stat__num` is there while loading too (the placeholder inside it) and one line of the value's type high, so its box does not move when the number comes (it was 17 px high and 5 px lower: a `cls` source in every band). App CSS that selects `.ds-stat__value > .ds-skel--stat` adds the level (`.ds-stat__num > .ds-skel--stat`).
+
+All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 
 ## Related
 

@@ -4,9 +4,12 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/list/
 
+Status: Stable · since v1.23.0 · last changed v1.32.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+
 ```tsx
 import { Group, Row } from './foundation/Design.js';
 ```
+
 Most screens are lists: bookings, documents, tasks, settings. A `Group` is the box (a `<ul>`),
 each `Row` renders its `<li>`. A row has one text edge, a lead in the 44 column, a value at the
 end, and one way to act: open (`href`, `onClick`), check, toggle, choose or select.
@@ -360,6 +363,18 @@ German search terms: Zeile, Eintrag, Listeneintrag, Liste, Buchung, Element, Hä
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 | `id` | `string` |  | The element's id (a label elsewhere, aria-controls, tests). |
 | `liProps` | `RowLiProps` |  | Attributes of the row's own `<li>`: a class and `data-*` (an entry's id), so keyboard navigation, a focus return or an animation finds the entry without `closest('li')`. The module's own classes stay; `ref`, `role` and children are the row's. |
+
+## Changes
+
+- v1.32.0: App side (no module change needed, only when you use them): forms whose options are `Row check` (struck through when checked, it is a task) use `Row select` or `toggle`; an app with `<input type="number">` of its own moves to `NumberField` or reads with `parseNumber`.
+- v1.28.0: `Row swipe` / `swipeRelease` / `swipeArmed` (owner 2026-12-08): a full swipe commits past **half** the row as in Mail (`SWIPE_COMMIT` 0.5, was 0.6), and never before the side's actions are fully out and a finger's slip of 24 px beyond (`swipeCommitLine(actionsWidth, rowWidth)`, `SWIPE_OVERSHOOT`: three actions wider than half a narrow phone row open first). A test that swipes to 50-60 % to open a row now runs the first action: swipe to the actions' width instead. `commit` still takes another share.
+- v1.28.0: `Row swipe`: the row keeps its ground while it springs back (`data-settling`), so the actions no longer show through its title and meta line; once the row is back they hide at once (they stayed visible through the transparent row for one more `--ds-duration-spatial`).
+- v1.27.0: `useSwipe` / `Row swipe`: the mouse swipes too (main button, a drag on a desktop or a trackpad click-drag); the click that ends a mouse swipe does not open the row, the text under it is not selected and its link not dragged.
+- v1.27.0: `Row swipe` as in Mail: a tap on an action runs it and closes the row at once (it stayed open until the next tap); the row follows the finger past its actions (no resistance) up to its width, the actions widen with it, and past the commit line (60 % of the row) the first action takes the whole width, its label at the row's edge (`data-armed`), and runs on release; the row springs back with the finger's speed (160 to 300 ms, `--ds-swipe-ms`; reduced motion: at once). While it springs back the row keeps the actions it showed (`data-settling`): an app that swaps an action on its run (read to unread, the other side and colour) shows the new one only once the row is closed. The widths are read once when the drag is decided, not on every move (a forced layout per move before). `useSwipe` returns `true` while the row settles (it returned nothing); `swipeOffset` follows the finger when given `rowWidth`. Screenshots of an open or swiping row change.
+- v1.27.0: `Row checkButton` with `swipe`: the check slides with the row (it stayed and covered the start actions).
+- v1.27.0: `Row liProps`: a class, a style and `data-*` on the entry's own `<li>` (keyboard navigation, a focus return or an animation finds the entry without `closest('li')`). Type `RowLiProps`.
+
+All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 
 ## Related
 

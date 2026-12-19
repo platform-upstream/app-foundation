@@ -4,9 +4,12 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/charts/
 
+Status: Stable · since v1.23.0 · last changed v1.25.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+
 ```tsx
 import { Spark, Ticks, Progress } from './foundation/Design.js';
 ```
+
 The module draws three small charts in the series colour of the brand. `Spark` is a course line
 (and area) in its box, `Ticks` one tiny bar per value, `Progress` a bar filled to a share. Each
 sits beside or under a number that says the same in words.
@@ -176,6 +179,12 @@ German search terms: Fortschritt, Fortschrittsbalken, Anteil, Prozent, Budget, v
 | `thin` | `boolean` |  |  |
 | `text` | `ReactNode` |  |  |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
+
+## Changes
+
+- v1.25.0: `StatItem icon`, `aside` (`Spark`, new `Ticks`), `action`, `wide`, `loading`; `StatBand loading`.
+
+All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 
 ## Related
 

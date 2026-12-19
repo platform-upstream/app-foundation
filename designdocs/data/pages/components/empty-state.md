@@ -4,9 +4,12 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/empty-state/
 
+Status: Stable · since v1.23.0 · last changed v1.23.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+
 ```tsx
 import { EmptyState } from './foundation/Design.js';
 ```
+
 An `EmptyState` stands where a list or a page would be: an icon, an optional title, a sentence and
 an optional action. It tells the person why nothing is there and how to get something there.
 

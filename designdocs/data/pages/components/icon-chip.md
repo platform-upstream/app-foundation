@@ -4,9 +4,12 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/icon-chip/
 
+Status: Stable · since v1.23.0 · last changed v1.33.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+
 ```tsx
 import { IconChip, LogoTile, Initials, Avatar, CalendarLead, PageLead, LogoLead } from './foundation/Design.js';
 ```
+
 A row's lead tells at a glance what kind of entry it is. `IconChip` is a filled tile with an icon
 (or a short text) in a data colour; the other leads are drawn for one kind of thing: `LogoTile`
 and `LogoLead` for third-party logos, `Initials` for a person, `CalendarLead` for a date,
@@ -263,6 +266,14 @@ German search terms: Logo, Bank, Geschäft, Firma, Händler.
 |---|---|---|---|
 | `src` (required) | `string` |  |  |
 | `alt` | `string` | `''` |  |
+
+## Changes
+
+- v1.33.0: `Initials` with a `fill`: the fill is drawn 16 % darker (`--ds-initials-shade`), so the 14 px letters keep 4.5:1 on every data colour (orange was 4.2:1). Without `fill` nothing changes.
+- v1.29.0: `IconChip text` (also `LogoTile fallback={{ text }}`): the letters are generated content (`data-text` on `.ds-ichip`, drawn by `::before`), as `Avatar`'s initials, no longer a text node. A link or button named by `aria-label` around the chip ("Color öffnen" around "C Color") no longer fails axe `label-content-name-mismatch`. A test that reads the chip's text (`toHaveText('Fi')`) reads `data-text` instead (`toHaveAttribute('data-text', 'Fi')`). An app's own `::before` on `.ds-ichip` would replace the letter.
+- v1.28.0: `appicon.Serve`: an app without an icon (or an unknown key) gets **204 No Content** without a body instead of 404 `{"error":"no icon"}`. The `<img>` fails the same way (`LogoTile` shows its `fallback`), but the browser logs nothing; a 404 was one console error per tile. A test that expects 404 asks for 204.
+
+All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 
 ## Related
 

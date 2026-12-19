@@ -4,9 +4,12 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/switch-button/
 
+Status: Stable · since v1.24.0 · last changed v1.24.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+
 ```tsx
 import { SwitchButton } from './foundation/Design.js';
 ```
+
 A `SwitchButton` switches something on or off: a layer, a mode ("Möbliert", "Leitungen", "Licht").
 The whole button is the target, it reads as a switch (`role="switch"`, `aria-checked`) and shows a
 small switch at its end. The state reads from the switch, never from the button's look alone.
@@ -134,6 +137,13 @@ German search terms: Schalter, umschalten, an, aus, ein, Modus, Ebene, aktiviere
 | `size` | `'compact' \| 'small'` |  | `compact`: the field height; `small`: a row's end or a section head. |
 
 Also takes the native <button> attributes.
+
+## Changes
+
+- v1.24.0: `SwitchButton`: a button that switches on and off (`role="switch"`, `aria-checked`, a small switch at its end, `floating` for a stage, `size`). Replaces knob buttons whose state was only the variant.
+- v1.24.0: haus: knob buttons and `.ds-switch` markup → `SwitchButton`; `.detail`, `.cab-panel`, `.h3d-float` → `Stage`, `StageControls`, `Inspector`, `Segment floating`; own `StatBand`, `TextAction` and `KeyValue` overrides → `StatBand inline`, `TextAction wrap`, `KeyValue dense`.
+
+All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 
 ## Related
 

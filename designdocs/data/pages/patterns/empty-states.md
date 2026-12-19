@@ -3,6 +3,7 @@
 > An empty place says what will appear there and offers the one action that fills it; an empty search names the term and the way back.
 
 Source: https://platform-upstream.github.io/app-foundation/patterns/empty-states/
+
 A list, a box or a page without content still shows where things will go. `EmptyState` puts an
 icon, an optional title, one sentence and one action in the place of the missing content.
 

@@ -3,6 +3,7 @@
 > One outline icon set by name, sized and stroked by the slot it sits in, with a way to add an app's own glyphs.
 
 Source: https://platform-upstream.github.io/app-foundation/foundations/icons/
+
 The module ships one outline set (`design-icons.ts`, Lucide, ISC; a Feather part MIT). Every
 `icon` prop takes a name (`icon="plus"`); the slot decides size and stroke, so a glyph looks the
 same in a button, a tab, a row lead and the sidebar. Icons are line drawings; icon chips are

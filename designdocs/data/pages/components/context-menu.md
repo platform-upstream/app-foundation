@@ -4,9 +4,12 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/context-menu/
 
+Status: Stable · since v1.23.0 · last changed v1.24.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+
 ```tsx
 import { ContextMenu } from './foundation/Design.js';
 ```
+
 A `ContextMenu` is a round ⋯ button with a popover menu: entries 44 high, groups parted by a line,
 a destructive entry in red. It places itself at the button, keeps inside the window and closes on
 a pick, Escape, a tap outside or a second tap on the button.
@@ -194,6 +197,14 @@ German search terms: Menü, Kontextmenü, Optionen, mehr, Punkte, langes Drücke
 | `target` | `RefObject<HTMLElement \| null>` |  | Also open on long press, right click and Shift+F10 / the menu key on this element. |
 | `trigger` | `ReactNode` |  | The button's content (default: the ellipsis icon). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
+
+## Changes
+
+- v1.24.0: `ContextMenu groups` is optional (`sections` with titles replaces it).
+- v1.24.0: `ContextMenu sections` (F34, titled groups) and `MenuItem checked` (a choice inside the menu, `menuitemradio` with a check).
+- v1.24.0: cook: `useAccount()` sign-out entry → `onLogout` on `ProfileMenu`/`ProfileSettings`; own portion stepper → `Stepper`; `.cook-add*` → `AddField`; list menu with titles → `ContextMenu sections`.
+
+All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 
 ## Related
 

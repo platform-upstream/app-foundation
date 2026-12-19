@@ -3,6 +3,7 @@
 > How AI coding agents find components, tokens, icons and rules, and check their own UI code against the design system.
 
 Source: https://platform-upstream.github.io/app-foundation/getting-started/agents/
+
 Agents use the same sources as people, in forms they can read without a browser: a short index
 in the app's `AGENTS.md`, Markdown and JSON files on this site, an MCP server and the lint rules
 that run in CI.

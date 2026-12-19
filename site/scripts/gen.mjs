@@ -12,6 +12,7 @@
 //
 // --check writes nothing for the committed outputs and fails when they differ from a fresh
 // generation (CI: ci/check.sh).
+import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { dirname, join, resolve, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,6 +26,7 @@ import { readIcons } from './lib/icons.mjs';
 import { loadPages, loadExamples, rulesOf, pairsOf, examplesOf, widgetsOf, SECTIONS, COMPONENT_GROUPS } from './lib/content.mjs';
 import { widgetMarkdown } from './lib/widgets.mjs';
 import { agentsSnippet, llmsTxt } from './lib/agents.mjs';
+import { readChangelog, changelogMarkdown, changesOf, lastChanged, compareVersions } from './lib/changelog.mjs';
 
 export const SITE_URL = 'https://platform-upstream.github.io/app-foundation';
 
@@ -61,6 +63,12 @@ const coreRules = readFileSync(join(content, 'agents-core.md'), 'utf8');
 const keywords = YAML.parse(readFileSync(join(content, 'component-keywords.yaml'), 'utf8')) ?? {};
 /** Everyday words (English, German) and what they mean in the kit (content/synonyms.yaml): site search and MCP. */
 const synonyms = YAML.parse(readFileSync(join(content, 'synonyms.yaml'), 'utf8')) ?? [];
+/** Release and status per component (content/component-status.yaml); missing = new in the next release. */
+const statusList = YAML.parse(readFileSync(join(content, 'component-status.yaml'), 'utf8')) ?? {};
+/** The releases of MIGRATING.md, newest first: the changelog page, "Changes" per component, last changed. */
+const releases = readChangelog(readFileSync(join(repo, 'MIGRATING.md'), 'utf8'));
+const latestRelease = releases[0]?.version ?? 'v0.0.0';
+for (const p of pages) if (p.body.includes('<!-- changelog -->')) p.body = p.body.replace('<!-- changelog -->', changelogMarkdown(releases));
 
 // ---------------------------------------------------------------- validation
 const problems = [];
@@ -97,11 +105,38 @@ const HAND_ROLLED = [[/de-CH parser|own parser(?! )|inputMode="decimal"` (?:and|
 for (const [where, text] of [['content/agents-core.md', coreRules], ...pages.flatMap((p) => rulesOf(p.body).map((r) => [`${rel(p.file)} rule ${r.id}`, r.text]))]) {
   for (const [re, component] of HAND_ROLLED) if (props[component] && re.test(text) && !text.includes(component)) problems.push(`${where}: asks for a hand-written parser; ${component} does it`);
 }
+const STATUSES = ['stable', 'beta', 'deprecated'];
+for (const [c, v] of Object.entries(statusList)) {
+  if (!documented.has(c)) problems.push(`content/component-status.yaml: ${c} is not a documented component`);
+  if (!/^v\d+\.\d+\.\d+$/.test(v?.since ?? '')) problems.push(`content/component-status.yaml: ${c} needs since: vX.Y.Z`);
+  if (v?.status && !STATUSES.includes(v.status)) problems.push(`content/component-status.yaml: ${c} status "${v.status}" is not one of ${STATUSES.join(', ')}`);
+  if (v?.status === 'deprecated' && !props[v.replacement]) problems.push(`content/component-status.yaml: deprecated ${c} needs replacement: <component>`);
+}
 const undocumented = Object.keys(props).filter((c) => !documented.has(c));
 for (const c of documented.keys()) if (!Array.isArray(keywords[c]) || !keywords[c].length) problems.push(`content/component-keywords.yaml: no German search terms for ${c}`);
 for (const c of Object.keys(keywords)) if (!documented.has(c)) problems.push(`content/component-keywords.yaml: ${c} is not a documented component`);
 const keywordsOf = (c) => (keywords[c] ?? []).map(String);
 if (undocumented.length) problems.push(`components without a page: ${undocumented.join(', ')}`);
+
+// ---------------------------------------------------------------- status per component
+/** { status, since, changed, replacement } of a component. */
+function statusOf(c) {
+  const v = statusList[c] ?? {};
+  const since = v.since ?? latestRelease;
+  const changed = lastChanged(releases, c);
+  return { status: v.status ?? 'stable', since, changed: changed && compareVersions(changed, since) > 0 ? changed : since, replacement: v.replacement ?? null };
+}
+const recent = new Set(releases.slice(0, 2).map((r) => r.version));
+/** A page's status: its first component's status and release, the newest change of all of them. */
+function pageStatus(p) {
+  const comps = p.data.components ?? [];
+  if (p.section !== 'components' || !comps.length) return null;
+  const all = comps.map(statusOf);
+  const changed = all.map((s) => s.changed).sort(compareVersions).at(-1);
+  const a11y = p.data.a11y ?? null;
+  return { ...all[0], changed, new: recent.has(all[0].since), a11y: a11y ? { reviewed: String(a11y.reviewed ?? ''), scope: a11y.scope ?? '' } : null };
+}
+const STATUS_TEXT = { stable: 'Stable', beta: 'Beta', deprecated: 'Deprecated' };
 
 // ---------------------------------------------------------------- highlighting and Markdown
 const theme = createCssVariablesTheme({ name: 'ds', variablePrefix: '--shiki-', fontStyle: true });
@@ -218,6 +253,12 @@ function importLine(names) {
   return lines.join('\n');
 }
 
+/** The last three releases that changed a component of the page, with their notes. */
+function pageChanges(p) {
+  const comps = p.data.components ?? [];
+  return p.section === 'components' && comps.length ? changesOf(releases, comps).slice(0, 3) : [];
+}
+
 function pageMarkdown(p) {
   const ex = (id) => examples[id];
   let md = mdLinks(p.body, p.slug);
@@ -233,13 +274,17 @@ function pageMarkdown(p) {
   md = md.replace(/<!-- widget: ([\w-]+)(?: ([^>]*?))? -->/g, (_, id, arg) => widgetMarkdown(id, arg ?? null, { tokens, icons, props }));
   const head = [`# ${p.data.title}`, '', `> ${p.data.summary}`, ''];
   head.push(`Source: ${SITE_URL}/${p.slug}/`, '');
+  const st = pageStatus(p);
+  if (st) head.push(`Status: ${STATUS_TEXT[st.status]}${st.replacement ? ` (use ${st.replacement})` : ''} · since ${st.since} · last changed ${st.changed} · accessibility: axe-core on every build${st.a11y ? `, manual review ${st.a11y.reviewed}` : ', no manual screen reader review yet'}.`, '');
   if (p.section === 'components' && p.data.components?.length) {
     head.push('```tsx', importLine(p.data.components), '```', '');
   }
   const tail = [];
   if (p.section === 'components' && p.data.components?.length) tail.push('', '## Props', '', propsMarkdown(p.data.components));
+  const changes = pageChanges(p);
+  if (changes.length) tail.push('', '## Changes', '', ...changes.flatMap((r) => r.texts.map((t) => `- ${r.version}: ${t}`)), '', `All releases: ${SITE_URL}/getting-started/changelog.md`, '');
   if (p.data.related?.length) tail.push('', '## Related', '', ...p.data.related.map((r) => `- [${bySlug.get(r)?.data.title ?? r}](${SITE_URL}/${r}.md)`), '');
-  return `${head.join('\n')}${md.trim()}\n${tail.join('\n')}`.replace(/\n{3,}/g, '\n\n').trimEnd() + '\n';
+  return `${head.join("\n")}\n${md.trim()}\n${tail.join('\n')}`.replace(/\n{3,}/g, '\n\n').trimEnd() + '\n';
 }
 
 // ---------------------------------------------------------------- site data
@@ -255,18 +300,21 @@ const sitePages = ordered.map((p) => {
   const { html, toc, pairs } = pageHtml(p.body, p.slug);
   const comps = p.data.components ?? [];
   if (comps.length) toc.push({ id: 'props', title: 'Props' });
+  if (p.section === 'components' && comps.length && changesOf(releases, comps).length) toc.push({ id: 'changes', title: 'Changes' });
   return {
     slug: p.slug, section: p.section, title: p.data.title, summary: p.data.summary, group: p.data.group ?? null,
     components: comps, classes: p.data.classes ?? [], related: (p.data.related ?? []).map((r) => ({ slug: r, title: bySlug.get(r)?.data.title ?? r })),
     importCode: comps.length ? importLine(comps) : null, importHtml: comps.length ? highlight(importLine(comps), 'tsx') : null,
-    html, toc, pairs, rules: rulesOf(p.body), status: p.data.status ?? null, aliases: p.data.aliases ?? [],
+    html, toc, pairs, rules: rulesOf(p.body), status: pageStatus(p), aliases: p.data.aliases ?? [],
+    source: rel(p.file),
+    changes: pageChanges(p).map((r) => ({ version: r.version, html: r.texts.map((t) => new Marked().parseInline(t)) })),
     examples: [...examplesOf(p.body), ...pairsOf(p.body).map((x) => x.example).filter(Boolean)],
   };
 });
 
 const nav = SECTIONS.map((s) => ({
   id: s.id, title: s.title,
-  pages: sitePages.filter((p) => p.section === s.id).map((p) => ({ slug: p.slug, title: p.title, group: p.group })),
+  pages: sitePages.filter((p) => p.section === s.id).map((p) => ({ slug: p.slug, title: p.title, group: p.group, badge: p.status ? (p.status.status !== 'stable' ? STATUS_TEXT[p.status.status] : p.status.new ? 'New' : null) : null })),
 }));
 
 const exampleData = Object.fromEntries(Object.values(examples).map((e) => [e.id, { ...e, html: highlight(e.code, 'tsx') }]));
@@ -286,6 +334,7 @@ const components = Object.keys(props).filter((c) => documented.has(c)).map((c) =
   return {
     name: c, page: page.slug, url: `${SITE_URL}/${page.slug}/`, markdown: `${SITE_URL}/${page.slug}.md`, group: page.data.group,
     summary: props[c].description || page.data.summary, keywords: keywordsOf(c),
+    ...(({ status, since, changed, replacement }) => ({ status, since, changed, ...(replacement ? { replacement } : {}) }))(statusOf(c)),
     import: importLine([c]), source: props[c].source,
     props: props[c].props, native: nativeText(props[c].native) || null,
     rules: rulesOf(page.body).map((r) => r.id),
@@ -368,5 +417,11 @@ writeJson('nav.json', { nav, sections: SECTIONS, groups: COMPONENT_GROUPS, pages
 writeJson('tokens.json', { ...tokens, brands: BRANDS });
 writeJson('icons.json', icons);
 writeJson('search.json', { entries: search, synonyms });
-writeJson('meta.json', { siteUrl: SITE_URL, components: components.length, tokens: tokens.index.length, icons: icons.length, rules: rules.length, lint: lintRules.length });
+// The site's version: the release it was built after and the commit (git, at build time only; the
+// committed data stays free of it so gen --check does not depend on the clone)
+const git = (args) => { try { return execFileSync('git', args, { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } };
+const commit = git(['rev-parse', 'HEAD']);
+const describe = git(['describe', '--tags', '--match', 'v*']);
+const version = { release: /^(v\d+\.\d+\.\d+)/.exec(describe)?.[1] ?? latestRelease, describe: describe || latestRelease, commit, short: commit.slice(0, 7), date: git(['show', '-s', '--format=%cs', 'HEAD']) };
+writeJson('meta.json', { version, latestRelease, siteUrl: SITE_URL, components: components.length, tokens: tokens.index.length, icons: icons.length, rules: rules.length, lint: lintRules.length });
 console.log(`gen: ${pages.length} pages, ${Object.keys(examples).length} examples, ${components.length}/${Object.keys(props).length} components, ${tokens.index.length} tokens, ${icons.length} icons, ${rules.length} rules${problems.length ? `, ${problems.length} content problem(s)` : ''}`);

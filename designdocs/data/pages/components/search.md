@@ -4,9 +4,12 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/search/
 
+Status: Stable · since v1.23.0 · last changed v1.33.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+
 ```tsx
 import { Search } from './foundation/Design.js';
 ```
+
 `Search` is a `type="search"` field in a `role="search"` region, as high as a field. While it holds
 text a clear button sits at its end; with `cancelLabel` a cancel text button shows beside it while
 it is focused or filled, as on iOS. `sticky` keeps it at the top of the page while the list
@@ -138,6 +141,12 @@ German search terms: Suche, suchen, Suchfeld, finden, filtern.
 | `sticky` | `boolean` |  |  |
 | `onFocus` | `() => void` |  |  |
 | `inputProps` | `InputHTMLAttributes<HTMLInputElement>` |  |  |
+
+## Changes
+
+- v1.33.0: `Search` names its `role="search"` landmark with the placeholder; a `Table` wider than its box is a Tab stop (tabindex 0) so a keyboard can scroll it.
+
+All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 
 ## Related
 
