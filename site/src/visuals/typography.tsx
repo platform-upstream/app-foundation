@@ -13,7 +13,7 @@ function stepsOf(data: TokenData): Step[] {
 
 export function TypePlot({ data }: { data: TokenData }) {
   const steps = stepsOf(data);
-  const W = 340, H = 250, L = 40, R = 16, T = 14, B = 36;
+  const W = 340, H = 262, L = 40, R = 16, T = 14, B = 48;
   const x = (s: number) => L + ((s - 10) / (36 - 10)) * (W - L - R);
   const y = (l: number) => T + (1 - (l - 12) / (44 - 12)) * (H - T - B);
   const ray = (k: number) => `M${x(10)} ${y(10 * k)} L${x(36)} ${y(36 * k)}`;
@@ -22,14 +22,14 @@ export function TypePlot({ data }: { data: TokenData }) {
       <div className="docs-vtype">
         <svg className="docs-vchart docs-vtype__plot" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Font size against line height for each type step">
           {[16, 24, 32, 40].map((l) => <g key={l}><line x1={L} x2={W - R} y1={y(l)} y2={y(l)} className="docs-vchart__grid" /><text x={L - 6} y={y(l) + 5} textAnchor="end" className="docs-vchart__tick">{l}</text></g>)}
-          {[12, 17, 22, 28, 34].map((s) => <text key={s} x={x(s)} y={H - 14} textAnchor="middle" className="docs-vchart__tick">{s}</text>)}
+          {[12, 17, 22, 28, 34].map((s) => <text key={s} x={x(s)} y={H - 26} textAnchor="middle" className="docs-vchart__tick">{s}</text>)}
           <path d={ray(1.2)} className="docs-vchart__limit" />
           <path d={ray(1.4)} className="docs-vchart__limit" />
           <text x={x(31.5)} y={y(31.5 * 1.2) + 20} textAnchor="start" className="docs-vchart__limit-label">×1.2</text>
           <text x={x(28.5)} y={y(28.5 * 1.4) - 6} textAnchor="end" className="docs-vchart__limit-label">×1.4</text>
           <polyline points={steps.map((s) => `${x(s.size)},${y(s.lead)}`).join(' ')} className="docs-vchart__line" />
           {steps.map((s) => <circle key={s.token} cx={x(s.size)} cy={y(s.lead)} r={5.5} className="docs-vtype__dot" />)}
-          <text x={W - R} y={H} textAnchor="end" className="docs-vchart__tick">size (px) →</text>
+          <text x={W - R} y={H - 2} textAnchor="end" className="docs-vchart__tick">size (px) →</text>
           <text x={L - 6} y={T - 2} textAnchor="start" className="docs-vchart__tick">line height ↑</text>
         </svg>
         <ol className="docs-vtype__steps">

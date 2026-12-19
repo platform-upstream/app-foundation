@@ -10,6 +10,8 @@ real content without scrolling past a tall header: the title, the most important
 first rows of the list are in the first view. New features go high on the page where people
 look, not into the last tile.
 
+<!-- widget: v-screens -->
+
 ## Breakpoints
 
 <!-- widget: breakpoints -->
@@ -33,6 +35,13 @@ test checks them against `--ds-bp-*`. In JS read `useBreakpoint()` (or `BREAKPOI
   table) carries `data-ds-scroll-x`.
 - The phone's main actions sit in an `ActionBar` above the tab bar, never in a floating button
   over the content.
+
+## Margins at each width
+
+Measured on the list template at each breakpoint: the sidebar, the page margin on each side and
+the content block between them.
+
+<!-- widget: v-margins -->
 
 ## Desktop: the content block
 

@@ -158,7 +158,7 @@ function SectionScene() {
     <div className="docs-vred__page">
       <SectionHead title="Bald fällig" count={2} action={<TextAction>Alle</TextAction>} />
       <Group label="Bald fällig">
-        <Row lead={<IconChip icon="zap" color={3} />} title="Stromrechnung" subtitle="31. Dez." value={<Amount value={-142.3} />} />
+        <Row lead={<IconChip icon="zap" color={3} />} title="Strom" subtitle="31. Dez." value={<Amount value={-142.3} />} />
         <Row lead={<IconChip icon="tv" color={6} />} title="Internet" subtitle="12. Jan." value={<Amount value={-59.9} />} />
       </Group>
       <SectionHead title="Konten" action={<TextAction>Alle</TextAction>} />
@@ -205,7 +205,7 @@ function TypeScene() {
       <LargeTitle title="Übersicht" subtitle="Dezember 2026" />
       <SectionHead title="Bald fällig" count={2} />
       <Group label="Bald fällig">
-        <Row lead={<IconChip icon="zap" color={3} />} title="Strom" subtitle="Fällig am 31. Dez." value={<Amount value={-142.3} />} />
+        <Row lead={<IconChip icon="zap" color={3} />} title="Strom" subtitle="31. Dez." value={<Amount value={-142.3} />} />
       </Group>
     </div>
   );

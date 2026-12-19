@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 // SITE_DIST serves another build (a copy kept for a before/after comparison)
 const dist = process.env.SITE_DIST ? resolve(process.env.SITE_DIST) : resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', 'dist');
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.md': 'text/markdown; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.xml': 'application/xml' };
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.md': 'text/markdown; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.avif': 'image/avif', '.png': 'image/png', '.woff2': 'font/woff2', '.xml': 'application/xml' };
 
 async function file(path) {
   try {

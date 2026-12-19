@@ -9,6 +9,19 @@ real content without scrolling past a tall header: the title, the most important
 first rows of the list are in the first view. New features go high on the page where people
 look, not into the last tile.
 
+Screenshots of the screen templates (demo data) on a phone and a desktop, light and dark:
+
+| Screen | Phone | Desktop |
+|---|---|---|
+| First start | 390 × 844, `screens/first-start-phone-light.webp` | 1440 × 900, `screens/first-start-desktop-light.webp` |
+| Form | 390 × 844, `screens/form-phone-light.webp` | 1440 × 900, `screens/form-desktop-light.webp` |
+| List and detail | 390 × 844, `screens/list-detail-phone-light.webp` | 1440 × 900, `screens/list-detail-desktop-light.webp` |
+| List with search and filter | 390 × 844, `screens/list-phone-light.webp` | 1440 × 900, `screens/list-desktop-light.webp` |
+| Overview | 390 × 844, `screens/overview-phone-light.webp` | 1440 × 900, `screens/overview-desktop-light.webp` |
+| Settings | 390 × 844, `screens/settings-phone-light.webp` | 1440 × 900, `screens/settings-desktop-light.webp` |
+
+*Takeaway:* one screen, two shapes: a tab bar and boxes 20 from the side on the phone, the same content beside a sidebar from 900.
+
 ## Breakpoints
 
 | Token | Width |
@@ -41,6 +54,22 @@ test checks them against `--ds-bp-*`. In JS read `useBreakpoint()` (or `BREAKPOI
   table) carries `data-ds-scroll-x`.
 - The phone's main actions sit in an `ActionBar` above the tab bar, never in a floating button
   over the content.
+
+## Margins at each width
+
+Measured on the list template at each breakpoint: the sidebar, the page margin on each side and
+the content block between them.
+
+| Width | Sidebar | Margin left / right | Content |
+|---|---|---|---|
+| 320 | tab bar | 20 / 20 | 280 |
+| 390 | tab bar | 20 / 20 | 350 |
+| 744 | tab bar | 32 / 32 | 680 |
+| 900 | 248 | 24 / 24 | 604 |
+| 1240 | 256 | 32 / 32 | 920 |
+| 1600 | 256 | 40 / 40 | 1264 |
+
+*Takeaway:* the page margin grows in steps with the screen and the sidebar takes a fixed width; the content block gets the rest.
 
 ## Desktop: the content block
 

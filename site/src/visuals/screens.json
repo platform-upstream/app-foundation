@@ -1,0 +1,375 @@
+{
+  "$comment": "Written by scripts/screens.mjs; images in public/screens/.",
+  "templates": [
+    {
+      "id": "first-start",
+      "title": "First start"
+    },
+    {
+      "id": "form",
+      "title": "Form"
+    },
+    {
+      "id": "list-detail",
+      "title": "List and detail"
+    },
+    {
+      "id": "list",
+      "title": "List with search and filter"
+    },
+    {
+      "id": "overview",
+      "title": "Overview"
+    },
+    {
+      "id": "settings",
+      "title": "Settings"
+    }
+  ],
+  "shots": [
+    {
+      "template": "first-start",
+      "title": "First start",
+      "device": "phone",
+      "theme": "light",
+      "width": 780,
+      "height": 1688,
+      "cssWidth": 390,
+      "cssHeight": 844,
+      "avif": 15130,
+      "webp": 29668
+    },
+    {
+      "template": "first-start",
+      "title": "First start",
+      "device": "phone",
+      "theme": "dark",
+      "width": 780,
+      "height": 1688,
+      "cssWidth": 390,
+      "cssHeight": 844,
+      "avif": 15052,
+      "webp": 28170
+    },
+    {
+      "template": "first-start",
+      "title": "First start",
+      "device": "desktop",
+      "theme": "light",
+      "width": 1920,
+      "height": 1200,
+      "cssWidth": 1440,
+      "cssHeight": 900,
+      "avif": 15737,
+      "webp": 25852
+    },
+    {
+      "template": "first-start",
+      "title": "First start",
+      "device": "desktop",
+      "theme": "dark",
+      "width": 1920,
+      "height": 1200,
+      "cssWidth": 1440,
+      "cssHeight": 900,
+      "avif": 15564,
+      "webp": 24954
+    },
+    {
+      "template": "form",
+      "title": "Form",
+      "device": "phone",
+      "theme": "light",
+      "width": 780,
+      "height": 1688,
+      "cssWidth": 390,
+      "cssHeight": 844,
+      "avif": 15854,
+      "webp": 28500
+    },
+    {
+      "template": "form",
+      "title": "Form",
+      "device": "phone",
+      "theme": "dark",
+      "width": 780,
+      "height": 1688,
+      "cssWidth": 390,
+      "cssHeight": 844,
+      "avif": 15769,
+      "webp": 27682
+    },
+    {
+      "template": "form",
+      "title": "Form",
+      "device": "desktop",
+      "theme": "light",
+      "width": 1920,
+      "height": 1200,
+      "cssWidth": 1440,
+      "cssHeight": 900,
+      "avif": 19753,
+      "webp": 31280
+    },
+    {
+      "template": "form",
+      "title": "Form",
+      "device": "desktop",
+      "theme": "dark",
+      "width": 1920,
+      "height": 1200,
+      "cssWidth": 1440,
+      "cssHeight": 900,
+      "avif": 20325,
+      "webp": 30298
+    },
+    {
+      "template": "list-detail",
+      "title": "List and detail",
+      "device": "phone",
+      "theme": "light",
+      "width": 780,
+      "height": 1688,
+      "cssWidth": 390,
+      "cssHeight": 844,
+      "avif": 15712,
+      "webp": 28840
+    },
+    {
+      "template": "list-detail",
+      "title": "List and detail",
+      "device": "phone",
+      "theme": "dark",
+      "width": 780,
+      "height": 1688,
+      "cssWidth": 390,
+      "cssHeight": 844,
+      "avif": 15118,
+      "webp": 27118
+    },
+    {
+      "template": "list-detail",
+      "title": "List and detail",
+      "device": "desktop",
+      "theme": "light",
+      "width": 1920,
+      "height": 1200,
+      "cssWidth": 1440,
+      "cssHeight": 900,
+      "avif": 23348,
+      "webp": 35832
+    },
+    {
+      "template": "list-detail",
+      "title": "List and detail",
+      "device": "desktop",
+      "theme": "dark",
+      "width": 1920,
+      "height": 1200,
+      "cssWidth": 1440,
+      "cssHeight": 900,
+      "avif": 23311,
+      "webp": 34760
+    },
+    {
+      "template": "list",
+      "title": "List with search and filter",
+      "device": "phone",
+      "theme": "light",
+      "width": 780,
+      "height": 1688,
+      "cssWidth": 390,
+      "cssHeight": 844,
+      "avif": 27279,
+      "webp": 49886
+    },
+    {
+      "template": "list",
+      "title": "List with search and filter",
+      "device": "phone",
+      "theme": "dark",
+      "width": 780,
+      "height": 1688,
+      "cssWidth": 390,
+      "cssHeight": 844,
+      "avif": 26864,
+      "webp": 47858
+    },
+    {
+      "template": "list",
+      "title": "List with search and filter",
+      "device": "desktop",
+      "theme": "light",
+      "width": 1920,
+      "height": 1200,
+      "cssWidth": 1440,
+      "cssHeight": 900,
+      "avif": 26253,
+      "webp": 40678
+    },
+    {
+      "template": "list",
+      "title": "List with search and filter",
+      "device": "desktop",
+      "theme": "dark",
+      "width": 1920,
+      "height": 1200,
+      "cssWidth": 1440,
+      "cssHeight": 900,
+      "avif": 26378,
+      "webp": 39266
+    },
+    {
+      "template": "overview",
+      "title": "Overview",
+      "device": "phone",
+      "theme": "light",
+      "width": 780,
+      "height": 1688,
+      "cssWidth": 390,
+      "cssHeight": 844,
+      "avif": 30635,
+      "webp": 56248
+    },
+    {
+      "template": "overview",
+      "title": "Overview",
+      "device": "phone",
+      "theme": "dark",
+      "width": 780,
+      "height": 1688,
+      "cssWidth": 390,
+      "cssHeight": 844,
+      "avif": 30053,
+      "webp": 53884
+    },
+    {
+      "template": "overview",
+      "title": "Overview",
+      "device": "desktop",
+      "theme": "light",
+      "width": 1920,
+      "height": 1200,
+      "cssWidth": 1440,
+      "cssHeight": 900,
+      "avif": 29262,
+      "webp": 44454
+    },
+    {
+      "template": "overview",
+      "title": "Overview",
+      "device": "desktop",
+      "theme": "dark",
+      "width": 1920,
+      "height": 1200,
+      "cssWidth": 1440,
+      "cssHeight": 900,
+      "avif": 28877,
+      "webp": 42712
+    },
+    {
+      "template": "settings",
+      "title": "Settings",
+      "device": "phone",
+      "theme": "light",
+      "width": 780,
+      "height": 1688,
+      "cssWidth": 390,
+      "cssHeight": 844,
+      "avif": 21049,
+      "webp": 39686
+    },
+    {
+      "template": "settings",
+      "title": "Settings",
+      "device": "phone",
+      "theme": "dark",
+      "width": 780,
+      "height": 1688,
+      "cssWidth": 390,
+      "cssHeight": 844,
+      "avif": 20485,
+      "webp": 37644
+    },
+    {
+      "template": "settings",
+      "title": "Settings",
+      "device": "desktop",
+      "theme": "light",
+      "width": 1920,
+      "height": 1200,
+      "cssWidth": 1440,
+      "cssHeight": 900,
+      "avif": 21220,
+      "webp": 31526
+    },
+    {
+      "template": "settings",
+      "title": "Settings",
+      "device": "desktop",
+      "theme": "dark",
+      "width": 1920,
+      "height": 1200,
+      "cssWidth": 1440,
+      "cssHeight": 900,
+      "avif": 21017,
+      "webp": 30110
+    }
+  ],
+  "margins": [
+    {
+      "width": 320,
+      "sidebar": 0,
+      "left": 20,
+      "right": 20,
+      "block": 280,
+      "title": 64,
+      "tabbar": true
+    },
+    {
+      "width": 390,
+      "sidebar": 0,
+      "left": 20,
+      "right": 20,
+      "block": 350,
+      "title": 64,
+      "tabbar": true
+    },
+    {
+      "width": 744,
+      "sidebar": 0,
+      "left": 32,
+      "right": 32,
+      "block": 680,
+      "title": 76,
+      "tabbar": true
+    },
+    {
+      "width": 900,
+      "sidebar": 248,
+      "left": 24,
+      "right": 24,
+      "block": 604,
+      "title": 272,
+      "tabbar": false
+    },
+    {
+      "width": 1240,
+      "sidebar": 256,
+      "left": 32,
+      "right": 32,
+      "block": 920,
+      "title": 288,
+      "tabbar": false
+    },
+    {
+      "width": 1600,
+      "sidebar": 256,
+      "left": 40,
+      "right": 40,
+      "block": 1264,
+      "title": 296,
+      "tabbar": false
+    }
+  ]
+}

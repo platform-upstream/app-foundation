@@ -61,7 +61,7 @@ function smallText(ok) {
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     if (!n.textContent.trim()) continue;
     const el = n.parentElement;
-    if (!el || el.closest('[aria-hidden="true"], .docs-sr, .ds-sr, script, style, template, dialog:not([open])') || el.closest(ok) || el.closest('.docs-typescale__sample')) continue;
+    if (!el || el.closest('[aria-hidden="true"], .docs-sr, .ds-sr, script, style, template, dialog:not([open])') || el.closest(ok) || el.closest('.docs-typescale__sample, .docs-vtype__sample, .docs-vfloor__sample')) continue;
     const cs = getComputedStyle(el);
     if (cs.display === 'none' || cs.visibility === 'hidden') continue;
     const r = el.getBoundingClientRect();

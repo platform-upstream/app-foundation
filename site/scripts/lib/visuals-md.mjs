@@ -6,6 +6,8 @@ import { readFileSync } from 'node:fs';
 /** The redline scenes' measures (shared with src/visuals/spacing.tsx). */
 const REDLINES = JSON.parse(readFileSync(new URL('../../src/visuals/redlines.json', import.meta.url), 'utf8'));
 const pxOf = (v) => { const m = /^calc\(([\d.]+)px \* ([\d.]+)\)$/.exec(String(v ?? '')); return m ? +m[1] * +m[2] : parseFloat(String(v ?? '')) || null; };
+let SCREENS = null;
+const screens = () => (SCREENS ??= JSON.parse(readFileSync(new URL('../../src/visuals/screens.json', import.meta.url), 'utf8')));
 const SPACE_STEPS = [0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48];
 
 const esc = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
@@ -126,6 +128,13 @@ const V = {
   'v-app-icons'(arg, { visuals: v, tokens }) {
     const ratio = tokens.index.find((t) => t.name === '--ds-ratio-logo-glyph')?.light;
     return `${table(['App', 'Field', 'Glyph colour', 'Contrast', 'Nearest app (ΔE)'], v.logos.map((l) => [l.brand, l.field, l.ink, `${l.ratio.toFixed(1)}:1`, `${l.nearest.brand} (${l.nearest.de.toFixed(0)})`]))}\n\nShown as tiles, on a phone home screen, at 16, 32, 64 and 120 px, and maskable with the safe circle. Glyph at ${Math.round(ratio * 100)} % of the tile, corner radius 22.5 %.\n\n*Takeaway:* one flat field per app in its brand core, a glyph from the same icon set; the fields stay far apart so the apps are told apart on a home screen.`;
+  },
+  'v-screens'() {
+    const s = screens();
+    return `Screenshots of the screen templates (demo data) on a phone and a desktop, light and dark:\n\n${table(['Screen', 'Phone', 'Desktop'], s.templates.map((t) => [t.title, ...['phone', 'desktop'].map((d) => { const x = s.shots.find((y) => y.template === t.id && y.device === d && y.theme === 'light'); return `${x.cssWidth} × ${x.cssHeight}, \`screens/${t.id}-${d}-light.webp\``; })]))}\n\n*Takeaway:* one screen, two shapes: a tab bar and boxes 20 from the side on the phone, the same content beside a sidebar from 900.`;
+  },
+  'v-margins'() {
+    return `${table(['Width', 'Sidebar', 'Margin left / right', 'Content'], screens().margins.map((m) => [m.width, m.sidebar || 'tab bar', `${m.left} / ${m.right}`, m.block]))}\n\n*Takeaway:* the page margin grows in steps with the screen and the sidebar takes a fixed width; the content block gets the rest.`;
   },
 };
 

@@ -5,6 +5,7 @@ import { useRouter } from '../router';
 import type { VisualTokenData } from './shared';
 import { RedlineScene, SpaceScale } from './spacing';
 import { ElevationSteps, MotionCurves, ShapePresets } from './shape';
+import { Margins, ScreenShots } from './screens';
 import { AppIcons, IconGallery, IconGrid, IconInText, IconTiles } from './icons';
 import { Numerals, TypeFloor, TypePlot } from './typography';
 import { BrandDerivation, BrandPlane, BrandSheets, ColourLadder, ColourVision, ContrastMatrix, ContrastScale, MoneyColours } from './colour';
@@ -32,6 +33,8 @@ export function VisualWidget({ id, arg }: { id: string; arg: string | null }) {
       case 'v-shape-presets': return <ShapePresets data={data} />;
       case 'v-elevation': return <ElevationSteps data={data} />;
       case 'v-motion-curves': return <MotionCurves data={data} />;
+      case 'v-screens': return <ScreenShots arg={arg} />;
+      case 'v-margins': return <Margins />;
       case 'v-icon-gallery': return <IconGallery data={data} />;
       case 'v-icon-grid': return <IconGrid data={data} />;
       case 'v-icon-text': return <IconInText data={data} />;
