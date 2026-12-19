@@ -252,7 +252,7 @@ Every class works without React; the React components render exactly that markup
 | Lists | `Group` (`foot`, `choice`: a radiogroup of `Row option`), `Row` (swipe, actions, after, more, `endAction`, `check`, `toggle`, `selected`, `option` + `disabled`, `select`, `checkButton` (`color`, `paused`, a mark without `onToggle`), `tags`, `middle`, `metaLine`, `actionsLast`), `SectionHead` (count, info, action, total, fold, `icon`, `status`, `hint`), `MonthHead`, `DayHead`, `KeyValue` (`dense`), `MediaTile` + `Shelf` + `TileGrid` | `.ds-group`, `.ds-row`, `.ds-section`, `.ds-monthhead`, `.ds-dayhead`, `.ds-kv`, `.ds-media`, `.ds-shelf`, `.ds-tilegrid` |
 | Figures | `Amount`, `StatBand` (`inline`, `loading`, figures with `href`/`onClick`/`context`/`icon`/`aside`/`action`/`wide`/`loading`), `Ticks`, `Figure` (label, inline period, value), `Spark`, `Progress`, `Hero`, `useChartPalette` (canvas charts) | `.ds-amount`, `.ds-stats`, `.ds-figure`, `.ds-spark`, `.ds-progress`, `.ds-hero` |
 | Marks | `IconChip`, `Initials`, `Avatar`, `Badge`, `Status` (`pill`), `Stamp`, `Icon`, `CalendarLead`, `PageLead` | `.ds-ichip`, `.ds-initials`, `.ds-avatar`, `.ds-badge`, `.ds-status`, `.ds-stamp`, `.ds-datelead`, `.ds-pagelead` |
-| Input | `Button` (`variant="text"`), `ButtonRow`, `ButtonLink`, `TextAction` (`wrap`), `IconButton` + `CloseButton`, `SwitchButton` (a button that switches, `role="switch"`), `Field` (`action`), `AddField` (`value`/`onChange`, `optimistic`), `Stepper`, `FieldRow`, `TextArea`, `Select` (native, `bare`), `SelectField`, `ChoiceCards` (pictures or an option `icon`; `compact` with a 12 px hint, `allowEmpty`), `ActionTiles` (one-tap entries, not a choice), `Slider`, `Disclosure` + `DisclosureGroup`, `Segment` (inline, `floating`, `stacked`, option `icon`), `ViewSwitch` (segment on a phone, text tabs beside the sidebar), `Search`, `ChipRow` (`wrap`, `single`) + `Chip`, `Tabs` | `.ds-btn`, `.ds-iconbtn`, `.ds-buttonrow`, `.ds-field`, `.ds-input`, `.ds-choices`, `.ds-fieldrow`, `.ds-segment`, `.ds-search`, `.ds-chips`, `.ds-tabs` |
+| Input | `Button` (`variant="text"`), `ButtonRow`, `ButtonLink`, `TextAction` (`wrap`), `IconButton` + `CloseButton`, `SwitchButton` (a button that switches, `role="switch"`), `Field` (`action`), `NumberField` (numbers and amounts: `decimals`, `integer`, `invalidText`), `AddField` (`value`/`onChange`, `optimistic`), `Stepper`, `FieldRow`, `TextArea`, `Select` (native, `bare`), `SelectField`, `ChoiceCards` (pictures or an option `icon`; `compact` with a 12 px hint, `allowEmpty`), `ActionTiles` (one-tap entries, not a choice), `Slider`, `Disclosure` + `DisclosureGroup`, `Segment` (inline, `floating`, `stacked`, option `icon`), `ViewSwitch` (segment on a phone, text tabs beside the sidebar), `Search`, `ChipRow` (`wrap`, `single`) + `Chip`, `Tabs` | `.ds-btn`, `.ds-iconbtn`, `.ds-buttonrow`, `.ds-field`, `.ds-input`, `.ds-choices`, `.ds-fieldrow`, `.ds-segment`, `.ds-search`, `.ds-chips`, `.ds-tabs` |
 | Overlays | `Sheet` (`foot`: buttons stacked, or a `ButtonRow`), `ListSheet` (option `hint`), `ContextMenu` (`sections` with titles, `checked` entries), `Lightbox`, `InfoTip`, `Toasts`, `ActionBar` | `.ds-sheet`, `.ds-menu`, `.ds-popover`, `.ds-toasts`, `.ds-actionbar` |
 | AI and states | `KiPlace`, `SuggestCard`, `Banner` (a standing notice), `EmptyState`, `Skeleton`, `SkeletonGroup`, `Prose` | `.ds-ki`, `.ds-suggest`, `.ds-banner`, `.ds-empty`, `.ds-skel`, `.ds-footcol` (footer content on the column's edges) |
 
@@ -444,6 +444,27 @@ Rules the components keep:
   PatternFly form guidelines (helper text with its input)
   https://v5-archive.patternfly.org/components/forms/form/design-guidelines ; Volvo input fields
   (top labels let side-by-side fields line up) https://designsystem.volvocars.com/web/components/input-fields/design/ .
+- Numbers and amounts (v1.33): `NumberField` (a number in, a number out), never `<input type="number">`.
+  A native number input drops a typed comma ("12,5" became 125 in Chromium and in WebKit de-CH, and
+  `1'234.50` became nothing, both without an error); an iPhone with region Germany types only a
+  comma. The field is text with `inputmode="decimal"` and reads every keyboard through
+  `parseNumber` (design-core): apostrophes and spaces group; with '.' and ',' the last is the
+  decimal mark; a mark that repeats groups by threes; a single mark is the decimal mark except the
+  locale's own group mark before exactly three digits (de-DE "1.234" is 1234; de-CH, grouping with
+  ’, reads "1.234" and "1,234" as 1.234). Text that is no number stays in the field with
+  `invalidText` and `aria-invalid`, it is never cut down to a number. Left, the field shows the
+  number grouped (`formatNumberInput`: at least `decimals` digits, never fewer than typed, so
+  nothing is rounded away). `Field type="number"` still works for old code: it renders the same
+  text input and hands the app `target.value` as the plain number text ("12.5", "" when it is no
+  number), as a native number input would. Apps that read numbers themselves use `parseNumber`.
+- Controls that switch themselves off while used (the stepper's − at its minimum, a busy button)
+  take `aria-disabled`, not `disabled`: a disabled button drops the focus to the page. `Button
+  busy` takes no second press (click, Enter, a form's submit) and keeps its full colour.
+- `SelectField options={…}` with `value` as the key shows the option's label; the button's name is
+  the label and the shown value, help and error are linked to it.
+- `Table onRow`: every row is a Tab stop with a focus ring, Enter and Space open it.
+- Options in a form (`Group` of rows to tick) are `Row select` (a pick: the check at the end, the
+  title stays); `Row check` is a task, its checked title is struck through.
 - Status: `Status pill` is a tinted pill in the status colour without a frame (a detail's state);
   a frame (`Stamp`) reads as a button and is only for a stamp. The pill's text is its tone mixed
   into the ink (`--ds-status-pill-mix`, 72 %), so it keeps AA (4.5:1) on the tint in every brand,

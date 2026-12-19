@@ -1425,7 +1425,7 @@
     {
       "id": "field.no-number",
       "level": "NEVER",
-      "text": "No `type=\"number\"`: it loses the decimal comma on a German iPhone. Amounts and quantities take `inputMode=\"decimal\"` and a de-CH parser that reads comma, point and apostrophe (ESLint `no-number-input`).",
+      "text": "No `type=\"number\"`: it loses the decimal comma on a German iPhone. Amounts and quantities take `NumberField`, or `inputMode=\"decimal\"` read with `parseNumber` from `design-core` (ESLint `no-number-input`). A `Field type=\"number\"` already renders as such a text field.",
       "page": "components/field",
       "url": "https://platform-upstream.github.io/app-foundation/components/field/#rule-field.no-number"
     },
@@ -2844,8 +2844,8 @@
       "id": "design/no-number-input",
       "tool": "eslint",
       "level": "error",
-      "message": "type=\"number\" loses the decimal comma on a German iPhone: use inputMode=\"decimal\" and parse de-CH (comma, point, apostrophe).",
-      "fix": "inputMode=\"decimal\" with a de-CH parser",
+      "message": "type=\"number\" loses the decimal comma on a German iPhone: use NumberField, or inputMode=\"decimal\" read with parseNumber (de-CH: comma, point, apostrophe).",
+      "fix": "NumberField (or inputMode=\"decimal\" with parseNumber)",
       "rules": [
         "field.no-number"
       ]

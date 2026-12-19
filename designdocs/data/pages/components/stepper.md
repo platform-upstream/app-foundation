@@ -116,7 +116,7 @@ export default function Example() {
 
 ### Stepper
 
-− value + on its own (out of the Slider): 44 targets, the value between them; fits a section head's action or a row's end. `text` writes the value ("3 Portionen").
+− value + on its own (out of the Slider): 44 targets, the value between them; fits a section head's action or a row's end. `text` writes the value ("3 Portionen"). At min or max the button is aria-disabled, not disabled: it keeps the focus (a disabled button drops it to the page).
 
 | Prop | Type | Default | Description |
 |---|---|---|---|

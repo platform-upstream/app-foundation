@@ -1758,7 +1758,7 @@
       "url": "https://platform-upstream.github.io/app-foundation/components/field/",
       "markdown": "https://platform-upstream.github.io/app-foundation/components/field.md",
       "group": "Inputs",
-      "summary": "A text input with its label on top, help or error under it, an optional unit and an end button; FieldRow puts fields side by side, TextArea takes longer text, AddField adds entries to a list.",
+      "summary": "A text input with its label on top, help or error under it, an optional unit and an end button; NumberField takes amounts and numbers, FieldRow puts fields side by side, TextArea takes longer text, AddField adds entries to a list.",
       "import": "import { Field } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -1795,7 +1795,7 @@
           "type": "ReactNode",
           "required": false,
           "default": null,
-          "description": "A unit inside the field's end (number fields: \"CHF\", \"%\")."
+          "description": "A unit inside the field's end (number fields: \"CHF\", \"%\"); read with the field."
         },
         {
           "name": "action",
@@ -1803,6 +1803,13 @@
           "required": false,
           "default": null,
           "description": "A button at the field's end on the same line (Add, Search): a Button size=\"compact\"."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "`type=\"number\"` only: the locale the typed text is read in (default de-CH)."
         }
       ],
       "native": "native <input> attributes",
@@ -1818,8 +1825,117 @@
       ],
       "examples": [
         "field/states",
-        "field/amount",
         "field/row"
+      ]
+    },
+    {
+      "name": "NumberField",
+      "page": "components/field",
+      "url": "https://platform-upstream.github.io/app-foundation/components/field/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/field.md",
+      "group": "Inputs",
+      "summary": "A number or amount field (Paket A, 2026-12): a text input with the decimal keypad, never the native number input. It reads de-CH and de-DE input alike, shows the number grouped once the field is left (\"12’500.50\") and keeps what is typed while it is typed. A number in, a number out.",
+      "import": "import { NumberField } from './foundation/Design.js';",
+      "source": "frontendregistry/sources/design/Design.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "number | null",
+          "required": true,
+          "default": null,
+          "description": "The number, null when the field is empty."
+        },
+        {
+          "name": "onChange",
+          "type": "(value: number | null) => void",
+          "required": true,
+          "default": null,
+          "description": "Every typed text that is a number (null when emptied); text that is no number is not passed on: the value stays the last good one and the field shows `invalidText`."
+        },
+        {
+          "name": "help",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "error",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "unit",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "action",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "decimals",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "Fraction digits shown at least once the field is left (2 for an amount: \"12’500.50\"). Typed digits beyond them stay: the field never rounds."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "default": "'de-CH'",
+          "description": "The locale the text is read and written in (default de-CH, \"1’234.50\"). Every keyboard's decimal mark is read: \"1234,50\", \"1.234,50\", \"1'234.50\" (`parseNumber`)."
+        },
+        {
+          "name": "integer",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Whole numbers only: the digit keypad, a decimal is no number."
+        },
+        {
+          "name": "invalidText",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "The error under the field while the text is no number (\"Bitte eine Zahl eingeben.\")."
+        }
+      ],
+      "native": "native <input> attributes",
+      "rules": [
+        "field.kit-only",
+        "field.no-number",
+        "field.label",
+        "field.error",
+        "field.row",
+        "field.unit",
+        "field.keyboard",
+        "field.add-optimistic"
+      ],
+      "examples": [
+        "field/amount"
       ]
     },
     {
@@ -1917,7 +2033,7 @@
       "url": "https://platform-upstream.github.io/app-foundation/components/stepper/",
       "markdown": "https://platform-upstream.github.io/app-foundation/components/stepper.md",
       "group": "Inputs",
-      "summary": "− value + on its own (out of the Slider): 44 targets, the value between them; fits a section head's action or a row's end. `text` writes the value (\"3 Portionen\").",
+      "summary": "− value + on its own (out of the Slider): 44 targets, the value between them; fits a section head's action or a row's end. `text` writes the value (\"3 Portionen\"). At min or max the button is aria-disabled, not disabled: it keeps the focus (a disabled button drops it to the page).",
       "import": "import { Stepper } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -2019,7 +2135,7 @@
       "url": "https://platform-upstream.github.io/app-foundation/components/field/",
       "markdown": "https://platform-upstream.github.io/app-foundation/components/field.md",
       "group": "Inputs",
-      "summary": "A text input with its label on top, help or error under it, an optional unit and an end button; FieldRow puts fields side by side, TextArea takes longer text, AddField adds entries to a list.",
+      "summary": "A text input with its label on top, help or error under it, an optional unit and an end button; NumberField takes amounts and numbers, FieldRow puts fields side by side, TextArea takes longer text, AddField adds entries to a list.",
       "import": "import { TextArea } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -2141,7 +2257,7 @@
       "url": "https://platform-upstream.github.io/app-foundation/components/select/",
       "markdown": "https://platform-upstream.github.io/app-foundation/components/select.md",
       "group": "Inputs",
-      "summary": "A choice that opens a list sheet: looks like a field, is a button.",
+      "summary": "A choice that opens a list sheet: looks like a field, is a button. Give `options` (the list sheet's) and `value` is the chosen key whose label shows (\"Rechnung\", never \"rechnung\"); without them `value` is what shows. The button's name is the label and the shown value (\"Art, Rechnung\"); help and error are linked to it.",
       "import": "import { SelectField } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -2188,8 +2304,29 @@
           "description": ""
         },
         {
+          "name": "options",
+          "type": "readonly { value: string; label: ReactNode }[]",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
           "name": "placeholder",
           "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
           "required": false,
           "default": null,
           "description": ""
@@ -2454,7 +2591,7 @@
       "url": "https://platform-upstream.github.io/app-foundation/components/button/",
       "markdown": "https://platform-upstream.github.io/app-foundation/components/button.md",
       "group": "Actions",
-      "summary": "Starts an action. One filled main action per region; everything else is secondary, quiet or a text button.",
+      "summary": "`busy`: a spinner, and the button takes no second press (click, Enter, a form's submit) until busy ends; it stays focusable (aria-disabled) and is not dimmed.",
       "import": "import { Button } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -2530,17 +2667,17 @@
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
         {
-          "name": "variant",
-          "type": "ButtonVariant",
-          "required": false,
-          "default": "'secondary'",
-          "description": ""
-        },
-        {
           "name": "size",
           "type": "'compact' | 'small'",
           "required": false,
           "default": null,
+          "description": ""
+        },
+        {
+          "name": "variant",
+          "type": "ButtonVariant",
+          "required": false,
+          "default": "'secondary'",
           "description": ""
         },
         {
@@ -3689,7 +3826,7 @@
       "url": "https://platform-upstream.github.io/app-foundation/components/stage/",
       "markdown": "https://platform-upstream.github.io/app-foundation/components/stage.md",
       "group": "Layout",
-      "summary": "The details of what is chosen on a stage, beside it, not modal: no scrim, no focus trap, the stage stays usable. On a phone it lies at the bottom (at most half the height, a grab line); from 900 on it floats as a card at the stage's right, --ds-inspector-width wide. Escape inside closes it. `lead`: a mark before the title (an icon chip, a symbol). Closing, the last content fades out (--ds-duration-effects) instead of vanishing. `window` (F132, F152): one panel for several stages of a page, fixed at the window's edge: on a phone above the tab bar and the footer in its stop's height from the first frame (F166; `fit`: as high as its content), the page's scroller ends above it (the stage shrinks with it, its controls stay clear); from 900 at the bottom right, as high as its content and at most half the window (F160; the stage's bars and chips at the top stay free, a long detail scrolls inside). While it is shown `<html data-ds-inspector>` and the stage controls keep clear of it (--ds-inspector-room). `rest` (F153): what the panel shows while nothing is chosen (figures, a hint); the panel then stays and `open` swaps in the details. `stops` (F153, below 900): two heights, the medium (half) and the large one; the grab line becomes a button that switches them.",
+      "summary": "The details of what is chosen on a stage, beside it, not modal: no scrim, no focus trap, the stage stays usable. On a phone it lies at the bottom (at most half the height, a grab line); from 900 on it floats as a card at the stage's right, --ds-inspector-width wide. Escape inside closes it. `lead`: a mark before the title (an icon chip, a symbol). Closing, the last content fades out (--ds-duration-effects) instead of vanishing. `window` (F132, F152): one panel for several stages of a page, fixed at the window's edge: on a phone above the tab bar and the footer in its stop's height from the first frame (F166; `fit`: as high as its content), the page's scroller ends above it (the stage shrinks with it, its controls stay clear); from 900 at the bottom right, as high as its content and at most half the window (F160; the stage's bars and chips at the top stay free, a long detail scrolls inside). While it is shown `<html data-ds-inspector>` and the stage controls keep clear of it (--ds-inspector-room). `rest` (F153): what the panel shows while nothing is chosen (figures, a hint); the panel then stays and `open` swaps in the details. `stops` (F153, below 900): two heights, the medium (half) and the large one; the grab line becomes a button that switches them. Closing with the focus inside, the focus goes back to what had it before (the chosen object).",
       "import": "import { Inspector } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -4665,7 +4802,7 @@
       "url": "https://platform-upstream.github.io/app-foundation/components/table/",
       "markdown": "https://platform-upstream.github.io/app-foundation/components/table.md",
       "group": "Lists",
-      "summary": "A table in a box (wide screens; a phone shows the same data as rows). The head stays in view while the page scrolls; a wide table scrolls sideways in its box (useTableReach).",
+      "summary": "A table in a box (wide screens; a phone shows the same data as rows). The head stays in view while the page scrolls; a wide table scrolls sideways in its box (useTableReach). With `onRow` every row is a stop of the Tab order: Enter or Space opens it as a click does.",
       "import": "import { Table } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [

@@ -103,7 +103,7 @@ async function phone({ standalone = false } = {}) {
 {
   const { context, page } = await phone();
   await page.tap('#toast');
-  const item = page.locator('.toast-region [role=status]').first();
+  const item = page.locator('.toast-region [data-toast-id]').first();
   await item.waitFor();
   const region = page.locator('.toast-region');
   assert.equal(await region.evaluate((r) => r.matches(':popover-open')), true, 'a popover in the top layer');
@@ -113,13 +113,13 @@ async function phone({ standalone = false } = {}) {
   assert.ok(navBox.y - (toastBox.y + toastBox.height) < 40, 'and right above it (no double safe area)');
   await item.getByRole('button', { name: 'Rückgängig' }).tap();
   assert.equal(await page.evaluate(() => window.undone), 1);
-  assert.equal(await page.locator('.toast-region [role=status]').count(), 0, 'undo dismissed it');
+  assert.equal(await page.locator('.toast-region [data-toast-id]').count(), 0, 'undo dismissed it');
 
   // Inside an open sheet the toast moves into the dialog, so its button is not inert.
   await page.tap('#open');
   await page.getByTestId('Erstes').waitFor();
   await page.tap('#toast-in-sheet');
-  await page.locator('.toast-region [role=status]').first().waitFor();
+  await page.locator('.toast-region [data-toast-id]').first().waitFor();
   assert.equal(await page.locator('.toast-region').evaluate((r) => r.parentElement?.tagName), 'DIALOG');
   await page.locator('.toast-region button').tap();
   assert.equal(await page.evaluate(() => window.undone), 2, 'undo pressable above a modal sheet');

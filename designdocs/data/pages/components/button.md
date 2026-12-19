@@ -152,6 +152,8 @@ export default function Example() {
 
 ### Button
 
+`busy`: a spinner, and the button takes no second press (click, Enter, a form's submit) until busy ends; it stays focusable (aria-disabled) and is not dimmed.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `variant` | `ButtonVariant` | `'secondary'` |  |
@@ -167,8 +169,8 @@ Also takes the native <button> attributes.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `variant` | `ButtonVariant` | `'secondary'` |  |
 | `size` | `'compact' \| 'small'` |  |  |
+| `variant` | `ButtonVariant` | `'secondary'` |  |
 | `block` | `boolean` |  |  |
 | `icon` | `IconLike` |  |  |
 

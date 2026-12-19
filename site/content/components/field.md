@@ -1,8 +1,8 @@
 ---
 title: Field
 group: Inputs
-summary: A text input with its label on top, help or error under it, an optional unit and an end button; FieldRow puts fields side by side, TextArea takes longer text, AddField adds entries to a list.
-components: [Field, FieldRow, TextArea, AddField]
+summary: A text input with its label on top, help or error under it, an optional unit and an end button; NumberField takes amounts and numbers, FieldRow puts fields side by side, TextArea takes longer text, AddField adds entries to a list.
+components: [Field, NumberField, FieldRow, TextArea, AddField]
 classes: [.ds-field, .ds-fieldrow, .ds-input]
 related: [components/select, components/stepper, components/slider, components/search, components/button, patterns/forms, content/numbers]
 ---
@@ -10,12 +10,16 @@ related: [components/select, components/stepper, components/slider, components/s
 A `Field` is a native `<input>` in the field frame: the label above, the input as high as a button
 (`--ds-control-lg`), then a help text or an error. `unit` sits inside the field's end, `action`
 puts a compact button on the same line. `TextArea` is the same frame around a `<textarea>`.
+`NumberField` is a `Field` for amounts and numbers: text with `inputMode="decimal"`, read with
+`parseNumber` (de-CH: comma, point, apostrophe; never a separator dropped in silence), shown in
+de-CH on blur with at least `decimals` places; text it cannot read stays with `invalidText`.
 
 <!-- example: field/states -->
 
 ## When to use
 
-- Short text a person types: a name, a mail address, an IBAN, a date, an amount.
+- Short text a person types: a name, a mail address, an IBAN, a date.
+- An amount or a number (CHF, %, kg): `NumberField` with `value: number | null` and `decimals`.
 - Fields side by side (amount and date, first and last name): `FieldRow`. On a phone they stand one under the other; from `--ds-fieldrow-min` (220) a field they share a line and their top edge.
 - Longer text (a note, a description): `TextArea` with `rows`.
 - Adding entries to a list one by one (a shopping item, a tag): `AddField`. Enter or the button adds the trimmed text and empties the field.
@@ -33,7 +37,7 @@ puts a compact button on the same line. `TextArea` is the same frame around a `<
 ## Rules
 
 - MUST `field.kit-only` Text inputs are `Field`, `TextArea`, `AddField`, `Search`, `Slider` or `Stepper`; never a raw `<input>` or `<textarea>` (ESLint `no-raw-input`, `no-raw-textarea`).
-- NEVER `field.no-number` No `type="number"`: it loses the decimal comma on a German iPhone. Amounts and quantities take `inputMode="decimal"` and a de-CH parser that reads comma, point and apostrophe (ESLint `no-number-input`).
+- NEVER `field.no-number` No `type="number"`: it loses the decimal comma on a German iPhone. Amounts and quantities take `NumberField`, or `inputMode="decimal"` read with `parseNumber` from `design-core` (ESLint `no-number-input`). A `Field type="number"` already renders as such a text field.
 - MUST `field.label` Every field has a visible `label`; a placeholder only shows an example ("z. B. Stromrechnung"), never the label or an instruction.
 - MUST `field.error` A wrong value shows `error` under the field with what to do ("Die Prüfziffer stimmt nicht."); the field gets `aria-invalid` and the error replaces the help.
 - MUST `field.row` Fields side by side stand in a `FieldRow`, never in an own flex box or grid.

@@ -1,3 +1,71 @@
+# Migrating to v1.33.0
+
+"Paket A" of the controls review (2026-12-19): the fixes that do not wait for a library choice.
+Registry modules `design` and `toast`: after the pin bump `go tool frontend-registry sync`. No Go
+change, no npm package. Lab test `examples/design-lab/e2e/v131.spec.ts`; the parser's cases in
+`frontendregistry/testdata/design_test.mjs`.
+
+**Breaking against v1.30.x** (an app that only bumps the pin meets these):
+
+- Toasts (`toast` module, `ToastRegion`, the design module's `Toasts`): a toast's element no longer
+  carries `role="status"`/`"alert"` and `aria-atomic`; it has `data-role` instead. The region holds
+  two live regions that stay mounted (`.toast-live`, `role="status"` and `role="alert"`, visually
+  hidden by toast.css) and the new toast's words are written into them: a live region inserted
+  with its text was often not read by VoiceOver in Safari, and the region rendered anew on a
+  modal's open or close read its toasts twice. The region's element is made once and moved
+  between the page and the topmost modal (`toastRegion(…, { followModals: true })`). A test that
+  finds a toast by `.toast-region [role=status]` uses `[data-toast-id]` (or the text); an app CSS
+  rule on `.toast-region > [role=…]` uses `[data-role=…]`; `.toast-region > *` now also matches the
+  two live regions (hidden; they are `position: absolute`, no flex item).
+- `Field type="number"` renders `type="text"` with `inputmode="decimal"` (the app's `inputMode`
+  wins). The app's `onChange`/`onBlur`/`onInput` get `e.target.value` as the plain number text
+  ("1234.5" for "1'234.50", "1234,50" or "1.234,50"; "" when the text is no number), as a native
+  number input gives it; the field keeps the typed text. `min`, `max` and `step` are no longer on
+  the element (no browser check, no spinner, no wheel). Better: `NumberField` (below).
+- `SelectField`: a placeholder shows in the muted text colour. The button is named by
+  `aria-labelledby` (label and shown value).
+- The `Stepper`'s and the slider stepper's −/+ at min/max are `aria-disabled` (still dimmed) and
+  keep the focus; `disabled` only when the whole control is.
+- `Button busy` is `aria-disabled` and ignores clicks (a form's submit too) until busy ends; it is
+  not dimmed.
+- On a phone (below 744) a full-width `Segment`'s options are equally wide where their words fit
+  (iOS); a longer one keeps its words and the others share the rest (its label no longer shrinks to
+  an ellipsis; a segment too narrow for its words is still a `ds-segment-cut` finding). Screenshots
+  of segments change.
+- `StatBand`: in a band below `--ds-cq-stats` (two figures a row) a figure's `action` stands under
+  the figure on its text edge (it covered the label "Fehler" at 390).
+- The field's unit (`unit`) is no longer `aria-hidden`: it has an id in the input's
+  `aria-describedby` (also the app's own `aria-describedby` is kept, added to the module's).
+
+New:
+
+- `NumberField` (Design.tsx): `value: number | null`, `onChange(number | null)`, `decimals`
+  (shown at least, never rounded: 12500.5 with `decimals={2}` is "12’500.50"), `locale` (default
+  de-CH), `integer`, `invalidText`, `unit`, `action`, the field frame. Text that is no number keeps
+  the value at the last good one and shows `invalidText` with `aria-invalid`.
+- `parseNumber(text, locale?)`, `formatNumberInput(value, { locale, decimals })` and
+  `numberMarks(locale)` in design-core.ts, for an app's own number reading: "1’234.50",
+  "1'234.50", "1234,50", "1.234,50", "1,234.50", "−84.60", "12.–", "CHF 120", "15 %"; `undefined`
+  for an empty text or one that is no number (never a mark dropped: "1.23.4" is no number). A
+  single mark is the decimal mark except the locale's own group mark before exactly three digits
+  (de-DE "1.234" = 1234; de-CH "1.234" = 1.234).
+- `SelectField options` (the list sheet's options): `value` is then the key and its label shows;
+  `id`, `disabled`.
+- `ChoiceCards`: a line icon given as `art` (`art={<Icon name="timer" />}`) is drawn as `icon`
+  (it filled the 75 pt square).
+- `Table onRow`: rows are Tab stops (focus ring), Enter or Space opens.
+- `InfoTip`: the button is the popover's invoker (`popoverTarget`): a second tap closes it (it
+  opened again).
+- `Lightbox` keeps `onClose` in a ref: an inline handler no longer closes, refocuses and reopens it
+  on every render of the parent.
+- `Inspector`: closing it with the focus inside gives the focus back to what had it before.
+- Toasts: a finger on a toast (touch, pen) holds the timers like a mouse over it, until the next
+  press outside the toasts: an Undo stays reachable on a phone.
+
+App side (no module change needed, only when you use them): forms whose options are `Row check`
+(struck through when checked, it is a task) use `Row select` or `toggle`; an app with
+`<input type="number">` of its own moves to `NumberField` or reads with `parseNumber`.
+
 # Migrating to v1.32.0
 
 - New registry module `keyboard` (soft keyboard, no React), required by `pwa-shell` and `sheet`:

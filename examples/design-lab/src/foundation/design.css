@@ -857,10 +857,13 @@
   /* On a phone the options share the width: little side padding, so "Übersicht" fits four to a 375 row */
   /* A phone: options size closer to their words (no "Übersi…" at 375), the outer text keeps 8 to the box */
   @media (width < 744px) {
-    /* Widths by the words (the extra room shared evenly): "Gesamt" keeps its room beside "Plan"
-       at 320 with larger text; Segment measures the chosen option for the thumb. A small (inline)
-       switch keeps equal options: "1 M", "1 J" stay 44 wide targets */
-    .ds-segment:not(.ds-segment--inline, .ds-segment--sm) { grid-auto-columns: auto; }
+    /* Equal options as on iOS where the words fit ("Hell", "Dunkel", "System" a third each); an
+       option whose words need more keeps them ("Gesamt" beside "Plan" at 320 with larger text) and
+       the others share the rest evenly. Segment measures the chosen option for the thumb. A small
+       (inline) switch keeps equal options: "1 M", "1 J" stay 44 wide targets */
+    .ds-segment:not(.ds-segment--inline, .ds-segment--sm) { grid-auto-columns: 1fr; }
+    .ds-segment:not(.ds-segment--inline, .ds-segment--sm) > .ds-segment__option { min-width: min-content; }
+    .ds-segment:not(.ds-segment--inline, .ds-segment--sm) .ds-segment__label { min-width: max-content; }
     .ds-segment__option { padding-inline: var(--ds-space-4); }
     .ds-segment__option:nth-child(1 of .ds-segment__option) { padding-inline-start: calc(var(--ds-space-8) - var(--ds-segment-inset)); }
     .ds-segment__option:nth-last-child(1 of .ds-segment__option) { padding-inline-end: calc(var(--ds-space-8) - var(--ds-segment-inset)); }
@@ -918,6 +921,7 @@
   /* Select as a sheet list: a button that looks like the field, with a chevron */
   .ds-field__select { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-space-8); cursor: pointer; }
   .ds-field__select > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ds-field__select > [data-placeholder] { color: var(--ds-color-text-muted); }
   .ds-field__select .ds-i { width: var(--ds-icon-sm); height: var(--ds-icon-sm); color: var(--ds-color-text-muted); }
   /* Slider: track 4, thumb 28, the filled part in the app colour (--ds-range 0..1 set by Slider) */
   /* Number fields without the desktop spin buttons (iOS has none; the unit sits at the end). */
@@ -942,7 +946,7 @@
   .ds-slider-field__row { display: flex; align-items: flex-start; gap: var(--ds-space-8); }
   .ds-slider-field__track { flex: 1; min-width: 0; }
   .ds-slider-field__step { flex: none; display: grid; place-items: center; width: var(--ds-target); height: var(--ds-target); padding: var(--ds-space-0); border: 0; border-radius: var(--ds-radius-full); background: var(--ds-color-bg-fill); color: var(--ds-color-text); cursor: pointer; }
-  .ds-slider-field__step:disabled { color: var(--ds-color-text-subtle); cursor: default; }
+  .ds-slider-field__step:is(:disabled, [aria-disabled='true']) { color: var(--ds-color-text-subtle); cursor: default; }
   .ds-slider-field__step .ds-i { width: var(--ds-size-18); height: var(--ds-size-18); }
   .ds-slider { --ds-fill-to: calc(var(--ds-slider-thumb) / 2 + (100% - var(--ds-slider-thumb)) * var(--ds-range, 0)); position: relative; height: var(--ds-target); outline: none; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
   .ds-slider__track { position: absolute; inset-inline: var(--ds-space-0); top: 50%; height: var(--ds-slider-track); translate: 0 -50%; border-radius: var(--ds-radius-full); background: var(--ds-color-bg-fill); overflow: hidden; }
@@ -983,6 +987,8 @@
   .ds-btn--danger { background: var(--ds-color-negative-soft); color: var(--ds-color-text-negative); }
     .ds-btn:active { transform: scale(var(--ds-press-scale)); }
   .ds-btn:is([disabled], [aria-disabled='true']) { opacity: var(--ds-ratio-disabled); pointer-events: none; }
+  /* Busy (aria-disabled against a second press) keeps its full colour: it works, it is not off */
+  .ds-btn[aria-busy='true']:not([disabled]) { opacity: 1; }
   .ds-btn[aria-busy='true'] { pointer-events: none; }
   .ds-actions { display: grid; gap: var(--ds-action-gap); }
   .ds-actions--row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-action-gap); }
@@ -1174,6 +1180,7 @@
   .ds-table tr[data-clickable] > td:last-child::after { right: var(--ds-hover-inset); border-radius: 0 var(--ds-radius-hover) var(--ds-radius-hover) 0; }
   .ds-table tr[data-clickable] > td:only-child::after { border-radius: var(--ds-radius-hover); }
   .ds-table tr[data-clickable]:active > td::after { background: var(--ds-color-bg-pressed); }
+  .ds-table tr[data-clickable]:focus-visible { outline: var(--ds-border-2) solid var(--ds-color-focus); outline-offset: calc(-1 * var(--ds-border-2)); }
 
   /* ================= Kit page ================= */
   .ds-kit__h { margin: var(--ds-space-24) var(--ds-space-0) var(--ds-space-8); font-size: var(--ds-type-14); font-weight: var(--ds-weight-semibold); color: var(--ds-color-text-muted); }
@@ -1658,6 +1665,9 @@
     /* Up to three plain figures share one row (one with a chart or an action needs its half) */
     .ds-stats:not(.ds-stats--inline, :has(> .ds-stat[data-side])) > .ds-stat:first-child:nth-last-child(-n + 3),
     .ds-stats:not(.ds-stats--inline, :has(> .ds-stat[data-side])) > .ds-stat:first-child:nth-last-child(-n + 3) ~ .ds-stat { flex-basis: var(--ds-size-0); }
+    /* A half column has no room for a button beside the value and its label (it covered "Fehler"
+       at 390): the action goes under the figure, on its text edge */
+    .ds-stats:not(.ds-stats--inline) .ds-stat__action { grid-row: auto; grid-column: 1 / -1; justify-self: start; margin-top: var(--ds-space-8); }
   }
   /* The value's own box (its width is measured against the column); wraps only at the smallest size */
   .ds-stat__num { display: inline-flex; align-items: baseline; white-space: nowrap; }

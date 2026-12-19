@@ -1,8 +1,8 @@
 // React rendering of the toast store (app-foundation registry module `toast`). Registry-owned: do
 // not edit in an application. Unstyled: the app gives the classes and, if it likes, the markup.
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { getToasts, subscribeToasts, toastRegion, watchTopModal, type Toast } from './toast.js';
+import { getToasts, subscribeToasts, toastRegion, type Toast } from './toast.js';
 
 /** The toasts on screen, oldest first. */
 export function useToasts(): readonly Toast[] {
@@ -12,7 +12,8 @@ export function useToasts(): readonly Toast[] {
 export interface ToastRegionProps {
   /** Classes for the region, e.g. its desktop placement (toast.css puts it above the nav). */
   className?: string;
-  /** Classes for each toast's element, which carries role status/alert and data-tone. */
+  /** Classes for each toast's element, which carries data-tone and data-role (status or alert; the
+   *  live role itself is on the region's two live regions). */
   toastClassName?: string;
   /** The region's accessible name, the app's copy (e.g. "Notifications"); it makes the region a labelled landmark (role region). */
   label?: string;
@@ -29,26 +30,43 @@ function finiteAnimations(element: Element): Animation[] {
 /**
  * Mount once, anywhere (outside <AppShell> is fine): it renders into the top layer above the nav,
  * and into the topmost open modal dialog while there is one, so its buttons stay pressable.
+ *
+ * Screen readers hear a toast from two live regions that stay mounted (polite and assertive): the
+ * new toast's words are written into them, the visible toasts carry no live role. A live region
+ * inserted together with its text is often not read (VoiceOver in Safari), and a region that was
+ * rendered anew on a modal's open or close read its toasts twice. The region's element is made
+ * once and moved between the page and the topmost modal (`toastRegion`), never re-rendered.
  */
 export function ToastRegion({ className, toastClassName, label, children }: ToastRegionProps) {
   const toasts = useToasts();
-  const [host, setHost] = useState<HTMLElement | null>(null);
-  const region = useRef<HTMLDivElement>(null);
+  const [element] = useState<HTMLDivElement | null>(() => (typeof document === 'undefined' ? null : document.createElement('div')));
+  const region = useRef<HTMLDivElement | null>(element);
   // A dismissed toast stays as long as an animation the app gives `[data-leaving]` runs (a fade
-  // out); without one it goes at once. It is inert and without its role meanwhile.
+  // out); without one it goes at once. It is inert meanwhile.
   const [shown, setShown] = useState(toasts);
   const [leaving, setLeaving] = useState<readonly Toast[]>([]);
+  // What the live regions say: the newest toast of each politeness (a new node per toast, so the
+  // same words twice are read twice)
+  const said = useRef(0);
+  const [spoken, setSpoken] = useState<{ status?: Toast; alert?: Toast }>({});
   if (shown !== toasts) {
     const gone = shown.filter((old) => !toasts.some((now) => now.id === old.id));
     setShown(toasts);
     if (gone.length) setLeaving((current) => [...current, ...gone]);
+    const fresh = toasts.filter((t) => t.id > said.current);
+    if (fresh.length) {
+      said.current = Math.max(...fresh.map((t) => t.id));
+      const next = { ...spoken };
+      for (const t of fresh) next[t.role] = t;
+      setSpoken(next);
+    }
   }
   useEffect(() => {
     if (!leaving.length || !region.current) return;
     let live = true;
     for (const toast of leaving) {
-      const element = region.current.querySelector(`[data-toast-id="${toast.id}"]`);
-      const runs = element ? finiteAnimations(element) : [];
+      const el = region.current.querySelector(`[data-toast-id="${toast.id}"]`);
+      const runs = el ? finiteAnimations(el) : [];
       const drop = () => {
         if (live) setLeaving((current) => current.filter((other) => other.id !== toast.id));
       };
@@ -61,22 +79,31 @@ export function ToastRegion({ className, toastClassName, label, children }: Toas
   }, [leaving]);
   const all = [...toasts, ...leaving].sort((a, b) => a.id - b.id);
 
-  useEffect(() => watchTopModal((dialog) => setHost(dialog ?? document.body)), []);
-  useEffect(() => {
-    const element = region.current;
+  // The element's own attributes (React renders only into it)
+  useLayoutEffect(() => {
     if (!element) return;
-    return toastRegion(element, { followModals: false });
-  }, [host]);
-
-  if (!host) return null;
-  return createPortal(
+    element.className = ['toast-region', className].filter(Boolean).join(' ');
     // A name needs a role: aria-label on a plain div is prohibited (axe aria-prohibited-attr).
-    <div ref={region} className={['toast-region', className].filter(Boolean).join(' ')} role={label ? 'region' : undefined} aria-label={label}>
+    if (label) { element.setAttribute('role', 'region'); element.setAttribute('aria-label', label); }
+    else { element.removeAttribute('role'); element.removeAttribute('aria-label'); }
+  }, [element, className, label]);
+  useLayoutEffect(() => {
+    if (!element) return;
+    document.body.append(element);
+    const unwire = toastRegion(element, { followModals: true });
+    return () => { unwire(); element.remove(); };
+  }, [element]);
+
+  if (!element) return null;
+  return createPortal(
+    <>
+      <div className="toast-live" role="status" aria-atomic="true">{spoken.status && <p key={spoken.status.id}>{line(spoken.status)}</p>}</div>
+      <div className="toast-live" role="alert" aria-atomic="true">{spoken.alert && <p key={spoken.alert.id}>{line(spoken.alert)}</p>}</div>
       {all.map((toast) => {
         const gone = !toasts.includes(toast);
         return (
-        <div key={toast.id} role={gone ? undefined : toast.role} aria-atomic={gone ? undefined : true} aria-hidden={gone || undefined} inert={gone || undefined}
-          data-tone={toast.tone} data-toast-id={toast.id} data-leaving={gone ? '' : undefined} className={toastClassName}>
+        <div key={toast.id} aria-hidden={gone || undefined} inert={gone || undefined}
+          data-tone={toast.tone} data-toast-id={toast.id} data-role={toast.role} data-leaving={gone ? '' : undefined} className={toastClassName}>
           {children ? (
             children(toast)
           ) : (
@@ -93,7 +120,12 @@ export function ToastRegion({ className, toastClassName, label, children }: Toas
         </div>
         );
       })}
-    </div>,
-    host,
+    </>,
+    element,
   );
+}
+
+/** A toast's words for the live region: its text and detail (the action is a button beside it). */
+function line(toast: Toast): string {
+  return toast.detail ? `${toast.text}. ${toast.detail}` : toast.text;
 }

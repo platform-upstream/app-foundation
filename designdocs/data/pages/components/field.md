@@ -1,15 +1,18 @@
 # Field
 
-> A text input with its label on top, help or error under it, an optional unit and an end button; FieldRow puts fields side by side, TextArea takes longer text, AddField adds entries to a list.
+> A text input with its label on top, help or error under it, an optional unit and an end button; NumberField takes amounts and numbers, FieldRow puts fields side by side, TextArea takes longer text, AddField adds entries to a list.
 
 Source: https://platform-upstream.github.io/app-foundation/components/field/
 
 ```tsx
-import { Field, FieldRow, TextArea, AddField } from './foundation/Design.js';
+import { Field, NumberField, FieldRow, TextArea, AddField } from './foundation/Design.js';
 ```
 A `Field` is a native `<input>` in the field frame: the label above, the input as high as a button
 (`--ds-control-lg`), then a help text or an error. `unit` sits inside the field's end, `action`
 puts a compact button on the same line. `TextArea` is the same frame around a `<textarea>`.
+`NumberField` is a `Field` for amounts and numbers: text with `inputMode="decimal"`, read with
+`parseNumber` (de-CH: comma, point, apostrophe; never a separator dropped in silence), shown in
+de-CH on blur with at least `decimals` places; text it cannot read stays with `invalidText`.
 
 **Example: Label, help, error and end button.** Help under the field; an error replaces it and marks the field invalid. action puts a compact button on the field's line.
 
@@ -32,7 +35,8 @@ export default function Example() {
 
 ## When to use
 
-- Short text a person types: a name, a mail address, an IBAN, a date, an amount.
+- Short text a person types: a name, a mail address, an IBAN, a date.
+- An amount or a number (CHF, %, kg): `NumberField` with `value: number | null` and `decimals`.
 - Fields side by side (amount and date, first and last name): `FieldRow`. On a phone they stand one under the other; from `--ds-fieldrow-min` (220) a field they share a line and their top edge.
 - Longer text (a note, a description): `TextArea` with `rows`.
 - Adding entries to a list one by one (a shopping item, a tag): `AddField`. Enter or the button adds the trimmed text and empties the field.
@@ -45,35 +49,22 @@ export default function Example() {
 - Searching or filtering a list: `Search`.
 - An on/off answer: `Row toggle` or `SwitchButton`; one of a few answers: `Segment` or `Group choice`.
 
-**Example: Amount with a de-CH parser.** inputMode="decimal" and a unit; the app reads comma, point and apostrophe and shows the amount in de-CH.
+**Example: Amount with NumberField.** A number in, a number out: "1’240,50", "1'240.50" and "1240.5" read alike; on blur the field shows 1’240.50.
 
 ```tsx
 import { useState } from 'react';
-import { Field } from './foundation/Design.js';
-
-/** "1’240,50", "1'240.50", "1240.5" → 1240.5; anything else → null. */
-function parseAmount(text: string): number | null {
-  const clean = text.replace(/[’'\s]/g, '').replace(',', '.');
-  if (!/^-?\d+(\.\d{0,2})?$/.test(clean)) return null;
-  return Number(clean);
-}
-
-const chf = new Intl.NumberFormat('de-CH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+import { NumberField } from './foundation/Design.js';
 
 export default function Example() {
-  const [text, setText] = useState('1’240.50');
-  const value = parseAmount(text);
-  const error = text !== '' && value == null ? 'Bitte einen Betrag wie 1240.50 angeben.' : undefined;
+  const [amount, setAmount] = useState<number | null>(1240.5);
   return (
-    <Field
+    <NumberField
       label="Betrag"
       unit="CHF"
-      inputMode="decimal"
-      value={text}
-      onChange={(e) => setText(e.target.value)}
-      onBlur={() => { if (value != null) setText(chf.format(value)); }}
-      error={error}
-      help="Komma oder Punkt als Dezimalzeichen."
+      decimals={2}
+      value={amount}
+      onChange={setAmount}
+      invalidText="Bitte einen Betrag wie 1’240.50 angeben."
     />
   );
 }
@@ -82,7 +73,7 @@ export default function Example() {
 ## Rules
 
 - MUST `field.kit-only` Text inputs are `Field`, `TextArea`, `AddField`, `Search`, `Slider` or `Stepper`; never a raw `<input>` or `<textarea>` (ESLint `no-raw-input`, `no-raw-textarea`).
-- NEVER `field.no-number` No `type="number"`: it loses the decimal comma on a German iPhone. Amounts and quantities take `inputMode="decimal"` and a de-CH parser that reads comma, point and apostrophe (ESLint `no-number-input`).
+- NEVER `field.no-number` No `type="number"`: it loses the decimal comma on a German iPhone. Amounts and quantities take `NumberField`, or `inputMode="decimal"` read with `parseNumber` from `design-core` (ESLint `no-number-input`). A `Field type="number"` already renders as such a text field.
 - MUST `field.label` Every field has a visible `label`; a placeholder only shows an example ("z. B. Stromrechnung"), never the label or an instruction.
 - MUST `field.error` A wrong value shows `error` under the field with what to do ("Die Prüfziffer stimmt nicht."); the field gets `aria-invalid` and the error replaces the help.
 - MUST `field.row` Fields side by side stand in a `FieldRow`, never in an own flex box or grid.
@@ -185,8 +176,30 @@ export default function Example() {
 | `help` | `ReactNode` |  |  |
 | `error` | `ReactNode` |  |  |
 | `className` | `string` |  |  |
-| `unit` | `ReactNode` |  | A unit inside the field's end (number fields: "CHF", "%"). |
+| `unit` | `ReactNode` |  | A unit inside the field's end (number fields: "CHF", "%"); read with the field. |
 | `action` | `ReactNode` |  | A button at the field's end on the same line (Add, Search): a Button size="compact". |
+| `locale` | `string` |  | `type="number"` only: the locale the typed text is read in (default de-CH). |
+
+Also takes the native <input> attributes.
+
+### NumberField
+
+A number or amount field (Paket A, 2026-12): a text input with the decimal keypad, never the native number input. It reads de-CH and de-DE input alike, shows the number grouped once the field is left ("12’500.50") and keeps what is typed while it is typed. A number in, a number out.
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `label` (required) | `ReactNode` |  |  |
+| `value` (required) | `number \| null` |  | The number, null when the field is empty. |
+| `onChange` (required) | `(value: number \| null) => void` |  | Every typed text that is a number (null when emptied); text that is no number is not passed on: the value stays the last good one and the field shows `invalidText`. |
+| `help` | `ReactNode` |  |  |
+| `error` | `ReactNode` |  |  |
+| `className` | `string` |  |  |
+| `unit` | `ReactNode` |  |  |
+| `action` | `ReactNode` |  |  |
+| `decimals` | `number` | `0` | Fraction digits shown at least once the field is left (2 for an amount: "12’500.50"). Typed digits beyond them stay: the field never rounds. |
+| `locale` | `string` | `'de-CH'` | The locale the text is read and written in (default de-CH, "1’234.50"). Every keyboard's decimal mark is read: "1234,50", "1.234,50", "1'234.50" (`parseNumber`). |
+| `integer` | `boolean` |  | Whole numbers only: the digit keypad, a decimal is no number. |
+| `invalidText` | `ReactNode` |  | The error under the field while the text is no number ("Bitte eine Zahl eingeben."). |
 
 Also takes the native <input> attributes.
 

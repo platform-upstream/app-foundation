@@ -187,7 +187,8 @@ function isModal(dialog: HTMLDialogElement): boolean {
  * frame's stacking contexts), placed by toast.css above the nav. While a modal dialog is open the
  * element moves into the topmost one, or its buttons would be inert, and back to where it was when
  * the dialog closes (`followModals: false` when a renderer such as ToastRegion moves it itself).
- * The timers pause while a mouse is over it, focus is inside or the page is hidden. Returns the
+ * The timers pause while a mouse is over it, a finger pressed it (until a press elsewhere), focus
+ * is inside or the page is hidden. Returns the
  * function that unwires it.
  */
 export function toastRegion(region: HTMLElement, { followModals = true }: { followModals?: boolean } = {}): () => void {
@@ -213,7 +214,17 @@ export function toastRegion(region: HTMLElement, { followModals = true }: { foll
 
   let hovered = false;
   let focused = false;
-  const update = () => pauseToasts(hovered || focused || document.visibilityState === 'hidden');
+  // A finger on a toast (touch, pen) holds the timers as a mouse over it does, until the next press
+  // outside the toasts or until they are gone: an Undo read on a phone stays reachable (WCAG 2.2.1)
+  let touched = false;
+  const update = () => pauseToasts(hovered || focused || touched || document.visibilityState === 'hidden');
+  const press = (event: PointerEvent) => {
+    if (event.pointerType === 'mouse') return;
+    const inside = event.target instanceof Node && region.contains(event.target);
+    if (inside === touched) return;
+    touched = inside;
+    update();
+  };
   const enter = (event: PointerEvent) => {
     if (event.pointerType !== 'mouse') return;
     hovered = true;
@@ -243,6 +254,7 @@ export function toastRegion(region: HTMLElement, { followModals = true }: { foll
     event.preventDefault();
   };
   region.addEventListener('mousedown', keepFocus);
+  document.addEventListener('pointerdown', press, true);
   region.addEventListener('pointerenter', enter);
   region.addEventListener('pointerleave', leave);
   region.addEventListener('focusin', focusIn);
@@ -250,8 +262,8 @@ export function toastRegion(region: HTMLElement, { followModals = true }: { foll
   document.addEventListener('visibilitychange', update);
   // The last toast gone under the mouse: pointerleave may never come, so let a new one run.
   const unsubscribe = subscribeToasts(() => {
-    if (!getToasts().length && hovered) {
-      hovered = false;
+    if (!getToasts().length && (hovered || touched)) {
+      hovered = touched = false;
       update();
     }
   });
@@ -260,12 +272,13 @@ export function toastRegion(region: HTMLElement, { followModals = true }: { foll
     unsubscribe();
     unwatch();
     region.removeEventListener('mousedown', keepFocus);
+    document.removeEventListener('pointerdown', press, true);
     region.removeEventListener('pointerenter', enter);
     region.removeEventListener('pointerleave', leave);
     region.removeEventListener('focusin', focusIn);
     region.removeEventListener('focusout', focusOut);
     document.removeEventListener('visibilitychange', update);
-    hovered = focused = false;
+    hovered = focused = touched = false;
     update();
     if (popover && region.matches(':popover-open')) region.hidePopover();
   };

@@ -13,7 +13,7 @@ import { toast } from '../foundation/toast.js';
 import {
   Group, Row, SectionHead, KiPlace, IconChip, Button, TextAction, Segment, Field, TextArea, SelectField, Slider, Sheet, ListSheet,
   EmptyState, SkeletonGroup, ContextMenu, InfoTip, Status, Stamp, KeyValue, ChipRow, Chip, useBreakpoint, FieldRow, ButtonRow, ActionBar, Tabs, IN_PAGE_SWITCH,
-  Select, ChoiceCards, Banner, IconButton, LogoLead, Trend, Amount,
+  Select, ChoiceCards, Banner, IconButton, LogoLead, Trend, Amount, NumberField,
 } from '../foundation/Design.js';
 import { PageFooter } from '../foundation/DesignShell.js';
 import { viewTransition } from '../foundation/motion.js';
@@ -37,7 +37,7 @@ const CATEGORIES = [
  *  on save. The footer bar holds the save button (nav and footer step aside for the keyboard). */
 export function FormScreen() {
   const [name, setName] = useState('');
-  const [amount, setAmount] = useState('84.60');
+  const [amount, setAmount] = useState<number | null>(84.6);
   const [mail, setMail] = useState('');
   const [note, setNote] = useState('');
   const [date, setDate] = useState('06.12.2026');
@@ -84,7 +84,7 @@ export function FormScreen() {
           own grid line, so a help text under one field moves nothing beside it */}
       <FieldRow>
         <Field label="Name" value={name} onChange={(e) => setName(e.target.value)} placeholder="z. B. Stromrechnung" error={nameError} autoComplete="off" enterKeyHint="next" />
-        <Field label="Betrag" type="number" value={amount} onChange={(e) => setAmount(e.target.value)} unit="CHF" help="Mit Punkt als Dezimalzeichen." />
+        <NumberField label="Betrag" value={amount} onChange={setAmount} decimals={2} unit="CHF" invalidText="Bitte einen Betrag eingeben, z. B. 84.60." />
       </FieldRow>
       <FieldRow>
         <Field label="Mail für die Quittung" type="email" value={mail} onChange={(e) => setMail(e.target.value)} placeholder="name@example.org" error={mailError} autoComplete="email" />
@@ -104,8 +104,9 @@ export function FormScreen() {
       </div>
       <SectionHead title="Optionen" />
       <Group>
-        <Row title="Beleg aufbewahren" subtitle="10 Jahre, für die Steuer" check={{ checked: keep, onChange: setKeep }} />
-        <Row title="Mit Partner teilen" check={{ checked: shared, onChange: setShared }} />
+        {/* Options are picks (select), not tasks (check): a chosen title is never struck through */}
+        <Row title="Beleg aufbewahren" subtitle="10 Jahre, für die Steuer" select={{ selected: keep, onChange: setKeep }} />
+        <Row title="Mit Partner teilen" select={{ selected: shared, onChange: setShared }} />
       </Group>
       <Group>
         <Row title="Erinnern vor Fälligkeit" subtitle="3 Tage vorher" toggle={{ checked: remind, onChange: setRemind }} />

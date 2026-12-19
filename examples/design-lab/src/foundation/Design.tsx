@@ -40,6 +40,8 @@ import {
   swipeArmed,
   swipeSettleMs,
   formatAmount,
+  formatNumberInput,
+  parseNumber,
   placeAt,
   readToggle,
   resolveLength,
@@ -1201,7 +1203,7 @@ interface FieldFrame { label: ReactNode; help?: ReactNode; error?: ReactNode; cl
 function FieldShell({ id, label, help, error, className, children }: FieldFrame & { id: string; children: ReactNode }) {
   return (
     <div className={cx('ds-field', className)} data-keyboard-reveal="">
-      <label className="ds-field__label" htmlFor={id}>{label}</label>
+      <label className="ds-field__label" htmlFor={id} id={`${id}-label`}>{label}</label>
       {children}
       {help != null && !error && <p className="ds-field__help" id={`${id}-help`}>{help}</p>}
       {error != null && error !== false && (
@@ -1211,27 +1213,133 @@ function FieldShell({ id, label, help, error, className, children }: FieldFrame 
   );
 }
 
+/** ids for aria-describedby, the app's own kept (it is added, never replaced). */
+function joinIds(...ids: Array<string | false | null | undefined>): string | undefined {
+  const out = ids.filter(Boolean).join(' ');
+  return out || undefined;
+}
+
 export type FieldProps = FieldFrame & InputHTMLAttributes<HTMLInputElement> & {
-  /** A unit inside the field's end (number fields: "CHF", "%"). */
+  /** A unit inside the field's end (number fields: "CHF", "%"); read with the field. */
   unit?: ReactNode;
   /** A button at the field's end on the same line (Add, Search): a Button size="compact". */
   action?: ReactNode;
+  /** `type="number"` only: the locale the typed text is read in (default de-CH). */
+  locale?: string;
 };
 
-export function Field({ label, help, error, unit, action, className, id, ...input }: FieldProps) {
+/** The input of `Field type="number"`: no native number input (it drops a typed comma: "12,5"
+ *  became 125 and "1'234.50" nothing). A text input with the decimal keypad; the app's handlers
+ *  get the event with `target.value` as the plain number text ("12.5", "" when it is no number),
+ *  as a native number input gives it, while the field keeps what was typed. Prefer `NumberField`
+ *  (a number in, a number out). */
+function DecimalInput({ locale, value, onChange, onBlur, onInput, inputMode, type: _type, min: _min, max: _max, step: _step, ...rest }: InputHTMLAttributes<HTMLInputElement> & { locale?: string }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const plain = (text: string) => { const n = parseNumber(text, locale); return n === undefined ? '' : String(n); };
+  const wrap = <E extends { currentTarget: HTMLInputElement }>(e: E): E => {
+    const el = e.currentTarget;
+    const text = el.value;
+    const target = new Proxy(el, {
+      get(t, k) {
+        if (k === 'value') return plain(text);
+        if (k === 'valueAsNumber') { const n = parseNumber(text, locale); return n === undefined ? Number.NaN : n; }
+        const v: unknown = Reflect.get(t, k);
+        return typeof v === 'function' ? (v as (...a: unknown[]) => unknown).bind(t) : v;
+      },
+      set(t, k, v) { return Reflect.set(t, k, v); },
+    });
+    return Object.create(e, { target: { value: target }, currentTarget: { value: target } }) as E;
+  };
+  let shown: string | undefined;
+  if (value !== undefined) {
+    const v = value == null ? '' : String(value);
+    const same = draft != null && (plain(draft) === '' ? v === '' : Number(plain(draft)) === Number(v));
+    shown = same ? draft! : v;
+  }
+  const text = shown ?? draft ?? '';
+  const bad = text.trim() !== '' && parseNumber(text, locale) === undefined;
+  return (
+    <input {...rest} type="text" inputMode={inputMode ?? 'decimal'} autoComplete={rest.autoComplete ?? 'off'} value={shown}
+      aria-invalid={rest['aria-invalid'] ?? (bad || undefined)}
+      onChange={(e) => { setDraft(e.currentTarget.value); onChange?.(wrap(e)); }}
+      onInput={onInput && ((e) => onInput(wrap(e)))}
+      onBlur={onBlur && ((e) => onBlur(wrap(e)))} />
+  );
+}
+
+export function Field({ label, help, error, unit, action, className, id, locale, ...input }: FieldProps) {
   const auto = useId();
   const fid = id ?? auto;
-  const described = error ? `${fid}-error` : help ? `${fid}-help` : undefined;
+  const described = joinIds(error ? `${fid}-error` : help ? `${fid}-help` : undefined, unit != null && `${fid}-unit`, input['aria-describedby']);
+  const own = { id: fid, 'aria-invalid': error ? true : undefined, ...input, 'aria-describedby': described };
   const control = (
     <div className="ds-field__control">
-      <input id={fid} aria-invalid={error ? true : undefined} aria-describedby={described} inputMode={input.type === 'number' ? 'decimal' : undefined} {...input} />
-      {unit != null && <span className="ds-field__unit" aria-hidden="true">{unit}</span>}
+      {input.type === 'number' ? <DecimalInput locale={locale} {...own} /> : <input {...own} />}
+      {unit != null && <span className="ds-field__unit" id={`${fid}-unit`}>{unit}</span>}
     </div>
   );
   return (
     <FieldShell id={fid} label={label} help={help} error={error} className={className}>
       {action != null ? <div className="ds-field__line">{control}<div className="ds-field__action">{action}</div></div> : control}
     </FieldShell>
+  );
+}
+
+export type NumberFieldProps = FieldFrame & Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'value' | 'defaultValue' | 'onChange' | 'inputMode' | 'min' | 'max' | 'step'> & {
+  /** The number, null when the field is empty. */
+  value: number | null;
+  /** Every typed text that is a number (null when emptied); text that is no number is not passed
+   *  on: the value stays the last good one and the field shows `invalidText`. */
+  onChange: (value: number | null) => void;
+  unit?: ReactNode;
+  action?: ReactNode;
+  /** Fraction digits shown at least once the field is left (2 for an amount: "12’500.50"). Typed
+   *  digits beyond them stay: the field never rounds. */
+  decimals?: number;
+  /** The locale the text is read and written in (default de-CH, "1’234.50"). Every keyboard's
+   *  decimal mark is read: "1234,50", "1.234,50", "1'234.50" (`parseNumber`). */
+  locale?: string;
+  /** Whole numbers only: the digit keypad, a decimal is no number. */
+  integer?: boolean;
+  /** The error under the field while the text is no number ("Bitte eine Zahl eingeben."). */
+  invalidText?: ReactNode;
+};
+
+/** A number or amount field (Paket A, 2026-12): a text input with the decimal keypad, never the
+ *  native number input. It reads de-CH and de-DE input alike, shows the number grouped once the
+ *  field is left ("12’500.50") and keeps what is typed while it is typed. A number in, a number out. */
+export function NumberField({ value, onChange, decimals = 0, locale = 'de-CH', integer, invalidText, error, onBlur, onFocus, ...rest }: NumberFieldProps) {
+  const fmt = (v: number | null) => (v == null ? '' : formatNumberInput(v, { locale, decimals }));
+  const [text, setText] = useState(() => fmt(value));
+  const [bad, setBad] = useState(false);
+  const read = (t: string): number | null | undefined => {
+    if (!t.trim()) return null;
+    const n = parseNumber(t, locale);
+    return n === undefined || (integer && !Number.isInteger(n)) ? undefined : n;
+  };
+  // A value from outside (a reset, a save elsewhere) replaces the text unless the text says it already
+  const last = useRef(value);
+  if (last.current !== value) {
+    last.current = value;
+    const typed = read(text);
+    if (typed !== value) { setText(fmt(value)); setBad(false); }
+  }
+  return (
+    <Field {...rest} type="text" inputMode={integer ? 'numeric' : 'decimal'} autoComplete={rest.autoComplete ?? 'off'} value={text}
+      error={error ?? (bad ? invalidText : undefined)} aria-invalid={error || bad ? true : undefined}
+      onFocus={onFocus}
+      onChange={(e) => {
+        const t = e.target.value;
+        setText(t);
+        const n = read(t);
+        setBad(n === undefined);
+        if (n !== undefined && n !== value) { last.current = n; onChange(n); }
+      }}
+      onBlur={(e) => {
+        const n = read(text);
+        if (n !== undefined) setText(fmt(n));
+        onBlur?.(e);
+      }} />
   );
 }
 
@@ -1267,14 +1375,15 @@ export function AddField({ label, placeholder, addLabel, onAdd, value, onChange,
 }
 
 /** − value + on its own (out of the Slider): 44 targets, the value between them; fits a section
- *  head's action or a row's end. `text` writes the value ("3 Portionen"). */
+ *  head's action or a row's end. `text` writes the value ("3 Portionen"). At min or max the button
+ *  is aria-disabled, not disabled: it keeps the focus (a disabled button drops it to the page). */
 export function Stepper({ value, min = -Infinity, max = Infinity, step = 1, onChange, label, text, less, more, disabled, className }: { value: number; min?: number; max?: number; step?: number; onChange: (value: number) => void; label: string; text?: (value: number) => ReactNode; less: string; more: string; disabled?: boolean; className?: string }) {
   const set = (v: number) => onChange(snapValue(v, Number.isFinite(min) ? min : v, Number.isFinite(max) ? max : v, step));
   return (
     <div className={cx('ds-stepper', className)} role="group" aria-label={label}>
-      <button type="button" className="ds-slider-field__step" aria-label={less} disabled={disabled || value <= min} onClick={() => set(value - step)}><Icon name="minus" /></button>
+      <button type="button" className="ds-slider-field__step" aria-label={less} disabled={disabled} aria-disabled={value <= min || undefined} onClick={() => { if (value > min) set(value - step); }}><Icon name="minus" /></button>
       <output className="ds-stepper__value" aria-live="polite">{text ? text(value) : value}</output>
-      <button type="button" className="ds-slider-field__step" aria-label={more} disabled={disabled || value >= max} onClick={() => set(value + step)}><Icon name="plus" /></button>
+      <button type="button" className="ds-slider-field__step" aria-label={more} disabled={disabled} aria-disabled={value >= max || undefined} onClick={() => { if (value < max) set(value + step); }}><Icon name="plus" /></button>
     </div>
   );
 }
@@ -1317,13 +1426,21 @@ export function Select({ label, help, error, hideLabel, bare, className, id, chi
   );
 }
 
-/** A choice that opens a list sheet: looks like a field, is a button. */
-export function SelectField({ label, value, placeholder, onOpen, help, error, className }: FieldFrame & { value?: ReactNode; placeholder?: ReactNode; onOpen: () => void }) {
-  const fid = useId();
+/** A choice that opens a list sheet: looks like a field, is a button. Give `options` (the list
+ *  sheet's) and `value` is the chosen key whose label shows ("Rechnung", never "rechnung"); without
+ *  them `value` is what shows. The button's name is the label and the shown value ("Art,
+ *  Rechnung"); help and error are linked to it. */
+export function SelectField({ label, value, options, placeholder, onOpen, help, error, className, id, disabled }: FieldFrame & { value?: ReactNode; options?: readonly { value: string; label: ReactNode }[]; placeholder?: ReactNode; onOpen: () => void; id?: string; disabled?: boolean }) {
+  const auto = useId();
+  const fid = id ?? auto;
+  const shown = options ? options.find((o) => o.value === value)?.label : value;
+  const empty = shown == null || shown === '';
   return (
     <FieldShell id={fid} label={label} help={help} error={error} className={className}>
-      <button id={fid} type="button" className="ds-field__select" aria-haspopup="dialog" onClick={onOpen}>
-        <span>{value ?? placeholder}</span>
+      <button id={fid} type="button" className="ds-field__select" aria-haspopup="dialog" disabled={disabled}
+        aria-labelledby={`${fid}-label ${fid}-value`} aria-describedby={error ? `${fid}-error` : help != null ? `${fid}-help` : undefined} aria-invalid={error ? true : undefined}
+        onClick={onOpen}>
+        <span id={`${fid}-value`} data-placeholder={empty ? '' : undefined}>{empty ? placeholder : shown}</span>
         <Icon name="chevD" />
       </button>
     </FieldShell>
@@ -1359,6 +1476,12 @@ export type ChoiceCardsProps<T extends string> = {
   | { allowEmpty?: false; onChange: (value: T) => void }
 );
 
+/** A line icon given as `art` (`art={<Icon name="timer" />}`) is drawn as `icon`, in icon size: a
+ *  picture fills the square, a line icon at that size became a 75 pt glyph. */
+function isIconArt(art: ReactNode): boolean {
+  return isValidElement(art) && art.type === Icon;
+}
+
 export function ChoiceCards<T extends string>(props: ChoiceCardsProps<T>) {
   const { label, options, value, columns = 3, ratio, dense, compact, className } = props;
   const onChange = props.onChange as (value: T | null) => void;
@@ -1385,7 +1508,7 @@ export function ChoiceCards<T extends string>(props: ChoiceCardsProps<T>) {
             const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
             if (step) { e.preventDefault(); move(i, step); }
           }}>
-          {o.icon != null ? <span className="ds-choice__icon" aria-hidden="true">{renderIcon(o.icon)}</span> : <span className="ds-choice__art" aria-hidden="true">{o.art}</span>}
+          {o.icon != null || isIconArt(o.art) ? <span className="ds-choice__icon" aria-hidden="true">{o.icon != null ? renderIcon(o.icon) : o.art}</span> : <span className="ds-choice__art" aria-hidden="true">{o.art}</span>}
           <span className="ds-choice__label">{o.label}</span>
           {o.hint != null && <span className="ds-choice__hint">{o.hint}</span>}
           {o.value === value && <Icon name="check" className="ds-choice__check" />}
@@ -1497,7 +1620,7 @@ export function Slider({ label, value, min, max, step = 1, onChange, onCommit, v
       </div>
       <div className="ds-slider-field__row">
         {stepper && (
-          <button type="button" className="ds-slider-field__step" aria-label={stepper.less} disabled={disabled || shown <= min} onClick={() => nudge(-1)}><Icon name="minus" /></button>
+          <button type="button" className="ds-slider-field__step" aria-label={stepper.less} disabled={disabled} aria-disabled={shown <= min || undefined} onClick={() => { if (shown > min) nudge(-1); }}><Icon name="minus" /></button>
         )}
         <div className="ds-slider-field__track">
           <div
@@ -1566,7 +1689,7 @@ export function Slider({ label, value, min, max, step = 1, onChange, onCommit, v
           )}
         </div>
         {stepper && (
-          <button type="button" className="ds-slider-field__step" aria-label={stepper.more} disabled={disabled || shown >= max} onClick={() => nudge(1)}><Icon name="plus" /></button>
+          <button type="button" className="ds-slider-field__step" aria-label={stepper.more} disabled={disabled} aria-disabled={shown >= max || undefined} onClick={() => { if (shown < max) nudge(1); }}><Icon name="plus" /></button>
         )}
       </div>
       {help != null && !error && <p className="ds-field__help" id={`${fid}-help`}>{help}</p>}
@@ -1584,9 +1707,12 @@ export type ButtonVariant = 'primary' | 'ink' | 'secondary' | 'tinted' | 'quiet'
 
 type ButtonOwn = { variant?: ButtonVariant; size?: 'compact' | 'small'; block?: boolean; icon?: IconLike; busy?: boolean; children?: ReactNode };
 
-export function Button({ variant = 'secondary', size, block, icon, busy, className, children, type = 'button', ...rest }: ButtonOwn & ButtonHTMLAttributes<HTMLButtonElement>) {
+/** `busy`: a spinner, and the button takes no second press (click, Enter, a form's submit) until
+ *  busy ends; it stays focusable (aria-disabled) and is not dimmed. */
+export function Button({ variant = 'secondary', size, block, icon, busy, className, children, type = 'button', onClick, ...rest }: ButtonOwn & ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button type={type} className={cx('ds-btn', `ds-btn--${variant}`, size && `ds-btn--${size}`, block && 'ds-btn--block', className)} aria-busy={busy || undefined} {...rest}>
+    <button type={type} className={cx('ds-btn', `ds-btn--${variant}`, size && `ds-btn--${size}`, block && 'ds-btn--block', className)} aria-busy={busy || undefined} aria-disabled={busy || undefined} {...rest}
+      onClick={(e) => { if (busy) { e.preventDefault(); return; } onClick?.(e); }}>
       {busy ? <Icon name="loader" className="ds-spin" /> : renderIcon(icon)}
       {children}
     </button>
@@ -1985,9 +2111,11 @@ export function InfoTip({ label, title, children }: { label: string; title?: Rea
     return () => p.removeEventListener('toggle', toggle);
   }, []);
   usePlacement(open, btn, pop, 'start');
+  // The button is the popover's invoker (popoverTarget), not a click handler: a second tap closes.
+  // With onClick + togglePopover the light dismiss closed it on press and the click opened it again.
   return (
     <>
-      <button ref={btn} type="button" className="ds-infotip" aria-label={label} aria-expanded={open} aria-controls={id} onClick={() => pop.current?.togglePopover()}>
+      <button ref={btn} type="button" className="ds-infotip" aria-label={label} aria-expanded={open} aria-controls={id} popoverTarget={id}>
         <Icon name="info" />
       </button>
       <div ref={pop} id={id} className="ds-popover" popover="auto" role="note">
@@ -2158,6 +2286,7 @@ function writeInspectorBlock(px: number): void {
  * (--ds-inspector-room). `rest` (F153): what the panel shows while nothing is chosen (figures, a
  * hint); the panel then stays and `open` swaps in the details. `stops` (F153, below 900): two
  * heights, the medium (half) and the large one; the grab line becomes a button that switches them.
+ * Closing with the focus inside, the focus goes back to what had it before (the chosen object).
  */
 export function Inspector({ open, onClose, title, subtitle, lead, closeLabel, children, window: fixed, rest, stops, fit, className }: {
   open: boolean; onClose: () => void; title: ReactNode; subtitle?: ReactNode; lead?: ReactNode; closeLabel: string; children: ReactNode; window?: boolean; className?: string;
@@ -2183,6 +2312,20 @@ export function Inspector({ open, onClose, title, subtitle, lead, closeLabel, ch
   }
   const [large, setLarge] = useState(false);
   const panel = useRef<HTMLElement>(null);
+  // Focus back on close: the panel turns inert, and a focus inside it (its × or a field) would fall
+  // to the page's start. It goes to what had it before the panel (the chosen object on the stage).
+  const opener = useRef<HTMLElement | null>(null);
+  const focusIn = useRef(false);
+  useLayoutEffect(() => {
+    if (open) {
+      const a = document.activeElement as HTMLElement | null;
+      if (a && a !== document.body && !panel.current?.contains(a)) opener.current = a;
+      return;
+    }
+    const a = document.activeElement;
+    if ((focusIn.current || a == null || a === document.body) && opener.current?.isConnected) opener.current.focus({ preventScroll: true });
+    focusIn.current = false;
+  }, [open]);
   // Before the paint: without a fade (reduced motion) the panel goes in the same frame
   useLayoutEffect(() => {
     if (!leaving) return;
@@ -2223,7 +2366,13 @@ export function Inspector({ open, onClose, title, subtitle, lead, closeLabel, ch
   return (
     <aside ref={panel} className={cx('ds-inspector', fixed && 'ds-inspector--window', className)} aria-labelledby={headTitle != null ? titleId : undefined} aria-label={headTitle == null ? rest?.label : undefined}
       data-leaving={open || resting ? undefined : ''} data-rest={resting ? '' : undefined} data-stop={stops && large ? 'large' : undefined} data-fit={fixed && fit ? '' : undefined} inert={open || resting ? undefined : true} aria-hidden={open || resting ? undefined : true}
-      onKeyDown={(e) => { if (e.key === 'Escape' && open) { e.stopPropagation(); onClose(); } }}>
+      onKeyDown={(e) => { if (e.key === 'Escape' && open) { e.stopPropagation(); onClose(); } }}
+      onFocus={(e) => {
+        focusIn.current = true;
+        const from = e.relatedTarget as HTMLElement | null;
+        if (from && !e.currentTarget.contains(from)) opener.current = from;
+      }}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) focusIn.current = false; }}>
       {stops
         ? <button type="button" className="ds-inspector__grab ds-inspector__grab--button" aria-label={large ? stops.shrink : stops.grow} aria-expanded={large} onClick={() => setLarge((l) => !l)}><span aria-hidden="true" /></button>
         : <div className="ds-inspector__grab" aria-hidden="true" />}
@@ -2602,7 +2751,8 @@ export function useTableReach(ref: RefObject<HTMLElement | null>): void {
 }
 
 /** A table in a box (wide screens; a phone shows the same data as rows). The head stays in view
- *  while the page scrolls; a wide table scrolls sideways in its box (useTableReach). */
+ *  while the page scrolls; a wide table scrolls sideways in its box (useTableReach). With `onRow`
+ *  every row is a stop of the Tab order: Enter or Space opens it as a click does. */
 export function Table<R>({ columns, rows, rowKey, label, onRow, className }: { columns: TableColumn<R>[]; rows: R[]; rowKey: (row: R) => string; label: string; onRow?: (row: R) => void; className?: string }) {
   const wrap = useRef<HTMLDivElement>(null);
   useTableReach(wrap);
@@ -2615,7 +2765,8 @@ export function Table<R>({ columns, rows, rowKey, label, onRow, className }: { c
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={rowKey(r)} data-clickable={onRow ? '' : undefined} onClick={onRow ? () => onRow(r) : undefined}>
+            <tr key={rowKey(r)} data-clickable={onRow ? '' : undefined} tabIndex={onRow ? 0 : undefined} onClick={onRow ? () => onRow(r) : undefined}
+              onKeyDown={onRow ? (e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onRow(r); } } : undefined}>
               {columns.map((c) => <td key={c.id} data-num={c.num ? '' : undefined} data-drop={c.drop} className={c.wrap ? 'ds-table__wrap' : undefined}>{c.cell(r)}</td>)}
             </tr>
           ))}
@@ -2707,19 +2858,23 @@ export function TileGrid({ label, children, className }: { label?: string; child
  *  focus returns). `caption` under it. */
 export function Lightbox({ open, onClose, src, alt, caption, closeLabel, className }: { open: boolean; onClose: () => void; src: string; alt: string; caption?: ReactNode; closeLabel: string; className?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
+  // The latest onClose without re-running the effect: an inline handler changes on every render of
+  // the parent, and the effect would close, refocus and reopen the dialog each time.
+  const close = useRef(onClose);
+  close.current = onClose;
   useEffect(() => {
     const dialog = ref.current;
     if (!open || !dialog) return;
     const back = document.activeElement as HTMLElement | null;
     if (!dialog.open) { if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', ''); }
-    const cancel = (e: Event) => { e.preventDefault(); onClose(); };
+    const cancel = (e: Event) => { e.preventDefault(); close.current(); };
     dialog.addEventListener('cancel', cancel);
     return () => {
       dialog.removeEventListener('cancel', cancel);
       if (dialog.open) { if (typeof dialog.close === 'function') dialog.close(); else dialog.removeAttribute('open'); }
       back?.focus?.({ preventScroll: true });
     };
-  }, [open, onClose]);
+  }, [open]);
   if (!open) return null;
   return createPortal(
     <dialog ref={ref} className={cx('ds-lightbox', className)} aria-label={alt} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>

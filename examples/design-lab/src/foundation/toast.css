@@ -42,4 +42,16 @@
   html[data-footer-typing] .toast-region {
     inset: calc(env(safe-area-inset-top, 0px) + var(--ds-space-8, 8px)) 0 auto 0;
   }
+
+  /* ToastRegion's two live regions (polite, assertive): read, not seen; they stay mounted while
+     toasts come and go, so a new toast's words are a change a screen reader hears. */
+  .toast-live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    pointer-events: none;
+  }
 }

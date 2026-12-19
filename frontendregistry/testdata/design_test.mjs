@@ -50,6 +50,33 @@ const { formatAmount, amountTone, MASKED_AMOUNT, sanitizeBrand, applyBrand, BRAN
   assert.ok(!/\d/.test(MASKED_AMOUNT));
 }
 
+// Typed numbers (Paket A): every keyboard's decimal mark, never a mark dropped silently.
+{
+  const { parseNumber, formatNumberInput, numberMarks } = core;
+  const cases = [
+    ["1'234.50", 1234.5], ['1’234.50', 1234.5], ['1234,50', 1234.5], ['1.234,50', 1234.5], ['1,234.50', 1234.5],
+    ['12,5', 12.5], ['12500,50', 12500.5], ['1.234', 1.234], ['1,234', 1.234], ['1.234.567', 1234567],
+    ['−84.60', -84.6], ['-3', -3], ['+3', 3], ['12.–', 12], ['CHF 120', 120], ['15 %', 15], ['.5', 0.5], ['5.', 5],
+    ['1 234,5', 1234.5],
+  ];
+  for (const [text, want] of cases) assert.equal(parseNumber(text), want, `de-CH ${text}`);
+  assert.equal(parseNumber('1.234', 'de-DE'), 1234, 'de-DE: a point before three digits groups');
+  assert.equal(parseNumber('12.5', 'de-DE'), 12.5, 'de-DE: a point before other digits is the decimal');
+  assert.equal(parseNumber('1,234', 'en-US'), 1234);
+  assert.equal(parseNumber('12,5', 'en-US'), 12.5, 'a German iPhone keyboard in an English app');
+  for (const bad of ['', '  ', 'abc', '1.23.4', '1,2,3', '1.234,567.8', '1e5', '12a', '-', '.', '1,23,4.5'])
+    assert.equal(parseNumber(bad), undefined, `no number: ${JSON.stringify(bad)}`);
+  assert.equal(formatNumberInput(12500.5, { decimals: 2 }), '12’500.50');
+  assert.equal(formatNumberInput(12.345, { decimals: 2 }), '12.345', 'never rounds away a typed digit');
+  assert.equal(formatNumberInput(-1234.5), '-1’234.5');
+  assert.equal(formatNumberInput(1234.5, { locale: 'de-DE', decimals: 2 }), '1.234,50');
+  assert.equal(formatNumberInput(0.1 + 0.2), '0.3');
+  for (const v of [12500.5, -84.6, 1234567.25, 0.05]) assert.equal(parseNumber(formatNumberInput(v, { decimals: 2 })), v, `round trip ${v}`);
+  assert.equal(parseNumber(formatNumberInput(1234.5, { locale: 'de-DE' }), 'de-DE'), 1234.5);
+  assert.deepEqual(numberMarks('de-CH'), { decimal: '.', group: '’' });
+  assert.deepEqual(numberMarks('de-DE'), { decimal: ',', group: '.' });
+}
+
 // Brand API: only known keys with harmless values pass; applyBrand sets them on the element.
 {
   const brand = sanitizeBrand({

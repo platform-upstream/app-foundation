@@ -453,6 +453,81 @@ export function formatAmount(value: number, { locale = 'de-CH', decimals = 2, si
   return abs;
 }
 
+/** The decimal and group marks of a locale (de-CH: '.' and '’', de-DE: ',' and '.'). */
+export function numberMarks(locale = 'de-CH'): { decimal: string; group: string } {
+  let decimal = '.', group = ',';
+  try {
+    for (const p of new Intl.NumberFormat(locale).formatToParts(12345.6)) {
+      if (p.type === 'decimal') decimal = p.value;
+      else if (p.type === 'group') group = p.value;
+    }
+  } catch { /* an unknown locale: '.' and ',' */ }
+  return { decimal, group: group.replace(/'/g, '’') };
+}
+
+const GROUPS_OF_3 = /^\d{1,3}(?:x\d{3})+$/;
+
+/**
+ * A number typed by a person, whatever their keyboard: "1’234.50", "1'234.50", "1234,50",
+ * "1.234,50", "1,234.50", "−84.60", "12.–", "CHF 120", "15 %". Never drops a mark silently:
+ * - apostrophes and spaces group thousands; a currency (CHF, EUR, USD, Fr., €, $) or % around it
+ *   is left out; a leading minus (also U+2212 or a dash) or plus is the sign;
+ * - with both '.' and ',' the last one is the decimal mark and the other must group by threes;
+ * - one mark that repeats groups thousands ("1.234.567"), by threes or the text is no number;
+ * - one mark once is the decimal mark, except the locale's own group mark before exactly three
+ *   digits: de-DE reads "1.234" as 1234, de-CH (group ’) reads "1,234" and "1.234" as 1.234.
+ *   An iPhone with region Germany types ',' as its decimal: "12,5" is 12.5 in every locale.
+ * Returns undefined for an empty text and for anything else that is no number (the caller shows
+ * its error; an input keeps what was typed).
+ */
+export function parseNumber(text: string, locale = 'de-CH'): number | undefined {
+  let t = String(text ?? '').trim()
+    .replace(/^(?:CHF|EUR|USD|Fr\.|€|\$)\s*|\s*(?:CHF|EUR|USD|Fr\.|€|\$|%)$/gi, '')
+    .replace(/[\s  '’‘]/g, '');
+  if (!t) return undefined;
+  let sign = '';
+  if (/^[-−–+]/.test(t)) { sign = t[0] === '+' ? '' : '-'; t = t.slice(1); }
+  // "12.–" or "12,-": Swiss for no cents
+  t = t.replace(/([.,])[-–]$/, '$1');
+  if (!/^[\d.,]+$/.test(t) || !/\d/.test(t)) return undefined;
+  const dots = t.split('.').length - 1, commas = t.split(',').length - 1;
+  let int = t, frac = '';
+  const splitAt = (i: number) => { int = t.slice(0, i); frac = t.slice(i + 1); };
+  if (dots && commas) {
+    const dec = t.lastIndexOf('.') > t.lastIndexOf(',') ? '.' : ',';
+    if ((dec === '.' ? dots : commas) > 1) return undefined;
+    splitAt(t.lastIndexOf(dec));
+    const grp = dec === '.' ? ',' : '.';
+    if (!GROUPS_OF_3.test(int.split(grp).join('x'))) return undefined;
+    int = int.split(grp).join('');
+  } else if (dots + commas > 1) {
+    const mark = dots ? '.' : ',';
+    if (!GROUPS_OF_3.test(t.split(mark).join('x'))) return undefined;
+    int = t.split(mark).join('');
+  } else if (dots + commas === 1) {
+    const mark = dots ? '.' : ',';
+    const { decimal, group } = numberMarks(locale);
+    const at = t.indexOf(mark);
+    if (mark !== decimal && mark === group && GROUPS_OF_3.test(t.replace(mark, 'x'))) int = t.replace(mark, '');
+    else splitAt(at);
+  }
+  if (!/^\d*$/.test(int) || !/^\d*$/.test(frac) || (int === '' && frac === '')) return undefined;
+  const n = Number(`${sign}${int || '0'}.${frac || '0'}`);
+  return Number.isFinite(n) ? n : undefined;
+}
+
+/** A number as a person reads it in a field (after blur): grouped as the locale groups ('’' in
+ *  de-CH), at least `decimals` fraction digits and never fewer than the value has, so nothing is
+ *  rounded away (12500.5 stays 12’500.50 with decimals 2, 12.345 stays 12.345; float noise past
+ *  ten digits goes). A plain '-', so the text parses back. */
+export function formatNumberInput(value: number, { locale = 'de-CH', decimals = 0 }: { locale?: string; decimals?: number } = {}): string {
+  if (!Number.isFinite(value)) return '';
+  const own = (() => { const s = String(Math.abs(value)); if (/e/i.test(s)) return 10; const d = s.indexOf('.'); return d < 0 ? 0 : s.length - d - 1; })();
+  const max = Math.min(10, Math.max(decimals, own));
+  return new Intl.NumberFormat(locale, { minimumFractionDigits: Math.min(decimals, max), maximumFractionDigits: max }).format(value)
+    .replace(/'/g, '’').replace(/−/g, '-');
+}
+
 export type AmountTone = 'positive' | 'negative' | 'neutral' | 'accent';
 
 /** The tone an amount takes from its sign: money in positive, out stays ink (undefined). */

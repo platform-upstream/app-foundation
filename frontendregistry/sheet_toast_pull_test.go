@@ -99,7 +99,7 @@ func TestSheetToastPullInstall(t *testing.T) {
 // audit reports): the labelled toast region is a region landmark.
 func TestToastRegionLabelHasARole(t *testing.T) {
 	source := readSource(t, "sources/toast/ToastRegion.tsx")
-	if !strings.Contains(source, "role={label ? 'region' : undefined} aria-label={label}") {
+	if !strings.Contains(source, "if (label) { element.setAttribute('role', 'region'); element.setAttribute('aria-label', label); }") {
 		t.Fatal("ToastRegion must give its labelled region role=region")
 	}
 }

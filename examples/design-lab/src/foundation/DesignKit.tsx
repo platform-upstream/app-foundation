@@ -16,9 +16,11 @@ import {
   Initials, KeyValue, KiPlace, ListSheet, MonthHead, Progress, Row, Search, SectionHead, Segment, SelectField, SkeletonGroup,
   Slider, Spark, Stamp, StatBand, Status, SuggestCard, Tabs, TextAction, useStoredToggle, type ChipColor,
   useChartPalette, SwitchButton, Stage, StageControls, Inspector, ChoiceCards, AddField, Stepper, MediaTile, Shelf, TileGrid,
-  Lightbox, ActionTiles, Ticks, Trend, LogoTile, SettingRow, SettingsGroup, LookPicker,
+  Lightbox, ActionTiles, Ticks, Trend, LogoTile, SettingRow, SettingsGroup, LookPicker, NumberField,
 } from './Design.js';
 import { LargeTitle } from './DesignShell.js';
+
+const KINDS = [{ value: 'rechnung', label: 'Rechnung', count: 42 }, { value: 'vertrag', label: 'Vertrag', count: 7 }, { value: 'lohn', label: 'Lohnausweis', count: 12 }];
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
@@ -396,7 +398,7 @@ function NewIn124() {
       <div className="ds-stack">
         <StatBand inline items={[{ label: 'offen', value: '4', href: '#' }, { label: 'heute', value: '2', context: 'seit 8 Uhr' }, { label: 'überfällig', value: '1', tone: 'negative' }]} />
         <KeyValue dense items={[{ label: 'Gerät', value: 'Küche' }, { label: 'Kanal', value: 'A3' }, { label: 'Sicherung', value: 'F12' }]} />
-        <ChoiceCards compact allowEmpty label="Erinnern" value={mins} onChange={setMins} columns={4} options={[{ value: '2', art: <Icon name="timer" />, label: '2 Min' }, { value: '10', art: <Icon name="timer" />, label: '10 Min' }, { value: '60', art: <Icon name="clock" />, label: '1 Std' }]} />
+        <ChoiceCards compact allowEmpty label="Erinnern" value={mins} onChange={setMins} columns={4} options={[{ value: '2', icon: 'timer', label: '2 Min' }, { value: '10', icon: 'timer', label: '10 Min' }, { value: '60', icon: 'clock', label: '1 Std' }]} />
         <Stepper label="Portionen" value={count} min={1} max={12} onChange={setCount} less="Eine Portion weniger" more="Eine Portion mehr" text={(v) => `${v} Portionen`} />
         <AddField label="Neuer Eintrag" placeholder="Was fehlt?" addLabel="Hinzufügen" onAdd={(t) => setItems((xs) => [...xs, t])} />
         <p className="ds-kit-note">{items.join(' · ')}</p>
@@ -453,6 +455,7 @@ export function DesignKit({ logo, title = 'Kit', titleRef, theme, onThemeChange,
   const [chips, setChips] = useState<string[]>(['offen']);
   const [sheet, setSheet] = useState(false);
   const [kind, setKind] = useState('rechnung');
+  const [amount, setAmount] = useState<number | null>(120);
   const [rate, setRate] = useState(40);
   const [wage, setWage] = useState(1.5);
   const [wageSaves, setWageSaves] = useState(0);
@@ -566,10 +569,11 @@ export function DesignKit({ logo, title = 'Kit', titleRef, theme, onThemeChange,
 
         <H>Felder</H>
         <div className="ds-pane">
-          <Field label="Betrag" unit="CHF" type="number" defaultValue="120.00" />
+          {/* Text with the decimal keypad, never type="number": "1234,50", "1.234,50" and "1'234.50" all read 1234.5 */}
+          <NumberField label="Betrag" unit="CHF" decimals={2} value={amount} onChange={setAmount} invalidText="Bitte einen Betrag eingeben, z. B. 1’234.50." />
           <Field label="Notiz" help="Erscheint nur bei dir." />
           <Field label="IBAN" error="Die Prüfziffer stimmt nicht." defaultValue="CH00" />
-          <SelectField label="Art" value={kind} onOpen={() => setSheet(true)} />
+          <SelectField label="Art" value={kind} options={KINDS} onOpen={() => setSheet(true)} />
           <Slider label="Sparquote" min={0} max={100} value={rate} onChange={setRate} valueText={`${rate} %`} />
           {/* A save that answers late (600 ms): the slider keeps the value, nothing jumps back */}
           <Slider
@@ -641,7 +645,7 @@ export function DesignKit({ logo, title = 'Kit', titleRef, theme, onThemeChange,
         <EmptyState icon="inbox" title="Alles erledigt" text="Neue Dokumente erscheinen hier." action={<Button variant="secondary" size="compact">Scannen</Button>} />
         <SkeletonGroup rows={3} label="Lädt Buchungen" />
 
-        <ListSheet open={sheet} onClose={() => setSheet(false)} title="Art" closeLabel="Schliessen" value={kind} onChange={(v) => setKind(v as string)} options={[{ value: 'rechnung', label: 'Rechnung', count: 42 }, { value: 'vertrag', label: 'Vertrag', count: 7 }, { value: 'lohn', label: 'Lohnausweis', count: 12 }]} />
+        <ListSheet open={sheet} onClose={() => setSheet(false)} title="Art" closeLabel="Schliessen" value={kind} onChange={(v) => setKind(v as string)} options={KINDS} />
       </div>
     </>
   );

@@ -136,7 +136,7 @@ export default function Example() {
 
 ### Table
 
-A table in a box (wide screens; a phone shows the same data as rows). The head stays in view while the page scrolls; a wide table scrolls sideways in its box (useTableReach).
+A table in a box (wide screens; a phone shows the same data as rows). The head stays in view while the page scrolls; a wide table scrolls sideways in its box (useTableReach). With `onRow` every row is a stop of the Tab order: Enter or Space opens it as a click does.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|

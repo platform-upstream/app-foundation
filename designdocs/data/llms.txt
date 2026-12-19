@@ -92,7 +92,7 @@ Common mistakes: a second filled button in a region; a full-width button on a de
 
 ## Data
 
-- [components.json](https://platform-upstream.github.io/app-foundation/components.json): 91 components with import, props (type, default, description), rules and examples
+- [components.json](https://platform-upstream.github.io/app-foundation/components.json): 92 components with import, props (type, default, description), rules and examples
 - [tokens-index.json](https://platform-upstream.github.io/app-foundation/tokens-index.json): every token with resolved light/dark values per brand and preset, contrast of colours
 - [tokens.json](https://platform-upstream.github.io/app-foundation/tokens.json): DTCG 2025.10, light defaults; [resolver.json](https://platform-upstream.github.io/app-foundation/resolver.json) with one override set per mode (dark, brands)
 - [icons.json](https://platform-upstream.github.io/app-foundation/icons.json): valid icon names with English and German keywords
