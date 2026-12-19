@@ -93,7 +93,7 @@ export default function Example() {
 |---|---|
 | Tab | Moves to the sign button, the input, then the currency button |
 | Enter | Takes the typed amount and submits the form |
-| `-` `−` `–` `+` at the start | Set the sign (signed fields) |
+| -, −, –, + | At the start: set the sign (signed fields) |
 
 ## Content
 

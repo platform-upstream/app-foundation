@@ -50,7 +50,7 @@ with the reason under it, and it blocks a surrounding [`Form`](../form/).
 |---|---|
 | Tab | Moves to the sign button, the input, then the currency button |
 | Enter | Takes the typed amount and submits the form |
-| `-` `−` `–` `+` at the start | Set the sign (signed fields) |
+| -, −, –, + | At the start: set the sign (signed fields) |
 
 ## Content
 

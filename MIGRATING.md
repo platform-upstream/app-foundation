@@ -24,9 +24,12 @@ Steps in an app:
    `components.css` now (`DesignForm.tsx` marks it as present, so React Aria adds no `<style>`).
    One `<style>` is left: on iOS a modal popover (the date picker's calendar from 744, iPad) locks
    the page's scroll with `@layer { * { overscroll-behavior: contain; } }`. Allow exactly that
-   text with its hash, else Safari logs a CSP error and drops the rule (the lock still works):
-   `style-src 'self' 'sha256-gYiS/BvZvRcK27JIXTuwhZ3hs2+VJ1X+2gUlE+farlg='` (react-aria-components
-   1.23.0; a React Aria update that changes the text changes the hash).
+   text with its hash, else Safari logs a CSP error and drops the rule (the lock still works;
+   react-aria-components 1.23.0, a React Aria update that changes the text changes the hash):
+
+   ```
+   style-src 'self' 'sha256-gYiS/BvZvRcK27JIXTuwhZ3hs2+VJ1X+2gUlE+farlg='
+   ```
 
 New (`Design.tsx`):
 
@@ -57,7 +60,7 @@ New (`Design.tsx`):
 New (`DesignForm.tsx`):
 
 - `DatePicker` (segments typed, calendar in the `Sheet` on a phone, a popover from 744, quick
-  picks Heute/Gestern/Monatsanfang/Monatsende only inside `min`/`max`, Alt+↓ opens, the focus
+  picks Heute, Gestern, Monatsanfang and Monatsende only inside `min`/`max`, Alt+↓ opens, the focus
   returns to the calendar button), `DateField` (no calendar), `DateRangePicker` (`startName`,
   `endName`; `null` while incomplete or reversed). Values are ISO strings. A date outside
   `min`/`max` and an end before the start are errors at once, in German. `name` goes on the
