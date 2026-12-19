@@ -4,7 +4,11 @@ import { hydrateRoot } from 'react-dom/client';
 import { loadPage } from './data';
 import { RouterProvider, routeOf } from './router';
 import { App } from './App';
+import { applyPresets } from '@ds/design-core';
 import './styles';
+
+// A stored brand without stored presets (an older visit): its presets now, before hydration
+applyPresets(document.documentElement);
 
 const route = routeOf(location.pathname, location.search, location.hash.slice(1));
 const loaded = await loadPage(route.slug);

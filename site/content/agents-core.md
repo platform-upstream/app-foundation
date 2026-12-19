@@ -6,7 +6,7 @@
 - MUST give every icon-only control a `label`; every field a visible `label`.
 - MUST keep one filled main action per region (`Button variant="primary"`), the rest secondary, quiet or text.
 - MUST design for a 390 px phone first (44 px targets, 20 px page margin, no sideways scroll), then check the desktop at 1440.
-- NEVER use `type="number"`: amounts and quantities take `inputMode="decimal"` and a de-CH parser (comma, point, apostrophe).
+- NEVER use `type="number"` or an own parser: amounts and numbers take `NumberField` (`value: number | null`, `decimals={2}` for money); dates take `<Field type="date">`.
 - NEVER use raw `<input>`, `<select>`, `<textarea>` where `Field`, `Select`/`SelectField`, `TextArea`, `Search`, `Slider`, `Stepper` or a `Row check/toggle` fits; fields side by side go in `FieldRow`.
 - NEVER build your own sheet, dialog, toast, tabs or segment: `Sheet`, `ListSheet`, `toast()` + `Toasts`, `Tabs`, `Segment`, `ViewSwitch`.
 - NEVER add `position: fixed` layers, glass (`backdrop-filter`), gradients or dark sections in app code.

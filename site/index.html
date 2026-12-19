@@ -8,14 +8,18 @@
     <link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="text/plain" title="llms.txt" href="%BASE_URL%llms.txt" />
     <script>
-      // Brand and theme before the first paint (no flash of the wrong look)
+      // Brand, theme (stored, else the system's) and the brand's presets before the first paint
       (function () {
         try {
           var d = document.documentElement;
           var b = localStorage.getItem('docs.brand');
           if (b === 'finance' || b === 'paper' || b === 'omni' || b === 'acme') d.dataset.brand = b;
           var t = localStorage.getItem('docs.theme');
-          if (t === 'dark' || t === 'light') d.dataset.theme = t;
+          if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          d.dataset.theme = t;
+          // The brand's presets (shape, head, nav …) as the brand switch left them
+          var p = JSON.parse(localStorage.getItem('docs.presets') || 'null');
+          if (p && p.brand === d.dataset.brand) for (var k in p.attrs) if (/^data-ds-[a-z-]+$/.test(k)) d.setAttribute(k, p.attrs[k]);
         } catch (e) {}
       })();
     </script>

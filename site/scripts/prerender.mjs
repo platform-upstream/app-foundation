@@ -2,7 +2,7 @@
 // Prerender every page into dist/ (after `vite build` and the SSR build) and add the agent files:
 // one .md per page next to its folder, llms.txt, llms-full.txt, the JSON indexes, AGENTS.md,
 // sitemap.xml, 404.html and .nojekyll (GitHub Pages serves files with a leading underscore).
-import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync, rmSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, mkdirSync, cpSync, existsSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -13,7 +13,12 @@ const dist = join(site, 'dist');
 const data = join(repo, 'designdocs', 'data');
 const base = process.env.SITE_BASE ?? '/app-foundation/';
 
-const template = readFileSync(join(dist, 'index.html'), 'utf8');
+// Inter (the stand-in for the system font where there is none, e.g. Linux) preloaded, so the
+// first paint has it (font-display: optional in vite.config.ts never swaps it in later)
+const inter = readdirSync(join(dist, 'assets')).find((f) => /^inter-latin-wght-normal-[\w-]+\.woff2$/.test(f));
+if (!inter) throw new Error('prerender: no inter-latin-wght-normal woff2 in dist/assets');
+const template = readFileSync(join(dist, 'index.html'), 'utf8')
+  .replace('<!--head-->', `<!--head-->\n    <link rel="preload" href="${base}assets/${inter}" as="font" type="font/woff2" crossorigin />`);
 const server = await import(pathToFileURL(join(site, 'dist-ssr', 'entry-server.js')).href);
 const meta = JSON.parse(readFileSync(join(site, 'src', 'generated', 'meta.json'), 'utf8'));
 const slugs = server.allSlugs();
@@ -32,7 +37,7 @@ const missing = await server.render(`${base}404/`);
 writeFileSync(join(dist, '404.html'), page(missing).replace('<head>', '<head>\n    <meta name="robots" content="noindex" />'));
 
 // Agent files
-for (const f of ['llms.txt', 'components.json', 'tokens.json', 'tokens-index.json', 'icons.json', 'rules.json', 'resolver.json']) cpSync(join(data, f), join(dist, f));
+for (const f of ['llms.txt', 'components.json', 'components-index.json', 'synonyms.json', 'tokens.json', 'tokens-index.json', 'icons.json', 'rules.json', 'resolver.json']) cpSync(join(data, f), join(dist, f));
 cpSync(join(data, 'modes'), join(dist, 'modes'), { recursive: true });
 const full = [readFileSync(join(data, 'llms.txt'), 'utf8').trim()];
 for (const slug of slugs) {

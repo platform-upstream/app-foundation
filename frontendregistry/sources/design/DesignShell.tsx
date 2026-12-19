@@ -19,7 +19,7 @@ import { createContext, forwardRef, useCallback, useContext, useEffect, useLayou
 import { createPortal } from 'react-dom';
 import { NavBadge } from './NavBadge.js';
 import { useSlidingIndicator } from './motion.js';
-import { Avatar, Icon, Sheet, markAncestor, renderIcon, useBreakpoint, type IconLike } from './Design.js';
+import { Avatar, Icon, Sheet, markAncestor, renderIcon, useBreakpoint, usePageHeading, type IconLike } from './Design.js';
 import { applyPresets } from './design-core.js';
 
 const cx = (...parts: Array<string | false | null | undefined>) => parts.filter(Boolean).join(' ');
@@ -61,7 +61,7 @@ export function useLargeTitle(): { titleRef: RefCallback<HTMLDivElement>; collap
     if (!title) { setCollapsed(false); return; }
     const scroller = title.closest<HTMLElement>('.app-shell-main');
     const check = () => {
-      const h1 = title.querySelector('h1') ?? title;
+      const h1 = title.querySelector<HTMLElement>(':is(h1, h2, h3, h4)') ?? title;
       // The band may be rendered anew (another top bar): look it up each time
       const barBottom = document.querySelector<HTMLElement>('.ds-topbar__band')?.getBoundingClientRect().bottom ?? 0;
       setCollapsed(h1.getBoundingClientRect().bottom <= barBottom + 6);
@@ -263,7 +263,7 @@ function useTitleFit(): RefCallback<HTMLDivElement> {
       }
       // Hidden (Suspense, display: none) or not laid out: nothing to fit; keep the last result
       if (head.clientWidth === 0) return;
-      const h1 = head.querySelector<HTMLElement>(':scope > h1');
+      const h1 = head.querySelector<HTMLElement>(':scope > :is(h1, h2, h3, h4)');
       const text = h1?.firstElementChild;
       const sides = [...head.querySelectorAll<HTMLElement>(':scope > .ds-logo, :scope > .ds-largetitle__actions')].filter((e) => e.getBoundingClientRect().width > 0);
       let shrink = 1;
@@ -323,6 +323,7 @@ function useTitleFit(): RefCallback<HTMLDivElement> {
 
 export const LargeTitle = forwardRef<HTMLDivElement, LargeTitleProps>(function LargeTitle({ title, count, logo, subtitle, lead, actions, headingId, className }, ref) {
   const fit = useTitleFit();
+  const Title = usePageHeading();
   const refs = useCallback((el: HTMLDivElement | null) => {
     fit(el);
     if (typeof ref === 'function') ref(el);
@@ -331,10 +332,10 @@ export const LargeTitle = forwardRef<HTMLDivElement, LargeTitleProps>(function L
   return (
     <div ref={refs} className={cx('ds-largetitle', className)}>
       {logo}
-      <h1 id={headingId} tabIndex={-1}>
+      <Title id={headingId} tabIndex={-1}>
         <span>{title}</span>
         {count != null && <span className="ds-count">{count}</span>}
-      </h1>
+      </Title>
       {actions != null && <div className="ds-largetitle__actions">{actions}</div>}
       {subtitle != null && <p className="ds-largetitle__sub">{subtitle}</p>}
       {lead != null && <p className="ds-largetitle__lead">{lead}</p>}

@@ -46,7 +46,7 @@ export default function Example() {
 
 ## When not to use
 
-- An exact value a person knows (an amount, an interest rate from a contract): `Field` with `inputMode="decimal"`.
+- An exact value a person knows (an amount, an interest rate from a contract): `NumberField`.
 - A small whole count (portions, people): `Stepper`.
 - Two to five named levels (leicht, mittel, schwer): `Segment`.
 
@@ -146,7 +146,7 @@ German search terms: Schieberegler, Regler, Wert, Bereich, Prozent, einstellen, 
 | `value` (required) | `number` |  |  |
 | `min` (required) | `number` |  |  |
 | `max` (required) | `number` |  |  |
-| `label` (required) | `ReactNode` |  |  |
+| `label` (required) | `ReactNode` |  | The visible label above the field (also its accessible name); never only a placeholder. |
 | `step` | `number` | `1` |  |
 | `onChange` | `(v: number) => void` |  | Every move while dragging or stepping (the value the slider shows). |
 | `onCommit` | `(v: number) => void` |  | Once the gesture ends: on release, after the keys or −/+ rest, on blur. Save here. |
@@ -156,10 +156,10 @@ German search terms: Schieberegler, Regler, Wert, Bereich, Prozent, einstellen, 
 | `mark` | `number` |  | A marked value on the track and the scale (the standard or the advice). |
 | `stepper` | `{ less: string; more: string }` |  | −/+ buttons for fine steps, with their spoken names. |
 | `disabled` | `boolean` |  |  |
-| `id` | `string` |  |  |
-| `help` | `ReactNode` |  |  |
-| `error` | `ReactNode` |  |  |
-| `className` | `string` |  |  |
+| `id` | `string` |  | The element's id (a label elsewhere, aria-controls, tests). |
+| `help` | `ReactNode` |  | A sentence under the field that helps to fill it ("Komma oder Punkt, beides geht."). |
+| `error` | `ReactNode` |  | The error under the field, a sentence with the way out ("Bitte einen Betrag eingeben."); it replaces the help, marks the field invalid and is linked to it (aria-describedby). |
+| `className` | `string` |  | Classes on the field's frame (its width in a layout); never a look of its own. |
 
 ## Related
 

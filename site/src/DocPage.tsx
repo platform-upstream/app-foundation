@@ -1,7 +1,7 @@
 // One documentation page: head (title, summary, copy as Markdown), the generated body with live
 // examples, widgets and do/don't pairs in place, the props of its components, related pages.
-import { useRef, useState, type ComponentType, type ReactNode } from 'react';
-import { Button, ButtonLink, Icon, IconButton, TextAction } from '@ds/Design';
+import { Fragment, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import { Button, ButtonLink, HeadingLevel, Icon, IconButton, TextAction } from '@ds/Design';
 import { copyText } from './copy';
 import { BASE, meta, type ComponentProps, type ExampleData, type PageData, type PairHalf } from './data';
 import { Link, useLinkCapture, useRouter } from './router';
@@ -35,7 +35,8 @@ export function Example({ data, Component, compact }: { data: ExampleData; Compo
         </figcaption>
       )}
       <div className="docs-preview">
-        <div className="docs-preview__inner">{Component ? <Component /> : <p className="docs-muted">Example missing.</p>}</div>
+        {/* A page shown inside the docs page: its title is an h3 (one h1 per document) */}
+        <div className="docs-preview__inner"><HeadingLevel level={3}>{Component ? <Component /> : <p className="docs-muted">Example missing.</p>}</HeadingLevel></div>
       </div>
       <div className="docs-example__bar">
         <TextAction icon={code ? 'chevD' : 'chevR'} onClick={() => setCode((c) => !c)} aria-expanded={code} muted>{code ? 'Hide code' : 'Show code'}</TextAction>
@@ -51,7 +52,7 @@ function PairCard({ half, Component, data }: { half: PairHalf; Component?: Compo
   return (
     <figure className="docs-pair" data-kind={half.kind}>
       {data && (
-        <div className="docs-preview docs-preview--pair"><div className="docs-preview__inner">{Component ? <Component /> : null}</div></div>
+        <div className="docs-preview docs-preview--pair"><div className="docs-preview__inner"><HeadingLevel level={3}>{Component ? <Component /> : null}</HeadingLevel></div></div>
       )}
       <figcaption className="docs-pair__text">
         <span className="docs-pair__label"><Icon name={ok ? 'checkCircle' : 'xCircle'} />{ok ? 'Do' : "Don't"}</span>
@@ -75,8 +76,8 @@ export function PropsTable({ comp }: { comp: ComponentProps }) {
                 <tr key={p.name}>
                   <th scope="row"><code>{p.name}</code>{p.required && <span className="docs-required" title="required">required</span>}</th>
                   <td data-label="Type"><code className="docs-type">{p.type}</code></td>
-                  <td data-label="Default">{p.default ? <code>{p.default}</code> : <span className="docs-muted">–</span>}</td>
-                  <td data-label="Description">{p.description || <span className="docs-muted">–</span>}</td>
+                  <td data-label="Default" data-empty={p.default ? undefined : ''}>{p.default ? <code>{p.default}</code> : <span className="docs-muted">–</span>}</td>
+                  <td data-label="Description" data-empty={p.description ? undefined : ''}>{p.description || <span className="docs-muted">–</span>}</td>
                 </tr>
               ))}
             </tbody>
@@ -91,17 +92,30 @@ export function PropsTable({ comp }: { comp: ComponentProps }) {
 
 const PLACEHOLDER = /<div data-(example|widget|pair)="([^"]+)"(?: data-arg="([^"]*)")?><\/div>/g;
 
-function Body({ page }: { page: PageData }) {
+function Body({ page, importBlock }: { page: PageData; importBlock: ReactNode }) {
   const { loaded } = useRouter();
   const parts: ReactNode[] = [];
   let last = 0;
   let m: RegExpExecArray | null;
   let i = 0;
+  let first = true;
   PLACEHOLDER.lastIndex = 0;
   while ((m = PLACEHOLDER.exec(page.html))) {
     const before = page.html.slice(last, m.index);
-    if (before.trim()) parts.push(<Html key={`h${i++}`} html={before} className="docs-prose" />);
     const [, kind, id, arg] = m;
+    // The first example right under the page head (before the intro and the import), so a phone
+    // sees the component at once; a hidden h2 keeps the heading order (h1, h2, the example's h3)
+    if (first && kind === 'example' && id && page.exampleData[id] && !/<h2/.test(before)) {
+      first = false;
+      parts.push(<h2 key="ex-h" id="example" className="docs-sr">Example</h2>);
+      parts.push(<Example key={`e${i++}`} data={page.exampleData[id]!} Component={loaded.examples[id]} />);
+      parts.push(<Fragment key="import">{importBlock}</Fragment>);
+      if (before.trim()) parts.push(<Html key={`h${i++}`} html={before} className="docs-prose" />);
+      last = m.index + m[0].length;
+      continue;
+    }
+    if (first && /<h2/.test(before)) { first = false; parts.push(<Fragment key="import">{importBlock}</Fragment>); }
+    if (before.trim()) parts.push(<Html key={`h${i++}`} html={before} className="docs-prose" />);
     if (kind === 'example' && id) {
       const data = page.exampleData[id];
       if (data) parts.push(<Example key={`e${i++}`} data={data} Component={loaded.examples[id]} />);
@@ -122,6 +136,7 @@ function Body({ page }: { page: PageData }) {
     last = m.index + m[0].length;
   }
   const rest = page.html.slice(last);
+  if (first) parts.push(<Fragment key="import">{importBlock}</Fragment>);
   if (rest.trim()) parts.push(<Html key={`h${i++}`} html={rest} className="docs-prose" />);
   return <>{parts}</>;
 }
@@ -159,9 +174,8 @@ export function DocPage() {
             <Button size="compact" icon="clip" onClick={() => void copyMarkdown()}>Copy for agents</Button>
             <ButtonLink variant="quiet" size="compact" icon="file" href={mdUrl}>View .md</ButtonLink>
           </div>
-          {page.importHtml && page.importCode && <Code html={page.importHtml} code={page.importCode} label="Import" />}
         </header>
-        <Body page={page} />
+        <Body page={page} importBlock={page.importHtml && page.importCode ? <Code html={page.importHtml} code={page.importCode} label="Import" /> : null} />
         {page.components.length > 0 && (
           <section className="docs-props-all">
             <h2 id="props"><a className="docs-anchor" href="#props" aria-hidden="true" tabIndex={-1}>#</a>Props</h2>

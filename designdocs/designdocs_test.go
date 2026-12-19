@@ -361,3 +361,97 @@ func TestCheckDesignCheck(t *testing.T) {
 		t.Errorf("raw length: %+v %v", r, err)
 	}
 }
+
+// Realistic queries of an agent or a person, English and German, and the expected first answer:
+// the shared synonym table and several words scored as a sum (any word may miss).
+func TestSearchGolden(t *testing.T) {
+	components := map[string]string{
+		"checkbox": "Row", "häkchen": "Row", "radio buttons": "Group", "dropdown": "Select", "modal": "Sheet",
+		"modal dialog": "Sheet", "bottom sheet": "Sheet", "spinner": "Skeleton", "loading spinner": "Skeleton",
+		"toggle": "SwitchButton", "schalter": "SwitchButton", "tooltip": "InfoTip", "fehlermeldung": "Field",
+		"betrag eingeben": "NumberField", "zahl eingeben": "NumberField", "date field": "Field", "datum wählen": "Field",
+		"icon button": "IconButton", "knopf": "Button", "leerer zustand": "EmptyState", "tabelle": "Table",
+		"akkordeon": "Disclosure", "snackbar": "Toasts", "Fehler": "Banner",
+	}
+	for q, want := range components {
+		got, err := SearchComponents(q, 1)
+		if err != nil || len(got) == 0 || got[0].Name != want {
+			t.Errorf("SearchComponents(%q) = %v, want %s first", q, names(got), want)
+		}
+	}
+	pages := map[string]string{
+		"writing": "content/language", "sprache": "content/language", "formulare": "patterns/forms", "forms": "patterns/forms",
+		"zahlen": "content/numbers", "dark mode": "foundations/colour", "barrierefreiheit": "accessibility", "abstand": "foundations/spacing",
+	}
+	for q, want := range pages {
+		got, err := SearchPages(q, 1)
+		if err != nil || len(got) == 0 || got[0].Slug != want {
+			t.Errorf("SearchPages(%q) = %v, want %s first", q, got, want)
+		}
+	}
+	index, err := Tokens()
+	if err != nil {
+		t.Fatal(err)
+	}
+	tokens := map[string]string{"error": "negative", "danger": "negative", "fehler": "negative", "abstand": "--ds-space-", "schatten": "shadow|elevation", "radius": "--ds-radius-"}
+	for q, want := range tokens {
+		got := SearchTokens(index.Tokens, q, 3)
+		if len(got) == 0 || !containsAny(got[0].Name, strings.Split(want, "|")) {
+			t.Errorf("SearchTokens(%q) = %d tokens, first %v, want one with %q", q, len(got), got, want)
+		}
+	}
+}
+
+func containsAny(s string, parts []string) bool {
+	for _, p := range parts {
+		if strings.Contains(s, p) {
+			return true
+		}
+	}
+	return false
+}
+
+func TestCheckStructure(t *testing.T) {
+	cases := []struct {
+		code, rule string
+	}{
+		{`<IconButton icon="trash" />`, MissingProp},
+		{`<IconButton icon="trash" label="" />`, EmptyLabel},
+		{`<Field label="" />`, EmptyLabel},
+		{`<Field placeholder="Name" label="" />`, EmptyLabel},
+		{"<div style={{display:'flex', gap: 8}}><Field label=\"Vorname\" /><Field label=\"Nachname\" /></div>", FieldsOutsideRow},
+		{`<div className="grid cols-2"><Field label="Vorname" /><NumberField label="Betrag" value={null} onChange={f} /></div>`, FieldsOutsideRow},
+		{`<DatePicker label="Datum" />`, UnknownElement},
+	}
+	for _, c := range cases {
+		r, err := Check(context.Background(), c.code, "tsx")
+		if err != nil {
+			t.Fatal(err)
+		}
+		found := false
+		for _, f := range r.Findings {
+			found = found || f.Rule == c.rule
+		}
+		if !found {
+			t.Errorf("%s: no %s in %+v", c.code, c.rule, r.Findings)
+		}
+	}
+	clean := []string{
+		`<FieldRow><Field label="Vorname" /><Field label="Nachname" /></FieldRow>`,
+		`<IconButton icon="trash" label="Löschen" />`,
+		"function Local() { return null }\nconst x = <><Local /><Field label=\"Name\" /></>;",
+		"import { Thing } from './thing';\nconst x = <Thing />;",
+		`<div className="ds-stack"><Field label="Vorname" /><Field label="Nachname" /></div>`,
+	}
+	for _, code := range clean {
+		r, err := Check(context.Background(), code, "tsx")
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, f := range r.Findings {
+			if f.By == "docs" {
+				t.Errorf("%s: unexpected %s: %s", code, f.Rule, f.Message)
+			}
+		}
+	}
+}

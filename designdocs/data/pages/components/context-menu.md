@@ -193,7 +193,7 @@ German search terms: Menü, Kontextmenü, Optionen, mehr, Punkte, langes Drücke
 | `sections` | `MenuSection[]` |  | Groups with a title each; replaces `groups`. |
 | `target` | `RefObject<HTMLElement \| null>` |  | Also open on long press, right click and Shift+F10 / the menu key on this element. |
 | `trigger` | `ReactNode` |  | The button's content (default: the ellipsis icon). |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Related
 

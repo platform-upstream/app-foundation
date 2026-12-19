@@ -244,11 +244,11 @@ German search terms: Seitenaufbau, Layout, Spalten, Seitenspalte, Übersicht.
 | `extra` | `ReactNode` |  |  |
 | `start` | `boolean` |  |  |
 | `variant` | `'overview' \| 'detail'` | `'overview'` |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### SplitView
 
-`panes` (F135, a reader beside its list as in Mail): from the split on, list and detail are two columns as high as the window under the sticky edge, each with its own scroller, a hairline between them instead of the detail's card; the page above them (the title) scrolls away first. The list keeps its scroll position while entries open beside it, and per history entry like the shell's main (F162: Back to the page brings the list back where it was, also when its rows come later); `listRef` reaches its scroller (to scroll the chosen entry into view). Below the split as without it.
+`panes` (a reader beside its list as in Mail): from the split on, list and detail are two columns as high as the window under the sticky edge, each with its own scroller, a hairline between them instead of the detail's card; the page above them (the title) scrolls away first. The list keeps its scroll position while entries open beside it, and per history entry like the shell's main (Back to the page brings the list back where it was, also when its rows come later); `listRef` reaches its scroller (to scroll the chosen entry into view). Below the split as without it.
 
 German search terms: geteilt, Liste und Detail, Spalten, Postfach, nebeneinander.
 
@@ -263,7 +263,7 @@ German search terms: geteilt, Liste und Detail, Spalten, Postfach, nebeneinander
 | `detailFoot` | `ReactNode` |  |  |
 | `panes` | `boolean` |  |  |
 | `listRef` | `Ref<HTMLDivElement>` |  |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### Stacks
 
@@ -273,8 +273,8 @@ German search terms: Spalten, Boxen, Raster, Kacheln, Layout.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode` |  |  |
-| `className` | `string` |  |  |
+| `children` (required) | `ReactNode` |  | The content. |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 | `label` | `string` |  |  |
 
 ### Prose
@@ -283,8 +283,8 @@ German search terms: Text, Fließtext, Artikel, Lesetext, Absatz.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode` |  |  |
-| `className` | `string` |  |  |
+| `children` (required) | `ReactNode` |  | The content. |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Related
 

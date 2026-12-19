@@ -131,7 +131,7 @@ German search terms: Suche, suchen, Suchfeld, finden, filtern.
 |---|---|---|---|
 | `value` (required) | `string` |  |  |
 | `onChange` (required) | `(value: string) => void` |  |  |
-| `placeholder` (required) | `string` |  | Placeholder as a sentence ("Search documents"); also the field's name. |
+| `placeholder` (required) | `string` |  | Placeholder as a sentence ("Search documents"); also the field's and the search landmark's name. |
 | `clearLabel` (required) | `string` |  |  |
 | `cancelLabel` | `string` |  | Shows a cancel text button while focused (iOS); its word. |
 | `onCancel` | `() => void` |  |  |

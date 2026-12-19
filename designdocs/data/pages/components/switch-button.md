@@ -126,12 +126,12 @@ German search terms: Schalter, umschalten, an, aus, ein, Modus, Ebene, aktiviere
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `checked` (required) | `boolean` |  |  |
-| `onChange` (required) | `(checked: boolean) => void` |  |  |
-| `children` (required) | `ReactNode` |  |  |
-| `icon` | `IconLike` |  |  |
-| `floating` | `boolean` |  |  |
-| `size` | `'compact' \| 'small'` |  |  |
+| `checked` (required) | `boolean` |  | On or off (role switch, aria-checked). |
+| `onChange` (required) | `(checked: boolean) => void` |  | Called with the new state on a press; the app stores it (it takes effect at once, no Save). |
+| `children` (required) | `ReactNode` |  | The words of what is switched ("Nur offene"). |
+| `icon` | `IconLike` |  | An icon name or element before the words. |
+| `floating` | `boolean` |  | Over a photo, canvas or map: an opaque raised button with a shadow. |
+| `size` | `'compact' \| 'small'` |  | `compact`: the field height; `small`: a row's end or a section head. |
 
 Also takes the native <button> attributes.
 

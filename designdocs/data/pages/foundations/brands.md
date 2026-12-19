@@ -66,7 +66,7 @@ An app sets its brand once, on `:root`, in `src/brand.css`. The four keys most b
 | `--brand-text-dark` | #80a0e1 |  |
 | `--brand-soft-dark` | #1f2d4d |  |
 | `--brand-negative-dark` | #ff6961 | at least 4.5:1 on --brand-raised-dark and on --brand-fill-dark over the page, also as a pill |
-| `--brand-positive-dark` | #4cc76b | the green of text and marks in dark; a brand with lighter dark grounds sets a lighter one (F177) |
+| `--brand-positive-dark` | #4cc76b | the green of text and marks in dark; a brand with lighter dark grounds sets a lighter one |
 | `--brand-surface-dark` | #1c1d22 | lighter than the page: height by lightness, at least 6 L* |
 | `--brand-page-dark` | #0b0c0f |  |
 | `--brand-ink-dark` | #f2f3f5 |  |

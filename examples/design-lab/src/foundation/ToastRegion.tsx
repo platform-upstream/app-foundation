@@ -21,6 +21,10 @@ export interface ToastRegionProps {
   children?: (toast: Toast) => ReactNode;
 }
 
+const subscribeNothing = () => () => {};
+const clientSnapshot = () => true;
+const serverSnapshot = () => false;
+
 /** A finite animation of a leaving toast: it goes once that has run (an app's exit style). */
 function finiteAnimations(element: Element): Animation[] {
   if (typeof element.getAnimations !== 'function') return [];
@@ -41,6 +45,7 @@ export function ToastRegion({ className, toastClassName, label, children }: Toas
   const toasts = useToasts();
   const [element] = useState<HTMLDivElement | null>(() => (typeof document === 'undefined' ? null : document.createElement('div')));
   const region = useRef<HTMLDivElement | null>(element);
+  const hydrated = useSyncExternalStore(subscribeNothing, clientSnapshot, serverSnapshot);
   // A dismissed toast stays as long as an animation the app gives `[data-leaving]` runs (a fade
   // out); without one it goes at once. It is inert meanwhile.
   const [shown, setShown] = useState(toasts);
@@ -94,7 +99,9 @@ export function ToastRegion({ className, toastClassName, label, children }: Toas
     return () => { unwire(); element.remove(); };
   }, [element]);
 
-  if (!element) return null;
+  // Nothing on the server and in the hydration pass (a prerendered page has no region), the
+  // portal right after: rendering it while hydrating is a mismatch (React #418).
+  if (!element || !hydrated) return null;
   return createPortal(
     <>
       <div className="toast-live" role="status" aria-atomic="true">{spoken.status && <p key={spoken.status.id}>{line(spoken.status)}</p>}</div>

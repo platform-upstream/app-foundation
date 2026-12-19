@@ -46,10 +46,10 @@ export function llmsTxt({ SITE_URL, pages, sections, components }) {
     '- Use the components; never write raw `<input>`, `<select>`, sheets or tabs of your own. Props and rules: the component page as `.md` or components.json.',
     '- Look values only as tokens (`var(--ds-*)`); raw colours only in the app\'s `src/brand.css`. Token names and values: tokens-index.json (DTCG: tokens.json).',
     '- Icons only from icons.json (`icon="plus"`).',
-    '- UI text in German, concrete, numbers de-CH; no `type="number"`.',
+    '- UI text in German, concrete, numbers de-CH. Amounts and numbers: `NumberField` (a `number | null`, never `type="number"` or an own parser); dates: `<Field type="date">`.',
     '- Check with `node scripts/design-check.mjs`, the ESLint/Stylelint configs of the module, or the MCP tool check_snippet.',
     '',
-    'Common mistakes: a second filled button in a region; a full-width button on a desktop; a dark or tinted section in a page; a field beside another outside `FieldRow`; an own spinner instead of `busy`/`Skeleton`; a hex colour in a component; `type="number"`.',
+    'Common mistakes: a second filled button in a region; a full-width button on a desktop; a dark or tinted section in a page; a field beside another outside `FieldRow`; an own spinner instead of `busy`/`Skeleton`; a hex colour in a component; `type="number"` or a hand-written number parser instead of `NumberField`.',
     '',
   ];
   for (const s of sections) {
@@ -60,7 +60,9 @@ export function llmsTxt({ SITE_URL, pages, sections, components }) {
     out.push('');
   }
   out.push('## Data', '');
-  out.push(`- [components.json](${SITE_URL}/components.json): ${components.length} components with import, props (type, default, description), rules and examples`);
+  out.push(`- [components-index.json](${SITE_URL}/components-index.json): start here to find a component: one line each (name, group, summary, German keywords, import, page .md); about 8k tokens`);
+  out.push(`- [components.json](${SITE_URL}/components.json): the full data of all ${components.length} components (import, props with type, default and description, rules, examples); large, prefer the index and the page .md`);
+  out.push(`- [synonyms.json](${SITE_URL}/synonyms.json): everyday words (English, German: checkbox, Dropdown, Fehlermeldung, Abstand …) and the kit's names for them`);
   out.push(`- [tokens-index.json](${SITE_URL}/tokens-index.json): every token with resolved light/dark values per brand and preset, contrast of colours`);
   out.push(`- [tokens.json](${SITE_URL}/tokens.json): DTCG 2025.10, light defaults; [resolver.json](${SITE_URL}/resolver.json) with one override set per mode (dark, brands)`);
   out.push(`- [icons.json](${SITE_URL}/icons.json): valid icon names with English and German keywords`);

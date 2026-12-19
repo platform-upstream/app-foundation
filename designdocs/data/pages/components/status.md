@@ -139,7 +139,7 @@ German search terms: Status, Zustand, Stand, offen, erledigt, aktiv, Farbe, Punk
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode` |  |  |
+| `children` (required) | `ReactNode` |  | The content. |
 | `tone` | `'accent' \| Tone` |  |  |
 | `icon` | `IconLike` |  |  |
 | `pill` | `boolean` |  |  |
@@ -150,7 +150,7 @@ German search terms: Stempel, Marke, Etikett, Tag, Kennzeichnung.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode` |  |  |
+| `children` (required) | `ReactNode` |  | The content. |
 | `tone` | `'accent' \| Tone` |  |  |
 
 ### Badge

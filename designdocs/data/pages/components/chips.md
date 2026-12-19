@@ -161,10 +161,10 @@ German search terms: Filter, filtern, Auswahl, Kategorien, Tags, Schlagworte.
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` (required) | `string` |  |  |
-| `children` (required) | `ReactNode` |  |  |
+| `children` (required) | `ReactNode` |  | The content. |
 | `wrap` | `boolean` |  |  |
 | `single` | `boolean` |  |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### Chip
 
@@ -172,7 +172,7 @@ German search terms: Filter, Tag, Schlagwort, Etikett, Auswahl, Kategorie, wähl
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode` |  |  |
+| `children` (required) | `ReactNode` |  | The content. |
 | `selected` | `boolean` |  |  |
 | `count` | `ReactNode` |  |  |
 | `icon` | `IconLike` |  |  |

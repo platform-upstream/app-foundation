@@ -146,11 +146,11 @@ German search terms: Textknopf, Link, Verweis, mehr anzeigen, alle anzeigen, Akt
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode` |  |  |
+| `children` (required) | `ReactNode` |  | The content. |
 | `icon` | `IconLike` |  |  |
 | `muted` | `boolean` |  |  |
 | `inline` | `boolean` |  |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 | `href` | `string` |  |  |
 | `wrap` | `boolean` |  | Long words (an address, a file name) wrap at their spaces instead of shortening; the target stays 44 high (in a KeyValue value it wraps by itself). |
 | `external` | `boolean` |  | With `href`: opens in a new tab (target=_blank, rel=noopener noreferrer) with a small arrow after the words. |

@@ -34,7 +34,12 @@ export function usePrefs() {
     // Presets follow the brand's CSS words (Omni: heads inside the box, top nav …)
     for (const a of [...root.attributes]) if (a.name.startsWith('data-ds-') && !a.name.endsWith('-choice')) root.removeAttribute(a.name);
     applyPresets(root, true);
-    try { localStorage.setItem('docs.brand', b); } catch { /* private mode */ }
+    // Kept for the next page load: index.html's inline script sets them before the first paint
+    const attrs = Object.fromEntries([...root.attributes].filter((a) => a.name.startsWith('data-ds-') && !a.name.endsWith('-choice')).map((a) => [a.name, a.value]));
+    try {
+      localStorage.setItem('docs.brand', b);
+      localStorage.setItem('docs.presets', JSON.stringify({ brand: b, attrs }));
+    } catch { /* private mode */ }
   }, []);
   const setTheme = useCallback((t: Theme) => {
     setThemeState(t);

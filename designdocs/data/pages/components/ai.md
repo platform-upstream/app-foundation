@@ -131,7 +131,7 @@ German search terms: KI, künstliche Intelligenz, Assistent, Vorschlag, automati
 | `href` | `string` |  |  |
 | `onClick` | `() => void` |  |  |
 | `pill` | `boolean` |  | A slim pill (an input or a link) instead of a card. |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### SuggestCard
 
@@ -145,7 +145,7 @@ German search terms: Vorschlag, KI, Empfehlung, übernehmen, bestätigen.
 | `unsure` | `boolean` |  |  |
 | `from` | `ReactNode` |  |  |
 | `source` | `ReactNode` |  |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Related
 

@@ -177,7 +177,7 @@ German search terms: Bild, Kachel, Medien, Album, Buch, Film, Cover.
 | `href` | `string` |  |  |
 | `onClick` | `() => void` |  |  |
 | `link` | `TabsLink` |  |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### Shelf
 
@@ -188,8 +188,8 @@ German search terms: Regal, Reihe, Karussell, Medien, wischen, seitlich.
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` (required) | `string` |  |  |
-| `children` (required) | `ReactNode` |  |  |
-| `className` | `string` |  |  |
+| `children` (required) | `ReactNode` |  | The content. |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### TileGrid
 
@@ -199,9 +199,9 @@ German search terms: Raster, Kacheln, Galerie, Medien, Bilder.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode` |  |  |
+| `children` (required) | `ReactNode` |  | The content. |
 | `label` | `string` |  |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Related
 

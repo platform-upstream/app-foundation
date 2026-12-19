@@ -174,9 +174,9 @@ German search terms: Einstellungen, Einstellungsseite, Optionen, Konfiguration.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode` |  |  |
+| `children` (required) | `ReactNode` |  | The content. |
 | `label` | `string` |  |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### SettingsGroup
 
@@ -186,11 +186,11 @@ German search terms: Einstellungen, Gruppe, Optionen.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode` |  |  |
+| `children` (required) | `ReactNode` |  | The content. |
 | `title` | `ReactNode` |  |  |
 | `foot` | `ReactNode` |  |  |
-| `id` | `string` |  |  |
-| `className` | `string` |  |  |
+| `id` | `string` |  | The element's id (a label elsewhere, aria-controls, tests). |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### SettingRow
 
@@ -202,7 +202,7 @@ German search terms: Einstellung, Option, Einstellungszeile, Zeile.
 |---|---|---|---|
 | `label` (required) | `ReactNode` |  |  |
 | `kind` (required) | `'switch'` |  |  |
-| `hint` | `ReactNode` |  | A muted sentence under the label (what the setting does); it wraps, never cut (F151). |
+| `hint` | `ReactNode` |  | A muted sentence under the label (what the setting does); it wraps, never cut. |
 | `icon` | `IconLike` |  |  |
 | `checked` | `boolean` |  |  |
 | `onChange` | `(checked: boolean) => void` |  |  |
@@ -217,7 +217,7 @@ German search terms: Einstellung, Option, Einstellungszeile, Zeile.
 
 ### LookPicker
 
-A setting with a few look steps side by side, each a picture with its word (F164; the profile module's "Darstellung"): an entry of a SettingsGroup (a list item), a radio group with arrow keys. The words wrap (at syllables), the pictures keep their size: a choice moves nothing.
+A setting with a few look steps side by side, each a picture with its word (the profile module's "Darstellung"): an entry of a SettingsGroup (a list item), a radio group with arrow keys. The words wrap (at syllables), the pictures keep their size: a choice moves nothing.
 
 German search terms: Aussehen, Darstellung, Stil, wählen, Einstellung, Rundung, Schatten.
 
@@ -232,7 +232,7 @@ German search terms: Aussehen, Darstellung, Stil, wählen, Einstellung, Rundung,
 
 ### LookSwatch
 
-A look step as a small picture (F164): a real box at 60 % on the page tone, with the step's corner (`shape`) or shadow (`elevation`); what is not given comes from the page as it is.
+A look step as a small picture: a real box at 60 % on the page tone, with the step's corner (`shape`) or shadow (`elevation`); what is not given comes from the page as it is.
 
 German search terms: Aussehen, Darstellung, Muster, Vorschau, Stil.
 
@@ -240,7 +240,7 @@ German search terms: Aussehen, Darstellung, Muster, Vorschau, Stil.
 |---|---|---|---|
 | `shape` | `string` |  |  |
 | `elevation` | `string` |  |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Related
 

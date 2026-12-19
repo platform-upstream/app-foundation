@@ -134,7 +134,7 @@ import { Segment, Stage, StageControls } from './foundation/Design.js';
 export default function Example() {
   const [view, setView] = useState('plan');
   return (
-    <Stage label="Plan">
+    <Stage label="Wochenplan">
       <svg viewBox="0 0 400 160" aria-hidden="true"><rect width="400" height="160" fillOpacity=".55" /></svg>
       <StageControls place="top">
         <Segment small label="Ansicht" value={view} onChange={setView} options={[{ value: 'plan', label: 'Plan' }, { value: '3d', label: '3D' }]} />
@@ -176,9 +176,9 @@ German search terms: Bühne, Karte, Plan, Foto, 3D, Leinwand, Ansicht.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode` |  |  |
+| `children` (required) | `ReactNode` |  | The content. |
 | `label` | `string` |  |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### StageControls
 
@@ -188,13 +188,13 @@ German search terms: Steuerung, Bedienelemente, Werkzeuge, Bühne, Zoom.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode` |  |  |
+| `children` (required) | `ReactNode` |  | The content. |
 | `place` | `'top' \| 'bottom' \| 'top-end' \| 'bottom-end'` | `'top'` |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### Inspector
 
-The details of what is chosen on a stage, beside it, not modal: no scrim, no focus trap, the stage stays usable. On a phone it lies at the bottom (at most half the height, a grab line); from 900 on it floats as a card at the stage's right, --ds-inspector-width wide. Escape inside closes it. `lead`: a mark before the title (an icon chip, a symbol). Closing, the last content fades out (--ds-duration-effects) instead of vanishing. `window` (F132, F152): one panel for several stages of a page, fixed at the window's edge: on a phone above the tab bar and the footer in its stop's height from the first frame (F166; `fit`: as high as its content), the page's scroller ends above it (the stage shrinks with it, its controls stay clear); from 900 at the bottom right, as high as its content and at most half the window (F160; the stage's bars and chips at the top stay free, a long detail scrolls inside). While it is shown `<html data-ds-inspector>` and the stage controls keep clear of it (--ds-inspector-room). `rest` (F153): what the panel shows while nothing is chosen (figures, a hint); the panel then stays and `open` swaps in the details. `stops` (F153, below 900): two heights, the medium (half) and the large one; the grab line becomes a button that switches them. Closing with the focus inside, the focus goes back to what had it before (the chosen object).
+The details of what is chosen on a stage, beside it, not modal: no scrim, no focus trap, the stage stays usable. On a phone it lies at the bottom (at most half the height, a grab line); from 900 on it floats as a card at the stage's right, --ds-inspector-width wide. Escape inside closes it. `lead`: a mark before the title (an icon chip, a symbol). Closing, the last content fades out (--ds-duration-effects) instead of vanishing. `window`: one panel for several stages of a page, fixed at the window's edge: on a phone above the tab bar and the footer in its stop's height from the first frame (`fit`: as high as its content), the page's scroller ends above it (the stage shrinks with it, its controls stay clear); from 900 at the bottom right, as high as its content and at most half the window (the stage's bars and chips at the top stay free, a long detail scrolls inside). While it is shown `<html data-ds-inspector>` and the stage controls keep clear of it (--ds-inspector-room). `rest`: what the panel shows while nothing is chosen (figures, a hint); the panel then stays and `open` swaps in the details. `stops` (below 900): two heights, the medium (half) and the large one; the grab line becomes a button that switches them. Closing with the focus inside, the focus goes back to what had it before (the chosen object).
 
 German search terms: Details, Eigenschaften, Seitenleiste, Auswahl, Bühne.
 
@@ -204,14 +204,14 @@ German search terms: Details, Eigenschaften, Seitenleiste, Auswahl, Bühne.
 | `onClose` (required) | `() => void` |  |  |
 | `title` (required) | `ReactNode` |  |  |
 | `closeLabel` (required) | `string` |  |  |
-| `children` (required) | `ReactNode` |  |  |
+| `children` (required) | `ReactNode` |  | The content. |
 | `subtitle` | `ReactNode` |  |  |
 | `lead` | `ReactNode` |  |  |
 | `window` | `boolean` |  |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 | `rest` | `{ title?: ReactNode; label?: string; children: ReactNode }` |  | Shown while nothing is chosen (`open` false): a title (optional), its name for assistive technology when there is no title, and the content. |
 | `stops` | `{ grow: string; shrink: string }` |  | Two heights below 900; the labels of the grab button (to the large and back). |
-| `fit` | `boolean` |  | A window panel below 900 as high as its content instead of its stop's height (F166): only for details that are short and complete at the first paint; one that grows later moves the stage above it. |
+| `fit` | `boolean` |  | A window panel below 900 as high as its content instead of its stop's height: only for details that are short and complete at the first paint; one that grows later moves the stage above it. |
 
 ## Related
 

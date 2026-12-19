@@ -127,11 +127,11 @@ German search terms: Hinweis, Meldung, Warnung, Fehler, Info, Mitteilung, Störu
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode` |  |  |
+| `children` (required) | `ReactNode` |  | The content. |
 | `tone` | `'neutral' \| 'accent' \| 'warning' \| 'negative' \| 'positive'` | `'neutral'` |  |
 | `icon` | `IconLike` |  |  |
 | `action` | `ReactNode` |  |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Related
 

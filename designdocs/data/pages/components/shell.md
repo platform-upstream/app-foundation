@@ -171,7 +171,7 @@ import { TabBar } from './foundation/DesignShell.js';
 
 export default function Example() {
   return (
-    <TabBar label="Navigation" variant="docked" current="heute" more={{ label: 'Mehr', onClick: () => undefined }} items={[
+    <TabBar label="Navigation mit vier Zielen" variant="docked" current="heute" more={{ label: 'Mehr', onClick: () => undefined }} items={[
       { id: 'heute', label: 'Heute', icon: 'house' },
       { id: 'eingang', label: 'Eingang', icon: 'inbox' },
       { id: 'mappen', label: 'Mappen', icon: 'folder' },
@@ -188,7 +188,7 @@ import { TabBar } from './foundation/DesignShell.js';
 
 export default function Example() {
   return (
-    <TabBar label="Navigation" variant="docked" current="heute" items={[
+    <TabBar label="Navigation mit sieben Zielen" variant="docked" current="heute" items={[
       { id: 'heute', label: 'Heute', icon: 'house' },
       { id: 'eingang', label: 'Eingang', icon: 'inbox' },
       { id: 'mappen', label: 'Mappen', icon: 'folder' },
@@ -242,7 +242,7 @@ German search terms: Kopfleiste, Titelleiste, oben, Zurück, Navigation.
 | `actions` | `ReactNode` |  | Header buttons (HeadButton, avatar). On a page with a large title they belong to LargeTitle. |
 | `tools` | `ReactNode` |  | Wide screens: tools in the band (period, currency, "as of"). |
 | `link` | `LinkComponent` |  |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### PageTopBar
 
@@ -252,7 +252,7 @@ German search terms: Kopfleiste, Titelleiste, Zurück, oben.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 | `link` | `LinkComponent` |  |  |
 | `mode` | `'large' \| 'bar'` |  | "bar": a detail page; the bar is always there, the title follows the hero (`titleFollows`). "large" hides the whole bar, Back included, until the title collapses: a sub-page with `back` takes "bar". |
 | `titleFollows` | `boolean` |  | In bar mode: hide the title until `collapsed` (the hero title scrolled away). |
@@ -274,7 +274,7 @@ German search terms: großer Titel, Titel, Überschrift, Seitentitel.
 | `lead` | `ReactNode` |  | A sentence or two that explain the page, under the title (16, a reading measure, 8 below it). |
 | `actions` | `ReactNode` |  |  |
 | `headingId` | `string` |  | Focus target after navigation. |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### PageHead
 
@@ -293,7 +293,7 @@ German search terms: Titel, Seitentitel, großer Titel, Überschrift.
 | `lead` | `ReactNode` |  | A sentence or two that explain the page, under the title (16, a reading measure, 8 below it). |
 | `actions` | `ReactNode` |  |  |
 | `headingId` | `string` |  | Focus target after navigation. |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### PageProvider
 
@@ -303,7 +303,7 @@ German search terms: Seite, Kopf, Fuß, Rahmen.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode \| ((slots: PageSlots) => ReactNode)` |  |  |
+| `children` (required) | `ReactNode \| ((slots: PageSlots) => ReactNode)` |  | The content. |
 
 ### PageFooter
 
@@ -313,7 +313,7 @@ German search terms: Fuß, Fußleiste, unten, Aktionen.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode` |  |  |
+| `children` (required) | `ReactNode` |  | The content. |
 
 ### Logo
 
@@ -323,7 +323,7 @@ German search terms: Logo, App-Symbol, Marke, Zeichen.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode` |  |  |
+| `children` (required) | `ReactNode` |  | The content. |
 | `small` | `boolean` |  |  |
 | `label` | `string` |  |  |
 
@@ -357,7 +357,7 @@ German search terms: Tableiste, Navigation, unten, Menü, Reiter, Hauptnavigatio
 | `onReselect` | `(id: string) => void` |  | A tap on the tab that is already active (scroll to top, back to the list root). |
 | `variant` | `TabBarStyle` |  | docked (opaque, full width, a mark over the active icon; the standard) or capsule (floating glass, kept for old apps). Without it the tokens decide (--ds-tabbar-style). |
 | `link` | `LinkComponent` |  |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### MoreSheet
 
@@ -372,7 +372,7 @@ German search terms: Mehr, Menü, weitere Seiten, Navigation, Mehr-Blatt.
 | `tiles` (required) | `MoreTile[]` |  | Destinations as tiles (4 per row, 3 below 360 px, or `columns`). |
 | `top` | `ReactNode` |  | Above the tiles: the profile row or a menu anchor. |
 | `extra` | `ReactNode` |  | Under the tiles: app sections (people, areas, settings, a status line). |
-| `children` | `ReactNode` |  |  |
+| `children` | `ReactNode` |  | The content. |
 | `columns` | `3 \| 4` |  |  |
 | `tall` | `boolean` | `true` | Opens in the large stop (default true). |
 | `link` | `LinkComponent` |  |  |

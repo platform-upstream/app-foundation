@@ -160,7 +160,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         },
         {
           "name": "children",
@@ -266,7 +266,7 @@
           "type": "ReactNode",
           "required": false,
           "default": null,
-          "description": "A third party's logo (an <img> or <svg>) as the App Store shows app icons: the corner 22.5 % of the edge, one size in every list (F149). For a picture `LogoTile` judges the ring itself."
+          "description": "A third party's logo (an <img> or <svg>) as the App Store shows app icons: the corner 22.5 % of the edge, one size in every list. For a picture `LogoTile` judges the ring itself."
         },
         {
           "name": "logoFill",
@@ -294,7 +294,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         },
         {
           "name": "extraIcons",
@@ -324,7 +324,7 @@
       "url": "https://platform-upstream.github.io/app-foundation/components/icon-chip/",
       "markdown": "https://platform-upstream.github.io/app-foundation/components/icon-chip.md",
       "group": "Marks",
-      "summary": "A third party's logo picture as a tile like the App Store's (F149): `fill` (an app icon, an apple-touch-icon) fills the tile to the edge, else it sits on white; every tile has one size and corner (22.5 %), and only a light picture gets the ring (judged from the rim once loaded). Loading, the tile stands in its final size in the skeleton tone (no shift when the picture comes); with `fallback` (F165: an app list's own glyph, initials) a picture that fails or is missing (`src` empty, a 204 or 404 from the icon route) shows that chip in the same size instead.",
+      "summary": "A third party's logo picture as a tile like the App Store's: `fill` (an app icon, an apple-touch-icon) fills the tile to the edge, else it sits on white; every tile has one size and corner (22.5 %), and only a light picture gets the ring (judged from the rim once loaded). Loading, the tile stands in its final size in the skeleton tone (no shift when the picture comes); with `fallback` (an app list's own glyph, initials) a picture that fails or is missing (`src` empty, a 204 or 404 from the icon route) shows that chip in the same size instead.",
       "keywords": [
         "Logo",
         "Markenzeichen",
@@ -375,7 +375,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         },
         {
           "name": "onError",
@@ -412,7 +412,7 @@
       "url": "https://platform-upstream.github.io/app-foundation/components/settings/",
       "markdown": "https://platform-upstream.github.io/app-foundation/components/settings.md",
       "group": "Shell",
-      "summary": "A look step as a small picture (F164): a real box at 60 % on the page tone, with the step's corner (`shape`) or shadow (`elevation`); what is not given comes from the page as it is.",
+      "summary": "A look step as a small picture: a real box at 60 % on the page tone, with the step's corner (`shape`) or shadow (`elevation`); what is not given comes from the page as it is.",
       "keywords": [
         "Aussehen",
         "Darstellung",
@@ -442,7 +442,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -465,7 +465,7 @@
       "url": "https://platform-upstream.github.io/app-foundation/components/settings/",
       "markdown": "https://platform-upstream.github.io/app-foundation/components/settings.md",
       "group": "Shell",
-      "summary": "A setting with a few look steps side by side, each a picture with its word (F164; the profile module's \"Darstellung\"): an entry of a SettingsGroup (a list item), a radio group with arrow keys. The words wrap (at syllables), the pictures keep their size: a choice moves nothing.",
+      "summary": "A setting with a few look steps side by side, each a picture with its word (the profile module's \"Darstellung\"): an entry of a SettingsGroup (a list item), a radio group with arrow keys. The words wrap (at syllables), the pictures keep their size: a choice moves nothing.",
       "keywords": [
         "Aussehen",
         "Darstellung",
@@ -541,7 +541,7 @@
       "url": "https://platform-upstream.github.io/app-foundation/components/icon-chip/",
       "markdown": "https://platform-upstream.github.io/app-foundation/components/icon-chip.md",
       "group": "Marks",
-      "summary": "A person in a list: round, neutral, 40 (a colour through `fill`/`on` tokens if the app has one).",
+      "summary": "A person in a list: round, neutral, 40 (a colour through `fill`/`on` tokens if the app has one; a fill is drawn a shade darker so the letters keep AA).",
       "keywords": [
         "Initialen",
         "Person",
@@ -578,7 +578,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -640,7 +640,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -680,7 +680,7 @@
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The rows (`Row`), and nothing else: a block of other content is a box of its own."
         },
         {
           "name": "flush",
@@ -722,7 +722,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "The list's name for screen readers when no section head names it."
         },
         {
           "name": "choice",
@@ -736,7 +736,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -790,7 +790,7 @@
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The content."
         },
         {
           "name": "summary",
@@ -839,14 +839,14 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         },
         {
           "name": "id",
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "The element's id (a label elsewhere, aria-controls, tests)."
         }
       ],
       "native": null,
@@ -885,7 +885,7 @@
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The content."
         },
         {
           "name": "label",
@@ -899,7 +899,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -940,7 +940,7 @@
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The row's name, one line (it shortens with an ellipsis; `wrap` lets it wrap)."
         },
         {
           "name": "subtitle",
@@ -961,7 +961,7 @@
           "type": "ReactNode",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "The mark in the lead column: IconChip, Initials, Avatar, LogoLead, CalendarLead, PageLead."
         },
         {
           "name": "leadAlign",
@@ -975,28 +975,28 @@
           "type": "ReactNode",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "The figure at the end (an `Amount`, a count, a state)."
         },
         {
           "name": "valueTone",
           "type": "Tone",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "The value's tone (positive, negative, warning, muted …); colour never says it alone."
         },
         {
           "name": "meta",
           "type": "ReactNode",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "A second, smaller line at the end under the value (a time, a date)."
         },
         {
           "name": "metaTone",
           "type": "Tone",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "The meta line's tone."
         },
         {
           "name": "end",
@@ -1010,7 +1010,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "The row is a link to this address (the whole row is the target)."
         },
         {
           "name": "external",
@@ -1024,7 +1024,7 @@
           "type": "() => void",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "The row is a button (opens a sheet, a detail); prefer `href` for a page."
         },
         {
           "name": "chevron",
@@ -1129,7 +1129,7 @@
           "type": "'double' | 'media' | 'tall'",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "`double`: two lines of text; `media`: a picture lead; `tall`: at least 60 high."
         },
         {
           "name": "metaLine",
@@ -1192,21 +1192,21 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         },
         {
           "name": "id",
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "The element's id (a label elsewhere, aria-controls, tests)."
         },
         {
           "name": "liProps",
           "type": "RowLiProps",
           "required": false,
           "default": null,
-          "description": "Attributes of the row's own `<li>` (F159): a class and `data-*` (an entry's id), so keyboard navigation, a focus return or an animation finds the entry without `closest('li')`. The module's own classes stay; `ref`, `role` and children are the row's."
+          "description": "Attributes of the row's own `<li>`: a class and `data-*` (an entry's id), so keyboard navigation, a focus return or an animation finds the entry without `closest('li')`. The module's own classes stay; `ref`, `role` and children are the row's."
         }
       ],
       "native": null,
@@ -1330,14 +1330,14 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "The element's id (a label elsewhere, aria-controls, tests)."
         },
         {
           "name": "className",
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -1399,7 +1399,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -1452,7 +1452,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -1499,7 +1499,7 @@
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The content."
         },
         {
           "name": "wrap",
@@ -1520,7 +1520,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -1562,7 +1562,7 @@
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The content."
         },
         {
           "name": "selected",
@@ -1744,14 +1744,14 @@
           "type": "(value: T) => void",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "Called with the chosen option's value; the view switches at once."
         },
         {
           "name": "label",
           "type": "string",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The group's name for screen readers (\"Zeitraum\")."
         },
         {
           "name": "small",
@@ -1800,7 +1800,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -1855,7 +1855,7 @@
           "type": "string",
           "required": true,
           "default": null,
-          "description": "Placeholder as a sentence (\"Search documents\"); also the field's name."
+          "description": "Placeholder as a sentence (\"Search documents\"); also the field's and the search landmark's name."
         },
         {
           "name": "clearLabel",
@@ -1930,7 +1930,6 @@
         "Datum wählen",
         "Datumsfeld",
         "Uhrzeit",
-        "Zahl",
         "Name",
         "E-Mail",
         "eingeben",
@@ -1946,28 +1945,28 @@
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The visible label above the field (also its accessible name); never only a placeholder."
         },
         {
           "name": "help",
           "type": "ReactNode",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "A sentence under the field that helps to fill it (\"Komma oder Punkt, beides geht.\")."
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "The error under the field, a sentence with the way out (\"Bitte einen Betrag eingeben.\"); it replaces the help, marks the field invalid and is linked to it (aria-describedby)."
         },
         {
           "name": "className",
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the field's frame (its width in a layout); never a look of its own."
         },
         {
           "name": "unit",
@@ -2013,7 +2012,7 @@
       "url": "https://platform-upstream.github.io/app-foundation/components/field/",
       "markdown": "https://platform-upstream.github.io/app-foundation/components/field.md",
       "group": "Inputs",
-      "summary": "A number or amount field (Paket A, 2026-12): a text input with the decimal keypad, never the native number input. It reads de-CH and de-DE input alike, shows the number grouped once the field is left (\"12’500.50\") and keeps what is typed while it is typed. A number in, a number out.",
+      "summary": "A number or amount field: a text input with the decimal keypad, never the native number input. It reads de-CH and de-DE input alike, shows the number grouped once the field is left (\"12’500.50\") and keeps what is typed while it is typed. A number in, a number out.",
       "keywords": [
         "Betrag",
         "Zahl",
@@ -2034,7 +2033,7 @@
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The visible label above the field (also its accessible name); never only a placeholder."
         },
         {
           "name": "value",
@@ -2055,35 +2054,35 @@
           "type": "ReactNode",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "A sentence under the field that helps to fill it (\"Komma oder Punkt, beides geht.\")."
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "The error under the field, a sentence with the way out (\"Bitte einen Betrag eingeben.\"); it replaces the help, marks the field invalid and is linked to it (aria-describedby)."
         },
         {
           "name": "className",
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the field's frame (its width in a layout); never a look of its own."
         },
         {
           "name": "unit",
           "type": "ReactNode",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "The unit inside the field's end (\"CHF\", \"%\", \"kg\"); read with the field."
         },
         {
           "name": "action",
           "type": "ReactNode",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "A compact button at the field's end on the same line."
         },
         {
           "name": "decimals",
@@ -2126,7 +2125,8 @@
         "field.add-optimistic"
       ],
       "examples": [
-        "field/amount"
+        "field/amount",
+        "field/row"
       ]
     },
     {
@@ -2208,7 +2208,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -2321,7 +2321,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -2362,28 +2362,28 @@
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The visible label above the field (also its accessible name); never only a placeholder."
         },
         {
           "name": "help",
           "type": "ReactNode",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "A sentence under the field that helps to fill it (\"Komma oder Punkt, beides geht.\")."
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "The error under the field, a sentence with the way out (\"Bitte einen Betrag eingeben.\"); it replaces the help, marks the field invalid and is linked to it (aria-describedby)."
         },
         {
           "name": "className",
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the field's frame (its width in a layout); never a look of its own."
         }
       ],
       "native": "native <textarea> attributes",
@@ -2425,28 +2425,28 @@
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The visible label above the field (also its accessible name); never only a placeholder."
         },
         {
           "name": "help",
           "type": "ReactNode",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "A sentence under the field that helps to fill it (\"Komma oder Punkt, beides geht.\")."
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "The error under the field, a sentence with the way out (\"Bitte einen Betrag eingeben.\"); it replaces the help, marks the field invalid and is linked to it (aria-describedby)."
         },
         {
           "name": "className",
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the field's frame (its width in a layout); never a look of its own."
         },
         {
           "name": "hideLabel",
@@ -2502,70 +2502,70 @@
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The visible label above the field (also its accessible name); never only a placeholder."
         },
         {
           "name": "onOpen",
           "type": "() => void",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "Opens the app's choice: a ListSheet on a phone, a menu or sheet on a desktop."
         },
         {
           "name": "help",
           "type": "ReactNode",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "A sentence under the field that helps to fill it (\"Komma oder Punkt, beides geht.\")."
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "The error under the field, a sentence with the way out (\"Bitte einen Betrag eingeben.\"); it replaces the help, marks the field invalid and is linked to it (aria-describedby)."
         },
         {
           "name": "className",
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the field's frame (its width in a layout); never a look of its own."
         },
         {
           "name": "value",
           "type": "ReactNode",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "The chosen value: its option's value (with `options`) or the words to show."
         },
         {
           "name": "options",
           "type": "readonly { value: string; label: ReactNode }[]",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "The choices, when the field shows the chosen one's label by value."
         },
         {
           "name": "placeholder",
           "type": "ReactNode",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Shown muted while nothing is chosen (\"Kategorie wählen\")."
         },
         {
           "name": "id",
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "The button's id (a label elsewhere, tests)."
         },
         {
           "name": "disabled",
           "type": "boolean",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Shows the value but cannot be opened."
         }
       ],
       "native": null,
@@ -2660,14 +2660,14 @@
           "type": "boolean",
           "required": false,
           "default": null,
-          "description": "Small tiles (64) with the word shown: four short choices (\"2 Min\", \"1 Std\") in a phone sheet; a hint there is 12 and may wrap (F137)."
+          "description": "Small tiles (64) with the word shown: four short choices (\"2 Min\", \"1 Std\") in a phone sheet; a hint there is 12 and may wrap."
         },
         {
           "name": "className",
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -2730,7 +2730,7 @@
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The visible label above the field (also its accessible name); never only a placeholder."
         },
         {
           "name": "step",
@@ -2800,28 +2800,28 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "The element's id (a label elsewhere, aria-controls, tests)."
         },
         {
           "name": "help",
           "type": "ReactNode",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "A sentence under the field that helps to fill it (\"Komma oder Punkt, beides geht.\")."
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "The error under the field, a sentence with the way out (\"Bitte einen Betrag eingeben.\"); it replaces the help, marks the field invalid and is linked to it (aria-describedby)."
         },
         {
           "name": "className",
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the field's frame (its width in a layout); never a look of its own."
         }
       ],
       "native": null,
@@ -2864,42 +2864,42 @@
           "type": "ButtonVariant",
           "required": false,
           "default": "'secondary'",
-          "description": ""
+          "description": "`primary` is the one main action of a region (at most one); `secondary` (default) the others; `quiet` without a frame; `danger` for a destructive confirmation; `ink`/`tinted` as the brand asks."
         },
         {
           "name": "size",
           "type": "'compact' | 'small'",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "`compact`: the field height, for a button beside a field or in a head; `small`: a row's end."
         },
         {
           "name": "block",
           "type": "boolean",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "As wide as its box: only a sheet's or a phone's single main action, never on a desktop page."
         },
         {
           "name": "icon",
           "type": "IconLike",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "An icon name (icons.json) or element before the words."
         },
         {
           "name": "busy",
           "type": "boolean",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "While the action runs: a spinner instead of the icon, no second press, still focusable."
         },
         {
           "name": "children",
           "type": "ReactNode",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "The words: a verb that says what happens (\"Speichern\", \"Betrag übernehmen\")."
         }
       ],
       "native": "native <button> attributes",
@@ -2942,28 +2942,28 @@
           "type": "'compact' | 'small'",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "`compact`: the field height, for a button beside a field or in a head; `small`: a row's end."
         },
         {
           "name": "variant",
           "type": "ButtonVariant",
           "required": false,
           "default": "'secondary'",
-          "description": ""
+          "description": "`primary` is the one main action of a region (at most one); `secondary` (default) the others; `quiet` without a frame; `danger` for a destructive confirmation; `ink`/`tinted` as the brand asks."
         },
         {
           "name": "block",
           "type": "boolean",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "As wide as its box: only a sheet's or a phone's single main action, never on a desktop page."
         },
         {
           "name": "icon",
           "type": "IconLike",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "An icon name (icons.json) or element before the words."
         }
       ],
       "native": "native <a> attributes",
@@ -3005,42 +3005,42 @@
           "type": "boolean",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "On or off (role switch, aria-checked)."
         },
         {
           "name": "onChange",
           "type": "(checked: boolean) => void",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "Called with the new state on a press; the app stores it (it takes effect at once, no Save)."
         },
         {
           "name": "children",
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The words of what is switched (\"Nur offene\")."
         },
         {
           "name": "icon",
           "type": "IconLike",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "An icon name or element before the words."
         },
         {
           "name": "floating",
           "type": "boolean",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Over a photo, canvas or map: an opaque raised button with a shadow."
         },
         {
           "name": "size",
           "type": "'compact' | 'small'",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "`compact`: the field height; `small`: a row's end or a section head."
         }
       ],
       "native": "native <button> attributes",
@@ -3092,7 +3092,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -3130,7 +3130,7 @@
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The content."
         },
         {
           "name": "align",
@@ -3144,7 +3144,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -3186,14 +3186,14 @@
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The fields side by side (Field, NumberField, SelectField …); one under the other on a phone."
         },
         {
           "name": "className",
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the row (its place in a layout)."
         }
       ],
       "native": null,
@@ -3233,7 +3233,7 @@
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The content."
         },
         {
           "name": "above",
@@ -3254,7 +3254,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -3296,7 +3296,7 @@
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The content."
         },
         {
           "name": "tone",
@@ -3324,7 +3324,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -3419,7 +3419,7 @@
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The content."
         },
         {
           "name": "tone",
@@ -3479,7 +3479,7 @@
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The content."
         },
         {
           "name": "tone",
@@ -3509,7 +3509,7 @@
       "url": "https://platform-upstream.github.io/app-foundation/components/stat-band/",
       "markdown": "https://platform-upstream.github.io/app-foundation/components/stat-band.md",
       "group": "Figures",
-      "summary": "Figures side by side, parted by hairlines; a figure that wraps to the next line starts without a line before it and on the same edge as the first. The columns do not follow the values (F155): two a row on a phone, from 744 as many as fit at --ds-stat-basis, so the band keeps its shape when the data come; a value wider than its column shrinks with the band's others (F148). `inline`: value and label on one line (a compact band in a panel or a stage). `loading`: every figure waits for the same data.",
+      "summary": "Figures side by side, parted by hairlines; a figure that wraps to the next line starts without a line before it and on the same edge as the first. The columns do not follow the values: two a row on a phone, from 744 as many as fit at --ds-stat-basis, so the band keeps its shape when the data come; a value wider than its column shrinks with the band's others. `inline`: value and label on one line (a compact band in a panel or a stage). `loading`: every figure waits for the same data.",
       "keywords": [
         "Kennzahlen",
         "Zahlen",
@@ -3554,7 +3554,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         },
         {
           "name": "link",
@@ -3630,7 +3630,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -3704,7 +3704,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -3786,7 +3786,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -3847,7 +3847,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -4047,7 +4047,7 @@
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The content."
         },
         {
           "name": "title",
@@ -4129,7 +4129,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -4172,7 +4172,7 @@
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The content."
         },
         {
           "name": "label",
@@ -4186,7 +4186,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -4226,7 +4226,7 @@
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The content."
         },
         {
           "name": "place",
@@ -4240,7 +4240,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -4264,7 +4264,7 @@
       "url": "https://platform-upstream.github.io/app-foundation/components/stage/",
       "markdown": "https://platform-upstream.github.io/app-foundation/components/stage.md",
       "group": "Layout",
-      "summary": "The details of what is chosen on a stage, beside it, not modal: no scrim, no focus trap, the stage stays usable. On a phone it lies at the bottom (at most half the height, a grab line); from 900 on it floats as a card at the stage's right, --ds-inspector-width wide. Escape inside closes it. `lead`: a mark before the title (an icon chip, a symbol). Closing, the last content fades out (--ds-duration-effects) instead of vanishing. `window` (F132, F152): one panel for several stages of a page, fixed at the window's edge: on a phone above the tab bar and the footer in its stop's height from the first frame (F166; `fit`: as high as its content), the page's scroller ends above it (the stage shrinks with it, its controls stay clear); from 900 at the bottom right, as high as its content and at most half the window (F160; the stage's bars and chips at the top stay free, a long detail scrolls inside). While it is shown `<html data-ds-inspector>` and the stage controls keep clear of it (--ds-inspector-room). `rest` (F153): what the panel shows while nothing is chosen (figures, a hint); the panel then stays and `open` swaps in the details. `stops` (F153, below 900): two heights, the medium (half) and the large one; the grab line becomes a button that switches them. Closing with the focus inside, the focus goes back to what had it before (the chosen object).",
+      "summary": "The details of what is chosen on a stage, beside it, not modal: no scrim, no focus trap, the stage stays usable. On a phone it lies at the bottom (at most half the height, a grab line); from 900 on it floats as a card at the stage's right, --ds-inspector-width wide. Escape inside closes it. `lead`: a mark before the title (an icon chip, a symbol). Closing, the last content fades out (--ds-duration-effects) instead of vanishing. `window`: one panel for several stages of a page, fixed at the window's edge: on a phone above the tab bar and the footer in its stop's height from the first frame (`fit`: as high as its content), the page's scroller ends above it (the stage shrinks with it, its controls stay clear); from 900 at the bottom right, as high as its content and at most half the window (the stage's bars and chips at the top stay free, a long detail scrolls inside). While it is shown `<html data-ds-inspector>` and the stage controls keep clear of it (--ds-inspector-room). `rest`: what the panel shows while nothing is chosen (figures, a hint); the panel then stays and `open` swaps in the details. `stops` (below 900): two heights, the medium (half) and the large one; the grab line becomes a button that switches them. Closing with the focus inside, the focus goes back to what had it before (the chosen object).",
       "keywords": [
         "Details",
         "Eigenschaften",
@@ -4308,7 +4308,7 @@
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The content."
         },
         {
           "name": "subtitle",
@@ -4336,7 +4336,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         },
         {
           "name": "rest",
@@ -4357,7 +4357,7 @@
           "type": "boolean",
           "required": false,
           "default": null,
-          "description": "A window panel below 900 as high as its content instead of its stop's height (F166): only for details that are short and complete at the first paint; one that grows later moves the stage above it."
+          "description": "A window panel below 900 as high as its content instead of its stop's height: only for details that are short and complete at the first paint; one that grows later moves the stage above it."
         }
       ],
       "native": null,
@@ -4400,35 +4400,35 @@
           "type": "boolean",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "Shown or not; the app owns the state."
         },
         {
           "name": "onClose",
           "type": "() => void",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "Called on ×, Escape, a tap on the scrim or a drag down; set `open` to false there."
         },
         {
           "name": "title",
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The sheet's title in its head (its accessible name)."
         },
         {
           "name": "closeLabel",
           "type": "string",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The word of the × in the head (\"Schliessen\")."
         },
         {
           "name": "children",
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The body; it scrolls inside the sheet."
         },
         {
           "name": "tall",
@@ -4484,7 +4484,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -4672,7 +4672,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -4754,7 +4754,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -4771,6 +4771,51 @@
         "ai/suggest",
         "ai/unsure"
       ]
+    },
+    {
+      "name": "HeadingLevel",
+      "page": "components/hero",
+      "url": "https://platform-upstream.github.io/app-foundation/components/hero/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/hero.md",
+      "group": "Figures",
+      "summary": "The level of the page titles inside (Hero, LargeTitle): h1 by default. Where a page is shown inside another one (a preview in documentation, a page in a dialog), level 2 or 3 keeps one h1 per document; the look stays the same.",
+      "keywords": [
+        "Überschrift",
+        "Ebene",
+        "h1",
+        "h2",
+        "Vorschau",
+        "Gliederung"
+      ],
+      "import": "import { HeadingLevel } from './foundation/Design.js';",
+      "source": "frontendregistry/sources/design/Design.tsx",
+      "props": [
+        {
+          "name": "level",
+          "type": "1 | 2 | 3 | 4",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "The content."
+        }
+      ],
+      "native": null,
+      "rules": [
+        "hero.one-per-page",
+        "hero.focus",
+        "hero.actions-primary",
+        "hero.over",
+        "hero.state-tags",
+        "hero.phone-actions",
+        "hero.long-sub"
+      ],
+      "examples": []
     },
     {
       "name": "Hero",
@@ -4843,7 +4888,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -4883,14 +4928,14 @@
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The content."
         },
         {
           "name": "className",
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -4934,7 +4979,7 @@
           "type": "string",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The region's name for screen readers, the app's word (\"Mitteilungen\")."
         }
       ],
       "native": null,
@@ -5101,7 +5146,7 @@
       "url": "https://platform-upstream.github.io/app-foundation/components/amount/",
       "markdown": "https://platform-upstream.github.io/app-foundation/components/amount.md",
       "group": "Figures",
-      "summary": "A change as a pill: a circled arrow and the percentage (\"↑ 5.95 %\"), green up, red down, muted at zero. Written in the locale's numbers (de-CH); read out as \"plus 5.95 %\" or \"minus …\". `label` replaces the spoken words before the number (e.g. \"seit Vormonat\"). `good=\"down\"` (F146): a fall is good (costs, debt, prices): up is red, down green, the arrow still shows the direction. `text`: the change as the app writes it (an amount, \"1’234 €\", with the app's own currency and sign rules) instead of the percentage; `value` still gives the direction. `context`: a muted line beside the pill (\"ggü. 2025\"), wrapping under it when narrow.",
+      "summary": "A change as a pill: a circled arrow and the percentage (\"↑ 5.95 %\"), green up, red down, muted at zero. Written in the locale's numbers (de-CH); read out as \"plus 5.95 %\" or \"minus …\". `label` replaces the spoken words before the number (e.g. \"seit Vormonat\"). `good=\"down\"`: a fall is good (costs, debt, prices): up is red, down green, the arrow still shows the direction. `text`: the change as the app writes it (an amount, \"1’234 €\", with the app's own currency and sign rules) instead of the percentage; `value` still gives the direction. `context`: a muted line beside the pill (\"ggü. 2025\"), wrapping under it when narrow.",
       "keywords": [
         "Trend",
         "Veränderung",
@@ -5242,14 +5287,14 @@
           "type": "ReactNode",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "The content."
         },
         {
           "name": "className",
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -5399,7 +5444,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -5422,7 +5467,7 @@
       "url": "https://platform-upstream.github.io/app-foundation/components/page-layout/",
       "markdown": "https://platform-upstream.github.io/app-foundation/components/page-layout.md",
       "group": "Layout",
-      "summary": "`panes` (F135, a reader beside its list as in Mail): from the split on, list and detail are two columns as high as the window under the sticky edge, each with its own scroller, a hairline between them instead of the detail's card; the page above them (the title) scrolls away first. The list keeps its scroll position while entries open beside it, and per history entry like the shell's main (F162: Back to the page brings the list back where it was, also when its rows come later); `listRef` reaches its scroller (to scroll the chosen entry into view). Below the split as without it.",
+      "summary": "`panes` (a reader beside its list as in Mail): from the split on, list and detail are two columns as high as the window under the sticky edge, each with its own scroller, a hairline between them instead of the detail's card; the page above them (the title) scrolls away first. The list keeps its scroll position while entries open beside it, and per history entry like the shell's main (Back to the page brings the list back where it was, also when its rows come later); `listRef` reaches its scroller (to scroll the chosen entry into view). Below the split as without it.",
       "keywords": [
         "geteilt",
         "Liste und Detail",
@@ -5501,7 +5546,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -5605,7 +5650,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -5652,14 +5697,14 @@
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The content."
         },
         {
           "name": "className",
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -5697,7 +5742,7 @@
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The content."
         },
         {
           "name": "label",
@@ -5711,7 +5756,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -5793,7 +5838,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -5853,7 +5898,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -5927,7 +5972,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -5967,14 +6012,14 @@
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The content."
         },
         {
           "name": "className",
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         },
         {
           "name": "label",
@@ -6019,7 +6064,7 @@
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The content."
         },
         {
           "name": "label",
@@ -6033,7 +6078,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -6070,7 +6115,7 @@
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The content."
         },
         {
           "name": "title",
@@ -6091,14 +6136,14 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "The element's id (a label elsewhere, aria-controls, tests)."
         },
         {
           "name": "className",
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -6151,7 +6196,7 @@
           "type": "ReactNode",
           "required": false,
           "default": null,
-          "description": "A muted sentence under the label (what the setting does); it wraps, never cut (F151)."
+          "description": "A muted sentence under the label (what the setting does); it wraps, never cut."
         },
         {
           "name": "icon",
@@ -6268,7 +6313,7 @@
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The content."
         },
         {
           "name": "icon",
@@ -6296,7 +6341,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         },
         {
           "name": "href",
@@ -6371,42 +6416,42 @@
           "type": "IconLike",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The symbol: an icon name (icons.json) or an element."
         },
         {
           "name": "label",
           "type": "string",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The action's word, required and never empty: the accessible name and the tooltip (\"Löschen\")."
         },
         {
           "name": "tone",
           "type": "'neutral' | 'accent' | 'negative'",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "The symbol's colour: `accent` for the app's own action, `negative` for a destructive one."
         },
         {
           "name": "pressed",
           "type": "boolean",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "A toggle's state (aria-pressed): shown as a filled circle while on."
         },
         {
           "name": "filled",
           "type": "boolean",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "A filled circle at rest (a floating control over a picture or map)."
         },
         {
           "name": "size",
           "type": "'sm'",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "`sm`: 32 visible, the target stays 44 (dense rows, a field's end)."
         }
       ],
       "native": "native <button> attributes",
@@ -6502,7 +6547,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -6540,7 +6585,7 @@
           "type": "ReactNode | ((slots: PageSlots) => ReactNode)",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The content."
         }
       ],
       "native": null,
@@ -6578,7 +6623,7 @@
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The content."
         }
       ],
       "native": null,
@@ -6679,7 +6724,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -6717,7 +6762,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         },
         {
           "name": "link",
@@ -6804,7 +6849,7 @@
           "type": "ReactNode",
           "required": true,
           "default": null,
-          "description": ""
+          "description": "The content."
         },
         {
           "name": "small",
@@ -6999,7 +7044,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,
@@ -7089,7 +7134,7 @@
           "type": "ReactNode",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "The content."
         },
         {
           "name": "columns",
@@ -7336,7 +7381,7 @@
           "type": "string",
           "required": false,
           "default": null,
-          "description": ""
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,

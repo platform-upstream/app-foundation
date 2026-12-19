@@ -704,9 +704,16 @@
     {
       "id": "forms.decimal",
       "level": "MUST",
-      "text": "Take amounts with `inputMode=\"decimal\"` and a de-CH parser (comma, point, apostrophe).",
+      "text": "Take amounts and numbers with `NumberField` (`value: number | null`, `decimals`); never an own parser.",
       "page": "patterns/forms",
       "url": "https://platform-upstream.github.io/app-foundation/patterns/forms/#rule-forms.decimal"
+    },
+    {
+      "id": "forms.date",
+      "level": "SHOULD",
+      "text": "Take a date with `<Field type=\"date\">` (the native picker, value `YYYY-MM-DD`), not a typed text with a format hint.",
+      "page": "patterns/forms",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/forms/#rule-forms.date"
     },
     {
       "id": "forms.save-place",
@@ -1425,7 +1432,7 @@
     {
       "id": "field.no-number",
       "level": "NEVER",
-      "text": "No `type=\"number\"`: it loses the decimal comma on a German iPhone. Amounts and quantities take `NumberField`, or `inputMode=\"decimal\"` read with `parseNumber` from `design-core` (ESLint `no-number-input`). A `Field type=\"number\"` already renders as such a text field.",
+      "text": "No `type=\"number\"`: it loses the decimal comma on a German iPhone. Amounts and quantities take `NumberField` (`parseNumber` only where no field takes the text) from `design-core` (ESLint `no-number-input`). A `Field type=\"number\"` already renders as such a text field.",
       "page": "components/field",
       "url": "https://platform-upstream.github.io/app-foundation/components/field/#rule-field.no-number"
     },

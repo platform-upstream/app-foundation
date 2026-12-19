@@ -160,12 +160,12 @@ German search terms: Betrag, Geldbetrag, Summe, Preis, Zahl, Währung, Franken, 
 | `decimals` | `number` |  |  |
 | `signed` | `boolean` |  |  |
 | `locale` | `string` |  |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 | `children` | `(text: string) => ReactNode` |  | Render the number yourself (an app's own roles), the frame stays. |
 
 ### Trend
 
-A change as a pill: a circled arrow and the percentage ("↑ 5.95 %"), green up, red down, muted at zero. Written in the locale's numbers (de-CH); read out as "plus 5.95 %" or "minus …". `label` replaces the spoken words before the number (e.g. "seit Vormonat"). `good="down"` (F146): a fall is good (costs, debt, prices): up is red, down green, the arrow still shows the direction. `text`: the change as the app writes it (an amount, "1’234 €", with the app's own currency and sign rules) instead of the percentage; `value` still gives the direction. `context`: a muted line beside the pill ("ggü. 2025"), wrapping under it when narrow.
+A change as a pill: a circled arrow and the percentage ("↑ 5.95 %"), green up, red down, muted at zero. Written in the locale's numbers (de-CH); read out as "plus 5.95 %" or "minus …". `label` replaces the spoken words before the number (e.g. "seit Vormonat"). `good="down"`: a fall is good (costs, debt, prices): up is red, down green, the arrow still shows the direction. `text`: the change as the app writes it (an amount, "1’234 €", with the app's own currency and sign rules) instead of the percentage; `value` still gives the direction. `context`: a muted line beside the pill ("ggü. 2025"), wrapping under it when narrow.
 
 German search terms: Trend, Veränderung, Prozent, Anstieg, Rückgang, Pfeil.
 

@@ -31,8 +31,8 @@ code reads `var(--ds-color-*)` only; raw colours live in the brand file.
 
 <!-- widget: colour-roles --ds-color-text -->
 
-- `--ds-color-text` for titles and body, `-muted` for the second line and labels, `-subtle` for
-  the least important. Section heads are ink; only their count takes the accent.
+- `--ds-color-text` for titles and body, `-muted` for the second line, labels and every small
+  text. `-subtle` is not for words (it reaches 3:1, not 4.5:1): icons, chevrons and decorations only. Section heads are ink; only their count takes the accent.
 - `--ds-color-text-accent` and `-link` carry the brand as text (4.5:1 on page, box and soft).
 - `--ds-color-text-positive`, `-negative`, `-warning` are status text, each with AA on page and box
   in both modes.

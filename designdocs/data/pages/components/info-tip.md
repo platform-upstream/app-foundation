@@ -126,7 +126,7 @@ German search terms: Info, Hilfe, Erklärung, Hinweis, Tooltip, Fragezeichen.
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` (required) | `string` |  |  |
-| `children` (required) | `ReactNode` |  |  |
+| `children` (required) | `ReactNode` |  | The content. |
 | `title` | `ReactNode` |  |  |
 
 ## Related

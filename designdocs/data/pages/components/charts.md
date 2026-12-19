@@ -147,7 +147,7 @@ German search terms: Verlauf, Kurve, Linie, Diagramm, Trend, Entwicklung.
 | `zero` | `boolean` | `false` |  |
 | `dot` | `boolean` | `true` |  |
 | `label` | `string` |  |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### Ticks
 
@@ -161,7 +161,7 @@ German search terms: Balken, Diagramm, Verlauf, Mini-Diagramm, Häufigkeit.
 | `tone` | `Tone` |  |  |
 | `tall` | `boolean` |  |  |
 | `picked` | `number \| null` |  |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### Progress
 
@@ -175,7 +175,7 @@ German search terms: Fortschritt, Fortschrittsbalken, Anteil, Prozent, Budget, v
 | `tone` | `Tone` |  |  |
 | `thin` | `boolean` |  |  |
 | `text` | `ReactNode` |  |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Related
 

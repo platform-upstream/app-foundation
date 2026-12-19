@@ -172,8 +172,8 @@ German search terms: Auswahl, Karten, Kacheln, Option, Variante, wählen.
 | `columns` | `2 \| 3 \| 4` | `3` |  |
 | `ratio` | `number` |  |  |
 | `dense` | `boolean` |  | Many small pictures, the word read out only (48 a tile). |
-| `compact` | `boolean` |  | Small tiles (64) with the word shown: four short choices ("2 Min", "1 Std") in a phone sheet; a hint there is 12 and may wrap (F137). |
-| `className` | `string` |  |  |
+| `compact` | `boolean` |  | Small tiles (64) with the word shown: four short choices ("2 Min", "1 Std") in a phone sheet; a hint there is 12 and may wrap. |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### ActionTiles
 
@@ -186,7 +186,7 @@ German search terms: Vorlagen, Kacheln, schnell, Abkürzung, Aktion.
 | `label` (required) | `string` |  |  |
 | `items` (required) | `ActionTile[]` |  |  |
 | `onSelect` (required) | `(id: string) => void` |  |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Related
 

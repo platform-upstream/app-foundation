@@ -212,8 +212,8 @@ German search terms: Abschnitt, Überschrift, Titel, Kopf, Bereich, Anzahl.
 | `icon` | `IconLike` |  | A symbol before the title, as tall as its line (the head keeps its height). |
 | `status` | `ReactNode` |  | A Status after the title ("live", "3 offen"), in the title's line: the head keeps its height and the count stays on the title's baseline. |
 | `hint` | `ReactNode` |  | A short muted line under the title ("auf deiner Merkliste"); `count` is for numbers, a Banner for a standing note with its own surface. |
-| `id` | `string` |  |  |
-| `className` | `string` |  |  |
+| `id` | `string` |  | The element's id (a label elsewhere, aria-controls, tests). |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### MonthHead
 
@@ -224,7 +224,7 @@ German search terms: Monat, Monatsüberschrift, Datum, Zeitraum, gruppieren.
 | `title` (required) | `ReactNode` |  |  |
 | `count` | `ReactNode` |  |  |
 | `side` | `ReactNode` |  |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### DayHead
 
@@ -234,7 +234,7 @@ German search terms: Tag, Tagesüberschrift, Datum, heute, gestern.
 |---|---|---|---|
 | `title` (required) | `ReactNode` |  |  |
 | `sum` | `ReactNode` |  |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Related
 

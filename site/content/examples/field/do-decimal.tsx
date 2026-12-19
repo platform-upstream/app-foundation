@@ -1,6 +1,8 @@
-// title: inputMode="decimal"
-import { Field } from '@ds/Design';
+// title: NumberField for an amount
+import { useState } from 'react';
+import { NumberField } from '@ds/Design';
 
 export default function Example() {
-  return <Field label="Betrag" unit="CHF" inputMode="decimal" defaultValue="1’240,50" />;
+  const [amount, setAmount] = useState<number | null>(1240.5);
+  return <NumberField label="Betrag" unit="CHF" decimals={2} value={amount} onChange={setAmount} />;
 }

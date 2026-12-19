@@ -15,6 +15,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type AnchorHTMLAttributes,
   type ButtonHTMLAttributes,
   type HTMLAttributes,
@@ -324,10 +325,10 @@ export function initialsOf(name: string): string {
   return (first + last).toUpperCase();
 }
 
-/** A person in a list: round, neutral, 40 (a colour through `fill`/`on` tokens if the app has one). */
+/** A person in a list: round, neutral, 40 (a colour through `fill`/`on` tokens if the app has one; a fill is drawn a shade darker so the letters keep AA). */
 export function Initials({ name, fill, on, className }: { name: string; fill?: string; on?: string; className?: string }) {
   const style: Vars | undefined = fill ? { '--ds-initials-bg': fill, ...(on ? { '--ds-initials-fg': on } : {}) } : undefined;
-  return <span className={cx('ds-initials', className)} style={style} aria-hidden="true">{initialsOf(name)}</span>;
+  return <span className={cx('ds-initials', fill && 'ds-initials--filled', className)} style={style} aria-hidden="true">{initialsOf(name)}</span>;
 }
 
 /** The signed-in person in the header: photo or initials in the container tone. */
@@ -345,6 +346,7 @@ export function Avatar({ name, photo, large = false, className }: { name: string
 // ================================================================ Groups and rows
 
 export interface GroupProps {
+  /** The rows (`Row`), and nothing else: a block of other content is a box of its own. */
   children: ReactNode;
   /** Separators from the row edge (rows without a lead). */
   flush?: boolean;
@@ -360,6 +362,7 @@ export interface GroupProps {
    *  --ds-row-estimate-media) until it was drawn. Only for long lists (50 rows and more); a short
    *  list gains nothing. */
   long?: boolean | 'media';
+  /** The list's name for screen readers when no section head names it. */
   label?: string;
   /** The rows are a single choice (a radio group): each `Row option` is a radio with a check at
    *  its end; arrow keys move and choose, as in a native radio group. `label` names the group. */
@@ -467,26 +470,34 @@ export interface SwipeAction {
 export type Tone = 'positive' | 'negative' | 'warning' | 'neutral';
 
 export interface RowProps {
+  /** The row's name, one line (it shortens with an ellipsis; `wrap` lets it wrap). */
   title: ReactNode;
   /** One line under the title; an array joins with " · " and only the last part shortens. */
   subtitle?: ReactNode | ReactNode[];
   /** The subtitle wraps instead of shortening (a sentence, a reason, a rule): up to
    *  `--ds-row-subtitle-lines` lines (3), the parts flow inline with " · ". */
   subtitleWrap?: boolean;
+  /** The mark in the lead column: IconChip, Initials, Avatar, LogoLead, CalendarLead, PageLead. */
   lead?: ReactNode;
   /** 'start': the lead stands at the top of a tall row with the row's air (as the module's own
    *  large leads do), for an app's own lead (a medal, a thumbnail, a pair of avatars). */
   leadAlign?: 'start';
+  /** The figure at the end (an `Amount`, a count, a state). */
   value?: ReactNode;
+  /** The value's tone (positive, negative, warning, muted …); colour never says it alone. */
   valueTone?: Tone;
+  /** A second, smaller line at the end under the value (a time, a date). */
   meta?: ReactNode;
+  /** The meta line's tone. */
   metaTone?: Tone;
   /** Anything at the end instead of value/meta (a switch, a button, a stamp). */
   end?: ReactNode;
+  /** The row is a link to this address (the whole row is the target). */
   href?: string;
   /** With `href`: opens in a new tab (target=_blank, rel=noopener noreferrer), an arrow at the end
    *  instead of a chevron. */
   external?: boolean;
+  /** The row is a button (opens a sheet, a detail); prefer `href` for a page. */
   onClick?: () => void;
   /** A chevron at the end: only where it says "more of this" (the show-all row, a row that opens a
    *  list); off by default, on for `more`. */
@@ -529,6 +540,7 @@ export interface RowProps {
   selected?: boolean;
   /** Title over up to three lines. */
   wrap?: boolean;
+  /** `double`: two lines of text; `media`: a picture lead; `tall`: at least 60 high. */
   size?: 'double' | 'media' | 'tall';
   /** Two-line grid: value top right, the subtitle and then `metaLine` under title and value to the
    *  end (on a phone the title gets the width the value leaves, the second line the whole row).
@@ -1064,7 +1076,9 @@ export interface SegmentProps<T extends string> {
   options: Array<{ value: T; label: ReactNode; count?: ReactNode; disabled?: boolean; testId?: string; icon?: IconLike }>;
   /** null: nothing chosen yet (no thumb, no option pressed; a yes/no question still open). */
   value: T | null;
+  /** Called with the chosen option's value; the view switches at once. */
   onChange: (value: T) => void;
+  /** The group's name for screen readers ("Zeitraum"). */
   label: string;
   /** In a section head: smaller pill, same 44 target. */
   small?: boolean;
@@ -1146,7 +1160,7 @@ export function Segment<T extends string>({ options, value, onChange, label, sma
 export interface SearchProps {
   value: string;
   onChange: (value: string) => void;
-  /** Placeholder as a sentence ("Search documents"); also the field's name. */
+  /** Placeholder as a sentence ("Search documents"); also the field's and the search landmark's name. */
   placeholder: string;
   clearLabel: string;
   /** Shows a cancel text button while focused (iOS); its word. */
@@ -1161,7 +1175,7 @@ export function Search({ value, onChange, placeholder, clearLabel, cancelLabel, 
   const input = useRef<HTMLInputElement>(null);
   const [focused, setFocused] = useState(false);
   return (
-    <div className={cx('ds-search', sticky && 'ds-search--sticky')} role="search">
+    <div className={cx('ds-search', sticky && 'ds-search--sticky')} role="search" aria-label={placeholder}>
       <div className="ds-search__box">
         <label className="ds-search__field">
           <Icon name="search" />
@@ -1196,7 +1210,17 @@ export function Search({ value, onChange, placeholder, clearLabel, cancelLabel, 
 
 // ================================================================ Fields
 
-interface FieldFrame { label: ReactNode; help?: ReactNode; error?: ReactNode; className?: string }
+interface FieldFrame {
+  /** The visible label above the field (also its accessible name); never only a placeholder. */
+  label: ReactNode;
+  /** A sentence under the field that helps to fill it ("Komma oder Punkt, beides geht."). */
+  help?: ReactNode;
+  /** The error under the field, a sentence with the way out ("Bitte einen Betrag eingeben."); it
+   *  replaces the help, marks the field invalid and is linked to it (aria-describedby). */
+  error?: ReactNode;
+  /** Classes on the field's frame (its width in a layout); never a look of its own. */
+  className?: string;
+}
 
 // data-keyboard-reveal: with the soft keyboard up, the label, the field and its help or error are
 // scrolled above it together (keyboard module)
@@ -1291,7 +1315,9 @@ export type NumberFieldProps = FieldFrame & Omit<InputHTMLAttributes<HTMLInputEl
   /** Every typed text that is a number (null when emptied); text that is no number is not passed
    *  on: the value stays the last good one and the field shows `invalidText`. */
   onChange: (value: number | null) => void;
+  /** The unit inside the field's end ("CHF", "%", "kg"); read with the field. */
   unit?: ReactNode;
+  /** A compact button at the field's end on the same line. */
   action?: ReactNode;
   /** Fraction digits shown at least once the field is left (2 for an amount: "12’500.50"). Typed
    *  digits beyond them stay: the field never rounds. */
@@ -1430,7 +1456,20 @@ export function Select({ label, help, error, hideLabel, bare, className, id, chi
  *  sheet's) and `value` is the chosen key whose label shows ("Rechnung", never "rechnung"); without
  *  them `value` is what shows. The button's name is the label and the shown value ("Art,
  *  Rechnung"); help and error are linked to it. */
-export function SelectField({ label, value, options, placeholder, onOpen, help, error, className, id, disabled }: FieldFrame & { value?: ReactNode; options?: readonly { value: string; label: ReactNode }[]; placeholder?: ReactNode; onOpen: () => void; id?: string; disabled?: boolean }) {
+export function SelectField({ label, value, options, placeholder, onOpen, help, error, className, id, disabled }: FieldFrame & {
+  /** The chosen value: its option's value (with `options`) or the words to show. */
+  value?: ReactNode;
+  /** The choices, when the field shows the chosen one's label by value. */
+  options?: readonly { value: string; label: ReactNode }[];
+  /** Shown muted while nothing is chosen ("Kategorie wählen"). */
+  placeholder?: ReactNode;
+  /** Opens the app's choice: a ListSheet on a phone, a menu or sheet on a desktop. */
+  onOpen: () => void;
+  /** The button's id (a label elsewhere, tests). */
+  id?: string;
+  /** Shows the value but cannot be opened. */
+  disabled?: boolean;
+}) {
   const auto = useId();
   const fid = id ?? auto;
   const shown = options ? options.find((o) => o.value === value)?.label : value;
@@ -1705,7 +1744,21 @@ export function Slider({ label, value, min, max, step = 1, onChange, onCommit, v
  *  .ds-on-tint) a primary or tinted button is filled, a quiet or secondary one gets a line. */
 export type ButtonVariant = 'primary' | 'ink' | 'secondary' | 'tinted' | 'quiet' | 'text' | 'danger' | 'danger-quiet';
 
-type ButtonOwn = { variant?: ButtonVariant; size?: 'compact' | 'small'; block?: boolean; icon?: IconLike; busy?: boolean; children?: ReactNode };
+type ButtonOwn = {
+  /** `primary` is the one main action of a region (at most one); `secondary` (default) the others;
+   *  `quiet` without a frame; `danger` for a destructive confirmation; `ink`/`tinted` as the brand asks. */
+  variant?: ButtonVariant;
+  /** `compact`: the field height, for a button beside a field or in a head; `small`: a row's end. */
+  size?: 'compact' | 'small';
+  /** As wide as its box: only a sheet's or a phone's single main action, never on a desktop page. */
+  block?: boolean;
+  /** An icon name (icons.json) or element before the words. */
+  icon?: IconLike;
+  /** While the action runs: a spinner instead of the icon, no second press, still focusable. */
+  busy?: boolean;
+  /** The words: a verb that says what happens ("Speichern", "Betrag übernehmen"). */
+  children?: ReactNode;
+};
 
 /** `busy`: a spinner, and the button takes no second press (click, Enter, a form's submit) until
  *  busy ends; it stays focusable (aria-disabled) and is not dimmed. */
@@ -1751,7 +1804,20 @@ export const TextAction = forwardRef<HTMLElement, TextActionOwn & Omit<ButtonHTM
  *  as their words, at the end (`align="start"`: at the start). */
 /** A round icon button: 44 target, 36 visible (`size="sm"`: 32 visible), pressed state; for row
  *  ends, tool rows and floating controls. `label` is required (the accessible name). */
-export const IconButton = forwardRef<HTMLButtonElement, Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & { icon: IconLike; label: string; tone?: 'neutral' | 'accent' | 'negative'; pressed?: boolean; filled?: boolean; size?: 'sm' }>(
+export const IconButton = forwardRef<HTMLButtonElement, Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & {
+  /** The symbol: an icon name (icons.json) or an element. */
+  icon: IconLike;
+  /** The action's word, required and never empty: the accessible name and the tooltip ("Löschen"). */
+  label: string;
+  /** The symbol's colour: `accent` for the app's own action, `negative` for a destructive one. */
+  tone?: 'neutral' | 'accent' | 'negative';
+  /** A toggle's state (aria-pressed): shown as a filled circle while on. */
+  pressed?: boolean;
+  /** A filled circle at rest (a floating control over a picture or map). */
+  filled?: boolean;
+  /** `sm`: 32 visible, the target stays 44 (dense rows, a field's end). */
+  size?: 'sm';
+}>(
   function IconButton({ icon, label, tone, pressed, filled, size, className, type = 'button', ...rest }, ref) {
     return (
       <button ref={ref} type={type} className={cx('ds-iconbtn', tone && tone !== 'neutral' && `ds-iconbtn--${tone}`, filled && 'ds-iconbtn--filled', size === 'sm' && 'ds-iconbtn--sm', className)} aria-label={label} title={label} aria-pressed={pressed} {...rest}>
@@ -1768,7 +1834,20 @@ export const IconButton = forwardRef<HTMLButtonElement, Omit<ButtonHTMLAttribute
  * canvas or a map (an opaque raised surface with a shadow, like Segment floating). For a setting in
  * a list use `Row toggle` or `SettingRow kind="switch"`.
  */
-export function SwitchButton({ checked, onChange, children, icon, floating, size, disabled, className, ...rest }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onChange' | 'role' | 'children'> & { checked: boolean; onChange: (checked: boolean) => void; children: ReactNode; icon?: IconLike; floating?: boolean; size?: 'compact' | 'small' }) {
+export function SwitchButton({ checked, onChange, children, icon, floating, size, disabled, className, ...rest }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onChange' | 'role' | 'children'> & {
+  /** On or off (role switch, aria-checked). */
+  checked: boolean;
+  /** Called with the new state on a press; the app stores it (it takes effect at once, no Save). */
+  onChange: (checked: boolean) => void;
+  /** The words of what is switched ("Nur offene"). */
+  children: ReactNode;
+  /** An icon name or element before the words. */
+  icon?: IconLike;
+  /** Over a photo, canvas or map: an opaque raised button with a shadow. */
+  floating?: boolean;
+  /** `compact`: the field height; `small`: a row's end or a section head. */
+  size?: 'compact' | 'small';
+}) {
   return (
     <button type="button" role="switch" aria-checked={checked} disabled={disabled} className={cx('ds-btn', 'ds-btn--secondary', 'ds-btn--switch', size && `ds-btn--${size}`, floating && 'ds-float', className)} onClick={() => onChange(!checked)} {...rest}>
       {renderIcon(icon)}
@@ -1789,7 +1868,12 @@ export function ButtonRow({ children, align = 'end', className }: { children: Re
 
 /** Fields side by side: the fields of a row share their top edge (label, field and help each on a
  *  row of their own), a help text under one moves nothing; one under the other on a phone. */
-export function FieldRow({ children, className }: { children: ReactNode; className?: string }) {
+export function FieldRow({ children, className }: {
+  /** The fields side by side (Field, NumberField, SelectField …); one under the other on a phone. */
+  children: ReactNode;
+  /** Classes on the row (its place in a layout). */
+  className?: string;
+}) {
   return <div className={cx('ds-fieldrow', className)}>{children}</div>;
 }
 
@@ -2394,12 +2478,17 @@ export function Inspector({ open, onClose, title, subtitle, lead, closeLabel, ch
 // ================================================================ Sheet and list sheet
 
 export interface SheetProps {
+  /** Shown or not; the app owns the state. */
   open: boolean;
+  /** Called on ×, Escape, a tap on the scrim or a drag down; set `open` to false there. */
   onClose: () => void;
+  /** The sheet's title in its head (its accessible name). */
   title: ReactNode;
+  /** The word of the × in the head ("Schliessen"). */
   closeLabel: string;
   /** Opens in the large stop (92 % of the screen). */
   tall?: boolean;
+  /** The body; it scrolls inside the sheet. */
   children: ReactNode;
   /** Fixed buttons under the scrolling body, on the sheet's own surface. On a phone one main
    *  action, full width (`<Button variant="primary" block>`); the × in the head is the way out, so
@@ -2555,15 +2644,30 @@ export function SuggestCard({ kind, unsure, from, to, source, actions, className
   );
 }
 
+const HeadingLevelContext = createContext<1 | 2 | 3 | 4>(1);
+
+/** The level of the page titles inside (Hero, LargeTitle): h1 by default. Where a page is shown
+ *  inside another one (a preview in documentation, a page in a dialog), level 2 or 3 keeps one h1
+ *  per document; the look stays the same. */
+export function HeadingLevel({ level, children }: { level: 1 | 2 | 3 | 4; children?: ReactNode }) {
+  return <HeadingLevelContext.Provider value={level}>{children}</HeadingLevelContext.Provider>;
+}
+
+/** The tag of a page title under the nearest HeadingLevel (h1 without one). */
+export function usePageHeading(): 'h1' | 'h2' | 'h3' | 'h4' {
+  return `h${useContext(HeadingLevelContext)}` as 'h1' | 'h2' | 'h3' | 'h4';
+}
+
 /** The head of a pushed detail page; the title takes the focus after navigation (tabIndex -1). */
 /** The head of a detail: over-line, title, sub-line, tags, jumps (links under it) and `actions`
  *  (the detail's buttons, on the right of the head in the head's control height; a split's detail
  *  has no page head of its own). */
 export function Hero({ over, title, sub, tags, jumps, actions, titleRef, className }: { over?: ReactNode; title: ReactNode; sub?: ReactNode; tags?: ReactNode; jumps?: ReactNode; actions?: ReactNode; titleRef?: RefObject<HTMLHeadingElement | null>; className?: string }) {
+  const Title = usePageHeading();
   return (
     <header className={cx('ds-hero', className)}>
       {over != null && <div className="ds-hero__over">{over}</div>}
-      <h1 ref={titleRef} className="ds-hero__title" tabIndex={-1}>{title}</h1>
+      <Title ref={titleRef} className="ds-hero__title" tabIndex={-1}>{title}</Title>
       {sub != null && <div className="ds-hero__sub">{sub}</div>}
       {tags != null && <div className="ds-hero__tags">{tags}</div>}
       {jumps != null && <div className="ds-hero__jumps">{jumps}</div>}
@@ -2577,7 +2681,10 @@ export function Prose({ children, className }: { children: ReactNode; className?
 }
 
 /** The toast module's region in this look. */
-export function Toasts({ label }: { label: string }) {
+export function Toasts({ label }: {
+  /** The region's name for screen readers, the app's word ("Mitteilungen"). */
+  label: string;
+}) {
   return <ToastRegion className="ds-toasts" toastClassName="ds-toast" label={label} />;
 }
 
@@ -2647,19 +2754,31 @@ export function Trend({ value, decimals = 2, locale, unit = '%', label, words = 
 
 // ================================================================ Layout: breakpoint, figure, views, table, split
 
+// One resize listener for every useBreakpoint; the width is read once per resize, not per render
+// (a read per component would lay out the page once each).
+let viewportWidth = -1;
+const breakpointListeners = new Set<() => void>();
+const onViewportResize = () => { viewportWidth = window.innerWidth; for (const l of breakpointListeners) l(); };
+function subscribeBreakpoint(listener: () => void): () => void {
+  if (!breakpointListeners.size) window.addEventListener('resize', onViewportResize);
+  breakpointListeners.add(listener);
+  return () => {
+    breakpointListeners.delete(listener);
+    if (!breakpointListeners.size) window.removeEventListener('resize', onViewportResize);
+  };
+}
+function clientBreakpoint(): Breakpoint {
+  if (viewportWidth < 0 || !breakpointListeners.size) viewportWidth = window.innerWidth;
+  return breakpointOf(viewportWidth);
+}
+const serverBreakpoint = (): Breakpoint => 'phone';
+
 /** The current layout breakpoint (BREAKPOINTS in design-core, the --ds-bp-* tokens), followed on
  *  resize. Layout itself is CSS; this is for what CSS cannot switch (segment or tabs, list or
- *  list with detail). */
+ *  list with detail). A prerendered page gets the phone layout on the server and while hydrating,
+ *  then the window's (no hydration mismatch). */
 export function useBreakpoint(): Breakpoint {
-  const [bp, setBp] = useState<Breakpoint>(() => (typeof window === 'undefined' ? 'phone' : breakpointOf(window.innerWidth)));
-  useLayoutEffect(() => {
-    // The first value came from the render; reading `innerWidth` again here would lay out the page
-    // once per component that uses the hook.
-    const read = () => setBp(breakpointOf(window.innerWidth));
-    window.addEventListener('resize', read);
-    return () => window.removeEventListener('resize', read);
-  }, []);
-  return bp;
+  return useSyncExternalStore(subscribeBreakpoint, clientBreakpoint, serverBreakpoint);
 }
 
 /**
@@ -2732,7 +2851,7 @@ export interface TableColumn<R> {
   drop?: 1 | 2;
 }
 
-/** A table wider than its box stays reachable: `data-wide` on the wrap while the table runs past it
+/** A table wider than its box stays reachable: `data-wide` (and tabindex 0) on the wrap while the table runs past it
  *  (the wrap then scrolls sideways with a thin bar and a fading end, data-more-start/-end); a table
  *  that fits keeps its head sticky to the page. For an app's own `.ds-table-wrap` too. */
 export function useTableReach(ref: RefObject<HTMLElement | null>): void {
@@ -2741,7 +2860,13 @@ export function useTableReach(ref: RefObject<HTMLElement | null>): void {
     const el = ref.current;
     const table = el?.firstElementChild as HTMLElement | null;
     if (!el || !table || typeof ResizeObserver === 'undefined') return undefined;
-    const fit = () => el.toggleAttribute('data-wide', table.offsetWidth > el.clientWidth + 1);
+    const fit = () => {
+      const wide = table.offsetWidth > el.clientWidth + 1;
+      el.toggleAttribute('data-wide', wide);
+      // A box that scrolls is a stop of the Tab order, so a keyboard can scroll it too
+      if (wide && !el.hasAttribute('tabindex')) el.tabIndex = 0;
+      else if (!wide && el.tabIndex === 0 && !el.hasAttribute('data-keep-tabindex')) el.removeAttribute('tabindex');
+    };
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);

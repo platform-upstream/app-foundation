@@ -1,15 +1,17 @@
-// Cmd+K search over pages, headings, components, tokens and icons, ranked by the palette
-// module's rank() (umlaut folding, aliases, fuzzy). The index loads on first open.
+// Cmd+K search over pages, headings, components, tokens and icons, ranked by searchRank (the
+// palette module's score, the shared synonym table, several words as a sum). The index loads on first open.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon, Search, Sheet } from '@ds/Design';
-import { rank } from '@ds/palette';
+import { score } from '@ds/palette';
+import { searchRank, synonymTable, type SearchEntry } from './searchRank';
 import { BASE } from './data';
 import { useRouter } from './router';
 
-interface Entry { id: string; kind: 'page' | 'heading' | 'component' | 'token' | 'icon'; label: string; detail?: string; href: string; aliases?: string[] }
+type Entry = SearchEntry;
 
 const KIND_ICON: Record<Entry['kind'], string> = { page: 'file', heading: 'listChecks', component: 'grid', token: 'sliders', icon: 'tag' };
 let index: Entry[] | null = null;
+let table = new Map<string, string[]>();
 
 export function SearchSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { navigate } = useRouter();
@@ -19,7 +21,12 @@ export function SearchSheet({ open, onClose }: { open: boolean; onClose: () => v
   const list = useRef<HTMLUListElement>(null);
   useEffect(() => {
     if (!open || entries) return;
-    void import('./generated/search.json').then((m) => { index = m.default as Entry[]; setEntries(index); });
+    void import('./generated/search.json').then((m) => {
+      const data = m.default as unknown as { entries: Entry[]; synonyms: { words: string[]; means: string[] }[] };
+      table = synonymTable(data.synonyms);
+      index = data.entries;
+      setEntries(index);
+    });
   }, [open, entries]);
   useEffect(() => {
     if (!open) return;
@@ -32,7 +39,7 @@ export function SearchSheet({ open, onClose }: { open: boolean; onClose: () => v
   const results = useMemo(() => {
     if (!entries) return [];
     if (!query.trim()) return entries.filter((e) => e.kind === 'page').slice(0, 12);
-    return rank(entries, query).slice(0, 30);
+    return searchRank(entries, query, table, score).slice(0, 30);
   }, [entries, query]);
   useEffect(() => setActive(0), [query]);
   useEffect(() => { list.current?.querySelector('[data-active]')?.scrollIntoView({ block: 'nearest' }); }, [active]);

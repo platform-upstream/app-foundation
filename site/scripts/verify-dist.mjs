@@ -23,7 +23,7 @@ for (const p of nav.pages) {
   if (!/<h1[^>]*>/.test(text)) errors.push(`${p.slug}: no h1`);
   if (!existsSync(join(dist, `${p.slug}.md`))) errors.push(`${p.slug}: no .md twin`);
 }
-for (const f of ['index.html', '404.html', 'llms.txt', 'llms-full.txt', 'AGENTS.md', 'components.json', 'tokens.json', 'tokens-index.json', 'icons.json', 'rules.json', 'resolver.json', 'sitemap.xml', '.nojekyll', 'favicon.svg']) {
+for (const f of ['index.html', '404.html', 'llms.txt', 'llms-full.txt', 'AGENTS.md', 'components.json', 'components-index.json', 'synonyms.json', 'tokens.json', 'tokens-index.json', 'icons.json', 'rules.json', 'resolver.json', 'sitemap.xml', '.nojekyll', 'favicon.svg']) {
   if (!existsSync(join(dist, f))) errors.push(`missing ${f}`);
 }
 

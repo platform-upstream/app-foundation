@@ -145,7 +145,7 @@ German search terms: Fakten, Eigenschaften, Details, Angaben, Schlüssel, Wert, 
 | `items` (required) | `KeyValueItem[]` |  |  |
 | `label` | `string` |  |  |
 | `dense` | `boolean` |  |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Related
 

@@ -3,7 +3,7 @@ import { TabBar } from '@ds/DesignShell';
 
 export default function Example() {
   return (
-    <TabBar label="Navigation" variant="docked" current="heute" items={[
+    <TabBar label="Navigation mit sieben Zielen" variant="docked" current="heute" items={[
       { id: 'heute', label: 'Heute', icon: 'house' },
       { id: 'eingang', label: 'Eingang', icon: 'inbox' },
       { id: 'mappen', label: 'Mappen', icon: 'folder' },

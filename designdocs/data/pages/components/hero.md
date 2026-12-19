@@ -5,11 +5,13 @@
 Source: https://platform-upstream.github.io/app-foundation/components/hero/
 
 ```tsx
-import { Hero } from './foundation/Design.js';
+import { Hero, HeadingLevel } from './foundation/Design.js';
 ```
 `Hero` heads a detail: what kind of thing it is (`over`), its name (`title`, the page's `<h1>`),
 one line of when or how much (`sub`), its state (`tags`), links into its parts (`jumps`) and the
 detail's buttons (`actions`, on the right of the title in the head's control height).
+Where a page is shown inside another (a preview, a page in a dialog), `HeadingLevel level={2}` or
+`{3}` around it makes the titles of `Hero` and `LargeTitle` an `<h2>`/`<h3>`; the look stays.
 
 **Example: The head of a detail.** Over-line with its kind, title, sub-line, a state as a Status pill, and the detail's actions.
 
@@ -133,7 +135,18 @@ German search terms: Kopf, Kopfbereich, Detailseite, Titel, Überschrift.
 | `jumps` | `ReactNode` |  |  |
 | `actions` | `ReactNode` |  |  |
 | `titleRef` | `RefObject<HTMLHeadingElement \| null>` |  |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
+
+### HeadingLevel
+
+The level of the page titles inside (Hero, LargeTitle): h1 by default. Where a page is shown inside another one (a preview in documentation, a page in a dialog), level 2 or 3 keeps one h1 per document; the look stays the same.
+
+German search terms: Überschrift, Ebene, h1, h2, Vorschau, Gliederung.
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `level` (required) | `1 \| 2 \| 3 \| 4` |  |  |
+| `children` | `ReactNode` |  | The content. |
 
 ## Related
 

@@ -1,3 +1,32 @@
+# Migrating to v1.33.0
+
+## Docs review fixes (design, toast, MCP)
+
+Registry modules `design` and `toast`: after the pin bump `go tool frontend-registry sync`. Nothing
+else to do; the visible changes are small:
+
+- Prerendered pages hydrate without a mismatch: `ToastRegion` renders its portal after hydration,
+  `useBreakpoint` gives `phone` on the server and while hydrating (then the window's; an app
+  without SSR sees no change).
+- `Initials` with a `fill`: the fill is drawn 16 % darker (`--ds-initials-shade`), so the 14 px
+  letters keep 4.5:1 on every data colour (orange was 4.2:1). Without `fill` nothing changes.
+- A masked `Amount` (`data-masked`) shows its dots in `--ds-color-text-muted` instead of
+  `-subtle`. `--ds-color-text-subtle` is for icons, chevrons and decorations only (3:1), never words.
+- New `HeadingLevel level={2|3|4}`: `Hero` and `LargeTitle` inside render `<h2>`… instead of
+  `<h1>` (a page shown inside another page); the look stays. CSS that targets
+  `.ds-largetitle h1` should use `.ds-largetitle > :is(h1, h2, h3, h4)`.
+- `Search` names its `role="search"` landmark with the placeholder; a `Table` wider than its box is
+  a Tab stop (tabindex 0) so a keyboard can scroll it.
+- MCP (`cmd/design-mcp`, package `designdocs`): one synonym table for everyday words in English and
+  German (`site/content/synonyms.yaml`: checkbox, Dropdown, modal, Fehlermeldung, spinner, Abstand,
+  Fehler, Formulare, Zahlen, writing …) used by `search_components`, `get_tokens`, `get_guideline`
+  and the docs search; several words score as a sum (any word may miss). `check_snippet` also
+  reports a missing required prop (`IconButton` without `label`), an empty `label`/`aria-label`,
+  two fields side by side in an own flex or grid box instead of `FieldRow`, and an unknown
+  capitalised tag. Go: `designdocs.Contrast` gains `Text` and `On` (an "on" token against its own fill).
+- Docs: amounts and numbers take `NumberField` (rule `forms.decimal`), dates `<Field type="date">`
+  (new rule `forms.date`); `components-index.json` and `synonyms.json` beside `components.json`.
+
 # Migrating to v1.32.0
 
 Three changes released together as v1.32.0: German search terms for the docs, controls review package A, and the new `keyboard` module.

@@ -51,14 +51,14 @@ code reads `var(--ds-color-*)` only; raw colours live in the brand file.
 | `--ds-color-text-positive` | #17733a | #4cc76b | 5.33:1 / 5.92:1 | 9.02:1 / 7.76:1 |
 | `--ds-color-text-negative` | #c8102e | #ff6961 | 5.3:1 / 5.88:1 | 6.93:1 / 5.96:1 |
 | `--ds-color-text-warning` | #8a5c00 | #f0b43c | 5.24:1 / 5.81:1 | 10.52:1 / 9.05:1 |
-| `--ds-color-text-on-accent` | #ffffff | #ffffff | 1.11:1 / 1:1 | 19.56:1 / 16.82:1 |
-| `--ds-color-text-on-strong` | #ffffff | #121418 | 1.11:1 / 1:1 | 1.06:1 / 1.1:1 |
-| `--ds-color-text-on-color` | #ffffff | #ffffff | 1.11:1 / 1:1 | 19.56:1 / 16.82:1 |
-| `--ds-color-text-on-white` | #121418 | #121418 | 16.62:1 / 18.44:1 | 1.06:1 / 1.1:1 |
-| `--ds-color-text-on-primary` | #ffffff | #ffffff | 1.11:1 / 1:1 | 19.56:1 / 16.82:1 |
+| `--ds-color-text-on-accent` | #ffffff | #ffffff | undefined:1 / undefined:1 | undefined:1 / undefined:1 |
+| `--ds-color-text-on-strong` | #ffffff | #121418 | undefined:1 / undefined:1 | undefined:1 / undefined:1 |
+| `--ds-color-text-on-color` | #ffffff | #ffffff | undefined:1 / undefined:1 | undefined:1 / undefined:1 |
+| `--ds-color-text-on-white` | #121418 | #121418 | undefined:1 / undefined:1 | undefined:1 / undefined:1 |
+| `--ds-color-text-on-primary` | #ffffff | #ffffff | undefined:1 / undefined:1 | undefined:1 / undefined:1 |
 
-- `--ds-color-text` for titles and body, `-muted` for the second line and labels, `-subtle` for
-  the least important. Section heads are ink; only their count takes the accent.
+- `--ds-color-text` for titles and body, `-muted` for the second line, labels and every small
+  text. `-subtle` is not for words (it reaches 3:1, not 4.5:1): icons, chevrons and decorations only. Section heads are ink; only their count takes the accent.
 - `--ds-color-text-accent` and `-link` carry the brand as text (4.5:1 on page, box and soft).
 - `--ds-color-text-positive`, `-negative`, `-warning` are status text, each with AA on page and box
   in both modes.
@@ -87,31 +87,31 @@ with text mixed into the ink, so it keeps AA in every brand.
 |---|---|---|---|---|
 | `--ds-color-data-1` | #2a80e2 | #2a80e2 | 3.58:1 / 3.97:1 | 4.92:1 / 4.23:1 |
 | `--ds-color-data-1-text` | #146fd1 | #70a8ee | 4.48:1 / 4.97:1 | 7.9:1 / 6.8:1 |
-| `--ds-color-data-1-on` | #ffffff | #ffffff | 1.11:1 / 1:1 | 19.56:1 / 16.82:1 |
+| `--ds-color-data-1-on` | #ffffff | #ffffff | undefined:1 / undefined:1 | undefined:1 / undefined:1 |
 | `--ds-color-data-2` | #25984d | #25984d | 3.33:1 / 3.7:1 | 5.29:1 / 4.55:1 |
 | `--ds-color-data-2-text` | #00813a | #72b782 | 4.51:1 / 5:1 | 8.23:1 / 7.08:1 |
-| `--ds-color-data-2-on` | #ffffff | #ffffff | 1.11:1 / 1:1 | 19.56:1 / 16.82:1 |
+| `--ds-color-data-2-on` | #ffffff | #ffffff | undefined:1 / undefined:1 | undefined:1 / undefined:1 |
 | `--ds-color-data-3` | #cb5a00 | #cb5a00 | 3.78:1 / 4.2:1 | 4.66:1 / 4.01:1 |
 | `--ds-color-data-3-text` | #b95200 | #df8e63 | 4.43:1 / 4.92:1 | 7.61:1 / 6.54:1 |
-| `--ds-color-data-3-on` | #ffffff | #ffffff | 1.11:1 / 1:1 | 19.56:1 / 16.82:1 |
+| `--ds-color-data-3-on` | #ffffff | #ffffff | undefined:1 / undefined:1 | undefined:1 / undefined:1 |
 | `--ds-color-data-4` | #d63f71 | #d63f71 | 3.94:1 / 4.37:1 | 4.48:1 / 3.85:1 |
 | `--ds-color-data-4-text` | #cb3368 | #e97f99 | 4.49:1 / 4.98:1 | 7.4:1 / 6.37:1 |
-| `--ds-color-data-4-on` | #ffffff | #ffffff | 1.11:1 / 1:1 | 19.56:1 / 16.82:1 |
+| `--ds-color-data-4-on` | #ffffff | #ffffff | undefined:1 / undefined:1 | undefined:1 / undefined:1 |
 | `--ds-color-data-5` | #8460d2 | #8460d2 | 4.13:1 / 4.58:1 | 4.27:1 / 3.67:1 |
 | `--ds-color-data-5-text` | #7e5acc | #a691e2 | 4.48:1 / 4.97:1 | 7.22:1 / 6.21:1 |
-| `--ds-color-data-5-on` | #ffffff | #ffffff | 1.11:1 / 1:1 | 19.56:1 / 16.82:1 |
+| `--ds-color-data-5-on` | #ffffff | #ffffff | undefined:1 / undefined:1 | undefined:1 / undefined:1 |
 | `--ds-color-data-6` | #00999f | #00999f | 3.12:1 / 3.47:1 | 5.64:1 / 4.85:1 |
 | `--ds-color-data-6-text` | #007d82 | #6eb8bb | 4.45:1 / 4.93:1 | 8.56:1 / 7.37:1 |
-| `--ds-color-data-6-on` | #ffffff | #ffffff | 1.11:1 / 1:1 | 19.56:1 / 16.82:1 |
+| `--ds-color-data-6-on` | #ffffff | #ffffff | undefined:1 / undefined:1 | undefined:1 / undefined:1 |
 | `--ds-color-data-7` | #a28137 | #a28137 | 3.3:1 / 3.66:1 | 5.34:1 / 4.59:1 |
 | `--ds-color-data-7-text` | #8a6a1d | #bda676 | 4.55:1 / 5.05:1 | 8.28:1 / 7.12:1 |
-| `--ds-color-data-7-on` | #ffffff | #ffffff | 1.11:1 / 1:1 | 19.56:1 / 16.82:1 |
+| `--ds-color-data-7-on` | #ffffff | #ffffff | undefined:1 / undefined:1 | undefined:1 / undefined:1 |
 | `--ds-color-data-8` | #667383 | #667383 | 4.36:1 / 4.83:1 | 4.05:1 / 3.48:1 |
 | `--ds-color-data-8-text` | #647081 | #919ba7 | 4.53:1 / 5.03:1 | 6.94:1 / 5.97:1 |
-| `--ds-color-data-8-on` | #ffffff | #ffffff | 1.11:1 / 1:1 | 19.56:1 / 16.82:1 |
+| `--ds-color-data-8-on` | #ffffff | #ffffff | undefined:1 / undefined:1 | undefined:1 / undefined:1 |
 | `--ds-color-data-0` | #80868f | #858b94 | 3.31:1 / 3.67:1 | 5.7:1 / 4.9:1 |
 | `--ds-color-data-0-text` | #555b65 | #a7adb6 | 6.16:1 / 6.84:1 | 8.66:1 / 7.45:1 |
-| `--ds-color-data-0-on` | #ffffff | #ffffff | 1.11:1 / 1:1 | 19.56:1 / 16.82:1 |
+| `--ds-color-data-0-on` | #ffffff | #ffffff | undefined:1 / undefined:1 | undefined:1 / undefined:1 |
 | `--ds-color-data-positive` | #25984d | #25984d | 3.33:1 / 3.7:1 | 5.29:1 / 4.55:1 |
 | `--ds-color-data-positive-text` | #00813a | #72b782 | 4.51:1 / 5:1 | 8.23:1 / 7.08:1 |
 | `--ds-color-data-negative` | #cb5a00 | #cb5a00 | 3.78:1 / 4.2:1 | 4.66:1 / 4.01:1 |

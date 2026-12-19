@@ -1,6 +1,6 @@
 ---
 title: Forms
-summary: Labels on top, help and errors at the field, one control height, decimal amounts without type=number, save in the page head on a desktop and in the action bar on a phone.
+summary: Labels on top, help and errors at the field, one control height, amounts in a NumberField, dates with the native picker, save in the page head on a desktop and in the action bar on a phone.
 order: 1
 related: [components/field, components/select, components/stepper, components/button, patterns/sheets, content/numbers]
 ---
@@ -27,14 +27,16 @@ person types or picks goes through `Field`, `TextArea`, `Select`/`SelectField`, 
 
 ## Amounts, counts and dates
 
-- Amounts and quantities take `inputMode="decimal"` and a de-CH parser that accepts a comma, a
-  point and the apostrophe (`1’240.50`, `1240,50`). `type="number"` loses the decimal comma on
-  a German iPhone and accepts `e`.
+- Amounts and numbers take `NumberField`: `value` is a `number | null`, the decimal keypad
+  opens, every way of typing is read (`1’240.50`, `1240,50`, `1.240,50`) and the number is shown
+  in de-CH once the field is left (`decimals={2}` for an amount). Never write an own parser and
+  never `type="number"` (it loses the decimal comma on a German iPhone and accepts `e`).
 - The unit sits inside the field's end (`unit="CHF"`, `unit="%"`).
 - Small whole counts with a unit (months, portions, people) take a `Stepper` that writes the value
   with its unit ("12 Mt.", "3 Portionen").
-- Dates the person types use `inputMode="numeric"` and say the format in the help ("Tag, Monat
-  und Jahr").
+- A date takes `<Field type="date">`: the phone's own date picker, the value as `YYYY-MM-DD`
+  (`"2026-12-06"`), shown in the device's format. `Field` keeps a date input at the field
+  height, its text at the start and inside its box on iOS. No typed date with a format hint.
 
 <!-- example: patterns-forms/stepper -->
 
@@ -71,7 +73,8 @@ A banner above the form says something is wrong but not where; the person search
 - MUST `forms.labels-on-top` Give every field a visible label above it; a placeholder is an example, never the label.
 - MUST `forms.error-at-field` Show an error under its field as a sentence with the way out (`error` prop), not only in a banner or toast.
 - MUST `forms.one-height` Keep every field, select, segment and button of a page at one control height (`--ds-control-lg`).
-- MUST `forms.decimal` Take amounts with `inputMode="decimal"` and a de-CH parser (comma, point, apostrophe).
+- MUST `forms.decimal` Take amounts and numbers with `NumberField` (`value: number | null`, `decimals`); never an own parser.
+- SHOULD `forms.date` Take a date with `<Field type="date">` (the native picker, value `YYYY-MM-DD`), not a typed text with a format hint.
 - MUST `forms.save-place` Put Save in the page head on a desktop and in an `ActionBar phoneOnly` on a phone.
 - SHOULD `forms.field-row` Put related short fields side by side in a `FieldRow`, not in an own grid.
 - SHOULD `forms.stepper` Use a `Stepper` for small whole counts with a unit (months, portions, people).

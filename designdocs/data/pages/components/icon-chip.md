@@ -180,16 +180,16 @@ German search terms: Symbol, Kategorie, Art, Zeilensymbol, Kreis, Kachel.
 | `size` | `'sm' \| 'md' \| 'lg'` |  |  |
 | `round` | `boolean` |  |  |
 | `outline` | `boolean` |  | Not yet there (planned): an outline instead of the fill. |
-| `logo` | `ReactNode` |  | A third party's logo (an <img> or <svg>) as the App Store shows app icons: the corner 22.5 % of the edge, one size in every list (F149). For a picture `LogoTile` judges the ring itself. |
+| `logo` | `ReactNode` |  | A third party's logo (an <img> or <svg>) as the App Store shows app icons: the corner 22.5 % of the edge, one size in every list. For a picture `LogoTile` judges the ring itself. |
 | `logoFill` | `boolean` |  | The logo fills the box to the edge (an app icon) instead of sitting at 64 % on white. |
 | `light` | `boolean` |  | A visible ring (1.25 px, a cool blue-grey at 20 %): a light logo (white or near white at its rim) would melt into a white page without it. Default: on for a logo on white, off for a filling one (a dark or coloured app icon stands on its own). |
 | `label` | `string` |  |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 | `extraIcons` | `Record<string, string>` |  |  |
 
 ### LogoTile
 
-A third party's logo picture as a tile like the App Store's (F149): `fill` (an app icon, an apple-touch-icon) fills the tile to the edge, else it sits on white; every tile has one size and corner (22.5 %), and only a light picture gets the ring (judged from the rim once loaded). Loading, the tile stands in its final size in the skeleton tone (no shift when the picture comes); with `fallback` (F165: an app list's own glyph, initials) a picture that fails or is missing (`src` empty, a 204 or 404 from the icon route) shows that chip in the same size instead.
+A third party's logo picture as a tile like the App Store's: `fill` (an app icon, an apple-touch-icon) fills the tile to the edge, else it sits on white; every tile has one size and corner (22.5 %), and only a light picture gets the ring (judged from the rim once loaded). Loading, the tile stands in its final size in the skeleton tone (no shift when the picture comes); with `fallback` (an app list's own glyph, initials) a picture that fails or is missing (`src` empty, a 204 or 404 from the icon route) shows that chip in the same size instead.
 
 German search terms: Logo, Markenzeichen, Firmenlogo, App-Symbol, Kachel.
 
@@ -200,13 +200,13 @@ German search terms: Logo, Markenzeichen, Firmenlogo, App-Symbol, Kachel.
 | `size` | `IconChipProps['size']` |  |  |
 | `label` | `string` |  |  |
 | `light` | `boolean` |  |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 | `onError` | `() => void` |  |  |
 | `fallback` | `Pick<IconChipProps, 'icon' \| 'text' \| 'color' \| 'fill' \| 'on' \| 'extraIcons'>` |  |  |
 
 ### Initials
 
-A person in a list: round, neutral, 40 (a colour through `fill`/`on` tokens if the app has one).
+A person in a list: round, neutral, 40 (a colour through `fill`/`on` tokens if the app has one; a fill is drawn a shade darker so the letters keep AA).
 
 German search terms: Initialen, Person, Kürzel, Kontakt, Name.
 
@@ -215,7 +215,7 @@ German search terms: Initialen, Person, Kürzel, Kontakt, Name.
 | `name` (required) | `string` |  |  |
 | `fill` | `string` |  |  |
 | `on` | `string` |  |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### Avatar
 
@@ -228,7 +228,7 @@ German search terms: Profilbild, Profilfoto, Person, Konto, Benutzer, Foto.
 | `name` (required) | `string` |  |  |
 | `photo` | `string` |  |  |
 | `large` | `boolean` | `false` |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### CalendarLead
 

@@ -179,7 +179,7 @@ export default function Example() {
 
 ### StatBand
 
-Figures side by side, parted by hairlines; a figure that wraps to the next line starts without a line before it and on the same edge as the first. The columns do not follow the values (F155): two a row on a phone, from 744 as many as fit at --ds-stat-basis, so the band keeps its shape when the data come; a value wider than its column shrinks with the band's others (F148). `inline`: value and label on one line (a compact band in a panel or a stage). `loading`: every figure waits for the same data.
+Figures side by side, parted by hairlines; a figure that wraps to the next line starts without a line before it and on the same edge as the first. The columns do not follow the values: two a row on a phone, from 744 as many as fit at --ds-stat-basis, so the band keeps its shape when the data come; a value wider than its column shrinks with the band's others. `inline`: value and label on one line (a compact band in a panel or a stage). `loading`: every figure waits for the same data.
 
 German search terms: Kennzahlen, Zahlen, Übersicht, Werte, Statistik, Summe.
 
@@ -189,7 +189,7 @@ German search terms: Kennzahlen, Zahlen, Übersicht, Werte, Statistik, Summe.
 | `hero` | `boolean` |  |  |
 | `inline` | `boolean` |  |  |
 | `loading` | `boolean` |  |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 | `link` | `TabsLink` |  |  |
 
 ### Figure
@@ -204,8 +204,8 @@ German search terms: Kennzahl, Zahl, Wert, Zeitraum, Diagramm.
 | `value` (required) | `ReactNode` |  |  |
 | `tools` | `ReactNode` |  |  |
 | `delta` | `ReactNode` |  |  |
-| `children` | `ReactNode` |  |  |
-| `className` | `string` |  |  |
+| `children` | `ReactNode` |  | The content. |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Related
 

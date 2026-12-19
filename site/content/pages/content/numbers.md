@@ -1,6 +1,6 @@
 ---
 title: Numbers
-summary: de-CH formats for amounts, percentages, dates and times, written by the module's helpers and read back by a parser that takes comma, point and apostrophe.
+summary: de-CH formats for amounts, percentages, dates and times, written by the module's helpers and read back by NumberField (comma, point and apostrophe alike).
 order: 2
 related: [components/amount, content/language, patterns/forms, foundations/typography]
 ---
@@ -61,10 +61,11 @@ rise is red, the arrow still shows the direction. `text` writes an amount instea
 
 ## Reading input
 
-A person types amounts in many ways: `1240.50`, `1240,50`, `1’240.50`, `1'240,5`. The field takes
-`inputMode="decimal"` (never `type="number"`) and the app parses all of them: drop apostrophes
-and spaces, read the last comma or point as the decimal mark. Write the value back in the de-CH
-format when the field loses focus.
+A person types amounts in many ways: `1240.50`, `1240,50`, `1’240.50`, `1'240,5`. `NumberField`
+reads all of them (never `type="number"`): apostrophes and spaces dropped, the last comma or
+point read as the decimal mark, the value written back in de-CH when the field loses focus. The
+app gets a `number | null`; `parseNumber` from `design-core` is the same reader for text that
+does not come from a field.
 
 ## Rules
 

@@ -7,10 +7,10 @@ Quick start for agents:
 - Use the components; never write raw `<input>`, `<select>`, sheets or tabs of your own. Props and rules: the component page as `.md` or components.json.
 - Look values only as tokens (`var(--ds-*)`); raw colours only in the app's `src/brand.css`. Token names and values: tokens-index.json (DTCG: tokens.json).
 - Icons only from icons.json (`icon="plus"`).
-- UI text in German, concrete, numbers de-CH; no `type="number"`.
+- UI text in German, concrete, numbers de-CH. Amounts and numbers: `NumberField` (a `number | null`, never `type="number"` or an own parser); dates: `<Field type="date">`.
 - Check with `node scripts/design-check.mjs`, the ESLint/Stylelint configs of the module, or the MCP tool check_snippet.
 
-Common mistakes: a second filled button in a region; a full-width button on a desktop; a dark or tinted section in a page; a field beside another outside `FieldRow`; an own spinner instead of `busy`/`Skeleton`; a hex colour in a component; `type="number"`.
+Common mistakes: a second filled button in a region; a full-width button on a desktop; a dark or tinted section in a page; a field beside another outside `FieldRow`; an own spinner instead of `busy`/`Skeleton`; a hex colour in a component; `type="number"` or a hand-written number parser instead of `NumberField`.
 
 ## Getting started
 
@@ -74,7 +74,7 @@ Common mistakes: a second filled button in a region; a full-width button on a de
 
 ## Patterns
 
-- [Forms](https://platform-upstream.github.io/app-foundation/patterns/forms.md): Labels on top, help and errors at the field, one control height, decimal amounts without type=number, save in the page head on a desktop and in the action bar …
+- [Forms](https://platform-upstream.github.io/app-foundation/patterns/forms.md): Labels on top, help and errors at the field, one control height, amounts in a NumberField, dates with the native picker, save in the page head on a desktop and…
 - [Lists](https://platform-upstream.github.io/app-foundation/patterns/lists.md): Section heads with their box of rows, one text edge and one amount edge, tasks and options as rows, and lists that keep their place while people act on them
 - [Sheets](https://platform-upstream.github.io/app-foundation/patterns/sheets.md): Short tasks and choices open in a sheet over the page
 - [Empty states](https://platform-upstream.github.io/app-foundation/patterns/empty-states.md): An empty place says what will appear there and offers the one action that fills it
@@ -84,7 +84,7 @@ Common mistakes: a second filled button in a region; a full-width button on a de
 ## Content
 
 - [Language](https://platform-upstream.github.io/app-foundation/content/language.md): German UI text that is concrete and short, neutral noun titles with their total, verbs on buttons, explanations behind a tap and errors with the way out
-- [Numbers](https://platform-upstream.github.io/app-foundation/content/numbers.md): de-CH formats for amounts, percentages, dates and times, written by the module's helpers and read back by a parser that takes comma, point and apostrophe
+- [Numbers](https://platform-upstream.github.io/app-foundation/content/numbers.md): de-CH formats for amounts, percentages, dates and times, written by the module's helpers and read back by NumberField (comma, point and apostrophe alike)
 
 ## Accessibility
 
@@ -92,7 +92,9 @@ Common mistakes: a second filled button in a region; a full-width button on a de
 
 ## Data
 
-- [components.json](https://platform-upstream.github.io/app-foundation/components.json): 92 components with import, props (type, default, description), rules and examples
+- [components-index.json](https://platform-upstream.github.io/app-foundation/components-index.json): start here to find a component: one line each (name, group, summary, German keywords, import, page .md); about 8k tokens
+- [components.json](https://platform-upstream.github.io/app-foundation/components.json): the full data of all 93 components (import, props with type, default and description, rules, examples); large, prefer the index and the page .md
+- [synonyms.json](https://platform-upstream.github.io/app-foundation/synonyms.json): everyday words (English, German: checkbox, Dropdown, Fehlermeldung, Abstand …) and the kit's names for them
 - [tokens-index.json](https://platform-upstream.github.io/app-foundation/tokens-index.json): every token with resolved light/dark values per brand and preset, contrast of colours
 - [tokens.json](https://platform-upstream.github.io/app-foundation/tokens.json): DTCG 2025.10, light defaults; [resolver.json](https://platform-upstream.github.io/app-foundation/resolver.json) with one override set per mode (dark, brands)
 - [icons.json](https://platform-upstream.github.io/app-foundation/icons.json): valid icon names with English and German keywords

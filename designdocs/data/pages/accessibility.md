@@ -24,10 +24,10 @@ a brand file must keep it (`/_kit` checks the palette).
 | `--ds-color-text-positive` | 5.33 | 5.92 | 9.02 | 7.76 |
 | `--ds-color-text-negative` | 5.3 | 5.88 | 6.93 | 5.96 |
 | `--ds-color-text-warning` | 5.24 | 5.81 | 10.52 | 9.05 |
-| `--ds-color-text-on-accent` | 1.11 | 1 | 19.56 | 16.82 |
-| `--ds-color-text-on-strong` | 1.11 | 1 | 1.06 | 1.1 |
-| `--ds-color-text-on-color` | 1.11 | 1 | 19.56 | 16.82 |
-| `--ds-color-text-on-white` | 16.62 | 18.44 | 1.06 | 1.1 |
+| `--ds-color-text-on-accent` |  |  |  |  |
+| `--ds-color-text-on-strong` |  |  |  |  |
+| `--ds-color-text-on-color` |  |  |  |  |
+| `--ds-color-text-on-white` |  |  |  |  |
 | `--ds-color-positive` | 5.33 | 5.92 | 9.02 | 7.76 |
 | `--ds-color-positive-mark` | 2.98 | 3.3 | 9.02 | 7.76 |
 | `--ds-color-positive-soft` |  |  |  |  |
@@ -37,7 +37,7 @@ a brand file must keep it (`/_kit` checks the palette).
 | `--ds-color-warning` | 5.24 | 5.81 | 10.52 | 9.05 |
 | `--ds-color-negative-strong` | 5.3 | 5.88 | 3.32 | 2.86 |
 | `--ds-color-positive-strong` | 5.33 | 5.92 | 3.31 | 2.84 |
-| `--ds-color-text-on-primary` | 1.11 | 1 | 19.56 | 16.82 |
+| `--ds-color-text-on-primary` |  |  |  |  |
 
 - Status pills mix their text into the ink so they keep 4.5:1 on their tint.
 - Buttons on a tinted tile keep 1.3:1 to the tile and AA for their words.

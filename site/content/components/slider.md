@@ -23,7 +23,7 @@ save answers.
 
 ## When not to use
 
-- An exact value a person knows (an amount, an interest rate from a contract): `Field` with `inputMode="decimal"`.
+- An exact value a person knows (an amount, an interest rate from a contract): `NumberField`.
 - A small whole count (portions, people): `Stepper`.
 - Two to five named levels (leicht, mittel, schwer): `Segment`.
 

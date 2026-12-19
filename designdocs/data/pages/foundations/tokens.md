@@ -135,7 +135,7 @@ once. Each level reads only the levels before it; tests hold that rule.
 | ds.sticky | 1 |
 | ds.largetitle | 10 |
 | ds.avatar | 2 |
-| ds.initials | 1 |
+| ds.initials | 3 |
 | ds.headbtn | 1 |
 | ds.capsule | 2 |
 | ds.row | 24 |

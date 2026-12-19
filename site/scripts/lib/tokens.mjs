@@ -210,6 +210,16 @@ function dtcgValue(type, resolved) {
 
 export const BRANDS = ['finance', 'paper', 'omni', 'acme'];
 
+/** The fill an "on" token's glyphs sit on (null: an ordinary colour, measured on page and box). */
+export function onGround(name) {
+  const data = /^--ds-color-data-(\d)-on$/.exec(name);
+  if (data) return [`--ds-color-data-${data[1]}`];
+  const fixed = { '--ds-color-text-on-accent': ['--ds-color-accent'], '--ds-color-text-on-primary': ['--ds-color-primary'], '--ds-color-text-on-strong': ['--ds-color-strong'], '--ds-color-text-on-white': ['--ds-color-bg-white'] };
+  if (fixed[name]) return fixed[name];
+  if (name === '--ds-color-text-on-color') return [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `--ds-color-data-${n}`);
+  return null;
+}
+
 /**
  * The flat index (site, MCP): one entry per token with resolved values per situation and
  * contrast against the page and the box for colours.
@@ -248,6 +258,14 @@ export function buildIndex(tokens) {
         const c = evalColor(values[k] ?? '');
         const g = grounds[k];
         if (!c || !g.page || !g.surface) continue;
+        const own = onGround(t.name);
+        const resolverOf = (key) => situations[key];
+        if (own) {
+          // A glyph colour on its own fill ("on" tokens): measured against that fill, the lowest of several
+          const fills = own.map((n) => evalColor(resolverOf(k).value(n) ?? '')).filter(Boolean);
+          if (fills.length) entry.contrast[k] = { on: round2(Math.min(...fills.map((f) => contrast(c, composite0(f, g.page))))) };
+          continue;
+        }
         entry.contrast[k] = ground
           ? { text: round2(contrast(g.text, composite0(c, g.page))) }
           : { page: round2(contrast(c, g.page)), surface: round2(contrast(c, g.surface)) };

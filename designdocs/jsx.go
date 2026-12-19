@@ -15,6 +15,7 @@ type attribute struct {
 	name    string
 	off     int
 	literal *string // the value if it is a string literal ("a", {'a'}, {`a`})
+	expr    string  // the source of a {…} value, without the braces
 	spread  bool
 }
 
@@ -327,7 +328,8 @@ func (s *scanner) element(parent int) {
 					s.pos++
 					exprStart := s.pos
 					s.code(true)
-					a.literal = stringLiteral(s.src[exprStart : s.pos-1])
+					a.expr = s.src[exprStart : s.pos-1]
+					a.literal = stringLiteral(a.expr)
 				case '<':
 					s.element(-1)
 				}

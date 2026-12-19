@@ -1,31 +1,31 @@
 # Forms
 
-> Labels on top, help and errors at the field, one control height, decimal amounts without type=number, save in the page head on a desktop and in the action bar on a phone.
+> Labels on top, help and errors at the field, one control height, amounts in a NumberField, dates with the native picker, save in the page head on a desktop and in the action bar on a phone.
 
 Source: https://platform-upstream.github.io/app-foundation/patterns/forms/
 A form is a column of labelled fields, the module's controls and one main action. Everything a
 person types or picks goes through `Field`, `TextArea`, `Select`/`SelectField`, `Stepper`,
 `Slider`, `Segment`, `ChoiceCards` or a `Row check/toggle`; no raw inputs.
 
-**Example: A form column.** Labels on top, fields side by side in a FieldRow, help under its field, the actions in a ButtonRow at the end.
+**Example: A form column.** Labels on top, fields side by side in a FieldRow, the amount in a NumberField, the date with the phone's picker, the actions in a ButtonRow at the end.
 
 ```tsx
 import { useState } from 'react';
-import { Button, ButtonRow, Field, FieldRow, TextArea } from './foundation/Design.js';
+import { Button, ButtonRow, Field, FieldRow, NumberField, TextArea } from './foundation/Design.js';
 
 export default function Example() {
   const [name, setName] = useState('Stromrechnung');
-  const [amount, setAmount] = useState('1’240.50');
-  const [date, setDate] = useState('06.12.2026');
+  const [amount, setAmount] = useState<number | null>(1240.5);
+  const [date, setDate] = useState('2026-12-06');
   const [note, setNote] = useState('');
   return (
     <div className="ds-stack">
       <FieldRow>
         <Field label="Name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
-        <Field label="Betrag" value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" unit="CHF" help="Komma oder Punkt, beides geht." />
+        <NumberField label="Betrag" value={amount} onChange={setAmount} decimals={2} unit="CHF" help="Komma oder Punkt, beides geht." invalidText="Bitte einen Betrag eingeben." />
       </FieldRow>
       <FieldRow>
-        <Field label="Fällig am" value={date} onChange={(e) => setDate(e.target.value)} inputMode="numeric" help="Tag, Monat und Jahr" />
+        <Field label="Fällig am" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
         <Field label="Referenz" placeholder="z. B. 2026-118" />
       </FieldRow>
       <TextArea label="Notiz" value={note} onChange={(e) => setNote(e.target.value)} rows={3} />
@@ -54,14 +54,16 @@ export default function Example() {
 
 ## Amounts, counts and dates
 
-- Amounts and quantities take `inputMode="decimal"` and a de-CH parser that accepts a comma, a
-  point and the apostrophe (`1’240.50`, `1240,50`). `type="number"` loses the decimal comma on
-  a German iPhone and accepts `e`.
+- Amounts and numbers take `NumberField`: `value` is a `number | null`, the decimal keypad
+  opens, every way of typing is read (`1’240.50`, `1240,50`, `1.240,50`) and the number is shown
+  in de-CH once the field is left (`decimals={2}` for an amount). Never write an own parser and
+  never `type="number"` (it loses the decimal comma on a German iPhone and accepts `e`).
 - The unit sits inside the field's end (`unit="CHF"`, `unit="%"`).
 - Small whole counts with a unit (months, portions, people) take a `Stepper` that writes the value
   with its unit ("12 Mt.", "3 Portionen").
-- Dates the person types use `inputMode="numeric"` and say the format in the help ("Tag, Monat
-  und Jahr").
+- A date takes `<Field type="date">`: the phone's own date picker, the value as `YYYY-MM-DD`
+  (`"2026-12-06"`), shown in the device's format. `Field` keeps a date input at the field
+  height, its text at the start and inside its box on iOS. No typed date with a format hint.
 
 **Example: A count with a unit.** Months, portions or people take a Stepper at the row's end; the value is written with its unit.
 
@@ -94,13 +96,13 @@ language with the way out, never the raw text.
 **Do:** The error stands under the field it belongs to and says what to enter.
 
 ```tsx
-import { Field, FieldRow } from './foundation/Design.js';
+import { Field, FieldRow, NumberField } from './foundation/Design.js';
 
 export default function Example() {
   return (
     <FieldRow>
       <Field label="Name" defaultValue="Projekt Nord" />
-      <Field label="Betrag" defaultValue="" inputMode="decimal" unit="CHF" error="Bitte einen Betrag eingeben." />
+      <NumberField label="Betrag" value={null} onChange={() => undefined} decimals={2} unit="CHF" error="Bitte einen Betrag eingeben." />
     </FieldRow>
   );
 }
@@ -109,7 +111,7 @@ export default function Example() {
 **Don't:** A banner above the form says something is wrong but not where; the person searches.
 
 ```tsx
-import { Banner, Field, FieldRow } from './foundation/Design.js';
+import { Banner, Field, FieldRow, NumberField } from './foundation/Design.js';
 
 export default function Example() {
   return (
@@ -117,7 +119,7 @@ export default function Example() {
       <Banner tone="negative" icon="alert">Das Formular enthält Fehler.</Banner>
       <FieldRow>
         <Field label="Name" defaultValue="Projekt Nord" />
-        <Field label="Betrag" defaultValue="" inputMode="decimal" unit="CHF" />
+        <NumberField label="Betrag" value={null} onChange={() => undefined} decimals={2} unit="CHF" />
       </FieldRow>
     </div>
   );
@@ -141,7 +143,8 @@ export default function Example() {
 - MUST `forms.labels-on-top` Give every field a visible label above it; a placeholder is an example, never the label.
 - MUST `forms.error-at-field` Show an error under its field as a sentence with the way out (`error` prop), not only in a banner or toast.
 - MUST `forms.one-height` Keep every field, select, segment and button of a page at one control height (`--ds-control-lg`).
-- MUST `forms.decimal` Take amounts with `inputMode="decimal"` and a de-CH parser (comma, point, apostrophe).
+- MUST `forms.decimal` Take amounts and numbers with `NumberField` (`value: number | null`, `decimals`); never an own parser.
+- SHOULD `forms.date` Take a date with `<Field type="date">` (the native picker, value `YYYY-MM-DD`), not a typed text with a format hint.
 - MUST `forms.save-place` Put Save in the page head on a desktop and in an `ActionBar phoneOnly` on a phone.
 - SHOULD `forms.field-row` Put related short fields side by side in a `FieldRow`, not in an own grid.
 - SHOULD `forms.stepper` Use a `Stepper` for small whole counts with a unit (months, portions, people).

@@ -42,8 +42,12 @@ type Report struct {
 
 // Rule ids of the checks only Check has (not in the module's lint configs).
 const (
-	UnknownImport = "design-docs/unknown-component"
-	UnknownProp   = "design-docs/unknown-prop"
+	UnknownImport    = "design-docs/unknown-component"
+	UnknownProp      = "design-docs/unknown-prop"
+	UnknownElement   = "design-docs/unknown-element"
+	MissingProp      = "design-docs/missing-prop"
+	EmptyLabel       = "design-docs/empty-label"
+	FieldsOutsideRow = "design-docs/field-row"
 )
 
 // Implemented are the lint rule ids (rules.json lint) Check reproduces, by tool. design/tokens-only
@@ -104,7 +108,7 @@ func Check(ctx context.Context, code, kind string) (Report, error) {
 	raw = append(raw, look...)
 	tool := map[string]string{"tsx": "eslint", "css": "stylelint"}[kind]
 	for _, f := range raw {
-		finding := Finding{Line: f.line, Rule: f.rule, Level: "error", Message: f.message, Fix: f.fix, By: f.by}
+		finding := Finding{Line: f.line, Rule: f.rule, Level: "error", Message: f.message, Fix: f.fix, By: f.by, Usage: f.usage}
 		if lint, ok := set.LintRule(f.rule, tool); ok {
 			finding.Level, finding.Usage = lint.Level, lint.Rules
 			finding.Message = fill(lint.Message, f.data)
@@ -126,6 +130,7 @@ type rawFinding struct {
 	message string // only for rules without a lint entry
 	fix     string // added to the lint entry's fix
 	by      string
+	usage   []string // the usage rules a docs check guards
 }
 
 // fill puts data into a lint message: {{name}} (ESLint) and {name} (Stylelint).
@@ -317,6 +322,18 @@ func checkDocs(code string, s *scanner) ([]rawFinding, error) {
 			}
 		}
 	}
+	defined := map[string]bool{}
+	for _, m := range definedRe.FindAllStringSubmatch(code, -1) {
+		defined[m[1]] = true
+	}
+	known := map[string]bool{}
+	for _, names := range exports {
+		for n := range names {
+			known[n] = true
+		}
+	}
+	unknown := map[string]bool{}
+	fieldsIn := map[int][]*element{} // Field-like children per parent element
 	for _, el := range s.elements {
 		name := el.name
 		if foreign[name] {
@@ -325,9 +342,39 @@ func checkDocs(code string, s *scanner) ([]rawFinding, error) {
 		if real, ok := local[name]; ok {
 			name = real
 		}
+		// A capitalised tag that is neither the module's, imported nor defined in the snippet
+		if name != "" && name[0] >= 'A' && name[0] <= 'Z' && !strings.Contains(name, ".") && !known[name] && !defined[name] && !unknown[name] {
+			unknown[name] = true
+			out = append(out, rawFinding{line: s.line(el.off), rule: UnknownElement, by: "docs",
+				message: fmt.Sprintf("<%s> is no component of the design module and is not imported or defined in the snippet.", name),
+				fix:     "did you mean " + strings.Join(suggest(name, components), ", ") + "? (search_components finds the component for a need)"})
+		}
+		// An empty name: the control has no accessible name (a placeholder is no label)
+		for _, a := range el.attrs {
+			if (a.name == "label" || a.name == "aria-label") && a.literal != nil && strings.TrimSpace(*a.literal) == "" {
+				out = append(out, rawFinding{line: s.line(a.off), rule: EmptyLabel, by: "docs",
+					message: fmt.Sprintf("<%s %s=\"\"> has no name: a screen reader says nothing, and a placeholder is no label.", el.name, a.name),
+					fix:     "give the visible label (Field) or the action's word (IconButton label=\"Löschen\")"})
+			}
+		}
+		if fieldLike[name] && el.parent >= 0 {
+			fieldsIn[el.parent] = append(fieldsIn[el.parent], el)
+		}
 		c, ok := components[name]
 		if !ok || len(c.Props) == 0 {
 			continue
+		}
+		spread := false
+		for _, a := range el.attrs {
+			spread = spread || a.spread
+		}
+		for _, p := range c.Props {
+			if !p.Required || p.Name == "children" || spread || el.attr(p.Name) != nil {
+				continue
+			}
+			out = append(out, rawFinding{line: s.line(el.off), rule: MissingProp, by: "docs",
+				message: fmt.Sprintf("<%s> needs the prop %s (%s).", c.Name, p.Name, p.Type),
+				fix:     strings.TrimSuffix(strings.TrimSpace("add "+p.Name+": "+firstSentence(p.Description)), ":")})
 		}
 		props := map[string]bool{"key": true}
 		var propNames []string
@@ -353,7 +400,74 @@ func checkDocs(code string, s *scanner) ([]rawFinding, error) {
 				fix:     "one of " + strings.Join(Closest(a.name, propNames, 3), ", ") + " (get_component " + c.Name + " lists the props)"})
 		}
 	}
+	// Two or more fields side by side in an own flex or grid box instead of FieldRow
+	parents := make([]int, 0, len(fieldsIn))
+	for p := range fieldsIn {
+		parents = append(parents, p)
+	}
+	sort.Ints(parents)
+	for _, p := range parents {
+		box := s.elements[p]
+		if len(fieldsIn[p]) < 2 || !ownLayout(box) {
+			continue
+		}
+		out = append(out, rawFinding{line: s.line(box.off), rule: FieldsOutsideRow, by: "docs", usage: []string{"field.row", "forms.field-row"},
+			message: fmt.Sprintf("%d fields side by side in <%s> with its own flex or grid: their labels, help and heights drift apart.", len(fieldsIn[p]), box.name),
+			fix:     "put them in <FieldRow> (one under the other on a phone, top edges aligned)"})
+	}
 	return out, nil
+}
+
+// suggest are components for an unknown tag: what search finds for its words ("DatePicker" →
+// date, picker), else the nearest names.
+func suggest(name string, components map[string]Component) []string {
+	if hits, err := SearchComponents(splitCamel(name), 3); err == nil && len(hits) > 0 {
+		return names(hits)
+	}
+	return Closest(name, sortedKeys(components), 3)
+}
+
+func names(list []Component) []string {
+	out := make([]string, len(list))
+	for i, c := range list {
+		out[i] = c.Name
+	}
+	return out
+}
+
+// fieldLike are the module's labelled inputs that FieldRow lays out.
+var fieldLike = map[string]bool{"Field": true, "NumberField": true, "SelectField": true, "TextArea": true, "Select": true}
+
+var (
+	definedRe = regexp.MustCompile(`\b(?:function|const|let|var|class)\s+([A-Z][A-Za-z0-9_$]*)`)
+	layoutRe  = regexp.MustCompile(`display\s*:\s*['"]?(?:inline-)?(?:flex|grid)|\b(?:flex|grid|d-flex|row|columns|cols)\b|grid-template|gridTemplate`)
+)
+
+// ownLayout is whether a box lays out its children itself: a flex or grid style or class.
+func ownLayout(el *element) bool {
+	if el.base() == "FieldRow" {
+		return false
+	}
+	for _, name := range []string{"style", "className"} {
+		if a := el.attr(name); a != nil {
+			text := a.expr
+			if a.literal != nil {
+				text = *a.literal
+			}
+			if layoutRe.MatchString(text) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// firstSentence is the text up to its first full stop.
+func firstSentence(s string) string {
+	if i := strings.Index(s, ". "); i >= 0 {
+		return s[:i+1]
+	}
+	return s
 }
 
 var (

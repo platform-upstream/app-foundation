@@ -55,26 +55,39 @@ function Ratio({ value, min = 4.5 }: { value: number | undefined; min?: number }
   );
 }
 
+/** The fill an "on" token's glyphs sit on (as onGround in scripts/lib/tokens.mjs; text-on-color: the first data colour). */
+function fillOf(name: string): string | null {
+  const data = /^--ds-color-data-(\d)-on$/.exec(name);
+  if (data) return `--ds-color-data-${data[1]}`;
+  const fixed: Record<string, string> = { '--ds-color-text-on-accent': '--ds-color-accent', '--ds-color-text-on-primary': '--ds-color-primary', '--ds-color-text-on-strong': '--ds-color-strong', '--ds-color-text-on-white': '--ds-color-bg-white', '--ds-color-text-on-color': '--ds-color-data-1' };
+  return fixed[name] ?? null;
+}
+
 function ColourRoles({ data, prefix }: { data: TokenData; prefix: string }) {
   const { brand, theme } = useSituation();
   const list = data.index.filter((t) => t.type === 'color' && t.name.startsWith(prefix));
-  const isText = (t: TokenEntry) => /-(text|link|positive|negative|warning)/.test(t.name) && !/-(bg|soft|fill|line)/.test(t.name);
+  const isOn = (t: TokenEntry) => /-on(-|$)/.test(t.name);
+  // -subtle is not for words: like lines and icons it needs 3:1
+  const minOf = (t: TokenEntry) => (isText(t) && !t.name.endsWith('-subtle') ? 4.5 : 3);
+  const isText = (t: TokenEntry) => /-(text|link|positive|negative|warning)/.test(t.name) && !/-(bg|soft|fill|line)/.test(t.name) && !isOn(t);
   return (
     <ul className="docs-swatches">
       {list.map((t) => {
         const c = contrastIn(t, brand, theme);
         return (
           <li key={t.name} className="docs-swatch">
-            <span className="docs-swatch__chip" style={{ background: `var(${t.name})` } as CSSProperties} data-text={isText(t) ? '' : undefined}>
-              {isText(t) && <span style={{ color: `var(${t.name})` }}>Aa</span>}
+            <span className="docs-swatch__chip" style={{ background: `var(${fillOf(t.name) ?? t.name})` } as CSSProperties} data-text={isText(t) ? '' : undefined}>
+              {(isText(t) || isOn(t)) && <span style={{ color: `var(${t.name})` }}>Aa</span>}
             </span>
             <span className="docs-swatch__body">
               <TokenName name={t.name} />
               <span className="docs-swatch__value">{short(valueIn(t, brand, theme), 30)}</span>
               {t.description && <span className="docs-swatch__desc">{t.description}</span>}
-              {c && (c.text != null
+              {c && (c.on != null
+                ? <span className="docs-swatch__contrast">on its fill <Ratio value={c.on} /></span>
+                : c.text != null
                 ? <span className="docs-swatch__contrast">text on it <Ratio value={c.text} /></span>
-                : <span className="docs-swatch__contrast">page <Ratio value={c.page} min={isText(t) ? 4.5 : 3} /> box <Ratio value={c.surface} min={isText(t) ? 4.5 : 3} /></span>)}
+                : <span className="docs-swatch__contrast">page <Ratio value={c.page} min={minOf(t)} /> box <Ratio value={c.surface} min={minOf(t)} /></span>)}
             </span>
           </li>
         );
@@ -272,7 +285,10 @@ function ContrastChecks({ data }: { data: TokenData }) {
     <TokenTable list={list} head={['Page (light)', 'Box (light)', 'Page (dark)', 'Box (dark)']} cells={(t) => {
       const l = contrastIn(t, brand, 'light');
       const d = contrastIn(t, brand, 'dark');
-      return [<Ratio key="a" value={l?.page} />, <Ratio key="b" value={l?.surface} />, <Ratio key="c" value={d?.page} />, <Ratio key="d" value={d?.surface} />];
+      // A glyph colour on its own fill: one ratio per mode (page and box do not apply)
+      if (l?.on != null || d?.on != null) return [<Ratio key="a" value={l?.on} />, <span key="b" className="docs-muted">on its fill</span>, <Ratio key="c" value={d?.on} />, <span key="d" className="docs-muted">on its fill</span>];
+      const min = t.name.endsWith('-subtle') ? 3 : 4.5;
+      return [<Ratio key="a" value={l?.page} min={min} />, <Ratio key="b" value={l?.surface} min={min} />, <Ratio key="c" value={d?.page} min={min} />, <Ratio key="d" value={d?.surface} min={min} />];
     }} />
   );
 }

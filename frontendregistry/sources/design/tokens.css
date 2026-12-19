@@ -534,7 +534,7 @@
     /* text */
     --ds-color-text: light-dark(var(--brand-ink), var(--brand-ink-dark));
     --ds-color-text-muted: light-dark(var(--brand-ink-muted), var(--brand-ink-muted-dark));
-    --ds-color-text-subtle: light-dark(var(--brand-ink-subtle), var(--brand-ink-subtle-dark));
+    --ds-color-text-subtle: light-dark(var(--brand-ink-subtle), var(--brand-ink-subtle-dark)); /* not for words (3:1 only): icons, chevrons, decorations */
     --ds-color-text-accent: light-dark(var(--brand-text), var(--brand-text-dark));
     --ds-color-text-link: var(--ds-color-text-accent);
     --ds-color-text-positive: light-dark(var(--brand-positive-text), var(--brand-positive-dark));
@@ -758,6 +758,8 @@
     --ds-avatar-size: var(--ds-size-36);
     --ds-avatar-size-lg: var(--ds-size-72);
     --ds-initials-size: var(--ds-size-40);
+    --ds-initials-shade: var(--ds-alpha-16);       /* a filled person's fill mixed this much towards black: white letters at 4.5:1 on every data colour */
+    --ds-initials-shade-ink: var(--ds-gray-1000);
     --ds-headbtn-size: var(--ds-target);
     --ds-capsule-height: var(--ds-size-36);
     /* Rows: at least 48 single, 56 double, 64 media, 72 tall; a lead keeps 10 above and below

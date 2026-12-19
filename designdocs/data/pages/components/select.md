@@ -184,10 +184,10 @@ German search terms: Auswahl, Dropdown, Auswahlliste, Kategorie, Konto, wählen,
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` (required) | `ReactNode` |  |  |
-| `help` | `ReactNode` |  |  |
-| `error` | `ReactNode` |  |  |
-| `className` | `string` |  |  |
+| `label` (required) | `ReactNode` |  | The visible label above the field (also its accessible name); never only a placeholder. |
+| `help` | `ReactNode` |  | A sentence under the field that helps to fill it ("Komma oder Punkt, beides geht."). |
+| `error` | `ReactNode` |  | The error under the field, a sentence with the way out ("Bitte einen Betrag eingeben."); it replaces the help, marks the field invalid and is linked to it (aria-describedby). |
+| `className` | `string` |  | Classes on the field's frame (its width in a layout); never a look of its own. |
 | `hideLabel` | `boolean` |  | The label only for screen readers (a filter row with its own heading). |
 | `bare` | `boolean` |  | Without the field frame's label line, help and error: a select in a filter row or a table head; the label becomes its aria-label. Same height, border and chevron. |
 
@@ -201,16 +201,16 @@ German search terms: Auswahl, Kategorie, Konto, Liste, wählen, auswählen, Ausw
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` (required) | `ReactNode` |  |  |
-| `onOpen` (required) | `() => void` |  |  |
-| `help` | `ReactNode` |  |  |
-| `error` | `ReactNode` |  |  |
-| `className` | `string` |  |  |
-| `value` | `ReactNode` |  |  |
-| `options` | `readonly { value: string; label: ReactNode }[]` |  |  |
-| `placeholder` | `ReactNode` |  |  |
-| `id` | `string` |  |  |
-| `disabled` | `boolean` |  |  |
+| `label` (required) | `ReactNode` |  | The visible label above the field (also its accessible name); never only a placeholder. |
+| `onOpen` (required) | `() => void` |  | Opens the app's choice: a ListSheet on a phone, a menu or sheet on a desktop. |
+| `help` | `ReactNode` |  | A sentence under the field that helps to fill it ("Komma oder Punkt, beides geht."). |
+| `error` | `ReactNode` |  | The error under the field, a sentence with the way out ("Bitte einen Betrag eingeben."); it replaces the help, marks the field invalid and is linked to it (aria-describedby). |
+| `className` | `string` |  | Classes on the field's frame (its width in a layout); never a look of its own. |
+| `value` | `ReactNode` |  | The chosen value: its option's value (with `options`) or the words to show. |
+| `options` | `readonly { value: string; label: ReactNode }[]` |  | The choices, when the field shows the chosen one's label by value. |
+| `placeholder` | `ReactNode` |  | Shown muted while nothing is chosen ("Kategorie wählen"). |
+| `id` | `string` |  | The button's id (a label elsewhere, tests). |
+| `disabled` | `boolean` |  | Shows the value but cannot be opened. |
 
 ## Related
 

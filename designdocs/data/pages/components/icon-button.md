@@ -129,12 +129,12 @@ German search terms: Symbolknopf, Knopf, Symbol, Aktion, runder Knopf.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `icon` (required) | `IconLike` |  |  |
-| `label` (required) | `string` |  |  |
-| `tone` | `'neutral' \| 'accent' \| 'negative'` |  |  |
-| `pressed` | `boolean` |  |  |
-| `filled` | `boolean` |  |  |
-| `size` | `'sm'` |  |  |
+| `icon` (required) | `IconLike` |  | The symbol: an icon name (icons.json) or an element. |
+| `label` (required) | `string` |  | The action's word, required and never empty: the accessible name and the tooltip ("Löschen"). |
+| `tone` | `'neutral' \| 'accent' \| 'negative'` |  | The symbol's colour: `accent` for the app's own action, `negative` for a destructive one. |
+| `pressed` | `boolean` |  | A toggle's state (aria-pressed): shown as a filled circle while on. |
+| `filled` | `boolean` |  | A filled circle at rest (a floating control over a picture or map). |
+| `size` | `'sm'` |  | `sm`: 32 visible, the target stays 44 (dense rows, a field's end). |
 
 Also takes the native <button> attributes.
 
@@ -148,7 +148,7 @@ German search terms: schließen, Schließen-Knopf, Kreuz, beenden.
 |---|---|---|---|
 | `label` (required) | `string` |  |  |
 | `onClick` (required) | `() => void` |  |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Related
 

@@ -566,7 +566,7 @@ export function designRules(ignore?: string): PlatformRule[] {
       for (const head of document.querySelectorAll<HTMLElement>('.ds-largetitle, .ds-hero')) {
         // A title that took its own line under the actions (LargeTitle data-stacked) has no line beside them
         if (head.hasAttribute('data-stacked')) continue;
-        const title = head.querySelector<HTMLElement>(':scope > h1, :scope > .ds-hero__title');
+        const title = head.querySelector<HTMLElement>(':scope > :is(h1, h2, h3, h4), :scope > .ds-hero__title');
         const actions = head.querySelector<HTMLElement>(':scope > .ds-largetitle__actions, :scope > .ds-hero__actions');
         if (!title || !actions || head.closest(ignore) || !actions.checkVisibility() || !title.checkVisibility()) continue;
         const items = [...actions.children].filter((c) => (c as HTMLElement).checkVisibility?.());

@@ -32,7 +32,7 @@ export default function Example() {
 
 ## When not to use
 
-- A value on a wide range (0 to 100 %, an amount): `Slider` (it has its own −/+ with `stepper`) or a `Field` with `inputMode="decimal"`.
+- A value on a wide range (0 to 100 %, an amount): `Slider` (it has its own −/+ with `stepper`) or a `NumberField`.
 - An amount of money or any number with decimals typed by hand: `Field`.
 - One of a few named values (klein, mittel, gross): `Segment` or `ChipRow single`.
 
@@ -132,7 +132,7 @@ German search terms: Anzahl, Menge, plus, minus, erhöhen, verringern, zählen, 
 | `step` | `number` | `1` |  |
 | `text` | `(value: number) => ReactNode` |  |  |
 | `disabled` | `boolean` |  |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Related
 

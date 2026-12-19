@@ -37,7 +37,7 @@ de-CH on blur with at least `decimals` places; text it cannot read stays with `i
 ## Rules
 
 - MUST `field.kit-only` Text inputs are `Field`, `TextArea`, `AddField`, `Search`, `Slider` or `Stepper`; never a raw `<input>` or `<textarea>` (ESLint `no-raw-input`, `no-raw-textarea`).
-- NEVER `field.no-number` No `type="number"`: it loses the decimal comma on a German iPhone. Amounts and quantities take `NumberField`, or `inputMode="decimal"` read with `parseNumber` from `design-core` (ESLint `no-number-input`). A `Field type="number"` already renders as such a text field.
+- NEVER `field.no-number` No `type="number"`: it loses the decimal comma on a German iPhone. Amounts and quantities take `NumberField` (`parseNumber` only where no field takes the text) from `design-core` (ESLint `no-number-input`). A `Field type="number"` already renders as such a text field.
 - MUST `field.label` Every field has a visible `label`; a placeholder only shows an example ("z. B. Stromrechnung"), never the label or an instruction.
 - MUST `field.error` A wrong value shows `error` under the field with what to do ("Die Prüfziffer stimmt nicht."); the field gets `aria-invalid` and the error replaces the help.
 - MUST `field.row` Fields side by side stand in a `FieldRow`, never in an own flex box or grid.
@@ -48,7 +48,7 @@ de-CH on blur with at least `decimals` places; text it cannot read stays with `i
 ## Do and don't
 
 ::: do field/do-decimal
-`inputMode="decimal"` shows the number keypad with the comma; the app parses "1’240,50" and "1240.50" alike.
+`NumberField` opens the number keypad with the comma and reads "1’240,50" and "1240.50" alike; the app gets a number.
 :::
 
 ::: dont field/dont-number

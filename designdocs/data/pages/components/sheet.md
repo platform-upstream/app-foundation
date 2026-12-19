@@ -215,11 +215,11 @@ German search terms: Blatt, Dialog, Fenster, Formular, bearbeiten, bestätigen, 
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `open` (required) | `boolean` |  |  |
-| `onClose` (required) | `() => void` |  |  |
-| `title` (required) | `ReactNode` |  |  |
-| `closeLabel` (required) | `string` |  |  |
-| `children` (required) | `ReactNode` |  |  |
+| `open` (required) | `boolean` |  | Shown or not; the app owns the state. |
+| `onClose` (required) | `() => void` |  | Called on ×, Escape, a tap on the scrim or a drag down; set `open` to false there. |
+| `title` (required) | `ReactNode` |  | The sheet's title in its head (its accessible name). |
+| `closeLabel` (required) | `string` |  | The word of the × in the head ("Schliessen"). |
+| `children` (required) | `ReactNode` |  | The body; it scrolls inside the sheet. |
 | `tall` | `boolean` |  | Opens in the large stop (92 % of the screen). |
 | `foot` | `ReactNode` |  | Fixed buttons under the scrolling body, on the sheet's own surface. On a phone one main action, full width (`<Button variant="primary" block>`); the × in the head is the way out, so no second "Cancel" button. Several buttons: a `ButtonRow` (right-aligned by content from 744). |
 | `lead` | `ReactNode` |  | A mark before the title (an IconChip, a logo). |
@@ -227,7 +227,7 @@ German search terms: Blatt, Dialog, Fenster, Formular, bearbeiten, bestätigen, 
 | `keepMounted` | `boolean` |  | Keep the body and foot rendered while closed (a form that keeps its input between openings). By default they render only while the sheet is open (and until its <dialog> has closed). |
 | `id` | `string` |  | The <dialog>'s id (tests, aria-controls). |
 | `titleId` | `string` |  | The title's id (the sheet's content may name itself by it: a list box, a form). |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### ListSheet
 

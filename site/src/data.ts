@@ -23,7 +23,7 @@ export interface TokenEntry {
   name: string; path: string[]; level: number; type: string | null; description: string; raw: string;
   light: string | null; dark: string | null;
   brands?: Record<string, { light: string | null; dark: string | null }>;
-  contrast?: Record<string, { page?: number; surface?: number; text?: number }>;
+  contrast?: Record<string, { page?: number; surface?: number; text?: number; on?: number }>;
   presets?: Record<string, string | null>;
 }
 export interface TokenData { index: TokenEntry[]; situations: string[]; presets: string[]; media: string[]; brands: string[] }

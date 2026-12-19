@@ -305,15 +305,15 @@ German search terms: Liste, Gruppe, Box, Kasten, Einträge, Zeilen.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode` |  |  |
+| `children` (required) | `ReactNode` |  | The rows (`Row`), and nothing else: a block of other content is a box of its own. |
 | `flush` | `boolean` |  | Separators from the row edge (rows without a lead). |
 | `lead40` | `boolean` |  | No longer changes anything: every lead sits in the one 44 column (kept for old call sites). |
 | `tall` | `boolean` |  | Rows at least 60 high. |
 | `foot` | `ReactNode` |  | The block's actions in a foot under the rows (from the text edge), for an action that does not fit into the section head: e.g. a primary and a quiet button. |
 | `long` | `boolean \| 'media'` |  | Hundreds of rows: from the 25th row on a row off screen is skipped until it comes near (content-visibility), its height taken from --ds-row-estimate ('media': --ds-row-estimate-media) until it was drawn. Only for long lists (50 rows and more); a short list gains nothing. |
-| `label` | `string` |  |  |
+| `label` | `string` |  | The list's name for screen readers when no section head names it. |
 | `choice` | `{ value: string \| null; onChange: (value: string) => void; label: string }` |  | The rows are a single choice (a radio group): each `Row option` is a radio with a check at its end; arrow keys move and choose, as in a native radio group. `label` names the group. |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### Row
 
@@ -321,19 +321,19 @@ German search terms: Zeile, Eintrag, Listeneintrag, Liste, Buchung, Element, Hä
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `title` (required) | `ReactNode` |  |  |
+| `title` (required) | `ReactNode` |  | The row's name, one line (it shortens with an ellipsis; `wrap` lets it wrap). |
 | `subtitle` | `ReactNode \| ReactNode[]` |  | One line under the title; an array joins with " · " and only the last part shortens. |
 | `subtitleWrap` | `boolean` |  | The subtitle wraps instead of shortening (a sentence, a reason, a rule): up to `--ds-row-subtitle-lines` lines (3), the parts flow inline with " · ". |
-| `lead` | `ReactNode` |  |  |
+| `lead` | `ReactNode` |  | The mark in the lead column: IconChip, Initials, Avatar, LogoLead, CalendarLead, PageLead. |
 | `leadAlign` | `'start'` |  | 'start': the lead stands at the top of a tall row with the row's air (as the module's own large leads do), for an app's own lead (a medal, a thumbnail, a pair of avatars). |
-| `value` | `ReactNode` |  |  |
-| `valueTone` | `Tone` |  |  |
-| `meta` | `ReactNode` |  |  |
-| `metaTone` | `Tone` |  |  |
+| `value` | `ReactNode` |  | The figure at the end (an `Amount`, a count, a state). |
+| `valueTone` | `Tone` |  | The value's tone (positive, negative, warning, muted …); colour never says it alone. |
+| `meta` | `ReactNode` |  | A second, smaller line at the end under the value (a time, a date). |
+| `metaTone` | `Tone` |  | The meta line's tone. |
 | `end` | `ReactNode` |  | Anything at the end instead of value/meta (a switch, a button, a stamp). |
-| `href` | `string` |  |  |
+| `href` | `string` |  | The row is a link to this address (the whole row is the target). |
 | `external` | `boolean` |  | With `href`: opens in a new tab (target=_blank, rel=noopener noreferrer), an arrow at the end instead of a chevron. |
-| `onClick` | `() => void` |  |  |
+| `onClick` | `() => void` |  | The row is a button (opens a sheet, a detail); prefer `href` for a page. |
 | `chevron` | `boolean` |  | A chevron at the end: only where it says "more of this" (the show-all row, a row that opens a list); off by default, on for `more`. |
 | `endAction` | `ReactNode` |  | One button at the row's end (a sibling of the row, never nested; same look in every group): a Button with size="small", variant secondary. The entry's hover covers it. |
 | `check` | `{ checked: boolean; onChange: (checked: boolean) => void }` |  | A check row (a task): the row is a checkbox with the check in the lead column; a checked title is struck through (done). For an option that is on or off use `toggle`. |
@@ -348,7 +348,7 @@ German search terms: Zeile, Eintrag, Listeneintrag, Liste, Buchung, Element, Hä
 | `unread` | `boolean` |  | Bold title and a dot before it. |
 | `selected` | `boolean` |  | The entry shown beside the list (SplitView): a ring on the entry, aria-current. |
 | `wrap` | `boolean` |  | Title over up to three lines. |
-| `size` | `'double' \| 'media' \| 'tall'` |  |  |
+| `size` | `'double' \| 'media' \| 'tall'` |  | `double`: two lines of text; `media`: a picture lead; `tall`: at least 60 high. |
 | `metaLine` | `ReactNode` |  | Two-line grid: value top right, the subtitle and then `metaLine` under title and value to the end (on a phone the title gets the width the value leaves, the second line the whole row). `metaLine={true}`: only the subtitle, in that place (a booking: merchant and amount, the category under both). |
 | `expanded` | `boolean` |  | The row opens something in place (aria-expanded). |
 | `actions` | `ReactNode` |  | Text actions on a line under the row. |
@@ -357,9 +357,9 @@ German search terms: Zeile, Eintrag, Listeneintrag, Liste, Buchung, Element, Hä
 | `flush` | `boolean` |  | Separator from the row edge for this row. |
 | `more` | `boolean` |  | The "show all" row at the end of a shortened list: title in the link colour. |
 | `link` | `(props: { href: string; className: string; children: ReactNode }) => ReactNode` |  | A link component of the app's router (gets href, className, children). |
-| `className` | `string` |  |  |
-| `id` | `string` |  |  |
-| `liProps` | `RowLiProps` |  | Attributes of the row's own `<li>` (F159): a class and `data-*` (an entry's id), so keyboard navigation, a focus return or an animation finds the entry without `closest('li')`. The module's own classes stay; `ref`, `role` and children are the row's. |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
+| `id` | `string` |  | The element's id (a label elsewhere, aria-controls, tests). |
+| `liProps` | `RowLiProps` |  | Attributes of the row's own `<li>`: a class and `data-*` (an entry's id), so keyboard navigation, a focus return or an animation finds the entry without `closest('li')`. The module's own classes stay; `ref`, `role` and children are the row's. |
 
 ## Related
 

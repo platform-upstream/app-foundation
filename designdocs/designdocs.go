@@ -60,10 +60,26 @@ type Mode struct {
 	Dark  string `json:"dark"`
 }
 
-// Contrast is the WCAG contrast of a colour against the page and the box (surface).
+// Contrast is the WCAG contrast of a colour: a text or line colour against the page and the box
+// (surface), a ground against the text on it (Text), a glyph colour ("on" tokens such as
+// --ds-color-text-on-accent) against its own fill (On; the lowest of several fills).
 type Contrast struct {
-	Page    float64 `json:"page"`
-	Surface float64 `json:"surface"`
+	Page    float64 `json:"page,omitempty"`
+	Surface float64 `json:"surface,omitempty"`
+	Text    float64 `json:"text,omitempty"`
+	On      float64 `json:"on,omitempty"`
+}
+
+// Describe is the contrast in words, e.g. "contrast 4.80 on page, 5.12 on surface".
+func (c Contrast) Describe() string {
+	switch {
+	case c.On > 0:
+		return fmt.Sprintf("contrast %.2f on its fill", c.On)
+	case c.Text > 0:
+		return fmt.Sprintf("text on it at %.2f", c.Text)
+	default:
+		return fmt.Sprintf("contrast %.2f on page, %.2f on surface", c.Page, c.Surface)
+	}
 }
 
 // Token is one custom property with its resolved values.

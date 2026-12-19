@@ -109,7 +109,7 @@ German search terms: Bild, Vergrößerung, Vollbild, Foto, Beleg, anzeigen, zoom
 | `alt` (required) | `string` |  |  |
 | `closeLabel` (required) | `string` |  |  |
 | `caption` | `ReactNode` |  |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Related
 

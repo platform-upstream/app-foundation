@@ -49,15 +49,15 @@ func newServer() (*mcp.Server, error) {
 	server := mcp.NewServer(&mcp.Implementation{Name: "design", Title: "Design system", Version: "1"}, &mcp.ServerOptions{Instructions: Instructions})
 	readOnly := &mcp.ToolAnnotations{ReadOnlyHint: true, IdempotentHint: true, OpenWorldHint: new(bool)}
 	mcp.AddTool(server, &mcp.Tool{Name: "search_components", Annotations: readOnly,
-		Description: "Find the component for a need in English or German (\"button\", \"date field\", \"betrag eingeben\", \"datum wählen\", \"Hinweis\"): name, group, summary and docs page, best first."}, searchComponents)
+		Description: "Find the component for a need in English or German, everyday words too (\"checkbox\", \"dropdown\", \"modal\", \"date field\", \"betrag eingeben\", \"Fehlermeldung\"): name, group, summary and docs page, best first. Several words: any may miss, the best match of most words first."}, searchComponents)
 	mcp.AddTool(server, &mcp.Tool{Name: "get_component", Annotations: readOnly,
 		Description: "Everything to use one component: import line, props (type, default), its rules in full, and its docs page (when to use, do and don't, examples)."}, getComponent)
 	mcp.AddTool(server, &mcp.Tool{Name: "get_tokens", Annotations: readOnly,
-		Description: "Design tokens (CSS custom properties --ds-*) with the value resolved for a mode (light, dark) and brand, the description and, for colours, the contrast against page and surface. Filter by query, name prefix or type."}, getTokens)
+		Description: "Design tokens (CSS custom properties --ds-*) with the value resolved for a mode (light, dark) and brand, the description and, for colours, the contrast against page and surface. Filter by query (also everyday words: \"error\", \"Abstand\", \"Schatten\"), name prefix or type."}, getTokens)
 	mcp.AddTool(server, &mcp.Tool{Name: "find_icon", Annotations: readOnly,
 		Description: "Icon names for a meaning, in English or German (\"delete\", \"löschen\"); use them as icon=\"name\"."}, findIcon)
 	mcp.AddTool(server, &mcp.Tool{Name: "get_guideline", Annotations: readOnly,
-		Description: "A docs page as Markdown by slug (\"foundations/colour\") or title (\"colour\", \"language\"): foundations, patterns, content, accessibility, getting started, components. Without a match it lists the pages."}, getGuideline)
+		Description: "A docs page as Markdown by slug (\"foundations/colour\") or title or topic in English or German (\"colour\", \"writing\", \"Formulare\", \"dark mode\"): foundations, patterns, content, accessibility, getting started, components. Without a match it lists the pages."}, getGuideline)
 	mcp.AddTool(server, &mcp.Tool{Name: "check_snippet", Annotations: readOnly,
 		Description: "Check a TSX or CSS snippet against the design system: the module's ESLint/Stylelint rules (raw controls, type=\"number\", unknown icons, two primary buttons, alert), unknown components and props, and design-check's raw look values. Returns findings with line, rule id, message and fix."}, checkSnippet)
 	if err := addResources(server); err != nil {
@@ -348,7 +348,7 @@ func getTokens(_ context.Context, _ *mcp.CallToolRequest, in GetTokensIn) (*mcp.
 		description := t.Description
 		if c, ok := t.ContrastIn(brand, mode); ok && t.Type == "color" {
 			hit.Contrast = &c
-			description = strings.TrimSpace(fmt.Sprintf("%s (contrast %.2f on page, %.2f on surface)", description, c.Page, c.Surface))
+			description = strings.TrimSpace(fmt.Sprintf("%s (%s)", description, c.Describe()))
 		}
 		out.Tokens = append(out.Tokens, hit)
 		fmt.Fprintf(&b, "| `%s` | `%s` | %s | %s |\n", t.Name, cell(hit.Value), t.Type, cell(description))

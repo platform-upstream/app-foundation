@@ -172,7 +172,7 @@ German search terms: Meldung, Benachrichtigung, Rückmeldung, gespeichert, rück
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` (required) | `string` |  |  |
+| `label` (required) | `string` |  | The region's name for screen readers, the app's word ("Mitteilungen"). |
 
 ## Related
 

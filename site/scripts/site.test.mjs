@@ -57,9 +57,11 @@ test('German search terms: every component has some, and the site search finds b
   const searchFile = join(here, '..', 'src', 'generated', 'search.json');
   const [major, minor] = process.versions.node.split('.').map(Number);
   if (!existsSync(searchFile) || major < 22 || (major === 22 && minor < 18)) return t.skip('needs gen output and Node 22.18+ (type stripping)');
-  const { rank } = await import(join(here, '..', 'src', 'foundation', 'palette.ts'));
-  const entries = JSON.parse(readFileSync(searchFile, 'utf8'));
-  const top = (q) => rank(entries.filter((e) => e.kind === 'component' || e.kind === 'page'), q)[0]?.label;
+  const { searchRank, synonymTable } = await import(join(here, '..', 'src', 'searchRank.ts'));
+  const { score } = await import(join(here, '..', 'src', 'foundation', 'palette.ts'));
+  const { entries, synonyms } = JSON.parse(readFileSync(searchFile, 'utf8'));
+  const table = synonymTable(synonyms);
+  const top = (q) => searchRank(entries.filter((e) => e.kind === 'component' || e.kind === 'page'), q, table, score)[0]?.label;
   for (const [q, want] of [['betrag eingeben', ['NumberField']], ['datum wählen', ['Field', 'Fields']], ['Schalter', ['SwitchButton', 'Switch button']], ['Hinweis', ['Banner', 'InfoTip', 'Info tip']], ['Knopf', ['Button']], ['Zeitraum', ['Segment', 'Figure', 'MonthHead']]]) {
     assert.ok(want.includes(top(q)), `site search "${q}" → ${top(q)}`);
   }
@@ -102,4 +104,41 @@ test('stylelint design rules', { skip: !stylelintOk && 'Node < 22.22' }, async (
   assert.ok((await lint('.a { color: #ff0000; }')).includes('design/tokens-only'));
   assert.ok((await lint('.a { color: var(--ds-color-txt); }')).includes('design/undefined-token'));
   assert.ok((await lint('.a { position: fixed; }')).includes('design/no-fixed-layer'));
+});
+
+test('site search: everyday words in English and German find the right page or component first', async (t) => {
+  const [major, minor] = process.versions.node.split('.').map(Number);
+  if (major < 22 || (major === 22 && minor < 18)) return t.skip('needs Node 22.18+ (type stripping)');
+  const { searchRank, synonymTable } = await import(join(here, '..', 'src', 'searchRank.ts'));
+  const { score } = await import(join(here, '..', 'src', 'foundation', 'palette.ts'));
+  const data = JSON.parse(readFileSync(join(here, '..', 'src', 'generated', 'search.json'), 'utf8'));
+  const table = synonymTable(data.synonyms);
+  const golden = {
+    checkbox: 'Row', häkchen: 'Row', 'radio buttons': 'Group', dropdown: 'Select', modal: 'Sheet', 'modal dialog': 'Sheet',
+    'bottom sheet': 'Sheet', spinner: 'Skeleton', 'loading spinner': 'Skeleton', toggle: 'SwitchButton', schalter: 'SwitchButton',
+    tooltip: 'InfoTip', fehlermeldung: 'Field', 'betrag eingeben': 'NumberField', 'zahl eingeben': 'NumberField', zahlen: 'NumberField',
+    'date field': 'Field', 'datum wählen': 'Field', abstand: 'Spacing', formulare: 'Forms', writing: 'Language', sprache: 'Language',
+    'dark mode': 'Colour', button: 'Button', 'icon button': 'Icon button', knopf: 'Button', 'leerer zustand': 'EmptyState',
+    tabelle: 'Table', suche: 'Search', schatten: 'Elevation', akkordeon: 'Disclosure', snackbar: 'Toasts',
+  };
+  const wrong = [];
+  for (const [q, want] of Object.entries(golden)) {
+    const top = searchRank(data.entries, q, table, score)[0];
+    if (top?.label !== want) wrong.push(`${q}: ${top ? `${top.kind} ${top.label}` : 'nothing'}, want ${want}`);
+  }
+  assert.deepEqual(wrong, []);
+});
+
+test('the synonym table only names components, pages and token words that exist', () => {
+  const { synonyms } = json('synonyms.json');
+  assert.ok(synonyms.length >= 30, `${synonyms.length} entries`);
+  for (const w of ['checkbox', 'dropdown', 'modal', 'fehlermeldung', 'spinner', 'abstand', 'fehler', 'formulare', 'zahlen', 'writing']) {
+    assert.ok(synonyms.some((e) => e.words.includes(w)), `synonyms.yaml has ${w}`);
+  }
+});
+
+test('the site never sets words in --ds-color-text-subtle (3:1, icons and decorations only)', () => {
+  const css = readFileSync(join(here, '..', 'src', 'site.css'), 'utf8');
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*--ds-color-text-subtle[^{}]*)\}/g)].map((m) => m[1].trim());
+  assert.deepEqual(rules.filter((sel) => !/__go\b|__chev|\.ds-i\b/.test(sel)), []);
 });

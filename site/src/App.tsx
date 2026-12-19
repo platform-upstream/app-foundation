@@ -70,8 +70,13 @@ export function App() {
     addEventListener('keydown', on);
     return () => removeEventListener('keydown', on);
   }, []);
-  // The menu closes when the page changes
+  // The menu closes when the page changes, and opens at the current page
   useEffect(() => setMenu(false), [route.slug]);
+  useEffect(() => {
+    if (!menu) return;
+    const frame = requestAnimationFrame(() => document.querySelector('.docs-menu-sheet [aria-current="page"]')?.scrollIntoView({ block: 'center' }));
+    return () => cancelAnimationFrame(frame);
+  }, [menu]);
 
   const body = useMemo(() => {
     if (!route.slug) return <Home />;

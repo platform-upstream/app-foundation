@@ -1,0 +1,602 @@
+{
+  "$comment": "Everyday words (English, German) and what they mean in the kit, the first weighing most; used by the site search and the MCP server (site/content/synonyms.yaml).",
+  "synonyms": [
+    {
+      "words": [
+        "checkbox",
+        "check box",
+        "checkboxes",
+        "häkchen",
+        "ankreuzen",
+        "abhaken",
+        "tick",
+        "todo"
+      ],
+      "means": [
+        "Row",
+        "Group",
+        "SwitchButton"
+      ]
+    },
+    {
+      "words": [
+        "radio",
+        "radio button",
+        "radio buttons",
+        "radiobutton",
+        "option",
+        "optionen",
+        "auswahl",
+        "einfachauswahl"
+      ],
+      "means": [
+        "Group",
+        "Segment",
+        "ChoiceCards",
+        "Select"
+      ]
+    },
+    {
+      "words": [
+        "modal",
+        "popup",
+        "pop up",
+        "dialog",
+        "dialogue",
+        "overlay",
+        "bottom sheet",
+        "drawer",
+        "fenster"
+      ],
+      "means": [
+        "Sheet",
+        "ListSheet",
+        "Lightbox",
+        "Sheets"
+      ]
+    },
+    {
+      "words": [
+        "dropdown",
+        "drop down",
+        "picker",
+        "combobox",
+        "auswahlliste",
+        "auswahlfeld",
+        "aufklappliste"
+      ],
+      "means": [
+        "Select",
+        "SelectField",
+        "ContextMenu"
+      ]
+    },
+    {
+      "words": [
+        "spinner",
+        "loader",
+        "loading",
+        "busy",
+        "laden",
+        "lädt",
+        "ladeanzeige",
+        "warten",
+        "progress"
+      ],
+      "means": [
+        "Skeleton",
+        "Button",
+        "Progress",
+        "Loading"
+      ]
+    },
+    {
+      "words": [
+        "toggle",
+        "switch",
+        "schalter",
+        "ein aus",
+        "umschalter"
+      ],
+      "means": [
+        "SwitchButton",
+        "SettingRow",
+        "Segment"
+      ]
+    },
+    {
+      "words": [
+        "tooltip",
+        "hint",
+        "hinweis",
+        "info",
+        "erklärung"
+      ],
+      "means": [
+        "InfoTip",
+        "Banner"
+      ]
+    },
+    {
+      "words": [
+        "fehlermeldung",
+        "error message",
+        "validation",
+        "validierung",
+        "fehlertext",
+        "eingabefehler"
+      ],
+      "means": [
+        "Field",
+        "Banner",
+        "Forms",
+        "negative"
+      ]
+    },
+    {
+      "words": [
+        "error",
+        "danger",
+        "fehler",
+        "destructive",
+        "gefahr",
+        "warnung rot",
+        "löschen rot"
+      ],
+      "means": [
+        "negative",
+        "Banner",
+        "Field"
+      ]
+    },
+    {
+      "words": [
+        "success",
+        "erfolg",
+        "ok",
+        "grün"
+      ],
+      "means": [
+        "positive",
+        "Toasts",
+        "Status"
+      ]
+    },
+    {
+      "words": [
+        "warning",
+        "warnung",
+        "achtung",
+        "caution"
+      ],
+      "means": [
+        "warning",
+        "Banner",
+        "Status"
+      ]
+    },
+    {
+      "words": [
+        "snackbar",
+        "notification",
+        "benachrichtigung",
+        "meldung",
+        "toast"
+      ],
+      "means": [
+        "Toasts",
+        "Banner"
+      ]
+    },
+    {
+      "words": [
+        "abstand",
+        "abstände",
+        "padding",
+        "margin",
+        "gap",
+        "spacing",
+        "zwischenraum",
+        "luft"
+      ],
+      "means": [
+        "Spacing",
+        "space"
+      ]
+    },
+    {
+      "words": [
+        "radius",
+        "rundung",
+        "ecken",
+        "corner",
+        "corners",
+        "abgerundet"
+      ],
+      "means": [
+        "Shape",
+        "radius"
+      ]
+    },
+    {
+      "words": [
+        "schatten",
+        "shadow",
+        "elevation",
+        "höhe",
+        "erhöhung"
+      ],
+      "means": [
+        "Elevation",
+        "shadow"
+      ]
+    },
+    {
+      "words": [
+        "farbe",
+        "farben",
+        "color",
+        "colour",
+        "colors",
+        "dark mode",
+        "darkmode",
+        "dunkelmodus",
+        "dunkel",
+        "theme",
+        "kontrast"
+      ],
+      "means": [
+        "Colour",
+        "color",
+        "Brands"
+      ]
+    },
+    {
+      "words": [
+        "schrift",
+        "schriften",
+        "font",
+        "fonts",
+        "typo",
+        "typography",
+        "textgrösse",
+        "schriftgrösse"
+      ],
+      "means": [
+        "Typography",
+        "type",
+        "font"
+      ]
+    },
+    {
+      "words": [
+        "animation",
+        "animationen",
+        "übergang",
+        "transition",
+        "bewegung",
+        "dauer"
+      ],
+      "means": [
+        "Motion",
+        "duration",
+        "ease"
+      ]
+    },
+    {
+      "words": [
+        "writing",
+        "texte",
+        "sprache",
+        "wording",
+        "copy",
+        "microcopy",
+        "ton",
+        "schreiben",
+        "formulierung"
+      ],
+      "means": [
+        "Language",
+        "Numbers"
+      ]
+    },
+    {
+      "words": [
+        "zahlen",
+        "zahl",
+        "number",
+        "numbers",
+        "betrag",
+        "beträge",
+        "geld",
+        "währung",
+        "chf",
+        "money",
+        "amount",
+        "amounts",
+        "dezimal",
+        "decimal"
+      ],
+      "means": [
+        "NumberField",
+        "Amount",
+        "Numbers"
+      ]
+    },
+    {
+      "words": [
+        "datum",
+        "date",
+        "date field",
+        "datumsfeld",
+        "kalender",
+        "calendar",
+        "termin"
+      ],
+      "means": [
+        "Field",
+        "CalendarLead",
+        "DayHead",
+        "Numbers"
+      ]
+    },
+    {
+      "words": [
+        "formular",
+        "formulare",
+        "form",
+        "forms",
+        "eingabe",
+        "eingabefeld",
+        "input",
+        "textfeld",
+        "text field"
+      ],
+      "means": [
+        "Forms",
+        "Field",
+        "NumberField",
+        "FieldRow"
+      ]
+    },
+    {
+      "words": [
+        "liste",
+        "listen",
+        "list",
+        "zeile",
+        "zeilen",
+        "row",
+        "items"
+      ],
+      "means": [
+        "Row",
+        "Group",
+        "Lists"
+      ]
+    },
+    {
+      "words": [
+        "leer",
+        "leerer zustand",
+        "empty",
+        "empty state",
+        "nichts gefunden",
+        "keine daten"
+      ],
+      "means": [
+        "EmptyState",
+        "Empty states"
+      ]
+    },
+    {
+      "words": [
+        "navigation",
+        "menü",
+        "menu",
+        "tab bar",
+        "tabbar",
+        "sidebar",
+        "seitenleiste",
+        "bottom nav"
+      ],
+      "means": [
+        "TabBar",
+        "Sidebar",
+        "Navigation",
+        "ContextMenu"
+      ]
+    },
+    {
+      "words": [
+        "kopf",
+        "header",
+        "titel",
+        "title",
+        "überschrift",
+        "headline"
+      ],
+      "means": [
+        "LargeTitle",
+        "PageHead",
+        "Hero",
+        "SectionHead"
+      ]
+    },
+    {
+      "words": [
+        "karte",
+        "card",
+        "cards",
+        "kachel",
+        "kacheln",
+        "tile",
+        "tiles",
+        "box"
+      ],
+      "means": [
+        "Group",
+        "MediaTile",
+        "ActionTiles",
+        "TileGrid"
+      ]
+    },
+    {
+      "words": [
+        "badge",
+        "label",
+        "tag",
+        "pill",
+        "chip",
+        "etikett"
+      ],
+      "means": [
+        "Badge",
+        "Status",
+        "Chip"
+      ]
+    },
+    {
+      "words": [
+        "knopf",
+        "knöpfe",
+        "schaltfläche",
+        "cta",
+        "primary action",
+        "aktion"
+      ],
+      "means": [
+        "Button",
+        "IconButton",
+        "TextAction",
+        "ActionBar"
+      ]
+    },
+    {
+      "words": [
+        "tabelle",
+        "table",
+        "grid",
+        "raster"
+      ],
+      "means": [
+        "Table",
+        "KeyValue"
+      ]
+    },
+    {
+      "words": [
+        "diagramm",
+        "chart",
+        "charts",
+        "grafik",
+        "sparkline",
+        "verlauf"
+      ],
+      "means": [
+        "Spark",
+        "Figure",
+        "StatBand",
+        "Small charts"
+      ]
+    },
+    {
+      "words": [
+        "barrierefreiheit",
+        "a11y",
+        "accessibility",
+        "screenreader",
+        "voiceover",
+        "zugänglichkeit"
+      ],
+      "means": [
+        "Accessibility"
+      ]
+    },
+    {
+      "words": [
+        "suche",
+        "suchen",
+        "search",
+        "filter",
+        "filtern"
+      ],
+      "means": [
+        "Search",
+        "ChipRow"
+      ]
+    },
+    {
+      "words": [
+        "akkordeon",
+        "accordion",
+        "aufklappen",
+        "collapse",
+        "expand",
+        "ausklappen"
+      ],
+      "means": [
+        "Disclosure",
+        "DisclosureGroup"
+      ]
+    },
+    {
+      "words": [
+        "bild",
+        "bilder",
+        "foto",
+        "fotos",
+        "image",
+        "gallery",
+        "galerie",
+        "vollbild"
+      ],
+      "means": [
+        "Lightbox",
+        "MediaTile"
+      ]
+    },
+    {
+      "words": [
+        "avatar",
+        "profilbild",
+        "initialen",
+        "person",
+        "personen"
+      ],
+      "means": [
+        "Avatar",
+        "Initials"
+      ]
+    },
+    {
+      "words": [
+        "einstellungen",
+        "settings",
+        "preferences",
+        "optionen seite"
+      ],
+      "means": [
+        "SettingsPage",
+        "SettingRow",
+        "SettingsGroup"
+      ]
+    },
+    {
+      "words": [
+        "layout",
+        "raster",
+        "spalten",
+        "columns",
+        "breakpoint",
+        "breakpoints",
+        "responsive"
+      ],
+      "means": [
+        "Layout",
+        "PageLayout",
+        "SplitView"
+      ]
+    }
+  ]
+}

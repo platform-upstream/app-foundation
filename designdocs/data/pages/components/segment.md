@@ -156,15 +156,15 @@ German search terms: Umschalter, Auswahl, Zeitraum, Ansicht, Woche, Monat, Jahr,
 |---|---|---|---|
 | `options` (required) | `Array<{ value: T; label: ReactNode; count?: ReactNode; disabled?: boolean; testId?: string; icon?: IconLike }>` |  | `icon`: a symbol before the word (with `stacked` above it). |
 | `value` (required) | `T \| null` |  | null: nothing chosen yet (no thumb, no option pressed; a yes/no question still open). |
-| `onChange` (required) | `(value: T) => void` |  |  |
-| `label` (required) | `string` |  |  |
+| `onChange` (required) | `(value: T) => void` |  | Called with the chosen option's value; the view switches at once. |
+| `label` (required) | `string` |  | The group's name for screen readers ("Zeitraum"). |
 | `small` | `boolean` |  | In a section head: smaller pill, same 44 target. |
 | `inline` | `boolean` |  | Beside a label (a figure's period): --ds-control-sm high and as wide as its words, on the phone too. |
 | `wide` | `boolean` |  | Many options (up to 7): tighter, almost edge to edge below 360. |
 | `disabled` | `boolean` |  | The choice shows but cannot change (while a change is saved, for readers without the right). |
 | `floating` | `boolean` |  | Over a photo, a canvas or a map (a stage): an opaque raised track with a shadow and a tinted thumb, so the words read (AA) on any background, light, dark or colourful. |
 | `stacked` | `boolean` |  | The option's icon (20) over a 14 word, --ds-control-lg high (a format, a tool). |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### ViewSwitch
 

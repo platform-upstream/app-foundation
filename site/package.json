@@ -12,7 +12,8 @@
     "build": "node scripts/gen.mjs && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node --disable-warning=ExperimentalWarning scripts/prerender.mjs",
     "serve": "node scripts/serve.mjs",
     "test": "node --test scripts/",
-    "check": "node scripts/gen.mjs --check && tsc --noEmit && node --test scripts/ && pnpm build && node scripts/verify-dist.mjs",
+    "browser-check": "node scripts/browser-check.mjs",
+    "check": "node scripts/gen.mjs --check && tsc --noEmit && node --test scripts/ && pnpm build && node scripts/verify-dist.mjs && node scripts/browser-check.mjs",
     "publish:pages": "bash scripts/publish-pages.sh"
   },
   "dependencies": {
@@ -28,8 +29,10 @@
     "@types/react-dom": "19.3.0",
     "@typescript-eslint/parser": "8.76.0",
     "@vitejs/plugin-react": "6.3.1",
+    "axe-core": "4.14.1",
     "eslint": "10.17.0",
     "marked": "18.4.2",
+    "playwright": "1.66.0",
     "postcss": "8.5.35",
     "shiki": "4.6.1",
     "stylelint": "18.2.0",

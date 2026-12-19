@@ -158,12 +158,12 @@ German search terms: Knopf, Schaltfläche, Taste, Aktion, speichern, senden, lö
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `variant` | `ButtonVariant` | `'secondary'` |  |
-| `size` | `'compact' \| 'small'` |  |  |
-| `block` | `boolean` |  |  |
-| `icon` | `IconLike` |  |  |
-| `busy` | `boolean` |  |  |
-| `children` | `ReactNode` |  |  |
+| `variant` | `ButtonVariant` | `'secondary'` | `primary` is the one main action of a region (at most one); `secondary` (default) the others; `quiet` without a frame; `danger` for a destructive confirmation; `ink`/`tinted` as the brand asks. |
+| `size` | `'compact' \| 'small'` |  | `compact`: the field height, for a button beside a field or in a head; `small`: a row's end. |
+| `block` | `boolean` |  | As wide as its box: only a sheet's or a phone's single main action, never on a desktop page. |
+| `icon` | `IconLike` |  | An icon name (icons.json) or element before the words. |
+| `busy` | `boolean` |  | While the action runs: a spinner instead of the icon, no second press, still focusable. |
+| `children` | `ReactNode` |  | The words: a verb that says what happens ("Speichern", "Betrag übernehmen"). |
 
 Also takes the native <button> attributes.
 
@@ -173,10 +173,10 @@ German search terms: Knopf, Link, Verweis, öffnen, Schaltfläche.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `size` | `'compact' \| 'small'` |  |  |
-| `variant` | `ButtonVariant` | `'secondary'` |  |
-| `block` | `boolean` |  |  |
-| `icon` | `IconLike` |  |  |
+| `size` | `'compact' \| 'small'` |  | `compact`: the field height, for a button beside a field or in a head; `small`: a row's end. |
+| `variant` | `ButtonVariant` | `'secondary'` | `primary` is the one main action of a region (at most one); `secondary` (default) the others; `quiet` without a frame; `danger` for a destructive confirmation; `ink`/`tinted` as the brand asks. |
+| `block` | `boolean` |  | As wide as its box: only a sheet's or a phone's single main action, never on a desktop page. |
+| `icon` | `IconLike` |  | An icon name (icons.json) or element before the words. |
 
 Also takes the native <a> attributes.
 
@@ -186,9 +186,9 @@ German search terms: Knöpfe, Aktionen, Knopfreihe, nebeneinander.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode` |  |  |
+| `children` (required) | `ReactNode` |  | The content. |
 | `align` | `'start' \| 'end'` | `'end'` |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### ActionBar
 
@@ -198,10 +198,10 @@ German search terms: Aktionsleiste, Fußleiste, Knöpfe, speichern, unten.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode` |  |  |
+| `children` (required) | `ReactNode` |  | The content. |
 | `above` | `ReactNode` |  |  |
 | `phoneOnly` | `boolean` |  |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Related
 

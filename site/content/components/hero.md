@@ -2,7 +2,7 @@
 title: Hero
 group: Figures
 summary: The head of a detail page or a split's detail, with over-line, title, sub-line, tags, jumps and the detail's actions.
-components: [Hero]
+components: [Hero, HeadingLevel]
 classes: [.ds-hero, .ds-hero__over, .ds-hero__title, .ds-hero__sub, .ds-hero__tags, .ds-hero__jumps, .ds-hero__actions]
 related: [components/key-value, components/status, components/amount, components/button, components/page-layout]
 ---
@@ -10,6 +10,8 @@ related: [components/key-value, components/status, components/amount, components
 `Hero` heads a detail: what kind of thing it is (`over`), its name (`title`, the page's `<h1>`),
 one line of when or how much (`sub`), its state (`tags`), links into its parts (`jumps`) and the
 detail's buttons (`actions`, on the right of the title in the head's control height).
+Where a page is shown inside another (a preview, a page in a dialog), `HeadingLevel level={2}` or
+`{3}` around it makes the titles of `Hero` and `LargeTitle` an `<h2>`/`<h3>`; the look stays.
 
 <!-- example: hero/detail -->
 

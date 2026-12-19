@@ -147,7 +147,7 @@ German search terms: Tabelle, Spalten, Zeilen, Daten, Liste.
 | `rowKey` (required) | `(row: R) => string` |  |  |
 | `label` (required) | `string` |  |  |
 | `onRow` | `(row: R) => void` |  |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Related
 

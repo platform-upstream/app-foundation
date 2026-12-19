@@ -57,43 +57,91 @@ type Match struct {
 	Score int
 }
 
+// Synonym is one line of the shared synonym table (site/content/synonyms.yaml): everyday words,
+// English and German, and the names they mean in the kit (components, page titles, token words),
+// the first weighing most.
+type Synonym struct {
+	Words []string `json:"words"`
+	Means []string `json:"means"`
+}
+
+var synonyms loaded[map[string][]string]
+
+// Synonyms is the table as folded phrase → what it means.
+func Synonyms() (map[string][]string, error) {
+	return synonyms.get(func() (map[string][]string, error) {
+		file, err := readJSON[struct {
+			Synonyms []Synonym `json:"synonyms"`
+		}]("synonyms.json")
+		if err != nil {
+			return nil, err
+		}
+		table := map[string][]string{}
+		for _, s := range file.Synonyms {
+			for _, w := range s.Words {
+				f := Fold(w)
+				table[f] = append(table[f], s.Means...)
+			}
+		}
+		return table, nil
+	})
+}
+
+// unit is a part of a query: a word, or a phrase of the synonym table, with what it means.
+type unit struct {
+	text  string
+	means []string
+}
+
+// maxPhrase is the most words of a phrase in the synonym table that a query is matched against.
+const maxPhrase = 3
+
+// units splits a folded query into words, joining the longest phrases the synonym table knows.
+func units(q string, table map[string][]string) []unit {
+	words := strings.Fields(q)
+	var out []unit
+	for i := 0; i < len(words); {
+		n := 1
+		var means []string
+		for k := min(maxPhrase, len(words)-i); k >= 1; k-- {
+			if m, ok := table[strings.Join(words[i:i+k], " ")]; ok {
+				n, means = k, m
+				break
+			}
+		}
+		out = append(out, unit{text: strings.Join(words[i:i+n], " "), means: means})
+		i += n
+	}
+	return out
+}
+
 // Rank orders candidates by how well they match query, best first, and drops those that do not
 // match. Per field the order is exact > prefix > word start > substring > fuzzy (a small edit
 // distance, kept only when nothing matches better); the name weighs more than an alias, an alias more
-// than the summary, which is never matched fuzzily. A query of several words matches a candidate
-// whose fields match every word; when none does, the candidates that match some words, ranked by
-// how many. limit <= 0 means all.
+// than the summary, which is never matched fuzzily. A word or phrase of the shared synonym table
+// also matches what it means ("checkbox" finds Row, "Fehler" the negative tokens), a little lower
+// than a direct hit. A query of several words scores the sum of its words (any word may miss), or
+// the whole query's score when that is higher. limit <= 0 means all.
 func Rank(query string, candidates []Candidate, limit int) []Match {
 	q := Fold(query)
 	if q == "" {
 		return nil
 	}
-	words := strings.Fields(q)
-	var matches, partial []Match
+	table, _ := Synonyms() // without the table: plain matching
+	parts := units(q, table)
+	var matches []Match
 	for i, c := range candidates {
 		score := scoreCandidate(q, c)
-		if score == 0 && len(words) > 1 {
-			total, hit := 0, 0
-			for _, w := range words {
-				if s := scoreCandidate(w, c); s > 0 {
-					total += s
-					hit++
-				}
+		if len(parts) > 1 || len(parts[0].means) > 0 {
+			total := 0
+			for _, u := range parts {
+				total += scoreUnit(u, c)
 			}
-			switch {
-			case hit == len(words):
-				score = total / len(words) * 9 / 10
-			case hit > 0:
-				// Some words only ("datum auswählen"): kept for when no candidate has them all
-				partial = append(partial, Match{Index: i, Score: total * hit / (len(words) * len(words)) / 2})
-			}
+			score = max(score, total)
 		}
 		if score > 0 {
 			matches = append(matches, Match{Index: i, Score: score})
 		}
-	}
-	if len(matches) == 0 {
-		matches = partial
 	}
 	sort.SliceStable(matches, func(a, b int) bool { return matches[a].Score > matches[b].Score })
 	// Fuzzy hits only when nothing matches better: a typo finds its item, a real word no noise.
@@ -110,6 +158,25 @@ func Rank(query string, candidates []Candidate, limit int) []Match {
 		matches = matches[:limit]
 	}
 	return matches
+}
+
+// meaningWeight is the share of a direct hit that the i-th meaning of a synonym scores: 90 % for
+// the first (the answer), 70 %, 65 % … for the others (also worth a look).
+func meaningWeight(i int) int {
+	if i == 0 {
+		return 90
+	}
+	return max(50, 75-5*i)
+}
+
+// scoreUnit is a query part's score for c: its own, or the best of what it means (meaningWeight).
+func scoreUnit(u unit, c Candidate) int {
+	best := scoreCandidate(u.text, c)
+	for i, m := range u.means {
+		weight := meaningWeight(i)
+		best = max(best, scoreCandidate(Fold(m), c)*weight/100)
+	}
+	return best
 }
 
 // Closest are the n names nearest to query, also when none matches well: for "did you mean".

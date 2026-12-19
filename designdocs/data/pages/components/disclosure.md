@@ -152,15 +152,15 @@ German search terms: aufklappen, ausklappen, zuklappen, Akkordeon, Details, mehr
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `title` (required) | `ReactNode` |  |  |
-| `children` (required) | `ReactNode` |  |  |
+| `children` (required) | `ReactNode` |  | The content. |
 | `summary` | `ReactNode` |  | A line under the title that says what is inside while closed (muted). |
 | `icon` | `IconLike` |  | An icon in the chip style of the row leads (an icon name or an IconChip). |
 | `open` | `boolean` |  | Controlled: open or not; with onToggle. Without it the disclosure keeps its own state. |
 | `defaultOpen` | `boolean` |  |  |
 | `onToggle` | `(open: boolean) => void` |  |  |
 | `level` | `2 \| 3 \| 4` | `3` | The heading level of its head (default 3). |
-| `className` | `string` |  |  |
-| `id` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
+| `id` | `string` |  | The element's id (a label elsewhere, aria-controls, tests). |
 
 ### DisclosureGroup
 
@@ -170,9 +170,9 @@ German search terms: aufklappen, Akkordeon, Gruppe, Details.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode` |  |  |
+| `children` (required) | `ReactNode` |  | The content. |
 | `label` | `string` |  |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Related
 

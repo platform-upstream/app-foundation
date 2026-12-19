@@ -73,7 +73,7 @@ export default function Example() {
 ## Rules
 
 - MUST `field.kit-only` Text inputs are `Field`, `TextArea`, `AddField`, `Search`, `Slider` or `Stepper`; never a raw `<input>` or `<textarea>` (ESLint `no-raw-input`, `no-raw-textarea`).
-- NEVER `field.no-number` No `type="number"`: it loses the decimal comma on a German iPhone. Amounts and quantities take `NumberField`, or `inputMode="decimal"` read with `parseNumber` from `design-core` (ESLint `no-number-input`). A `Field type="number"` already renders as such a text field.
+- NEVER `field.no-number` No `type="number"`: it loses the decimal comma on a German iPhone. Amounts and quantities take `NumberField` (`parseNumber` only where no field takes the text) from `design-core` (ESLint `no-number-input`). A `Field type="number"` already renders as such a text field.
 - MUST `field.label` Every field has a visible `label`; a placeholder only shows an example ("z. B. Stromrechnung"), never the label or an instruction.
 - MUST `field.error` A wrong value shows `error` under the field with what to do ("Die Prüfziffer stimmt nicht."); the field gets `aria-invalid` and the error replaces the help.
 - MUST `field.row` Fields side by side stand in a `FieldRow`, never in an own flex box or grid.
@@ -83,13 +83,15 @@ export default function Example() {
 
 ## Do and don't
 
-**Do:** `inputMode="decimal"` shows the number keypad with the comma; the app parses "1’240,50" and "1240.50" alike.
+**Do:** `NumberField` opens the number keypad with the comma and reads "1’240,50" and "1240.50" alike; the app gets a number.
 
 ```tsx
-import { Field } from './foundation/Design.js';
+import { useState } from 'react';
+import { NumberField } from './foundation/Design.js';
 
 export default function Example() {
-  return <Field label="Betrag" unit="CHF" inputMode="decimal" defaultValue="1’240,50" />;
+  const [amount, setAmount] = useState<number | null>(1240.5);
+  return <NumberField label="Betrag" unit="CHF" decimals={2} value={amount} onChange={setAmount} />;
 }
 ```
 
@@ -106,14 +108,14 @@ export default function Example() {
 **Example: FieldRow and TextArea.** Fields in a FieldRow share their top edge; a help text under one moves nothing. One under the other on a phone.
 
 ```tsx
-import { Field, FieldRow, TextArea } from './foundation/Design.js';
+import { Field, FieldRow, NumberField, TextArea } from './foundation/Design.js';
 
 export default function Example() {
   return (
     <div className="ds-stack">
       <FieldRow>
-        <Field label="Betrag" unit="CHF" inputMode="decimal" defaultValue="84.60" />
-        <Field label="Datum" inputMode="numeric" placeholder="TT.MM.JJJJ" help="Tag, Monat und Jahr, z. B. 06.12.2026" />
+        <NumberField label="Betrag" unit="CHF" decimals={2} value={84.6} onChange={() => undefined} />
+        <Field label="Datum" type="date" defaultValue="2026-12-06" />
       </FieldRow>
       <FieldRow>
         <Field label="Vorname" defaultValue="Anna" autoComplete="given-name" />
@@ -170,14 +172,14 @@ export default function Example() {
 
 ### Field
 
-German search terms: Eingabe, Eingabefeld, Textfeld, Formularfeld, Datum, Datum wählen, Datumsfeld, Uhrzeit, Zahl, Name, E-Mail, eingeben, eintippen, ausfüllen, Formular.
+German search terms: Eingabe, Eingabefeld, Textfeld, Formularfeld, Datum, Datum wählen, Datumsfeld, Uhrzeit, Name, E-Mail, eingeben, eintippen, ausfüllen, Formular.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` (required) | `ReactNode` |  |  |
-| `help` | `ReactNode` |  |  |
-| `error` | `ReactNode` |  |  |
-| `className` | `string` |  |  |
+| `label` (required) | `ReactNode` |  | The visible label above the field (also its accessible name); never only a placeholder. |
+| `help` | `ReactNode` |  | A sentence under the field that helps to fill it ("Komma oder Punkt, beides geht."). |
+| `error` | `ReactNode` |  | The error under the field, a sentence with the way out ("Bitte einen Betrag eingeben."); it replaces the help, marks the field invalid and is linked to it (aria-describedby). |
+| `className` | `string` |  | Classes on the field's frame (its width in a layout); never a look of its own. |
 | `unit` | `ReactNode` |  | A unit inside the field's end (number fields: "CHF", "%"); read with the field. |
 | `action` | `ReactNode` |  | A button at the field's end on the same line (Add, Search): a Button size="compact". |
 | `locale` | `string` |  | `type="number"` only: the locale the typed text is read in (default de-CH). |
@@ -186,20 +188,20 @@ Also takes the native <input> attributes.
 
 ### NumberField
 
-A number or amount field (Paket A, 2026-12): a text input with the decimal keypad, never the native number input. It reads de-CH and de-DE input alike, shows the number grouped once the field is left ("12’500.50") and keeps what is typed while it is typed. A number in, a number out.
+A number or amount field: a text input with the decimal keypad, never the native number input. It reads de-CH and de-DE input alike, shows the number grouped once the field is left ("12’500.50") and keeps what is typed while it is typed. A number in, a number out.
 
 German search terms: Betrag, Zahl, Zahlenfeld, Dezimalzahl, Komma, Menge, Preis, Betrag eingeben, Zahl eingeben, eingeben.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` (required) | `ReactNode` |  |  |
+| `label` (required) | `ReactNode` |  | The visible label above the field (also its accessible name); never only a placeholder. |
 | `value` (required) | `number \| null` |  | The number, null when the field is empty. |
 | `onChange` (required) | `(value: number \| null) => void` |  | Every typed text that is a number (null when emptied); text that is no number is not passed on: the value stays the last good one and the field shows `invalidText`. |
-| `help` | `ReactNode` |  |  |
-| `error` | `ReactNode` |  |  |
-| `className` | `string` |  |  |
-| `unit` | `ReactNode` |  |  |
-| `action` | `ReactNode` |  |  |
+| `help` | `ReactNode` |  | A sentence under the field that helps to fill it ("Komma oder Punkt, beides geht."). |
+| `error` | `ReactNode` |  | The error under the field, a sentence with the way out ("Bitte einen Betrag eingeben."); it replaces the help, marks the field invalid and is linked to it (aria-describedby). |
+| `className` | `string` |  | Classes on the field's frame (its width in a layout); never a look of its own. |
+| `unit` | `ReactNode` |  | The unit inside the field's end ("CHF", "%", "kg"); read with the field. |
+| `action` | `ReactNode` |  | A compact button at the field's end on the same line. |
 | `decimals` | `number` | `0` | Fraction digits shown at least once the field is left (2 for an amount: "12’500.50"). Typed digits beyond them stay: the field never rounds. |
 | `locale` | `string` | `'de-CH'` | The locale the text is read and written in (default de-CH, "1’234.50"). Every keyboard's decimal mark is read: "1234,50", "1.234,50", "1'234.50" (`parseNumber`). |
 | `integer` | `boolean` |  | Whole numbers only: the digit keypad, a decimal is no number. |
@@ -215,8 +217,8 @@ German search terms: Felder, nebeneinander, Formular, Zeile, Von bis, Datum.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode` |  |  |
-| `className` | `string` |  |  |
+| `children` (required) | `ReactNode` |  | The fields side by side (Field, NumberField, SelectField …); one under the other on a phone. |
+| `className` | `string` |  | Classes on the row (its place in a layout). |
 
 ### TextArea
 
@@ -224,10 +226,10 @@ German search terms: Notiz, Kommentar, Beschreibung, mehrzeilig, Text, eingeben,
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` (required) | `ReactNode` |  |  |
-| `help` | `ReactNode` |  |  |
-| `error` | `ReactNode` |  |  |
-| `className` | `string` |  |  |
+| `label` (required) | `ReactNode` |  | The visible label above the field (also its accessible name); never only a placeholder. |
+| `help` | `ReactNode` |  | A sentence under the field that helps to fill it ("Komma oder Punkt, beides geht."). |
+| `error` | `ReactNode` |  | The error under the field, a sentence with the way out ("Bitte einen Betrag eingeben."); it replaces the help, marks the field invalid and is linked to it (aria-describedby). |
+| `className` | `string` |  | Classes on the field's frame (its width in a layout); never a look of its own. |
 
 Also takes the native <textarea> attributes.
 
@@ -247,7 +249,7 @@ German search terms: hinzufügen, Eintrag, Einkaufsliste, Tag, neu, eingeben.
 | `onChange` | `(text: string) => void` |  |  |
 | `optimistic` | `boolean` |  |  |
 | `hideLabel` | `boolean` |  |  |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Related
 

@@ -1,13 +1,13 @@
 // title: FieldRow and TextArea
 // description: Fields in a FieldRow share their top edge; a help text under one moves nothing. One under the other on a phone.
-import { Field, FieldRow, TextArea } from '@ds/Design';
+import { Field, FieldRow, NumberField, TextArea } from '@ds/Design';
 
 export default function Example() {
   return (
     <div className="ds-stack">
       <FieldRow>
-        <Field label="Betrag" unit="CHF" inputMode="decimal" defaultValue="84.60" />
-        <Field label="Datum" inputMode="numeric" placeholder="TT.MM.JJJJ" help="Tag, Monat und Jahr, z. B. 06.12.2026" />
+        <NumberField label="Betrag" unit="CHF" decimals={2} value={84.6} onChange={() => undefined} />
+        <Field label="Datum" type="date" defaultValue="2026-12-06" />
       </FieldRow>
       <FieldRow>
         <Field label="Vorname" defaultValue="Anna" autoComplete="given-name" />
