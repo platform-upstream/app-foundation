@@ -14,35 +14,14 @@ import { FoundationArt } from './SectionPage';
 import { BRANDS, useSharedPrefs, type BrandId } from './prefs';
 import { pointOf, revealChange } from './reveal';
 import { useThumbFit } from './thumbfit';
+import { Shot, useBrandAfterMount } from './shot';
 
 const SCREENS = ['overview', 'list', 'form', 'settings', 'first-start'] as const;
 const INSTALL = 'go tool frontend-registry install -target . -modules design';
 /** Icons for the wall: the ones an app's content needs first, then the rest. */
+/** Glyphs that read as another one on the wall (share/upload, undo/reply): one of each pair. */
+const LOOKALIKE = ['upload', 'reply'];
 const ICON_FIRST = ['wallet', 'landmark', 'piggy', 'card', 'receipt', 'cart', 'basket', 'tag', 'ticket', 'euro', 'chart', 'trending', 'calendar', 'clock', 'house', 'building', 'users', 'heart', 'gift', 'utensils', 'plane', 'bike', 'mapPin', 'flame'];
-
-/**
- * A captured screen in the site's brand and theme. Both themes are in the page (CSS shows the one
- * that fits); the brand comes from the stored choice after hydration (Finance in the HTML), as
- * AVIF only, with Finance's WebP as the fallback.
- */
-function Shot({ name, kind, brand, eager }: { name: string; kind: 'phone' | 'desktop'; brand?: BrandId; eager?: boolean }) {
-  const own = kind === 'phone' && brand && brand !== 'finance';
-  const img = (theme: 'light' | 'dark') => (
-    <picture className="docs-shot" data-theme-img={theme}>
-      <source type="image/avif" srcSet={`${BASE}screens/${name}-${kind}${own ? `-${brand}` : ''}-${theme}.avif`} />
-      <img src={`${BASE}screens/${name}-${kind}-${theme}.webp`} alt="" width={kind === 'phone' ? 390 : 960} height={kind === 'phone' ? 844 : 600} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager && theme === 'light' ? 'high' : undefined} decoding={eager ? 'sync' : 'async'} draggable={false} />
-    </picture>
-  );
-  return <>{img('light')}{img('dark')}</>;
-}
-
-/** The stored brand, read after hydration so the server's HTML (Finance) matches the first render. */
-function useBrandAfterMount(): BrandId {
-  const { brand } = useSharedPrefs();
-  const [shown, setShown] = useState<BrandId>('finance');
-  useEffect(() => setShown(brand), [brand]);
-  return shown;
-}
 
 /** The hero's phone: five screens in turn, each new one slides in over the last. */
 function Phone() {
@@ -131,9 +110,11 @@ function Tile({ id, art, size }: { id: string; art: ReactNode; size?: 'wide' | '
 
 /** A command on one line with a button that copies it. */
 function Command({ text, label }: { text: string; label: string }) {
+  // Lines break between the command and its flags, never inside a word
+  const parts = text.split(/ (?=install |-target )/);
   return (
     <div className="docs-cmd">
-      <code><span aria-hidden="true">$ </span>{text}</code>
+      <code>{parts.map((p, i) => <span key={i} className="docs-cmd__part">{i > 0 ? ' ' : <span aria-hidden="true">$ </span>}{p}</span>)}</code>
       <IconButton icon="copy" label={label} onClick={() => void copyText(text, 'Command')} />
     </div>
   );
@@ -155,9 +136,12 @@ export function Home() {
   const pick = (b: BrandId, at: { clientX: number; clientY: number } | null) => revealChange(at, () => setBrand(b));
   const [paused, setPaused] = useState(false);
   const icons = loaded.icons ?? [];
-  const wall = [...ICON_FIRST.map((n) => icons.find((i) => i.name === n)).filter((i) => !!i), ...icons.filter((i) => !ICON_FIRST.includes(i.name))].slice(0, 48);
+  const [named, setNamed] = useState<string | null>(null);
+  const wall = [...ICON_FIRST.map((n) => icons.find((i) => i.name === n)).filter((i) => !!i), ...icons.filter((i) => !ICON_FIRST.includes(i.name))].filter((i) => !LOOKALIKE.includes(i.name)).slice(0, 48);
+  const shownIcon = wall.find((i) => i.name === named) ?? wall[0];
   const thumbs = Object.entries(loaded.thumbs ?? {}).filter(([slug]) => slug.startsWith('components/'));
   const patternThumb = loaded.thumbs?.['patterns/lists'];
+  const componentThumb = loaded.thumbs?.['components/choice-cards'];
   const half = Math.ceil(thumbs.length / 2);
   const rows = [thumbs.slice(0, half), thumbs.slice(half)];
   const titleOf = (slug: string) => nav.pages.find((p) => p.slug === slug)?.title ?? slug;
@@ -181,7 +165,7 @@ export function Home() {
           <Phone />
           <Floats />
           <button type="button" className="docs-pause" aria-pressed={paused} onClick={() => setPaused((p) => !p)}>
-            {paused ? <svg className="ds-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg> : <Icon name="pause" />}<span className="docs-sr">{paused ? 'Play the animations' : 'Pause the animations'}</span>
+            {paused ? <svg className="ds-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg> : <Icon name="pause" />}<span className="docs-pause__t" aria-hidden="true">{paused ? 'Play' : 'Pause'}</span><span className="docs-sr">{paused ? 'Play the animations' : 'Pause the animations'}</span>
           </button>
         </div>
       </section>
@@ -210,6 +194,7 @@ export function Home() {
       {thumbs.length > 0 && (
         <section className="docs-marquee-sec" aria-labelledby="live-title">
           <div className="docs-home__head docs-reveal">
+            <p className="docs-home__eyebrow">Live components</p>
             <h2 id="live-title" className="docs-home__h2">Rendered live, in your brand.</h2>
             <p className="docs-home__sub">Real React on the tokens. Pick another brand above and every preview follows.</p>
           </div>
@@ -235,23 +220,25 @@ export function Home() {
 
       <section className="docs-explore" aria-labelledby="sections-title">
         <div className="docs-home__head docs-reveal">
-          <h2 id="sections-title" className="docs-home__h2">From the first token to whole screens.</h2>
+          <p className="docs-home__eyebrow">Sections</p>
+            <h2 id="sections-title" className="docs-home__h2">From the first token to whole screens.</h2>
           <p className="docs-home__sub">{count('templates')} templates to copy, at phone and desktop width, built from the same parts.</p>
         </div>
         <ul className="docs-tiles">
           <Tile id="templates" size="wide" art={<span className="docs-tile__screens"><span className="docs-tile__desk"><Shot name="overview" kind="desktop" /></span><span className="docs-tile__mini"><Shot name="list" kind="phone" /></span></span>} />
-          <Tile id="foundations" size="tall" art={<span className="docs-tile__arts"><FoundationArt slug="foundations/colour" /><FoundationArt slug="foundations/typography" /><FoundationArt slug="foundations/shape" /><FoundationArt slug="foundations/motion" /></span>} />
+          <Tile id="foundations" size="tall" art={<span className="docs-tile__arts">{['colour', 'typography', 'shape', 'motion', 'elevation', 'icons'].map((f) => <span key={f} className="docs-tile__artcell" data-art={f}><FoundationArt slug={`foundations/${f}`} /></span>)}</span>} />
           <Tile id="patterns" art={patternThumb ? <span className="docs-tile__thumb"><span className="docs-thumb" aria-hidden="true" inert dangerouslySetInnerHTML={{ __html: patternThumb }} /></span> : <FoundationArt slug="foundations/layout" />} />
           <Tile id="getting-started" art={<span className="docs-tile__term"><span><b>$</b> go tool frontend-registry install</span><span className="docs-tile__arg">-target . -modules design</span><span><b>$</b> go tool frontend-registry check</span><span className="docs-tile__arg">-target . -modules design</span></span>} />
-          <Tile id="components" art={<FoundationArt slug="foundations/tokens" />} />
-          <Tile id="content" art={<FoundationArt slug="content/language" />} />
+          <Tile id="components" art={componentThumb ? <span className="docs-tile__thumb"><span className="docs-thumb" aria-hidden="true" inert dangerouslySetInnerHTML={{ __html: componentThumb }} /></span> : <FoundationArt slug="foundations/tokens" />} />
+          <Tile id="content" art={<span className="docs-art docs-art--copy" lang="de"><s>Bitte klicken Sie hier, um zu speichern</s><span><Icon name="check" />Speichern</span></span>} />
           <Tile id="accessibility" art={<span className="docs-art docs-art--a11y"><span>Aa</span><span>4.5:1</span><span className="docs-art__target">44</span></span>} />
         </ul>
       </section>
 
       <section className="docs-agentsx" aria-labelledby="agents-title">
         <div className="docs-agentsx__text docs-reveal">
-          <h2 id="agents-title" className="docs-home__h2">Your agent reads the same rules.</h2>
+          <p className="docs-home__eyebrow">For agents</p>
+            <h2 id="agents-title" className="docs-home__h2">Your agent reads the same rules.</h2>
           <p className="docs-home__sub">Every page is Markdown. Components, tokens and icons are JSON. An MCP server finds the right part and checks the code against the rules.</p>
           <ul className="docs-agentsx__links">
             <li><a href={`${BASE}llms.txt`}><Icon name="file" />llms.txt</a></li>
@@ -276,18 +263,24 @@ export function Home() {
       {icons.length > 0 && (
         <section className="docs-iconwall" aria-labelledby="icons-title">
           <div className="docs-home__head docs-reveal">
+            <p className="docs-home__eyebrow">Icons</p>
             <h2 id="icons-title" className="docs-home__h2">Icons with German and English names.</h2>
             <p className="docs-home__sub">{meta.icons} glyphs on one grid. Tap one to copy its name.</p>
           </div>
           <ul className="docs-iconwall__grid">
             {wall.map((i, k) => (
               <li key={i.name} style={{ '--k': k } as CSSProperties}>
-                <button type="button" title={i.name} onClick={() => void copyText(i.name, `Icon name "${i.name}"`)}>
+                <button type="button" data-on={shownIcon?.name === i.name ? "" : undefined} onMouseEnter={() => setNamed(i.name)} onFocus={() => setNamed(i.name)} onClick={() => { setNamed(i.name); void copyText(i.name, `Icon name "${i.name}"`); }}>
                   <Icon name={i.name} /><span className="docs-sr">Copy {i.name}</span>
                 </button>
               </li>
             ))}
           </ul>
+          {shownIcon && (
+            <p className="docs-iconwall__name" aria-live="polite">
+              <Icon name={shownIcon.name} /><span lang="de">{shownIcon.de?.[0] ?? shownIcon.name}</span><span className="docs-iconwall__sep" aria-hidden="true">·</span><code>{shownIcon.name}</code>
+            </p>
+          )}
           <div className="docs-home__more"><Link to="foundations/icons/" className="docs-more">All {meta.icons} icons<Icon name="arrowRight" /></Link></div>
         </section>
       )}
@@ -301,6 +294,13 @@ export function Home() {
           <Link to="getting-started/apps/" className="ds-btn ds-btn--secondary docs-hero__cta"><Icon name="file" />Read the setup</Link>
         </div>
       </section>
+
+      <footer className="docs-homefoot">
+        <span>App foundation {meta.version.release}</span>
+        <a href="https://github.com/platform-upstream/app-foundation">GitHub</a>
+        <Link to="getting-started/changelog/">Changelog</Link>
+        <a href={`${BASE}llms.txt`}>llms.txt</a>
+      </footer>
     </div>
   );
 }

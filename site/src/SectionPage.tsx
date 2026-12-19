@@ -8,6 +8,18 @@ import { GROUP_ICON, groupId, nav, SECTION_INFO, type NavPage } from './data';
 import { Link, useRouter } from './router';
 import { SectionChip } from './sections';
 import { useThumbFit } from './thumbfit';
+import { Shot, useBrandAfterMount } from './shot';
+
+/** Templates with a captured phone screen (scripts/screens.mjs): the card shows the real screen. */
+const SCREEN_OF: Record<string, string> = {
+  'templates/overview-page': 'overview', 'templates/list': 'list', 'templates/list-detail': 'list-detail',
+  'templates/form': 'form', 'templates/settings': 'settings', 'templates/first-start': 'first-start',
+};
+
+function TemplateScreen({ name }: { name: string }) {
+  const brand = useBrandAfterMount();
+  return <span className="docs-card__screen"><Shot name={name} kind="phone" brand={brand} /></span>;
+}
 
 const PAGE_ICON: Record<string, string> = {
   'getting-started/apps': 'rocket', 'getting-started/agents': 'cpu', 'getting-started/changelog': 'clock', 'getting-started/contributing': 'users',
@@ -39,11 +51,12 @@ export function FoundationArt({ slug }: { slug: string }) {
 
 /** A page's card: preview (or drawing), title, one line. */
 export function PageCard({ page, thumb, compact }: { page: NavPage; thumb?: string; compact?: boolean }) {
+  const screen = SCREEN_OF[page.slug];
   const badge = nav.nav.find((s) => s.id === page.section)?.pages.find((p) => p.slug === page.slug)?.badge;
   return (
     <Link to={`${page.slug}/`} className="docs-card" data-section={page.section} data-compact={compact ? '' : undefined}>
-      <span className="docs-card__stage" data-kind={thumb ? (page.section === 'templates' ? 'screen' : 'live') : 'art'}>
-        {thumb
+      <span className="docs-card__stage" data-kind={screen ? 'screen' : thumb ? 'live' : 'art'}>
+        {screen ? <TemplateScreen name={screen} /> : thumb
           ? <span className="docs-thumb" aria-hidden="true" inert dangerouslySetInnerHTML={{ __html: thumb }} />
           : <span className="docs-card__art" aria-hidden="true"><FoundationArt slug={page.slug} /></span>}
       </span>
@@ -60,7 +73,8 @@ export function SectionPage({ id }: { id: string }) {
   const thumbs = loaded.thumbs ?? {};
   const info = SECTION_INFO[id]!;
   const title = nav.sections.find((s) => s.id === id)?.title ?? id;
-  const pages = nav.pages.filter((p) => p.section === id);
+  // The section's own intro page is this page's lead, not a card
+  const pages = nav.pages.filter((p) => p.section === id && p.slug !== `${id}/overview`);
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
   const shown = useMemo(() => (q ? pages.filter((p) => [p.title, p.summary, p.group ?? '', ...p.components].join(' ').toLowerCase().includes(q)) : pages), [pages, q]);
