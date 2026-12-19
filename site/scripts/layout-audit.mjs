@@ -26,8 +26,14 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './lib/static-server.mjs';
-import { auditPage, installLayoutShiftObserver, settle } from '../../frontendregistry/sources/phone-audit/phone-audit.ts';
-import { designAudit } from '../../frontendregistry/sources/design/design-audit.ts';
+// The audits are TypeScript: a Node without type stripping (the CI image's Debian Node 20) skips,
+// like a missing Playwright does; SITE_BROWSER=required makes it fail.
+if (!process.features?.typescript) {
+  if (process.env.SITE_BROWSER === 'required') { console.error('layout-audit: this Node cannot load .ts'); process.exit(1); }
+  console.log(`layout-audit: Node ${process.version} cannot load .ts; skipped`); process.exit(0);
+}
+const { auditPage, installLayoutShiftObserver, settle } = await import('../../frontendregistry/sources/phone-audit/phone-audit.ts');
+const { designAudit } = await import('../../frontendregistry/sources/design/design-audit.ts');
 
 const site = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const base = process.env.SITE_BASE ?? '/app-foundation/';
