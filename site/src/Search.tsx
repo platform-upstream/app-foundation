@@ -1,6 +1,6 @@
 // Cmd+K search over pages, headings, components, tokens and icons, ranked by searchRank (the
 // palette module's score, the shared synonym table, several words as a sum). The index loads on first open.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Icon, Search, Sheet } from '@ds/Design';
 import { score } from '@ds/palette';
 import { searchRank, synonymTable, type SearchEntry } from './searchRank';
@@ -38,7 +38,8 @@ function Lead({ r }: { r: Entry }) {
   return <span className="docs-results__lead" data-kind={r.kind}><Icon name={KIND_ICON[r.kind]} /></span>;
 }
 
-export function SearchSheet({ open, onClose, initialQuery = '' }: { open: boolean; onClose: () => void; initialQuery?: string }) {
+/** `returnFocus`: where the focus goes when the search closes (the field had it while open). */
+export function SearchSheet({ open, onClose, initialQuery = '', returnFocus }: { open: boolean; onClose: () => void; initialQuery?: string; returnFocus?: RefObject<HTMLElement | null> }) {
   const { navigate } = useRouter();
   const [entries, setEntries] = useState<Entry[] | null>(index);
   const [query, setQuery] = useState('');
@@ -93,7 +94,7 @@ export function SearchSheet({ open, onClose, initialQuery = '' }: { open: boolea
   let n = -1;
   const keyHints = typeof matchMedia === 'function' && matchMedia('(min-width: 900px) and (pointer: fine)').matches;
   return (
-    <Sheet open={open} onClose={onClose} title="Search" closeLabel="Close" tall className="docs-search-sheet" foot={keyHints ? (
+    <Sheet open={open} onClose={onClose} title="Search" closeLabel="Close" tall className="docs-search-sheet" returnFocus={returnFocus} foot={keyHints ? (
       // Pinned under the results (they scroll, the hints stay); only with a keyboard and a pointer
       <p className="docs-search__keys" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd>to move</span><span><kbd>↵</kbd>to open</span><span><kbd>esc</kbd>to close</span></p>
     ) : undefined}>
@@ -101,6 +102,8 @@ export function SearchSheet({ open, onClose, initialQuery = '' }: { open: boolea
         if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => Math.min(results.length - 1, a + 1)); }
         else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(0, a - 1)); }
         else if (e.key === 'Enter') { e.preventDefault(); go(results[active]); }
+        // Escape closes at once, also with text in the field (a search field would clear it first)
+        else if (e.key === 'Escape') { e.preventDefault(); onClose(); }
       }}>
         <Search value={query} onChange={setQuery} placeholder="Components, tokens, icons, guidelines" clearLabel="Clear" inputProps={{ autoFocus: true, 'aria-controls': 'docs-search-results', 'aria-activedescendant': results[active] ? `sr-${active}` : undefined, role: 'combobox', 'aria-expanded': true, 'aria-autocomplete': 'list' } as never} />
         <ul className="docs-results" id="docs-search-results" role="listbox" ref={list} aria-label="Results">

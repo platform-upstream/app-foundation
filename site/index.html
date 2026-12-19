@@ -20,6 +20,10 @@
           // The brand's presets (shape, head, nav …) as the brand switch left them
           var p = JSON.parse(localStorage.getItem('docs.presets') || 'null');
           if (p && p.brand === d.dataset.brand) for (var k in p.attrs) if (/^data-ds-[a-z-]+$/.test(k)) d.setAttribute(k, p.attrs[k]);
+          // The brand's own faces preloaded (the prerender fills in the files), so the first paint
+          // has them and the titles do not reflow when they arrive
+          var f = {/*brand-fonts*/}[d.dataset.brand] || [];
+          for (var i = 0; i < f.length; i++) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = f[i]; document.head.appendChild(l); }
         } catch (e) {}
       })();
     </script>

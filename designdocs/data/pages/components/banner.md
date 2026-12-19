@@ -155,7 +155,7 @@ All releases: https://platform-upstream.github.io/app-foundation/getting-started
 
 ## Related
 
-- [Toasts](https://platform-upstream.github.io/app-foundation/components/toast.md)
-- [EmptyState](https://platform-upstream.github.io/app-foundation/components/empty-state.md)
-- [InfoTip](https://platform-upstream.github.io/app-foundation/components/info-tip.md)
+- [Toast](https://platform-upstream.github.io/app-foundation/components/toast.md)
+- [Empty state](https://platform-upstream.github.io/app-foundation/components/empty-state.md)
+- [Info tip](https://platform-upstream.github.io/app-foundation/components/info-tip.md)
 - [Status, stamp and badge](https://platform-upstream.github.io/app-foundation/components/status.md)

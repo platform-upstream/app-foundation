@@ -109,6 +109,6 @@ export default function Example() {
 ## Related
 
 - [Empty states](https://platform-upstream.github.io/app-foundation/patterns/empty-states.md)
-- [EmptyState](https://platform-upstream.github.io/app-foundation/components/empty-state.md)
+- [Empty state](https://platform-upstream.github.io/app-foundation/components/empty-state.md)
 - [Settings page](https://platform-upstream.github.io/app-foundation/patterns/settings.md)
 - [Banner](https://platform-upstream.github.io/app-foundation/components/banner.md)

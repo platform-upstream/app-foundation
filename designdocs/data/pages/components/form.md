@@ -167,5 +167,5 @@ All releases: https://platform-upstream.github.io/app-foundation/getting-started
 - [Date picker](https://platform-upstream.github.io/app-foundation/components/date-picker.md)
 - [Combo field](https://platform-upstream.github.io/app-foundation/components/combo-field.md)
 - [Checkbox and radio](https://platform-upstream.github.io/app-foundation/components/checkbox.md)
-- [Toasts](https://platform-upstream.github.io/app-foundation/components/toast.md)
+- [Toast](https://platform-upstream.github.io/app-foundation/components/toast.md)
 - [Forms](https://platform-upstream.github.io/app-foundation/patterns/forms.md)

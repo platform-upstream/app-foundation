@@ -59,4 +59,4 @@ Write what the page will show once it has entries. Do not fill it with made-up d
 
 - [First start](https://platform-upstream.github.io/app-foundation/patterns/onboarding.md)
 - [Empty states](https://platform-upstream.github.io/app-foundation/patterns/empty-states.md)
-- [EmptyState](https://platform-upstream.github.io/app-foundation/components/empty-state.md)
+- [Empty state](https://platform-upstream.github.io/app-foundation/components/empty-state.md)

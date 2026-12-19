@@ -331,7 +331,7 @@ function MoneyContext() {
       <Group label="Buchungen Dezember">
         <Row lead={<IconChip icon="wallet" color="accent" />} title="Lohn" subtitle="Acme AG" value={<Amount value={6200} tone="positive" signed />} />
         <Row lead={<IconChip icon="house" color={1} />} title="Miete" subtitle="Anna Muster" value={<Amount value={-2100} />} />
-        <Row lead={<IconChip icon="zap" color={3} />} title="Stromrechnung" subtitle="Überfällig" value={<Amount value={-142.3} />} meta={<Status tone="negative">Mahnung</Status>} />
+        <Row lead={<IconChip icon="zap" color={3} />} title="Strom" subtitle="Überfällig" value={<Amount value={-142.3} />} meta={<Status tone="negative">Mahnung</Status>} />
         <Row lead={<IconChip icon="trending" color={2} />} title="Depot" subtitle="seit Januar" value={<Amount value={48210.35} />} meta={<Trend value={5.95} label="Rendite" />} />
       </Group>
       <div className="docs-vmoney__bars" aria-hidden="true">

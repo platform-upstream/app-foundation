@@ -19,8 +19,19 @@ const base = process.env.SITE_BASE ?? '/app-foundation/';
 // first paint has it (font-display: optional in vite.config.ts never swaps it in later)
 const inter = readdirSync(join(dist, 'assets')).find((f) => /^inter-latin-wght-normal-[\w-]+\.woff2$/.test(f));
 if (!inter) throw new Error('prerender: no inter-latin-wght-normal woff2 in dist/assets');
+// A brand with faces of its own (Omni: Manrope and Bricolage Grotesque): the inline brand script
+// preloads their Latin files when that brand is stored
+const assets = readdirSync(join(dist, 'assets'));
+const latin = (face) => {
+  const f = assets.find((n) => new RegExp(`^${face}-latin-(wght|opsz)-normal-[\\w-]+\\.woff2$`).test(n));
+  if (!f) throw new Error(`prerender: no ${face} latin woff2 in dist/assets`);
+  return `${base}assets/${f}`;
+};
+const brandFonts = { omni: [latin('bricolage-grotesque'), latin('manrope')] };
 const template = readFileSync(join(dist, 'index.html'), 'utf8')
-  .replace('<!--head-->', `<!--head-->\n    <link rel="preload" href="${base}assets/${inter}" as="font" type="font/woff2" crossorigin />`);
+  .replace('<!--head-->', `<!--head-->\n    <link rel="preload" href="${base}assets/${inter}" as="font" type="font/woff2" crossorigin />`)
+  .replace('{/*brand-fonts*/}', JSON.stringify(brandFonts));
+if (!template.includes(JSON.stringify(brandFonts))) throw new Error('prerender: no {/*brand-fonts*/} in the brand script of index.html');
 const server = await import(pathToFileURL(join(site, 'dist-ssr', 'entry-server.js')).href);
 const meta = JSON.parse(readFileSync(join(site, 'src', 'generated', 'meta.json'), 'utf8'));
 const slugs = server.allSlugs();

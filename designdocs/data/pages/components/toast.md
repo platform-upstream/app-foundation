@@ -1,4 +1,4 @@
-# Toasts
+# Toast
 
 > A short report at the bottom of the screen after an action, with an optional undo.
 
@@ -208,5 +208,5 @@ All releases: https://platform-upstream.github.io/app-foundation/getting-started
 
 - [Banner](https://platform-upstream.github.io/app-foundation/components/banner.md)
 - [Sheet](https://platform-upstream.github.io/app-foundation/components/sheet.md)
-- [ContextMenu](https://platform-upstream.github.io/app-foundation/components/context-menu.md)
+- [Context menu](https://platform-upstream.github.io/app-foundation/components/context-menu.md)
 - [Loading](https://platform-upstream.github.io/app-foundation/patterns/loading.md)

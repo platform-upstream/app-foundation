@@ -105,16 +105,20 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 /* Page changes (View Transitions where the browser has them): the header and the sidebar stay,
    the page fades and lifts a little; the sidebar's marker glides to its new entry */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
-::view-transition-old(docs-main) { animation: docs-vt-out var(--ds-duration-fast) var(--ds-ease-exit) both; }
-/* In sequence, not crossed: the new page starts when the old one is gone (no double-exposed text) */
-::view-transition-new(docs-main) { animation: docs-vt-in var(--ds-duration-spatial) var(--ds-ease-spatial) var(--ds-duration-fast) both; }
+/* Nearly in sequence: the old page is almost gone (80 ms) when the new one starts (60 ms), so no
+   frame stands empty and no text is double-exposed */
+::view-transition-old(docs-main) { animation: docs-vt-out 80ms var(--ds-ease-exit) both; }
+::view-transition-new(docs-main) { animation: docs-vt-in var(--ds-duration-spatial) var(--ds-ease-spatial) var(--ds-duration-press) both; }
+/* Without view transitions (Safari, router.tsx): the new page fades in, opacity only */
+:root[data-nav='fade'] .docs-main > * { animation: docs-fade-in var(--ds-duration-spatial) var(--ds-ease-standard) both; }
+@keyframes docs-fade-in { from { opacity: 0; } }
 /* Back is instant, like a native back: the page the reader knows is just there */
 :root[data-nav='back']::view-transition-old(docs-main) { display: none; }
 :root[data-nav='back']::view-transition-new(docs-main), :root[data-nav='back']::view-transition-group(docs-main) { animation: none; }
 ::view-transition-group(docs-nav-mark) { animation-duration: var(--ds-duration-spatial); animation-timing-function: var(--ds-ease-spatial); }
 @keyframes docs-vt-out { to { opacity: 0; } }
 @keyframes docs-vt-in { from { opacity: 0; transform: translateY(8px); } }
-@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } :root[data-nav='fade'] .docs-main > * { animation: none; } }
 
 /* ------------------------------------------------------------------ navigation */
 .docs-nav ul { list-style: none; margin: 0; padding: 0; }
@@ -212,6 +216,8 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 .docs-prose h3 { position: relative; margin: var(--ds-space-32) 0 var(--ds-space-8); font-size: var(--ds-type-17); line-height: var(--ds-leading-17); font-weight: var(--ds-weight-semibold); }
 .docs-anchor { position: absolute; inset-inline-start: -1em; padding-inline-end: 0.3em; color: var(--ds-color-text-muted); text-decoration: none; opacity: 0; }
 :is(h2, h3):hover > .docs-anchor { opacity: 1; }
+/* Without hover the anchor never shows: no invisible target on a touch screen */
+@media (hover: none) { .docs-anchor { display: none; } }
 .docs-prose a, .docs-props a, .docs-related a, .docs-pair a, p.docs-muted a { color: var(--ds-color-text-link); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 .docs-prose code, .docs-props code, .docs-pair code, .docs-agents code, .docs-table code, .docs-changes code, .docs-example__desc code { padding: 0.1em var(--ds-space-6); border-radius: var(--ds-radius-tag); background: var(--ds-color-bg-fill); font-family: var(--ds-font-mono); font-size: max(var(--ds-type-14), 0.875em); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 /* Inline code moves to the next line whole (a token never splits at its hyphens); only one longer
@@ -246,7 +252,7 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 .docs-prose > .docs-code, .docs-codeblock, .docs-example__code {
   border-radius: var(--ds-radius-surface); background: var(--docs-code-bg); border: var(--ds-border-hair) solid var(--ds-color-line);
 }
-.docs-prose > .docs-code { margin-block: 0 var(--ds-space-16); }
+.docs-prose > .docs-code, .docs-prose > .docs-codeblock { margin-block: 0 var(--ds-space-16); }
 .docs-codeblock { position: relative; }
 .docs-codeblock .docs-code pre { padding-inline-end: 52px; }
 .docs-copy { position: absolute !important; inset-block-start: var(--ds-space-4); inset-inline-end: var(--ds-space-4); background: var(--docs-code-bg) !important; box-shadow: calc(-1 * var(--ds-space-12)) 0 var(--ds-space-12) var(--docs-code-bg); }
@@ -430,6 +436,17 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 .docs-related__t { min-inline-size: 0; }
 .docs-related__s { margin-inline-start: auto; color: var(--ds-color-text-muted); font-size: var(--ds-type-14); font-weight: var(--ds-weight-regular, 400); }
 .docs-related__go { flex: none; inline-size: 16px; block-size: 16px; color: var(--ds-color-text-muted); }
+/* Related on a very narrow phone: the title alone, never broken inside a word */
+@media (max-width: 359.98px) { .docs-related__s { display: none; } }
+/* The changelog's earlier releases: one row that opens them */
+.docs-earlier { margin-block-start: var(--ds-space-32); border-block: var(--ds-border-hair) solid var(--ds-color-line); }
+.docs-earlier > summary { display: flex; align-items: center; gap: var(--ds-space-8); min-block-size: 48px; cursor: pointer; list-style: none; font-weight: var(--ds-weight-semibold); color: var(--ds-color-text); }
+.docs-earlier > summary::-webkit-details-marker { display: none; }
+.docs-earlier > summary:focus-visible { outline: 2px solid var(--ds-color-focus); outline-offset: 2px; border-radius: var(--ds-radius-control); }
+.docs-earlier__chev { flex: none; inline-size: 16px; block-size: 16px; color: var(--ds-color-text-muted); transition: rotate var(--ds-duration-fast) var(--ds-ease-standard); }
+.docs-earlier[open] .docs-earlier__chev { rotate: 90deg; }
+.docs-earlier__n { margin-inline-start: auto; color: var(--ds-color-text-muted); font-size: var(--ds-type-14); font-weight: var(--ds-weight-regular, 400); font-variant-numeric: tabular-nums; }
+.docs-earlier[open] { padding-block-end: var(--ds-space-16); }
 .docs-pager { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ds-space-12); margin-block-start: var(--ds-space-48); padding-block-start: var(--ds-space-24); border-block-start: var(--ds-border-hair) solid var(--ds-color-line); }
 .docs-pager a { display: flex; flex-direction: column; gap: var(--ds-space-2); padding: var(--ds-space-12) var(--ds-space-16); border-radius: var(--ds-radius-surface); border: var(--ds-border-hair) solid var(--ds-color-line); text-decoration: none; color: var(--ds-color-text-accent); font-weight: var(--ds-weight-semibold); min-inline-size: 0; overflow-wrap: break-word; }
 .docs-pager a:hover { border-color: var(--ds-color-accent); }
@@ -610,7 +627,7 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 /* A 320 phone: the labels alone, so they keep their air */
 @media (max-width: 359px) { .docs-hero .docs-hero__cta.ds-btn .ds-i { display: none; } }
 /* The stage: a phone with live components floating around it */
-.docs-hero__stage { --pw: min(64vw, 256px); --ph: calc(var(--pw) * 844 / 390); --pt: 32px; --l: calc(50% - var(--pw) / 2); position: relative; display: grid; justify-items: center; align-content: start; padding-block: var(--pt) 112px; }
+.docs-hero__stage { --pw: min(64vw, 256px); --ph: calc(var(--pw) * 844 / 390); --pt: 32px; --l: calc(50% - var(--pw) / 2); position: relative; display: grid; justify-items: center; align-content: start; padding-block: var(--pt) 148px; }
 @media (max-width: 359px) { .docs-hero__stage { --pw: 62vw; } }
 @media (min-width: 720px) { .docs-hero__stage { --pw: 250px; } }
 @media (min-width: 1100px) { .docs-hero__stage { --pw: 290px; } }
@@ -642,30 +659,30 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 }
 /* Floats sit on the phone's frame: they overlap it by at most --o (the bezel and a sliver of the
    screen's edge), never the screen's content, and stay inside the viewport. Below 1280 px there
-   is no room beside the phone: the toast sits on its top edge, the amount and the status on its
-   bottom edge, the pause button under them. */
+   is no room beside the phone: the toast sits on its top bezel, the amount and the status 16 px
+   under the phone (clear of its tab bar), the pause button under the status. */
 .docs-floats { --o: 12px; position: absolute; inset: 0; pointer-events: none; z-index: 4; }
 .docs-float { position: absolute; box-sizing: border-box; pointer-events: auto; padding: var(--ds-space-12); border-radius: var(--ds-radius-surface); background: var(--ds-color-bg-surface); box-shadow: inset 0 0 0 var(--ds-border-hair) var(--ds-color-line), var(--ds-shadow-floating); animation: docs-bob 7s ease-in-out infinite alternate; animation-delay: var(--d); }
 @keyframes docs-bob { from { translate: 0 -4px; } to { translate: 0 4px; } }
 .docs-float__label { display: block; color: var(--ds-color-text-muted); font-size: var(--ds-type-14); }
-.docs-float--amount { --w: 176px; display: grid; gap: var(--ds-space-6); inline-size: var(--w); padding: var(--ds-space-8) var(--ds-space-12) var(--ds-space-12); inset-block-start: calc(var(--pt) + var(--ph) - 20px); inset-inline-start: 0; }
+.docs-float--amount { --w: 176px; display: grid; gap: var(--ds-space-6); inline-size: var(--w); padding: var(--ds-space-8) var(--ds-space-12) var(--ds-space-12); inset-block-start: calc(var(--pt) + var(--ph) + 16px); inset-inline-start: 0; }
 .docs-float--amount .ds-amount { font-size: var(--ds-type-22); }
 .docs-float--segment { --w: 228px; inline-size: var(--w); padding: var(--ds-space-6); }
 .docs-float--segment .ds-segment { inline-size: 100%; }
-.docs-float--toast { display: inline-flex; align-items: center; gap: var(--ds-space-8); padding: var(--ds-space-8) var(--ds-space-16) var(--ds-space-8) var(--ds-space-8); border-radius: var(--ds-radius-full); font-weight: var(--ds-weight-semibold); font-size: var(--ds-type-15); white-space: nowrap; inset-block-start: calc(var(--pt) - 22px); inset-inline-start: 50%; transform: translateX(-50%); animation: docs-toast 7s var(--ds-ease-spatial) infinite; }
+.docs-float--toast { display: inline-flex; align-items: center; gap: var(--ds-space-8); padding: var(--ds-space-8) var(--ds-space-16) var(--ds-space-8) var(--ds-space-8); border-radius: var(--ds-radius-full); font-weight: var(--ds-weight-semibold); font-size: var(--ds-type-15); white-space: nowrap; inset-block-start: calc(var(--pt) - 38px); inset-inline-start: 50%; transform: translateX(-50%); animation: docs-toast 7s var(--ds-ease-spatial) infinite; }
 @keyframes docs-toast { 0%, 8% { opacity: 0; translate: 0 10px; scale: 0.96; } 14%, 78% { opacity: 1; translate: none; scale: none; } 86%, 100% { opacity: 0; translate: 0 -6px; scale: 0.98; } }
 .docs-float__check { display: grid; place-items: center; inline-size: 28px; block-size: 28px; border-radius: 50%; background: var(--ds-color-positive); color: var(--ds-color-text-on-color, #fff); }
 .docs-float__check .ds-i { inline-size: 16px; block-size: 16px; }
 .docs-float--switch { padding: var(--ds-space-6); white-space: nowrap; }
 .docs-float--switch > * { min-block-size: 44px; }
-.docs-float--status { padding: var(--ds-space-8); border-radius: var(--ds-radius-full); inset-block-start: calc(var(--pt) + var(--ph) - 20px); inset-inline-end: 0; }
+.docs-float--status { padding: var(--ds-space-8); border-radius: var(--ds-radius-full); inset-block-start: calc(var(--pt) + var(--ph) + 16px); inset-inline-end: 0; }
 .docs-float--segment, .docs-float--switch { display: none; }
 @media (max-width: 359px) { .docs-float--amount { --w: 150px; } }
 @media (min-width: 720px) { .docs-float--amount { --w: 184px; } }
 @media (min-width: 1280px) {
   /* Beside the phone: the left ones end --o into its frame (they may reach into the column gap,
      beside the lead), the right ones start --o into it and may reach into the page margin */
-  .docs-floats { --room: calc(max(40px, (100vw - 1180px) / 2) - 16px); }
+  .docs-floats { --o: 11px; --room: calc(max(40px, (100vw - 1180px) / 2) - 16px); }
   /* The amount sits beside the lead and the buttons, below the title's long first line */
   .docs-float--amount { --w: 210px; inset-block-start: 58%; inset-inline: auto calc(100% - var(--l) - var(--o)); }
   .docs-float--amount .ds-amount { font-size: var(--ds-type-28); }
@@ -674,11 +691,11 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
   .docs-float--status { inset-block-start: 9%; inset-inline: min(calc(100% - var(--l) - var(--o)), calc(100% + var(--room) - 100px)) auto; }
 }
 @media (min-width: 1440px) {
-  .docs-float--segment { --w: 212px; display: block; inset-block-start: 46%; inset-inline: min(calc(100% - var(--l) - var(--o)), calc(100% + var(--room) - var(--w))) auto; }
+  .docs-float--segment { --w: 208px; display: block; inset-block-start: 46%; inset-inline: min(calc(100% - var(--l) - var(--o)), calc(100% + var(--room) - var(--w))) auto; }
   .docs-float--segment .ds-segment__option { min-block-size: 44px; }
 }
 /* Stops the hero's and the marquee's motion (WCAG 2.2.2); it sits off the phone */
-.docs-pause { position: absolute; inset-block-start: calc(var(--pt) + var(--ph) + 32px); inset-inline-end: 0; z-index: 5; display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--ds-color-bg-surface); box-shadow: inset 0 0 0 var(--ds-border-hair) var(--ds-color-line), var(--ds-shadow-quiet); color: var(--ds-color-text-muted); cursor: pointer; }
+.docs-pause { position: absolute; inset-block-start: calc(var(--pt) + var(--ph) + 69px); inset-inline-end: 0; z-index: 5; display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--ds-color-bg-surface); box-shadow: inset 0 0 0 var(--ds-border-hair) var(--ds-color-line), var(--ds-shadow-quiet); color: var(--ds-color-text-muted); cursor: pointer; }
 @media (min-width: 1280px) { .docs-pause { inset-block-start: auto; inset-block-end: var(--pt); inset-inline: calc(100% - var(--l) + 16px) auto; } }
 .docs-pause:hover { color: var(--ds-color-text); }
 .docs-pause:focus-visible { outline: 2px solid var(--ds-color-focus); outline-offset: 2px; }
@@ -736,7 +753,7 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 .docs-home[data-paused] .docs-marquee__track > li { scroll-snap-align: start; }
 .docs-home[data-paused] .docs-marquee__track > li[data-copy] { display: none; }
 @keyframes docs-marquee { to { transform: translateX(calc(-50% - var(--ds-space-6))); } }
-.docs-mcard { display: grid; inline-size: 260px; overflow: hidden; border-radius: var(--ds-radius-surface); background: var(--ds-color-bg-surface); box-shadow: inset 0 0 0 var(--ds-border-hair) var(--ds-color-line), var(--ds-shadow-box); color: var(--ds-color-text); text-decoration: none; transition: transform var(--ds-duration-fast) var(--ds-ease-spatial), box-shadow var(--ds-duration-fast) var(--ds-ease-standard); }
+.docs-mcard { display: grid; inline-size: 300px; overflow: hidden; border-radius: var(--ds-radius-surface); background: var(--ds-color-bg-surface); box-shadow: inset 0 0 0 var(--ds-border-hair) var(--ds-color-line), var(--ds-shadow-box); color: var(--ds-color-text); text-decoration: none; transition: transform var(--ds-duration-fast) var(--ds-ease-spatial), box-shadow var(--ds-duration-fast) var(--ds-ease-standard); }
 @media (min-width: 900px) { .docs-mcard { inline-size: 320px; } }
 .docs-mcard:hover { transform: translateY(-3px); box-shadow: inset 0 0 0 var(--ds-border-hair) var(--ds-color-line), var(--ds-shadow-floating); }
 .docs-mcard__stage { --fit-max: 1; position: relative; block-size: 170px; overflow: hidden; border-block-end: var(--ds-border-hair) solid var(--ds-color-line); background: var(--ds-color-bg-nested); background-image: radial-gradient(color-mix(in srgb, var(--ds-color-text) 9%, transparent) 1px, transparent 1px); background-size: 12px 12px; }
@@ -1039,6 +1056,8 @@ li[data-kind='cmd'] .docs-editor__prompt { color: var(--ds-color-text-accent); }
 /* Breadcrumbs over the title */
 .docs-crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-2); list-style: none; margin: 0 0 var(--ds-space-8); padding: 0; font-size: var(--ds-type-14); color: var(--ds-color-text-muted); }
 .docs-crumbs li { display: inline-flex; align-items: center; gap: var(--ds-space-2); }
+/* A finger gets a 44 px target on a crumb without the line growing (padding out, margin back in) */
+@media (pointer: coarse) { .docs-crumbs a { display: inline-flex; align-items: center; min-block-size: 44px; margin-block: -11px; } }
 .docs-crumbs li + li::before { content: ''; inline-size: 6px; block-size: 6px; margin-inline: var(--ds-space-6); border: solid var(--ds-color-text-muted); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
 .docs-crumbs a { position: relative; color: var(--ds-color-text-muted); text-decoration: none; border-radius: var(--ds-radius-tag); }
 .docs-crumbs a:hover { color: var(--ds-color-text); }
@@ -1115,13 +1134,21 @@ li[data-kind='cmd'] .docs-editor__prompt { color: var(--ds-color-text-accent); }
 @media (min-width: 744px) { .docs-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ds-space-16); } }
 @media (min-width: 1240px) { .docs-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 359px) { .docs-cards { grid-template-columns: minmax(0, 1fr); } }
-.docs-cards[data-kind='templates'] { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+.docs-cards[data-kind='templates'] { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+/* Live previews (components, patterns) need a stage of about 260 px or more to show an example at
+   a readable scale without cropping it: one column on a phone, two on a tablet and beside the
+   sidebar, three from 1240 px. A single wide card gets a lower stage. */
+.docs-cards:is([data-kind='components'], [data-kind='patterns']) { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 600px) { .docs-cards:is([data-kind='components'], [data-kind='patterns']) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1240px) { .docs-cards:is([data-kind='components'], [data-kind='patterns']) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 599px) { .docs-cards:is([data-kind='components'], [data-kind='patterns']) .docs-card__stage { aspect-ratio: 2 / 1; } }
 .docs-card { display: flex; flex-direction: column; block-size: 100%; overflow: hidden; border-radius: var(--ds-radius-surface); background: var(--ds-color-bg-surface); box-shadow: var(--ds-shadow-box); color: var(--ds-color-text); text-decoration: none; transition: box-shadow var(--ds-duration-fast) var(--ds-ease-standard), transform var(--ds-duration-fast) var(--ds-ease-spatial); }
 .docs-card:hover { box-shadow: var(--ds-shadow-floating); transform: translateY(-2px); }
 .docs-card:active { transform: scale(0.985); }
 .docs-card:focus-visible { outline: 2px solid var(--ds-color-focus); outline-offset: 2px; }
 .docs-card__stage { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 11; overflow: hidden; background: var(--ds-color-bg-nested); background-image: radial-gradient(color-mix(in srgb, var(--ds-color-text) 9%, transparent) 1px, transparent 1px); background-size: 12px 12px; border-block-end: var(--ds-border-hair) solid var(--ds-color-line); }
-.docs-card__stage[data-kind='screen'] { aspect-ratio: 3 / 4; }
+/* A template shows the top half of its phone screen, the phone at least 280 px wide where there is room */
+.docs-card__stage[data-kind='screen'] { aspect-ratio: 1; }
 .docs-card__body { display: grid; gap: var(--ds-space-4); padding: var(--ds-space-12) var(--ds-space-12) var(--ds-space-16); }
 @media (min-width: 744px) { .docs-card__body { padding-inline: var(--ds-space-16); } }
 .docs-card__title { display: flex; align-items: center; gap: var(--ds-space-8); font-size: var(--ds-type-16); font-weight: var(--ds-weight-semibold); line-height: var(--ds-leading-16); }
@@ -1130,13 +1157,13 @@ li[data-kind='cmd'] .docs-editor__prompt { color: var(--ds-color-text-accent); }
 @media (max-width: 599px) { .docs-card__text { -webkit-line-clamp: 3; } }
 /* A preview: the example at a fixed width, scaled into the card; no events, no focus, no reading */
 .docs-thumb { --s: 0.8; position: absolute; inset-block-start: 50%; inset-inline-start: 50%; box-sizing: border-box; inline-size: 360px; padding: 0; transform: translate(-50%, -50%) scale(var(--s)); transform-origin: 50% 50%; pointer-events: none; user-select: none; }
-.docs-thumb .docs-thumb__page { display: grid; gap: var(--ds-space-12); }
+.docs-thumb .docs-thumb__page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-space-12); }
 .docs-thumb :is(dialog, [popover]) { display: none; }
 /* In a preview, a wrapped row stays balanced: four choice tiles on one row, icon buttons centred */
 .docs-thumb .ds-choices { --ds-choice-min: 60px; }
 .docs-thumb .ds-actions--row { justify-content: center; }
 @media (max-width: 743px) { .docs-thumb { --s: 0.5; } }
-.docs-card__screen { position: absolute; inset: var(--ds-space-16) 14% auto; aspect-ratio: 390 / 844; overflow: hidden; border-radius: 20px; background: var(--ds-color-bg-page); box-shadow: var(--ds-shadow-floating), 0 0 0 var(--ds-border-hair) var(--ds-color-line); }
+.docs-card__screen { position: absolute; inset: var(--ds-space-16) auto auto 50%; inline-size: min(88%, 340px); translate: -50% 0; aspect-ratio: 390 / 844; overflow: hidden; border-radius: 20px; background: var(--ds-color-bg-page); box-shadow: var(--ds-shadow-floating), 0 0 0 var(--ds-border-hair) var(--ds-color-line); }
 .docs-card__stage::after { content: ''; position: absolute; inset: auto 0 0; block-size: 24px; background: linear-gradient(transparent, var(--ds-color-bg-nested)); pointer-events: none; }
 .docs-card__stage[data-kind='art']::after { display: none; }
 .docs-card__art { display: grid; place-items: center; max-inline-size: calc(100% - 32px); transition: transform var(--ds-duration-spatial) var(--ds-ease-spatial); }
@@ -1264,9 +1291,13 @@ dialog.ds-sheet:is(.docs-menu-sheet, .docs-search-sheet)[open] { animation-timin
 }
 /* Running text keeps a readable line (about 66 characters); demos, tables and code keep the full measure */
 .docs-prose > :is(p, ul, ol, blockquote) { max-inline-size: 66ch; }
+/* Rule cards are boxes like the examples and pairs: one right edge with them, not the text measure */
+.docs-prose > .docs-rules { max-inline-size: none; }
 /* Component tabs on a phone: no counts, a little closer, whole tabs when swiped */
 @media (max-width: 599px) {
-  .docs-tabs .ds-tabs { --ds-tabs-gap: var(--ds-space-16); scroll-snap-type: x proximity; scroll-padding-inline: var(--ds-page-margin); }
+  /* The strip runs to the window's edges, so a tab cut off there fades at the screen's edge */
+  .docs-tabs { padding-inline: 0; }
+  .docs-tabs .ds-tabs { --ds-tabs-gap: var(--ds-space-16); padding-inline: var(--ds-page-margin); scroll-snap-type: x proximity; scroll-padding-inline: var(--ds-page-margin); }
   .docs-tabs .ds-tabs__tab { scroll-snap-align: start; font-size: var(--ds-type-15); }
   .docs-tabs .ds-tabs__count { display: none; }
 }
@@ -1300,7 +1331,8 @@ dialog.ds-sheet:is(.docs-menu-sheet, .docs-search-sheet)[open] { animation-timin
 .docs-swatches { gap: 0 var(--ds-space-24); }
 .docs-swatch { align-items: center; padding: var(--ds-space-8) var(--ds-space-12); }
 .docs-swatch__chip { inline-size: 36px; block-size: 36px; }
-.docs-swatch__body { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--ds-space-8); flex: 1; }
+/* The value keeps room for a whole hex (#rrggbb in the mono face); the contrast wraps beside it */
+.docs-swatch__body { display: grid; grid-template-columns: minmax(64px, 1fr) auto; column-gap: var(--ds-space-8); flex: 1; }
 .docs-swatch__body > .docs-token, .docs-swatch__body > .docs-vtoken, .docs-swatch__desc { grid-column: 1 / -1; }
 .docs-swatch__contrast { justify-content: flex-end; }
 /* A hex value never breaks; on a narrow phone the contrast goes to its own line under it */
@@ -1329,7 +1361,8 @@ dialog.ds-sheet:is(.docs-menu-sheet, .docs-search-sheet)[open] { animation-timin
    reserves the scaled size (aspect ratio, capped by --dev-maxh), so a switch never shifts the page
    below it more than the new device's height. */
 .docs-dev { --dev-maxh: 640px; --dev-ring: #c9cad0; --dev-bezel: #0b0b0d; --dev-alu-1: #e6e7eb; --dev-alu-2: #b8b9c0; position: relative; inline-size: min(100%, calc(var(--dw) * var(--dev-maxh) / var(--dh))); aspect-ratio: var(--dw) / var(--dh); margin-inline: auto; }
-:root[data-theme='dark'] .docs-dev { --dev-ring: #4b4c54; --dev-alu-1: #5d5e66; --dev-alu-2: #2c2d32; }
+/* Dark: the bezel a shade above the page, so the device reads as a body, not as an outline */
+:root[data-theme='dark'] .docs-dev { --dev-ring: #4b4c54; --dev-bezel: #1c1d22; --dev-alu-1: #5d5e66; --dev-alu-2: #2c2d32; }
 @media (max-width: 599px) { .docs-dev { --dev-maxh: 560px; } }
 /* readable: never below --dev-floor of the real size (0.6 on a phone, 0.75 from 900 px, the MacBook 0.6); within that,
    as large as the stage, the height cap and the real size allow. Too tall: the height is capped and
@@ -1353,13 +1386,18 @@ dialog.ds-sheet:is(.docs-menu-sheet, .docs-search-sheet)[open] { animation-timin
 .docs-dev__lid { position: relative; box-sizing: border-box; background: var(--dev-bezel); box-shadow: 0 0 0 3px var(--dev-ring), 0 0 0 4px color-mix(in srgb, #000 18%, transparent), 0 30px 60px -20px color-mix(in srgb, #000 35%, transparent), 0 12px 24px -12px color-mix(in srgb, #000 25%, transparent); }
 .docs-dev__screen { position: relative; overflow: hidden; background: var(--ds-color-bg-page); isolation: isolate; }
 .docs-dev__screen iframe { display: block; border: 0; background: var(--ds-color-bg-page); }
+/* The screen's edge drawn over the page in it: the page (a frame, its own layer) lands on whole
+   pixels when scaled and the screen's clip may not, so a pixel of it would show in the bezel; a
+   band of bezel covers the seam. In dark a faint glass line sets the screen from the bezel. */
+.docs-dev__lid::after { content: ''; position: absolute; z-index: 3; inset: calc(var(--pad-t) - 1px) calc(var(--pad-x) - 1px) calc(var(--pad-b) - 1px); border: 2.5px solid var(--dev-bezel); border-radius: calc(var(--screen-r) + 1px); pointer-events: none; }
+:root[data-theme='dark'] .docs-dev__lid::after { box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 12%, transparent); }
 .docs-dev__bar { display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; color: var(--ds-color-text); font-weight: var(--ds-weight-semibold); font-variant-numeric: tabular-nums; background: var(--ds-color-bg-page); }
 .docs-dev__batt { position: relative; inline-size: 27px; block-size: 13px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px currentColor; opacity: 0.9; }
 .docs-dev__batt::after { content: ''; position: absolute; inset: 3px 6px 3px 3px; border-radius: 1.5px; background: currentColor; }
 /* iPhone: 14 px bezel, rounded screen, Dynamic Island, side keys */
-.docs-dev[data-device='phone'] { --lid-h: 872px; --screen-h: 844px; }
-.docs-dev[data-device='phone'] .docs-dev__lid { inline-size: 418px; block-size: 872px; padding: 14px; border-radius: 66px; }
-.docs-dev[data-device='phone'] .docs-dev__screen { block-size: 844px; border-radius: 52px; }
+.docs-dev[data-device='phone'] { --lid-h: 872px; --screen-h: 844px; --pad-t: 14px; --pad-x: 14px; --pad-b: 14px; --screen-r: 52px; }
+.docs-dev[data-device='phone'] .docs-dev__lid { inline-size: 418px; block-size: 872px; padding: var(--pad-t) var(--pad-x) var(--pad-b); border-radius: 66px; }
+.docs-dev[data-device='phone'] .docs-dev__screen { block-size: 844px; border-radius: var(--screen-r); }
 .docs-dev[data-device='phone'] .docs-dev__bar { block-size: 47px; padding: 4px 34px 0 46px; font-size: 17px; }
 .docs-dev__island { position: absolute; inset-block-start: 11px; inset-inline-start: 50%; z-index: 2; inline-size: 124px; block-size: 36px; border-radius: 18px; background: #000; transform: translateX(-50%); }
 .docs-dev__key { position: absolute; z-index: -1; inline-size: 5px; border-radius: 2px; background: var(--dev-ring); }
@@ -1368,31 +1406,35 @@ dialog.ds-sheet:is(.docs-menu-sheet, .docs-search-sheet)[open] { animation-timin
 .docs-dev__key[data-key='down'] { inset-inline-start: -4px; inset-block-start: 292px; block-size: 64px; }
 .docs-dev__key[data-key='power'] { inset-inline-end: -4px; inset-block-start: 240px; block-size: 100px; }
 /* iPad: thin even bezel, camera on the top edge */
-.docs-dev[data-device='tablet'] { --lid-h: 1228px; --screen-h: 1180px; }
-.docs-dev[data-device='tablet'] .docs-dev__lid { inline-size: 868px; block-size: 1228px; padding: 24px; border-radius: 46px; }
-.docs-dev[data-device='tablet'] .docs-dev__screen { block-size: 1180px; border-radius: 22px; }
+.docs-dev[data-device='tablet'] { --lid-h: 1228px; --screen-h: 1180px; --pad-t: 24px; --pad-x: 24px; --pad-b: 24px; --screen-r: 22px; }
+.docs-dev[data-device='tablet'] .docs-dev__lid { inline-size: 868px; block-size: 1228px; padding: var(--pad-t) var(--pad-x) var(--pad-b); border-radius: 46px; }
+.docs-dev[data-device='tablet'] .docs-dev__screen { block-size: 1180px; border-radius: var(--screen-r); }
 .docs-dev[data-device='tablet'] .docs-dev__bar { block-size: 24px; padding: 0 24px; font-size: 13px; }
 .docs-dev[data-device='tablet'] .docs-dev__batt { inline-size: 22px; block-size: 11px; }
 .docs-dev__cam { position: absolute; inset-block-start: 9px; inset-inline-start: 50%; inline-size: 6px; block-size: 6px; border-radius: 50%; background: #23242a; box-shadow: inset 0 0 0 1.5px #34363d; transform: translateX(-50%); }
 /* MacBook: lid with a slim bezel, a hinge and the aluminium base with its thumb notch */
-.docs-dev[data-device='desktop'] { --lid-h: 954px; --screen-h: 900px; }
-.docs-dev[data-device='desktop'] .docs-dev__lid { inline-size: 1484px; block-size: 954px; padding: 30px 22px 24px; border-radius: 28px 28px 12px 12px; box-shadow: 0 0 0 3px var(--dev-ring), 0 0 0 4px color-mix(in srgb, #000 18%, transparent); }
-.docs-dev[data-device='desktop'] .docs-dev__screen { block-size: 900px; border-radius: 6px; }
+.docs-dev[data-device='desktop'] { --lid-h: 954px; --screen-h: 900px; --pad-t: 30px; --pad-x: 22px; --pad-b: 24px; --screen-r: 6px; }
+.docs-dev[data-device='desktop'] .docs-dev__lid { inline-size: 1484px; block-size: 954px; padding: var(--pad-t) var(--pad-x) var(--pad-b); border-radius: 28px 28px 12px 12px; box-shadow: 0 0 0 3px var(--dev-ring), 0 0 0 4px color-mix(in srgb, #000 18%, transparent); }
+.docs-dev[data-device='desktop'] .docs-dev__screen { block-size: 900px; border-radius: var(--screen-r); }
 .docs-dev[data-device='desktop'] .docs-dev__cam { inset-block-start: 12px; }
 .docs-dev__base { position: relative; inline-size: 1662px; block-size: 30px; margin-block-start: 0; border-radius: 4px 4px 22px 22px / 4px 4px 14px 14px; background: linear-gradient(var(--dev-alu-1), var(--dev-alu-2)); box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 55%, transparent), 0 24px 40px -18px color-mix(in srgb, #000 40%, transparent); }
 .docs-dev__base span { position: absolute; inset-block-start: 0; inset-inline-start: 50%; inline-size: 230px; block-size: 11px; border-radius: 0 0 12px 12px; background: linear-gradient(var(--dev-alu-2), var(--dev-alu-1)); transform: translateX(-50%); }
-/* The switch: the new device grows in (no motion when it is turned off) */
-.docs-dev-stage { animation: docs-dev-in var(--ds-duration-spatial) var(--ds-ease-spatial) both; }
-@keyframes docs-dev-in { from { opacity: 0; transform: scale(0.94); } }
-@media (prefers-reduced-motion: reduce) { .docs-dev-stage { animation: none; } }
+/* The switch morphs (DocPage useViewMorph): the view switched from lies over the stage for it, the
+   new one above it; the stage's height is set frame by frame */
+.docs-preview[data-morph] { position: relative; }
+.docs-preview[data-morph] > [data-layer]:not([data-leaving]) { position: relative; z-index: 1; }
+.docs-preview > [data-leaving] { position: absolute; margin: 0; pointer-events: none; }
+.docs-preview[data-morph] > [data-layer] { will-change: transform, opacity; }
 /* The stage of a device: its own sideways scroller (no bar) when the device is wider at its readable
    scale; the edges fade then and a cue sits under the device */
 .docs-dev-stage { container-type: inline-size; padding: var(--ds-space-32) var(--ds-space-24); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
 .docs-dev-stage::-webkit-scrollbar { display: none; }
 .docs-dev-stage:focus-visible { outline: var(--ds-border-2) solid var(--ds-color-focus); outline-offset: calc(-1 * var(--ds-border-2)); }
+/* With the cue the stage is taller at its foot: the cue sits under the device, not on its bezel */
+.docs-preview:has(> .docs-dev-hint) > .docs-dev-stage { padding-block-end: calc(var(--ds-space-32) + var(--ds-space-16)); }
 .docs-preview:has(> .docs-dev-hint) > .docs-dev-stage { mask-image: linear-gradient(to right, transparent, #000 var(--ds-space-24), #000 calc(100% - var(--ds-space-24)), transparent); }
 .docs-preview[data-view]:not([data-view='fit']) { position: relative; }
-.docs-dev-hint { position: absolute; inset-block-end: var(--ds-space-4); inset-inline: 0; display: flex; justify-content: center; align-items: center; gap: var(--ds-space-4); margin: 0 auto; inline-size: fit-content; padding: 0 var(--ds-space-8); border-radius: var(--ds-radius-full); background: var(--ds-color-bg-surface); box-shadow: 0 0 0 var(--ds-border-hair) var(--ds-color-line-box); color: var(--ds-color-text-muted); font-size: var(--ds-type-14); line-height: 1.6; pointer-events: none; }
+.docs-dev-hint { position: absolute; inset-block-end: var(--ds-space-8); inset-inline: 0; display: flex; justify-content: center; align-items: center; gap: var(--ds-space-4); margin: 0 auto; inline-size: fit-content; padding: 0 var(--ds-space-8); border-radius: var(--ds-radius-full); background: var(--ds-color-bg-surface); box-shadow: 0 0 0 var(--ds-border-hair) var(--ds-color-line-box); color: var(--ds-color-text-muted); font-size: var(--ds-type-14); line-height: 1.6; pointer-events: none; }
 /* The example inside a device scrolls without a visible scrollbar */
 html.docs-frame-doc { scrollbar-width: none; }
 html.docs-frame-doc::-webkit-scrollbar { display: none; }
@@ -1402,3 +1444,34 @@ html.docs-frame-doc::-webkit-scrollbar { display: none; }
 .docs-phone__key[data-key='up'] { inset-inline-start: -3px; inset-block-start: 24.5%; block-size: 7.5%; }
 .docs-phone__key[data-key='down'] { inset-inline-start: -3px; inset-block-start: 33.5%; block-size: 7.5%; }
 .docs-phone__key[data-key='power'] { inset-inline-end: -3px; inset-block-start: 27.5%; block-size: 11.5%; }
+
+/* ------------------------------------------------------------------ landing and overview fixes */
+/* A preview never breaks a word in the middle: a word too long for its line is cropped with the
+   preview instead ("Stromrechnung", not "Stromrechnu-ng") */
+.docs-thumb, .docs-thumb * { overflow-wrap: normal; word-break: normal; hyphens: manual; -webkit-hyphens: manual; }
+/* The home tile's desktop screen: a cut-out of its top left corner at 0.64 of the real size (the
+   sidebar and the first figures readable), not the whole 1440 px screen squeezed into the tile */
+.docs-tile__desk .docs-shot img { inline-size: calc(1440px * 0.64); max-inline-size: none; block-size: auto; }
+/* Overview targets at 44 px on a phone and a tablet (and wherever the pointer is a finger): the
+   group chips and the filter field; the breadcrumb link's own box reaches 44 px without moving
+   the line */
+@media (max-width: 899px), (pointer: coarse) {
+  .docs-jump { min-block-size: 44px; }
+  .docs-section__tools .ds-search { --ds-search-height: 44px; }
+  .docs-section__tools .ds-search input { min-block-size: 44px; }
+}
+.docs-crumbs a { display: inline-block; padding-block: 11px; margin-block: -11px; }
+/* The icon wall: its caption and its link both centred under the grid */
+.docs-iconwall .docs-home__more { display: flex; justify-content: center; margin-block-start: var(--ds-space-4); }
+/* The agent links as a 2 × 2 grid wherever two fit side by side, so none is left alone on a line */
+@media (min-width: 420px) { .docs-agentsx__links { display: grid; grid-template-columns: repeat(2, max-content); } }
+/* Printed (and in captures without scrolling), the scroll reveals are shown as they end */
+@media print {
+  .docs-reveal, .docs-editor__lines li { animation: none; opacity: 1; transform: none; clip-path: none; }
+}
+/* A preview is a page of about 430 px, a phone's width: a list and its detail stack there, as on
+   a phone (side by side, the list's titles and amounts would not fit) */
+.docs-thumb .ds-split { grid-template-columns: minmax(0, 1fr); }
+/* A preview shows once it is fitted (thumbfit.ts sets data-fit), so its content never jumps from
+   the prerendered size to the fitted one; without scripts the prerendered one stays */
+@media (scripting: enabled) { .docs-thumb:not([data-fit]) { visibility: hidden; } }

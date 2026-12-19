@@ -1,4 +1,4 @@
-# ContextMenu
+# Context menu
 
 > A menu of actions for one entry, opened from a ⋯ button, long press or right click.
 

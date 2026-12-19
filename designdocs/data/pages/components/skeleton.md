@@ -139,6 +139,6 @@ German search terms: Laden, lädt, Liste, Platzhalter, warten.
 ## Related
 
 - [Loading](https://platform-upstream.github.io/app-foundation/patterns/loading.md)
-- [EmptyState](https://platform-upstream.github.io/app-foundation/components/empty-state.md)
+- [Empty state](https://platform-upstream.github.io/app-foundation/components/empty-state.md)
 - [Stat band and figure](https://platform-upstream.github.io/app-foundation/components/stat-band.md)
 - [List](https://platform-upstream.github.io/app-foundation/components/list.md)

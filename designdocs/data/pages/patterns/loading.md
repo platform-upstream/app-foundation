@@ -137,7 +137,7 @@ while the save answers.
 
 - [Skeleton](https://platform-upstream.github.io/app-foundation/components/skeleton.md)
 - [Button](https://platform-upstream.github.io/app-foundation/components/button.md)
-- [Toasts](https://platform-upstream.github.io/app-foundation/components/toast.md)
+- [Toast](https://platform-upstream.github.io/app-foundation/components/toast.md)
 - [AI places](https://platform-upstream.github.io/app-foundation/components/ai.md)
 - [Empty states](https://platform-upstream.github.io/app-foundation/patterns/empty-states.md)
 - [Motion](https://platform-upstream.github.io/app-foundation/foundations/motion.md)

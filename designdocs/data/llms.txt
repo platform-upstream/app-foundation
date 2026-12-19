@@ -30,7 +30,7 @@ Common mistakes: a second filled button in a region; a full-width button on a de
 - [Icons](https://platform-upstream.github.io/app-foundation/foundations/icons.md): One outline icon set by name, sized and stroked by the slot it sits in, with a way to add an app's own glyphs
 - [Layout](https://platform-upstream.github.io/app-foundation/foundations/layout.md): Phone first at 390 × 844, breakpoints as tokens, a 20 px page margin, one centred content block on the desktop, columns of boxes and a fixed layer order
 - [Tokens](https://platform-upstream.github.io/app-foundation/foundations/tokens.md): Every look value is a CSS variable in four levels (brand, base, semantic, component)
-- [Brands](https://platform-upstream.github.io/app-foundation/foundations/brands.md): An app's look comes from a few brand keys in its brand file, presets written as data-ds-* attributes, dark keys, fonts and an optional /brand.json at run time
+- [Brands](https://platform-upstream.github.io/app-foundation/foundations/brands.md): An app's look comes from a few brand keys in its brand file, presets as data attributes, dark keys, fonts and an optional /brand.json at run time
 
 ## Components
 
@@ -65,14 +65,14 @@ Common mistakes: a second filled button in a region; a full-width button on a de
 - [Icon](https://platform-upstream.github.io/app-foundation/components/icon.md): A stroke icon by name, sized and coloured by the slot it stands in
 - [Icon chip and leads](https://platform-upstream.github.io/app-foundation/components/icon-chip.md): The mark in a row's lead column
 - [Status, stamp and badge](https://platform-upstream.github.io/app-foundation/components/status.md): Shows a state in its colour with words, a framed mark, or a count on an icon
-- [ContextMenu](https://platform-upstream.github.io/app-foundation/components/context-menu.md): A menu of actions for one entry, opened from a ⋯ button, long press or right click
-- [InfoTip](https://platform-upstream.github.io/app-foundation/components/info-tip.md): A small i button that opens a short explanation in a popover, instead of a sentence on the page
+- [Context menu](https://platform-upstream.github.io/app-foundation/components/context-menu.md): A menu of actions for one entry, opened from a ⋯ button, long press or right click
+- [Info tip](https://platform-upstream.github.io/app-foundation/components/info-tip.md): A small i button that opens a short explanation in a popover, instead of a sentence on the page
 - [Lightbox](https://platform-upstream.github.io/app-foundation/components/lightbox.md): Shows one picture large over the page in a modal dialog, with a caption and a close button
 - [Sheet](https://platform-upstream.github.io/app-foundation/components/sheet.md): A modal layer for a short task, choice or explanation, docked at the bottom on a phone
-- [Toasts](https://platform-upstream.github.io/app-foundation/components/toast.md): A short report at the bottom of the screen after an action, with an optional undo
+- [Toast](https://platform-upstream.github.io/app-foundation/components/toast.md): A short report at the bottom of the screen after an action, with an optional undo
 - [AI places](https://platform-upstream.github.io/app-foundation/components/ai.md): Shows where the AI works and what it found, and offers one suggestion to take or change
 - [Banner](https://platform-upstream.github.io/app-foundation/components/banner.md): A standing notice in the page about a state that lasts, with an icon by tone and an optional action
-- [EmptyState](https://platform-upstream.github.io/app-foundation/components/empty-state.md): Fills a list or page that has nothing to show, says why and offers the next step
+- [Empty state](https://platform-upstream.github.io/app-foundation/components/empty-state.md): Fills a list or page that has nothing to show, says why and offers the next step
 - [Skeleton](https://platform-upstream.github.io/app-foundation/components/skeleton.md): Grey shapes at the final size while content loads, so nothing moves when the data arrives
 - [Page layout](https://platform-upstream.github.io/app-foundation/components/page-layout.md): The page's columns
 - [Stage](https://platform-upstream.github.io/app-foundation/components/stage.md): A picture, map, plan or canvas that fills its box, with floating controls and an inspector

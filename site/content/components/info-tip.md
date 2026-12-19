@@ -1,5 +1,5 @@
 ---
-title: InfoTip
+title: Info tip
 group: Overlays
 summary: A small i button that opens a short explanation in a popover, instead of a sentence on the page.
 blurb: A short explanation behind an i button.

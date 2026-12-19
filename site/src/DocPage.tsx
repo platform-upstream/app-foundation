@@ -18,6 +18,18 @@ const SECTION_TITLE: Record<string, string> = { 'getting-started': 'Getting star
 function Html({ html, className }: { html: string; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useLinkCapture(ref);
+  // The copy buttons of the Markdown's code blocks (generated HTML, no React of their own)
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const on = (e: MouseEvent) => {
+      const btn = (e.target as Element).closest('[data-copy]');
+      const code = btn?.closest('.docs-codeblock')?.querySelector('pre')?.textContent;
+      if (code != null) void copyText(code, 'Code');
+    };
+    el.addEventListener('click', on);
+    return () => el.removeEventListener('click', on);
+  }, []);
   return <div ref={ref} className={className} dangerouslySetInnerHTML={{ __html: html.replaceAll('%BASE%', BASE) }} />;
 }
 
@@ -86,6 +98,111 @@ function useCapped(ref: RefObject<HTMLDivElement | null>, on: boolean) {
   return over;
 }
 
+/** The timing of the morph: the tokens' slow duration with the spatial curve (a linear() spring
+ *  read point by point; any other curve eases out). */
+function morphTiming(): { ms: number; ease: (t: number) => number } {
+  const cs = getComputedStyle(document.documentElement);
+  const raw = cs.getPropertyValue('--ds-duration-slow').trim();
+  const ms = (parseFloat(raw) * (/[^m]s$/.test(raw) ? 1000 : 1)) || 300;
+  const curve = cs.getPropertyValue('--ds-ease-spatial').trim();
+  const pts = /^linear\(([^%]*)\)$/.exec(curve)?.[1]?.split(',').map(Number).filter((n) => !Number.isNaN(n));
+  if (!pts || pts.length < 2) return { ms, ease: (t) => 1 - (1 - t) ** 3 };
+  return { ms, ease: (t) => { const x = Math.min(1, Math.max(0, t)) * (pts.length - 1); const i = Math.min(pts.length - 2, Math.floor(x)); return pts[i]! + (pts[i + 1]! - pts[i]!) * (x - i); } };
+}
+
+type Box = { x: number; y: number; w: number };
+/** The thing a view shows: the device, or the whole example. */
+const subjectOf = (layer: Element) => layer.querySelector('.docs-dev') ?? layer;
+
+/**
+ * The switch between Fit, iPhone, iPad and MacBook morphs: the view switched from stays over the
+ * new one for the morph (`leaving`), both zoom and move so their devices share one outline (Fit
+ * only zooms a little), the new one fades in over the old one, and the stage's height follows.
+ * The page scrolls along: the switch stays under the pointer, unless the new device's top would
+ * end under the header; then that top comes to rest 16 px under it. Reduced motion: the switch
+ * and the scroll at once. `deps`: later layout changes of the same switch (the wider margins, the
+ * pan cue), which measure again.
+ */
+function useViewMorph(fig: RefObject<HTMLElement | null>, preview: RefObject<HTMLDivElement | null>, view: View, setView: (v: View) => void, deps: unknown[]) {
+  const [leaving, setLeaving] = useState<View | null>(null);
+  const from = useRef<{ layer: DOMRect; subject: DOMRect; preview: DOMRect; anchor: number; start: number; s0: number } | null>(null);
+  const frame = useRef(0);
+  const clear = () => {
+    cancelAnimationFrame(frame.current);
+    const pv = preview.current;
+    if (!pv) return;
+    pv.style.removeProperty('block-size'); pv.style.removeProperty('max-block-size');
+    for (const l of pv.querySelectorAll<HTMLElement>(':scope > [data-layer]')) for (const k of ['transform', 'transform-origin', 'opacity', 'inset-inline-start', 'inset-block-start', 'inline-size']) l.style.removeProperty(k);
+  };
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+  const pick = (v: View) => {
+    const pv = preview.current;
+    const views = fig.current?.querySelector('.docs-example__views');
+    if (v === view || !pv || !views) { setView(v); return; }
+    clear();
+    const layer = pv.querySelector(':scope > [data-layer]:not([data-leaving])');
+    if (!layer) { setView(v); return; }
+    from.current = { layer: layer.getBoundingClientRect(), subject: subjectOf(layer).getBoundingClientRect(), preview: pv.getBoundingClientRect(), anchor: views.getBoundingClientRect().top, start: 0, s0: scrollY };
+    setLeaving(matchMedia('(prefers-reduced-motion: reduce)').matches ? null : view);
+    setView(v);
+  };
+  useIsoLayoutEffect(() => {
+    const f = from.current;
+    const pv = preview.current;
+    const views = fig.current?.querySelector('.docs-example__views');
+    const cur = pv?.querySelector<HTMLElement>(':scope > [data-layer]:not([data-leaving])');
+    if (!f || !pv || !views || !cur) return;
+    const old = pv.querySelector<HTMLElement>(':scope > [data-leaving]');
+    clear();
+    // The new view as it will stand (scrolled back to where the switch started from)
+    scrollTo({ top: f.s0, behavior: 'instant' });
+    const pr = pv.getBoundingClientRect();
+    const cr = cur.getBoundingClientRect();
+    const sr = subjectOf(cur).getBoundingClientRect();
+    const oldH = old ? f.preview.height : pr.height;
+    const newH = pr.height;
+    const header = document.querySelector('.docs-header')?.getBoundingClientRect().bottom ?? 0;
+    // Now: the switch where it was (the stage still at its old height); at the end: the switch
+    // still there, unless the device's top would be under the header
+    const s0 = views.getBoundingClientRect().top - (newH - oldH) - f.anchor;
+    let d = newH - oldH;
+    if (sr.top - s0 - d < header + 16) d = sr.top - s0 - header - 16;
+    const top0 = f.s0 + s0;
+    if (!old) { from.current = null; scrollTo({ top: top0 + d, behavior: 'instant' }); return; }
+    // The old view in its old place, in the preview's coordinates; the subjects' boxes
+    const left = f.layer.left - pr.left;
+    Object.assign(old.style, { insetInlineStart: `${left}px`, insetBlockStart: `${f.layer.top - f.preview.top}px`, inlineSize: `${f.layer.width}px` });
+    const o: Box = { x: f.subject.left - f.layer.left + left + f.subject.width / 2, y: f.subject.top - f.preview.top, w: f.subject.width };
+    const n: Box = { x: sr.left - pr.left + sr.width / 2, y: sr.top - pr.top, w: sr.width };
+    // Two devices share one outline; to and from Fit the views only zoom a little
+    const devices = old.classList.contains('docs-dev-stage') && cur.classList.contains('docs-dev-stage');
+    const r = devices ? n.w / o.w : 1;
+    const zoom = devices ? 1 : 0.97;
+    old.style.transformOrigin = `${o.x - left}px ${o.y - (f.layer.top - f.preview.top)}px`;
+    cur.style.transformOrigin = `${n.x - (cr.left - pr.left)}px ${n.y - (cr.top - pr.top)}px`;
+    const { ms, ease } = morphTiming();
+    if (!f.start) f.start = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, (now - f.start) / ms);
+      const p = ease(t);
+      const dx = devices ? n.x - o.x : 0, dy = devices ? n.y - o.y : 0;
+      old.style.transform = `translate(${dx * p}px, ${dy * p}px) scale(${devices ? 1 + (r - 1) * p : 1 + (zoom - 1) * t})`;
+      old.style.opacity = String(1 - Math.min(1, Math.max(0, (t - 0.25) / 0.45)));
+      cur.style.transform = `translate(${-dx * (1 - p)}px, ${-dy * (1 - p)}px) scale(${devices ? 1 / r + (1 - 1 / r) * p : zoom + (1 - zoom) * p})`;
+      cur.style.opacity = String(Math.min(1, t / 0.5));
+      pv.style.maxBlockSize = 'none';
+      pv.style.blockSize = `${oldH + (newH - oldH) * p}px`;
+      scrollTo({ top: top0 + d * p, behavior: 'instant' });
+      if (t < 1) { frame.current = requestAnimationFrame(step); return; }
+      clear();
+      from.current = null;
+      setLeaving(null);
+    };
+    step(performance.now());
+  }, [view, ...deps]);
+  return { leaving, pick };
+}
+
 /** `compact`: no caption (the hero, whose words stand in the page's lead above). `cap`: on a phone
  *  the stage stops at a height and fades, with a button to show all of it (the hero: the tabs stay
  *  near the top). */
@@ -99,25 +216,7 @@ export function Example({ data, Component, compact, cap }: { data: ExampleData; 
   const over = useCapped(preview, !!capped);
   const wide = useWideExample(fig, view);
   const [pans, setPans] = useState(false);
-  // The switch stays under the pointer: the page scrolls by what the stage above it grew or shrank
-  const anchor = useRef<number | null>(null);
-  const pick = (v: View) => {
-    anchor.current = fig.current?.querySelector('.docs-example__views')?.getBoundingClientRect().top ?? null;
-    setView(v);
-  };
-  // (again when the wider margins follow in a second render, and once more on the next frame)
-  useIsoLayoutEffect(() => {
-    const before = anchor.current;
-    const views = fig.current?.querySelector('.docs-example__views');
-    if (before == null || !views) return;
-    const keep = () => {
-      const diff = views.getBoundingClientRect().top - before;
-      if (Math.abs(diff) >= 1) scrollTo({ top: scrollY + diff, behavior: 'instant' });
-    };
-    keep();
-    const raf = requestAnimationFrame(() => { keep(); anchor.current = null; });
-    return () => cancelAnimationFrame(raf);
-  }, [view, wide]);
+  const { leaving, pick } = useViewMorph(fig, preview, view, setView, [wide, pans]);
   const wideStyle = wide ? ({ marginInlineStart: -wide.start, marginInlineEnd: -wide.end } as CSSProperties) : undefined;
   return (
     <figure className="docs-example" data-layout={data.layout} data-wide={wide ? '' : undefined} style={wideStyle} ref={fig} id={`example-${data.id.replace(/\//g, '-')}`} aria-label={compact ? data.title : undefined}>
@@ -127,11 +226,16 @@ export function Example({ data, Component, compact, cap }: { data: ExampleData; 
           {data.description && <span className="docs-example__desc"><Inline text={data.description} /></span>}
         </figcaption>
       )}
-      <div className="docs-preview" data-view={view} data-cap={capped ? '' : undefined} data-over={capped && over ? '' : undefined} ref={preview}>
-        {view === 'fit'
-          // A page shown inside the docs page: its title is an h3 (one h1 per document)
-          ? <div className="docs-preview__inner" lang="de"><HeadingLevel level={3}>{Component ? <Component /> : <p className="docs-muted">Example missing.</p>}</HeadingLevel></div>
-          : <div className="docs-dev-stage" key={view} {...(pans ? { tabIndex: 0, role: 'region', 'aria-label': `${data.title} on the ${DEVICES[view].label}, scrolls sideways` } : {})}><DeviceFrame example={data.id} device={view} title={data.title} size="readable" shell={view !== 'phone' && !/^(templates|shell)\//.test(data.id)} onPan={setPans} /></div>}
+      <div className="docs-preview" data-view={view} data-morph={leaving ? '' : undefined} data-cap={capped ? '' : undefined} data-over={capped && over ? '' : undefined} ref={preview}>
+        {/* The view switched from stays a moment over the new one (useViewMorph), hidden from all but the eye */}
+        {(leaving && leaving !== view ? [leaving, view] : [view]).map((v) => {
+          const live = v === view;
+          const gone = live ? {} : { 'data-leaving': '', 'aria-hidden': true, inert: true };
+          return v === 'fit'
+            // A page shown inside the docs page: its title is an h3 (one h1 per document)
+            ? <div key="fit" className="docs-preview__inner" lang="de" data-layer="" {...gone}><HeadingLevel level={3}>{Component ? <Component /> : <p className="docs-muted">Example missing.</p>}</HeadingLevel></div>
+            : <div key={v} className="docs-dev-stage" data-layer="" {...gone} {...(live && pans ? { tabIndex: 0, role: 'region', 'aria-label': `${data.title} on the ${DEVICES[v].label}, scrolls sideways` } : {})}><DeviceFrame example={data.id} device={v} title={data.title} size="readable" shell={v !== 'phone' && !/^(templates|shell)\//.test(data.id)} onPan={live ? setPans : undefined} /></div>;
+        })}
         {view !== 'fit' && pans && <p className="docs-dev-hint"><Icon name="chevL" />Swipe to see the whole {DEVICES[view].label}<Icon name="chevR" /></p>}
       </div>
       <div className="docs-example__bar">
@@ -274,6 +378,9 @@ function heroOf(page: PageData): string | null {
   const m = PLACEHOLDER.exec(intro);
   return m && m[1] === 'example' && m[2] && page.exampleData[m[2]] ? m[2] : null;
 }
+
+const RELEASE = /^v\d+-\d+-\d+$/;
+const SHOWN_RELEASES = 5;
 
 type TabId = 'usage' | 'playground' | 'accessibility' | 'anatomy' | 'props' | 'changes';
 const TAB_OF: Record<string, TabId> = { accessibility: 'accessibility', keyboard: 'accessibility', 'screen-readers': 'accessibility' };
@@ -516,7 +623,10 @@ export function DocPage() {
   const reveal = useCallback((id: TabId) => setTab(id), []);
   const hero = heroOf(page);
   const chunks = useMemo(() => splitAtH2(page.html), [page.html]);
-  const toc = isComponent ? (tabs.find((t) => t.id === tab)?.toc ?? []) : page.toc;
+  // A page of releases (the changelog) shows the last few; the earlier ones wait behind a disclosure
+  const earlierAt = isComponent ? -1 : chunks.findIndex((c, i) => c.id != null && RELEASE.test(c.id) && chunks.slice(0, i).filter((x) => x.id != null && RELEASE.test(x.id)).length >= SHOWN_RELEASES);
+  const earlierToc = earlierAt < 0 ? -1 : page.toc.findIndex((t) => t.id === chunks[earlierAt]!.id);
+  const toc = isComponent ? (tabs.find((t) => t.id === tab)?.toc ?? []) : earlierToc >= 0 ? [...page.toc.slice(0, earlierToc), { id: 'earlier-releases', title: 'Earlier releases' }] : page.toc;
   const at = useSpy(toc.map((t) => t.id), tab);
   const importBlock = page.importHtml && page.importCode ? <Code html={page.importHtml} code={page.importCode} label="Import" /> : null;
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -632,7 +742,13 @@ export function DocPage() {
                 <>
                   {intro && <Chunk page={page} html={intro.html} />}
                   {importBlock}
-                  {rest.map((c, i) => <Chunk key={`${c.id}-${i}`} page={page} html={c.html} />)}
+                  {(earlierAt < 0 ? rest : chunks.slice(1, earlierAt)).map((c, i) => <Chunk key={`${c.id}-${i}`} page={page} html={c.html} />)}
+                  {earlierAt >= 0 && (
+                    <details className="docs-earlier" id="earlier-releases">
+                      <summary><Icon name="chevR" className="docs-earlier__chev" />Earlier releases<span className="docs-earlier__n">{chunks.length - earlierAt}</span></summary>
+                      {chunks.slice(earlierAt).map((c, i) => <Chunk key={`${c.id}-${i}`} page={page} html={c.html} />)}
+                    </details>
+                  )}
                 </>
               );
             })()}

@@ -167,5 +167,5 @@ All releases: https://platform-upstream.github.io/app-foundation/getting-started
 - [Chips](https://platform-upstream.github.io/app-foundation/components/chips.md)
 - [List](https://platform-upstream.github.io/app-foundation/components/list.md)
 - [Field](https://platform-upstream.github.io/app-foundation/components/field.md)
-- [EmptyState](https://platform-upstream.github.io/app-foundation/components/empty-state.md)
+- [Empty state](https://platform-upstream.github.io/app-foundation/components/empty-state.md)
 - [Lists](https://platform-upstream.github.io/app-foundation/patterns/lists.md)

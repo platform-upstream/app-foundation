@@ -4,6 +4,7 @@
 // built from the tokens. Components can be filtered by name and jumped to by group.
 import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Icon, IconChip, Search } from '@ds/Design';
+import { useScrollEdges } from '@ds/scroll-edges';
 import { GROUP_ICON, groupId, meta, nav, SECTION_INFO, type NavPage } from './data';
 import { Link, useRouter } from './router';
 import { SectionChip } from './sections';
@@ -104,6 +105,9 @@ export function SectionPage({ id }: { id: string }) {
   const filterable = id === 'components' || id === 'patterns';
   const root = useRef<HTMLDivElement>(null);
   useThumbFit(root, `${id} ${shown.length}`);
+  // The group chips scroll sideways on a phone: the edge with more fades out
+  const jump = useRef<HTMLElement>(null);
+  useScrollEdges(jump);
   return (
     <div className="docs-section" data-section={id} ref={root}>
       <header className="docs-section__head">
@@ -117,7 +121,7 @@ export function SectionPage({ id }: { id: string }) {
           <div className="docs-section__tools">
             <Search value={query} onChange={setQuery} placeholder={`Filter ${pages.length} ${title.toLowerCase()}`} clearLabel="Clear" />
             {id === 'components' && !q && (
-              <nav className="docs-section__jump edge-fade" aria-label="Groups">
+              <nav className="docs-section__jump edge-fade" aria-label="Groups" ref={jump}>
                 {groups.map((g) => g && <a key={g} href={`#${groupId(g)}`} className="docs-jump"><Icon name={GROUP_ICON[g] ?? 'grid'} />{g}<span className="docs-jump__n">{pages.filter((p) => p.group === g).length}</span></a>)}
               </nav>
             )}

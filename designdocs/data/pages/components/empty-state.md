@@ -1,4 +1,4 @@
-# EmptyState
+# Empty state
 
 > Fills a list or page that has nothing to show, says why and offers the next step.
 

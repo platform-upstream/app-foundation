@@ -81,7 +81,7 @@ export default function Example() {
 
 ## Related
 
-- [EmptyState](https://platform-upstream.github.io/app-foundation/components/empty-state.md)
+- [Empty state](https://platform-upstream.github.io/app-foundation/components/empty-state.md)
 - [Lists](https://platform-upstream.github.io/app-foundation/patterns/lists.md)
 - [Loading](https://platform-upstream.github.io/app-foundation/patterns/loading.md)
 - [Language](https://platform-upstream.github.io/app-foundation/content/language.md)

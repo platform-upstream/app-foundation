@@ -1,5 +1,5 @@
 // title: Bookings as a table
-// description: Fixed column widths from the tokens, the amount right aligned; Kategorie and Konto step aside on a narrow table (drop).
+// description: Fixed column widths from the tokens, the amount right aligned; Konto, Kategorie and Datum step aside on a narrow table (drop), so the amount stays in view.
 import { Amount, Table } from '@ds/Design';
 import { toast } from '@ds/toast';
 
@@ -20,7 +20,7 @@ export default function Example() {
       rowKey={(r) => r.id}
       onRow={(r) => toast(r.title)}
       columns={[
-        { id: 'day', head: 'Datum', width: 'date', cell: (r) => r.day },
+        { id: 'day', head: 'Datum', width: 'date', drop: 2, cell: (r) => r.day },
         { id: 'title', head: 'Buchung', wrap: true, cell: (r) => r.title },
         { id: 'cat', head: 'Kategorie', width: 'medium', drop: 2, cell: (r) => r.cat },
         { id: 'account', head: 'Konto', width: 'short', drop: 1, cell: (r) => r.account },

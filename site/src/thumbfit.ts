@@ -3,7 +3,8 @@
 // scale of at least --fit-min (0.75), so its text stays readable: small content is scaled up and
 // centred, content that does not fit is cropped rather than shrunk (it starts at the inset and
 // fades out at the stage's edge). Only the preview's own box and transform change, so nothing
-// shifts the page.
+// shifts the page; with scripts on, a preview shows once it is fitted (data-fit), so its content
+// does not jump from the prerendered size to the fitted one.
 import { useEffect, type RefObject } from 'react';
 
 /** The free edge around a preview, in stage pixels. */
@@ -81,7 +82,7 @@ function fit(thumb: HTMLElement) {
     return { t, l: e.l - t.left, top: e.t - t.top, cw: e.r - e.l, ch: e.b - e.t, cut: e.cut || (!!page && page.width > t.width + 1) };
   };
   let m = measure(min);
-  if (!Number.isFinite(m.cw)) { thumb.style.transform = ''; thumb.style.transition = ''; return; }
+  if (!Number.isFinite(m.cw)) { thumb.style.transform = ''; thumb.style.transition = ''; thumb.dataset.fit = ''; return; }
   // As large as fits, never under the floor (what does not fit is cropped). A larger scale lays
   // out narrower, so measure again (text may wrap, a minimum width may grow the content)
   let s = min;

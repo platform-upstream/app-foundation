@@ -1,4 +1,4 @@
-# InfoTip
+# Info tip
 
 > A small i button that opens a short explanation in a popover, instead of a sentence on the page.
 
@@ -143,4 +143,4 @@ All releases: https://platform-upstream.github.io/app-foundation/getting-started
 - [Section head](https://platform-upstream.github.io/app-foundation/components/section-head.md)
 - [Sheet](https://platform-upstream.github.io/app-foundation/components/sheet.md)
 - [Field](https://platform-upstream.github.io/app-foundation/components/field.md)
-- [ContextMenu](https://platform-upstream.github.io/app-foundation/components/context-menu.md)
+- [Context menu](https://platform-upstream.github.io/app-foundation/components/context-menu.md)

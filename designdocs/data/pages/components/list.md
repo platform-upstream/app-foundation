@@ -24,7 +24,7 @@ export default function Example() {
   return (
     <Group label="Rechnungen">
       <Row
-        title="Stromrechnung Dezember"
+        title="Strom Dezember"
         subtitle={['EW Nord', '4. Jan.']}
         lead={<IconChip icon="zap" color={3} />}
         value={<Amount value={-142.3} unit="CHF" />}
@@ -41,12 +41,12 @@ export default function Example() {
         onClick={() => toast('Internet')}
       />
       <Row
-        title="Gutschrift Nebenkosten"
-        subtitle="Projekt Nord"
-        lead={<IconChip icon="receipt" color={1} />}
+        title="Bonus"
+        subtitle="Acme AG"
+        lead={<IconChip icon="wallet" color={1} />}
         value={<Amount value={64.2} unit="CHF" tone="positive" signed />}
         meta="gestern"
-        onClick={() => toast('Gutschrift')}
+        onClick={() => toast('Bonus')}
       />
       <Row title="Alle 24 Rechnungen" more onClick={() => toast('Alle Rechnungen')} />
     </Group>

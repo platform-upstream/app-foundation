@@ -1,6 +1,6 @@
 ---
 title: Brands
-summary: An app's look comes from a few brand keys in its brand file, presets written as data-ds-* attributes, dark keys, fonts and an optional /brand.json at run time.
+summary: An app's look comes from a few brand keys in its brand file, presets as data attributes, dark keys, fonts and an optional /brand.json at run time.
 blurb: An app's look from a few brand keys.
 order: 10
 related: [foundations/tokens, foundations/colour, foundations/shape, foundations/elevation, getting-started/apps]

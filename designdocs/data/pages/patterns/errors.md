@@ -153,8 +153,8 @@ export default function Example() {
 ## Related
 
 - [Banner](https://platform-upstream.github.io/app-foundation/components/banner.md)
-- [Toasts](https://platform-upstream.github.io/app-foundation/components/toast.md)
-- [EmptyState](https://platform-upstream.github.io/app-foundation/components/empty-state.md)
+- [Toast](https://platform-upstream.github.io/app-foundation/components/toast.md)
+- [Empty state](https://platform-upstream.github.io/app-foundation/components/empty-state.md)
 - [Loading](https://platform-upstream.github.io/app-foundation/patterns/loading.md)
 - [Validation](https://platform-upstream.github.io/app-foundation/patterns/validation.md)
 - [Language](https://platform-upstream.github.io/app-foundation/content/language.md)

@@ -244,6 +244,14 @@ li[data-half] .docs-vspace__sq { background: color-mix(in srgb, #d6336c 55%, tra
 .docs-vred__line { position: absolute; background: rgb(47 125 79 / 0.1); border-inline-start: 2px solid #2f7d4f; }
 .docs-vred__canvas:has(.docs-vred__page--type) { padding-inline-start: 64px; }
 .docs-vred__page--type .ds-largetitle { padding-inline-start: 0; }
+/* Below 360 the scene takes the window's full width and the gutters for the pills shrink, so a
+   row keeps room for its title (a word never breaks inside) */
+@media (max-width: 359.98px) {
+  .docs-vred__canvas { margin-inline: calc(-1 * var(--ds-page-margin)); padding-inline: 32px var(--ds-space-8); border-radius: 0; box-shadow: 0 var(--ds-border-box) 0 var(--ds-color-line-box), 0 calc(-1 * var(--ds-border-box)) 0 var(--ds-color-line-box); }
+  .docs-vred__canvas:has(.docs-vred__page--type) { padding-inline-start: 48px; }
+  .docs-vred__page { margin-inline: calc(-1 * var(--ds-space-24)) calc(-1 * var(--ds-space-8)); }
+  .docs-vred__page--type { margin-inline-start: calc(-1 * var(--ds-space-8)); }
+}
 .docs-vtype { display: grid; gap: var(--ds-space-16); padding: var(--ds-space-16); border-radius: var(--ds-radius-surface); background: var(--ds-color-bg-surface); box-shadow: 0 0 0 var(--ds-border-box) var(--ds-color-line-box); }
 @media (min-width: 900px) { .docs-vtype { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); align-items: start; } }
 .docs-vtype__dot { fill: var(--ds-color-indicator); stroke: var(--ds-color-bg-surface); stroke-width: 2; }
@@ -356,6 +364,14 @@ li[data-half] .docs-vspace__sq { background: color-mix(in srgb, #d6336c 55%, tra
   .docs-vgallery__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ds-space-4); }
   .docs-vgallery__grid button { min-block-size: 68px; padding-inline: 2px; }
   .docs-vgallery__grid button span { font-size: var(--ds-type-14); letter-spacing: -0.01em; }
+}
+/* Below 360 three tiles a row: every name fits on its line */
+@media (max-width: 359.98px) { .docs-vgallery__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* A finger gets a full target: the category chips grow, a token name keeps its line but takes
+   44 px of the row to its tap (padding out, margin back in) */
+@media (pointer: coarse) {
+  .docs-vgallery__cat { min-block-size: 44px; }
+  .docs-token.docs-vtoken.docs-vtoken { padding-block: 11px; margin-block: -11px; }
 }
 
 /* ------------------------------------------------------------------ screens and margins */

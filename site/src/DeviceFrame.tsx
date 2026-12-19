@@ -53,7 +53,10 @@ export function DeviceFrame({ example, device, title, message, size = 'fit', she
     if (!el) return;
     const stage = el.parentElement;
     const measure = () => {
-      const scale = el.clientWidth / bw;
+      // The box's own width (not its rect: the switch's morph scales the stage), snapped so the
+      // device's drawn width is whole pixels (even edges; never under the floor by a rounding)
+      const w = parseFloat(getComputedStyle(el).inlineSize) || el.clientWidth;
+      const scale = w ? Math.ceil(w - 0.01) / bw : 0;
       const crop = size === 'readable' && scale ? Math.max(0, Math.round(bh - el.clientHeight / scale)) : 0;
       setFit((f) => (Math.abs(f.scale - scale) < 1e-4 && f.crop === crop ? f : { scale, crop }));
       if (size === 'readable' && stage) {

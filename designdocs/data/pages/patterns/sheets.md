@@ -115,7 +115,7 @@ undo is possible, skip the confirm and offer undo in the toast.
 ## Related
 
 - [Sheet](https://platform-upstream.github.io/app-foundation/components/sheet.md)
-- [ContextMenu](https://platform-upstream.github.io/app-foundation/components/context-menu.md)
+- [Context menu](https://platform-upstream.github.io/app-foundation/components/context-menu.md)
 - [Select](https://platform-upstream.github.io/app-foundation/components/select.md)
 - [Forms](https://platform-upstream.github.io/app-foundation/patterns/forms.md)
 - [Layout](https://platform-upstream.github.io/app-foundation/foundations/layout.md)

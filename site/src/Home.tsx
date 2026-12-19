@@ -171,7 +171,7 @@ export function Home() {
         <div className="docs-hero__text">
           <Link to="getting-started/changelog/" className="docs-hero__badge"><span className="docs-hero__badge-tag">{meta.version.release}</span>What’s new<Icon name="arrowRight" /></Link>
           <h1 id="home-title" tabIndex={-1}>One design language. <span className="docs-hero__accent">Every app its own.</span></h1>
-          <p className="docs-lead">{count('components')} React components, {meta.tokens} tokens and the rules for small, German‑language apps on the phone. Each app keeps its brand.</p>
+          <p className="docs-lead">React components, tokens and the rules for small, German‑language apps on the phone. Each app keeps its brand.</p>
           <div className="docs-hero__actions">
             <Link to="components/" className="ds-btn ds-btn--primary docs-hero__cta"><Icon name="grid" /><span><span className="docs-hero__more">Browse </span>components</span></Link>
             <Link to="getting-started/apps/" className="ds-btn ds-btn--secondary docs-hero__cta"><Icon name="rocket" />Get started</Link>

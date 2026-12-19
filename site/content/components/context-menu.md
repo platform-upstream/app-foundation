@@ -1,5 +1,5 @@
 ---
-title: ContextMenu
+title: Context menu
 group: Overlays
 summary: A menu of actions for one entry, opened from a ⋯ button, long press or right click.
 blurb: A menu of actions for one entry.

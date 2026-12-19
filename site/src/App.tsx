@@ -187,9 +187,21 @@ export function App() {
   const [search, setSearch] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [mac, setMac] = useState(true);
+  // The search gives the focus back to what had it, else to the header's search button (the field
+  // inside has it while open)
+  const searchFrom = useRef<HTMLElement | null>(null);
+  const searchOpen = useRef(false);
+  searchOpen.current = search;
+  const openSearch = () => {
+    const a = document.activeElement;
+    searchFrom.current = a instanceof HTMLElement && a !== document.body && !a.closest('dialog') ? a : document.querySelector<HTMLElement>('.docs-search-btn');
+    setSearch(true);
+  };
+  const openRef = useRef(openSearch);
+  openRef.current = openSearch;
   useEffect(() => {
     setMac(isApplePlatform());
-    const handler = createShortcutHandler({ primary: { k: () => { setSearch((s) => !s); return true; } }, primaryInDialog: true, keys: { '/': () => { setSearch(true); return true; } } });
+    const handler = createShortcutHandler({ primary: { k: () => { if (searchOpen.current) setSearch(false); else openRef.current(); return true; } }, primaryInDialog: true, keys: { '/': () => { if (!searchOpen.current) openRef.current(); return true; } } });
     const on = (e: KeyboardEvent) => { if (handler(e)) e.preventDefault(); };
     addEventListener('keydown', on);
     return () => removeEventListener('keydown', on);
@@ -240,7 +252,7 @@ export function App() {
           </Link>
           <Link to="getting-started/changelog/" className="docs-version" title={`Built from ${meta.version.describe}`}>{meta.version.release}</Link>
         </div>
-        <button type="button" className="docs-search-btn" onClick={() => setSearch(true)} aria-keyshortcuts={mac ? 'Meta+K' : 'Control+K'}>
+        <button type="button" className="docs-search-btn" onClick={openSearch} aria-keyshortcuts={mac ? 'Meta+K' : 'Control+K'}>
           <Icon name="search" />
           <span className="docs-search-btn__text">Search</span>
           <kbd aria-hidden="true">{mac ? '⌘' : 'Ctrl'} K</kbd>
@@ -257,8 +269,8 @@ export function App() {
         </aside>
         <main id="main" className="docs-main">{body}</main>
       </div>
-      <MenuSheet open={menu} onClose={() => setMenu(false)} current={route.slug} onSearch={(q) => { setSearchQuery(q ?? ''); setSearch(true); }} brand={brand} setBrand={setBrand} theme={theme} setTheme={setTheme} />
-      <SearchSheet open={search} initialQuery={searchQuery} onClose={() => { setSearch(false); setSearchQuery(''); }} />
+      <MenuSheet open={menu} onClose={() => setMenu(false)} current={route.slug} onSearch={(q) => { setSearchQuery(q ?? ''); openSearch(); }} brand={brand} setBrand={setBrand} theme={theme} setTheme={setTheme} />
+      <SearchSheet open={search} initialQuery={searchQuery} returnFocus={searchFrom} onClose={() => { setSearch(false); setSearchQuery(''); }} />
       <Toasts label="Notifications" />
     </div>
     </PrefsContext.Provider>

@@ -76,7 +76,8 @@ export async function loadPage(slug: string): Promise<Loaded> {
     out.thumbs = await loadThumbs('home');
     return out;
   }
-  if (SECTION_INFO[slug] && nav.pages.some((p) => p.section === slug)) {
+  // A section with one page (accessibility) has no overview: its slug is that page
+  if (sectionSlugs().includes(slug)) {
     out.section = slug;
     out.thumbs = await loadThumbs(slug);
     return out;

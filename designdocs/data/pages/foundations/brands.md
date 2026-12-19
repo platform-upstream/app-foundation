@@ -1,6 +1,6 @@
 # Brands
 
-> An app's look comes from a few brand keys in its brand file, presets written as data-ds-* attributes, dark keys, fonts and an optional /brand.json at run time.
+> An app's look comes from a few brand keys in its brand file, presets as data attributes, dark keys, fonts and an optional /brand.json at run time.
 
 Source: https://platform-upstream.github.io/app-foundation/foundations/brands/
 

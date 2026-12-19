@@ -186,6 +186,6 @@ All releases: https://platform-upstream.github.io/app-foundation/getting-started
 ## Related
 
 - [List](https://platform-upstream.github.io/app-foundation/components/list.md)
-- [InfoTip](https://platform-upstream.github.io/app-foundation/components/info-tip.md)
+- [Info tip](https://platform-upstream.github.io/app-foundation/components/info-tip.md)
 - [Sheet](https://platform-upstream.github.io/app-foundation/components/sheet.md)
 - [Key-value](https://platform-upstream.github.io/app-foundation/components/key-value.md)

@@ -240,6 +240,7 @@ const highlight = (code, lang) => {
 const decode = (s) => s.replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 const slugify = (s) => decode(s.toLowerCase().replace(/<[^>]+>/g, '')).replace(/[`'’"]/g, '').replace(/[^a-z0-9äöü]+/g, '-').replace(/^-|-$/g, '');
 
+const COPY_SVG = '<svg class="ds-i" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
 function renderMarkdown(md) {
   const toc = [];
   const marked = new Marked({
@@ -249,7 +250,11 @@ function renderMarkdown(md) {
       // pieces may wrap only after a slash, dot, comma, pipe or tag end
       codespan({ text }) { return `<code>${codePieces(text)}</code>`; },
       // Code scrolls sideways (a wrapped command would break after its "-" flags), with shadows at the cut edge
-      code({ text, lang }) { return `<div class="docs-code">${highlight(text, lang ?? '').replace('<pre', '<pre tabindex="0"')}</div>`; },
+      // Every block gets a copy button (DocPage's Html copies the block's text)
+      code({ text, lang }) {
+        const block = `<div class="docs-code">${highlight(text, lang ?? '').replace('<pre', '<pre tabindex="0"')}</div>`;
+        return `<div class="docs-codeblock">${block}<button type="button" class="ds-iconbtn ds-iconbtn--sm docs-copy" data-copy="" aria-label="Copy code" title="Copy code">${COPY_SVG}</button></div>`;
+      },
       heading({ tokens: t, depth }) {
         const html = this.parser.parseInline(t);
         const id = slugify(html);

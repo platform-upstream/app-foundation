@@ -265,6 +265,6 @@ All releases: https://platform-upstream.github.io/app-foundation/getting-started
 
 - [Sheets](https://platform-upstream.github.io/app-foundation/patterns/sheets.md)
 - [Select](https://platform-upstream.github.io/app-foundation/components/select.md)
-- [ContextMenu](https://platform-upstream.github.io/app-foundation/components/context-menu.md)
+- [Context menu](https://platform-upstream.github.io/app-foundation/components/context-menu.md)
 - [Lightbox](https://platform-upstream.github.io/app-foundation/components/lightbox.md)
 - [Button](https://platform-upstream.github.io/app-foundation/components/button.md)

@@ -1,5 +1,5 @@
 ---
-title: EmptyState
+title: Empty state
 group: Feedback
 summary: Fills a list or page that has nothing to show, says why and offers the next step.
 blurb: Says why nothing is here and what is next.

@@ -29,8 +29,25 @@ export function scrollToHash(hash: string) {
   // A target in a closed tab of the page: the page opens that tab first (DocPage listens)
   const panel = el.closest<HTMLElement>('[data-docs-panel]');
   if (panel?.hidden) flushSync(() => { panel.dispatchEvent(new CustomEvent('docs-reveal', { bubbles: true })); });
+  // A target in a closed disclosure (the changelog's earlier releases) opens it
+  const details = el.closest('details');
+  if (details && !details.open) details.open = true;
   el.scrollIntoView({ block: 'start' });
   return true;
+}
+
+let fadeTimer: ReturnType<typeof setTimeout> | undefined;
+const canTransition = () => !matchMedia('(prefers-reduced-motion: reduce)').matches && document.visibilityState === 'visible';
+/** WebKit (Safari, every browser on iOS): its view transitions stall the page change (snapshots). */
+const webkit = () => /AppleWebKit/.test(navigator.userAgent) && !/Chrome\/|Chromium\//.test(navigator.userAgent);
+
+/** Waits until an open sheet has slid out (at most 400 ms); its close starts in the same click. */
+async function sheetsClosed() {
+  if (!document.querySelector('dialog.ds-sheet[open]')) return;
+  await new Promise<void>((ok) => { requestAnimationFrame(() => ok()); });
+  const leaving = [...document.querySelectorAll<HTMLDialogElement>('dialog.ds-sheet[open][data-closing]')].flatMap((d) => d.getAnimations());
+  if (!leaving.length) return;
+  await Promise.race([Promise.allSettled(leaving.map((a) => a.finished)), new Promise((ok) => { setTimeout(ok, 400); })]);
 }
 
 export function RouterProvider({ initial, loaded: initialLoaded, children }: { initial: Route; loaded: Loaded; children: ReactNode }) {
@@ -47,8 +64,15 @@ export function RouterProvider({ initial, loaded: initialLoaded, children }: { i
       if (!scrollToHash(route.hash) && !route.hash) window.scrollTo(0, 0);
       return;
     }
+    const motion = canTransition();
+    const loading = loadPage(route.slug);
+    // A sheet the link was in (the menu, the search) leaves first: a view transition would show it
+    // sliding out under the fading page
+    const transition = motion && !webkit() && 'startViewTransition' in document;
+    if (transition) await sheetsClosed();
+    if (n !== seq.current) return;
     setPending(true);
-    const loaded = await loadPage(route.slug);
+    const loaded = await loading;
     if (n !== seq.current) return;
     if (push) {
       history.replaceState({ ...(history.state ?? {}), y: window.scrollY }, '');
@@ -71,10 +95,22 @@ export function RouterProvider({ initial, loaded: initialLoaded, children }: { i
       }
     };
     const vt = (document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } }).startViewTransition;
-    if (vt && !matchMedia('(prefers-reduced-motion: reduce)').matches && document.visibilityState === 'visible') {
-      document.documentElement.dataset.nav = push ? 'forward' : 'back';
+    const root = document.documentElement;
+    // Without a transition a sheet still sliding out is gone at once (its focus return comes
+    // before the page's)
+    if (!transition) for (const d of document.querySelectorAll<HTMLDialogElement>('dialog.ds-sheet[open][data-closing]')) for (const a of d.getAnimations()) a.finish();
+    if (vt && transition) {
+      root.dataset.nav = push ? 'forward' : 'back';
       const t = vt.call(document, () => { flushSync(apply); after(); });
-      void t.finished.finally(() => { delete document.documentElement.dataset.nav; });
+      void t.finished.finally(() => { delete root.dataset.nav; });
+    } else if (motion && push) {
+      // Safari: no view transition (it holds the page for a moment while it takes the snapshots);
+      // the new page fades in (CSS, opacity only)
+      flushSync(apply);
+      root.dataset.nav = 'fade';
+      clearTimeout(fadeTimer);
+      fadeTimer = setTimeout(() => { if (root.dataset.nav === 'fade') delete root.dataset.nav; }, 400);
+      requestAnimationFrame(after);
     } else { apply(); requestAnimationFrame(after); }
   }, [state.route.slug, state.route.search]);
 

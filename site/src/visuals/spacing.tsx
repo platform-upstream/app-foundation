@@ -2,7 +2,7 @@
 // redline scene renders the module's own components, measures them in the browser after the
 // first paint (so it shows what this device and pointer get) and draws the distances over them;
 // the legend under it names each token with its value from tokens.css.
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Amount, Button, Chip, Field, Group, IconButton, IconChip, Row, SectionHead, SwitchButton, TextAction } from '@ds/Design';
 import { HeadButton, LargeTitle } from '@ds/DesignShell';
 import type { TokenData, TokenEntry } from '../data';
@@ -200,9 +200,12 @@ function TargetScene() {
 }
 
 
-function TypeScene() {
+function TypeScene({ data }: { data: TokenData }) {
+  // The large title fits a share of the screen (cqi): measured against this narrow box it would
+  // show less than an app on this window gets, so the scene takes the share of the window instead
+  const fit = tokenOf(data, '--ds-largetitle-fit')?.raw.replace(/cqi\b/, 'vw');
   return (
-    <div className="docs-vred__page docs-vred__page--type">
+    <div className="docs-vred__page docs-vred__page--type" style={fit ? ({ '--ds-largetitle-fit': fit } as CSSProperties) : undefined}>
       <LargeTitle title="Übersicht" subtitle="Dezember 2026" />
       <SectionHead title="Bald fällig" count={2} />
       <Group label="Bald fällig">
@@ -212,7 +215,7 @@ function TypeScene() {
   );
 }
 
-const NODES: Record<string, () => ReactNode> = { type: TypeScene, row: RowScene, section: SectionScene, field: FieldScene, head: HeadScene, targets: TargetScene };
+const NODES: Record<string, (p: { data: TokenData }) => ReactNode> = { type: TypeScene, row: RowScene, section: SectionScene, field: FieldScene, head: HeadScene, targets: TargetScene };
 /** The measures of each scene (src/visuals/redlines.json, also read by the Markdown twins). */
 const SCENES = redlines as unknown as Record<string, { specs: Spec[]; label: string; take: string; wide?: boolean }>;
 
@@ -220,7 +223,7 @@ export function RedlineScene({ data, scene }: { data: TokenData; scene: string }
   const s = SCENES[scene];
   if (!s) return <p className="docs-muted">No scene {scene}.</p>;
   const Node = NODES[scene]!;
-  return <Fig take={s.take}><Redline data={data} specs={s.specs} label={s.label} wide={s.wide}><Node /></Redline></Fig>;
+  return <Fig take={s.take}><Redline data={data} specs={s.specs} label={s.label} wide={s.wide}><Node data={data} /></Redline></Fig>;
 }
 
 // ------------------------------------------------------------------ the scale

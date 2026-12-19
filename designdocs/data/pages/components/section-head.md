@@ -251,7 +251,7 @@ All releases: https://platform-upstream.github.io/app-foundation/getting-started
 ## Related
 
 - [List](https://platform-upstream.github.io/app-foundation/components/list.md)
-- [InfoTip](https://platform-upstream.github.io/app-foundation/components/info-tip.md)
+- [Info tip](https://platform-upstream.github.io/app-foundation/components/info-tip.md)
 - [Status, stamp and badge](https://platform-upstream.github.io/app-foundation/components/status.md)
 - [Amount and trend](https://platform-upstream.github.io/app-foundation/components/amount.md)
 - [Lists](https://platform-upstream.github.io/app-foundation/patterns/lists.md)

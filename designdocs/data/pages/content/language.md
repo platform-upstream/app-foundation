@@ -110,6 +110,6 @@ export default function Example() {
 
 - [Numbers](https://platform-upstream.github.io/app-foundation/content/numbers.md)
 - [Button](https://platform-upstream.github.io/app-foundation/components/button.md)
-- [InfoTip](https://platform-upstream.github.io/app-foundation/components/info-tip.md)
-- [Toasts](https://platform-upstream.github.io/app-foundation/components/toast.md)
+- [Info tip](https://platform-upstream.github.io/app-foundation/components/info-tip.md)
+- [Toast](https://platform-upstream.github.io/app-foundation/components/toast.md)
 - [Empty states](https://platform-upstream.github.io/app-foundation/patterns/empty-states.md)

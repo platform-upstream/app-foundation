@@ -123,7 +123,7 @@ export default function Example() {
 
 ## Related
 
-- [Toasts](https://platform-upstream.github.io/app-foundation/components/toast.md)
+- [Toast](https://platform-upstream.github.io/app-foundation/components/toast.md)
 - [Sheet](https://platform-upstream.github.io/app-foundation/components/sheet.md)
 - [Button](https://platform-upstream.github.io/app-foundation/components/button.md)
 - [Sheets](https://platform-upstream.github.io/app-foundation/patterns/sheets.md)

@@ -14,7 +14,7 @@ import { Table } from './foundation/Design.js';
 desktop. Column widths come from tokens, so two tables of one kind line up; the head stays in
 view while the page scrolls, and a table wider than its box scrolls sideways inside it.
 
-**Example: Bookings as a table.** Fixed column widths from the tokens, the amount right aligned; Kategorie and Konto step aside on a narrow table (drop).
+**Example: Bookings as a table.** Fixed column widths from the tokens, the amount right aligned; Konto, Kategorie and Datum step aside on a narrow table (drop), so the amount stays in view.
 
 ```tsx
 import { Amount, Table } from './foundation/Design.js';
@@ -37,7 +37,7 @@ export default function Example() {
       rowKey={(r) => r.id}
       onRow={(r) => toast(r.title)}
       columns={[
-        { id: 'day', head: 'Datum', width: 'date', cell: (r) => r.day },
+        { id: 'day', head: 'Datum', width: 'date', drop: 2, cell: (r) => r.day },
         { id: 'title', head: 'Buchung', wrap: true, cell: (r) => r.title },
         { id: 'cat', head: 'Kategorie', width: 'medium', drop: 2, cell: (r) => r.cat },
         { id: 'account', head: 'Konto', width: 'short', drop: 1, cell: (r) => r.account },

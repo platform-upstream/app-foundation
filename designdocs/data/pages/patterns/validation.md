@@ -170,6 +170,6 @@ server's text or status code (Patterns, Errors).
 
 - [Forms](https://platform-upstream.github.io/app-foundation/patterns/forms.md)
 - [Field](https://platform-upstream.github.io/app-foundation/components/field.md)
-- [Toasts](https://platform-upstream.github.io/app-foundation/components/toast.md)
+- [Toast](https://platform-upstream.github.io/app-foundation/components/toast.md)
 - [Errors](https://platform-upstream.github.io/app-foundation/patterns/errors.md)
 - [Language](https://platform-upstream.github.io/app-foundation/content/language.md)
