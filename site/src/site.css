@@ -389,6 +389,11 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 .docs-mcp__panel { padding-block-start: var(--ds-space-8); }
 .docs-mcp__panel > p, .docs-mcp__panel > div > p { margin: var(--ds-space-12) 0 var(--ds-space-8); line-height: 1.55; }
 .docs-mcp__panel pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.docs-mcp__run { margin-block-end: var(--ds-space-12); }
+.docs-mcp__download { margin-block-end: var(--ds-space-16); }
+.docs-mcp__download > p, .docs-mcp__download > div > p { margin: var(--ds-space-12) 0 var(--ds-space-8); line-height: 1.55; }
+.docs-mcp__download pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.docs-mcp__files { margin: 0; padding-inline-start: var(--ds-space-20); line-height: 1.7; }
 /* The example frame (/frame/): one example in its own document */
 .docs-frame { min-block-size: 100dvh; padding: var(--ds-space-24) var(--ds-space-16); background: var(--ds-color-bg-page); }
 /* Viewport switch: the example in a device-wide frame, scaled to the column */

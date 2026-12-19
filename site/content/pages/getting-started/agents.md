@@ -52,7 +52,9 @@ go run github.com/platform-upstream/app-foundation/cmd/design-mcp@<version in th
 
 <!-- widget: mcp-setup -->
 
-Replace `latest` with the app's pinned version, so the answers match the installed files.
+Replace `latest` with the app's pinned version, so the answers match the installed files. Without
+Go, the prebuilt binary of the same release (`releases/download/<version>/`) does the same as
+`go run …`.
 
 | Tool | What it returns |
 |---|---|

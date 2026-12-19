@@ -26,7 +26,7 @@ import { readIcons } from './lib/icons.mjs';
 import { parseFrontMatter, loadPages, loadExamples, screensOf, rulesOf, pairsOf, examplesOf, widgetsOf, SECTIONS, COMPONENT_GROUPS } from './lib/content.mjs';
 import { widgetMarkdown } from './lib/widgets.mjs';
 import { agentsSnippet, llmsTxt } from './lib/agents.mjs';
-import { mcpClients } from './lib/mcp-clients.mjs';
+import { mcpData } from './lib/mcp-clients.mjs';
 import { readRules, tokensOfClass } from './lib/anatomy.mjs';
 import { readChangelog, changelogMarkdown, changesOf, lastChanged, compareVersions } from './lib/changelog.mjs';
 
@@ -481,7 +481,7 @@ for (const p of sitePages) {
 writeJson('nav.json', { nav, sections: SECTIONS, groups: COMPONENT_GROUPS, pages: sitePages.map((p) => ({ slug: p.slug, title: p.title, summary: p.summary, section: p.section, group: p.group, components: p.components })) });
 writeJson('tokens.json', { ...tokens, brands: BRANDS });
 writeJson('icons.json', icons);
-writeJson('mcp.json', mcpClients());
+writeJson('mcp.json', mcpData());
 writeJson('search.json', { entries: search, synonyms });
 // The site's version: the release it was built after and the commit (git, at build time only; the
 // committed data stays free of it so gen --check does not depend on the clone)

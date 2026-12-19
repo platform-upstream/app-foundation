@@ -197,7 +197,35 @@ Windsurf, Devin and most other clients read the same `mcpServers` shape from the
 }
 ```
 
-Replace `latest` with the app's pinned version, so the answers match the installed files.
+**Prebuilt binary (no Go).** Every release carries the server for macOS, Linux and Windows:
+
+[design-mcp-darwin-arm64](https://github.com/platform-upstream/app-foundation/releases/latest/download/design-mcp-darwin-arm64) (macOS, Apple silicon), [design-mcp-darwin-amd64](https://github.com/platform-upstream/app-foundation/releases/latest/download/design-mcp-darwin-amd64) (macOS, Intel), [design-mcp-linux-amd64](https://github.com/platform-upstream/app-foundation/releases/latest/download/design-mcp-linux-amd64) (Linux x86-64), [design-mcp-linux-arm64](https://github.com/platform-upstream/app-foundation/releases/latest/download/design-mcp-linux-arm64) (Linux ARM64), [design-mcp-windows-amd64.exe](https://github.com/platform-upstream/app-foundation/releases/latest/download/design-mcp-windows-amd64.exe) (Windows x64), [design-mcp-windows-arm64.exe](https://github.com/platform-upstream/app-foundation/releases/latest/download/design-mcp-windows-arm64.exe) (Windows ARM64), [checksums.txt](https://github.com/platform-upstream/app-foundation/releases/latest/download/checksums.txt) (SHA-256).
+
+macOS and Linux: download the binary for this machine, check it against `checksums.txt` and put it on the PATH as `design-mcp` (`~/.local/bin`):
+
+```bash
+os=$(uname -s | tr '[:upper:]' '[:lower:]'); arch=$(uname -m)
+case $arch in x86_64) arch=amd64 ;; aarch64) arch=arm64 ;; esac
+base=https://github.com/platform-upstream/app-foundation/releases/latest/download
+cd "$(mktemp -d)" && curl -fsSLO "$base/design-mcp-$os-$arch" -O "$base/checksums.txt"
+grep " design-mcp-$os-$arch\$" checksums.txt | shasum -a 256 -c
+mkdir -p ~/.local/bin && install -m 755 "design-mcp-$os-$arch" ~/.local/bin/design-mcp
+```
+
+Windows (PowerShell; ARM: `design-mcp-windows-arm64.exe`). Put `%USERPROFILE%\bin` on the PATH, or give the client the full path as the command:
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\bin" | Out-Null
+Invoke-WebRequest https://github.com/platform-upstream/app-foundation/releases/latest/download/design-mcp-windows-amd64.exe -OutFile "$HOME\bin\design-mcp.exe"
+```
+
+Pin it like the Go module: `download/<version>` in place of `latest/download`, the version in the app's `go.mod`. A binary saved from a browser on macOS needs `xattr -d com.apple.quarantine design-mcp` once.
+
+Then add it to the client as above with `design-mcp` in place of `go run …`, e.g. `claude mcp add --transport stdio --scope project design -- design-mcp`; in a config file `"command": "design-mcp", "args": []`.
+
+Replace `latest` with the app's pinned version, so the answers match the installed files. Without
+Go, the prebuilt binary of the same release (`releases/download/<version>/`) does the same as
+`go run …`.
 
 | Tool | What it returns |
 |---|---|
