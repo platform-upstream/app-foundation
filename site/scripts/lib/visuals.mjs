@@ -40,7 +40,7 @@ export const MATRIX_BG = [
 /** The brand keys and what the module makes of them: [token, how, against (for the ratio), need]. */
 export const DERIVE = [
   { token: '--ds-color-accent', key: '--brand-core', how: 'the brand core as given', against: '--ds-color-text-on-accent', need: 4.5, check: 'white or ink on it' },
-  { token: '--ds-color-text-accent', key: '--brand-text', how: 'core as text; darker where the core is too light', against: '--ds-color-bg-page', need: 4.5, check: 'on the page' },
+  { token: '--ds-color-text-accent', key: '--brand-text', how: 'core as text; darker in light mode, lighter in dark mode, until it reads on the page', against: '--ds-color-bg-page', need: 4.5, check: 'on the page' },
   { token: '--ds-color-indicator', key: '--brand-indicator', how: 'core as a mark (dot, bar, tab line)', against: '--ds-color-bg-surface', need: 3, check: 'on the box' },
   { token: '--ds-color-accent-soft', key: '--brand-soft', how: 'core 13 % into white (oklab); dark: 30 % into #1c1d21', against: null, need: null, check: '' },
   { token: '--ds-color-bg-selected', key: null, how: 'soft 70 % into the box (oklab)', against: '--ds-color-text', need: 4.5, check: 'text on it' },

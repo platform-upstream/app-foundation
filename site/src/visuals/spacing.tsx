@@ -121,6 +121,7 @@ export function Redline({ data, specs, children, label, wide }: { data: TokenDat
           {drawn.map((d) => <span key={`p${d.i}`} className="docs-vred__pill" data-kind={d.kind} style={{ left: d.px, top: d.py }}>{d.kind === 'font' ? fmt(d.value) : d.text ?? (d.kind === 'box' ? `${Math.round(d.w)}×${Math.round(d.h)}` : fmt(d.value))}</span>)}
         </div>
       </div>
+      <p className="docs-vred__live docs-muted">Measured live in this window. On a desktop or with a mouse, margins and controls take their desktop values; the token column gives the phone value.</p>
       <ul className="docs-vred__legend" aria-label={`${label}: measures`}>
         {specs.map((s, i) => {
           const t = tokenOf(data, s.token);

@@ -51,15 +51,17 @@ function Detail({ icon, data }: { icon: IconEntry; data: TokenData }) {
 }
 
 /** The 24 grid with its keylines (Lucide's): 2 px padding, circle 20, square 18, upright 16×20, wide 20×16. */
-function Keylines() {
+function Keylines({ hi }: { hi?: number }) {
+  const k = (i: number) => (hi === i ? 'docs-vkeylines__key docs-vkeylines__key--hi' : 'docs-vkeylines__key');
   return (
     <svg className="docs-vkeylines" viewBox="0 0 24 24" aria-hidden="true">
       {Array.from({ length: 25 }, (_, i) => <path key={`g${i}`} d={`M${i} 0V24M0 ${i}H24`} className="docs-vkeylines__grid" />)}
+      <path d="M0 0H24V24H0ZM2 2V22H22V2Z" className="docs-vkeylines__padzone" />
       <rect x="2" y="2" width="20" height="20" className="docs-vkeylines__pad" />
-      <circle cx="12" cy="12" r="10" className="docs-vkeylines__key" />
-      <rect x="3" y="3" width="18" height="18" rx="2" className="docs-vkeylines__key" />
-      <rect x="4" y="2" width="16" height="20" rx="2" className="docs-vkeylines__key" />
-      <rect x="2" y="4" width="20" height="16" rx="2" className="docs-vkeylines__key" />
+      <circle cx="12" cy="12" r="10" className={k(0)} />
+      <rect x="3" y="3" width="18" height="18" rx="2" className={k(1)} />
+      <rect x="4" y="2" width="16" height="20" rx="2" className={k(2)} />
+      <rect x="2" y="4" width="20" height="16" rx="2" className={k(3)} />
     </svg>
   );
 }
@@ -139,11 +141,11 @@ export function IconGrid({ data }: { data: TokenData }) {
   return (
     <Fig take="Every glyph stays inside 2 px of padding and takes the keyline of its shape, so a round, a square, an upright and a wide icon look the same size beside each other although their boxes differ.">
       <ul className="docs-vkeys-grid">
-        {KEY_EXAMPLES.map((k) => {
+        {KEY_EXAMPLES.map((k, ki) => {
           const icon = icons.find((i) => i.name === k.name);
           return icon ? (
             <li key={k.name}>
-              <span className="docs-vkeys-grid__big"><Keylines /><Glyph icon={icon} size={120} stroke={stroke} className="docs-vicon-detail__glyph" /></span>
+              <span className="docs-vkeys-grid__big"><Keylines hi={ki} /><Glyph icon={icon} size={120} stroke={stroke} className="docs-vicon-detail__glyph" /></span>
               <span><code>{k.name}</code><br /><span className="docs-muted">{k.key}</span></span>
             </li>
           ) : null;

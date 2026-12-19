@@ -19,7 +19,7 @@ The palette is measured in OKLCH, a colour space where equal steps in lightness 
 and a mix keeps its hue. Three decisions follow from it:
 
 - **Neutrals are one lightness ladder.** Page, box, fill, lines and the three inks are greys at
-  set lightness, each step a visible jump from the one before. Words stand only past the line
+  set lightness; grounds rise step by step, the lines between them are tuned by contrast, not by order. Words stand only past the line
   where a grey reaches 4.5:1 on the page; icons and field borders past 3:1.
 - **A brand is one hue.** Its keys (`core`, `text`, `indicator`, `soft`) sit on one hue at
   different lightness. What a brand leaves out, the module mixes with `color-mix(in oklab, …)`:

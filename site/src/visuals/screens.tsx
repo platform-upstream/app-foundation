@@ -12,7 +12,7 @@ const at = (w: number) => [...screens.margins].reverse().find((m) => m.width <= 
 function Shot({ shot, alt }: { shot: Shot; alt: string }) {
   const name = `${BASE}screens/${shot.template}-${shot.device}-${shot.theme}`;
   return (
-    <picture>
+    <picture key={name}>
       <source type="image/avif" srcSet={`${name}.avif`} />
       <img src={`${name}.webp`} width={shot.width} height={shot.height} alt={alt} loading="lazy" decoding="async" />
     </picture>
@@ -27,19 +27,18 @@ export function ScreenShots({ arg }: { arg: string | null }) {
   const title = screens.templates.find((t) => t.id === id)?.title ?? id;
   const phone = pick('phone'), desk = pick('desktop');
   return (
-    <Fig take={<>One screen, two shapes: on the phone a tab bar, a large title and boxes {at(phone.cssWidth)?.left} from the side; on the desktop the same content beside a {at(desk.cssWidth)?.sidebar} px sidebar, {at(desk.cssWidth)?.left} from the column's edge. Nothing new is designed for the desktop; the room goes to margins and columns.</>}>
+    <Fig take={<>One screen, two shapes: on the phone a tab bar, a large title and boxes {at(phone.cssWidth)?.left} from the side; on the desktop the same content beside a {at(desk.cssWidth)?.sidebar} px sidebar, {at(desk.cssWidth)?.left} from the column's edge. Nothing new is designed for the desktop; the room goes to margins and columns. (Screenshots of the templates with demo data, {desk.cssWidth} and {phone.cssWidth} px wide.)</>}>
       <div className="docs-vscreens">
         <div className="docs-vgallery__cats" role="group" aria-label="Screen">
           {screens.templates.map((t) => <button key={t.id} type="button" className="docs-vgallery__cat" aria-pressed={id === t.id} onClick={() => setId(t.id)}>{t.title}</button>)}
         </div>
         <div className="docs-vscreens__pair">
-          <div className="docs-vscreens__phone"><Shot shot={phone} alt={`${title} on a phone, ${phone.cssWidth} × ${phone.cssHeight}`} /></div>
           <div className="docs-vscreens__desk">
             <span className="docs-vscreens__bar" aria-hidden="true"><i /><i /><i /></span>
             <Shot shot={desk} alt={`${title} on a desktop, ${desk.cssWidth} × ${desk.cssHeight}`} />
           </div>
+          <div className="docs-vscreens__phone"><Shot shot={phone} alt={`${title} on a phone, ${phone.cssWidth} × ${phone.cssHeight}`} /></div>
         </div>
-        <p className="docs-muted docs-vscreens__note">Screenshots of the screen templates with demo data, {phone.cssWidth} and {desk.cssWidth} px wide at scale 2, brand Finance; they follow the page's light or dark mode.</p>
       </div>
     </Fig>
   );
@@ -51,7 +50,7 @@ export function Margins() {
   if (!screens.margins.length) return <p className="docs-muted">No measures yet: run scripts/screens.mjs.</p>;
   const max = Math.max(...screens.margins.map((m) => m.width));
   return (
-    <Fig take={<>The page margin grows in steps with the screen: {screens.margins.map((m) => m.left).filter((v, i, a) => a.indexOf(v) === i).join(', ')} px from the smallest phone to {max}. From 900 the sidebar ({screens.margins.find((m) => m.sidebar)?.sidebar}–{Math.max(...screens.margins.map((m) => m.sidebar))}) takes its share and the margin drops back to {screens.margins.find((m) => m.sidebar)?.left}; the content block gets the rest, so a wider screen gives the content more room, not just the margin.</>}>
+    <Fig take={<>The page margin grows in steps with the screen: {screens.margins.map((m) => `${m.left} at ${m.width}`).join(', ')}. From 900 the sidebar ({screens.margins.find((m) => m.sidebar)?.sidebar}–{Math.max(...screens.margins.map((m) => m.sidebar))}) takes its share and the margin drops back to {screens.margins.find((m) => m.sidebar)?.left}; the content block gets the rest, so a wider screen gives the content more room, not just the margin.</>}>
       <ul className="docs-vmargins">
         {screens.margins.map((m) => (
           <li key={m.width}>

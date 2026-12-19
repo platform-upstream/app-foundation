@@ -18,7 +18,7 @@ The palette is measured in OKLCH, a colour space where equal steps in lightness 
 and a mix keeps its hue. Three decisions follow from it:
 
 - **Neutrals are one lightness ladder.** Page, box, fill, lines and the three inks are greys at
-  set lightness, each step a visible jump from the one before. Words stand only past the line
+  set lightness; grounds rise step by step, the lines between them are tuned by contrast, not by order. Words stand only past the line
   where a grey reaches 4.5:1 on the page; icons and field borders past 3:1.
 - **A brand is one hue.** Its keys (`core`, `text`, `indicator`, `soft`) sit on one hue at
   different lightness. What a brand leaves out, the module mixes with `color-mix(in oklab, …)`:
@@ -77,7 +77,7 @@ finance:
 | Token | How | Light | Dark | Check light | Check dark |
 |---|---|---|---|---|---|
 | `--ds-color-accent` | the brand core as given | #1f6feb (L 57 C 0.202 H 260) | #1f6feb (L 57 C 0.202 H 260) | white or ink on it 4.63:1 | white or ink on it 4.63:1 |
-| `--ds-color-text-accent` | core as text; darker where the core is too light | #1557c9 (L 49 C 0.189 H 261) | #7fb0ff (L 76 C 0.126 H 260) | on the page 5.84:1 | on the page 8.9:1 |
+| `--ds-color-text-accent` | core as text; darker in light mode, lighter in dark mode, until it reads on the page | #1557c9 (L 49 C 0.189 H 261) | #7fb0ff (L 76 C 0.126 H 260) | on the page 5.84:1 | on the page 8.9:1 |
 | `--ds-color-indicator` | core as a mark (dot, bar, tab line) | #1f6feb (L 57 C 0.202 H 260) | #1f6feb (L 57 C 0.202 H 260) | on the box 4.63:1 | on the box 3.63:1 |
 | `--ds-color-accent-soft` | core 13 % into white (oklab); dark: 30 % into #1c1d21 | #e3edfd (L 94 C 0.024 H 260) | #223658 (L 33 C 0.066 H 260) |  |  |
 | `--ds-color-bg-selected` | soft 70 % into the box (oklab) | #ebf2fe (L 96 C 0.018 H 261) | #212e47 (L 30 C 0.049 H 263) | text on it 16.39:1 | text on it 12.23:1 |
@@ -90,7 +90,7 @@ paper:
 | Token | How | Light | Dark | Check light | Check dark |
 |---|---|---|---|---|---|
 | `--ds-color-accent` | the brand core as given | #d9381e (L 59 C 0.201 H 32) | #d9381e (L 59 C 0.201 H 32) | white or ink on it 4.63:1 | white or ink on it 4.63:1 |
-| `--ds-color-text-accent` | core as text; darker where the core is too light | #b42a12 (L 51 C 0.178 H 32) | #ff8f7c (L 77 C 0.139 H 31) | on the page 5.66:1 | on the page 8.82:1 |
+| `--ds-color-text-accent` | core as text; darker in light mode, lighter in dark mode, until it reads on the page | #b42a12 (L 51 C 0.178 H 32) | #ff8f7c (L 77 C 0.139 H 31) | on the page 5.66:1 | on the page 8.82:1 |
 | `--ds-color-indicator` | core as a mark (dot, bar, tab line) | #d9381e (L 59 C 0.201 H 32) | #f0553b (L 66 C 0.195 H 32) | on the box 4.63:1 | on the box 4.86:1 |
 | `--ds-color-accent-soft` | core 13 % into white (oklab); dark: 30 % into #1c1d21 | #fbe7e2 (L 94 C 0.023 H 34) | #512b27 (L 34 C 0.057 H 27) |  |  |
 | `--ds-color-bg-selected` | soft 70 % into the box (oklab) | #fceeeb (L 96 C 0.016 H 32) | #412726 (L 31 C 0.04 H 22) | text on it 16.3:1 | text on it 12.26:1 |
@@ -103,7 +103,7 @@ omni:
 | Token | How | Light | Dark | Check light | Check dark |
 |---|---|---|---|---|---|
 | `--ds-color-accent` | the brand core as given | #e9a114 (L 76 C 0.156 H 76) | #f0b23a (L 80 C 0.148 H 80) | white or ink on it 7.94:1 | white or ink on it 9.24:1 |
-| `--ds-color-text-accent` | core as text; darker where the core is too light | #986100 (L 54 C 0.116 H 71) | #f0b23a (L 80 C 0.148 H 80) | on the page 4.53:1 | on the page 8.35:1 |
+| `--ds-color-text-accent` | core as text; darker in light mode, lighter in dark mode, until it reads on the page | #986100 (L 54 C 0.116 H 71) | #f0b23a (L 80 C 0.148 H 80) | on the page 4.53:1 | on the page 8.35:1 |
 | `--ds-color-indicator` | core as a mark (dot, bar, tab line) | #b47b00 (L 63 C 0.131 H 76) | #f0b23a (L 80 C 0.148 H 80) | on the box 3.64:1 | on the box 6.91:1 |
 | `--ds-color-accent-soft` | core 13 % into white (oklab); dark: 30 % into #1c1d21 | #fcf1dc (L 96 C 0.03 H 84) | #3f372a (L 34 C 0.024 H 80) |  |  |
 | `--ds-color-bg-selected` | soft 70 % into the box (oklab) | #fdf5e7 (L 97 C 0.02 H 82) | #3b352c (L 33 C 0.017 H 78) | text on it 16.09:1 | text on it 10.16:1 |
@@ -116,7 +116,7 @@ acme:
 | Token | How | Light | Dark | Check light | Check dark |
 |---|---|---|---|---|---|
 | `--ds-color-accent` | the brand core as given | #0f7b6c (L 52 C 0.092 H 180) | #0f7b6c (L 52 C 0.092 H 180) | white or ink on it 5.16:1 | white or ink on it 5.16:1 |
-| `--ds-color-text-accent` | core as text; darker where the core is too light | #0b6457 (L 45 C 0.079 H 179) | #5fd3c0 (L 80 C 0.109 H 181) | on the page 6.36:1 | on the page 10.77:1 |
+| `--ds-color-text-accent` | core as text; darker in light mode, lighter in dark mode, until it reads on the page | #0b6457 (L 45 C 0.079 H 179) | #5fd3c0 (L 80 C 0.109 H 181) | on the page 6.36:1 | on the page 10.77:1 |
 | `--ds-color-indicator` | core as a mark (dot, bar, tab line) | #0f7b6c (L 52 C 0.092 H 180) | #2fb8a4 (L 71 C 0.117 H 181) | on the box 5.16:1 | on the box 6.82:1 |
 | `--ds-color-accent-soft` | core 13 % into white (oklab); dark: 30 % into #1c1d21 | #dcf1ec (L 94 C 0.023 H 180) | #223736 (L 32 C 0.027 H 192) |  |  |
 | `--ds-color-bg-selected` | soft 70 % into the box (oklab) | #e7f5f2 (L 96 C 0.015 H 182) | #202f30 (L 29 C 0.02 H 201) | text on it 16.45:1 | text on it 12.52:1 |

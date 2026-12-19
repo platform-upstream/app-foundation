@@ -246,7 +246,7 @@ function Plane({ v, brand }: { v: Visuals; brand: string }) {
         <line x1={L} x2={W - R} y1={y(limit)} y2={y(limit)} className="docs-vchart__limit" data-k="4.5" />
         <text x={L + 4} y={y(limit) - 7} className="docs-vchart__limit-label">4.5:1</text>
         <text x={W - R} y={H - 6} textAnchor="end" className="docs-vchart__tick">more chroma →</text>
-        {pts.filter((p) => p.mode === 'dark').map((p) => <circle key={`d${p.token}`} cx={x(p.s.c)} cy={y(p.s.l)} r={5.5} fill="none" stroke={p.s.hex} className="docs-vplane__ring" />)}
+        {pts.filter((p) => p.mode === 'dark').map((p) => <g key={`d${p.token}`}><circle cx={x(p.s.c)} cy={y(p.s.l)} r={7.5} className="docs-vplane__halo" /><circle cx={x(p.s.c)} cy={y(p.s.l)} r={5.5} fill="none" stroke={p.s.hex} className="docs-vplane__ring" /></g>)}
         {pts.filter((p) => p.mode === 'light').map((p) => <circle key={`l${p.token}`} cx={x(p.s.c)} cy={y(p.s.l)} r={7} fill={p.s.hex} className="docs-vchart__dot" />)}
         {spread(labels.map((g) => ({ ...g, y: y(g.l) + 5 })), 16).map((g) => <text key={g.text} x={x(g.c) + 12} y={g.at} className="docs-vchart__label">{g.text}</text>)}
       </svg>
@@ -344,7 +344,7 @@ export function MoneyColours({ v }: { v: Visuals }) {
   const [view, setView] = useState('deutan');
   const kinds = v.cvdKinds.filter((k) => k.id !== 'normal');
   return (
-    <Fig take={<>Money in is green with a plus, money out stays ink with a real minus, red is kept for what is wrong (the reminder). Seen without red-green vision the colours merge, and the signs, words and legend still carry it.</>}>
+    <Fig take={<>Money in is green with a plus, money out has a real minus and its own bar colour, red is kept for what is wrong (the reminder). Seen without red-green vision the in and out colours merge; the signs, the words and the order of the bars still carry it.</>}>
       <CvdFilters v={v} />
       <div className="docs-vpair">
         <div className="docs-vpanel docs-vpanel--plain" role="group" aria-label="Typical vision">
@@ -369,7 +369,7 @@ export function ColourVision({ v }: { v: Visuals }) {
     <span className="docs-vcvd__near" data-low={n.de < v.deMin ? '' : undefined}>{label} <strong>{n.de.toFixed(1)}</strong> <span className="docs-muted">{short(n.a).replace('data-', '')} / {short(n.b).replace('data-', '')}</span></span>
   );
   return (
-    <Fig take={<>The four meaning colours stay apart for most people; for the deutan and protan eye in and out move close, and greyscale collapses all of them. So a chart never relies on hue alone: signs, labels and a legend in the same order.</>}>
+    <Fig take={<>The four meaning colours stay apart for most people (in and out ΔE {d.views.normal!.inOut.toFixed(0)}). {(() => { const low = v.cvdKinds.filter((k) => k.id !== 'normal' && d.views[k.id]!.inOut < v.deMin).map((k) => k.label.split(' ')[0]); return low.length ? <>For {low.join(', ')} in and out fall under ΔE {v.deMin}, too close to tell apart. </> : null; })()}So a chart never relies on hue alone: signs, labels and a legend in the same order.</>}>
       <div className="docs-vcvd">
         <p className="docs-vcvd__cols" aria-hidden="true"><span>Meaning: in · out · stock · rest</span><span>Series 1–8</span></p>
         {v.cvdKinds.map((k) => {
