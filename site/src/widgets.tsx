@@ -44,7 +44,7 @@ function TokenName({ name }: { name: string }) {
   return (
     <button type="button" className="docs-token" onClick={() => void copyText(`var(${name})`, name)} title="Copy as var()">
       {/* Long names may wrap, but only after a hyphen, never inside a word */}
-      <code>{name.replace(/^--/, '').split('-').map((part, i) => <Fragment key={i}>{i ? <>-<wbr /></> : '--'}{part}</Fragment>)}</code>
+      <code>{(() => { const m = /^(--[a-z]+-[a-z]+-)(.+)$/.exec(name); return m ? <>{m[1]}<wbr /><span className="docs-vtoken__rest">{m[2]}</span></> : name; })()}</code>
     </button>
   );
 }
@@ -76,9 +76,14 @@ function ColourRoles({ data, prefix }: { data: TokenData; prefix: string }) {
   // -subtle is not for words: like lines and icons it needs 3:1
   const minOf = (t: TokenEntry) => (isText(t) && !t.name.endsWith('-subtle') ? 4.5 : 3);
   const isText = (t: TokenEntry) => /-(text|link|positive|negative|warning)/.test(t.name) && !/-(bg|soft|fill|line)/.test(t.name) && !isOn(t);
+  // A long list shows its first rows; the rest open on request (the colour page stays scannable)
+  const [all, setAll] = useState(false);
+  const FIRST = 8;
+  const shown = all || list.length <= FIRST + 2 ? list : list.slice(0, FIRST);
   return (
+    <>
     <ul className="docs-swatches">
-      {list.map((t) => {
+      {shown.map((t) => {
         const c = contrastIn(t, brand, theme);
         return (
           <li key={t.name} className="docs-swatch">
@@ -99,6 +104,8 @@ function ColourRoles({ data, prefix }: { data: TokenData; prefix: string }) {
         );
       })}
     </ul>
+    {shown.length < list.length && <button type="button" className="docs-more docs-swatches__more" aria-expanded={false} onClick={() => setAll(true)}>Show all {list.length} tokens<Icon name="chevD" /></button>}
+    </>
   );
 }
 

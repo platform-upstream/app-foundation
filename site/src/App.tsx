@@ -122,10 +122,7 @@ function MenuSheet({ open, onClose, current, onSearch, brand, setBrand, theme, s
   const sections = (nav.nav as NavSection[]).filter((s) => s.pages.length);
   const [shown, setShown] = useState(here ?? 'getting-started');
   const [dir, setDir] = useState<'next' | 'prev' | null>(null);
-  const [query, setQuery] = useState('');
-  useEffect(() => { if (open) { setShown(here ?? 'getting-started'); setDir(null); setQuery(''); } }, [open, here]);
-  const q = query.trim().toLowerCase();
-  const hits = q ? nav.pages.filter((p) => [p.title, p.group ?? '', ...p.components].join(' ').toLowerCase().includes(q)).slice(0, 12) : [];
+  useEffect(() => { if (open) { setShown(here ?? 'getting-started'); setDir(null); } }, [open, here]);
   const section = sections.find((s) => s.id === shown) ?? sections[0]!;
   const pick = (id: string) => {
     const a = sections.findIndex((s) => s.id === shown), b = sections.findIndex((s) => s.id === id);
@@ -133,22 +130,13 @@ function MenuSheet({ open, onClose, current, onSearch, brand, setBrand, theme, s
     setShown(id);
   };
   return (
-    <Sheet open={open} onClose={onClose} title="Menu" closeLabel="Close" tall className="docs-menu-sheet">
-      <div className="docs-menu-find">
-        <Search value={query} onChange={setQuery} placeholder="Find a page" clearLabel="Clear" />
+    <Sheet open={open} onClose={onClose} title="Menu" closeLabel="Close" tall className="docs-menu-sheet" foot={
+      <div className="docs-menu-look" role="group" aria-label="Brand and appearance">
+        <BrandSwitch brand={brand} onChange={setBrand} />
+        <Segment label="Appearance" value={theme} onChange={setTheme} options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />
       </div>
-      {q ? (
-        <div className="docs-menu-hits">
-          <ul className="docs-nav docs-nav--sheet docs-menu-hitlist" aria-label="Pages found">
-            {hits.map((p) => (
-              <li key={p.slug}><Link to={`${p.slug}/`} onClick={onClose} aria-current={current === p.slug ? 'page' : undefined}><SectionChip id={p.section} /><span className="docs-nav__label">{p.title}<span className="docs-menu-hits__where">{p.group ?? nav.sections.find((s) => s.id === p.section)?.title}</span></span></Link></li>
-            ))}
-          </ul>
-          {hits.length === 0 && <p className="docs-menu-hits__none">No page called “{query}”.</p>}
-          <button type="button" className="docs-menu-search" onClick={() => { onClose(); onSearch(query); }}><Icon name="search" /><span>Search tokens, icons and sections for “{query}”</span></button>
-        </div>
-      ) : (
-      <>
+    }>
+      <button type="button" className="docs-menu-search" onClick={() => { onClose(); onSearch(); }}><Icon name="search" /><span>Search pages, tokens and icons</span></button>
       <div className="docs-menu-sections edge-fade" role="group" aria-label="Sections">
         {sections.map((s) => (
           <button key={s.id} type="button" className="docs-menu-chip" aria-pressed={shown === s.id} onClick={() => pick(s.id)} data-here={here === s.id ? '' : undefined}>
@@ -167,14 +155,6 @@ function MenuSheet({ open, onClose, current, onSearch, brand, setBrand, theme, s
         </Link>
         {section.pages.length > 1 && <nav className="docs-nav docs-nav--sheet" aria-label={section.title}><PageList section={section} current={current} onPick={onClose} /></nav>}
       </div>
-      </>
-      )}
-      <section className="docs-menu-look" aria-labelledby="docs-look-brand">
-        <h2 className="docs-menu-look__title" id="docs-look-brand">Brand of the examples</h2>
-        <BrandSwitch brand={brand} onChange={setBrand} large />
-        <h2 className="docs-menu-look__title">Appearance</h2>
-        <Segment label="Appearance" value={theme} onChange={setTheme} options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />
-      </section>
       <p className="docs-menu-foot">
         <Link to="" onClick={onClose}><Icon name="house" />Overview</Link>
         <Link to="getting-started/changelog/" onClick={onClose}><Icon name="tag" />{meta.version.release}</Link>

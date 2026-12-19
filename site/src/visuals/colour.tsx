@@ -135,7 +135,7 @@ function MatrixTable({ v, k, mode }: { v: Visuals; k: string; mode: Mode }) {
   const m = v.matrix[k]!;
   return (
     <div className="docs-table-wrap edge-fade docs-vmatrix-wrap" data-ds-scroll-x="" tabIndex={0} role="group" aria-label={`Contrast matrix, ${mode} mode, scrolls sideways`}>
-      <table className="docs-vmatrix">
+      <table className="docs-vmatrix" style={{ '--n': m.bg.length } as CSSProperties}>
         <caption className="docs-sr">Contrast of each text colour on each ground, {mode} mode</caption>
         <thead><tr><th scope="col">{MODE_NAME[mode]}</th>{m.bg.map((g) => <th key={g.token} scope="col"><span className="docs-vmatrix__ground" style={{ background: g.hex }} />{g.label}</th>)}</tr></thead>
         <tbody>
@@ -145,7 +145,7 @@ function MatrixTable({ v, k, mode }: { v: Visuals; k: string; mode: Mode }) {
               {row.cells.map((c, i) => {
                 const ok = c >= row.need;
                 return (
-                  <td key={i} data-ok={ok ? '' : undefined}>
+                  <td key={i} data-ok={ok ? '' : undefined} data-label={m.bg[i]!.label}>
                     {/* The specimen is generated content: a sample of a failing pair is not text to check */}
                     <span className="docs-vmatrix__cell">
                       <span className="docs-vmatrix__aa" data-aa="Aa" style={{ background: m.bg[i]!.hex, color: row.hex } as CSSProperties} />
@@ -163,11 +163,22 @@ function MatrixTable({ v, k, mode }: { v: Visuals; k: string; mode: Mode }) {
   );
 }
 
+/** One mode at a time (the site's own, until the reader picks the other): half the length. */
+function useShownMode(): [Mode, ReactNode] {
+  const { theme } = useSituation();
+  const [picked, setPicked] = useState<Mode | null>(null);
+  const mode = picked ?? theme;
+  const seg = <div className="docs-vmode"><Segment label="Mode" value={mode} onChange={(m) => setPicked(m as Mode)} options={MODES.map((m) => ({ value: m, label: MODE_NAME[m] }))} /></div>;
+  return [mode, seg];
+}
+
 export function ContrastMatrix({ v }: { v: Visuals }) {
   const { brand } = useSituation();
+  const [mode, seg] = useShownMode();
   return (
     <Fig take={<>Read a row as “where may this colour stand”. A cell marked <em>not here</em> is a pair the kit never builds: subtle stays off soft grounds, and the indicator marks only page and box.</>}>
-      {MODES.map((m) => <MatrixTable key={m} v={v} k={`${brand}:${m}`} mode={m} />)}
+      {seg}
+      <MatrixTable v={v} k={`${brand}:${mode}`} mode={mode} />
     </Fig>
   );
 }
@@ -190,6 +201,7 @@ function DeriveRow({ s }: { s: DeriveStep }) {
 
 export function BrandDerivation({ v }: { v: Visuals }) {
   const { brand } = useSituation();
+  const [mode, seg] = useShownMode();
   const keys = v.keys[brand] ?? [];
   return (
     <Fig take={<>A brand gives a handful of keys; the module mixes the rest in OKLab, so every tone keeps the brand's hue. A key the brand leaves out takes the default formula; each derived tone is checked against what it must carry.</>}>
@@ -204,13 +216,9 @@ export function BrandDerivation({ v }: { v: Visuals }) {
           ))}
         </ul>
       </div>
-      <div className="docs-vpair">
-        {MODES.map((m) => (
-          <div key={m} className="docs-vpanel" data-theme={m} role="group" aria-label={`${MODE_NAME[m]} mode`}>
-            <p className="docs-vpanel__head"><span>{MODE_NAME[m]}</span></p>
-            <ul className="docs-vderive">{v.derive[`${brand}:${m}`]!.map((s) => <DeriveRow key={s.token} s={s} />)}</ul>
-          </div>
-        ))}
+      {seg}
+      <div className="docs-vpanel" data-theme={mode} role="group" aria-label={`${MODE_NAME[mode]} mode`}>
+        <ul className="docs-vderive">{v.derive[`${brand}:${mode}`]!.map((s) => <DeriveRow key={s.token} s={s} />)}</ul>
       </div>
     </Fig>
   );

@@ -1,6 +1,6 @@
 // Shared parts of the foundation visuals: the measured data's types (scripts/lib/visuals.mjs),
 // the brand and theme of the page, a figure with its takeaway, ratio pills.
-import { Fragment, useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { TokenData, TokenEntry } from '../data';
 import { copyText } from '../copy';
 
@@ -43,7 +43,9 @@ export const BRAND_GLYPHS: Record<string, string> = { finance: 'chart', paper: '
 
 /** A token name that copies itself as var(); long names wrap only after a hyphen. */
 export function TokenName({ name, plain }: { name: string; plain?: boolean }) {
-  const body = <code>{name.replace(/^--/, '').split('-').map((part, i) => <Fragment key={i}>{i ? <>-<wbr /></> : '--'}{part}</Fragment>)}</code>;
+  // A long name breaks only after its group prefix (--ds-color-), never inside the part that names it
+  const m = /^(--[a-z]+-[a-z]+-)(.+)$/.exec(name);
+  const body = m ? <code>{m[1]}<wbr /><span className="docs-vtoken__rest">{m[2]}</span></code> : <code>{name}</code>;
   if (plain) return <span className="docs-vtoken">{body}</span>;
   return <button type="button" className="docs-token docs-vtoken" onClick={() => void copyText(`var(${name})`, name)} title="Copy as var()">{body}</button>;
 }

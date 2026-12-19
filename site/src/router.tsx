@@ -58,10 +58,17 @@ export function RouterProvider({ initial, loaded: initialLoaded, children }: { i
     // A view transition between pages where the browser has one (the page cross-fades and the
     // navigation's marker glides to its new entry); without it, or with reduced motion, a swap
     const after = () => {
-      if (!push && typeof history.state?.y === 'number') window.scrollTo(0, history.state.y);
-      else if (!scrollToHash(route.hash)) window.scrollTo(0, 0);
-      const title = document.querySelector<HTMLElement>('main h1');
-      if (push) title?.focus({ preventScroll: true });
+      const back = !push && typeof history.state?.y === 'number';
+      const hashed = !back && scrollToHash(route.hash);
+      if (back) window.scrollTo(0, history.state.y);
+      else if (!hashed) window.scrollTo(0, 0);
+      // Focus follows what is shown: the heading a link jumped to, else the page title; after
+      // Back the main area, so the keyboard does not start over at the top of the document
+      const target = hashed ? document.getElementById(route.hash) : back ? document.querySelector<HTMLElement>('main') : document.querySelector<HTMLElement>('main h1');
+      if (target) {
+        if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+        target.focus({ preventScroll: true });
+      }
     };
     const vt = (document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } }).startViewTransition;
     if (vt && !matchMedia('(prefers-reduced-motion: reduce)').matches && document.visibilityState === 'visible') {

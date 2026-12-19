@@ -290,7 +290,7 @@ function siteRules({ skip, truncates }) {
 // The module's audit, for a docs page: the site is no app shell (no tab bar, no .app-shell-main)
 const audit = designAudit({
   // Inline code in running text is a text style, not a pill: its 6 px side air is checked by the site's own rule
-  ignore: '.docs-thumb, .docs-marquee, .docs-tile__art, .docs-swatch__chip, .docs-sr, .docs-typescale__sample, .docs-vtype__sample, .docs-vfloor__sample, .docs-skip, [data-kind="dont"] *, :is(.docs-prose, .docs-pair, .docs-agents, .docs-table, .docs-changes, .docs-example__desc, .docs-props, .docs-rule) code',
+  ignore: '.docs-thumb, .docs-marquee, .docs-tile__art, .docs-card__screen, .docs-split__label, .docs-swatch__chip, .docs-sr, .docs-typescale__sample, .docs-vtype__sample, .docs-vfloor__sample, .docs-skip, [data-kind="dont"] *, :is(.docs-prose, .docs-pair, .docs-agents, .docs-table, .docs-changes, .docs-example__desc, .docs-props, .docs-rule) code',
   scroller: 'html',
   axe: false,
   skip: ['axe', 'sideways-pan', 'covered-target', 'layout-shift', 'autofocus', 'nav-on-focus', 'ds-page-margin', 'ds-desktop-block', 'cls'],

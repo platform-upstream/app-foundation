@@ -208,7 +208,8 @@ function tabsOf(page: PageData): { id: TabId; toc: { id: string; title: string }
     else if (t.id === 'changes') { if (page.changes.length) add('changes', t); }
     else add(TAB_OF[t.id] ?? 'usage', t);
   }
-  const order: TabId[] = ['usage', 'playground', 'accessibility', 'anatomy', 'props', 'changes'];
+  // Props right after Usage: what a developer opens most, in view on a phone without scrolling the bar
+  const order: TabId[] = ['usage', 'props', 'playground', 'accessibility', 'anatomy', 'changes'];
   return out.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
 }
 
@@ -279,14 +280,26 @@ function Toc({ page, toc, at }: { page: PageData; toc: { id: string; title: stri
 /** Under the header on a phone and tablet: where the reader is, and a list of the page's parts. */
 function OnPage({ toc, at }: { toc: { id: string; title: string }[]; at: string | null }) {
   if (toc.length < 3) return null;
+  // Before the first heading the bar names nothing yet (the reader has not reached a section)
   const cur = toc.find((t) => t.id === at);
+  const jump = (id: string) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.scrollIntoView({ block: 'start' });
+    history.replaceState(history.state, '', `#${id}`);
+    // The keyboard continues in the section, not back at the top of the article
+    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+    el.focus({ preventScroll: true });
+  };
   return (
     <div className="docs-onpage">
       <ContextMenu
-        label={`On this page: ${cur?.title ?? toc[0]!.title}`}
+        label={cur ? `On this page: ${cur.title}` : 'On this page'}
         className="docs-onpage__btn"
-        trigger={<><span className="docs-onpage__label">On this page:</span> <span className="docs-onpage__at" data-truncate="">{cur?.title ?? toc[0]!.title}</span><Icon name="chevD" className="docs-onpage__chev" /></>}
-        groups={[toc.map((t) => ({ label: t.title, icon: t.id === at ? 'check' : 'arrowRight', onSelect: () => { const el = document.getElementById(t.id); el?.scrollIntoView({ block: 'start' }); history.replaceState(history.state, '', `#${t.id}`); } }))]}
+        trigger={cur
+          ? <><span className="docs-onpage__label">On this page:</span> <span className="docs-onpage__at" data-truncate="">{cur.title}</span><Icon name="chevD" className="docs-onpage__chev" /></>
+          : <><span className="docs-onpage__at">On this page</span><Icon name="chevD" className="docs-onpage__chev" /></>}
+        groups={[toc.map((t) => ({ label: t.title, icon: t.id === at ? 'check' : 'arrowRight', onSelect: () => jump(t.id) }))]}
       />
     </div>
   );
@@ -323,7 +336,7 @@ function AgentActions({ page }: { page: PageData }) {
   const open = (url: string) => { window.open(url, '_blank', 'noopener'); };
   return (
     <div className="docs-split" role="group" aria-label="Page for agents">
-      <Button size="compact" icon="copy" onClick={() => void copyMarkdown()}>Copy for agents</Button>
+      <Button size="compact" icon="copy" aria-label="Copy for agents" onClick={() => void copyMarkdown()}><span className="docs-split__label" aria-hidden="true">Copy for agents</span></Button>
       <ContextMenu
         label="More ways to use this page with an agent"
         className="docs-split__more"
@@ -488,6 +501,7 @@ export function DocPage() {
             <div className="docs-tabs" ref={tabsRef}>
               <Tabs label={`${page.title}: views`} idBase="tab" value={tab} onChange={choose} items={tabs.map((t) => ({ id: t.id, label: TAB_LABEL[t.id], count: t.id === 'props' ? page.components.length : t.id === 'changes' ? changesCount : undefined }))} />
             </div>
+            <OnPage toc={toc} at={at} />
             <Panel id="usage" active={tab === 'usage'} onReveal={reveal}>
               {prose((id) => id === null || (TAB_OF[id] == null && id !== 'anatomy' && id !== 'props' && id !== 'changes'), true)}
               {related}

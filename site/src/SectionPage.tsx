@@ -99,6 +99,7 @@ export function SectionPage({ id }: { id: string }) {
                 {groups.map((g) => g && <a key={g} href={`#${groupId(g)}`} className="docs-jump"><Icon name={GROUP_ICON[g] ?? 'grid'} />{g}<span className="docs-jump__n">{pages.filter((p) => p.group === g).length}</span></a>)}
               </nav>
             )}
+            {q && shown.length > 0 && <p className="docs-section__found" aria-live="polite">{shown.length} of {pages.length}</p>}
           </div>
         )}
       </header>

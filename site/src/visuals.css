@@ -390,3 +390,17 @@ li[data-half] .docs-vspace__sq { background: color-mix(in srgb, #d6336c 55%, tra
 .docs-vkeys-grid .docs-vkeylines__key { opacity: 0.35; }
 .docs-vkeys-grid .docs-vkeylines__key--hi { opacity: 1; stroke-width: 0.22; stroke: #d6336c; }
 [data-theme='dark'] .docs-vkeys-grid .docs-vkeylines__key--hi { stroke: #ff6b9b; }
+.docs-vtoken__rest { white-space: nowrap; }
+/* The contrast matrix on a phone: a row per text colour, its grounds side by side under it */
+@media (max-width: 599px) {
+  .docs-vmatrix, .docs-vmatrix tbody { display: block; }
+  .docs-vmatrix thead { display: none; }
+  .docs-vmatrix tbody tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: var(--ds-space-8); column-gap: var(--ds-space-8); padding: var(--ds-space-8) var(--ds-space-12); }
+  .docs-vmatrix tbody th { grid-column: 1 / -1; position: static; min-inline-size: 0; padding: var(--ds-space-4) 0 var(--ds-space-6); }
+  .docs-vmatrix tbody tr + tr > * { box-shadow: none; }
+  .docs-vmatrix tbody tr + tr { box-shadow: inset 0 var(--ds-border-hair) 0 var(--ds-color-line); }
+  .docs-vmatrix td { min-inline-size: 0; padding: 0 0 var(--ds-space-4); }
+  .docs-vmatrix td::before { content: attr(data-label); display: block; margin-block-end: var(--ds-space-4); color: var(--ds-color-text-muted); font-size: var(--ds-type-14); }
+  .docs-vmatrix__aa { inline-size: 32px; block-size: 28px; }
+}
+.docs-vmode { margin-block-end: var(--ds-space-12); }

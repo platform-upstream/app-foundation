@@ -1,6 +1,6 @@
 // Cmd+K search over pages, headings, components, tokens and icons, ranked by searchRank (the
 // palette module's score, the shared synonym table, several words as a sum). The index loads on first open.
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon, Search, Sheet } from '@ds/Design';
 import { score } from '@ds/palette';
 import { searchRank, synonymTable, type SearchEntry } from './searchRank';
@@ -59,8 +59,9 @@ export function SearchSheet({ open, onClose, initialQuery = '' }: { open: boolea
     setQuery(initialQuery);
     setActive(0);
     setRecents(recent());
-    // The sheet focuses its title first; the search field takes the focus right after
-    const t = setTimeout(() => document.querySelector<HTMLInputElement>('.docs-search-sheet input')?.focus(), 60);
+    // The field is autofocused while the sheet opens, inside the tap (iOS raises the keyboard
+    // only then); this is the fallback where the sheet took the focus itself
+    const t = setTimeout(() => { const f = document.querySelector<HTMLInputElement>('.docs-search-sheet input'); if (f && document.activeElement !== f) f.focus(); }, 60);
     return () => clearTimeout(t);
   }, [open]);
   // The results in groups (components, pages, sections of pages, tokens, icons), best group first
@@ -97,13 +98,14 @@ export function SearchSheet({ open, onClose, initialQuery = '' }: { open: boolea
         else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(0, a - 1)); }
         else if (e.key === 'Enter') { e.preventDefault(); go(results[active]); }
       }}>
-        <Search value={query} onChange={setQuery} placeholder="Components, tokens, icons, guidelines" clearLabel="Clear" inputProps={{ 'aria-controls': 'docs-search-results', 'aria-activedescendant': results[active] ? `sr-${active}` : undefined, role: 'combobox', 'aria-expanded': true, 'aria-autocomplete': 'list' } as never} />
+        <Search value={query} onChange={setQuery} placeholder="Components, tokens, icons, guidelines" clearLabel="Clear" inputProps={{ autoFocus: true, 'aria-controls': 'docs-search-results', 'aria-activedescendant': results[active] ? `sr-${active}` : undefined, role: 'combobox', 'aria-expanded': true, 'aria-autocomplete': 'list' } as never} />
         <ul className="docs-results" id="docs-search-results" role="listbox" ref={list} aria-label="Results">
           {!entries && <li className="docs-results__empty" role="presentation">Loading the index …</li>}
           {entries && results.length === 0 && <li className="docs-results__empty" role="presentation"><span className="docs-results__none">Nothing found for “{query}”.</span><span>Try a German or English word: “Betrag”, “toggle”, “Abstand”.</span></li>}
           {groups.map((g) => (
-            <Fragment key={g.kind}>
-              <li className="docs-results__group" role="presentation" aria-hidden="true">{g.kind === 'recent' ? 'Recent' : g.kind === 'start' ? 'Start here' : KIND_TITLE[g.kind]}</li>
+            <li key={g.kind} role="presentation">
+              <span className="docs-results__group" id={`srg-${g.kind}`}>{g.kind === 'recent' ? 'Recent' : g.kind === 'start' ? 'Start here' : KIND_TITLE[g.kind]}</span>
+              <ul role="group" aria-labelledby={`srg-${g.kind}`} className="docs-results__items">
               {g.items.map((r) => {
                 const i = ++n;
                 return (
@@ -116,7 +118,8 @@ export function SearchSheet({ open, onClose, initialQuery = '' }: { open: boolea
                   </li>
                 );
               })}
-            </Fragment>
+              </ul>
+            </li>
           ))}
         </ul>
         <p className="docs-search__keys" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd>to move</span><span><kbd>↵</kbd>to open</span><span><kbd>esc</kbd>to close</span></p>
