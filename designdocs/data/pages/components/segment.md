@@ -167,7 +167,7 @@ Component tokens:
 - `--ds-segment-ring` = `0 1px 2px rgb(0 0 0 / 0.1), 0 0 0 0.5px rgb(0 0 0 / 0.06)` / `0 1px 2px rgb(0 0 0 / 0.4), 0 0 0 0.5px rgb(255 255 255 / 0.08)`
 - `--ds-segment-text` = `#121418` / `#f2f3f5`
 - `--ds-segment-divider` = `#555b654d` / `#a7adb64d`
-- `--ds-segment-track-ring` = `inset 0 0 0 1px #e3e5e9` / `inset 0 0 0 1px #31333a`
+- `--ds-segment-track-ring` = `inset 0 0 0 1px #e3e5e9` / `inset 0 0 0 1px #36383f`
 - `--ds-segment-count` = `#555b65` / `#a7adb6`
 - `--ds-segment-float-track` = `#ffffff` / `#23252b`
 - `--ds-segment-float-shadow` = `0 4px 12px rgb(16 24 40 / 0.08), 0 1px 2px rgb(16 24 40 / 0.04)` / `0 4px 12px rgb(0 0 0 / 0.4), 0 1px 2px rgb(0 0 0 / 0.3)`

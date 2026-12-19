@@ -95,12 +95,12 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.1216,
-          0.4353,
-          0.9216
+          0.4039,
+          0.6157,
+          0.9608
         ],
         "alpha": 1,
-        "hex": "#1f6feb"
+        "hex": "#679df5"
       },
       "$type": "color"
     },
@@ -149,12 +149,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            1,
-            1,
-            1
+            0.2314,
+            0.2392,
+            0.2667
           ],
-          "alpha": 0.122,
-          "hex": "#ffffff"
+          "alpha": 1,
+          "hex": "#3b3d44"
         },
         "$type": "color"
       },
@@ -162,12 +162,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            1,
-            1,
-            1
+            0.2314,
+            0.2392,
+            0.2667
           ],
-          "alpha": 0.122,
-          "hex": "#ffffff"
+          "alpha": 1,
+          "hex": "#3b3d44"
         },
         "$type": "color"
       },
@@ -516,12 +516,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.1922,
-            0.2,
-            0.2275
+            0.2118,
+            0.2196,
+            0.2471
           ],
           "alpha": 1,
-          "hex": "#31333a"
+          "hex": "#36383f"
         },
         "$type": "color"
       },
@@ -542,12 +542,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            1,
-            1,
-            1
+            0.2314,
+            0.2392,
+            0.2667
           ],
-          "alpha": 0.122,
-          "hex": "#ffffff"
+          "alpha": 1,
+          "hex": "#3b3d44"
         },
         "$type": "color"
       },
@@ -555,12 +555,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.1216,
-            0.4353,
-            0.9216
+            0.4039,
+            0.6157,
+            0.9608
           ],
           "alpha": 0.239,
-          "hex": "#1f6feb"
+          "hex": "#679df5"
         },
         "$type": "color"
       },
@@ -776,12 +776,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.1216,
-            0.4353,
-            0.9216
+            0.4039,
+            0.6157,
+            0.9608
           ],
           "alpha": 1,
-          "hex": "#1f6feb"
+          "hex": "#679df5"
         },
         "$type": "color"
       },
@@ -789,12 +789,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.2078,
-            0.4863,
-            0.9333
+            0.1059,
+            0.3882,
+            0.8235
           ],
           "alpha": 1,
-          "hex": "#357cee"
+          "hex": "#1b63d2"
         },
         "$type": "color"
       },
@@ -815,12 +815,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.2078,
-            0.4863,
-            0.9333
+            0.1059,
+            0.3882,
+            0.8235
           ],
           "alpha": 1,
-          "hex": "#357cee"
+          "hex": "#1b63d2"
         },
         "$type": "color"
       },
@@ -1103,12 +1103,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.1922,
-            0.2,
-            0.2275
+            0.2118,
+            0.2196,
+            0.2471
           ],
           "alpha": 1,
-          "hex": "#31333a"
+          "hex": "#36383f"
         },
         "$type": "color"
       },
@@ -1155,12 +1155,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.1216,
-            0.4353,
-            0.9216
+            0.4039,
+            0.6157,
+            0.9608
           ],
           "alpha": 1,
-          "hex": "#1f6feb"
+          "hex": "#679df5"
         },
         "$type": "color"
       },
@@ -1168,12 +1168,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.1216,
-            0.4353,
-            0.9216
+            0.4039,
+            0.6157,
+            0.9608
           ],
           "alpha": 0.129,
-          "hex": "#1f6feb"
+          "hex": "#679df5"
         },
         "$type": "color"
       }
@@ -1214,15 +1214,15 @@
     },
     "box": {
       "line-std": {
-        "$value": "0 0 0 1px rgb(255 255 255 / 0.12)",
+        "$value": "0 0 0 1px color-mix(in oklab, #36383f, #ffffff 3%)",
         "$type": "string"
       },
       "line-night": {
-        "$value": "0 0 0 1px rgb(255 255 255 / 0.12)",
+        "$value": "0 0 0 1px color-mix(in oklab, #36383f, #ffffff 3%)",
         "$type": "string"
       },
       "line": {
-        "$value": "0 0 0 1px rgb(255 255 255 / 0.12)",
+        "$value": "0 0 0 1px color-mix(in oklab, #36383f, #ffffff 3%)",
         "$type": "string"
       }
     },
@@ -1323,7 +1323,7 @@
         "$type": "string"
       },
       "sheet-shadow": {
-        "$value": "0 12px 28px -12px rgb(0 0 0 / 0.7), 0 2px 6px -2px rgb(0 0 0 / 0.4), 0 0 0 0.5px #31333a",
+        "$value": "0 12px 28px -12px rgb(0 0 0 / 0.7), 0 2px 6px -2px rgb(0 0 0 / 0.4), 0 0 0 0.5px #36383f",
         "$type": "string"
       },
       "rim": {
@@ -1379,23 +1379,23 @@
     },
     "look": {
       "ring-flat": {
-        "$value": "0 0 0 1px rgb(255 255 255 / 0.12)",
+        "$value": "0 0 0 1px color-mix(in oklab, #36383f, #ffffff 3%)",
         "$type": "string"
       },
       "ring-raised": {
-        "$value": "0 0 0 1px rgb(255 255 255 / 0.12), 0 0 0 0.5px transparent, 0 1px 2px transparent, 0 10px 24px -10px transparent",
+        "$value": "0 0 0 1px color-mix(in oklab, #36383f, #ffffff 3%), 0 0 0 0.5px transparent, 0 1px 2px transparent, 0 10px 24px -10px transparent",
         "$type": "string"
       },
       "ring-medium": {
-        "$value": "0 0 0 1px rgb(255 255 255 / 0.12), 0 0 0 0.5px transparent, 0 1px 2px transparent, 0 4px 10px -4px transparent, 0 16px 34px -14px transparent",
+        "$value": "0 0 0 1px color-mix(in oklab, #36383f, #ffffff 3%), 0 0 0 0.5px transparent, 0 1px 2px transparent, 0 4px 10px -4px transparent, 0 16px 34px -14px transparent",
         "$type": "string"
       },
       "ring-deep": {
-        "$value": "0 0 0 1px rgb(255 255 255 / 0.12), 0 0 0 0.5px transparent, 0 1px 2px transparent, 0 6px 14px -4px transparent, 0 26px 50px -18px transparent",
+        "$value": "0 0 0 1px color-mix(in oklab, #36383f, #ffffff 3%), 0 0 0 0.5px transparent, 0 1px 2px transparent, 0 6px 14px -4px transparent, 0 26px 50px -18px transparent",
         "$type": "string"
       },
       "ring-floating": {
-        "$value": "0 0 0 1px rgb(255 255 255 / 0.12), 0 1px 3px transparent, 0 8px 18px -6px transparent, 0 28px 54px -18px transparent",
+        "$value": "0 0 0 1px color-mix(in oklab, #36383f, #ffffff 3%), 0 1px 3px transparent, 0 8px 18px -6px transparent, 0 28px 54px -18px transparent",
         "$type": "string"
       }
     },
@@ -1518,12 +1518,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            1,
-            1,
-            1
+            0.2314,
+            0.2392,
+            0.2667
           ],
-          "alpha": 0.122,
-          "hex": "#ffffff"
+          "alpha": 1,
+          "hex": "#3b3d44"
         },
         "$type": "color"
       },
@@ -1556,7 +1556,7 @@
         "$type": "color"
       },
       "ring": {
-        "$value": "0 0 0 1px rgb(255 255 255 / 0.12), 0 0 0 0 transparent",
+        "$value": "0 0 0 1px color-mix(in oklab, #36383f, #ffffff 3%), 0 0 0 0 transparent",
         "$type": "string"
       }
     },
@@ -1629,12 +1629,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.1922,
-            0.2,
-            0.2275
+            0.2118,
+            0.2196,
+            0.2471
           ],
           "alpha": 1,
-          "hex": "#31333a"
+          "hex": "#36383f"
         },
         "$type": "color"
       }
@@ -1726,12 +1726,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.1216,
-            0.4353,
-            0.9216
+            0.4039,
+            0.6157,
+            0.9608
           ],
           "alpha": 1,
-          "hex": "#1f6feb"
+          "hex": "#679df5"
         },
         "$type": "color"
       }
@@ -1754,12 +1754,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.1922,
-            0.2,
-            0.2275
+            0.2118,
+            0.2196,
+            0.2471
           ],
           "alpha": 1,
-          "hex": "#31333a"
+          "hex": "#36383f"
         },
         "$type": "color"
       },
@@ -1822,7 +1822,7 @@
         "$type": "color"
       },
       "track-ring": {
-        "$value": "inset 0 0 0 1px #31333a",
+        "$value": "inset 0 0 0 1px #36383f",
         "$type": "string"
       },
       "count": {

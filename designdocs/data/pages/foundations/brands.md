@@ -49,6 +49,7 @@ An app sets its brand once, on `:root`, in `src/brand.css`. The four keys most b
 | `--brand-negative` | #c8102e | optional: an app whose core is red sets a darker red |
 | `--brand-positive` | #409d44 | optional: the fresh green of marks (trend arrow, pill ground tint) |
 | `--brand-positive-text` | #17733a | optional: green text and numbers, at least 4.5:1 on the box and the pill |
+| `--brand-warning` | #8a5c00 | optional: warning text and marks, 4.5:1 on page and box; an amber brand sets an orange (its accent would match) |
 | `--brand-surface` | #ffffff | optional: boxes (groups, fields, dialogs) and the sidebar: white with a hairline |
 | `--brand-page` | #f2f3f6 | optional: the page, a light tint (L* 96); boxes at least 3.5 L* lighter |
 | `--brand-accent-2` | #121418 |  |
@@ -60,21 +61,24 @@ An app sets its brand once, on `:root`, in `src/brand.css`. The four keys most b
 | `--brand-ink-subtle` | #80868f |  |
 | `--brand-line` | #e3e5e9 |  |
 | `--brand-fill` | #7676801f |  |
+| `--brand-line-input` | #7c828b | field borders and the switch's ring: 3:1 on page and box |
 | `--brand-raised` | #ffffff | toast, popover, menu |
 | `--brand-core-dark` | #1f4fc1 |  |
 | `--brand-on-core-dark` | #ffffff |  |
-| `--brand-indicator-dark` | #1f4fc1 |  |
+| `--brand-indicator-dark` | #5f86d7 | a step lighter than the core: 3:1 on the dark box and on a track (the fill) for a mid-dark core |
 | `--brand-text-dark` | #80a0e1 |  |
 | `--brand-soft-dark` | #1f2d4d |  |
 | `--brand-negative-dark` | #ff6961 | at least 4.5:1 on --brand-raised-dark and on --brand-fill-dark over the page, also as a pill |
 | `--brand-positive-dark` | #4cc76b | the green of text and marks in dark; a brand with lighter dark grounds sets a lighter one |
+| `--brand-warning-dark` | #f0b43c |  |
 | `--brand-surface-dark` | #1c1d22 | lighter than the page: height by lightness, at least 6 L* |
 | `--brand-page-dark` | #0b0c0f |  |
 | `--brand-ink-dark` | #f2f3f5 |  |
 | `--brand-ink-muted-dark` | #a7adb6 |  |
 | `--brand-ink-subtle-dark` | #858b94 |  |
-| `--brand-line-dark` | #31333a |  |
+| `--brand-line-dark` | #36383f |  |
 | `--brand-fill-dark` | #76768042 |  |
+| `--brand-line-input-dark` | #6f757e | a brand with lighter dark grounds sets a lighter one (3:1) |
 | `--brand-raised-dark` | #23252b | above the surface: lighter than it |
 | `--brand-font` | -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro… |  |
 | `--brand-font-display` | -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro… | large title, sheet title, hero figures |
@@ -83,29 +87,29 @@ An app sets its brand once, on `:root`, in `src/brand.css`. The four keys most b
 | `--brand-tracking` | -0.011em | letter spacing of text: tight for SF and Inter, 0 for a face drawn with its own spacing (Manrope) |
 | `--brand-logo-radius` | min(22%, 10px) |  |
 | `--brand-data-1` | #2a80e2 |  |
-| `--brand-data-1-text` | #146fd1 |  |
+| `--brand-data-1-text` | #0a6acc |  |
 | `--brand-data-2` | #25984d |  |
-| `--brand-data-2-text` | #00813a |  |
+| `--brand-data-2-text` | #007c35 |  |
 | `--brand-data-3` | #cb5a00 |  |
-| `--brand-data-3-text` | #b95200 |  |
+| `--brand-data-3-text` | #b34c00 |  |
 | `--brand-data-4` | #d63f71 |  |
-| `--brand-data-4-text` | #cb3368 |  |
+| `--brand-data-4-text` | #c62e64 |  |
 | `--brand-data-5` | #8460d2 |  |
-| `--brand-data-5-text` | #7e5acc |  |
+| `--brand-data-5-text` | #7955c7 |  |
 | `--brand-data-6` | #00999f |  |
-| `--brand-data-6-text` | #007d82 |  |
+| `--brand-data-6-text` | #00777c |  |
 | `--brand-data-7` | #a28137 |  |
-| `--brand-data-7-text` | #8a6a1d |  |
+| `--brand-data-7-text` | #866718 |  |
 | `--brand-data-8` | #667383 |  |
-| `--brand-data-8-text` | #647081 |  |
+| `--brand-data-8-text` | #606c7d |  |
 | `--brand-data-positive` | #25984d |  |
-| `--brand-data-positive-text` | #00813a |  |
+| `--brand-data-positive-text` | #007c35 |  |
 | `--brand-data-negative` | #cb5a00 |  |
-| `--brand-data-negative-text` | #b95200 |  |
+| `--brand-data-negative-text` | #b34c00 |  |
 | `--brand-data-neutral` | #2a80e2 |  |
-| `--brand-data-neutral-text` | #146fd1 |  |
+| `--brand-data-neutral-text` | #0a6acc |  |
 | `--brand-data-muted` | #667383 |  |
-| `--brand-data-muted-text` | #647081 |  |
+| `--brand-data-muted-text` | #606c7d |  |
 | `--brand-tabbar-style` | docked | the tab bar: docked (opaque, full width; the standard) or capsule (floating glass, an option no lab brand uses) |
 | `--brand-shape` | medium | medium (boxes 10, controls 8) \| sharp (6/4) \| soft (18/12) \| round (24/14) \| rounder (28/16) |
 | `--brand-surfaces` | v1 | v1 (white sidebar, tinted main) \| v2 (tinted sidebar, white main) |

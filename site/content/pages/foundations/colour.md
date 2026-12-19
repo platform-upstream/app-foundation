@@ -19,7 +19,8 @@ The palette is measured in OKLCH, a colour space where equal steps in lightness 
 and a mix keeps its hue. Three decisions follow from it:
 
 - **Neutrals are one lightness ladder.** Page, box, fill, lines and the three inks are greys at
-  set lightness; grounds rise step by step, the lines between them are tuned by contrast, not by order. Words stand only past the line
+  set lightness, in one order in both modes: page, box, fill, separator, box edge, field border,
+  then the inks (in dark each step lighter than the one before). Words stand only past the line
   where a grey reaches 4.5:1 on the page; icons and field borders past 3:1.
 - **A brand is one hue.** Its keys (`core`, `text`, `indicator`, `soft`) sit on one hue at
   different lightness. What a brand leaves out, the module mixes with `color-mix(in oklab, …)`:
@@ -87,9 +88,11 @@ most of them, but money must read without colour too: a plus or a minus, a word,
   text. `-subtle` is not for words (it reaches 3:1, not 4.5:1): icons, chevrons and decorations only. Section heads are ink; only their count takes the accent.
 - `--ds-color-text-accent` and `-link` carry the brand as text (4.5:1 on page, box and soft).
 - `--ds-color-text-positive`, `-negative`, `-warning` are status text, each with AA on page and box
-  in both modes.
+  in both modes. A brand whose accent is amber sets its own warning (`--brand-warning`, `-dark`),
+  else the two read as one.
 - Lines: `--ds-color-line` (separators), `--ds-color-line-box` (the box edge), `--ds-color-line-input`
-  (field borders).
+  (field borders and the switch's ring, 3:1; a brand with lighter dark grounds sets
+  `--brand-line-input-dark`).
 
 ## Brand and status
 
@@ -97,7 +100,10 @@ most of them, but money must read without colour too: a plus or a minus, a word,
 
 `--ds-color-accent` is the brand core (filled buttons, chips, the accent tab), `--ds-color-indicator`
 the core as a mark (dot, progress, tab mark, slider, chart series) with at least 3:1 on page and
-box. A light core (Omni's amber) sets a darker indicator and dark text on the core.
+box. A light core (Omni's amber) sets a darker indicator and dark text on the core. In dark the
+indicator defaults to the core 30 % towards white, so a progress or slider fill also keeps 3:1 on
+its track. The empty track stays a quiet fill: the value reads from the indicator and the label,
+a switch's state from its ring (`--ds-color-line-input`, 3:1) and the knob.
 `--ds-color-positive`, `-negative`, `-warning` mark states; a `Status pill` is a tint of the state
 with text mixed into the ink, so it keeps AA in every brand.
 
@@ -110,6 +116,11 @@ out `-negative` (warm, not the alarm red), a stock or net `-neutral` (blue), a r
 `-muted` (grey), each with a `-text` variant for labels. Series without a meaning take
 `--ds-color-data-1` … `-8`. Canvas charts read them through `useChartPalette()`; no app keeps hex
 copies. A brand moves a series that sits too close to its own colour with `--brand-data-N`.
+Each `-text` holds 4.5:1 on the box and on the page tones.
+
+A white glyph on a data fill holds 3:1 (`--ds-color-data-N-on`). Words or letters on a data fill
+(initials, an icon chip with a letter, the warning swipe action) sit on the fill a shade darker
+(`--ds-fill-text-shade`), where white holds 4.5:1 on every series.
 
 ## Dark mode
 

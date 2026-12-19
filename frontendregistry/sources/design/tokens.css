@@ -72,6 +72,7 @@
     --brand-negative: #c8102e;        /* optional: an app whose core is red sets a darker red */
     --brand-positive: #409d44;        /* optional: the fresh green of marks (trend arrow, pill ground tint) */
     --brand-positive-text: #17733a;   /* optional: green text and numbers, at least 4.5:1 on the box and the pill */
+    --brand-warning: var(--ds-hue-amber); /* optional: warning text and marks, 4.5:1 on page and box; an amber brand sets an orange (its accent would match) */
     --brand-surface: #ffffff;         /* optional: boxes (groups, fields, dialogs) and the sidebar: white with a hairline */
     --brand-page: #f2f3f6;            /* optional: the page, a light tint (L* 96); boxes at least 3.5 L* lighter */
     /* Second accent (optional): the surface of the main action (primary button, chosen chip, the
@@ -87,15 +88,17 @@
     --brand-ink-subtle: var(--ds-gray-450);
     --brand-line: var(--ds-gray-200);
     --brand-fill: var(--ds-gray-fill);
+    --brand-line-input: var(--ds-gray-500); /* field borders and the switch's ring: 3:1 on page and box */
     --brand-raised: var(--ds-gray-0);  /* toast, popover, menu */
     /* Dark counterparts: derived from the light inputs, each optional to override. */
     --brand-core-dark: var(--brand-core);
     --brand-on-core-dark: var(--brand-on-core);
-    --brand-indicator-dark: var(--brand-core-dark);
+    --brand-indicator-dark: color-mix(in oklab, var(--brand-core-dark), #ffffff 30%); /* a step lighter than the core: 3:1 on the dark box and on a track (the fill) for a mid-dark core */
     --brand-text-dark: color-mix(in oklab, var(--brand-core), #ffffff 45%);
     --brand-soft-dark: color-mix(in oklab, var(--brand-core) 30%, #1c1d21);
     --brand-negative-dark: var(--ds-hue-red-night);   /* at least 4.5:1 on --brand-raised-dark and on --brand-fill-dark over the page, also as a pill */
     --brand-positive-dark: var(--ds-hue-green-night); /* the green of text and marks in dark; a brand with lighter dark grounds sets a lighter one (F177) */
+    --brand-warning-dark: var(--ds-hue-amber-night);
     --brand-surface-dark: #1c1d22;    /* lighter than the page: height by lightness, at least 6 L* */
     --brand-page-dark: #0b0c0f;
     --brand-ink-dark: var(--ds-night-text);
@@ -103,6 +106,7 @@
     --brand-ink-subtle-dark: var(--ds-night-subtle);
     --brand-line-dark: var(--ds-night-line);
     --brand-fill-dark: var(--ds-night-fill);
+    --brand-line-input-dark: var(--ds-night-input); /* a brand with lighter dark grounds sets a lighter one (3:1) */
     --brand-raised-dark: var(--ds-night-glass); /* above the surface: lighter than it */
     /* Fonts: platform and app level. System font by default (SF on Apple, Segoe on Windows, Roboto
        on Android); on Linux, where none of them exist, Inter if the app ships it, then Noto or
@@ -283,7 +287,7 @@
     --ds-night-muted: #a7adb6;
     --ds-night-subtle: #858b94;
     --ds-night-input: #6f757e;
-    --ds-night-line: #31333a;
+    --ds-night-line: #36383f;   /* the separator: lighter than the fill (OKLCH L 34.1 over 32.7), the box edge a step above it */
     --ds-night-chrome: #16181d;
     --ds-night-glass: #23252b;
     --ds-night-ink: #f5f5f7;
@@ -329,16 +333,17 @@
     --ds-alpha-97: 97%;
     --ds-alpha-100: 100%;
 
-    /* Data colours (categories, people, charts): fill (white glyph at 3:1 or more) and text tone
-       (4.5:1 on white); the dark text tone is derived */
-    --ds-hue-data-1: #2a80e2; --ds-hue-data-1-text: #146fd1;
-    --ds-hue-data-2: #25984d; --ds-hue-data-2-text: #00813a;
-    --ds-hue-data-3: #cb5a00; --ds-hue-data-3-text: #b95200;
-    --ds-hue-data-4: #d63f71; --ds-hue-data-4-text: #cb3368;
-    --ds-hue-data-5: #8460d2; --ds-hue-data-5-text: #7e5acc;
-    --ds-hue-data-6: #00999f; --ds-hue-data-6-text: #007d82;
-    --ds-hue-data-7: #a28137; --ds-hue-data-7-text: #8a6a1d;
-    --ds-hue-data-8: #667383; --ds-hue-data-8-text: #647081;
+    /* Data colours (categories, people, charts): fill (a white glyph at 3:1 or more; white text
+       only on the shaded fill, --ds-fill-text-shade, 4.5:1) and text tone (4.5:1 on the box and on
+       every lab page tone down to Omni's #f3efe7); the dark text tone is derived */
+    --ds-hue-data-1: #2a80e2; --ds-hue-data-1-text: #0a6acc;
+    --ds-hue-data-2: #25984d; --ds-hue-data-2-text: #007c35;
+    --ds-hue-data-3: #cb5a00; --ds-hue-data-3-text: #b34c00;
+    --ds-hue-data-4: #d63f71; --ds-hue-data-4-text: #c62e64;
+    --ds-hue-data-5: #8460d2; --ds-hue-data-5-text: #7955c7;
+    --ds-hue-data-6: #00999f; --ds-hue-data-6-text: #00777c;
+    --ds-hue-data-7: #a28137; --ds-hue-data-7-text: #866718;
+    --ds-hue-data-8: #667383; --ds-hue-data-8-text: #606c7d;
 
     /* Durations (ms) and curves */
     --ds-ms-1: 1ms;
@@ -408,8 +413,11 @@
     --ds-raw-shadow-md: 0 4px 12px light-dark(rgb(16 24 40 / 0.08), rgb(0 0 0 / 0.4)), 0 1px 2px light-dark(rgb(16 24 40 / 0.04), rgb(0 0 0 / 0.3));
     --ds-raw-shadow-box: 0 1px 2px light-dark(rgb(0 0 0 / 0.06), transparent), 0 1px 1px light-dark(rgb(0 0 0 / 0.04), transparent);
     --ds-raw-shadow-none: 0 0 0 0 transparent;
-    --ds-raw-line-box: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.12));
-    --ds-raw-line-box-night: light-dark(transparent, rgb(255 255 255 / 0.12)); /* the box line in dark mode only: an elevated box in light mode has its own hairline */
+    /* The box edge in dark: the separator a step lighter, so the ladder stays ordered (page < box < fill <
+       separator < box edge < field border); 12 % white over the page sat below fill and separator */
+    --ds-raw-line-box-dark: color-mix(in oklab, var(--brand-line-dark), #ffffff 3%);
+    --ds-raw-line-box: light-dark(rgb(0 0 0 / 0.12), var(--ds-raw-line-box-dark));
+    --ds-raw-line-box-night: light-dark(transparent, var(--ds-raw-line-box-dark)); /* the box line in dark mode only: an elevated box in light mode has its own hairline */
     /* The elevation steps under a box (F164; variants in the owner's round "finance-rundung"): light mode
        only, a box in dark mode keeps its line (no dark clouds). quiet: a 0.5 hairline and a soft drop
        (variant A); medium: between; deep: a long drop (variant B) with the hairline; floating: the long
@@ -543,7 +551,7 @@
     --ds-color-text-link: var(--ds-color-text-accent);
     --ds-color-text-positive: light-dark(var(--brand-positive-text), var(--brand-positive-dark));
     --ds-color-text-negative: var(--ds-color-negative);
-    --ds-color-text-warning: light-dark(var(--ds-hue-amber), var(--ds-hue-amber-night));
+    --ds-color-text-warning: light-dark(var(--brand-warning), var(--brand-warning-dark));
     --ds-color-text-on-accent: light-dark(var(--brand-on-core), var(--brand-on-core-dark));
     --ds-color-text-on-strong: light-dark(var(--ds-gray-0), var(--ds-gray-900));
     --ds-color-text-on-color: var(--ds-gray-0);   /* glyphs on data and badge fills, both modes */
@@ -553,7 +561,7 @@
     --ds-color-line-logo: var(--ds-raw-line-logo); /* the ring round a light logo tile: cool blue-grey at 20 % */
     --ds-color-line-box: var(--ds-raw-line-box);   /* the hairline round a box (12 % ink): clearer than a separator */
     --ds-color-line-tint: color-mix(in srgb, var(--ds-color-indicator) var(--ds-alpha-24), transparent); /* a tinted tile's edge */
-    --ds-color-line-input: light-dark(var(--ds-gray-500), var(--ds-night-input));
+    --ds-color-line-input: light-dark(var(--brand-line-input), var(--brand-line-input-dark));
     --ds-color-line-mark: light-dark(color-mix(in srgb, var(--ds-gray-1000) var(--ds-alpha-8), transparent), color-mix(in srgb, var(--ds-night-1000) var(--ds-alpha-10), transparent));
     --ds-color-handle: light-dark(var(--ds-gray-handle), var(--ds-night-handle));
     /* status (the same in every app) */
@@ -575,11 +583,13 @@
     /* accent, all from the brand */
     --ds-color-accent: light-dark(var(--brand-core), var(--brand-core-dark));
     --ds-color-indicator: light-dark(var(--brand-indicator), var(--brand-indicator-dark));
-    --ds-color-accent-hover: color-mix(in oklab, var(--ds-color-accent) var(--ds-alpha-92), light-dark(var(--ds-gray-1000), var(--ds-night-1000)));
+    /* Hover darkens in both modes: the text on the accent keeps its contrast (towards white in dark,
+       white text on a lighter blue fell to 3.99:1) */
+    --ds-color-accent-hover: color-mix(in oklab, var(--ds-color-accent) var(--ds-alpha-92), var(--ds-gray-1000));
     /* The main action's surface: the app colour, or the second accent (data-ds-accent2="on") */
     --ds-color-primary: var(--ds-color-accent);
     --ds-color-text-on-primary: var(--ds-color-text-on-accent);
-    --ds-color-primary-hover: color-mix(in oklab, var(--ds-color-primary) var(--ds-alpha-92), light-dark(var(--ds-gray-1000), var(--ds-night-1000)));
+    --ds-color-primary-hover: color-mix(in oklab, var(--ds-color-primary) var(--ds-alpha-92), var(--ds-gray-1000));
     --ds-color-accent-strong: light-dark(color-mix(in oklab, var(--brand-text) var(--ds-alpha-55), var(--ds-gray-1000)), var(--brand-text-dark));
     --ds-color-accent-soft: light-dark(var(--brand-soft), var(--brand-soft-dark));
     --ds-color-accent-wash: light-dark(color-mix(in oklab, var(--brand-soft) var(--ds-alpha-55), var(--ds-gray-0)), color-mix(in oklab, var(--brand-soft-dark) var(--ds-alpha-55), var(--brand-surface-dark)));
@@ -734,7 +744,11 @@
     --ds-cq-stats: 552px;
 
     /* ================= 3. Component ================= */
-    /* Icons */
+    /* Icons: five slots on the length scale (not the 4 grid; a size, not a space), each a little
+       larger than the words beside it: sm 16 (14 text: chips, field ends, inline), md 18 (16 text:
+       buttons, search, banners), the default 20 (sidebar, a bare row lead), lg 22 (head and close
+       buttons, row end icons, swipe actions, the accent tab), xl 28 (tile glyphs). The tab
+       bar (24 capsule, 26 docked), Back (26) and the empty state (40) have their own tokens. */
     --ds-icon-stroke: var(--ds-stroke-regular);
     --ds-icon-sm: var(--ds-size-16);
     --ds-icon-md: var(--ds-size-18);
@@ -763,8 +777,13 @@
     --ds-avatar-size: var(--ds-size-36);
     --ds-avatar-size-lg: var(--ds-size-72);
     --ds-initials-size: var(--ds-size-40);
-    --ds-initials-shade: var(--ds-alpha-16);       /* a filled person's fill mixed this much towards black: white letters at 4.5:1 on every data colour */
-    --ds-initials-shade-ink: var(--ds-gray-1000);
+    /* A data fill under white text (letters, words) is drawn a shade darker: mixed this much towards
+       black, white holds 4.5:1 on every data colour (5.25:1 at the least); a glyph alone keeps the
+       plain fill (3:1). Initials, an IconChip with a text, the warning swipe action. */
+    --ds-fill-text-shade: var(--ds-alpha-16);
+    --ds-fill-text-shade-ink: var(--ds-gray-1000);
+    --ds-initials-shade: var(--ds-fill-text-shade);
+    --ds-initials-shade-ink: var(--ds-fill-text-shade-ink);
     --ds-headbtn-size: var(--ds-target);
     --ds-capsule-height: var(--ds-size-36);
     /* Rows: at least 48 single, 56 double, 64 media, 72 tall; a lead keeps 10 above and below
@@ -782,6 +801,9 @@
     --ds-row-estimate-media: var(--ds-size-76);
     --ds-row-pad: var(--ds-space-16);
     --ds-lead-inset: var(--ds-row-pad);
+    /* The row's block padding, off the 4 grid on purpose: the 28 icon chip centred in the 48 row
+       ((48 - 28) / 2), the same 10 as the lead's air to the hover surface (--ds-lead-air, 16 - 6);
+       8 or 12 would move every lead off centre or make wrapped rows 4 taller. Compact: 6. */
     --ds-lead-block: var(--ds-size-10);
     --ds-row-gap: var(--ds-space-12);
     --ds-row-lead: var(--ds-size-44);

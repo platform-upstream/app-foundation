@@ -1,3 +1,32 @@
+# Migrating to v1.41.0
+
+## Contrast and token fixes from the colour page review
+
+Nothing to do in the apps, except an amber brand (warning) and a brand with lighter dark grounds
+(field borders), see the two new keys. Every value below was measured per lab brand and mode.
+
+- `--ds-color-accent-hover` and `--ds-color-primary-hover` darken in dark mode too (8 % towards
+  black; before towards white, where white text on Finance's hover fell to 3.99:1, now 5.6:1).
+- `--ds-hue-data-N-text` (light) a step darker, so each holds 4.5:1 on the box and on every lab
+  page tone, Omni's `#f3efe7` included (before 4.29 to 4.49 on the page tones): 1 `#0a6acc`,
+  2 `#007c35`, 3 `#b34c00`, 4 `#c62e64`, 5 `#7955c7`, 6 `#00777c`, 7 `#866718`, 8 `#606c7d`.
+- White text on a data fill sits on the fill a shade darker (new `--ds-fill-text-shade`, 16 %
+  towards black, as `Initials` did already): an `IconChip` with `text` and a data `color`, and the
+  warning swipe action (white on `data-3` was 4.2:1, now 6.2:1). A glyph alone keeps the plain fill
+  (3:1 or more). `--ds-initials-shade` reads the new token.
+- The dark neutral ladder is ordered: page < box < fill < separator < box edge < field border.
+  `--ds-night-line` is `#36383f` (was `#31333a`, below the fill), the dark box edge is the brand's
+  separator 3 % lighter (`--ds-raw-line-box-dark`, before 12 % white, below fill and separator).
+- `--brand-indicator-dark` defaults to the dark core 30 % towards white: progress, slider and tab
+  marks keep 3:1 on the dark box and on their track (module blue was 2.36:1 on the box, the lab
+  Finance blue 2.67:1 on the track). A brand that sets it keeps its value.
+- New brand keys `--brand-warning` (+ `-dark`, default the amber as before) and
+  `--brand-line-input` (+ `-dark`, default the grey as before). The lab's Omni sets a burnt orange
+  warning (`#983803`, dark `#efd551`; its amber accent and the amber warning were the same colour)
+  and a lighter dark field border (`#86837b`, the switch ring 3.44:1 on the box instead of 2.81).
+- Docs: `--ds-lead-block` stays 10 (the 28 chip centred in the 48 row, the same as
+  `--ds-lead-air`); the five icon slots 16 / 18 / 20 / 22 / 28 are sizes, not spaces.
+
 # Migrating to v1.40.0
 
 ## Date quick picks that fit the field

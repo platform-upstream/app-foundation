@@ -45,7 +45,7 @@ export const DERIVE = [
   { token: '--ds-color-accent-soft', key: '--brand-soft', how: 'core 13 % into white (oklab); dark: 30 % into #1c1d21', against: null, need: null, check: '' },
   { token: '--ds-color-bg-selected', key: null, how: 'soft 70 % into the box (oklab)', against: '--ds-color-text', need: 4.5, check: 'text on it' },
   { token: '--ds-color-accent-wash', key: null, how: 'soft 55 % into white (oklab)', against: '--ds-color-text-accent', need: 4.5, check: 'accent text on it' },
-  { token: '--ds-color-accent-hover', key: null, how: 'core 92 % with 8 % black (dark: white)', against: '--ds-color-text-on-accent', need: 4.5, check: 'text on it' },
+  { token: '--ds-color-accent-hover', key: null, how: 'core 92 % with 8 % black, both modes', against: '--ds-color-text-on-accent', need: 4.5, check: 'text on it' },
   { token: '--ds-color-accent-strong', key: null, how: 'brand text 55 % into black; dark: the dark text', against: '--ds-color-bg-surface', need: 4.5, check: 'on the box' },
 ];
 

@@ -21,6 +21,7 @@ once. Each level reads only the levels before it; tests hold that rule.
 | brand.negative | 1 |
 | brand.positive | 1 |
 | brand.positive-text | 1 |
+| brand.warning | 1 |
 | brand.surface | 1 |
 | brand.page | 1 |
 | brand.accent-2 | 1 |
@@ -32,6 +33,7 @@ once. Each level reads only the levels before it; tests hold that rule.
 | brand.ink-subtle | 1 |
 | brand.line | 1 |
 | brand.fill | 1 |
+| brand.line-input | 1 |
 | brand.raised | 1 |
 | brand.core-dark | 1 |
 | brand.on-core-dark | 1 |
@@ -40,6 +42,7 @@ once. Each level reads only the levels before it; tests hold that rule.
 | brand.soft-dark | 1 |
 | brand.negative-dark | 1 |
 | brand.positive-dark | 1 |
+| brand.warning-dark | 1 |
 | brand.surface-dark | 1 |
 | brand.page-dark | 1 |
 | brand.ink-dark | 1 |
@@ -47,6 +50,7 @@ once. Each level reads only the levels before it; tests hold that rule.
 | brand.ink-subtle-dark | 1 |
 | brand.line-dark | 1 |
 | brand.fill-dark | 1 |
+| brand.line-input-dark | 1 |
 | brand.raised-dark | 1 |
 | brand.font | 1 |
 | brand.font-display | 1 |
@@ -104,7 +108,7 @@ once. Each level reads only the levels before it; tests hold that rule.
 | ds.tracking | 6 |
 | ds.leading | 11 |
 | ds.rotate | 4 |
-| ds.raw | 22 |
+| ds.raw | 23 |
 | ds.space | 12 |
 | ds.page | 4 |
 | ds.target | 1 |
@@ -137,6 +141,7 @@ once. Each level reads only the levels before it; tests hold that rule.
 | ds.largetitle | 10 |
 | ds.avatar | 2 |
 | ds.initials | 3 |
+| ds.fill | 2 |
 | ds.headbtn | 1 |
 | ds.capsule | 2 |
 | ds.row | 25 |

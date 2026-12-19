@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/icon-chip/
 
-Status: Stable · since v1.23.0 · last changed v1.33.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.41.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { IconChip, LogoTile, Initials, Avatar, CalendarLead, PageLead, LogoLead } from './foundation/Design.js';

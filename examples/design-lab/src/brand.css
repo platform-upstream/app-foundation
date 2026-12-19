@@ -62,6 +62,14 @@
        the module's green 4.34:1). */
     --brand-negative-dark: #ff9088;
     --brand-positive-dark: #60d27e;
+    /* The module's amber warning equals the amber accent here (ΔE 0.5 in dark, 3.0 in light): a
+       burnt orange in light (6.3:1, ΔE 9.8 to the accent text, 10.8 to red) and a yellow in dark
+       (7.8:1, ΔE 8.3 to the accent, 19.7 to red) */
+    --brand-warning: #983803;
+    --brand-warning-dark: #efd551;
+    /* Field borders and the switch's ring at 3:1 on the lighter warm grounds (the module's grey
+       was 2.81:1 on the box): 3.44 on the box, 3.01 on the raised layer */
+    --brand-line-input-dark: #86837b;
     /* Desktop like the app today: a floating top bar instead of the sidebar, the content centred
        on 1376, each block's head inside its box; the chosen tab an ink pill with the amber icon. */
     --brand-nav: top;

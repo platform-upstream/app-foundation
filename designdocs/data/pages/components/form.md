@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/form/
 
-Status: Stable · since v1.40.0 · last changed v1.40.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.41.0 · last changed v1.41.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Form, FieldShell, FieldMessage, FormTextProvider } from './foundation/Design.js';

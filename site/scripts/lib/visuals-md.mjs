@@ -106,7 +106,7 @@ const V = {
   },
   'v-icon-gallery'(arg, { tokens, icons }) {
     const tok = (n) => pxOf(tokens.index.find((t) => t.name === n)?.light);
-    const slots = [['--ds-icon-sm', '--ds-stroke-firm', 'chips, field ends, inline'], ['--ds-icon-md', '--ds-stroke-medium', 'buttons, icon buttons'], ['--ds-icon', '--ds-icon-stroke', 'the default, sidebar'], ['--ds-icon-lg', '--ds-icon-stroke', 'row icons, head buttons, tabs'], ['--ds-icon-xl', '--ds-icon-stroke', 'large places']];
+    const slots = [['--ds-icon-sm', '--ds-stroke-firm', 'chips, field ends, inline'], ['--ds-icon-md', '--ds-stroke-medium', 'buttons, search, banners'], ['--ds-icon', '--ds-icon-stroke', 'the default: sidebar, a bare row lead'], ['--ds-icon-lg', '--ds-icon-stroke', 'head and close buttons, row end icons, swipe actions, the accent tab'], ['--ds-icon-xl', '--ds-icon-stroke', 'tile glyphs']];
     const cats = [...new Set(icons.map((i) => i.category))];
     return [
       `Every icon by category (${icons.length} in ${cats.length} categories); on the page with search and a detail view of each glyph on its 24 grid.`,

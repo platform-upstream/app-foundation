@@ -16,10 +16,10 @@ function Glyph({ icon, size, stroke, className }: { icon: IconEntry; size: numbe
 /** The icon slots: size token, stroke token, where. */
 const SLOTS = [
   { size: '--ds-icon-sm', stroke: '--ds-stroke-firm', where: 'chips, field ends, inline' },
-  { size: '--ds-icon-md', stroke: '--ds-stroke-medium', where: 'buttons, icon buttons' },
-  { size: '--ds-icon', stroke: '--ds-icon-stroke', where: 'the default, sidebar' },
-  { size: '--ds-icon-lg', stroke: '--ds-icon-stroke', where: 'row icons, head buttons, tabs' },
-  { size: '--ds-icon-xl', stroke: '--ds-icon-stroke', where: 'large places' },
+  { size: '--ds-icon-md', stroke: '--ds-stroke-medium', where: 'buttons, search, banners' },
+  { size: '--ds-icon', stroke: '--ds-icon-stroke', where: 'the default: sidebar, a bare row lead' },
+  { size: '--ds-icon-lg', stroke: '--ds-icon-stroke', where: 'head and close buttons, row end icons, swipe actions, the accent tab' },
+  { size: '--ds-icon-xl', stroke: '--ds-icon-stroke', where: 'tile glyphs' },
 ];
 
 function Detail({ icon, data }: { icon: IconEntry; data: TokenData }) {

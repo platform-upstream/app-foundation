@@ -102,11 +102,13 @@ and font names):
 | `--brand-text` | core | needs ≥ 4.5:1 on page, surface and soft |
 | `--brand-indicator` | core | the core as a mark (dot, progress, tab underline, slider, chart series): ≥ 3:1 on page and surface (WCAG 1.4.11); a light core sets a darker one |
 | `--brand-soft`, `--brand-negative` | derived / neutral | optional |
+| `--brand-warning` (+ `-dark`) | amber `#8a5c00` (dark `#f0b43c`) | warning text and marks, ≥ 4.5:1 on page and box; a brand whose accent is amber sets another tone, else accent and warning read as one (lab Omni: `#983803`, dark `#efd551`) |
+| `--brand-line-input` (+ `-dark`) | grey `#7c828b` (dark `#6f757e`) | field borders and the switch's ring, ≥ 3:1 on page and box; a brand with lighter dark grounds sets a lighter one (lab Omni dark `#86837b`) |
 | `--brand-page`, `--brand-surface` | `#f2f3f6`, white | the page is a light tint, boxes (and in v1 the sidebar) are white with a line; the box must be at least 3.5 L* lighter than the page (dark: 6 L*; defaults `#0b0c0f` / `#1c1d22`), checked by the kit and the matrix (`lightnessGap`, `BOX_GAP` in `design-core.ts`) |
 | `--brand-accent-2`, `--brand-on-accent-2` (+ `-dark`) | ink, white (dark: light ink, dark text) | second accent: the main action's surface (primary button, chosen chip, the main action on a tinted tile) once `--brand-accent2: on`; the app colour keeps logo, links, counts, marks and the active tab (Paper: black button, red accent) |
 | `--brand-ink`, `--brand-ink-muted`, `--brand-ink-subtle`, `--brand-line`, `--brand-fill` | neutral greys | warm or cool neutrals of a brand (Omni: warm) |
 | `--brand-raised` (+ `-dark`) | white (dark: lighter than the surface) | the floating layer only: toast, popover, menu, the capsule's lens (`--ds-color-bg-raised`). Not a second box tone: a box in a box takes `--ds-color-bg-nested`, a quiet fill inside a box `--ds-color-bg-fill` (at most two surface tones per screen) |
-| `--brand-*-dark` | derived | `core`, `on-core`, `text`, `indicator`, `soft`, `negative`, `positive`, `surface`, `page`, `ink*`, `line`, `fill`, `raised` for dark mode. A lighter dark tone for marks goes into `indicator-dark`; `core-dark` keeps white text on it at 4.5:1; `negative-dark` (default `#ff6961`) and `positive-dark` (default `#4cc76b`) keep 4.5:1 as text and as a trend pill on `raised-dark` and on `fill-dark` over the page too: a brand with lighter dark grounds sets lighter ones (lab Omni, F177) |
+| `--brand-*-dark` | derived | `core`, `on-core`, `text`, `indicator` (default the dark core 30 % towards white: 3:1 on the dark box and on a track), `soft`, `negative`, `positive`, `surface`, `page`, `ink*`, `line`, `fill`, `raised` for dark mode. A lighter dark tone for marks goes into `indicator-dark`; `core-dark` keeps white text on it at 4.5:1; `negative-dark` (default `#ff6961`) and `positive-dark` (default `#4cc76b`) keep 4.5:1 as text and as a trend pill on `raised-dark` and on `fill-dark` over the page too: a brand with lighter dark grounds sets lighter ones (lab Omni, F177) |
 | `--brand-shape`, `--brand-list`, `--brand-density` | `medium`, `flat`, `regular` | presets (below) |
 | `--brand-surfaces`, `--brand-sel`, `--brand-accent2`, `--brand-elevation` | `v1`, `tint`, `off`, `flat` | presets (below) |
 | `--brand-head`, `--brand-nav`, `--brand-content-max` | `outside`, `side`, 1360 px | desktop presets (below) |
@@ -311,6 +313,17 @@ Rules the components keep:
   `-muted` (grey), each with `-text`; `chartPalette().data` gives them as hex. They are fixed to
   their hue (brand keys `--brand-data-positive…`), so a new slot order never turns income orange.
   Never by colour alone: side, sign or legend say it too.
+- On a data fill a glyph alone is white at 3:1 or more (`--ds-color-data-N-on`); words or letters
+  on it (`Initials` with `fill`, an `IconChip` with `text` and a data `color`, the warning swipe
+  action) take the fill a shade darker (`--ds-fill-text-shade`, 16 % towards black), where white
+  holds 4.5:1 on every series. Hover on the main action darkens in both modes (white on the
+  lighter dark-mode hover fell to 3.99:1).
+- The neutral ladder is ordered in both modes: page, box, fill, separator, box edge, field border,
+  then the inks (dark: each step lighter; the box edge is the separator a step lighter,
+  `--ds-raw-line-box-dark`).
+- A row's block padding `--ds-lead-block` is 10, off the 4 grid on purpose: the 28 chip centred in
+  the 48 row, the same 10 as `--ds-lead-air`. Icon sizes are five slots on the length scale (16,
+  18, 20, 22, 28), not spaces; tab bar, Back and the empty state have their own.
 - Hover and selection surface: 6 from the box's sides, top and bottom, 4 between rows, its radius
   concentric (the box's minus 6). A lead that fills the row (calendar leaf, page preview,
   initials, chips from 40) has the same air to it at the side as above and below

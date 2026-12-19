@@ -117,6 +117,19 @@
       },
       "$type": "color"
     },
+    "warning": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.5961,
+          0.2196,
+          0.0118
+        ],
+        "alpha": 1,
+        "hex": "#983803"
+      },
+      "$type": "color"
+    },
     "page": {
       "$value": {
         "colorSpace": "srgb",
@@ -312,6 +325,19 @@
       },
       "$type": "color"
     },
+    "warning-dark": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9373,
+          0.8353,
+          0.3176
+        ],
+        "alpha": 1,
+        "hex": "#efd551"
+      },
+      "$type": "color"
+    },
     "surface-dark": {
       "$value": {
         "colorSpace": "srgb",
@@ -403,6 +429,19 @@
       },
       "$type": "color"
     },
+    "line-input-dark": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.5255,
+          0.5137,
+          0.4824
+        ],
+        "alpha": 1,
+        "hex": "#86837b"
+      },
+      "$type": "color"
+    },
     "raised-dark": {
       "$value": {
         "colorSpace": "srgb",
@@ -491,16 +530,29 @@
         "$value": "0 1px 2px transparent, 0 1px 1px transparent",
         "$type": "string"
       },
+      "line-box-dark": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.2588,
+            0.2549,
+            0.2431
+          ],
+          "alpha": 1,
+          "hex": "#42413e"
+        },
+        "$type": "color"
+      },
       "line-box": {
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            1,
-            1,
-            1
+            0.2588,
+            0.2549,
+            0.2431
           ],
-          "alpha": 0.122,
-          "hex": "#ffffff"
+          "alpha": 1,
+          "hex": "#42413e"
         },
         "$type": "color"
       },
@@ -508,12 +560,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            1,
-            1,
-            1
+            0.2588,
+            0.2549,
+            0.2431
           ],
-          "alpha": 0.122,
-          "hex": "#ffffff"
+          "alpha": 1,
+          "hex": "#42413e"
         },
         "$type": "color"
       },
@@ -881,12 +933,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.9412,
-            0.7059,
-            0.2353
+            0.9373,
+            0.8353,
+            0.3176
           ],
           "alpha": 1,
-          "hex": "#f0b43c"
+          "hex": "#efd551"
         },
         "$type": "color"
       },
@@ -946,12 +998,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            1,
-            1,
-            1
+            0.2588,
+            0.2549,
+            0.2431
           ],
-          "alpha": 0.122,
-          "hex": "#ffffff"
+          "alpha": 1,
+          "hex": "#42413e"
         },
         "$type": "color"
       },
@@ -972,12 +1024,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.4353,
-            0.4588,
-            0.4941
+            0.5255,
+            0.5137,
+            0.4824
           ],
           "alpha": 1,
-          "hex": "#6f757e"
+          "hex": "#86837b"
         },
         "$type": "color"
       },
@@ -1089,12 +1141,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.9412,
-            0.7059,
-            0.2353
+            0.9373,
+            0.8353,
+            0.3176
           ],
           "alpha": 1,
-          "hex": "#f0b43c"
+          "hex": "#efd551"
         },
         "$type": "color"
       },
@@ -1193,12 +1245,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.949,
-            0.7216,
-            0.3176
+            0.8431,
+            0.6235,
+            0.2
           ],
           "alpha": 1,
-          "hex": "#f2b851"
+          "hex": "#d79f33"
         },
         "$type": "color"
       },
@@ -1232,12 +1284,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.949,
-            0.7216,
-            0.3176
+            0.8431,
+            0.6235,
+            0.2
           ],
           "alpha": 1,
-          "hex": "#f2b851"
+          "hex": "#d79f33"
         },
         "$type": "color"
       },
@@ -1546,12 +1598,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.4353,
-            0.4588,
-            0.4941
+            0.5255,
+            0.5137,
+            0.4824
           ],
           "alpha": 1,
-          "hex": "#6f757e"
+          "hex": "#86837b"
         },
         "$type": "color"
       },
@@ -1644,15 +1696,15 @@
     },
     "box": {
       "line-std": {
-        "$value": "0 0 0 1px rgb(255 255 255 / 0.12)",
+        "$value": "0 0 0 1px color-mix(in oklab, #3d3c39, #ffffff 3%)",
         "$type": "string"
       },
       "line-night": {
-        "$value": "0 0 0 1px rgb(255 255 255 / 0.12)",
+        "$value": "0 0 0 1px color-mix(in oklab, #3d3c39, #ffffff 3%)",
         "$type": "string"
       },
       "line": {
-        "$value": "0 0 0 1px rgb(255 255 255 / 0.12)",
+        "$value": "0 0 0 1px color-mix(in oklab, #3d3c39, #ffffff 3%)",
         "$type": "string"
       }
     },
@@ -1874,23 +1926,23 @@
     },
     "look": {
       "ring-flat": {
-        "$value": "0 0 0 1px rgb(255 255 255 / 0.12)",
+        "$value": "0 0 0 1px color-mix(in oklab, #3d3c39, #ffffff 3%)",
         "$type": "string"
       },
       "ring-raised": {
-        "$value": "0 0 0 1px rgb(255 255 255 / 0.12), 0 0 0 0.5px transparent, 0 1px 2px transparent, 0 10px 24px -10px transparent",
+        "$value": "0 0 0 1px color-mix(in oklab, #3d3c39, #ffffff 3%), 0 0 0 0.5px transparent, 0 1px 2px transparent, 0 10px 24px -10px transparent",
         "$type": "string"
       },
       "ring-medium": {
-        "$value": "0 0 0 1px rgb(255 255 255 / 0.12), 0 0 0 0.5px transparent, 0 1px 2px transparent, 0 4px 10px -4px transparent, 0 16px 34px -14px transparent",
+        "$value": "0 0 0 1px color-mix(in oklab, #3d3c39, #ffffff 3%), 0 0 0 0.5px transparent, 0 1px 2px transparent, 0 4px 10px -4px transparent, 0 16px 34px -14px transparent",
         "$type": "string"
       },
       "ring-deep": {
-        "$value": "0 0 0 1px rgb(255 255 255 / 0.12), 0 0 0 0.5px transparent, 0 1px 2px transparent, 0 6px 14px -4px transparent, 0 26px 50px -18px transparent",
+        "$value": "0 0 0 1px color-mix(in oklab, #3d3c39, #ffffff 3%), 0 0 0 0.5px transparent, 0 1px 2px transparent, 0 6px 14px -4px transparent, 0 26px 50px -18px transparent",
         "$type": "string"
       },
       "ring-floating": {
-        "$value": "0 0 0 1px rgb(255 255 255 / 0.12), 0 1px 3px transparent, 0 8px 18px -6px transparent, 0 28px 54px -18px transparent",
+        "$value": "0 0 0 1px color-mix(in oklab, #3d3c39, #ffffff 3%), 0 1px 3px transparent, 0 8px 18px -6px transparent, 0 28px 54px -18px transparent",
         "$type": "string"
       }
     },
@@ -1899,12 +1951,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.4353,
-            0.4588,
-            0.4941
+            0.5255,
+            0.5137,
+            0.4824
           ],
           "alpha": 1,
-          "hex": "#6f757e"
+          "hex": "#86837b"
         },
         "$type": "color"
       }
@@ -2031,12 +2083,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            1,
-            1,
-            1
+            0.2588,
+            0.2549,
+            0.2431
           ],
-          "alpha": 0.122,
-          "hex": "#ffffff"
+          "alpha": 1,
+          "hex": "#42413e"
         },
         "$type": "color"
       },
@@ -2069,7 +2121,7 @@
         "$type": "color"
       },
       "ring": {
-        "$value": "0 0 0 1px rgb(255 255 255 / 0.12), 0 0 0 0 transparent",
+        "$value": "0 0 0 1px color-mix(in oklab, #3d3c39, #ffffff 3%), 0 0 0 0 transparent",
         "$type": "string"
       }
     },

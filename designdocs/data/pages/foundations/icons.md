@@ -14,10 +14,10 @@ Every icon by category (99 in 7 categories); on the page with search and a detai
 | Slot | Size | Stroke | Line on screen | Where |
 |---|---|---|---|---|
 | `--ds-icon-sm` | 16 px | `--ds-stroke-firm` 2.2 | 1.47 px | chips, field ends, inline |
-| `--ds-icon-md` | 18 px | `--ds-stroke-medium` 2 | 1.50 px | buttons, icon buttons |
-| `--ds-icon` | 20 px | `--ds-icon-stroke` 1.75 | 1.46 px | the default, sidebar |
-| `--ds-icon-lg` | 22 px | `--ds-icon-stroke` 1.75 | 1.60 px | row icons, head buttons, tabs |
-| `--ds-icon-xl` | 28 px | `--ds-icon-stroke` 1.75 | 2.04 px | large places |
+| `--ds-icon-md` | 18 px | `--ds-stroke-medium` 2 | 1.50 px | buttons, search, banners |
+| `--ds-icon` | 20 px | `--ds-icon-stroke` 1.75 | 1.46 px | the default: sidebar, a bare row lead |
+| `--ds-icon-lg` | 22 px | `--ds-icon-stroke` 1.75 | 1.60 px | head and close buttons, row end icons, swipe actions, the accent tab |
+| `--ds-icon-xl` | 28 px | `--ds-icon-stroke` 1.75 | 2.04 px | tile glyphs |
 
 **Life**
 
@@ -154,6 +154,11 @@ Every icon by category (99 in 7 categories); on the page with search and a detai
 | `arrowRight` | arrow, right, next, continue, forward, Weiter, Nächster |
 
 *Takeaway:* small slots take a firmer stroke, so the line on screen stays near 1.5 px from 16 to 22 px.
+
+There are five slots, 16, 18, 20, 22 and 28 px (`--ds-icon-sm` … `-xl`). They are sizes on the
+length scale, not spaces, so they need not sit on the 4 px grid: each is a little larger than the
+text it stands beside. The tab bar (24 capsule, 26 docked), Back (26) and the empty state (40)
+have their own tokens.
 
 ## The grid and its keylines
 

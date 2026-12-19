@@ -12,6 +12,11 @@ filled with an outline only for "planned".
 
 <!-- widget: v-icon-gallery -->
 
+There are five slots, 16, 18, 20, 22 and 28 px (`--ds-icon-sm` … `-xl`). They are sizes on the
+length scale, not spaces, so they need not sit on the 4 px grid: each is a little larger than the
+text it stands beside. The tab bar (24 capsule, 26 docked), Back (26) and the empty state (40)
+have their own tokens.
+
 ## The grid and its keylines
 
 Every glyph is drawn on a 24 × 24 grid with 2 px of padding. Shapes do not fill the same box:

@@ -169,7 +169,7 @@ Component tokens:
 
 - `--ds-chip-height` = `36px`
 - `--ds-chip-bg` = `#ffffff` / `#1c1d22`
-- `--ds-chip-ring` = `#e3e5e9` / `#31333a`
+- `--ds-chip-ring` = `#e3e5e9` / `#36383f`
 - `--ds-chip-radius` = `8px`
 - `--ds-chip-bg-selected` = `#1f4fc1`
 - `--ds-chip-text-selected` = `#ffffff`

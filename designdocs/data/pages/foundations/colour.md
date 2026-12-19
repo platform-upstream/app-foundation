@@ -18,7 +18,8 @@ The palette is measured in OKLCH, a colour space where equal steps in lightness 
 and a mix keeps its hue. Three decisions follow from it:
 
 - **Neutrals are one lightness ladder.** Page, box, fill, lines and the three inks are greys at
-  set lightness; grounds rise step by step, the lines between them are tuned by contrast, not by order. Words stand only past the line
+  set lightness, in one order in both modes: page, box, fill, separator, box edge, field border,
+  then the inks (in dark each step lighter than the one before). Words stand only past the line
   where a grey reaches 4.5:1 on the page; icons and field borders past 3:1.
 - **A brand is one hue.** Its keys (`core`, `text`, `indicator`, `soft`) sit on one hue at
   different lightness. What a brand leaves out, the module mixes with `color-mix(in oklab, …)`:
@@ -48,9 +49,9 @@ Dark (Finance): a grey reaches 3:1 on the page at L 48, 4.5:1 at L 58, 7:1 at L 
 | 1 | Page | `--ds-color-bg-page` | #0b0c0f | 16 | 1:1 | 1.16:1 |  |
 | 2 | Box | `--ds-color-bg-surface` | #1c1d22 | 23 | 1.16:1 | 1:1 | 1.16:1 |
 | 3 | Fill | `--ds-color-bg-fill` | #33343a | 33 | 1.58:1 | 1.36:1 | 1.36:1 |
-| 4 | Separator | `--ds-color-line` | #31333a | 32 | 1.55:1 | 1.33:1 | 1.02:1 |
-| 5 | Box edge | `--ds-color-line-box` | #292a2c | 28 | 1.35:1 | 1.17:1 | 1.15:1 |
-| 6 | Field border | `--ds-color-line-input` | #6f757e | 56 | 4.21:1 | 3.62:1 | 3.11:1 |
+| 4 | Separator | `--ds-color-line` | #36383f | 34 | 1.67:1 | 1.44:1 | 1.06:1 |
+| 5 | Box edge | `--ds-color-line-box` | #3b3d44 | 36 | 1.8:1 | 1.55:1 | 1.08:1 |
+| 6 | Field border | `--ds-color-line-input` | #6f757e | 56 | 4.21:1 | 3.62:1 | 2.33:1 |
 | 7 | Icons, chevrons | `--ds-color-text-subtle` | #858b94 | 64 | 5.7:1 | 4.9:1 | 1.35:1 |
 | 8 | Second line | `--ds-color-text-muted` | #a7adb6 | 75 | 8.66:1 | 7.45:1 | 1.52:1 |
 | 9 | Text | `--ds-color-text` | #f2f3f5 | 96 | 17.62:1 | 15.15:1 | 2.03:1 |
@@ -66,7 +67,7 @@ Dark (Finance): a grey reaches 3:1 on the page at L 48, 4.5:1 at L 58, 7:1 at L 
 | `--brand-soft` | #e3edfd | #fbe7e2 | #fcf1dc | #dcf1ec |
 | `--brand-page` | default (#f2f3f6) | #f3f1ea | #f3efe7 | default (#f2f3f6) |
 | `--brand-text-dark` | #7fb0ff | #ff8f7c | #f0b23a | #5fd3c0 |
-| `--brand-indicator-dark` | default (var(--brand-core-dark)) | #f0553b | #f0b23a | #2fb8a4 |
+| `--brand-indicator-dark` | default (color-mix(in oklab, var(--brand-core-dark), #ffffff 30%)) | #f0553b | #f0b23a | #2fb8a4 |
 | `--brand-soft-dark` | default (color-mix(in oklab, var(--brand-core) 30%, #1c1d21)) | default (color-mix(in oklab, var(--brand-core) 30%, #1c1d21)) | #3f372a | default (color-mix(in oklab, var(--brand-core) 30%, #1c1d21)) |
 | `--brand-core-dark` | default (var(--brand-core)) | default (var(--brand-core)) | #f0b23a | default (var(--brand-core)) |
 
@@ -78,11 +79,11 @@ finance:
 |---|---|---|---|---|---|
 | `--ds-color-accent` | the brand core as given | #1f6feb (L 57 C 0.202 H 260) | #1f6feb (L 57 C 0.202 H 260) | white or ink on it 4.63:1 | white or ink on it 4.63:1 |
 | `--ds-color-text-accent` | core as text; darker in light mode, lighter in dark mode, until it reads on the page | #1557c9 (L 49 C 0.189 H 261) | #7fb0ff (L 76 C 0.126 H 260) | on the page 5.84:1 | on the page 8.9:1 |
-| `--ds-color-indicator` | core as a mark (dot, bar, tab line) | #1f6feb (L 57 C 0.202 H 260) | #1f6feb (L 57 C 0.202 H 260) | on the box 4.63:1 | on the box 3.63:1 |
+| `--ds-color-indicator` | core as a mark (dot, bar, tab line) | #1f6feb (L 57 C 0.202 H 260) | #679df5 (L 70 C 0.142 H 260) | on the box 4.63:1 | on the box 6.18:1 |
 | `--ds-color-accent-soft` | core 13 % into white (oklab); dark: 30 % into #1c1d21 | #e3edfd (L 94 C 0.024 H 260) | #223658 (L 33 C 0.066 H 260) |  |  |
 | `--ds-color-bg-selected` | soft 70 % into the box (oklab) | #ebf2fe (L 96 C 0.018 H 261) | #212e47 (L 30 C 0.049 H 263) | text on it 16.39:1 | text on it 12.23:1 |
 | `--ds-color-accent-wash` | soft 55 % into white (oklab) | #f0f5fe (L 97 C 0.013 H 262) | #202b3f (L 29 C 0.04 H 262) | accent text on it 5.93:1 | accent text on it 6.46:1 |
-| `--ds-color-accent-hover` | core 92 % with 8 % black (dark: white) | #1b63d2 (L 52 C 0.185 H 260) | #357cee (L 60 C 0.186 H 260) | text on it 5.58:1 | text on it 3.99:1 |
+| `--ds-color-accent-hover` | core 92 % with 8 % black, both modes | #1b63d2 (L 52 C 0.185 H 260) | #1b63d2 (L 52 C 0.185 H 260) | text on it 5.58:1 | text on it 5.58:1 |
 | `--ds-color-accent-strong` | brand text 55 % into black; dark: the dark text | #042258 (L 27 C 0.104 H 261) | #7fb0ff (L 76 C 0.126 H 260) | on the box 15.27:1 | on the box 7.66:1 |
 
 paper:
@@ -95,7 +96,7 @@ paper:
 | `--ds-color-accent-soft` | core 13 % into white (oklab); dark: 30 % into #1c1d21 | #fbe7e2 (L 94 C 0.023 H 34) | #512b27 (L 34 C 0.057 H 27) |  |  |
 | `--ds-color-bg-selected` | soft 70 % into the box (oklab) | #fceeeb (L 96 C 0.016 H 32) | #412726 (L 31 C 0.04 H 22) | text on it 16.3:1 | text on it 12.26:1 |
 | `--ds-color-accent-wash` | soft 55 % into white (oklab) | #fdf2ef (L 97 C 0.013 H 36) | #392525 (L 29 C 0.031 H 19) | accent text on it 5.83:1 | accent text on it 6.46:1 |
-| `--ds-color-accent-hover` | core 92 % with 8 % black (dark: white) | #c2311a (L 54 C 0.185 H 32) | #df4d35 (L 62 C 0.186 H 32) | text on it 5.6:1 | text on it 4:1 |
+| `--ds-color-accent-hover` | core 92 % with 8 % black, both modes | #c2311a (L 54 C 0.185 H 32) | #c2311a (L 54 C 0.185 H 32) | text on it 5.6:1 | text on it 5.6:1 |
 | `--ds-color-accent-strong` | brand text 55 % into black; dark: the dark text | #4e0d03 (L 28 C 0.098 H 33) | #ff8f7c (L 77 C 0.139 H 31) | on the box 15.19:1 | on the box 7.59:1 |
 
 omni:
@@ -108,7 +109,7 @@ omni:
 | `--ds-color-accent-soft` | core 13 % into white (oklab); dark: 30 % into #1c1d21 | #fcf1dc (L 96 C 0.03 H 84) | #3f372a (L 34 C 0.024 H 80) |  |  |
 | `--ds-color-bg-selected` | soft 70 % into the box (oklab) | #fdf5e7 (L 97 C 0.02 H 82) | #3b352c (L 33 C 0.017 H 78) | text on it 16.09:1 | text on it 10.16:1 |
 | `--ds-color-accent-wash` | soft 55 % into white (oklab) | #fdf7ec (L 98 C 0.016 H 83) | #39342c (L 33 C 0.015 H 80) | accent text on it 4.87:1 | accent text on it 6.54:1 |
-| `--ds-color-accent-hover` | core 92 % with 8 % black (dark: white) | #d19011 (L 70 C 0.144 H 76) | #f2b851 (L 82 C 0.136 H 79) | text on it 6.4:1 | text on it 9.75:1 |
+| `--ds-color-accent-hover` | core 92 % with 8 % black, both modes | #d19011 (L 70 C 0.144 H 76) | #d79f33 (L 74 C 0.136 H 80) | text on it 6.4:1 | text on it 7.38:1 |
 | `--ds-color-accent-strong` | brand text 55 % into black; dark: the dark text | #412700 (L 30 C 0.064 H 71) | #f0b23a (L 80 C 0.148 H 80) | on the box 13.86:1 | on the box 6.91:1 |
 
 acme:
@@ -121,7 +122,7 @@ acme:
 | `--ds-color-accent-soft` | core 13 % into white (oklab); dark: 30 % into #1c1d21 | #dcf1ec (L 94 C 0.023 H 180) | #223736 (L 32 C 0.027 H 192) |  |  |
 | `--ds-color-bg-selected` | soft 70 % into the box (oklab) | #e7f5f2 (L 96 C 0.015 H 182) | #202f30 (L 29 C 0.02 H 201) | text on it 16.45:1 | text on it 12.52:1 |
 | `--ds-color-accent-wash` | soft 55 % into white (oklab) | #ecf7f5 (L 97 C 0.012 H 184) | #202b2d (L 28 C 0.016 H 210) | accent text on it 6.45:1 | accent text on it 8:1 |
-| `--ds-color-accent-hover` | core 92 % with 8 % black (dark: white) | #0c6d60 (L 48 C 0.084 H 180) | #308577 (L 56 C 0.084 H 180) | text on it 6.23:1 | text on it 4.42:1 |
+| `--ds-color-accent-hover` | core 92 % with 8 % black, both modes | #0c6d60 (L 48 C 0.084 H 180) | #0c6d60 (L 48 C 0.084 H 180) | text on it 6.23:1 | text on it 6.23:1 |
 | `--ds-color-accent-strong` | brand text 55 % into black; dark: the dark text | #022822 (L 25 C 0.043 H 180) | #5fd3c0 (L 80 C 0.109 H 181) | on the box 15.8:1 | on the box 9.27:1 |
 
 | Brand | Hue | core L/C | text L/C | mark L/C | soft L/C |
@@ -165,7 +166,7 @@ Text and mark colours on the box (Finance); words need 4.5:1, icons and marks 3:
 | `--ds-color-text-positive` | 4.5:1 | 5.92:1 | 7.76:1 |
 | `--ds-color-text-negative` | 4.5:1 | 5.88:1 | 5.96:1 |
 | `--ds-color-text-warning` | 4.5:1 | 5.81:1 | 9.05:1 |
-| `--ds-color-indicator` | 3:1 | 4.63:1 | 3.63:1 |
+| `--ds-color-indicator` | 3:1 | 4.63:1 | 6.18:1 |
 
 Light (Finance):
 
@@ -191,7 +192,7 @@ Dark (Finance):
 | `--ds-color-text-positive` | 4.5:1 | 9.02 AAA | 7.76 AAA | 5.71 AA | 6.27 AA | 5.58 AA | 7.07 AAA |
 | `--ds-color-text-negative` | 4.5:1 | 6.93 AA | 5.96 AA | 4.39 not here | 4.81 AA | 4.29 not here | 5.43 AA |
 | `--ds-color-text-warning` | 4.5:1 | 10.52 AAA | 9.05 AAA | 6.66 AA | 7.31 AAA | 6.51 AA | 8.24 AAA |
-| `--ds-color-indicator` | 3:1 | 4.22 3:1 | 3.63 3:1 | 2.67 not here | 2.93 not here | 2.61 not here | 3.31 3:1 |
+| `--ds-color-indicator` | 3:1 | 7.19 3:1 | 6.18 3:1 | 4.55 3:1 | 4.99 3:1 | 4.44 3:1 | 5.63 3:1 |
 
 ## Colour vision and money
 
@@ -260,23 +261,28 @@ A booking list and an in/out chart, once as most people see it and once through 
   text. `-subtle` is not for words (it reaches 3:1, not 4.5:1): icons, chevrons and decorations only. Section heads are ink; only their count takes the accent.
 - `--ds-color-text-accent` and `-link` carry the brand as text (4.5:1 on page, box and soft).
 - `--ds-color-text-positive`, `-negative`, `-warning` are status text, each with AA on page and box
-  in both modes.
+  in both modes. A brand whose accent is amber sets its own warning (`--brand-warning`, `-dark`),
+  else the two read as one.
 - Lines: `--ds-color-line` (separators), `--ds-color-line-box` (the box edge), `--ds-color-line-input`
-  (field borders).
+  (field borders and the switch's ring, 3:1; a brand with lighter dark grounds sets
+  `--brand-line-input-dark`).
 
 ## Brand and status
 
 | Token | Light | Dark | Contrast light (page / box) | Contrast dark (page / box) |
 |---|---|---|---|---|
 | `--ds-color-accent` | #1f4fc1 | #1f4fc1 | 6.42:1 / 7.13:1 | 2.74:1 / 2.36:1 |
-| `--ds-color-accent-hover` | #1b46ad | #305fc7 | 7.52:1 / 8.35:1 | 3.33:1 / 2.86:1 |
+| `--ds-color-accent-hover` | #1b46ad | #1b46ad | 7.52:1 / 8.35:1 | 2.34:1 / 2.02:1 |
 | `--ds-color-accent-strong` | #081e54 | #80a0e1 | 14.3:1 / 15.86:1 | 7.51:1 / 6.46:1 |
 | `--ds-color-accent-soft` | #e0e9f9 | #1f2d4d | text 15.05:1 | text 12.22:1 |
 | `--ds-color-accent-wash` | #eef3fc | #1e2639 | text 16.52:1 | text 13.56:1 |
 
 `--ds-color-accent` is the brand core (filled buttons, chips, the accent tab), `--ds-color-indicator`
 the core as a mark (dot, progress, tab mark, slider, chart series) with at least 3:1 on page and
-box. A light core (Omni's amber) sets a darker indicator and dark text on the core.
+box. A light core (Omni's amber) sets a darker indicator and dark text on the core. In dark the
+indicator defaults to the core 30 % towards white, so a progress or slider fill also keeps 3:1 on
+its track. The empty track stays a quiet fill: the value reads from the indicator and the label,
+a switch's state from its ring (`--ds-color-line-input`, 3:1) and the knob.
 `--ds-color-positive`, `-negative`, `-warning` mark states; a `Status pill` is a tint of the state
 with text mixed into the ink, so it keeps AA in every brand.
 
@@ -285,46 +291,51 @@ with text mixed into the ink, so it keeps AA in every brand.
 | Token | Light | Dark | Contrast light (page / box) | Contrast dark (page / box) |
 |---|---|---|---|---|
 | `--ds-color-data-1` | #2a80e2 | #2a80e2 | 3.58:1 / 3.97:1 | 4.92:1 / 4.23:1 |
-| `--ds-color-data-1-text` | #146fd1 | #70a8ee | 4.48:1 / 4.97:1 | 7.9:1 / 6.8:1 |
+| `--ds-color-data-1-text` | #0a6acc | #70a8ee | 4.8:1 / 5.32:1 | 7.9:1 / 6.8:1 |
 | `--ds-color-data-1-on` | #ffffff | #ffffff | undefined:1 / undefined:1 | undefined:1 / undefined:1 |
 | `--ds-color-data-2` | #25984d | #25984d | 3.33:1 / 3.7:1 | 5.29:1 / 4.55:1 |
-| `--ds-color-data-2-text` | #00813a | #72b782 | 4.51:1 / 5:1 | 8.23:1 / 7.08:1 |
+| `--ds-color-data-2-text` | #007c35 | #72b782 | 4.81:1 / 5.34:1 | 8.23:1 / 7.08:1 |
 | `--ds-color-data-2-on` | #ffffff | #ffffff | undefined:1 / undefined:1 | undefined:1 / undefined:1 |
 | `--ds-color-data-3` | #cb5a00 | #cb5a00 | 3.78:1 / 4.2:1 | 4.66:1 / 4.01:1 |
-| `--ds-color-data-3-text` | #b95200 | #df8e63 | 4.43:1 / 4.92:1 | 7.61:1 / 6.54:1 |
+| `--ds-color-data-3-text` | #b34c00 | #df8e63 | 4.79:1 / 5.32:1 | 7.61:1 / 6.54:1 |
 | `--ds-color-data-3-on` | #ffffff | #ffffff | undefined:1 / undefined:1 | undefined:1 / undefined:1 |
 | `--ds-color-data-4` | #d63f71 | #d63f71 | 3.94:1 / 4.37:1 | 4.48:1 / 3.85:1 |
-| `--ds-color-data-4-text` | #cb3368 | #e97f99 | 4.49:1 / 4.98:1 | 7.4:1 / 6.37:1 |
+| `--ds-color-data-4-text` | #c62e64 | #e97f99 | 4.76:1 / 5.28:1 | 7.4:1 / 6.37:1 |
 | `--ds-color-data-4-on` | #ffffff | #ffffff | undefined:1 / undefined:1 | undefined:1 / undefined:1 |
 | `--ds-color-data-5` | #8460d2 | #8460d2 | 4.13:1 / 4.58:1 | 4.27:1 / 3.67:1 |
-| `--ds-color-data-5-text` | #7e5acc | #a691e2 | 4.48:1 / 4.97:1 | 7.22:1 / 6.21:1 |
+| `--ds-color-data-5-text` | #7955c7 | #a691e2 | 4.81:1 / 5.33:1 | 7.22:1 / 6.21:1 |
 | `--ds-color-data-5-on` | #ffffff | #ffffff | undefined:1 / undefined:1 | undefined:1 / undefined:1 |
 | `--ds-color-data-6` | #00999f | #00999f | 3.12:1 / 3.47:1 | 5.64:1 / 4.85:1 |
-| `--ds-color-data-6-text` | #007d82 | #6eb8bb | 4.45:1 / 4.93:1 | 8.56:1 / 7.37:1 |
+| `--ds-color-data-6-text` | #00777c | #6eb8bb | 4.82:1 / 5.34:1 | 8.56:1 / 7.37:1 |
 | `--ds-color-data-6-on` | #ffffff | #ffffff | undefined:1 / undefined:1 | undefined:1 / undefined:1 |
 | `--ds-color-data-7` | #a28137 | #a28137 | 3.3:1 / 3.66:1 | 5.34:1 / 4.59:1 |
-| `--ds-color-data-7-text` | #8a6a1d | #bda676 | 4.55:1 / 5.05:1 | 8.28:1 / 7.12:1 |
+| `--ds-color-data-7-text` | #866718 | #bda676 | 4.77:1 / 5.29:1 | 8.28:1 / 7.12:1 |
 | `--ds-color-data-7-on` | #ffffff | #ffffff | undefined:1 / undefined:1 | undefined:1 / undefined:1 |
 | `--ds-color-data-8` | #667383 | #667383 | 4.36:1 / 4.83:1 | 4.05:1 / 3.48:1 |
-| `--ds-color-data-8-text` | #647081 | #919ba7 | 4.53:1 / 5.03:1 | 6.94:1 / 5.97:1 |
+| `--ds-color-data-8-text` | #606c7d | #919ba7 | 4.81:1 / 5.33:1 | 6.94:1 / 5.97:1 |
 | `--ds-color-data-8-on` | #ffffff | #ffffff | undefined:1 / undefined:1 | undefined:1 / undefined:1 |
 | `--ds-color-data-0` | #80868f | #858b94 | 3.31:1 / 3.67:1 | 5.7:1 / 4.9:1 |
 | `--ds-color-data-0-text` | #555b65 | #a7adb6 | 6.16:1 / 6.84:1 | 8.66:1 / 7.45:1 |
 | `--ds-color-data-0-on` | #ffffff | #ffffff | undefined:1 / undefined:1 | undefined:1 / undefined:1 |
 | `--ds-color-data-positive` | #25984d | #25984d | 3.33:1 / 3.7:1 | 5.29:1 / 4.55:1 |
-| `--ds-color-data-positive-text` | #00813a | #72b782 | 4.51:1 / 5:1 | 8.23:1 / 7.08:1 |
+| `--ds-color-data-positive-text` | #007c35 | #72b782 | 4.81:1 / 5.34:1 | 8.23:1 / 7.08:1 |
 | `--ds-color-data-negative` | #cb5a00 | #cb5a00 | 3.78:1 / 4.2:1 | 4.66:1 / 4.01:1 |
-| `--ds-color-data-negative-text` | #b95200 | #df8e63 | 4.43:1 / 4.92:1 | 7.61:1 / 6.54:1 |
+| `--ds-color-data-negative-text` | #b34c00 | #df8e63 | 4.79:1 / 5.32:1 | 7.61:1 / 6.54:1 |
 | `--ds-color-data-neutral` | #2a80e2 | #2a80e2 | 3.58:1 / 3.97:1 | 4.92:1 / 4.23:1 |
-| `--ds-color-data-neutral-text` | #146fd1 | #70a8ee | 4.48:1 / 4.97:1 | 7.9:1 / 6.8:1 |
+| `--ds-color-data-neutral-text` | #0a6acc | #70a8ee | 4.8:1 / 5.32:1 | 7.9:1 / 6.8:1 |
 | `--ds-color-data-muted` | #667383 | #667383 | 4.36:1 / 4.83:1 | 4.05:1 / 3.48:1 |
-| `--ds-color-data-muted-text` | #647081 | #919ba7 | 4.53:1 / 5.03:1 | 6.94:1 / 5.97:1 |
+| `--ds-color-data-muted-text` | #606c7d | #919ba7 | 4.81:1 / 5.33:1 | 6.94:1 / 5.97:1 |
 
 Data colours carry meaning, not slot order: money in is `--ds-color-data-positive` (green), money
 out `-negative` (warm, not the alarm red), a stock or net `-neutral` (blue), a rest or debt
 `-muted` (grey), each with a `-text` variant for labels. Series without a meaning take
 `--ds-color-data-1` … `-8`. Canvas charts read them through `useChartPalette()`; no app keeps hex
 copies. A brand moves a series that sits too close to its own colour with `--brand-data-N`.
+Each `-text` holds 4.5:1 on the box and on the page tones.
+
+A white glyph on a data fill holds 3:1 (`--ds-color-data-N-on`). Words or letters on a data fill
+(initials, an icon chip with a letter, the warning swipe action) sit on the fill a shade darker
+(`--ds-fill-text-shade`), where white holds 4.5:1 on every series.
 
 ## Dark mode
 

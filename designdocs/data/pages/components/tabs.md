@@ -174,7 +174,7 @@ Component tokens:
 - `--ds-tab-fill-active` = `0.32`
 - `--ds-tab-docked-ink` = `#555b65` / `#a7adb6`
 - `--ds-tab-docked-ink-active` = `#1f4fc1` / `#80a0e1`
-- `--ds-tab-docked-mark` = `#1f4fc1`
+- `--ds-tab-docked-mark` = `#1f4fc1` / `#5f86d7`
 - `--ds-tab-pad-inline` = `4px`
 - `--ds-tab-icon` = `24px`
 - `--ds-tab-label` = `11px`: not scaled with text size, as iOS keeps tab labels

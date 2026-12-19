@@ -340,7 +340,7 @@ Component tokens:
 - `--ds-row-dot-size` = `6px`: the unread dot in the 10 px air between the hover surface and the lead
 - `--ds-group-bg` = `#ffffff` / `#1c1d22`
 - `--ds-group-radius` = `10px`
-- `--ds-group-ring` = `0 0 0 1px rgb(0 0 0 / 0.12), 0 0 0 0 transparent` / `0 0 0 1px rgb(255 255 255 / 0.12), 0 0 0 0 transparent`: flat: a line round the box; an elevation step: its shadow
+- `--ds-group-ring` = `0 0 0 1px rgb(0 0 0 / 0.12), 0 0 0 0 transparent` / `0 0 0 1px color-mix(in oklab, #36383f, #ffffff 3%), 0 0 0 0 …`: flat: a line round the box; an elevation step: its shadow
 - `--ds-group-gap` = `24px`: box to the next head or box (soft: 32)
 
 ## Props

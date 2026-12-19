@@ -685,6 +685,8 @@
   .ds-ichip[data-color='6'] { --ds-ichip-bg: var(--ds-color-data-6); --ds-ichip-fg: var(--ds-color-data-6-on); }
   .ds-ichip[data-color='7'] { --ds-ichip-bg: var(--ds-color-data-7); --ds-ichip-fg: var(--ds-color-data-7-on); }
   .ds-ichip[data-color='8'] { --ds-ichip-bg: var(--ds-color-data-8); --ds-ichip-fg: var(--ds-color-data-8-on); }
+  /* Letters on a data colour: the fill a shade darker, so white text keeps 4.5:1 (a glyph keeps the plain fill) */
+  .ds-ichip[data-text]:is([data-color='1'], [data-color='2'], [data-color='3'], [data-color='4'], [data-color='5'], [data-color='6'], [data-color='7'], [data-color='8']) { background: color-mix(in oklab, var(--ds-ichip-bg), var(--ds-fill-text-shade-ink) var(--ds-fill-text-shade)); }
   /* Not yet there (a planned booking): outline instead of the fill */
   .ds-ichip.ds-ichip--outline { --ds-ichip-fg: var(--ds-color-text-muted); background: transparent; box-shadow: inset 0 0 0 var(--ds-border-mark) var(--ds-color-line-input); }
   /* Logo slot (F149, the App Store's tiles): one corner (22.5 % of the edge) and one size; a third
@@ -739,7 +741,7 @@
   .ds-swipe__btn[data-tone='negative'] { background: var(--ds-color-negative-strong); }
   .ds-swipe__btn[data-tone='positive'] { background: var(--ds-color-positive-strong); }
   .ds-swipe__btn[data-tone='accent'] { background: var(--ds-color-accent); color: var(--ds-color-text-on-accent); }
-  .ds-swipe__btn[data-tone='warning'] { background: var(--ds-color-data-3); color: var(--ds-color-data-3-on); }
+  .ds-swipe__btn[data-tone='warning'] { background: color-mix(in oklab, var(--ds-color-data-3), var(--ds-fill-text-shade-ink) var(--ds-fill-text-shade)); color: var(--ds-color-data-3-on); } /* words on the fill: a shade darker (4.5:1) */
   .ds-li--swipe[data-swiping] .ds-hide-on-swipe { visibility: hidden; }
   .ds-li--swipe[data-swiping] { user-select: none; -webkit-user-select: none; }
   /* Only transform moves, its own layer only while the finger is on it */
