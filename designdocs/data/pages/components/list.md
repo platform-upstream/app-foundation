@@ -301,6 +301,8 @@ export default function Example() {
 
 A calm surface of rows (a <ul>; Row renders the <li>). Nothing in a group is a card again.
 
+German search terms: Liste, Gruppe, Box, Kasten, Einträge, Zeilen.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` (required) | `ReactNode` |  |  |
@@ -314,6 +316,8 @@ A calm surface of rows (a <ul>; Row renders the <li>). Nothing in a group is a c
 | `className` | `string` |  |  |
 
 ### Row
+
+German search terms: Zeile, Eintrag, Listeneintrag, Liste, Buchung, Element, Häkchen, abhaken.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|

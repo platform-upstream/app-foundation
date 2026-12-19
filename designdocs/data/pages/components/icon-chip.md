@@ -168,6 +168,8 @@ export default function Example() {
 
 ### IconChip
 
+German search terms: Symbol, Kategorie, Art, Zeilensymbol, Kreis, Kachel.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `icon` | `IconLike` |  |  |
@@ -189,6 +191,8 @@ export default function Example() {
 
 A third party's logo picture as a tile like the App Store's (F149): `fill` (an app icon, an apple-touch-icon) fills the tile to the edge, else it sits on white; every tile has one size and corner (22.5 %), and only a light picture gets the ring (judged from the rim once loaded). Loading, the tile stands in its final size in the skeleton tone (no shift when the picture comes); with `fallback` (F165: an app list's own glyph, initials) a picture that fails or is missing (`src` empty, a 204 or 404 from the icon route) shows that chip in the same size instead.
 
+German search terms: Logo, Markenzeichen, Firmenlogo, App-Symbol, Kachel.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `src` (required) | `string` |  |  |
@@ -204,6 +208,8 @@ A third party's logo picture as a tile like the App Store's (F149): `fill` (an a
 
 A person in a list: round, neutral, 40 (a colour through `fill`/`on` tokens if the app has one).
 
+German search terms: Initialen, Person, Kürzel, Kontakt, Name.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `name` (required) | `string` |  |  |
@@ -214,6 +220,8 @@ A person in a list: round, neutral, 40 (a colour through `fill`/`on` tokens if t
 ### Avatar
 
 The signed-in person in the header: photo or initials in the container tone.
+
+German search terms: Profilbild, Profilfoto, Person, Konto, Benutzer, Foto.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -226,6 +234,8 @@ The signed-in person in the header: photo or initials in the container tone.
 
 A calendar sheet as a row lead (a date: appointment, due date): the month small in the app colour, the day under it; fits the 44 lead column.
 
+German search terms: Datum, Termin, Kalender, Fälligkeit, fällig.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `month` (required) | `ReactNode` |  |  |
@@ -236,6 +246,8 @@ A calendar sheet as a row lead (a date: appointment, due date): the month small 
 
 A page preview as a row lead (a document): a thumbnail when there is one, else drawn lines.
 
+German search terms: Dokument, Seite, Vorschau, Datei, Beleg, PDF.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `src` | `string` |  |  |
@@ -244,6 +256,8 @@ A page preview as a row lead (a document): a thumbnail when there is one, else d
 ### LogoLead
 
 A logo of any shape (a bank, a shop) as a row lead: one fixed frame (`--ds-logolead-size`, 40), and wide, tall and square logos fill the same optical area, so a list of them looks even.
+
+German search terms: Logo, Bank, Geschäft, Firma, Händler.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|

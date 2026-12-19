@@ -138,6 +138,8 @@ export default function Example() {
 
 A table in a box (wide screens; a phone shows the same data as rows). The head stays in view while the page scrolls; a wide table scrolls sideways in its box (useTableReach). With `onRow` every row is a stop of the Tab order: Enter or Space opens it as a click does.
 
+German search terms: Tabelle, Spalten, Zeilen, Daten, Liste.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `columns` (required) | `TableColumn<R>[]` |  |  |

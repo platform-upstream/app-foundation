@@ -150,6 +150,8 @@ export default function Example() {
 
 ### Segment
 
+German search terms: Umschalter, Auswahl, Zeitraum, Ansicht, Woche, Monat, Jahr, wählen, umschalten.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `options` (required) | `Array<{ value: T; label: ReactNode; count?: ReactNode; disabled?: boolean; testId?: string; icon?: IconLike }>` |  | `icon`: a symbol before the word (with `stacked` above it). |
@@ -167,6 +169,8 @@ export default function Example() {
 ### ViewSwitch
 
 Views as a segment on a phone and text tabs beside the sidebar. Views that are routes give each item an `href` (and `link`): beside the sidebar a nav of links; on a phone the segment calls `onChange`, where the app navigates.
+
+German search terms: Ansicht, Ansichten, wechseln, Reiter, Umschalter.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|

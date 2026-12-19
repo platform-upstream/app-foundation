@@ -42,9 +42,11 @@ type Component struct {
 	Markdown string `json:"markdown"`
 	Group    string `json:"group"`
 	Summary  string `json:"summary"`
-	Import   string `json:"import"`
-	Source   string `json:"source"`
-	Props    []Prop `json:"props"`
+	// Keywords are German search terms (the apps' UI language): "Betrag", "Datum wählen".
+	Keywords []string `json:"keywords"`
+	Import   string   `json:"import"`
+	Source   string   `json:"source"`
+	Props    []Prop   `json:"props"`
 	// Native names the HTML element whose attributes the component passes on ("native <button>
 	// attributes"); empty when it takes only its own props.
 	Native   string   `json:"native,omitempty"`

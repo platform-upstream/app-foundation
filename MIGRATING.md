@@ -1,3 +1,13 @@
+# Migrating to v1.34.0
+
+German search terms for the design docs; nothing to do in the apps.
+
+- Every component has German search terms (`site/content/component-keywords.yaml`: Betrag,
+  Datum wählen, Zeitraum, Schalter, Hinweis …). The docs site search, `components.json`
+  (`keywords`), the Markdown twins and the MCP server use them: `search_components` finds
+  "betrag eingeben" (NumberField) or "datum wählen" (Field), and when no component matches every
+  word of a query it returns those matching some. Go: `designdocs.Component.Keywords`.
+
 # Migrating to v1.33.0
 
 "Paket A" of the controls review (2026-12-19): the fixes that do not wait for a library choice.

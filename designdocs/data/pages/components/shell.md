@@ -230,6 +230,8 @@ export default function Example() {
 
 ### TopBar
 
+German search terms: Kopfleiste, Titelleiste, oben, Zurück, Navigation.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `title` (required) | `ReactNode` |  | The page title (shown centred in the band once the large title is gone). |
@@ -246,6 +248,8 @@ export default function Example() {
 
 The shell's top bar for pages with a `PageHead`: title, back and `collapsed` come from the page; `title` and `back` given here are the fallback while no page has published.
 
+German search terms: Kopfleiste, Titelleiste, Zurück, oben.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `className` | `string` |  |  |
@@ -258,6 +262,8 @@ The shell's top bar for pages with a `PageHead`: title, back and `collapsed` com
 | `title` | `ReactNode` |  |  |
 
 ### LargeTitle
+
+German search terms: großer Titel, Titel, Überschrift, Seitentitel.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -273,6 +279,8 @@ The shell's top bar for pages with a `PageHead`: title, back and `collapsed` com
 ### PageHead
 
 A page's large title, rendered by the page itself: before its `.ds-content` or as the first child inside it (the head takes back the content's side padding, so both keep edge A). It follows the scroller like `useLargeTitle` and tells `PageTopBar` (through `PageProvider`) its title, back and whether it has collapsed. Without a provider it is a plain LargeTitle.
+
+German search terms: Titel, Seitentitel, großer Titel, Überschrift.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -291,6 +299,8 @@ A page's large title, rendered by the page itself: before its `.ds-content` or a
 
 For apps whose pages render their own head and foot (a route component draws its title and its phone action bar): wrap the AppShell in it. Head: `PageTopBar` in the topBar slot, `PageHead` in the page (title, back, `collapsed` go to the bar). Foot: render the AppShell from the function child and pass `footer` on; a page's `<PageFooter><ActionBar phoneOnly>…</ActionBar></PageFooter>` then lands in the shell's footer slot, which is open only while a page holds one. <PageProvider>{({ footer }) => <AppShell topBar={<PageTopBar />} footer={footer} …>…</AppShell>}</PageProvider>
 
+German search terms: Seite, Kopf, Fuß, Rahmen.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` (required) | `ReactNode \| ((slots: PageSlots) => ReactNode)` |  |  |
@@ -299,6 +309,8 @@ For apps whose pages render their own head and foot (a route component draws its
 
 A page's foot (its phone ActionBar) in the shell's footer slot (PageProvider), as a direct child of the footer, so the module's footer rules apply. Without a provider it renders in place.
 
+German search terms: Fuß, Fußleiste, unten, Aktionen.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` (required) | `ReactNode` |  |  |
@@ -306,6 +318,8 @@ A page's foot (its phone ActionBar) in the shell's footer slot (PageProvider), a
 ### Logo
 
 The app mark: a rounded square in the app colour (gradient to the partner) with a white glyph (an <svg> with fill="currentColor", or an <img>).
+
+German search terms: Logo, App-Symbol, Marke, Zeichen.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -316,6 +330,8 @@ The app mark: a rounded square in the app colour (gradient to the partner) with 
 ### HeadButton
 
 A 44 header button (36 visible), flat.
+
+German search terms: Kopfknopf, Knopf, oben, Kopfleiste.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -330,6 +346,8 @@ A 44 header button (36 visible), flat.
 
 ### TabBar
 
+German search terms: Tableiste, Navigation, unten, Menü, Reiter, Hauptnavigation.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` (required) | `string` |  | The nav's accessible name. |
@@ -342,6 +360,8 @@ A 44 header button (36 visible), flat.
 | `className` | `string` |  |  |
 
 ### MoreSheet
+
+German search terms: Mehr, Menü, weitere Seiten, Navigation, Mehr-Blatt.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -359,6 +379,8 @@ A 44 header button (36 visible), flat.
 
 ### Sidebar
 
+German search terms: Seitenleiste, Navigation, Menü, links.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` (required) | `string` |  |  |
@@ -371,6 +393,8 @@ A 44 header button (36 visible), flat.
 ### SidebarProfile
 
 The account line at the foot of the sidebar: avatar, name and a detail line ("Profile and display"). A top bar shows only the avatar; name and detail stay in the accessible name.
+
+German search terms: Profil, Konto, Person, Abmelden, Seitenleiste.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|

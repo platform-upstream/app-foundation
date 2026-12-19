@@ -168,6 +168,8 @@ export default function Example() {
 
 The toast module's region in this look.
 
+German search terms: Meldung, Benachrichtigung, Rückmeldung, gespeichert, rückgängig, Fehler, Toast, Mitteilung, anzeigen.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` (required) | `string` |  |  |

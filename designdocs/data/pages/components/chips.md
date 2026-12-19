@@ -156,6 +156,8 @@ export default function Example() {
 
 ### ChipRow
 
+German search terms: Filter, filtern, Auswahl, Kategorien, Tags, Schlagworte.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` (required) | `string` |  |  |
@@ -165,6 +167,8 @@ export default function Example() {
 | `className` | `string` |  |  |
 
 ### Chip
+
+German search terms: Filter, Tag, Schlagwort, Etikett, Auswahl, Kategorie, wählen.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|

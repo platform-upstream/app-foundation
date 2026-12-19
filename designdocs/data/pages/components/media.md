@@ -164,6 +164,8 @@ export default function Example() {
 
 A picture with its title under it (an album, a book, a film): a link or a button as a whole.
 
+German search terms: Bild, Kachel, Medien, Album, Buch, Film, Cover.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `art` (required) | `ReactNode` |  | The picture (an <img>, a cover); `ratio` its shape (1 square, 16/9, 2/3 a poster). |
@@ -181,6 +183,8 @@ A picture with its title under it (an album, a book, a film): a link or a button
 
 A row of media tiles that scrolls sideways (edge fade, snap), under its section head.
 
+German search terms: Regal, Reihe, Karussell, Medien, wischen, seitlich.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` (required) | `string` |  |  |
@@ -190,6 +194,8 @@ A row of media tiles that scrolls sideways (edge fade, snap), under its section 
 ### TileGrid
 
 Media tiles in as many columns as fit (--ds-media-tile-min).
+
+German search terms: Raster, Kacheln, Galerie, Medien, Bilder.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|

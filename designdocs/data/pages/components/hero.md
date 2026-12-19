@@ -122,6 +122,8 @@ export default function Example() {
 
 The head of a detail: over-line, title, sub-line, tags, jumps (links under it) and `actions` (the detail's buttons, on the right of the head in the head's control height; a split's detail has no page head of its own).
 
+German search terms: Kopf, Kopfbereich, Detailseite, Titel, Überschrift.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `title` (required) | `ReactNode` |  |  |

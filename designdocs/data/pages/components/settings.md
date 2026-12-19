@@ -170,6 +170,8 @@ export default function Example() {
 
 The settings page's column. It marks its shell (`data-ds-page="form"`), so head and column stand together in the middle of a wide screen, as `.ds-page--form` does for a form page.
 
+German search terms: Einstellungen, Einstellungsseite, Optionen, Konfiguration.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` (required) | `ReactNode` |  |  |
@@ -179,6 +181,8 @@ The settings page's column. It marks its shell (`data-ds-page="form"`), so head 
 ### SettingsGroup
 
 One group of settings: a section head over its rows, an optional note under the box.
+
+German search terms: Einstellungen, Gruppe, Optionen.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -191,6 +195,8 @@ One group of settings: a section head over its rows, an optional note under the 
 ### SettingRow
 
 One setting as a row of a SettingsGroup.
+
+German search terms: Einstellung, Option, Einstellungszeile, Zeile.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -213,6 +219,8 @@ One setting as a row of a SettingsGroup.
 
 A setting with a few look steps side by side, each a picture with its word (F164; the profile module's "Darstellung"): an entry of a SettingsGroup (a list item), a radio group with arrow keys. The words wrap (at syllables), the pictures keep their size: a choice moves nothing.
 
+German search terms: Aussehen, Darstellung, Stil, wählen, Einstellung, Rundung, Schatten.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` (required) | `string` |  | The setting's name (Rundung, Schatten): the head of the entry and the radio group's name. |
@@ -225,6 +233,8 @@ A setting with a few look steps side by side, each a picture with its word (F164
 ### LookSwatch
 
 A look step as a small picture (F164): a real box at 60 % on the page tone, with the step's corner (`shape`) or shadow (`elevation`); what is not given comes from the page as it is.
+
+German search terms: Aussehen, Darstellung, Muster, Vorschau, Stil.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|

@@ -125,6 +125,8 @@ export default function Example() {
 
 A round icon button: 44 target, 36 visible (`size="sm"`: 32 visible), pressed state; for row ends, tool rows and floating controls. `label` is required (the accessible name).
 
+German search terms: Symbolknopf, Knopf, Symbol, Aktion, runder Knopf.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `icon` (required) | `IconLike` |  |  |
@@ -139,6 +141,8 @@ Also takes the native <button> attributes.
 ### CloseButton
 
 The close button of sheets and panels: a filled round IconButton with ×.
+
+German search terms: schließen, Schließen-Knopf, Kreuz, beenden.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|

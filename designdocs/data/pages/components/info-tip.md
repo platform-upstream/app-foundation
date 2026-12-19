@@ -121,6 +121,8 @@ export default function Example() {
 
 An explanation behind an info button (instead of a sentence on the page).
 
+German search terms: Info, Hilfe, Erklärung, Hinweis, Tooltip, Fragezeichen.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` (required) | `string` |  |  |

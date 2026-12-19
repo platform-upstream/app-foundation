@@ -138,6 +138,8 @@ export default function Example() {
 
 A small course line (and area) without axes; charts with axes stay the app's. The line is drawn in a stretched 100 × 100 box; the end dot is an element, so it stays round.
 
+German search terms: Verlauf, Kurve, Linie, Diagramm, Trend, Entwicklung.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `values` (required) | `number[]` |  |  |
@@ -151,6 +153,8 @@ A small course line (and area) without axes; charts with axes stay the app's. Th
 
 Tiny bars for a figure's `aside` (runs per day, jobs per hour): one bar per value, the last one full colour; `picked` marks the one the value reads out. Decoration: the value says it.
 
+German search terms: Balken, Diagramm, Verlauf, Mini-Diagramm, Häufigkeit.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `values` (required) | `number[]` |  |  |
@@ -160,6 +164,8 @@ Tiny bars for a figure's `aside` (runs per day, jobs per hour): one bar per valu
 | `className` | `string` |  |  |
 
 ### Progress
+
+German search terms: Fortschritt, Fortschrittsbalken, Anteil, Prozent, Budget, verbraucht, Ladebalken.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|

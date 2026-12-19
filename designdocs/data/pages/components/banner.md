@@ -123,6 +123,8 @@ export default function Example() {
 
 A standing notice in the page (not a toast): a quiet surface with a hairline, an icon, the text and an optional action at the end. `negative` is an alert, the others a status.
 
+German search terms: Hinweis, Meldung, Warnung, Fehler, Info, Mitteilung, Störung, anzeigen.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` (required) | `ReactNode` |  |  |

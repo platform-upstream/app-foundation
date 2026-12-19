@@ -49,7 +49,7 @@ func newServer() (*mcp.Server, error) {
 	server := mcp.NewServer(&mcp.Implementation{Name: "design", Title: "Design system", Version: "1"}, &mcp.ServerOptions{Instructions: Instructions})
 	readOnly := &mcp.ToolAnnotations{ReadOnlyHint: true, IdempotentHint: true, OpenWorldHint: new(bool)}
 	mcp.AddTool(server, &mcp.Tool{Name: "search_components", Annotations: readOnly,
-		Description: "Find the component for a need (\"button\", \"date field\", \"list row\", \"sheet\"): name, group, summary and docs page, best first."}, searchComponents)
+		Description: "Find the component for a need in English or German (\"button\", \"date field\", \"betrag eingeben\", \"datum wählen\", \"Hinweis\"): name, group, summary and docs page, best first."}, searchComponents)
 	mcp.AddTool(server, &mcp.Tool{Name: "get_component", Annotations: readOnly,
 		Description: "Everything to use one component: import line, props (type, default), its rules in full, and its docs page (when to use, do and don't, examples)."}, getComponent)
 	mcp.AddTool(server, &mcp.Tool{Name: "get_tokens", Annotations: readOnly,
@@ -96,7 +96,7 @@ func cell(s string) string {
 // search_components
 
 type SearchComponentsIn struct {
-	Query string `json:"query" jsonschema:"what the UI needs, e.g. button, text field, list row, tabs, empty state"`
+	Query string `json:"query" jsonschema:"what the UI needs, in English or German, e.g. button, text field, list row, betrag eingeben, Zeitraum, Schalter"`
 	Limit int    `json:"limit,omitempty" jsonschema:"most results (default 10, at most 50)"`
 }
 
@@ -144,15 +144,17 @@ type GetComponentIn struct {
 }
 
 type GetComponentOut struct {
-	Name    string            `json:"name"`
-	Group   string            `json:"group"`
-	Summary string            `json:"summary"`
-	Import  string            `json:"import"`
-	Native  string            `json:"native,omitempty"`
-	Props   []designdocs.Prop `json:"props"`
-	Rules   []designdocs.Rule `json:"rules"`
-	URL     string            `json:"url"`
-	Page    string            `json:"page"`
+	Name    string `json:"name"`
+	Group   string `json:"group"`
+	Summary string `json:"summary"`
+	Import  string `json:"import"`
+	Native  string `json:"native,omitempty"`
+	// Keywords are the German search terms of the component.
+	Keywords []string          `json:"keywords"`
+	Props    []designdocs.Prop `json:"props"`
+	Rules    []designdocs.Rule `json:"rules"`
+	URL      string            `json:"url"`
+	Page     string            `json:"page"`
 }
 
 // findComponent is the component named name, ignoring case; else an error naming the closest three.
@@ -186,9 +188,13 @@ func getComponent(_ context.Context, _ *mcp.CallToolRequest, in GetComponentIn) 
 	if err != nil {
 		return nil, GetComponentOut{}, err
 	}
-	out := GetComponentOut{Name: c.Name, Group: c.Group, Summary: c.Summary, Import: c.Import, Native: c.Native, Props: c.Props, URL: c.URL, Rules: []designdocs.Rule{}}
+	out := GetComponentOut{Name: c.Name, Group: c.Group, Summary: c.Summary, Import: c.Import, Native: c.Native, Keywords: c.Keywords, Props: c.Props, URL: c.URL, Rules: []designdocs.Rule{}}
 	var b strings.Builder
-	fmt.Fprintf(&b, "# %s\n\n%s\n\n```tsx\n%s\n```\n\nGroup: %s. Docs: %s\n\n## Props\n\n", c.Name, c.Summary, c.Import, c.Group, c.URL)
+	fmt.Fprintf(&b, "# %s\n\n%s\n\n```tsx\n%s\n```\n\nGroup: %s. Docs: %s\n", c.Name, c.Summary, c.Import, c.Group, c.URL)
+	if len(c.Keywords) > 0 {
+		fmt.Fprintf(&b, "German search terms: %s.\n", strings.Join(c.Keywords, ", "))
+	}
+	b.WriteString("\n## Props\n\n")
 	if len(c.Props) == 0 {
 		b.WriteString("No props of its own.\n")
 	} else {

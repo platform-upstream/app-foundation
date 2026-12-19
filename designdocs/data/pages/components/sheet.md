@@ -211,6 +211,8 @@ export default function Example() {
 
 The sheet on the sheet module's <dialog> (focus, scroll lock, Escape, drag to close); opaque, glass with data-ds-sheet="glass".
 
+German search terms: Blatt, Dialog, Fenster, Formular, bearbeiten, bestätigen, Overlay, Popup.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `open` (required) | `boolean` |  |  |
@@ -230,6 +232,8 @@ The sheet on the sheet module's <dialog> (focus, scroll lock, Escape, drag to cl
 ### ListSheet
 
 A choice as a sheet: one (closes on pick) or many (a done button in the foot).
+
+German search terms: Blatt, Auswahl, Liste, wählen, auswählen, mehrere.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|

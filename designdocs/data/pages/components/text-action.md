@@ -142,6 +142,8 @@ export default function Example() {
 
 A text button in the brand colour (a link with `href`). Takes a button's attributes (disabled, type="submit", form, aria-*) and a ref (an anchor for a sheet or a menu): any element ref (`useRef<HTMLButtonElement>()` too).
 
+German search terms: Textknopf, Link, Verweis, mehr anzeigen, alle anzeigen, Aktion.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` (required) | `ReactNode` |  |  |

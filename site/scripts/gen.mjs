@@ -16,6 +16,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync
 import { dirname, join, resolve, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Marked } from 'marked';
+import YAML from 'yaml';
 import { createHighlighter, createCssVariablesTheme } from 'shiki';
 import { installFoundation } from './lib/foundation.mjs';
 import { extractProps } from './lib/props.mjs';
@@ -49,6 +50,8 @@ const icons = readIcons(readFileSync(join(design, 'icons.ts'), 'utf8'), join(con
 const pages = loadPages(content);
 const examples = loadExamples(content);
 const coreRules = readFileSync(join(content, 'agents-core.md'), 'utf8');
+/** German search terms per component (content/component-keywords.yaml). */
+const keywords = YAML.parse(readFileSync(join(content, 'component-keywords.yaml'), 'utf8')) ?? {};
 
 // ---------------------------------------------------------------- validation
 const problems = [];
@@ -74,6 +77,9 @@ for (const p of pages) {
   for (const link of p.data.related ?? []) if (!bySlug.has(link)) problems.push(`${rel(p.file)}: related page ${link} does not exist`);
 }
 const undocumented = Object.keys(props).filter((c) => !documented.has(c));
+for (const c of documented.keys()) if (!Array.isArray(keywords[c]) || !keywords[c].length) problems.push(`content/component-keywords.yaml: no German search terms for ${c}`);
+for (const c of Object.keys(keywords)) if (!documented.has(c)) problems.push(`content/component-keywords.yaml: ${c} is not a documented component`);
+const keywordsOf = (c) => (keywords[c] ?? []).map(String);
 if (undocumented.length) problems.push(`components without a page: ${undocumented.join(', ')}`);
 
 // ---------------------------------------------------------------- highlighting and Markdown
@@ -169,6 +175,7 @@ function propsMarkdown(names) {
     const c = props[n];
     out.push(`### ${n}`, '');
     if (c.description) out.push(c.description, '');
+    if (keywordsOf(n).length) out.push(`German search terms: ${keywordsOf(n).join(', ')}.`, '');
     if (!c.props.length) out.push('No props of its own.', '');
     else {
       out.push('| Prop | Type | Default | Description |', '|---|---|---|---|');
@@ -247,7 +254,7 @@ const propsData = Object.fromEntries(Object.entries(props).map(([k, v]) => [k, {
 const search = [
   ...sitePages.map((p) => ({ id: `page:${p.slug}`, kind: 'page', label: p.title, detail: p.section === 'components' ? `Component · ${p.group}` : SECTIONS.find((s) => s.id === p.section)?.title, href: `${p.slug}/`, aliases: [...p.components, ...p.aliases] })),
   ...sitePages.flatMap((p) => p.toc.filter((t) => t.id !== 'props').map((t) => ({ id: `head:${p.slug}#${t.id}`, kind: 'heading', label: t.title, detail: p.title, href: `${p.slug}/#${t.id}` }))),
-  ...Object.keys(props).map((c) => ({ id: `comp:${c}`, kind: 'component', label: c, detail: `Component · ${bySlug.get(documented.get(c))?.data.title ?? ''}`, href: `${documented.get(c)}/#${c.toLowerCase()}` })).filter((x) => documented.has(x.label)),
+  ...Object.keys(props).map((c) => ({ id: `comp:${c}`, kind: 'component', label: c, detail: `Component · ${bySlug.get(documented.get(c))?.data.title ?? ''}`, href: `${documented.get(c)}/#${c.toLowerCase()}`, aliases: keywordsOf(c) })).filter((x) => documented.has(x.label)),
   ...tokens.index.filter((t) => t.level >= 2 || t.level === 0).map((t) => ({ id: `token:${t.name}`, kind: 'token', label: t.name, detail: `Token · ${t.type ?? 'value'}`, href: `foundations/tokens/?q=${encodeURIComponent(t.name)}` })),
   ...icons.map((i) => ({ id: `icon:${i.name}`, kind: 'icon', label: i.name, detail: 'Icon', href: `foundations/icons/?q=${i.name}`, aliases: i.keywords })),
 ];
@@ -257,7 +264,7 @@ const components = Object.keys(props).filter((c) => documented.has(c)).map((c) =
   const page = bySlug.get(documented.get(c));
   return {
     name: c, page: page.slug, url: `${SITE_URL}/${page.slug}/`, markdown: `${SITE_URL}/${page.slug}.md`, group: page.data.group,
-    summary: props[c].description || page.data.summary,
+    summary: props[c].description || page.data.summary, keywords: keywordsOf(c),
     import: importLine([c]), source: props[c].source,
     props: props[c].props, native: nativeText(props[c].native) || null,
     rules: rulesOf(page.body).map((r) => r.id),

@@ -120,6 +120,8 @@ export default function Example() {
 
 ### KiPlace
 
+German search terms: KI, künstliche Intelligenz, Assistent, Vorschlag, automatisch.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `busy` (required) | `boolean` |  | The AI works right now (from the app's state: a running job, an open run); the light edge shows only then. |
@@ -132,6 +134,8 @@ export default function Example() {
 | `className` | `string` |  |  |
 
 ### SuggestCard
+
+German search terms: Vorschlag, KI, Empfehlung, übernehmen, bestätigen.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|

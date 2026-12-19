@@ -154,6 +154,8 @@ export default function Example() {
 
 `busy`: a spinner, and the button takes no second press (click, Enter, a form's submit) until busy ends; it stays focusable (aria-disabled) and is not dimmed.
 
+German search terms: Knopf, Schaltfläche, Taste, Aktion, speichern, senden, löschen, abbrechen, klicken.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `variant` | `ButtonVariant` | `'secondary'` |  |
@@ -167,6 +169,8 @@ Also takes the native <button> attributes.
 
 ### ButtonLink
 
+German search terms: Knopf, Link, Verweis, öffnen, Schaltfläche.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `size` | `'compact' \| 'small'` |  |  |
@@ -178,6 +182,8 @@ Also takes the native <a> attributes.
 
 ### ButtonRow
 
+German search terms: Knöpfe, Aktionen, Knopfreihe, nebeneinander.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` (required) | `ReactNode` |  |  |
@@ -187,6 +193,8 @@ Also takes the native <a> attributes.
 ### ActionBar
 
 Detail pages: a slot above (what comes next) and two or three buttons, in the AppShell footer (from a page: `<PageFooter><ActionBar phoneOnly>…</ActionBar></PageFooter>`, DesignShell). `phoneOnly`: from the desk breakpoint the foot disappears; the page shows the same actions in its head (TopBar `tools`, Hero `actions`).
+
+German search terms: Aktionsleiste, Fußleiste, Knöpfe, speichern, unten.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|

@@ -115,6 +115,8 @@ export default function Example() {
 
 Grey shapes while nothing is there yet. Where an old picture exists, keep it instead.
 
+German search terms: Laden, lädt, Platzhalter, Ladezustand, warten.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `variant` | `'text' \| 'hero' \| 'chip' \| 'block'` | `'text'` |  |
@@ -123,6 +125,8 @@ Grey shapes while nothing is there yet. Where an old picture exists, keep it ins
 ### SkeletonGroup
 
 A group of skeleton rows (lead chip, two lines). `label` is announced ("Loading bookings").
+
+German search terms: Laden, lädt, Liste, Platzhalter, warten.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|

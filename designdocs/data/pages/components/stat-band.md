@@ -181,6 +181,8 @@ export default function Example() {
 
 Figures side by side, parted by hairlines; a figure that wraps to the next line starts without a line before it and on the same edge as the first. The columns do not follow the values (F155): two a row on a phone, from 744 as many as fit at --ds-stat-basis, so the band keeps its shape when the data come; a value wider than its column shrinks with the band's others (F148). `inline`: value and label on one line (a compact band in a panel or a stage). `loading`: every figure waits for the same data.
 
+German search terms: Kennzahlen, Zahlen, Übersicht, Werte, Statistik, Summe.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `items` (required) | `StatItem[]` |  |  |
@@ -193,6 +195,8 @@ Figures side by side, parted by hairlines; a figure that wraps to the next line 
 ### Figure
 
 A figure: its label with tools on one line (an inline Segment for the period), the value, a change and a course (Spark) under it.
+
+German search terms: Kennzahl, Zahl, Wert, Zeitraum, Diagramm.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|

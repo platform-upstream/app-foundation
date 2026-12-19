@@ -147,6 +147,8 @@ export default function Example() {
 
 A box that opens in place: a head (icon chip, title, summary, a chevron that turns) and the content under a separator. Alone it is its own box; several in a DisclosureGroup share one box with separators. The head's hover surface keeps the box's air and radius rule (6 inside, the radius concentric); a closed box alone takes the hover tone as a whole.
 
+German search terms: aufklappen, ausklappen, zuklappen, Akkordeon, Details, mehr anzeigen.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `title` (required) | `ReactNode` |  |  |
@@ -163,6 +165,8 @@ A box that opens in place: a head (icon chip, title, summary, a chevron that tur
 ### DisclosureGroup
 
 Several disclosures in one box, separated by lines.
+
+German search terms: aufklappen, Akkordeon, Gruppe, Details.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|

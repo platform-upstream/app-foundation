@@ -122,6 +122,8 @@ export default function Example() {
 
 A button that switches something on or off (a layer, a mode on a stage: "Möbliert", "Leitungen"): `role="switch"` with `aria-checked`, the switch drawn at its end, the whole surface the target. The state reads from the switch, never from the button's variant alone. `floating`: on a photo, a canvas or a map (an opaque raised surface with a shadow, like Segment floating). For a setting in a list use `Row toggle` or `SettingRow kind="switch"`.
 
+German search terms: Schalter, umschalten, an, aus, ein, Modus, Ebene, aktivieren.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `checked` (required) | `boolean` |  |  |

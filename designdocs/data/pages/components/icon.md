@@ -148,6 +148,8 @@ export default function Example() {
 
 A Lucide stroke icon (design-icons.ts) or a registered glyph. Markup is from the static set, never from data. An unknown name renders empty (and warns in development).
 
+German search terms: Symbol, Piktogramm, Zeichen, Bildchen.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `name` (required) | `IconName \| string` |  |  |

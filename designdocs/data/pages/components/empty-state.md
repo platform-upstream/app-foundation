@@ -109,6 +109,8 @@ export default function Example() {
 
 ### EmptyState
 
+German search terms: leer, Leerzustand, nichts, keine Einträge, keine Treffer, Platzhalter.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `text` (required) | `ReactNode` |  |  |

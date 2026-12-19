@@ -139,6 +139,8 @@ export default function Example() {
 
 A slider with its value next to the label and a scale under the track. The value lives in the slider while it moves and is committed when the gesture ends; it stays shown until `value` follows, so a save that answers later never jumps back. A tap on the track sets the value once; on touch, a gesture the page takes for scrolling sets nothing.
 
+German search terms: Schieberegler, Regler, Wert, Bereich, Prozent, einstellen, schieben.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `value` (required) | `number` |  |  |

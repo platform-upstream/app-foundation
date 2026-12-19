@@ -172,6 +172,8 @@ export default function Example() {
 
 A stage: a photo, a canvas, a map or a 3D view that fills its box, with controls floating on it (Segment floating, SwitchButton floating, `.ds-float`) and an Inspector. Positions its children.
 
+German search terms: Bühne, Karte, Plan, Foto, 3D, Leinwand, Ansicht.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` (required) | `ReactNode` |  |  |
@@ -182,6 +184,8 @@ A stage: a photo, a canvas, a map or a 3D view that fills its box, with controls
 
 Controls floating on a stage, at a corner or an edge; they wrap and never cover each other.
 
+German search terms: Steuerung, Bedienelemente, Werkzeuge, Bühne, Zoom.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` (required) | `ReactNode` |  |  |
@@ -191,6 +195,8 @@ Controls floating on a stage, at a corner or an edge; they wrap and never cover 
 ### Inspector
 
 The details of what is chosen on a stage, beside it, not modal: no scrim, no focus trap, the stage stays usable. On a phone it lies at the bottom (at most half the height, a grab line); from 900 on it floats as a card at the stage's right, --ds-inspector-width wide. Escape inside closes it. `lead`: a mark before the title (an icon chip, a symbol). Closing, the last content fades out (--ds-duration-effects) instead of vanishing. `window` (F132, F152): one panel for several stages of a page, fixed at the window's edge: on a phone above the tab bar and the footer in its stop's height from the first frame (F166; `fit`: as high as its content), the page's scroller ends above it (the stage shrinks with it, its controls stay clear); from 900 at the bottom right, as high as its content and at most half the window (F160; the stage's bars and chips at the top stay free, a long detail scrolls inside). While it is shown `<html data-ds-inspector>` and the stage controls keep clear of it (--ds-inspector-room). `rest` (F153): what the panel shows while nothing is chosen (figures, a hint); the panel then stays and `open` swaps in the details. `stops` (F153, below 900): two heights, the medium (half) and the large one; the grab line becomes a button that switches them. Closing with the focus inside, the focus goes back to what had it before (the chosen object).
+
+German search terms: Details, Eigenschaften, Seitenleiste, Auswahl, Bühne.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|

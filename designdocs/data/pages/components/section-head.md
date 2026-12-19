@@ -197,6 +197,8 @@ export default function Example() {
 
 ### SectionHead
 
+German search terms: Abschnitt, Überschrift, Titel, Kopf, Bereich, Anzahl.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `title` (required) | `ReactNode` |  |  |
@@ -215,6 +217,8 @@ export default function Example() {
 
 ### MonthHead
 
+German search terms: Monat, Monatsüberschrift, Datum, Zeitraum, gruppieren.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `title` (required) | `ReactNode` |  |  |
@@ -223,6 +227,8 @@ export default function Example() {
 | `className` | `string` |  |  |
 
 ### DayHead
+
+German search terms: Tag, Tagesüberschrift, Datum, heute, gestern.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|

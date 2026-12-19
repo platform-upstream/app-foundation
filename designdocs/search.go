@@ -61,31 +61,39 @@ type Match struct {
 // match. Per field the order is exact > prefix > word start > substring > fuzzy (a small edit
 // distance, kept only when nothing matches better); the name weighs more than an alias, an alias more
 // than the summary, which is never matched fuzzily. A query of several words matches a candidate
-// whose fields match every word. limit <= 0 means all.
+// whose fields match every word; when none does, the candidates that match some words, ranked by
+// how many. limit <= 0 means all.
 func Rank(query string, candidates []Candidate, limit int) []Match {
 	q := Fold(query)
 	if q == "" {
 		return nil
 	}
 	words := strings.Fields(q)
-	var matches []Match
+	var matches, partial []Match
 	for i, c := range candidates {
 		score := scoreCandidate(q, c)
 		if score == 0 && len(words) > 1 {
-			total := 0
+			total, hit := 0, 0
 			for _, w := range words {
-				s := scoreCandidate(w, c)
-				if s == 0 {
-					total = 0
-					break
+				if s := scoreCandidate(w, c); s > 0 {
+					total += s
+					hit++
 				}
-				total += s
 			}
-			score = total / len(words) * 9 / 10
+			switch {
+			case hit == len(words):
+				score = total / len(words) * 9 / 10
+			case hit > 0:
+				// Some words only ("datum auswählen"): kept for when no candidate has them all
+				partial = append(partial, Match{Index: i, Score: total * hit / (len(words) * len(words)) / 2})
+			}
 		}
 		if score > 0 {
 			matches = append(matches, Match{Index: i, Score: score})
 		}
+	}
+	if len(matches) == 0 {
+		matches = partial
 	}
 	sort.SliceStable(matches, func(a, b int) bool { return matches[a].Score > matches[b].Score })
 	// Fuzzy hits only when nothing matches better: a typo finds its item, a real word no noise.
@@ -221,7 +229,7 @@ func SearchComponents(query string, limit int) ([]Component, error) {
 	}
 	candidates := make([]Candidate, len(list))
 	for i, c := range list {
-		candidates[i] = Candidate{Name: c.Name, Aliases: []string{c.Group, pageName(c.Page)}, Summary: c.Summary}
+		candidates[i] = Candidate{Name: c.Name, Aliases: append([]string{c.Group, pageName(c.Page)}, c.Keywords...), Summary: c.Summary}
 	}
 	return pick(list, Rank(query, candidates, limit)), nil
 }

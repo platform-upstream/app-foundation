@@ -146,6 +146,8 @@ export default function Example() {
 
 ### Amount
 
+German search terms: Betrag, Geldbetrag, Summe, Preis, Zahl, Währung, Franken, Euro, Saldo, Kontostand, anzeigen.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `value` (required) | `number` |  |  |
@@ -164,6 +166,8 @@ export default function Example() {
 ### Trend
 
 A change as a pill: a circled arrow and the percentage ("↑ 5.95 %"), green up, red down, muted at zero. Written in the locale's numbers (de-CH); read out as "plus 5.95 %" or "minus …". `label` replaces the spoken words before the number (e.g. "seit Vormonat"). `good="down"` (F146): a fall is good (costs, debt, prices): up is red, down green, the arrow still shows the direction. `text`: the change as the app writes it (an amount, "1’234 €", with the app's own currency and sign rules) instead of the percentage; `value` still gives the direction. `context`: a muted line beside the pill ("ggü. 2025"), wrapping under it when narrow.
+
+German search terms: Trend, Veränderung, Prozent, Anstieg, Rückgang, Pfeil.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|

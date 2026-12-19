@@ -187,6 +187,27 @@ func TestSearch(t *testing.T) {
 	if got := first(SearchComponents("buton", 5)); got != "Button" {
 		t.Errorf(`SearchComponents("buton") starts with %q`, got)
 	}
+	// German needs find the component by its keywords (the apps' UI is German)
+	german := map[string][]string{
+		"betrag eingeben":  {"NumberField"},
+		"datum wählen":     {"Field"},
+		"datum waehlen":    {"Field"},
+		"Zeitraum":         {"Segment", "MonthHead"},
+		"Kategorie wählen": {"Select", "SelectField", "Chip"},
+		"Schalter":         {"SwitchButton"},
+		"Blatt":            {"Sheet", "ListSheet"},
+		"Suche":            {"Search"},
+		"Hinweis":          {"Banner", "InfoTip"},
+		"Fehler anzeigen":  {"Banner", "Toasts"},
+		"Knopf":            {"Button"},
+		"Liste":            {"Group", "Row"},
+		"Betrag":           {"Amount", "NumberField"},
+	}
+	for query, want := range german {
+		if got := first(SearchComponents(query, 5)); !contains(want, got) {
+			t.Errorf("SearchComponents(%q) starts with %q, want one of %v", query, got, want)
+		}
+	}
 	// Icons by English and German keyword, also spelled without umlauts.
 	icons, err := Icons()
 	if err != nil {

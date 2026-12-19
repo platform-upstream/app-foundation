@@ -184,6 +184,8 @@ export default function Example() {
 
 A menu at a ⋯ button (and optionally on long press of a row): entries 44 high, groups with a line, a destructive entry in red; arrows, Home, End, Escape; focus returns to the button.
 
+German search terms: Menü, Kontextmenü, Optionen, mehr, Punkte, langes Drücken.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` (required) | `string` |  | The menu button's accessible name ("More actions for …"). |

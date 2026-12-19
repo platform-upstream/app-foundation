@@ -125,6 +125,8 @@ export default function Example() {
 
 ### Search
 
+German search terms: Suche, suchen, Suchfeld, finden, filtern.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `value` (required) | `string` |  |  |

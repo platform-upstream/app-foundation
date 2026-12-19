@@ -51,6 +51,20 @@ test('icons.json keywords in English and German', () => {
   assert.ok(trash.en.length && trash.de.includes('Löschen'));
 });
 
+test('German search terms: every component has some, and the site search finds by them', async (t) => {
+  const { components } = json('components.json');
+  for (const c of components) assert.ok(c.keywords?.length, `${c.name} has German keywords`);
+  const searchFile = join(here, '..', 'src', 'generated', 'search.json');
+  const [major, minor] = process.versions.node.split('.').map(Number);
+  if (!existsSync(searchFile) || major < 22 || (major === 22 && minor < 18)) return t.skip('needs gen output and Node 22.18+ (type stripping)');
+  const { rank } = await import(join(here, '..', 'src', 'foundation', 'palette.ts'));
+  const entries = JSON.parse(readFileSync(searchFile, 'utf8'));
+  const top = (q) => rank(entries.filter((e) => e.kind === 'component' || e.kind === 'page'), q)[0]?.label;
+  for (const [q, want] of [['betrag eingeben', ['NumberField']], ['datum wählen', ['Field', 'Fields']], ['Schalter', ['SwitchButton', 'Switch button']], ['Hinweis', ['Banner', 'InfoTip', 'Info tip']], ['Knopf', ['Button']], ['Zeitraum', ['Segment', 'Figure', 'MonthHead']]]) {
+    assert.ok(want.includes(top(q)), `site search "${q}" → ${top(q)}`);
+  }
+});
+
 // ESLint rules (RuleTester with the TypeScript parser)
 const { RuleTester } = await import('eslint');
 const tsParser = (await import('@typescript-eslint/parser')).default;

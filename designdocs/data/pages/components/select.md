@@ -180,6 +180,8 @@ export default function Example() {
 
 The native select in the field frame: as high as a `Field`, the module's chevron, the system picker (the wheel on iOS). Options as children (`<option>`, `<optgroup>`). For many or rich options use `SelectField` with a `ListSheet`.
 
+German search terms: Auswahl, Dropdown, Auswahlliste, Kategorie, Konto, wählen, auswählen.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` (required) | `ReactNode` |  |  |
@@ -194,6 +196,8 @@ Also takes the native <select> attributes.
 ### SelectField
 
 A choice that opens a list sheet: looks like a field, is a button. Give `options` (the list sheet's) and `value` is the chosen key whose label shows ("Rechnung", never "rechnung"); without them `value` is what shows. The button's name is the label and the shown value ("Art, Rechnung"); help and error are linked to it.
+
+German search terms: Auswahl, Kategorie, Konto, Liste, wählen, auswählen, Auswahlfeld.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|

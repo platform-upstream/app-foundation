@@ -135,6 +135,8 @@ export default function Example() {
 
 A state in its colour (dot or icon and words). `pill`: tinted in that colour, no frame (a detail's state in its head); never a frame, which reads as a button.
 
+German search terms: Status, Zustand, Stand, offen, erledigt, aktiv, Farbe, Punkt.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` (required) | `ReactNode` |  |  |
@@ -144,12 +146,16 @@ A state in its colour (dot or icon and words). `pill`: tinted in that colour, no
 
 ### Stamp
 
+German search terms: Stempel, Marke, Etikett, Tag, Kennzeichnung.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` (required) | `ReactNode` |  |  |
 | `tone` | `'accent' \| Tone` |  |  |
 
 ### Badge
+
+German search terms: Zähler, Anzahl, Plakette, ungelesen, neu, Zahl.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|

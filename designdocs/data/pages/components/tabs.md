@@ -146,6 +146,8 @@ export default function Example() {
 
 Text tabs for views (a tablist with arrow keys); the app renders the panel with role=tabpanel and aria-labelledby = `${idBase}-${id}`. When every item has an `href` the views are routes: a nav of links (the current one `aria-current="page"`, through `link` for the app's router), no tablist, `onChange` optional.
 
+German search terms: Reiter, Registerkarte, Ansicht, Ansichten, wechseln, Navigation.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `items` (required) | `TabsItem[]` |  |  |

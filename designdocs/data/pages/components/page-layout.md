@@ -235,6 +235,8 @@ export default function Example() {
 
 An overview or a detail with facts: the main column and a side column (--ds-aside-w, 360) from the split breakpoint, one column below it (the side column under the main). Leave `aside` out when it has nothing: the main column then takes the whole width. `start`: the side column on the left (372; Omni today). `variant="detail"`: the reading column at its measure (72ch) and a wider facts column (360 to 520); `extra` (detail only) a third block: under the facts beside the main, and a column of its own on a very wide content (--ds-cq-detail-3, 27"): history, links, a preview. In a SplitView detail the detail's own width counts.
 
+German search terms: Seitenaufbau, Layout, Spalten, Seitenspalte, Übersicht.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `main` (required) | `ReactNode` |  |  |
@@ -247,6 +249,8 @@ An overview or a detail with facts: the main column and a side column (--ds-asid
 ### SplitView
 
 `panes` (F135, a reader beside its list as in Mail): from the split on, list and detail are two columns as high as the window under the sticky edge, each with its own scroller, a hairline between them instead of the detail's card; the page above them (the title) scrolls away first. The list keeps its scroll position while entries open beside it, and per history entry like the shell's main (F162: Back to the page brings the list back where it was, also when its rows come later); `listRef` reaches its scroller (to scroll the chosen entry into view). Below the split as without it.
+
+German search terms: geteilt, Liste und Detail, Spalten, Postfach, nebeneinander.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -265,6 +269,8 @@ An overview or a detail with facts: the main column and a side column (--ds-asid
 
 Columns of boxes balanced by height: as many columns as keep `--ds-cols-min` (420), each child (a section: head and its box) stays whole and goes under the column that ends highest, so all columns start level at the top and end close together. Instead of `.ds-cols--flow` (CSS columns split a box at the column break and start the next column lower). One column on a phone, a tablet and a narrow content: then the children simply stack. The children keep their DOM place (no remount when the columns change): the placement is grid lines.
 
+German search terms: Spalten, Boxen, Raster, Kacheln, Layout.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` (required) | `ReactNode` |  |  |
@@ -272,6 +278,8 @@ Columns of boxes balanced by height: as many columns as keep `--ds-cols-min` (42
 | `label` | `string` |  |  |
 
 ### Prose
+
+German search terms: Text, Fließtext, Artikel, Lesetext, Absatz.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|

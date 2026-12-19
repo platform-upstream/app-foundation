@@ -138,6 +138,8 @@ export default function Example() {
 
 `dense`: rows 44 high (the target) with a 14 label, for facts in a panel or a narrow column.
 
+German search terms: Fakten, Eigenschaften, Details, Angaben, Schlüssel, Wert, Liste.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `items` (required) | `KeyValueItem[]` |  |  |

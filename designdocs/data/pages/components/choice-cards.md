@@ -160,6 +160,8 @@ export default function Example() {
 
 ### ChoiceCards
 
+German search terms: Auswahl, Karten, Kacheln, Option, Variante, wählen.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` (required) | `string` |  |  |
@@ -176,6 +178,8 @@ export default function Example() {
 ### ActionTiles
 
 One-tap entries from templates (a usual meal, a usual booking): tiles that are buttons, not a choice; a tap runs `onSelect` at once (arrow keys never enter anything). No picture needed.
+
+German search terms: Vorlagen, Kacheln, schnell, Abkürzung, Aktion.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|

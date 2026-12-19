@@ -99,6 +99,8 @@ export default function Example() {
 
 A picture large over the page (a modal <dialog>: top layer, Escape and a tap outside close, focus returns). `caption` under it.
 
+German search terms: Bild, Vergrößerung, Vollbild, Foto, Beleg, anzeigen, zoomen.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `open` (required) | `boolean` |  |  |

@@ -170,6 +170,8 @@ export default function Example() {
 
 ### Field
 
+German search terms: Eingabe, Eingabefeld, Textfeld, Formularfeld, Datum, Datum wählen, Datumsfeld, Uhrzeit, Zahl, Name, E-Mail, eingeben, eintippen, ausfüllen, Formular.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` (required) | `ReactNode` |  |  |
@@ -185,6 +187,8 @@ Also takes the native <input> attributes.
 ### NumberField
 
 A number or amount field (Paket A, 2026-12): a text input with the decimal keypad, never the native number input. It reads de-CH and de-DE input alike, shows the number grouped once the field is left ("12’500.50") and keeps what is typed while it is typed. A number in, a number out.
+
+German search terms: Betrag, Zahl, Zahlenfeld, Dezimalzahl, Komma, Menge, Preis, Betrag eingeben, Zahl eingeben, eingeben.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -207,12 +211,16 @@ Also takes the native <input> attributes.
 
 Fields side by side: the fields of a row share their top edge (label, field and help each on a row of their own), a help text under one moves nothing; one under the other on a phone.
 
+German search terms: Felder, nebeneinander, Formular, Zeile, Von bis, Datum.
+
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` (required) | `ReactNode` |  |  |
 | `className` | `string` |  |  |
 
 ### TextArea
+
+German search terms: Notiz, Kommentar, Beschreibung, mehrzeilig, Text, eingeben, schreiben.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -226,6 +234,8 @@ Also takes the native <textarea> attributes.
 ### AddField
 
 A field with an Add button on its line (a shopping item, a tag): Enter or the button adds the trimmed text and empties the field; the button is off while the field is empty. `value` and `onChange` make it controlled (a draft kept per list by the app). `optimistic`: the field empties at once and takes the next entry while `onAdd` runs; if it fails (rejects) the text comes back, unless something new was typed meanwhile.
+
+German search terms: hinzufügen, Eintrag, Einkaufsliste, Tag, neu, eingeben.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
