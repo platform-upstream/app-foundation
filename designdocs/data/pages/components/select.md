@@ -1,0 +1,215 @@
+# Select
+
+> A choice of one value from a list, as the native select in the field frame (Select) or as a field-like button that opens a list sheet (SelectField).
+
+Source: https://platform-upstream.github.io/app-foundation/components/select/
+
+```tsx
+import { Select, SelectField } from './foundation/Design.js';
+```
+`Select` is the native `<select>` in the field frame: as high as a `Field`, the module's chevron,
+the system picker (the wheel on iOS). `SelectField` looks like a field but is a button: it shows
+the chosen value and opens a [`ListSheet`](https://platform-upstream.github.io/app-foundation/components/sheet.md) (documented on the Sheet page) where the app keeps the options.
+
+**Example: Native select.** The system picker in the field frame, as high as a Field; options as children.
+
+```tsx
+import { useState } from 'react';
+import { Select } from './foundation/Design.js';
+
+export default function Example() {
+  const [currency, setCurrency] = useState('CHF');
+  return (
+    <Select label="Währung" value={currency} onChange={(e) => setCurrency(e.target.value)} help="Die Systemauswahl des Geräts.">
+      <option value="CHF">Schweizer Franken</option>
+      <option value="EUR">Euro</option>
+      <option value="USD">US-Dollar</option>
+    </Select>
+  );
+}
+```
+
+## When to use
+
+- `Select`: a short list of plain words (a currency, a month, a country) where the system picker is fine.
+- `Select bare`: a select without label line, help and error, in a filter row or a table head; the label becomes its `aria-label`.
+- `SelectField` + `ListSheet`: many options, options with a count or a hint, a choice of several (`ListSheet multiple`), or a list the app filters.
+
+## When not to use
+
+- Two or three short values that should all be visible: `Segment`.
+- A choice with pictures or icons: `ChoiceCards`.
+- Filters over a list: `ChipRow` (a `Chip menu` opens a list sheet for one filter with many values).
+- A setting on the settings page: `SettingRow kind="choice"` (it brings its own list sheet).
+- Free text: `Field`.
+
+**Example: SelectField with a list sheet.** Looks like a field, is a button; the ListSheet holds the options with counts and hints and closes on pick.
+
+```tsx
+import { useState } from 'react';
+import { ListSheet, SelectField } from './foundation/Design.js';
+
+const CATEGORIES = [
+  { value: 'energie', label: 'Energie', count: 12 },
+  { value: 'versicherung', label: 'Versicherung', count: 4, hint: 'Haftpflicht, Hausrat' },
+  { value: 'wohnen', label: 'Wohnen', count: 9 },
+  { value: 'mobilitaet', label: 'Mobilität', count: 7 },
+];
+
+export default function Example() {
+  const [open, setOpen] = useState(false);
+  const [category, setCategory] = useState('energie');
+  return (
+    <>
+      <SelectField label="Kategorie" value={CATEGORIES.find((c) => c.value === category)?.label} onOpen={() => setOpen(true)} />
+      <ListSheet open={open} onClose={() => setOpen(false)} title="Kategorie" closeLabel="Schliessen" options={CATEGORIES} value={category} onChange={(v) => setCategory(String(v))} />
+    </>
+  );
+}
+```
+
+## Rules
+
+- MUST `select.kit-only` Choices are `Select` or `SelectField` with a `ListSheet`; never a raw `<select>` or an own dropdown (ESLint `no-raw-select`).
+- MUST `select.label` Every select has a `label`; with `bare` or `hideLabel` it is spoken only, so the row around it must make the choice clear.
+- MUST `select.value-shown` A `SelectField` always shows the chosen value; before a choice it shows a `placeholder` ("Bitte wählen"), never an empty field.
+- SHOULD `select.native-short` Use `Select` for up to about a dozen plain words; with more, or with counts and hints, use `SelectField` and a `ListSheet`.
+- SHOULD `select.sheet-title` The `ListSheet` title repeats the field's label, so the person knows what they choose.
+- NEVER `select.navigate` A select never navigates or runs an action on change; it only sets a value. For views use `Tabs`, `Segment` or `ViewSwitch`.
+
+## Do and don't
+
+**Do:** Before a choice the field says what to do; after it, the value.
+
+```tsx
+import { useState } from 'react';
+import { ListSheet, SelectField } from './foundation/Design.js';
+
+const ACCOUNTS = [
+  { value: 'privat', label: 'Privatkonto' },
+  { value: 'spar', label: 'Sparkonto' },
+];
+
+export default function Example() {
+  const [open, setOpen] = useState(false);
+  const [account, setAccount] = useState<string | null>(null);
+  return (
+    <>
+      <SelectField label="Konto" value={ACCOUNTS.find((a) => a.value === account)?.label} placeholder="Konto wählen" onOpen={() => setOpen(true)} />
+      <ListSheet open={open} onClose={() => setOpen(false)} title="Konto" closeLabel="Schliessen" options={ACCOUNTS} value={account ?? ''} onChange={(v) => setAccount(String(v))} />
+    </>
+  );
+}
+```
+
+**Don't:** An empty select field: it looks broken, and nobody can tell it opens a list.
+
+```tsx
+import { useState } from 'react';
+import { ListSheet, SelectField } from './foundation/Design.js';
+
+const ACCOUNTS = [
+  { value: 'privat', label: 'Privatkonto' },
+  { value: 'spar', label: 'Sparkonto' },
+];
+
+export default function Example() {
+  const [open, setOpen] = useState(false);
+  const [account, setAccount] = useState<string | null>(null);
+  return (
+    <>
+      <SelectField label="Konto" value={ACCOUNTS.find((a) => a.value === account)?.label} onOpen={() => setOpen(true)} />
+      <ListSheet open={open} onClose={() => setOpen(false)} title="Konto" closeLabel="Schliessen" options={ACCOUNTS} value={account ?? ''} onChange={(v) => setAccount(String(v))} />
+    </>
+  );
+}
+```
+
+**Example: Bare selects in a filter row.** No label line, help or error; the label is spoken. Same height, border and chevron.
+
+```tsx
+import { useState } from 'react';
+import { Select } from './foundation/Design.js';
+
+export default function Example() {
+  const [room, setRoom] = useState('alle');
+  const [kind, setKind] = useState('alle');
+  return (
+    <div className="ds-actions--row">
+      <Select bare label="Raum" value={room} onChange={(e) => setRoom(e.target.value)}>
+        <option value="alle">Alle Räume</option>
+        <option value="kueche">Küche</option>
+        <option value="bad">Bad</option>
+      </Select>
+      <Select bare label="Art" value={kind} onChange={(e) => setKind(e.target.value)}>
+        <option value="alle">Alle Arten</option>
+        <option value="foto">Fotos</option>
+        <option value="plan">Pläne</option>
+      </Select>
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+- `Select` is a native `<select>`: the label is tied with `for`, help and error with `aria-describedby`, `error` sets `aria-invalid`. The system picker brings its own keyboard and screen reader support.
+- `SelectField` is a `<button aria-haspopup="dialog">` named by its label; its text is the value. The `ListSheet` is a modal dialog with a `listbox` of `option`s (`aria-selected`), focus moves into it and back on close.
+- A single `ListSheet` closes on pick; with `multiple` it keeps open and its foot holds a done button (`doneLabel`).
+- `bare` uses a string `label` as `aria-label`; give a string there.
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Tab | Moves the focus to the select or the select field |
+| Space, Enter | Opens the system picker or the list sheet |
+| Arrow keys | Change the value in a native select (system behaviour) |
+| Escape | Closes the list sheet without a change |
+
+## Content
+
+- The label is a noun: "Kategorie", "Konto", "Währung".
+- Options are short nouns in sentence case, in a meaningful order (by use or by sequence), not by chance.
+- A placeholder asks for the choice: "Bitte wählen", "Kategorie wählen".
+- In a bare filter select, the first option names the whole: "Alle Räume", "Alle Arten".
+
+## Props
+
+### Select
+
+The native select in the field frame: as high as a `Field`, the module's chevron, the system picker (the wheel on iOS). Options as children (`<option>`, `<optgroup>`). For many or rich options use `SelectField` with a `ListSheet`.
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `label` (required) | `ReactNode` |  |  |
+| `help` | `ReactNode` |  |  |
+| `error` | `ReactNode` |  |  |
+| `className` | `string` |  |  |
+| `hideLabel` | `boolean` |  | The label only for screen readers (a filter row with its own heading). |
+| `bare` | `boolean` |  | Without the field frame's label line, help and error: a select in a filter row or a table head; the label becomes its aria-label. Same height, border and chevron. |
+
+Also takes the native <select> attributes.
+
+### SelectField
+
+A choice that opens a list sheet: looks like a field, is a button.
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `label` (required) | `ReactNode` |  |  |
+| `onOpen` (required) | `() => void` |  |  |
+| `help` | `ReactNode` |  |  |
+| `error` | `ReactNode` |  |  |
+| `className` | `string` |  |  |
+| `value` | `ReactNode` |  |  |
+| `placeholder` | `ReactNode` |  |  |
+
+## Related
+
+- [Field](https://platform-upstream.github.io/app-foundation/components/field.md)
+- [Sheet](https://platform-upstream.github.io/app-foundation/components/sheet.md)
+- [Segment](https://platform-upstream.github.io/app-foundation/components/segment.md)
+- [Choice cards](https://platform-upstream.github.io/app-foundation/components/choice-cards.md)
+- [Chips](https://platform-upstream.github.io/app-foundation/components/chips.md)
+- [Forms](https://platform-upstream.github.io/app-foundation/patterns/forms.md)

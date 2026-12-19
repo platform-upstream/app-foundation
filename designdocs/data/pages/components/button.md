@@ -1,0 +1,201 @@
+# Button
+
+> Starts an action. One filled main action per region; everything else is secondary, quiet or a text button.
+
+Source: https://platform-upstream.github.io/app-foundation/components/button/
+
+```tsx
+import { Button, ButtonLink, ButtonRow, ActionBar } from './foundation/Design.js';
+```
+Buttons start something: save, send, delete, open a sheet. A button that only moves to another
+place is a `ButtonLink` (an `<a>` with the button's look) or, in running text and under rows, a
+`TextAction`.
+
+**Example: Variants.** The eight variants. primary once per region; secondary is the default.
+
+```tsx
+import { Button } from './foundation/Design.js';
+
+export default function Example() {
+  return (
+    <div className="ds-actions--row">
+      <Button variant="primary">Speichern</Button>
+      <Button>Abbrechen</Button>
+      <Button variant="tinted">Als Fokus</Button>
+      <Button variant="ink" icon="check">Erledigt</Button>
+      <Button variant="quiet">Später</Button>
+      <Button variant="text">Ändern</Button>
+      <Button variant="danger">Löschen</Button>
+      <Button variant="danger-quiet">Entfernen</Button>
+    </div>
+  );
+}
+```
+
+## When to use
+
+- The main action of a page, a sheet or a form: `variant="primary"`, once per region.
+- Further actions beside it: `secondary` (the default), `quiet` for the least important one.
+- Destructive actions: `danger` when the deletion is the main action of a confirmation, `danger-quiet` in a list of options.
+- A form's actions: inside a `ButtonRow`; on a phone they share the width, from the tablet on they are as wide as their words, at the end.
+- A detail page on a phone: its two or three actions in an `ActionBar phoneOnly` in the page footer; from the desk breakpoint the same actions stand in the page head.
+
+## When not to use
+
+- Navigation to another page: `ButtonLink` or a `Row href`, never `onClick={() => navigate(...)}` on a `Button`.
+- An action inside a sentence or under a list row: `TextAction`.
+- An icon without words (close, more, a tool): `IconButton` with a `label`.
+- An on/off state: `SwitchButton` or `Row toggle`; a button whose variant changes does not say it is on.
+
+**Example: Sizes, icon and busy.** The default height for page heads and forms; compact and small inside lists, heads and tiles. busy keeps the width.
+
+```tsx
+import { useState } from 'react';
+import { Button } from './foundation/Design.js';
+
+export default function Example() {
+  const [busy, setBusy] = useState(false);
+  const send = () => {
+    setBusy(true);
+    setTimeout(() => setBusy(false), 1600);
+  };
+  return (
+    <div className="ds-actions--row">
+      <Button variant="primary" icon="send" busy={busy} onClick={send}>Senden</Button>
+      <Button size="compact" icon="plus">Neu</Button>
+      <Button size="small">Bezahlt</Button>
+    </div>
+  );
+}
+```
+
+## Rules
+
+- MUST `button.one-primary` At most one filled button (`primary`, `ink` or `tinted`) per region: page head, sheet foot, form, card.
+- MUST `button.words` A button says what happens, as a verb or verb phrase in the app's language ("Speichern", "Rechnung senden"), never "OK" or "Ja".
+- MUST `button.busy` While its request runs a button shows `busy` (a spinner in place of the icon, the width stays) and the app ignores a second press.
+- MUST `button.one-height` One control height per page: buttons in the page head, top bar and detail head use the default size (`--ds-control-lg`, 44 on touch, 36 with a mouse); `compact` and `small` only inside lists, section heads and tiles.
+- SHOULD `button.secondary-default` Leave `variant` out for the usual case: the default is `secondary`.
+- SHOULD `button.row-gap` Buttons side by side stand in a `ButtonRow` or `.ds-actions--row` (gap `--ds-action-gap`, 8), never in an own flex box with its own gap.
+- NEVER `button.block-desktop` No `block` (full width) button from the tablet on: `block` is for the main action of a phone sheet or form.
+- NEVER `button.head-filled` No filled button in a section head: the module draws it as `secondary` anyway.
+- NEVER `button.icon-only` No `Button` with an icon and no words: use `IconButton label`.
+
+## Do and don't
+
+**Do:** One filled main action; the second action is secondary.
+
+```tsx
+import { Button, ButtonRow } from './foundation/Design.js';
+
+export default function Example() {
+  return (
+    <ButtonRow>
+      <Button>Entwurf behalten</Button>
+      <Button variant="primary">Rechnung senden</Button>
+    </ButtonRow>
+  );
+}
+```
+
+**Don't:** Two filled buttons compete; the person cannot tell which one continues.
+
+```tsx
+import { Button, ButtonRow } from './foundation/Design.js';
+
+export default function Example() {
+  return (
+    <ButtonRow>
+      <Button variant="primary">Entwurf behalten</Button>
+      <Button variant="primary">Rechnung senden</Button>
+    </ButtonRow>
+  );
+}
+```
+
+**Example: Form actions in a ButtonRow.** On a phone the buttons share the width; from the tablet on they stand at the end, as wide as their words.
+
+```tsx
+import { Button, ButtonRow } from './foundation/Design.js';
+
+export default function Example() {
+  return (
+    <ButtonRow>
+      <Button>Abbrechen</Button>
+      <Button variant="primary">Speichern</Button>
+    </ButtonRow>
+  );
+}
+```
+
+## Accessibility
+
+- A `Button` renders a native `<button type="button">`: Enter and Space press it, it is in the tab order, the focus ring shows on keyboard focus only (`:focus-visible`).
+- `busy` sets `aria-busy`; keep the words while it runs, so screen readers still announce the action.
+- Disabled buttons are announced and skipped by pointer; say why nearby (a help text or a banner) instead of a silent grey button.
+- Touch targets are at least 44 px high on touch devices, also for `compact` and `small` (the hit area grows with `::before`).
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Tab | Moves the focus to the next button |
+| Enter, Space | Presses the button |
+
+## Content
+
+- Verbs in the infinitive, sentence case, no full stop: "Speichern", "Als erledigt markieren".
+- Name the object when the region has several: "Rechnung löschen" rather than "Löschen".
+- Keep it under three words where possible; never wrap a button label to two lines on a phone.
+
+## Props
+
+### Button
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `variant` | `ButtonVariant` | `'secondary'` |  |
+| `size` | `'compact' \| 'small'` |  |  |
+| `block` | `boolean` |  |  |
+| `icon` | `IconLike` |  |  |
+| `busy` | `boolean` |  |  |
+| `children` | `ReactNode` |  |  |
+
+Also takes the native <button> attributes.
+
+### ButtonLink
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `variant` | `ButtonVariant` | `'secondary'` |  |
+| `size` | `'compact' \| 'small'` |  |  |
+| `block` | `boolean` |  |  |
+| `icon` | `IconLike` |  |  |
+
+Also takes the native <a> attributes.
+
+### ButtonRow
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `children` (required) | `ReactNode` |  |  |
+| `align` | `'start' \| 'end'` | `'end'` |  |
+| `className` | `string` |  |  |
+
+### ActionBar
+
+Detail pages: a slot above (what comes next) and two or three buttons, in the AppShell footer (from a page: `<PageFooter><ActionBar phoneOnly>…</ActionBar></PageFooter>`, DesignShell). `phoneOnly`: from the desk breakpoint the foot disappears; the page shows the same actions in its head (TopBar `tools`, Hero `actions`).
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `children` (required) | `ReactNode` |  |  |
+| `above` | `ReactNode` |  |  |
+| `phoneOnly` | `boolean` |  |  |
+| `className` | `string` |  |  |
+
+## Related
+
+- [Icon button](https://platform-upstream.github.io/app-foundation/components/icon-button.md)
+- [Text action](https://platform-upstream.github.io/app-foundation/components/text-action.md)
+- [Switch button](https://platform-upstream.github.io/app-foundation/components/switch-button.md)
+- [Forms](https://platform-upstream.github.io/app-foundation/patterns/forms.md)

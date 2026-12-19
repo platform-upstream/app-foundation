@@ -1,0 +1,100 @@
+# Design system of the first-party apps
+
+> One themeable design language for React apps (registry module `design` of app-foundation): tokens in four levels (brand, base, semantic, component) for light and dark, React components over plain CSS classes, an app shell for phone, tablet and desktop. Apps install it with `go tool frontend-registry install -target . -modules design` and import from `./foundation/Design.js`.
+
+Quick start for agents:
+
+- Use the components; never write raw `<input>`, `<select>`, sheets or tabs of your own. Props and rules: the component page as `.md` or components.json.
+- Look values only as tokens (`var(--ds-*)`); raw colours only in the app's `src/brand.css`. Token names and values: tokens-index.json (DTCG: tokens.json).
+- Icons only from icons.json (`icon="plus"`).
+- UI text in German, concrete, numbers de-CH; no `type="number"`.
+- Check with `node scripts/design-check.mjs`, the ESLint/Stylelint configs of the module, or the MCP tool check_snippet.
+
+Common mistakes: a second filled button in a region; a full-width button on a desktop; a dark or tinted section in a page; a field beside another outside `FieldRow`; an own spinner instead of `busy`/`Skeleton`; a hex colour in a component; `type="number"`.
+
+## Getting started
+
+- [Apps](https://platform-upstream.github.io/app-foundation/getting-started/apps.md): Install the design module into an app, wire its CSS, brand file and index.html, build a first page and keep it checked in CI
+- [Agents](https://platform-upstream.github.io/app-foundation/getting-started/agents.md): How AI coding agents find components, tokens, icons and rules, and check their own UI code against the design system
+
+## Foundations
+
+- [Colour](https://platform-upstream.github.io/app-foundation/foundations/colour.md): Light pages with white boxes, one brand colour for actions and marks, data colours by meaning, AA contrast in light and dark
+- [Typography](https://platform-upstream.github.io/app-foundation/foundations/typography.md): The system font, a fixed type scale from 12 to 34 in px with fixed line heights, tabular figures and a 14 px floor
+- [Spacing](https://platform-upstream.github.io/app-foundation/foundations/spacing.md): A 4 px grid of space tokens, a 20 px page margin on phones, and block spacing that the module's components already carry
+- [Shape](https://platform-upstream.github.io/app-foundation/foundations/shape.md): Radii by role in five steps from sharp to rounder, a concentric hover surface, and a person's own choice in settings
+- [Elevation](https://platform-upstream.github.io/app-foundation/foundations/elevation.md): Boxes lie flat on the page with a hairline by default
+- [Motion](https://platform-upstream.github.io/app-foundation/foundations/motion.md): Short movement only where it carries meaning, durations and easings as tokens, nothing moving under reduced motion
+- [Icons](https://platform-upstream.github.io/app-foundation/foundations/icons.md): One outline icon set by name, sized and stroked by the slot it sits in, with a way to add an app's own glyphs
+- [Layout](https://platform-upstream.github.io/app-foundation/foundations/layout.md): Phone first at 390 × 844, breakpoints as tokens, a 20 px page margin, one centred content block on the desktop, columns of boxes and a fixed layer order
+- [Tokens](https://platform-upstream.github.io/app-foundation/foundations/tokens.md): Every look value is a CSS variable in four levels (brand, base, semantic, component)
+- [Brands](https://platform-upstream.github.io/app-foundation/foundations/brands.md): An app's look comes from a few brand keys in its brand file, presets written as data-ds-* attributes, dark keys, fonts and an optional /brand.json at run time
+
+## Components
+
+- [Button](https://platform-upstream.github.io/app-foundation/components/button.md): Starts an action
+- [Icon button](https://platform-upstream.github.io/app-foundation/components/icon-button.md): A round button with one icon and a spoken label, for row ends, tool rows, floating controls and the close button of panels
+- [Switch button](https://platform-upstream.github.io/app-foundation/components/switch-button.md): A button that turns one thing on or off, with a small switch at its end and role="switch", for layers and modes on a stage or in a tool row
+- [Text action](https://platform-upstream.github.io/app-foundation/components/text-action.md): A text button in the brand colour, or a link with href, for section heads, action lines under rows, banners and running text
+- [Field](https://platform-upstream.github.io/app-foundation/components/field.md): A text input with its label on top, help or error under it, an optional unit and an end button
+- [Search](https://platform-upstream.github.io/app-foundation/components/search.md): A search field over a list, with a clear button, an optional iOS cancel button and a sticky mode that stays at the top while the list scrolls
+- [Select](https://platform-upstream.github.io/app-foundation/components/select.md): A choice of one value from a list, as the native select in the field frame (Select) or as a field-like button that opens a list sheet (SelectField)
+- [Slider](https://platform-upstream.github.io/app-foundation/components/slider.md): A value on a range, with the value large next to the label, a scale under the track, an optional marked standard and −/+ for fine steps
+- [Stepper](https://platform-upstream.github.io/app-foundation/components/stepper.md): A − value + control for a small whole count (portions, people, nights), with 44 targets and the value between the buttons
+- [Chips](https://platform-upstream.github.io/app-foundation/components/chips.md): A row of pill buttons for filters that combine, a single choice among short values, a filter that opens a list sheet, or removable search words
+- [Choice cards](https://platform-upstream.github.io/app-foundation/components/choice-cards.md): A choice of one option shown as tiles with a picture or an icon (ChoiceCards), and one-tap tiles that enter a template at once (ActionTiles)
+- [Segment](https://platform-upstream.github.io/app-foundation/components/segment.md): Two to seven options side by side with a sliding thumb, for a view, a period or a short answer
+- [Tabs](https://platform-upstream.github.io/app-foundation/components/tabs.md): Text tabs with an underline for the views of one page, with optional counts
+- [Disclosure](https://platform-upstream.github.io/app-foundation/components/disclosure.md): A box that opens in place to show more (an explanation, an answer, details)
+- [Key-value](https://platform-upstream.github.io/app-foundation/components/key-value.md): Label and value pairs of one thing (a bill, an account, a task) in a box, a row may edit its value or open more
+- [List](https://platform-upstream.github.io/app-foundation/components/list.md): A Group is one calm box of rows
+- [Media tiles](https://platform-upstream.github.io/app-foundation/components/media.md): A picture with its title under it (an album, a film, a person), in a sideways Shelf or a TileGrid
+- [Section head](https://platform-upstream.github.io/app-foundation/components/section-head.md): The heading over a box of rows
+- [Table](https://platform-upstream.github.io/app-foundation/components/table.md): Rows of the same columns on a wide screen, with fixed column widths, a sticky head and columns that step aside when the table gets narrow
+- [Amount and trend](https://platform-upstream.github.io/app-foundation/components/amount.md): Amount writes money and quantities in de-CH numbers (’ grouping, real minus, CHF before the number)
+- [Hero](https://platform-upstream.github.io/app-foundation/components/hero.md): The head of a detail page or a split's detail, with over-line, title, sub-line, tags, jumps and the detail's actions
+- [Small charts](https://platform-upstream.github.io/app-foundation/components/charts.md): Spark draws a course without axes, Ticks a row of tiny bars, Progress a share of a whole
+- [Stat band and figure](https://platform-upstream.github.io/app-foundation/components/stat-band.md): StatBand sets a few key figures side by side under a page head
+- [Icon](https://platform-upstream.github.io/app-foundation/components/icon.md): A stroke icon by name from design-icons.ts (or a glyph the app registered), sized and coloured by the slot it stands in
+- [Icon chip and leads](https://platform-upstream.github.io/app-foundation/components/icon-chip.md): The marks in a row's lead column, an icon chip for a kind, a logo tile or logo for a third party, initials or an avatar for a person, a calendar leaf for a dat…
+- [Status, stamp and badge](https://platform-upstream.github.io/app-foundation/components/status.md): Status shows a state in its colour with words, Stamp a framed mark or tag, Badge a count on an icon
+- [ContextMenu](https://platform-upstream.github.io/app-foundation/components/context-menu.md): A menu of actions for one entry at a ⋯ button, optionally also on long press and right click of the entry
+- [InfoTip](https://platform-upstream.github.io/app-foundation/components/info-tip.md): A small i button that opens a short explanation in a popover beside it, instead of a sentence on the page
+- [Lightbox](https://platform-upstream.github.io/app-foundation/components/lightbox.md): Shows one picture large over the page in a modal dialog, with a caption and a close button
+- [Sheet](https://platform-upstream.github.io/app-foundation/components/sheet.md): A modal layer for a short task, a choice or an explanation
+- [Toasts](https://platform-upstream.github.io/app-foundation/components/toast.md): A short report after an action at the bottom of the screen, with an optional undo
+- [AI places](https://platform-upstream.github.io/app-foundation/components/ai.md): KiPlace shows where the AI works and what it found
+- [Banner](https://platform-upstream.github.io/app-foundation/components/banner.md): A standing notice in the page about a state that lasts, with an icon by tone and an optional action
+- [EmptyState](https://platform-upstream.github.io/app-foundation/components/empty-state.md): Fills a list or page that has nothing to show, says why and offers the next step
+- [Skeleton](https://platform-upstream.github.io/app-foundation/components/skeleton.md): Grey shapes at the final size while content loads, so nothing moves when the data arrives
+- [Page layout](https://platform-upstream.github.io/app-foundation/components/page-layout.md): The page's columns
+- [Stage](https://platform-upstream.github.io/app-foundation/components/stage.md): A picture, map, plan or canvas that fills its box, with controls floating on it and a non-modal Inspector for what is chosen
+- [App shell](https://platform-upstream.github.io/app-foundation/components/shell.md): The frame around every page, filled into pwa-shell's AppShell slots
+- [Settings](https://platform-upstream.github.io/app-foundation/components/settings.md): The app's settings on one page
+
+## Patterns
+
+- [Forms](https://platform-upstream.github.io/app-foundation/patterns/forms.md): Labels on top, help and errors at the field, one control height, decimal amounts without type=number, save in the page head on a desktop and in the action bar …
+- [Lists](https://platform-upstream.github.io/app-foundation/patterns/lists.md): Section heads with their box of rows, one text edge and one amount edge, tasks and options as rows, and lists that keep their place while people act on them
+- [Sheets](https://platform-upstream.github.io/app-foundation/patterns/sheets.md): Short tasks and choices open in a sheet over the page
+- [Empty states](https://platform-upstream.github.io/app-foundation/patterns/empty-states.md): An empty place says what will appear there and offers the one action that fills it
+- [Loading](https://platform-upstream.github.io/app-foundation/patterns/loading.md): Every wait is visible with a busy button, skeletons at the final size, the old content kept until the new one is there, status text for long jobs, no layout sh…
+- [Navigation](https://platform-upstream.github.io/app-foundation/patterns/navigation.md): A docked tab bar of up to four or five destinations plus More on phones, a sidebar from 900, a page head with title and actions, and Back that restores the pla…
+
+## Content
+
+- [Language](https://platform-upstream.github.io/app-foundation/content/language.md): German UI text that is concrete and short, neutral noun titles with their total, verbs on buttons, explanations behind a tap and errors with the way out
+- [Numbers](https://platform-upstream.github.io/app-foundation/content/numbers.md): de-CH formats for amounts, percentages, dates and times, written by the module's helpers and read back by a parser that takes comma, point and apostrophe
+
+## Accessibility
+
+- [Accessibility](https://platform-upstream.github.io/app-foundation/accessibility.md): AA contrast in light and dark, 44 px touch targets, 16 px fields, a 14 px text floor, keyboard focus, labels, live regions and the system's motion, contrast an…
+
+## Data
+
+- [components.json](https://platform-upstream.github.io/app-foundation/components.json): 91 components with import, props (type, default, description), rules and examples
+- [tokens-index.json](https://platform-upstream.github.io/app-foundation/tokens-index.json): every token with resolved light/dark values per brand and preset, contrast of colours
+- [tokens.json](https://platform-upstream.github.io/app-foundation/tokens.json): DTCG 2025.10, light defaults; [resolver.json](https://platform-upstream.github.io/app-foundation/resolver.json) with one override set per mode (dark, brands)
+- [icons.json](https://platform-upstream.github.io/app-foundation/icons.json): valid icon names with English and German keywords
+- [rules.json](https://platform-upstream.github.io/app-foundation/rules.json): every MUST/SHOULD/NEVER rule with its id, plus the lint rules
+- [llms-full.txt](https://platform-upstream.github.io/app-foundation/llms-full.txt): all pages in one file

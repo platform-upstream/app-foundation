@@ -1,0 +1,163 @@
+# Tabs
+
+> Text tabs with an underline for the views of one page, with optional counts; with href on every item they become a nav of route links.
+
+Source: https://platform-upstream.github.io/app-foundation/components/tabs/
+
+```tsx
+import { Tabs } from './foundation/Design.js';
+```
+`Tabs` are text tabs for the views of one page: a tablist with arrow keys, the chosen tab
+underlined, an optional `count` after the word. Many tabs scroll sideways with a fade at the
+edge, and the chosen one scrolls into view. When every item has an `href`, the views are routes:
+`Tabs` renders a `nav` of links instead (the current one `aria-current="page"`), through `link`
+for the app's router.
+
+**Example: Tabs with a panel.** A tablist with arrow keys; the app renders the panel with role="tabpanel" and the tab's id.
+
+```tsx
+import { useState } from 'react';
+import { Group, Row, Tabs } from './foundation/Design.js';
+
+const TABS = [
+  { id: 'alle', label: 'Alle', count: 128 },
+  { id: 'ein', label: 'Einnahmen' },
+  { id: 'aus', label: 'Ausgaben' },
+  { id: 'fix', label: 'Fixkosten' },
+  { id: 'steuer', label: 'Steuern' },
+  { id: 'plan', label: 'Plan' },
+];
+
+export default function Example() {
+  const [tab, setTab] = useState('alle');
+  return (
+    <div>
+      <Tabs label="Sichten" idBase="buchungen" value={tab} onChange={setTab} items={TABS} />
+      <div role="tabpanel" aria-labelledby={`buchungen-${tab}`}>
+        <Group>
+          <Row title={`Ansicht ${TABS.find((t) => t.id === tab)?.label ?? ''}`} subtitle="Die Liste wechselt sofort." />
+        </Group>
+      </div>
+    </div>
+  );
+}
+```
+
+## When to use
+
+- Views of one list or page that a person moves between: Alle, Einnahmen, Ausgaben, Fixkosten.
+- Many views, or views with counts: tabs scroll sideways on a phone and keep their words.
+- Views that are routes (each with its own URL): every item with `href`, and `link` for the router.
+- Beside the sidebar on a desktop, the same views a phone shows as a segment: `ViewSwitch`.
+
+## When not to use
+
+- Two to five short views on a phone: `Segment` (or `ViewSwitch`, which switches by breakpoint).
+- Filters that can combine: `ChipRow`.
+- The app's main destinations: `TabBar` or `Sidebar` (shell).
+- Content that opens in place: `Disclosure`.
+
+**Example: Views that are routes.** Every item has an href: a nav of links, the current one aria-current="page". Pass link for the app's router link.
+
+```tsx
+import { useState } from 'react';
+import { Tabs } from './foundation/Design.js';
+
+export default function Example() {
+  const [view, setView] = useState('offen');
+  return (
+    <Tabs
+      label="Aufgaben"
+      value={view}
+      onChange={setView}
+      link={({ href, className, children, 'aria-current': current, onClick }) => (
+        <a href={href} className={className} aria-current={current} onClick={(e) => { e.preventDefault(); onClick?.(); }}>{children}</a>
+      )}
+      items={[
+        { id: 'offen', label: 'Offen', count: 12, href: '#offen' },
+        { id: 'woche', label: 'Diese Woche', href: '#woche' },
+        { id: 'erledigt', label: 'Erledigt', href: '#erledigt' },
+      ]}
+    />
+  );
+}
+```
+
+## Rules
+
+- MUST `tabs.label` Give `label`: it names the tablist or the nav ("Sichten").
+- MUST `tabs.panel` With a tablist the app renders the panel with `role="tabpanel"` and `aria-labelledby` set to `${idBase}-${id}` of the chosen tab, and passes that `idBase` to `Tabs`.
+- MUST `tabs.routes` Views that are routes give every item an `href` (and `link`), so each view has a URL; never a tablist whose change pushes a route.
+- MUST `tabs.count` A number goes in `count`, never in the label.
+- SHOULD `tabs.instant` A tab switch starts no page transition: a router checks `IN_PAGE_SWITCH` and updates at once.
+- NEVER `tabs.own` No own tab row of buttons or links: `Tabs` or `ViewSwitch`.
+
+## Do and don't
+
+**Do:** Counts in `count`; the words stay short.
+
+```tsx
+import { useState } from 'react';
+import { Tabs } from './foundation/Design.js';
+
+export default function Example() {
+  const [tab, setTab] = useState('offen');
+  return <Tabs label="Rechnungen" value={tab} onChange={setTab} items={[{ id: 'offen', label: 'Offen', count: 4 }, { id: 'bezahlt', label: 'Bezahlt', count: 31 }, { id: 'alle', label: 'Alle' }]} />;
+}
+```
+
+**Don't:** Long labels with numbers inside: the row runs off the phone and the words read as one.
+
+```tsx
+import { useState } from 'react';
+import { Tabs } from './foundation/Design.js';
+
+export default function Example() {
+  const [tab, setTab] = useState('offen');
+  return <Tabs label="Rechnungen" value={tab} onChange={setTab} items={[{ id: 'offen', label: 'Noch offene Rechnungen (4)' }, { id: 'bezahlt', label: 'Bereits bezahlte Rechnungen (31)' }, { id: 'alle', label: 'Alle Rechnungen' }]} />;
+}
+```
+
+## Accessibility
+
+- Without `href`: a `role="tablist"` named by `label`, each tab a `role="tab"` button with `aria-selected`; only the chosen tab is in the tab order (roving `tabIndex`), the arrow keys move and choose.
+- With `href` on every item: a `<nav>` named by `label`, links in the tab order, the current one `aria-current="page"`.
+- The chosen label turns bold without moving its neighbours (each label reserves its bold width).
+- The panel is the app's: `role="tabpanel"`, `aria-labelledby` the chosen tab's id.
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Tab | Moves into the tablist (the chosen tab), then on to the panel |
+| Arrow right, Arrow left | Chooses the next or previous tab (wraps around) |
+| Home, End | Chooses the first or last tab |
+| Enter | Follows the link (route tabs) |
+
+## Content
+
+- One or two words per tab, nouns in sentence case: "Alle", "Einnahmen", "Fixkosten".
+- The first tab is the whole ("Alle", "Übersicht").
+- `count` holds the bare number; no brackets.
+
+## Props
+
+### Tabs
+
+Text tabs for views (a tablist with arrow keys); the app renders the panel with role=tabpanel and aria-labelledby = `${idBase}-${id}`. When every item has an `href` the views are routes: a nav of links (the current one `aria-current="page"`, through `link` for the app's router), no tablist, `onChange` optional.
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `items` (required) | `TabsItem[]` |  |  |
+| `value` (required) | `string` |  |  |
+| `label` (required) | `string` |  |  |
+| `onChange` | `(id: string) => void` |  |  |
+| `idBase` | `string` |  |  |
+| `link` | `TabsLink` |  |  |
+
+## Related
+
+- [Segment](https://platform-upstream.github.io/app-foundation/components/segment.md)
+- [Chips](https://platform-upstream.github.io/app-foundation/components/chips.md)
+- [App shell](https://platform-upstream.github.io/app-foundation/components/shell.md)
+- [Navigation](https://platform-upstream.github.io/app-foundation/patterns/navigation.md)

@@ -1,0 +1,237 @@
+# Field
+
+> A text input with its label on top, help or error under it, an optional unit and an end button; FieldRow puts fields side by side, TextArea takes longer text, AddField adds entries to a list.
+
+Source: https://platform-upstream.github.io/app-foundation/components/field/
+
+```tsx
+import { Field, FieldRow, TextArea, AddField } from './foundation/Design.js';
+```
+A `Field` is a native `<input>` in the field frame: the label above, the input as high as a button
+(`--ds-control-lg`), then a help text or an error. `unit` sits inside the field's end, `action`
+puts a compact button on the same line. `TextArea` is the same frame around a `<textarea>`.
+
+**Example: Label, help, error and end button.** Help under the field; an error replaces it and marks the field invalid. action puts a compact button on the field's line.
+
+```tsx
+import { useState } from 'react';
+import { Button, Field } from './foundation/Design.js';
+import { toast } from './foundation/toast.js';
+
+export default function Example() {
+  const [name, setName] = useState('');
+  return (
+    <div className="ds-stack">
+      <Field label="Name" value={name} onChange={(e) => setName(e.target.value)} placeholder="z. B. Stromrechnung" help="Erscheint in der Liste." autoComplete="off" />
+      <Field label="IBAN" defaultValue="CH00" error="Die Prüfziffer stimmt nicht." />
+      <Field label="Gutschein" placeholder="Code" action={<Button size="compact" onClick={() => toast('Gutschein geprüft')}>Prüfen</Button>} />
+    </div>
+  );
+}
+```
+
+## When to use
+
+- Short text a person types: a name, a mail address, an IBAN, a date, an amount.
+- Fields side by side (amount and date, first and last name): `FieldRow`. On a phone they stand one under the other; from `--ds-fieldrow-min` (220) a field they share a line and their top edge.
+- Longer text (a note, a description): `TextArea` with `rows`.
+- Adding entries to a list one by one (a shopping item, a tag): `AddField`. Enter or the button adds the trimmed text and empties the field.
+
+## When not to use
+
+- A choice from a fixed list: `Select` (short, native) or `SelectField` with a `ListSheet`.
+- A count changed in small steps (portions, people): `Stepper`.
+- A value on a range where the exact number matters less than the position: `Slider`.
+- Searching or filtering a list: `Search`.
+- An on/off answer: `Row toggle` or `SwitchButton`; one of a few answers: `Segment` or `Group choice`.
+
+**Example: Amount with a de-CH parser.** inputMode="decimal" and a unit; the app reads comma, point and apostrophe and shows the amount in de-CH.
+
+```tsx
+import { useState } from 'react';
+import { Field } from './foundation/Design.js';
+
+/** "1’240,50", "1'240.50", "1240.5" → 1240.5; anything else → null. */
+function parseAmount(text: string): number | null {
+  const clean = text.replace(/[’'\s]/g, '').replace(',', '.');
+  if (!/^-?\d+(\.\d{0,2})?$/.test(clean)) return null;
+  return Number(clean);
+}
+
+const chf = new Intl.NumberFormat('de-CH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+export default function Example() {
+  const [text, setText] = useState('1’240.50');
+  const value = parseAmount(text);
+  const error = text !== '' && value == null ? 'Bitte einen Betrag wie 1240.50 angeben.' : undefined;
+  return (
+    <Field
+      label="Betrag"
+      unit="CHF"
+      inputMode="decimal"
+      value={text}
+      onChange={(e) => setText(e.target.value)}
+      onBlur={() => { if (value != null) setText(chf.format(value)); }}
+      error={error}
+      help="Komma oder Punkt als Dezimalzeichen."
+    />
+  );
+}
+```
+
+## Rules
+
+- MUST `field.kit-only` Text inputs are `Field`, `TextArea`, `AddField`, `Search`, `Slider` or `Stepper`; never a raw `<input>` or `<textarea>` (ESLint `no-raw-input`, `no-raw-textarea`).
+- NEVER `field.no-number` No `type="number"`: it loses the decimal comma on a German iPhone. Amounts and quantities take `inputMode="decimal"` and a de-CH parser that reads comma, point and apostrophe (ESLint `no-number-input`).
+- MUST `field.label` Every field has a visible `label`; a placeholder only shows an example ("z. B. Stromrechnung"), never the label or an instruction.
+- MUST `field.error` A wrong value shows `error` under the field with what to do ("Die Prüfziffer stimmt nicht."); the field gets `aria-invalid` and the error replaces the help.
+- MUST `field.row` Fields side by side stand in a `FieldRow`, never in an own flex box or grid.
+- SHOULD `field.unit` A unit (CHF, %, kg) goes in `unit`, not in the label or the value.
+- SHOULD `field.keyboard` Give the right keyboard and autofill: `type="email"`, `type="date"`, `inputMode="numeric"` for digits, `autoComplete`, `enterKeyHint`.
+- SHOULD `field.add-optimistic` An `AddField` whose list saves in the background uses `optimistic`: it empties at once and takes the next entry while `onAdd` runs.
+
+## Do and don't
+
+**Do:** `inputMode="decimal"` shows the number keypad with the comma; the app parses "1’240,50" and "1240.50" alike.
+
+```tsx
+import { Field } from './foundation/Design.js';
+
+export default function Example() {
+  return <Field label="Betrag" unit="CHF" inputMode="decimal" defaultValue="1’240,50" />;
+}
+```
+
+**Don't:** `type="number"` with a Swiss amount: the browser drops the value, shows spin arrows, and the iPhone keypad has no usable comma.
+
+```tsx
+import { Field } from './foundation/Design.js';
+
+export default function Example() {
+  return <Field label="Betrag" unit="CHF" type="number" placeholder="1’240,50" />;
+}
+```
+
+**Example: FieldRow and TextArea.** Fields in a FieldRow share their top edge; a help text under one moves nothing. One under the other on a phone.
+
+```tsx
+import { Field, FieldRow, TextArea } from './foundation/Design.js';
+
+export default function Example() {
+  return (
+    <div className="ds-stack">
+      <FieldRow>
+        <Field label="Betrag" unit="CHF" inputMode="decimal" defaultValue="84.60" />
+        <Field label="Datum" inputMode="numeric" placeholder="TT.MM.JJJJ" help="Tag, Monat und Jahr, z. B. 06.12.2026" />
+      </FieldRow>
+      <FieldRow>
+        <Field label="Vorname" defaultValue="Anna" autoComplete="given-name" />
+        <Field label="Nachname" defaultValue="Muster" autoComplete="family-name" />
+      </FieldRow>
+      <TextArea label="Notiz" rows={4} placeholder="Was soll man später noch wissen?" />
+    </div>
+  );
+}
+```
+
+**Example: AddField.** Enter or the button adds the trimmed text and empties the field; the button is off while the field is empty. optimistic takes the next entry at once.
+
+```tsx
+import { useState } from 'react';
+import { AddField, Group, Row } from './foundation/Design.js';
+
+export default function Example() {
+  const [items, setItems] = useState(['Milch', 'Brot']);
+  return (
+    <div className="ds-stack">
+      <AddField label="Einkauf" placeholder="Was fehlt?" addLabel="Hinzufügen" optimistic onAdd={(text) => setItems((xs) => [...xs, text])} />
+      <Group>
+        {items.map((item, i) => <Row key={`${item}-${i}`} title={item} />)}
+      </Group>
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+- The label is a `<label for>` tied to the input; `help` or `error` is linked with `aria-describedby`, so it is read after the label.
+- `error` sets `aria-invalid` and shows an alert icon with the words; never mark an error by colour alone.
+- `unit` is hidden from screen readers (`aria-hidden`); when the unit matters, name it in the label too ("Sollzins in %").
+- `AddField` turns its button off while the field is empty and shows `busy` while `onAdd` runs (not with `optimistic`); `hideLabel` keeps the label for screen readers only, where a heading above already names the list.
+- Every input attribute (`autoComplete`, `inputMode`, `enterKeyHint`, `required`) passes through to the `<input>`.
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Tab | Moves to the next field or the field's end button |
+| Enter | In an `AddField`: adds the entry; in a form: submits it when a `Button type="submit"` is there |
+
+## Content
+
+- Labels are nouns in sentence case without a colon: "Betrag", "Mail für die Quittung".
+- A help text says what the field needs in one short sentence: "Tag, Monat und Jahr, z. B. 06.12.2026".
+- An error says what is wrong and how to fix it, without blame: "Bitte eine Mailadresse mit @ angeben."
+- Amounts show in de-CH (`1’240.50`); accept comma, point and apostrophe as the person types them.
+
+## Props
+
+### Field
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `label` (required) | `ReactNode` |  |  |
+| `help` | `ReactNode` |  |  |
+| `error` | `ReactNode` |  |  |
+| `className` | `string` |  |  |
+| `unit` | `ReactNode` |  | A unit inside the field's end (number fields: "CHF", "%"). |
+| `action` | `ReactNode` |  | A button at the field's end on the same line (Add, Search): a Button size="compact". |
+
+Also takes the native <input> attributes.
+
+### FieldRow
+
+Fields side by side: the fields of a row share their top edge (label, field and help each on a row of their own), a help text under one moves nothing; one under the other on a phone.
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `children` (required) | `ReactNode` |  |  |
+| `className` | `string` |  |  |
+
+### TextArea
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `label` (required) | `ReactNode` |  |  |
+| `help` | `ReactNode` |  |  |
+| `error` | `ReactNode` |  |  |
+| `className` | `string` |  |  |
+
+Also takes the native <textarea> attributes.
+
+### AddField
+
+A field with an Add button on its line (a shopping item, a tag): Enter or the button adds the trimmed text and empties the field; the button is off while the field is empty. `value` and `onChange` make it controlled (a draft kept per list by the app). `optimistic`: the field empties at once and takes the next entry while `onAdd` runs; if it fails (rejects) the text comes back, unless something new was typed meanwhile.
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `label` (required) | `ReactNode` |  |  |
+| `addLabel` (required) | `string` |  |  |
+| `onAdd` (required) | `(text: string) => void \| Promise<void>` |  |  |
+| `placeholder` | `string` |  |  |
+| `value` | `string` |  |  |
+| `onChange` | `(text: string) => void` |  |  |
+| `optimistic` | `boolean` |  |  |
+| `hideLabel` | `boolean` |  |  |
+| `className` | `string` |  |  |
+
+## Related
+
+- [Select](https://platform-upstream.github.io/app-foundation/components/select.md)
+- [Stepper](https://platform-upstream.github.io/app-foundation/components/stepper.md)
+- [Slider](https://platform-upstream.github.io/app-foundation/components/slider.md)
+- [Search](https://platform-upstream.github.io/app-foundation/components/search.md)
+- [Button](https://platform-upstream.github.io/app-foundation/components/button.md)
+- [Forms](https://platform-upstream.github.io/app-foundation/patterns/forms.md)
+- [Numbers](https://platform-upstream.github.io/app-foundation/content/numbers.md)

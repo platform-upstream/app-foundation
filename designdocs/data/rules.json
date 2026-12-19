@@ -1,0 +1,2954 @@
+{
+  "$comment": "Usage rules (MUST, SHOULD, NEVER) of the content pages and the lint rules that check them.",
+  "rules": [
+    {
+      "id": "accessibility.contrast",
+      "level": "MUST",
+      "text": "Keep text at 4.5:1 and meaningful marks at 3:1 against their background, in light and dark.",
+      "page": "accessibility",
+      "url": "https://platform-upstream.github.io/app-foundation/accessibility/#rule-accessibility.contrast"
+    },
+    {
+      "id": "accessibility.targets",
+      "level": "MUST",
+      "text": "Keep touch targets at least 44 × 44; text at least 14 px; fields at 16 px on touch.",
+      "page": "accessibility",
+      "url": "https://platform-upstream.github.io/app-foundation/accessibility/#rule-accessibility.targets"
+    },
+    {
+      "id": "accessibility.names",
+      "level": "MUST",
+      "text": "Give every field a visible label and every icon-only control a `label`.",
+      "page": "accessibility",
+      "url": "https://platform-upstream.github.io/app-foundation/accessibility/#rule-accessibility.names"
+    },
+    {
+      "id": "accessibility.focus-visible",
+      "level": "MUST",
+      "text": "Show the focus ring for keyboard focus only, and return focus to the trigger when an overlay closes.",
+      "page": "accessibility",
+      "url": "https://platform-upstream.github.io/app-foundation/accessibility/#rule-accessibility.focus-visible"
+    },
+    {
+      "id": "accessibility.not-colour-alone",
+      "level": "MUST",
+      "text": "Never carry meaning by colour alone; add a sign, a word, an icon or a legend.",
+      "page": "accessibility",
+      "url": "https://platform-upstream.github.io/app-foundation/accessibility/#rule-accessibility.not-colour-alone"
+    },
+    {
+      "id": "accessibility.audit",
+      "level": "MUST",
+      "text": "Pass the phone audit with `designAudit()` and axe in light and dark, with text +2 and reduced motion.",
+      "page": "accessibility",
+      "url": "https://platform-upstream.github.io/app-foundation/accessibility/#rule-accessibility.audit"
+    },
+    {
+      "id": "accessibility.live",
+      "level": "SHOULD",
+      "text": "Announce results and waits: `toast()` for results, `busy` on buttons, a `label` on skeleton groups.",
+      "page": "accessibility",
+      "url": "https://platform-upstream.github.io/app-foundation/accessibility/#rule-accessibility.live"
+    },
+    {
+      "id": "accessibility.no-div-buttons",
+      "level": "NEVER",
+      "text": "No clickable `div` or `span`; use `Button`, `TextAction`, `Row` or a link.",
+      "page": "accessibility",
+      "url": "https://platform-upstream.github.io/app-foundation/accessibility/#rule-accessibility.no-div-buttons"
+    },
+    {
+      "id": "language.concrete",
+      "level": "MUST",
+      "text": "Write concrete text: the thing, the number, the date; no marketing words (\"nahtlos\", \"mühelos\", \"smart\", \"intuitiv\", \"auf einen Blick\").",
+      "page": "content/language",
+      "url": "https://platform-upstream.github.io/app-foundation/content/language/#rule-language.concrete"
+    },
+    {
+      "id": "language.noun-titles",
+      "level": "MUST",
+      "text": "Make titles neutral nouns with the total or count beside them, not sentences.",
+      "page": "content/language",
+      "url": "https://platform-upstream.github.io/app-foundation/content/language/#rule-language.noun-titles"
+    },
+    {
+      "id": "language.verb-buttons",
+      "level": "MUST",
+      "text": "Label buttons with verbs; never \"OK\" or \"Ja\".",
+      "page": "content/language",
+      "url": "https://platform-upstream.github.io/app-foundation/content/language/#rule-language.verb-buttons"
+    },
+    {
+      "id": "language.errors",
+      "level": "MUST",
+      "text": "Show errors as a sentence in the app's language with the way out, never raw server text.",
+      "page": "content/language",
+      "url": "https://platform-upstream.github.io/app-foundation/content/language/#rule-language.errors"
+    },
+    {
+      "id": "language.swiss",
+      "level": "MUST",
+      "text": "Use Swiss spelling: ss, never ß.",
+      "page": "content/language",
+      "url": "https://platform-upstream.github.io/app-foundation/content/language/#rule-language.swiss"
+    },
+    {
+      "id": "language.behind-tap",
+      "level": "SHOULD",
+      "text": "Put explanations behind a tap (`InfoTip`) instead of prose on the page.",
+      "page": "content/language",
+      "url": "https://platform-upstream.github.io/app-foundation/content/language/#rule-language.behind-tap"
+    },
+    {
+      "id": "language.words-for-state",
+      "level": "SHOULD",
+      "text": "Use words for state actions (Starten, Stoppen) instead of ambiguous icons.",
+      "page": "content/language",
+      "url": "https://platform-upstream.github.io/app-foundation/content/language/#rule-language.words-for-state"
+    },
+    {
+      "id": "language.no-exclamation",
+      "level": "NEVER",
+      "text": "No exclamation marks, dash effects, \"nicht nur … sondern\" or rhythmic triads.",
+      "page": "content/language",
+      "url": "https://platform-upstream.github.io/app-foundation/content/language/#rule-language.no-exclamation"
+    },
+    {
+      "id": "language.no-settings-notes",
+      "level": "NEVER",
+      "text": "No notes about settings in page content.",
+      "page": "content/language",
+      "url": "https://platform-upstream.github.io/app-foundation/content/language/#rule-language.no-settings-notes"
+    },
+    {
+      "id": "numbers.de-ch",
+      "level": "MUST",
+      "text": "Write numbers in de-CH: apostrophe grouping, decimal point, real minus sign.",
+      "page": "content/numbers",
+      "url": "https://platform-upstream.github.io/app-foundation/content/numbers/#rule-numbers.de-ch"
+    },
+    {
+      "id": "numbers.currency-place",
+      "level": "MUST",
+      "text": "Put a currency code before the number (\"CHF 84.60\") and a symbol after it (\"84.60 €\").",
+      "page": "content/numbers",
+      "url": "https://platform-upstream.github.io/app-foundation/content/numbers/#rule-numbers.currency-place"
+    },
+    {
+      "id": "numbers.module-format",
+      "level": "MUST",
+      "text": "Format with `Amount`, `Trend` or `formatAmount`, not with `toFixed` or string concatenation.",
+      "page": "content/numbers",
+      "url": "https://platform-upstream.github.io/app-foundation/content/numbers/#rule-numbers.module-format"
+    },
+    {
+      "id": "numbers.parse",
+      "level": "MUST",
+      "text": "Parse typed amounts with comma, point and apostrophe; never `type=\"number\"`.",
+      "page": "content/numbers",
+      "url": "https://platform-upstream.github.io/app-foundation/content/numbers/#rule-numbers.parse"
+    },
+    {
+      "id": "numbers.absolute",
+      "level": "SHOULD",
+      "text": "Show absolute values beside percentages and changes, so a figure can be checked.",
+      "page": "content/numbers",
+      "url": "https://platform-upstream.github.io/app-foundation/content/numbers/#rule-numbers.absolute"
+    },
+    {
+      "id": "numbers.dates",
+      "level": "SHOULD",
+      "text": "Write dates as \"4. Jan. 2027\" or \"Montag, 1. Dezember\" and recent times relatively (\"gestern\").",
+      "page": "content/numbers",
+      "url": "https://platform-upstream.github.io/app-foundation/content/numbers/#rule-numbers.dates"
+    },
+    {
+      "id": "numbers.no-colour-only",
+      "level": "NEVER",
+      "text": "Never mark negative or positive by colour alone; the sign or the arrow says it too.",
+      "page": "content/numbers",
+      "url": "https://platform-upstream.github.io/app-foundation/content/numbers/#rule-numbers.no-colour-only"
+    },
+    {
+      "id": "brands.keys-only",
+      "level": "MUST",
+      "text": "Change an app's look through `--brand-*` keys and component tokens, never by restyling the module's classes.",
+      "page": "foundations/brands",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/brands/#rule-brands.keys-only"
+    },
+    {
+      "id": "brands.contrast",
+      "level": "MUST",
+      "text": "Keep the brand's contrast: on-core and text 4.5:1, indicator 3:1, the box 3.5 L* over the page; check it on `/_kit`.",
+      "page": "foundations/brands",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/brands/#rule-brands.contrast"
+    },
+    {
+      "id": "brands.presets-html",
+      "level": "MUST",
+      "text": "Write every preset the brand file sets also as its `data-ds-*` attribute on `<html>` in `index.html`.",
+      "page": "foundations/brands",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/brands/#rule-brands.presets-html"
+    },
+    {
+      "id": "brands.dark-keys",
+      "level": "SHOULD",
+      "text": "Set `-dark` keys where the brand colour needs a lighter tone as text or mark in dark mode.",
+      "page": "foundations/brands",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/brands/#rule-brands.dark-keys"
+    },
+    {
+      "id": "brands.no-font-host",
+      "level": "NEVER",
+      "text": "No third-party font host; self-host the face and keep a system stack behind it.",
+      "page": "foundations/brands",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/brands/#rule-brands.no-font-host"
+    },
+    {
+      "id": "colour.tokens",
+      "level": "MUST",
+      "text": "Read colours as `var(--ds-color-*)`; raw colours only in `src/brand.css`.",
+      "page": "foundations/colour",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/colour/#rule-colour.tokens"
+    },
+    {
+      "id": "colour.two-surfaces",
+      "level": "MUST",
+      "text": "At most two surface tones on a screen: the page tone and the white box; a box in a box takes `--ds-color-bg-nested`.",
+      "page": "foundations/colour",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/colour/#rule-colour.two-surfaces"
+    },
+    {
+      "id": "colour.data-meaning",
+      "level": "MUST",
+      "text": "Colour data by meaning (`--ds-color-data-positive|negative|neutral|muted`), never by slot number.",
+      "page": "foundations/colour",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/colour/#rule-colour.data-meaning"
+    },
+    {
+      "id": "colour.not-alone",
+      "level": "MUST",
+      "text": "Never say something by colour alone: a sign, a word, an icon or a legend says it too.",
+      "page": "foundations/colour",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/colour/#rule-colour.not-alone"
+    },
+    {
+      "id": "colour.in-marks",
+      "level": "SHOULD",
+      "text": "Put colour in icons, marks, counts and data; keep containers white or in the page tone.",
+      "page": "foundations/colour",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/colour/#rule-colour.in-marks"
+    },
+    {
+      "id": "colour.no-dark-sections",
+      "level": "NEVER",
+      "text": "No dark sections, gradients, glass or tinted cards with coloured borders in a light page.",
+      "page": "foundations/colour",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/colour/#rule-colour.no-dark-sections"
+    },
+    {
+      "id": "colour.no-alarm-red",
+      "level": "NEVER",
+      "text": "No alarm red for ordinary spending; red is for errors and destructive actions.",
+      "page": "foundations/colour",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/colour/#rule-colour.no-alarm-red"
+    },
+    {
+      "id": "elevation.tokens",
+      "level": "MUST",
+      "text": "Use `--ds-shadow-*` tokens; a shadow with a raw length or colour fails `design-check`.",
+      "page": "foundations/elevation",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/elevation/#rule-elevation.tokens"
+    },
+    {
+      "id": "elevation.light-only",
+      "level": "MUST",
+      "text": "Keep the box line instead of a shadow in dark mode.",
+      "page": "foundations/elevation",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/elevation/#rule-elevation.light-only"
+    },
+    {
+      "id": "elevation.preset",
+      "level": "SHOULD",
+      "text": "Choose elevation for a whole app with `--brand-elevation`; never give single boxes their own shadow.",
+      "page": "foundations/elevation",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/elevation/#rule-elevation.preset"
+    },
+    {
+      "id": "elevation.no-glass",
+      "level": "NEVER",
+      "text": "No `backdrop-filter`, translucent cards or glow on page content.",
+      "page": "foundations/elevation",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/elevation/#rule-elevation.no-glass"
+    },
+    {
+      "id": "icons.names",
+      "level": "MUST",
+      "text": "Use names from `design-icons.ts` or glyphs added with `registerIcons`; an unknown name warns in development and fails ESLint.",
+      "page": "foundations/icons",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/icons/#rule-icons.names"
+    },
+    {
+      "id": "icons.label",
+      "level": "MUST",
+      "text": "Give every icon without visible words an accessible `label`.",
+      "page": "foundations/icons",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/icons/#rule-icons.label"
+    },
+    {
+      "id": "icons.one-meaning",
+      "level": "SHOULD",
+      "text": "Use one glyph per meaning across the app.",
+      "page": "foundations/icons",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/icons/#rule-icons.one-meaning"
+    },
+    {
+      "id": "icons.ds-i",
+      "level": "SHOULD",
+      "text": "Give an own stroke icon the class `ds-i` instead of sizing it with CSS.",
+      "page": "foundations/icons",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/icons/#rule-icons.ds-i"
+    },
+    {
+      "id": "icons.no-inline-svg",
+      "level": "NEVER",
+      "text": "No inline SVG copies of the module's glyphs or own icon CSS for sizes and strokes.",
+      "page": "foundations/icons",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/icons/#rule-icons.no-inline-svg"
+    },
+    {
+      "id": "layout.phone-first",
+      "level": "MUST",
+      "text": "Design for 390 × 844 first and check 1440 × 900 after; the desktop must not get worse.",
+      "page": "foundations/layout",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/layout/#rule-layout.phone-first"
+    },
+    {
+      "id": "layout.content-first",
+      "level": "MUST",
+      "text": "Show real content in the first phone view; no tall header or hero pushes it below the fold.",
+      "page": "foundations/layout",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/layout/#rule-layout.content-first"
+    },
+    {
+      "id": "layout.breakpoints",
+      "level": "MUST",
+      "text": "Use the module's breakpoints (`--ds-bp-*`, `useBreakpoint()`); \"has a sidebar\" is 900.",
+      "page": "foundations/layout",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/layout/#rule-layout.breakpoints"
+    },
+    {
+      "id": "layout.z-tokens",
+      "level": "MUST",
+      "text": "Take z-index values from `--ds-z-*` only.",
+      "page": "foundations/layout",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/layout/#rule-layout.z-tokens"
+    },
+    {
+      "id": "layout.new-high",
+      "level": "SHOULD",
+      "text": "Place new features high on the page, not as the last tile.",
+      "page": "foundations/layout",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/layout/#rule-layout.new-high"
+    },
+    {
+      "id": "layout.block",
+      "level": "SHOULD",
+      "text": "Build desktop pages with `PageLayout`, `.ds-cols`, `Stacks`, `SplitView` and `.ds-form-col` instead of own grids.",
+      "page": "foundations/layout",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/layout/#rule-layout.block"
+    },
+    {
+      "id": "layers.no-fixed",
+      "level": "NEVER",
+      "text": "No `position: fixed` layers in app CSS: use a `<dialog>` (`Sheet`, `useSheet`) or a body portal with `--ds-z-overlay`.",
+      "page": "foundations/layout",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/layout/#rule-layers.no-fixed"
+    },
+    {
+      "id": "layout.no-sideways",
+      "level": "NEVER",
+      "text": "No sideways scrolling of the page or a sheet on a phone.",
+      "page": "foundations/layout",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/layout/#rule-layout.no-sideways"
+    },
+    {
+      "id": "motion.reduced",
+      "level": "MUST",
+      "text": "Put every animation and transition of app CSS under `@media (prefers-reduced-motion: no-preference)`.",
+      "page": "foundations/motion",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/motion/#rule-motion.reduced"
+    },
+    {
+      "id": "motion.tokens",
+      "level": "MUST",
+      "text": "Take durations and easings from `--ds-duration-*` and `--ds-ease-*`; raw values fail `design-check`.",
+      "page": "foundations/motion",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/motion/#rule-motion.tokens"
+    },
+    {
+      "id": "motion.meaning",
+      "level": "SHOULD",
+      "text": "Animate only a change of place or state the person caused; keep it at or under `--ds-duration-slow` except sheets.",
+      "page": "foundations/motion",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/motion/#rule-motion.meaning"
+    },
+    {
+      "id": "motion.no-entrance",
+      "level": "NEVER",
+      "text": "No entrance animation on every page load or every tab switch.",
+      "page": "foundations/motion",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/motion/#rule-motion.no-entrance"
+    },
+    {
+      "id": "motion.no-shell",
+      "level": "NEVER",
+      "text": "Never name, fade or morph the shell parts (top bar, tab bar, sidebar) in a view transition.",
+      "page": "foundations/motion",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/motion/#rule-motion.no-shell"
+    },
+    {
+      "id": "shape.roles",
+      "level": "MUST",
+      "text": "Use the role tokens (`--ds-radius-surface`, `-control`, `-field`, `-tag`, `-hover`, `-max`), so the preset and the person's choice reach every corner.",
+      "page": "foundations/shape",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/shape/#rule-shape.roles"
+    },
+    {
+      "id": "shape.concentric",
+      "level": "MUST",
+      "text": "Keep a hover or selection surface near a box corner concentric: the box's radius minus the inset.",
+      "page": "foundations/shape",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/shape/#rule-shape.concentric"
+    },
+    {
+      "id": "shape.preset-in-html",
+      "level": "SHOULD",
+      "text": "Write the brand's shape preset also on `<html>` in `index.html`, so the first paint has the right corners.",
+      "page": "foundations/shape",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/shape/#rule-shape.preset-in-html"
+    },
+    {
+      "id": "shape.no-raw-radius",
+      "level": "NEVER",
+      "text": "No raw radius values in app CSS; `design-check` reports them.",
+      "page": "foundations/shape",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/shape/#rule-shape.no-raw-radius"
+    },
+    {
+      "id": "shape.no-tilt",
+      "level": "NEVER",
+      "text": "Nothing tilted or rotated for decoration: cards, stickers and badges stand straight.",
+      "page": "foundations/shape",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/shape/#rule-shape.no-tilt"
+    },
+    {
+      "id": "spacing.tokens",
+      "level": "MUST",
+      "text": "Read spacing as `--ds-space-*` and sizes as `--ds-size-*`; no raw lengths in app CSS.",
+      "page": "foundations/spacing",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/spacing/#rule-spacing.tokens"
+    },
+    {
+      "id": "spacing.page-margin",
+      "level": "MUST",
+      "text": "Keep 20 px between the phone's edge and the content (`--ds-page-margin`); nothing touches the window side.",
+      "page": "foundations/spacing",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/spacing/#rule-spacing.page-margin"
+    },
+    {
+      "id": "spacing.module-gaps",
+      "level": "SHOULD",
+      "text": "Let the components space themselves; wrap groups of items in `.ds-stack` or `.ds-actions--row`.",
+      "page": "foundations/spacing",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/spacing/#rule-spacing.module-gaps"
+    },
+    {
+      "id": "spacing.no-double",
+      "level": "NEVER",
+      "text": "No wrapper with its own margin or gap around sections and groups: it doubles the module's spacing.",
+      "page": "foundations/spacing",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/spacing/#rule-spacing.no-double"
+    },
+    {
+      "id": "spacing.no-calc",
+      "level": "NEVER",
+      "text": "No `calc()` to reach a value between two steps; take the nearer step.",
+      "page": "foundations/spacing",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/spacing/#rule-spacing.no-calc"
+    },
+    {
+      "id": "tokens.only",
+      "level": "MUST",
+      "text": "Write look values in app code as tokens (`--ds-color-*`, `--ds-space-*`, `--ds-type-*`, `--ds-radius-*`, `--ds-size-*`, `--ds-duration-*`, `--ds-ease-*`, `--ds-z-*`, `--ds-shadow-*`); raw colours, lengths, weights, durations and z-index fail `design-check`.",
+      "page": "foundations/tokens",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/tokens/#rule-tokens.only"
+    },
+    {
+      "id": "tokens.defined",
+      "level": "MUST",
+      "text": "Use only tokens the module defines; an undefined `var(--ds-*)` without a fallback drops its declaration.",
+      "page": "foundations/tokens",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/tokens/#rule-tokens.defined"
+    },
+    {
+      "id": "tokens.brand-file",
+      "level": "MUST",
+      "text": "Set brand keys and component overrides in `src/brand.css` inside `@layer design.brand`, with tokens as values for component tokens.",
+      "page": "foundations/tokens",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/tokens/#rule-tokens.brand-file"
+    },
+    {
+      "id": "tokens.semantic",
+      "level": "SHOULD",
+      "text": "Read semantic tokens, not base tokens; `--ds-size-*` only for the size of an app's own artwork.",
+      "page": "foundations/tokens",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/tokens/#rule-tokens.semantic"
+    },
+    {
+      "id": "tokens.no-module-css",
+      "level": "NEVER",
+      "text": "No app CSS that restyles the module's classes; override a component token instead.",
+      "page": "foundations/tokens",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/tokens/#rule-tokens.no-module-css"
+    },
+    {
+      "id": "tokens.no-inline",
+      "level": "NEVER",
+      "text": "No inline style values in TSX (`style={{ … }}`); use a class or a component.",
+      "page": "foundations/tokens",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/tokens/#rule-tokens.no-inline"
+    },
+    {
+      "id": "typography.tokens",
+      "level": "MUST",
+      "text": "Set sizes, line heights and weights with `--ds-type-*`, `--ds-leading-*` and `--ds-weight-*`.",
+      "page": "foundations/typography",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/typography/#rule-typography.tokens"
+    },
+    {
+      "id": "typography.floor",
+      "level": "MUST",
+      "text": "Keep text at 14 px or more; smaller only in the module's own places (tab labels, badges, counts).",
+      "page": "foundations/typography",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/typography/#rule-typography.floor"
+    },
+    {
+      "id": "typography.tabular",
+      "level": "MUST",
+      "text": "Show amounts and figures with tabular figures (`Amount`, `--ds-font-numeric`).",
+      "page": "foundations/typography",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/typography/#rule-typography.tabular"
+    },
+    {
+      "id": "typography.rich-not-small",
+      "level": "SHOULD",
+      "text": "Fit more by layout (columns, a figure with an icon) rather than by smaller type.",
+      "page": "foundations/typography",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/typography/#rule-typography.rich-not-small"
+    },
+    {
+      "id": "typography.no-rem",
+      "level": "NEVER",
+      "text": "No rem or em lengths for type in app CSS; the scale is px and the text-size setting scales it.",
+      "page": "foundations/typography",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/typography/#rule-typography.no-rem"
+    },
+    {
+      "id": "typography.no-hyphen-titles",
+      "level": "NEVER",
+      "text": "No automatic hyphenation in titles and labels.",
+      "page": "foundations/typography",
+      "url": "https://platform-upstream.github.io/app-foundation/foundations/typography/#rule-typography.no-hyphen-titles"
+    },
+    {
+      "id": "agents.look-up",
+      "level": "MUST",
+      "text": "Look up a component, token or icon (MCP server, `llms.txt`, the `.md` twin) before writing markup or a value of your own.",
+      "page": "getting-started/agents",
+      "url": "https://platform-upstream.github.io/app-foundation/getting-started/agents/#rule-agents.look-up"
+    },
+    {
+      "id": "agents.pin",
+      "level": "MUST",
+      "text": "Run the MCP server at the version in the app's `go.mod`, not `latest`, once the app pins one.",
+      "page": "getting-started/agents",
+      "url": "https://platform-upstream.github.io/app-foundation/getting-started/agents/#rule-agents.pin"
+    },
+    {
+      "id": "agents.check",
+      "level": "MUST",
+      "text": "Leave ESLint, Stylelint, `design-check` and the typecheck green before reporting UI work as done.",
+      "page": "getting-started/agents",
+      "url": "https://platform-upstream.github.io/app-foundation/getting-started/agents/#rule-agents.check"
+    },
+    {
+      "id": "agents.screenshots",
+      "level": "MUST",
+      "text": "Check UI changes on screenshots at 390 and 1440 wide, light and dark.",
+      "page": "getting-started/agents",
+      "url": "https://platform-upstream.github.io/app-foundation/getting-started/agents/#rule-agents.screenshots"
+    },
+    {
+      "id": "agents.edit-block",
+      "level": "NEVER",
+      "text": "Never edit the managed block in `AGENTS.md` or the registry files; `check` restores them.",
+      "page": "getting-started/agents",
+      "url": "https://platform-upstream.github.io/app-foundation/getting-started/agents/#rule-agents.edit-block"
+    },
+    {
+      "id": "apps.import-order",
+      "level": "MUST",
+      "text": "Import the foundation CSS, then `design-tokens.css`, `design.css`, then `brand.css` and the app's own CSS, in that order.",
+      "page": "getting-started/apps",
+      "url": "https://platform-upstream.github.io/app-foundation/getting-started/apps/#rule-apps.import-order"
+    },
+    {
+      "id": "apps.css-target",
+      "level": "MUST",
+      "text": "Set `build.cssTarget: ['safari17.5', 'chrome123', 'firefox120']` in `vite.config.ts`.",
+      "page": "getting-started/apps",
+      "url": "https://platform-upstream.github.io/app-foundation/getting-started/apps/#rule-apps.css-target"
+    },
+    {
+      "id": "apps.brand-layer",
+      "level": "MUST",
+      "text": "Keep raw colours and font names in `src/brand.css` only, wrapped in `@layer design.brand`.",
+      "page": "getting-started/apps",
+      "url": "https://platform-upstream.github.io/app-foundation/getting-started/apps/#rule-apps.brand-layer"
+    },
+    {
+      "id": "apps.theme-head",
+      "level": "MUST",
+      "text": "Load `profile-theme.js` in `<head>` before any stylesheet and keep the theme-color meta with `data-light`, `data-dark` and `data-from=\"body\"`.",
+      "page": "getting-started/apps",
+      "url": "https://platform-upstream.github.io/app-foundation/getting-started/apps/#rule-apps.theme-head"
+    },
+    {
+      "id": "apps.ci",
+      "level": "MUST",
+      "text": "Run `design-check` and `frontend-registry check` in CI and `designAudit()` in the phone audit.",
+      "page": "getting-started/apps",
+      "url": "https://platform-upstream.github.io/app-foundation/getting-started/apps/#rule-apps.ci"
+    },
+    {
+      "id": "apps.kit",
+      "level": "SHOULD",
+      "text": "Keep a `/_kit` route with `DesignKit` and look at it after every brand change.",
+      "page": "getting-started/apps",
+      "url": "https://platform-upstream.github.io/app-foundation/getting-started/apps/#rule-apps.kit"
+    },
+    {
+      "id": "apps.edit-foundation",
+      "level": "NEVER",
+      "text": "Never edit files in `src/foundation`, `scripts/design-*.mjs` or `e2e/foundation`; change the module upstream and `sync`.",
+      "page": "getting-started/apps",
+      "url": "https://platform-upstream.github.io/app-foundation/getting-started/apps/#rule-apps.edit-foundation"
+    },
+    {
+      "id": "empty-states.say-what",
+      "level": "MUST",
+      "text": "Say in one sentence what will appear in the empty place, or what the search or filter was.",
+      "page": "patterns/empty-states",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/empty-states/#rule-empty-states.say-what"
+    },
+    {
+      "id": "empty-states.way-out",
+      "level": "MUST",
+      "text": "Offer the one action that fills the place or undoes the filter, when there is one.",
+      "page": "patterns/empty-states",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/empty-states/#rule-empty-states.way-out"
+    },
+    {
+      "id": "empty-states.in-place",
+      "level": "SHOULD",
+      "text": "Show the empty state where the content would be; keep the head, search and filters.",
+      "page": "patterns/empty-states",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/empty-states/#rule-empty-states.in-place"
+    },
+    {
+      "id": "empty-states.not-loading",
+      "level": "NEVER",
+      "text": "Never show an empty state while data is still loading.",
+      "page": "patterns/empty-states",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/empty-states/#rule-empty-states.not-loading"
+    },
+    {
+      "id": "empty-states.no-slogan",
+      "level": "NEVER",
+      "text": "No slogans, jokes or exclamation marks in an empty state.",
+      "page": "patterns/empty-states",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/empty-states/#rule-empty-states.no-slogan"
+    },
+    {
+      "id": "forms.labels-on-top",
+      "level": "MUST",
+      "text": "Give every field a visible label above it; a placeholder is an example, never the label.",
+      "page": "patterns/forms",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/forms/#rule-forms.labels-on-top"
+    },
+    {
+      "id": "forms.error-at-field",
+      "level": "MUST",
+      "text": "Show an error under its field as a sentence with the way out (`error` prop), not only in a banner or toast.",
+      "page": "patterns/forms",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/forms/#rule-forms.error-at-field"
+    },
+    {
+      "id": "forms.one-height",
+      "level": "MUST",
+      "text": "Keep every field, select, segment and button of a page at one control height (`--ds-control-lg`).",
+      "page": "patterns/forms",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/forms/#rule-forms.one-height"
+    },
+    {
+      "id": "forms.decimal",
+      "level": "MUST",
+      "text": "Take amounts with `inputMode=\"decimal\"` and a de-CH parser (comma, point, apostrophe).",
+      "page": "patterns/forms",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/forms/#rule-forms.decimal"
+    },
+    {
+      "id": "forms.save-place",
+      "level": "MUST",
+      "text": "Put Save in the page head on a desktop and in an `ActionBar phoneOnly` on a phone.",
+      "page": "patterns/forms",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/forms/#rule-forms.save-place"
+    },
+    {
+      "id": "forms.field-row",
+      "level": "SHOULD",
+      "text": "Put related short fields side by side in a `FieldRow`, not in an own grid.",
+      "page": "patterns/forms",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/forms/#rule-forms.field-row"
+    },
+    {
+      "id": "forms.stepper",
+      "level": "SHOULD",
+      "text": "Use a `Stepper` for small whole counts with a unit (months, portions, people).",
+      "page": "patterns/forms",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/forms/#rule-forms.stepper"
+    },
+    {
+      "id": "forms.form-col",
+      "level": "SHOULD",
+      "text": "Keep a desktop form in `.ds-form-col`.",
+      "page": "patterns/forms",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/forms/#rule-forms.form-col"
+    },
+    {
+      "id": "forms.no-number",
+      "level": "NEVER",
+      "text": "No `type=\"number\"` inputs.",
+      "page": "patterns/forms",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/forms/#rule-forms.no-number"
+    },
+    {
+      "id": "lists.head-and-box",
+      "level": "MUST",
+      "text": "Give each list a `SectionHead` and a `Group`; the head sits about 8 above its box.",
+      "page": "patterns/lists",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/lists/#rule-lists.head-and-box"
+    },
+    {
+      "id": "lists.one-edge",
+      "level": "MUST",
+      "text": "Keep one lead kind per group, so every row shares one text edge, and end figures on the amount edge.",
+      "page": "patterns/lists",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/lists/#rule-lists.one-edge"
+    },
+    {
+      "id": "lists.keep-place",
+      "level": "MUST",
+      "text": "Keep the scroll position when marking, completing, filtering or acting on a row; nothing above it changes height.",
+      "page": "patterns/lists",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/lists/#rule-lists.keep-place"
+    },
+    {
+      "id": "lists.second-line",
+      "level": "SHOULD",
+      "text": "Put what tells rows apart in the grey second line, not in the title.",
+      "page": "patterns/lists",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/lists/#rule-lists.second-line"
+    },
+    {
+      "id": "lists.long",
+      "level": "SHOULD",
+      "text": "Use `Group long` from 50 rows.",
+      "page": "patterns/lists",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/lists/#rule-lists.long"
+    },
+    {
+      "id": "lists.no-card-rows",
+      "level": "NEVER",
+      "text": "No rows as separate cards with gaps between them; rows share one box.",
+      "page": "patterns/lists",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/lists/#rule-lists.no-card-rows"
+    },
+    {
+      "id": "lists.no-chevron-everywhere",
+      "level": "NEVER",
+      "text": "No chevron on every row; only where the row opens more of the same.",
+      "page": "patterns/lists",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/lists/#rule-lists.no-chevron-everywhere"
+    },
+    {
+      "id": "loading.busy-button",
+      "level": "MUST",
+      "text": "Show `busy` on the button that started a request and ignore a second press until it answers.",
+      "page": "patterns/loading",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/loading/#rule-loading.busy-button"
+    },
+    {
+      "id": "loading.skeleton-size",
+      "level": "MUST",
+      "text": "Draw skeletons at the final size of the content they stand for; nothing moves when the data arrives.",
+      "page": "patterns/loading",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/loading/#rule-loading.skeleton-size"
+    },
+    {
+      "id": "loading.keep-old",
+      "level": "MUST",
+      "text": "Keep the old content on screen while new data loads; never blank a list to reload it.",
+      "page": "patterns/loading",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/loading/#rule-loading.keep-old"
+    },
+    {
+      "id": "loading.job-status",
+      "level": "MUST",
+      "text": "Show the state of every background job (status text, progress, count) where its result will appear.",
+      "page": "patterns/loading",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/loading/#rule-loading.job-status"
+    },
+    {
+      "id": "loading.optimistic",
+      "level": "SHOULD",
+      "text": "Apply marks, toggles and additions at once and roll back with a toast on failure.",
+      "page": "patterns/loading",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/loading/#rule-loading.optimistic"
+    },
+    {
+      "id": "loading.no-shift",
+      "level": "NEVER",
+      "text": "No layout shift while loading: no late banners above the content, no content that changes height when data lands.",
+      "page": "patterns/loading",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/loading/#rule-loading.no-shift"
+    },
+    {
+      "id": "loading.no-blank",
+      "level": "NEVER",
+      "text": "No blank page or lone spinner in the middle of the screen while the page loads.",
+      "page": "patterns/loading",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/loading/#rule-loading.no-blank"
+    },
+    {
+      "id": "navigation.tab-count",
+      "level": "MUST",
+      "text": "Put at most five destinations in the tab bar (four plus More, or five without); the rest goes into More.",
+      "page": "patterns/navigation",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/navigation/#rule-navigation.tab-count"
+    },
+    {
+      "id": "navigation.sidebar-900",
+      "level": "MUST",
+      "text": "Switch between tab bar and sidebar at 900 only; app code that means \"has a sidebar\" uses 900 or `useBreakpoint()`.",
+      "page": "patterns/navigation",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/navigation/#rule-navigation.sidebar-900"
+    },
+    {
+      "id": "navigation.back-restores",
+      "level": "MUST",
+      "text": "Restore the scroll position on Back.",
+      "page": "patterns/navigation",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/navigation/#rule-navigation.back-restores"
+    },
+    {
+      "id": "navigation.shell-stays",
+      "level": "MUST",
+      "text": "Keep the shell (top bar, tab bar, sidebar) painted and still during page changes.",
+      "page": "patterns/navigation",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/navigation/#rule-navigation.shell-stays"
+    },
+    {
+      "id": "navigation.in-page",
+      "level": "SHOULD",
+      "text": "Switch views inside a page with `Tabs`, `Segment` or `ViewSwitch`, instantly, without a page transition.",
+      "page": "patterns/navigation",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/navigation/#rule-navigation.in-page"
+    },
+    {
+      "id": "navigation.no-fixed-nav",
+      "level": "NEVER",
+      "text": "No own `position: fixed` nav bars or floating buttons over the content.",
+      "page": "patterns/navigation",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/navigation/#rule-navigation.no-fixed-nav"
+    },
+    {
+      "id": "navigation.no-hamburger",
+      "level": "NEVER",
+      "text": "No hamburger menu for the main destinations on a phone.",
+      "page": "patterns/navigation",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/navigation/#rule-navigation.no-hamburger"
+    },
+    {
+      "id": "sheets.module",
+      "level": "MUST",
+      "text": "Build overlays with `Sheet`, `ListSheet`, `ContextMenu`, `InfoTip` or `Lightbox`, never an own dialog.",
+      "page": "patterns/sheets",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/sheets/#rule-sheets.module"
+    },
+    {
+      "id": "sheets.one-action",
+      "level": "MUST",
+      "text": "Give a phone sheet one full-width main action in its `foot`; the × cancels, no second Cancel button.",
+      "page": "patterns/sheets",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/sheets/#rule-sheets.one-action"
+    },
+    {
+      "id": "sheets.close",
+      "level": "MUST",
+      "text": "Close on the ×, Escape, a tap outside and a second tap on the trigger.",
+      "page": "patterns/sheets",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/sheets/#rule-sheets.close"
+    },
+    {
+      "id": "sheets.confirm-light",
+      "level": "SHOULD",
+      "text": "Confirm a destructive action with one sheet and a `danger` button, or skip the confirm and offer undo.",
+      "page": "patterns/sheets",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/sheets/#rule-sheets.confirm-light"
+    },
+    {
+      "id": "sheets.no-typed-reason",
+      "level": "NEVER",
+      "text": "No typed reason or typed name to confirm a deletion.",
+      "page": "patterns/sheets",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/sheets/#rule-sheets.no-typed-reason"
+    },
+    {
+      "id": "sheets.no-nesting",
+      "level": "NEVER",
+      "text": "No sheet opened from a sheet for a long task; move the task to a page.",
+      "page": "patterns/sheets",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/sheets/#rule-sheets.no-nesting"
+    },
+    {
+      "id": "ai.busy-real",
+      "level": "MUST",
+      "text": "`KiPlace busy` follows the app's real state (a running job, an open run); never a timer that only looks busy.",
+      "page": "components/ai",
+      "url": "https://platform-upstream.github.io/app-foundation/components/ai/#rule-ai.busy-real"
+    },
+    {
+      "id": "ai.person-decides",
+      "level": "MUST",
+      "text": "A suggestion changes nothing until the person takes it; `SuggestCard` always carries the action that takes it and one that changes it.",
+      "page": "components/ai",
+      "url": "https://platform-upstream.github.io/app-foundation/components/ai/#rule-ai.person-decides"
+    },
+    {
+      "id": "ai.unsure",
+      "level": "MUST",
+      "text": "A suggestion the AI is not sure of carries `unsure`.",
+      "page": "components/ai",
+      "url": "https://platform-upstream.github.io/app-foundation/components/ai/#rule-ai.unsure"
+    },
+    {
+      "id": "ai.source",
+      "level": "SHOULD",
+      "text": "`source` says what the suggestion rests on (\"2 Buchungen von Acme Reisen\"), so the person can judge it.",
+      "page": "components/ai",
+      "url": "https://platform-upstream.github.io/app-foundation/components/ai/#rule-ai.source"
+    },
+    {
+      "id": "ai.actions",
+      "level": "SHOULD",
+      "text": "In `actions` the main action is `variant=\"primary\"`, the second `variant=\"text\"` (a tinted button would vanish on the tile), both `size=\"small\"`.",
+      "page": "components/ai",
+      "url": "https://platform-upstream.github.io/app-foundation/components/ai/#rule-ai.actions"
+    },
+    {
+      "id": "ai.third-ground",
+      "level": "NEVER",
+      "text": "No `SuggestCard` as a page ground or a column of its own: it is an accent inside a box or under a row.",
+      "page": "components/ai",
+      "url": "https://platform-upstream.github.io/app-foundation/components/ai/#rule-ai.third-ground"
+    },
+    {
+      "id": "ai.sparkle-words",
+      "level": "NEVER",
+      "text": "No \"magisch\", \"smart\" or \"intelligent\" in the words; say what the AI did.",
+      "page": "components/ai",
+      "url": "https://platform-upstream.github.io/app-foundation/components/ai/#rule-ai.sparkle-words"
+    },
+    {
+      "id": "amount.component",
+      "level": "MUST",
+      "text": "Every amount on screen goes through `Amount` (or `formatAmount` from design-core for text), never `toFixed` or a hand-written string.",
+      "page": "components/amount",
+      "url": "https://platform-upstream.github.io/app-foundation/components/amount/#rule-amount.component"
+    },
+    {
+      "id": "amount.unit-code",
+      "level": "MUST",
+      "text": "Currencies are written as their code (`unit=\"CHF\"`, before the number) or their symbol (`unit=\"€\"`, after it); leave `unitFirst` to the default unless the app has a reason.",
+      "page": "components/amount",
+      "url": "https://platform-upstream.github.io/app-foundation/components/amount/#rule-amount.unit-code"
+    },
+    {
+      "id": "amount.minus",
+      "level": "MUST",
+      "text": "Negative values come in as negative numbers; the module writes the real minus (−). Never prepend a hyphen.",
+      "page": "components/amount",
+      "url": "https://platform-upstream.github.io/app-foundation/components/amount/#rule-amount.minus"
+    },
+    {
+      "id": "amount.not-colour-only",
+      "level": "MUST",
+      "text": "Money in and out differ by sign and side, not only by colour: `signed` for income, the minus for spending.",
+      "page": "components/amount",
+      "url": "https://platform-upstream.github.io/app-foundation/components/amount/#rule-amount.not-colour-only"
+    },
+    {
+      "id": "amount.decimals",
+      "level": "SHOULD",
+      "text": "One number of decimals per list: all with rappen (default 2) or all whole (`decimals={0}`).",
+      "page": "components/amount",
+      "url": "https://platform-upstream.github.io/app-foundation/components/amount/#rule-amount.decimals"
+    },
+    {
+      "id": "amount.trend-good-down",
+      "level": "SHOULD",
+      "text": "A trend of costs, debt or prices sets `good=\"down\"`, so a rise is red while the arrow still points up.",
+      "page": "components/amount",
+      "url": "https://platform-upstream.github.io/app-foundation/components/amount/#rule-amount.trend-good-down"
+    },
+    {
+      "id": "amount.trend-label",
+      "level": "SHOULD",
+      "text": "A `Trend` gets a `label` (\"Rendite\", \"Kosten\"), so it is read out as \"Rendite: plus 5.95 %\" and not as a bare number.",
+      "page": "components/amount",
+      "url": "https://platform-upstream.github.io/app-foundation/components/amount/#rule-amount.trend-label"
+    },
+    {
+      "id": "amount.locale-mix",
+      "level": "NEVER",
+      "text": "No other `locale` than the app's in one screen: mixed separators read as different numbers.",
+      "page": "components/amount",
+      "url": "https://platform-upstream.github.io/app-foundation/components/amount/#rule-amount.locale-mix"
+    },
+    {
+      "id": "banner.lasting",
+      "level": "MUST",
+      "text": "A banner shows a state that lasts; it goes when the state ends, not after a time.",
+      "page": "components/banner",
+      "url": "https://platform-upstream.github.io/app-foundation/components/banner/#rule-banner.lasting"
+    },
+    {
+      "id": "banner.tone",
+      "level": "MUST",
+      "text": "`negative` only for a failure that needs action (it is announced at once as an alert); a plain notice is `neutral` or `accent`.",
+      "page": "components/banner",
+      "url": "https://platform-upstream.github.io/app-foundation/components/banner/#rule-banner.tone"
+    },
+    {
+      "id": "banner.one",
+      "level": "SHOULD",
+      "text": "At most one banner per page or section; two states at once are one banner with the more urgent tone.",
+      "page": "components/banner",
+      "url": "https://platform-upstream.github.io/app-foundation/components/banner/#rule-banner.one"
+    },
+    {
+      "id": "banner.action",
+      "level": "SHOULD",
+      "text": "At most one action, a `TextAction` in `action`, that resolves the state (\"Verbinden\", \"Erneut versuchen\").",
+      "page": "components/banner",
+      "url": "https://platform-upstream.github.io/app-foundation/components/banner/#rule-banner.action"
+    },
+    {
+      "id": "banner.place",
+      "level": "SHOULD",
+      "text": "The banner stands above what it concerns: on top of the page, or above the list or form.",
+      "page": "components/banner",
+      "url": "https://platform-upstream.github.io/app-foundation/components/banner/#rule-banner.place"
+    },
+    {
+      "id": "banner.toast",
+      "level": "NEVER",
+      "text": "No banner for \"Gespeichert\" or \"Gesendet\": that is a `toast()`.",
+      "page": "components/banner",
+      "url": "https://platform-upstream.github.io/app-foundation/components/banner/#rule-banner.toast"
+    },
+    {
+      "id": "button.one-primary",
+      "level": "MUST",
+      "text": "At most one filled button (`primary`, `ink` or `tinted`) per region: page head, sheet foot, form, card.",
+      "page": "components/button",
+      "url": "https://platform-upstream.github.io/app-foundation/components/button/#rule-button.one-primary"
+    },
+    {
+      "id": "button.words",
+      "level": "MUST",
+      "text": "A button says what happens, as a verb or verb phrase in the app's language (\"Speichern\", \"Rechnung senden\"), never \"OK\" or \"Ja\".",
+      "page": "components/button",
+      "url": "https://platform-upstream.github.io/app-foundation/components/button/#rule-button.words"
+    },
+    {
+      "id": "button.busy",
+      "level": "MUST",
+      "text": "While its request runs a button shows `busy` (a spinner in place of the icon, the width stays) and the app ignores a second press.",
+      "page": "components/button",
+      "url": "https://platform-upstream.github.io/app-foundation/components/button/#rule-button.busy"
+    },
+    {
+      "id": "button.one-height",
+      "level": "MUST",
+      "text": "One control height per page: buttons in the page head, top bar and detail head use the default size (`--ds-control-lg`, 44 on touch, 36 with a mouse); `compact` and `small` only inside lists, section heads and tiles.",
+      "page": "components/button",
+      "url": "https://platform-upstream.github.io/app-foundation/components/button/#rule-button.one-height"
+    },
+    {
+      "id": "button.secondary-default",
+      "level": "SHOULD",
+      "text": "Leave `variant` out for the usual case: the default is `secondary`.",
+      "page": "components/button",
+      "url": "https://platform-upstream.github.io/app-foundation/components/button/#rule-button.secondary-default"
+    },
+    {
+      "id": "button.row-gap",
+      "level": "SHOULD",
+      "text": "Buttons side by side stand in a `ButtonRow` or `.ds-actions--row` (gap `--ds-action-gap`, 8), never in an own flex box with its own gap.",
+      "page": "components/button",
+      "url": "https://platform-upstream.github.io/app-foundation/components/button/#rule-button.row-gap"
+    },
+    {
+      "id": "button.block-desktop",
+      "level": "NEVER",
+      "text": "No `block` (full width) button from the tablet on: `block` is for the main action of a phone sheet or form.",
+      "page": "components/button",
+      "url": "https://platform-upstream.github.io/app-foundation/components/button/#rule-button.block-desktop"
+    },
+    {
+      "id": "button.head-filled",
+      "level": "NEVER",
+      "text": "No filled button in a section head: the module draws it as `secondary` anyway.",
+      "page": "components/button",
+      "url": "https://platform-upstream.github.io/app-foundation/components/button/#rule-button.head-filled"
+    },
+    {
+      "id": "button.icon-only",
+      "level": "NEVER",
+      "text": "No `Button` with an icon and no words: use `IconButton label`.",
+      "page": "components/button",
+      "url": "https://platform-upstream.github.io/app-foundation/components/button/#rule-button.icon-only"
+    },
+    {
+      "id": "charts.words",
+      "level": "MUST",
+      "text": "Every chart stands beside or under its value in words; the chart alone never carries a number.",
+      "page": "components/charts",
+      "url": "https://platform-upstream.github.io/app-foundation/components/charts/#rule-charts.words"
+    },
+    {
+      "id": "charts.progress-label",
+      "level": "MUST",
+      "text": "`Progress` always has a `label` (its accessible name) and, where people read it, a `text` with the value (\"Ausgehen 94 %\").",
+      "page": "components/charts",
+      "url": "https://platform-upstream.github.io/app-foundation/components/charts/#rule-charts.progress-label"
+    },
+    {
+      "id": "charts.spark-label",
+      "level": "MUST",
+      "text": "A `Spark` that stands on its own gets a `label` that says what it shows and where it ends; inside a `StatBand` aside it stays decorative.",
+      "page": "components/charts",
+      "url": "https://platform-upstream.github.io/app-foundation/components/charts/#rule-charts.spark-label"
+    },
+    {
+      "id": "charts.tone",
+      "level": "SHOULD",
+      "text": "`Progress tone` and `Ticks tone` only when the state calls for it (`warning` near a limit, `negative` for incidents); the default series colour otherwise.",
+      "page": "components/charts",
+      "url": "https://platform-upstream.github.io/app-foundation/components/charts/#rule-charts.tone"
+    },
+    {
+      "id": "charts.zero",
+      "level": "SHOULD",
+      "text": "`Spark zero` when values cross zero, so above and below read at once.",
+      "page": "components/charts",
+      "url": "https://platform-upstream.github.io/app-foundation/components/charts/#rule-charts.zero"
+    },
+    {
+      "id": "charts.own-colours",
+      "level": "NEVER",
+      "text": "No own colours, gradients or SVG for these: the module's charts follow brand, light and dark.",
+      "page": "components/charts",
+      "url": "https://platform-upstream.github.io/app-foundation/components/charts/#rule-charts.own-colours"
+    },
+    {
+      "id": "chips.label",
+      "level": "MUST",
+      "text": "Every `ChipRow` has a `label` (\"Filter\", \"Grösse\"); it names the group or radiogroup.",
+      "page": "components/chips",
+      "url": "https://platform-upstream.github.io/app-foundation/components/chips/#rule-chips.label"
+    },
+    {
+      "id": "chips.single",
+      "level": "MUST",
+      "text": "A one-of choice is a `ChipRow single` (a radiogroup), not toggle chips where the app unselects the others.",
+      "page": "components/chips",
+      "url": "https://platform-upstream.github.io/app-foundation/components/chips/#rule-chips.single"
+    },
+    {
+      "id": "chips.remove-label",
+      "level": "MUST",
+      "text": "A removable chip has a `removeLabel` that names what goes (\"Suchwort 2024 entfernen\"); it is the chip's spoken name.",
+      "page": "components/chips",
+      "url": "https://platform-upstream.github.io/app-foundation/components/chips/#rule-chips.remove-label"
+    },
+    {
+      "id": "chips.wrap",
+      "level": "SHOULD",
+      "text": "Inside a box (sheet, group, pane) use `wrap`; on the page leave it out, so the row scrolls and bleeds to the edge.",
+      "page": "components/chips",
+      "url": "https://platform-upstream.github.io/app-foundation/components/chips/#rule-chips.wrap"
+    },
+    {
+      "id": "chips.instant",
+      "level": "SHOULD",
+      "text": "A chip filters at once; no Apply button for a chip row on the page.",
+      "page": "components/chips",
+      "url": "https://platform-upstream.github.io/app-foundation/components/chips/#rule-chips.instant"
+    },
+    {
+      "id": "chips.count",
+      "level": "SHOULD",
+      "text": "A number goes in `count`, not in the word.",
+      "page": "components/chips",
+      "url": "https://platform-upstream.github.io/app-foundation/components/chips/#rule-chips.count"
+    },
+    {
+      "id": "chips.own",
+      "level": "NEVER",
+      "text": "No own pill buttons for filters: `ChipRow` and `Chip` (they keep the text edge and the 44 target).",
+      "page": "components/chips",
+      "url": "https://platform-upstream.github.io/app-foundation/components/chips/#rule-chips.own"
+    },
+    {
+      "id": "choice-cards.label",
+      "level": "MUST",
+      "text": "Every `ChoiceCards` and `ActionTiles` has a `label` that names the group (\"Symbol\", \"Übliche Mahlzeiten\").",
+      "page": "components/choice-cards",
+      "url": "https://platform-upstream.github.io/app-foundation/components/choice-cards/#rule-choice-cards.label"
+    },
+    {
+      "id": "choice-cards.dense-label",
+      "level": "MUST",
+      "text": "With `dense` each option still has a `label`: it is not shown but spoken, so a colour or emoji has a name (\"Farbe 3\", \"Apfel\").",
+      "page": "components/choice-cards",
+      "url": "https://platform-upstream.github.io/app-foundation/components/choice-cards/#rule-choice-cards.dense-label"
+    },
+    {
+      "id": "choice-cards.not-action",
+      "level": "MUST",
+      "text": "A `ChoiceCards` tap only chooses; anything that runs at once (enters, saves, sends) is `ActionTiles`.",
+      "page": "components/choice-cards",
+      "url": "https://platform-upstream.github.io/app-foundation/components/choice-cards/#rule-choice-cards.not-action"
+    },
+    {
+      "id": "choice-cards.icon",
+      "level": "SHOULD",
+      "text": "A line icon goes in the option's `icon` (icon size over the word), not in `art`, which fills the picture square.",
+      "page": "components/choice-cards",
+      "url": "https://platform-upstream.github.io/app-foundation/components/choice-cards/#rule-choice-cards.icon"
+    },
+    {
+      "id": "choice-cards.columns",
+      "level": "SHOULD",
+      "text": "Pick `columns` so labels fit on one line on a 390 phone (2 for long labels, 4 for short ones).",
+      "page": "components/choice-cards",
+      "url": "https://platform-upstream.github.io/app-foundation/components/choice-cards/#rule-choice-cards.columns"
+    },
+    {
+      "id": "choice-cards.disabled",
+      "level": "SHOULD",
+      "text": "A `disabled` option says why nearby (the `hint` or a help text); the arrow keys skip it.",
+      "page": "components/choice-cards",
+      "url": "https://platform-upstream.github.io/app-foundation/components/choice-cards/#rule-choice-cards.disabled"
+    },
+    {
+      "id": "choice-cards.own-grid",
+      "level": "NEVER",
+      "text": "No own grid of radio buttons or clickable cards: `ChoiceCards` or `ActionTiles`.",
+      "page": "components/choice-cards",
+      "url": "https://platform-upstream.github.io/app-foundation/components/choice-cards/#rule-choice-cards.own-grid"
+    },
+    {
+      "id": "context-menu.label",
+      "level": "MUST",
+      "text": "`label` names the menu and its object (\"Aktionen für Projekt Nord\"); it is the button's and the menu's accessible name.",
+      "page": "components/context-menu",
+      "url": "https://platform-upstream.github.io/app-foundation/components/context-menu/#rule-context-menu.label"
+    },
+    {
+      "id": "context-menu.delete-last",
+      "level": "MUST",
+      "text": "A destructive entry carries `tone: 'negative'` and stands last, in a group of its own.",
+      "page": "components/context-menu",
+      "url": "https://platform-upstream.github.io/app-foundation/components/context-menu/#rule-context-menu.delete-last"
+    },
+    {
+      "id": "context-menu.visible-way",
+      "level": "MUST",
+      "text": "Long press and right click (`target`) only add to the ⋯ button; the button stays visible.",
+      "page": "components/context-menu",
+      "url": "https://platform-upstream.github.io/app-foundation/components/context-menu/#rule-context-menu.visible-way"
+    },
+    {
+      "id": "context-menu.short",
+      "level": "SHOULD",
+      "text": "At most about seven entries in two or three groups; more goes on a page or into a `Sheet`.",
+      "page": "components/context-menu",
+      "url": "https://platform-upstream.github.io/app-foundation/components/context-menu/#rule-context-menu.short"
+    },
+    {
+      "id": "context-menu.checked",
+      "level": "SHOULD",
+      "text": "A choice in the menu uses `checked` on every entry of its section (true for the chosen one, false for the others), not a check icon.",
+      "page": "components/context-menu",
+      "url": "https://platform-upstream.github.io/app-foundation/components/context-menu/#rule-context-menu.checked"
+    },
+    {
+      "id": "context-menu.confirm-in-menu",
+      "level": "NEVER",
+      "text": "No question inside the menu; a pick runs at once, and a destructive one is taken back with an undo `toast()` or confirmed in a `Sheet`.",
+      "page": "components/context-menu",
+      "url": "https://platform-upstream.github.io/app-foundation/components/context-menu/#rule-context-menu.confirm-in-menu"
+    },
+    {
+      "id": "context-menu.nested",
+      "level": "NEVER",
+      "text": "No submenus; a second level is a `Sheet` or a page.",
+      "page": "components/context-menu",
+      "url": "https://platform-upstream.github.io/app-foundation/components/context-menu/#rule-context-menu.nested"
+    },
+    {
+      "id": "disclosure.summary",
+      "level": "MUST",
+      "text": "A closed disclosure says what is inside: a specific `title`, and a `summary` when the title alone does not say it.",
+      "page": "components/disclosure",
+      "url": "https://platform-upstream.github.io/app-foundation/components/disclosure/#rule-disclosure.summary"
+    },
+    {
+      "id": "disclosure.group",
+      "level": "MUST",
+      "text": "Two or more disclosures in a row stand in one `DisclosureGroup`, not as separate boxes one under the other.",
+      "page": "components/disclosure",
+      "url": "https://platform-upstream.github.io/app-foundation/components/disclosure/#rule-disclosure.group"
+    },
+    {
+      "id": "disclosure.level",
+      "level": "MUST",
+      "text": "`level` follows the page's heading order: 3 (the default) under a section head, 2 when it stands directly under the page title.",
+      "page": "components/disclosure",
+      "url": "https://platform-upstream.github.io/app-foundation/components/disclosure/#rule-disclosure.level"
+    },
+    {
+      "id": "disclosure.icon-consistent",
+      "level": "SHOULD",
+      "text": "In a group either every disclosure has an `icon` or none.",
+      "page": "components/disclosure",
+      "url": "https://platform-upstream.github.io/app-foundation/components/disclosure/#rule-disclosure.icon-consistent"
+    },
+    {
+      "id": "disclosure.controlled",
+      "level": "SHOULD",
+      "text": "Use `open` with `onToggle` only when the app must open it from elsewhere or remember it; otherwise leave the state to the disclosure (`defaultOpen`).",
+      "page": "components/disclosure",
+      "url": "https://platform-upstream.github.io/app-foundation/components/disclosure/#rule-disclosure.controlled"
+    },
+    {
+      "id": "disclosure.nested",
+      "level": "NEVER",
+      "text": "No disclosure inside a disclosure, and no `Group` box inside its body.",
+      "page": "components/disclosure",
+      "url": "https://platform-upstream.github.io/app-foundation/components/disclosure/#rule-disclosure.nested"
+    },
+    {
+      "id": "empty-state.why",
+      "level": "MUST",
+      "text": "`text` says why the place is empty or what will appear here, in a full sentence.",
+      "page": "components/empty-state",
+      "url": "https://platform-upstream.github.io/app-foundation/components/empty-state/#rule-empty-state.why"
+    },
+    {
+      "id": "empty-state.not-loading",
+      "level": "MUST",
+      "text": "An empty state shows only when the data has come and is empty; while it loads the place shows a skeleton.",
+      "page": "components/empty-state",
+      "url": "https://platform-upstream.github.io/app-foundation/components/empty-state/#rule-empty-state.not-loading"
+    },
+    {
+      "id": "empty-state.one-action",
+      "level": "SHOULD",
+      "text": "At most one action, a `Button` (`tinted` or `secondary`) that leads out of the empty state; no `primary` when the page head already has one.",
+      "page": "components/empty-state",
+      "url": "https://platform-upstream.github.io/app-foundation/components/empty-state/#rule-empty-state.one-action"
+    },
+    {
+      "id": "empty-state.icon",
+      "level": "SHOULD",
+      "text": "The `icon` fits the reason: `inbox` for done, `search` for no result, `alert` for an error; the default is `inbox`.",
+      "page": "components/empty-state",
+      "url": "https://platform-upstream.github.io/app-foundation/components/empty-state/#rule-empty-state.icon"
+    },
+    {
+      "id": "empty-state.title",
+      "level": "SHOULD",
+      "text": "A `title` of two or three words when the empty state fills a page; a small empty list can go without.",
+      "page": "components/empty-state",
+      "url": "https://platform-upstream.github.io/app-foundation/components/empty-state/#rule-empty-state.title"
+    },
+    {
+      "id": "empty-state.blame",
+      "level": "NEVER",
+      "text": "No \"Keine Daten\" alone, no error codes, no blame (\"Du hast noch nichts …\").",
+      "page": "components/empty-state",
+      "url": "https://platform-upstream.github.io/app-foundation/components/empty-state/#rule-empty-state.blame"
+    },
+    {
+      "id": "field.kit-only",
+      "level": "MUST",
+      "text": "Text inputs are `Field`, `TextArea`, `AddField`, `Search`, `Slider` or `Stepper`; never a raw `<input>` or `<textarea>` (ESLint `no-raw-input`, `no-raw-textarea`).",
+      "page": "components/field",
+      "url": "https://platform-upstream.github.io/app-foundation/components/field/#rule-field.kit-only"
+    },
+    {
+      "id": "field.no-number",
+      "level": "NEVER",
+      "text": "No `type=\"number\"`: it loses the decimal comma on a German iPhone. Amounts and quantities take `inputMode=\"decimal\"` and a de-CH parser that reads comma, point and apostrophe (ESLint `no-number-input`).",
+      "page": "components/field",
+      "url": "https://platform-upstream.github.io/app-foundation/components/field/#rule-field.no-number"
+    },
+    {
+      "id": "field.label",
+      "level": "MUST",
+      "text": "Every field has a visible `label`; a placeholder only shows an example (\"z. B. Stromrechnung\"), never the label or an instruction.",
+      "page": "components/field",
+      "url": "https://platform-upstream.github.io/app-foundation/components/field/#rule-field.label"
+    },
+    {
+      "id": "field.error",
+      "level": "MUST",
+      "text": "A wrong value shows `error` under the field with what to do (\"Die Prüfziffer stimmt nicht.\"); the field gets `aria-invalid` and the error replaces the help.",
+      "page": "components/field",
+      "url": "https://platform-upstream.github.io/app-foundation/components/field/#rule-field.error"
+    },
+    {
+      "id": "field.row",
+      "level": "MUST",
+      "text": "Fields side by side stand in a `FieldRow`, never in an own flex box or grid.",
+      "page": "components/field",
+      "url": "https://platform-upstream.github.io/app-foundation/components/field/#rule-field.row"
+    },
+    {
+      "id": "field.unit",
+      "level": "SHOULD",
+      "text": "A unit (CHF, %, kg) goes in `unit`, not in the label or the value.",
+      "page": "components/field",
+      "url": "https://platform-upstream.github.io/app-foundation/components/field/#rule-field.unit"
+    },
+    {
+      "id": "field.keyboard",
+      "level": "SHOULD",
+      "text": "Give the right keyboard and autofill: `type=\"email\"`, `type=\"date\"`, `inputMode=\"numeric\"` for digits, `autoComplete`, `enterKeyHint`.",
+      "page": "components/field",
+      "url": "https://platform-upstream.github.io/app-foundation/components/field/#rule-field.keyboard"
+    },
+    {
+      "id": "field.add-optimistic",
+      "level": "SHOULD",
+      "text": "An `AddField` whose list saves in the background uses `optimistic`: it empties at once and takes the next entry while `onAdd` runs.",
+      "page": "components/field",
+      "url": "https://platform-upstream.github.io/app-foundation/components/field/#rule-field.add-optimistic"
+    },
+    {
+      "id": "hero.one-per-page",
+      "level": "MUST",
+      "text": "One `Hero` per detail; it holds the page's only `<h1>`.",
+      "page": "components/hero",
+      "url": "https://platform-upstream.github.io/app-foundation/components/hero/#rule-hero.one-per-page"
+    },
+    {
+      "id": "hero.focus",
+      "level": "MUST",
+      "text": "After navigating to a detail, move the focus to the title: pass `titleRef` and call `titleRef.current?.focus()` (the title has `tabIndex={-1}`).",
+      "page": "components/hero",
+      "url": "https://platform-upstream.github.io/app-foundation/components/hero/#rule-hero.focus"
+    },
+    {
+      "id": "hero.actions-primary",
+      "level": "MUST",
+      "text": "At most one `primary` button in `actions`; the others secondary.",
+      "page": "components/hero",
+      "url": "https://platform-upstream.github.io/app-foundation/components/hero/#rule-hero.actions-primary"
+    },
+    {
+      "id": "hero.over",
+      "level": "SHOULD",
+      "text": "`over` says the kind and the source (\"Rechnung · Energie Nord\"), with a small `IconChip size=\"sm\"` where the list showed one.",
+      "page": "components/hero",
+      "url": "https://platform-upstream.github.io/app-foundation/components/hero/#rule-hero.over"
+    },
+    {
+      "id": "hero.state-tags",
+      "level": "SHOULD",
+      "text": "The state goes in `tags` as a `Status pill`, never into the title.",
+      "page": "components/hero",
+      "url": "https://platform-upstream.github.io/app-foundation/components/hero/#rule-hero.state-tags"
+    },
+    {
+      "id": "hero.phone-actions",
+      "level": "SHOULD",
+      "text": "On a phone, put the actions in an `ActionBar phoneOnly` in the page footer and keep `actions` for the desk breakpoint.",
+      "page": "components/hero",
+      "url": "https://platform-upstream.github.io/app-foundation/components/hero/#rule-hero.phone-actions"
+    },
+    {
+      "id": "hero.long-sub",
+      "level": "NEVER",
+      "text": "No paragraph in `sub`: one line; longer text goes into the body.",
+      "page": "components/hero",
+      "url": "https://platform-upstream.github.io/app-foundation/components/hero/#rule-hero.long-sub"
+    },
+    {
+      "id": "icon-button.label",
+      "level": "MUST",
+      "text": "Every `IconButton` has a `label` that names the action in the app's language (\"Bearbeiten\", \"Antwort leeren\"), never the icon's name (\"Stift\").",
+      "page": "components/icon-button",
+      "url": "https://platform-upstream.github.io/app-foundation/components/icon-button/#rule-icon-button.label"
+    },
+    {
+      "id": "icon-button.known-icon",
+      "level": "MUST",
+      "text": "Use an icon whose meaning is common (`x`, `ellipsis`, `pencil`, `trash`, `share`); an action without such an icon gets words.",
+      "page": "components/icon-button",
+      "url": "https://platform-upstream.github.io/app-foundation/components/icon-button/#rule-icon-button.known-icon"
+    },
+    {
+      "id": "icon-button.pressed",
+      "level": "MUST",
+      "text": "A tool that stays on uses `pressed` (it sets `aria-pressed`); never show the state with `tone` or `filled` alone.",
+      "page": "components/icon-button",
+      "url": "https://platform-upstream.github.io/app-foundation/components/icon-button/#rule-icon-button.pressed"
+    },
+    {
+      "id": "icon-button.tone",
+      "level": "SHOULD",
+      "text": "`tone=\"negative\"` only for a destructive action, `tone=\"accent\"` only to set one action apart from neutral ones in the same row.",
+      "page": "components/icon-button",
+      "url": "https://platform-upstream.github.io/app-foundation/components/icon-button/#rule-icon-button.tone"
+    },
+    {
+      "id": "icon-button.close",
+      "level": "SHOULD",
+      "text": "Close an own panel with `CloseButton`; never a second × or a \"Schliessen\" button beside it.",
+      "page": "components/icon-button",
+      "url": "https://platform-upstream.github.io/app-foundation/components/icon-button/#rule-icon-button.close"
+    },
+    {
+      "id": "icon-button.no-words",
+      "level": "NEVER",
+      "text": "No `Button` with an icon and no words: an icon-only control is always an `IconButton`.",
+      "page": "components/icon-button",
+      "url": "https://platform-upstream.github.io/app-foundation/components/icon-button/#rule-icon-button.no-words"
+    },
+    {
+      "id": "icon-button.one-size",
+      "level": "NEVER",
+      "text": "Do not mix `size=\"sm\"` and the default size in one row or tool group.",
+      "page": "components/icon-button",
+      "url": "https://platform-upstream.github.io/app-foundation/components/icon-button/#rule-icon-button.one-size"
+    },
+    {
+      "id": "icon-chip.filled",
+      "level": "MUST",
+      "text": "Chips are filled; `outline` only for something planned, not yet there.",
+      "page": "components/icon-chip",
+      "url": "https://platform-upstream.github.io/app-foundation/components/icon-chip/#rule-icon-chip.filled"
+    },
+    {
+      "id": "icon-chip.one-kind",
+      "level": "MUST",
+      "text": "One kind of lead per list: all chips, all logos or all initials; a missing logo falls back with `LogoTile fallback` in the same size.",
+      "page": "components/icon-chip",
+      "url": "https://platform-upstream.github.io/app-foundation/components/icon-chip/#rule-icon-chip.one-kind"
+    },
+    {
+      "id": "icon-chip.label",
+      "level": "MUST",
+      "text": "A lead that carries meaning not in the row's words (a date leaf, a planned outline) gets a `label`; otherwise it stays decorative.",
+      "page": "components/icon-chip",
+      "url": "https://platform-upstream.github.io/app-foundation/components/icon-chip/#rule-icon-chip.label"
+    },
+    {
+      "id": "icon-chip.colour-slot",
+      "level": "SHOULD",
+      "text": "Colour by meaning: a data slot (`color={1…8}`) per category, `accent` for the app's own, `neutral` for a calm brand or unsorted entries; never a raw colour (`fill` takes a token).",
+      "page": "components/icon-chip",
+      "url": "https://platform-upstream.github.io/app-foundation/components/icon-chip/#rule-icon-chip.colour-slot"
+    },
+    {
+      "id": "icon-chip.logo-tile",
+      "level": "SHOULD",
+      "text": "Third-party logos go through `LogoTile` or `LogoLead`, never as an `<img>` in an own frame: the tile judges the ring and keeps one size and corner.",
+      "page": "components/icon-chip",
+      "url": "https://platform-upstream.github.io/app-foundation/components/icon-chip/#rule-icon-chip.logo-tile"
+    },
+    {
+      "id": "icon-chip.size",
+      "level": "SHOULD",
+      "text": "Leave `size` out in rows (the lead column fits it); `md` (40) where a brand sets large chips, `sm` in a hero's over-line.",
+      "page": "components/icon-chip",
+      "url": "https://platform-upstream.github.io/app-foundation/components/icon-chip/#rule-icon-chip.size"
+    },
+    {
+      "id": "icon-chip.text-long",
+      "level": "NEVER",
+      "text": "No more than two characters in `text` (initials, a number).",
+      "page": "components/icon-chip",
+      "url": "https://platform-upstream.github.io/app-foundation/components/icon-chip/#rule-icon-chip.text-long"
+    },
+    {
+      "id": "icon.known-names",
+      "level": "MUST",
+      "text": "Use only names of `design-icons.ts` (`icon=\"plus\"`); an own glyph goes in with `registerIcons`. The lint rule `icon-name` fails on an unknown name, and the icon renders empty.",
+      "page": "components/icon",
+      "url": "https://platform-upstream.github.io/app-foundation/components/icon/#rule-icon.known-names"
+    },
+    {
+      "id": "icon.label-alone",
+      "level": "MUST",
+      "text": "An icon that is the only carrier of meaning has a `label`; an icon beside words has none (it stays `aria-hidden`).",
+      "page": "components/icon",
+      "url": "https://platform-upstream.github.io/app-foundation/components/icon/#rule-icon.label-alone"
+    },
+    {
+      "id": "icon.static-markup",
+      "level": "MUST",
+      "text": "Glyph markup comes from the app's code, never from data or a server response: `Icon` sets it as inner HTML.",
+      "page": "components/icon",
+      "url": "https://platform-upstream.github.io/app-foundation/components/icon/#rule-icon.static-markup"
+    },
+    {
+      "id": "icon.ds-i",
+      "level": "SHOULD",
+      "text": "An own icon component takes `className=\"ds-i\"`, so every slot sizes and strokes it like the module's glyphs, without own CSS.",
+      "page": "components/icon",
+      "url": "https://platform-upstream.github.io/app-foundation/components/icon/#rule-icon.ds-i"
+    },
+    {
+      "id": "icon.one-meaning",
+      "level": "SHOULD",
+      "text": "One meaning, one glyph across the app (`receipt` for bills everywhere).",
+      "page": "components/icon",
+      "url": "https://platform-upstream.github.io/app-foundation/components/icon/#rule-icon.one-meaning"
+    },
+    {
+      "id": "icon.own-size",
+      "level": "NEVER",
+      "text": "No own size, stroke width or colour on an icon: the slot decides (`.ds-i` and the component around it).",
+      "page": "components/icon",
+      "url": "https://platform-upstream.github.io/app-foundation/components/icon/#rule-icon.own-size"
+    },
+    {
+      "id": "icon.string-element",
+      "level": "NEVER",
+      "text": "No string other than a name in an `icon` prop: a string is read as a name, so text or emoji renders nothing.",
+      "page": "components/icon",
+      "url": "https://platform-upstream.github.io/app-foundation/components/icon/#rule-icon.string-element"
+    },
+    {
+      "id": "info-tip.label",
+      "level": "MUST",
+      "text": "`label` is a question or a name that says what the tip explains (\"Was heisst Wiederholen?\"); it is the button's accessible name.",
+      "page": "components/info-tip",
+      "url": "https://platform-upstream.github.io/app-foundation/components/info-tip/#rule-info-tip.label"
+    },
+    {
+      "id": "info-tip.optional",
+      "level": "MUST",
+      "text": "The page works without opening the tip: nothing needed to finish a task lives only in it.",
+      "page": "components/info-tip",
+      "url": "https://platform-upstream.github.io/app-foundation/components/info-tip/#rule-info-tip.optional"
+    },
+    {
+      "id": "info-tip.short",
+      "level": "SHOULD",
+      "text": "One or two sentences; `title` repeats the term when the tip stands away from it.",
+      "page": "components/info-tip",
+      "url": "https://platform-upstream.github.io/app-foundation/components/info-tip/#rule-info-tip.short"
+    },
+    {
+      "id": "info-tip.place",
+      "level": "SHOULD",
+      "text": "In a section head through `SectionHead info`, so it sits on the title line at the head's height.",
+      "page": "components/info-tip",
+      "url": "https://platform-upstream.github.io/app-foundation/components/info-tip/#rule-info-tip.place"
+    },
+    {
+      "id": "info-tip.actions",
+      "level": "NEVER",
+      "text": "No buttons, links or fields inside the tip.",
+      "page": "components/info-tip",
+      "url": "https://platform-upstream.github.io/app-foundation/components/info-tip/#rule-info-tip.actions"
+    },
+    {
+      "id": "info-tip.many",
+      "level": "NEVER",
+      "text": "Not more than one tip per section head, and not one on every row of a list.",
+      "page": "components/info-tip",
+      "url": "https://platform-upstream.github.io/app-foundation/components/info-tip/#rule-info-tip.many"
+    },
+    {
+      "id": "key-value.one-thing",
+      "level": "MUST",
+      "text": "All rows describe the one thing the page or panel shows; a list of things is a `Group`.",
+      "page": "components/key-value",
+      "url": "https://platform-upstream.github.io/app-foundation/components/key-value/#rule-key-value.one-thing"
+    },
+    {
+      "id": "key-value.stack-long",
+      "level": "MUST",
+      "text": "A value that would wrap beside its label (more than a few words) takes `stack: true`.",
+      "page": "components/key-value",
+      "url": "https://platform-upstream.github.io/app-foundation/components/key-value/#rule-key-value.stack-long"
+    },
+    {
+      "id": "key-value.edit-action",
+      "level": "MUST",
+      "text": "`edit: true` only together with `onClick` or `href`; without one the pen does not show and the row does nothing.",
+      "page": "components/key-value",
+      "url": "https://platform-upstream.github.io/app-foundation/components/key-value/#rule-key-value.edit-action"
+    },
+    {
+      "id": "key-value.amount",
+      "level": "SHOULD",
+      "text": "Money in a value is an `Amount`, a state a `Status`; not a hand-written string.",
+      "page": "components/key-value",
+      "url": "https://platform-upstream.github.io/app-foundation/components/key-value/#rule-key-value.amount"
+    },
+    {
+      "id": "key-value.label",
+      "level": "SHOULD",
+      "text": "Give the box a `label` (or a `SectionHead` above it) when the page has more than one.",
+      "page": "components/key-value",
+      "url": "https://platform-upstream.github.io/app-foundation/components/key-value/#rule-key-value.label"
+    },
+    {
+      "id": "key-value.empty",
+      "level": "NEVER",
+      "text": "No row with an empty value or a dash placeholder: leave the row out.",
+      "page": "components/key-value",
+      "url": "https://platform-upstream.github.io/app-foundation/components/key-value/#rule-key-value.empty"
+    },
+    {
+      "id": "lightbox.alt",
+      "level": "MUST",
+      "text": "`alt` describes the picture in words (\"Baustelle Nord, Blick nach Osten\"); it is also the dialog's accessible name.",
+      "page": "components/lightbox",
+      "url": "https://platform-upstream.github.io/app-foundation/components/lightbox/#rule-lightbox.alt"
+    },
+    {
+      "id": "lightbox.close-label",
+      "level": "MUST",
+      "text": "`closeLabel` names the × in the app's language (\"Schliessen\").",
+      "page": "components/lightbox",
+      "url": "https://platform-upstream.github.io/app-foundation/components/lightbox/#rule-lightbox.close-label"
+    },
+    {
+      "id": "lightbox.module-only",
+      "level": "MUST",
+      "text": "A picture over the page is a `Lightbox`, never an own fixed layer or an own `<dialog>` (lint `design/no-raw-dialog`).",
+      "page": "components/lightbox",
+      "url": "https://platform-upstream.github.io/app-foundation/components/lightbox/#rule-lightbox.module-only"
+    },
+    {
+      "id": "lightbox.caption",
+      "level": "SHOULD",
+      "text": "`caption` adds what the picture does not show (date, place, amount); it does not repeat `alt`.",
+      "page": "components/lightbox",
+      "url": "https://platform-upstream.github.io/app-foundation/components/lightbox/#rule-lightbox.caption"
+    },
+    {
+      "id": "lightbox.size",
+      "level": "SHOULD",
+      "text": "`src` points to a picture large enough for the screen; the thumbnail stays small.",
+      "page": "components/lightbox",
+      "url": "https://platform-upstream.github.io/app-foundation/components/lightbox/#rule-lightbox.size"
+    },
+    {
+      "id": "lightbox.actions",
+      "level": "NEVER",
+      "text": "No buttons other than the ×; actions on the picture (delete, share) stay with the entry it belongs to.",
+      "page": "components/lightbox",
+      "url": "https://platform-upstream.github.io/app-foundation/components/lightbox/#rule-lightbox.actions"
+    },
+    {
+      "id": "list.row-in-group",
+      "level": "MUST",
+      "text": "A `Row` stands inside a `Group` (it renders an `<li>`); never build rows from own `<div>`s or put a group inside a row.",
+      "page": "components/list",
+      "url": "https://platform-upstream.github.io/app-foundation/components/list/#rule-list.row-in-group"
+    },
+    {
+      "id": "list.one-target",
+      "level": "MUST",
+      "text": "A row does one thing as a whole: open, `check`, `toggle`, `option` or `select`. A second target goes in `endAction` (one small button), `actions` (text actions under the row) or `checkButton`, never as a button inside `title` or `end`.",
+      "page": "components/list",
+      "url": "https://platform-upstream.github.io/app-foundation/components/list/#rule-list.one-target"
+    },
+    {
+      "id": "list.swipe-elsewhere",
+      "level": "MUST",
+      "text": "Every `swipe` action is also reachable without a swipe (the detail page, a `ContextMenu` in `end`, `actions`): swipe buttons are out of the tab order.",
+      "page": "components/list",
+      "url": "https://platform-upstream.github.io/app-foundation/components/list/#rule-list.swipe-elsewhere"
+    },
+    {
+      "id": "list.choice-label",
+      "level": "MUST",
+      "text": "A `Group choice` has a `label` that names the choice; a `disabled` option says why in its `subtitle`.",
+      "page": "components/list",
+      "url": "https://platform-upstream.github.io/app-foundation/components/list/#rule-list.choice-label"
+    },
+    {
+      "id": "list.chevron-more",
+      "level": "SHOULD",
+      "text": "Leave the chevron off: rows that open show none. Use `more` for the show-all row at the end of a shortened list, `chevron` only for a row that opens a further list.",
+      "page": "components/list",
+      "url": "https://platform-upstream.github.io/app-foundation/components/list/#rule-list.chevron-more"
+    },
+    {
+      "id": "list.subtitle-array",
+      "level": "SHOULD",
+      "text": "Pass a subtitle of several parts as an array (`['12.12.', 'Energie Nord']`): the module joins them with \" · \" and shortens only the last.",
+      "page": "components/list",
+      "url": "https://platform-upstream.github.io/app-foundation/components/list/#rule-list.subtitle-array"
+    },
+    {
+      "id": "list.amount-value",
+      "level": "SHOULD",
+      "text": "Put money in `value` as an `Amount`, and a date or due note in `meta` with `metaTone` when it is late or near.",
+      "page": "components/list",
+      "url": "https://platform-upstream.github.io/app-foundation/components/list/#rule-list.amount-value"
+    },
+    {
+      "id": "list.long",
+      "level": "SHOULD",
+      "text": "Set `Group long` only for lists of 50 rows and more; a short list gains nothing.",
+      "page": "components/list",
+      "url": "https://platform-upstream.github.io/app-foundation/components/list/#rule-list.long"
+    },
+    {
+      "id": "list.check-for-option",
+      "level": "NEVER",
+      "text": "No `check` for a setting: a checked title is struck through and reads as done. Use `toggle`.",
+      "page": "components/list",
+      "url": "https://platform-upstream.github.io/app-foundation/components/list/#rule-list.check-for-option"
+    },
+    {
+      "id": "media.label",
+      "level": "MUST",
+      "text": "A `Shelf` always has a `label`, a `TileGrid` one when the page has more than one grid; use the section head's words.",
+      "page": "components/media",
+      "url": "https://platform-upstream.github.io/app-foundation/components/media/#rule-media.label"
+    },
+    {
+      "id": "media.title",
+      "level": "MUST",
+      "text": "Every tile has a `title`; the picture alone does not name it.",
+      "page": "components/media",
+      "url": "https://platform-upstream.github.io/app-foundation/components/media/#rule-media.title"
+    },
+    {
+      "id": "media.art-alt",
+      "level": "MUST",
+      "text": "The picture in `art` is decorative (`alt=\"\"`), as the title names the tile; never repeat the title in `alt`.",
+      "page": "components/media",
+      "url": "https://platform-upstream.github.io/app-foundation/components/media/#rule-media.art-alt"
+    },
+    {
+      "id": "media.one-ratio",
+      "level": "SHOULD",
+      "text": "All tiles of one shelf or grid share one `ratio`, so titles line up.",
+      "page": "components/media",
+      "url": "https://platform-upstream.github.io/app-foundation/components/media/#rule-media.one-ratio"
+    },
+    {
+      "id": "media.badge-short",
+      "level": "SHOULD",
+      "text": "A `badge` is one short word or a number (\"neu\", \"3\"), on few tiles.",
+      "page": "components/media",
+      "url": "https://platform-upstream.github.io/app-foundation/components/media/#rule-media.badge-short"
+    },
+    {
+      "id": "media.own-scroller",
+      "level": "NEVER",
+      "text": "No own sideways scroller or grid for tiles: `Shelf` brings snap and edge fade, `TileGrid` the column minimum.",
+      "page": "components/media",
+      "url": "https://platform-upstream.github.io/app-foundation/components/media/#rule-media.own-scroller"
+    },
+    {
+      "id": "page-layout.no-empty-aside",
+      "level": "MUST",
+      "text": "Leave `aside` out when it has nothing; the main then takes the whole width. Never an empty side column.",
+      "page": "components/page-layout",
+      "url": "https://platform-upstream.github.io/app-foundation/components/page-layout/#rule-page-layout.no-empty-aside"
+    },
+    {
+      "id": "page-layout.split-selected",
+      "level": "MUST",
+      "text": "In a `SplitView` from 1024 the shown entry's row carries `selected`; below 1024 the detail is a pushed page (`detailOnly`) with a way back.",
+      "page": "components/page-layout",
+      "url": "https://platform-upstream.github.io/app-foundation/components/page-layout/#rule-page-layout.split-selected"
+    },
+    {
+      "id": "page-layout.stacks",
+      "level": "SHOULD",
+      "text": "Boxes of different height in columns go in `Stacks`; each child is a whole section (head and box).",
+      "page": "components/page-layout",
+      "url": "https://platform-upstream.github.io/app-foundation/components/page-layout/#rule-page-layout.stacks"
+    },
+    {
+      "id": "page-layout.urgent-first",
+      "level": "SHOULD",
+      "text": "In one column the most urgent box comes first; `Stacks` keeps the reading order left to right, top to bottom.",
+      "page": "components/page-layout",
+      "url": "https://platform-upstream.github.io/app-foundation/components/page-layout/#rule-page-layout.urgent-first"
+    },
+    {
+      "id": "page-layout.measure",
+      "level": "SHOULD",
+      "text": "Running text keeps its measure (`Prose`, `.ds-measure`); more room means more columns, not longer lines.",
+      "page": "components/page-layout",
+      "url": "https://platform-upstream.github.io/app-foundation/components/page-layout/#rule-page-layout.measure"
+    },
+    {
+      "id": "page-layout.flow",
+      "level": "NEVER",
+      "text": "No `.ds-cols--flow` (CSS columns): the browser cuts a box at the column edge and starts the next column lower.",
+      "page": "components/page-layout",
+      "url": "https://platform-upstream.github.io/app-foundation/components/page-layout/#rule-page-layout.flow"
+    },
+    {
+      "id": "page-layout.own-grid",
+      "level": "NEVER",
+      "text": "No own grid, flex or `gap` around the module's blocks: they space themselves by sibling margins (`--ds-group-gap`, `--ds-gutter`).",
+      "page": "components/page-layout",
+      "url": "https://platform-upstream.github.io/app-foundation/components/page-layout/#rule-page-layout.own-grid"
+    },
+    {
+      "id": "search.placeholder",
+      "level": "MUST",
+      "text": "The placeholder is a sentence that names what is searched (\"Dokumente durchsuchen\"); it is also the field's spoken name.",
+      "page": "components/search",
+      "url": "https://platform-upstream.github.io/app-foundation/components/search/#rule-search.placeholder"
+    },
+    {
+      "id": "search.clear",
+      "level": "MUST",
+      "text": "Give `clearLabel` (\"Suche leeren\"): it names the clear button.",
+      "page": "components/search",
+      "url": "https://platform-upstream.github.io/app-foundation/components/search/#rule-search.clear"
+    },
+    {
+      "id": "search.live",
+      "level": "MUST",
+      "text": "Filter as the person types; never a separate \"Suchen\" button.",
+      "page": "components/search",
+      "url": "https://platform-upstream.github.io/app-foundation/components/search/#rule-search.live"
+    },
+    {
+      "id": "search.empty",
+      "level": "SHOULD",
+      "text": "When nothing matches, show an `EmptyState` that repeats the words and offers to clear the search.",
+      "page": "components/search",
+      "url": "https://platform-upstream.github.io/app-foundation/components/search/#rule-search.empty"
+    },
+    {
+      "id": "search.sticky",
+      "level": "SHOULD",
+      "text": "Use `sticky` over a long list, so the search stays reachable; at most one sticky search per page.",
+      "page": "components/search",
+      "url": "https://platform-upstream.github.io/app-foundation/components/search/#rule-search.sticky"
+    },
+    {
+      "id": "search.own",
+      "level": "NEVER",
+      "text": "No own search input or `<input type=\"search\">`: it is a raw input (`field.kit-only`).",
+      "page": "components/search",
+      "url": "https://platform-upstream.github.io/app-foundation/components/search/#rule-search.own"
+    },
+    {
+      "id": "section-head.one-action",
+      "level": "MUST",
+      "text": "At most one compact `action` (a `TextAction` or a small `Segment`); further actions go in `Group foot`.",
+      "page": "components/section-head",
+      "url": "https://platform-upstream.github.io/app-foundation/components/section-head/#rule-section-head.one-action"
+    },
+    {
+      "id": "section-head.count-prop",
+      "level": "MUST",
+      "text": "A number of entries goes in `count`, never into the `title` text; `count` is for numbers, `hint` for words.",
+      "page": "components/section-head",
+      "url": "https://platform-upstream.github.io/app-foundation/components/section-head/#rule-section-head.count-prop"
+    },
+    {
+      "id": "section-head.fold-controls",
+      "level": "MUST",
+      "text": "A folding head passes `fold.controls` with the id of the element it shows and hides, and the app renders that element only while `fold.open` is true.",
+      "page": "components/section-head",
+      "url": "https://platform-upstream.github.io/app-foundation/components/section-head/#rule-section-head.fold-controls"
+    },
+    {
+      "id": "section-head.total-amount",
+      "level": "SHOULD",
+      "text": "A `total` is an `Amount` with the same unit rules as the rows below, so it ends on their amount edge.",
+      "page": "components/section-head",
+      "url": "https://platform-upstream.github.io/app-foundation/components/section-head/#rule-section-head.total-amount"
+    },
+    {
+      "id": "section-head.day-sum",
+      "level": "SHOULD",
+      "text": "In a dated list use `MonthHead` for months and `DayHead` for days, not a `SectionHead` per day.",
+      "page": "components/section-head",
+      "url": "https://platform-upstream.github.io/app-foundation/components/section-head/#rule-section-head.day-sum"
+    },
+    {
+      "id": "section-head.filled-button",
+      "level": "NEVER",
+      "text": "No `primary`, `ink` or `tinted` button as `action`: the module draws it as `secondary` anyway.",
+      "page": "components/section-head",
+      "url": "https://platform-upstream.github.io/app-foundation/components/section-head/#rule-section-head.filled-button"
+    },
+    {
+      "id": "section-head.own-margin",
+      "level": "NEVER",
+      "text": "No wrapper with its own margin or gap between the head and its box: the module spaces them (`--ds-section-to-group`).",
+      "page": "components/section-head",
+      "url": "https://platform-upstream.github.io/app-foundation/components/section-head/#rule-section-head.own-margin"
+    },
+    {
+      "id": "segment.instant",
+      "level": "MUST",
+      "text": "A segment changes the view at once inside the page; it starts no page transition and nothing is saved behind a confirm.",
+      "page": "components/segment",
+      "url": "https://platform-upstream.github.io/app-foundation/components/segment/#rule-segment.instant"
+    },
+    {
+      "id": "segment.label",
+      "level": "MUST",
+      "text": "Every segment has a `label` that names the choice (\"Zeitraum\"); it is the group's spoken name.",
+      "page": "components/segment",
+      "url": "https://platform-upstream.github.io/app-foundation/components/segment/#rule-segment.label"
+    },
+    {
+      "id": "segment.count",
+      "level": "MUST",
+      "text": "A number goes in the option's `count` (muted), never in the label (\"Alle\" with `count: 2`, not \"Alle (2)\").",
+      "page": "components/segment",
+      "url": "https://platform-upstream.github.io/app-foundation/components/segment/#rule-segment.count"
+    },
+    {
+      "id": "segment.few",
+      "level": "SHOULD",
+      "text": "Two to five options; `wide` for six or seven; more go into a select or chips.",
+      "page": "components/segment",
+      "url": "https://platform-upstream.github.io/app-foundation/components/segment/#rule-segment.few"
+    },
+    {
+      "id": "segment.no-wrapper",
+      "level": "SHOULD",
+      "text": "On a phone a plain segment fills its row; do not put it in a wrapper that sizes it to its content.",
+      "page": "components/segment",
+      "url": "https://platform-upstream.github.io/app-foundation/components/segment/#rule-segment.no-wrapper"
+    },
+    {
+      "id": "segment.view-switch",
+      "level": "SHOULD",
+      "text": "Views of a page that are tabs on a desktop use `ViewSwitch`, not a `useBreakpoint` switch of your own.",
+      "page": "components/segment",
+      "url": "https://platform-upstream.github.io/app-foundation/components/segment/#rule-segment.view-switch"
+    },
+    {
+      "id": "segment.open-question",
+      "level": "SHOULD",
+      "text": "A yes/no question still open starts with `value={null}` (no thumb), not with a guessed answer.",
+      "page": "components/segment",
+      "url": "https://platform-upstream.github.io/app-foundation/components/segment/#rule-segment.open-question"
+    },
+    {
+      "id": "segment.own",
+      "level": "NEVER",
+      "text": "No own segmented control of buttons or radios: `Segment`.",
+      "page": "components/segment",
+      "url": "https://platform-upstream.github.io/app-foundation/components/segment/#rule-segment.own"
+    },
+    {
+      "id": "select.kit-only",
+      "level": "MUST",
+      "text": "Choices are `Select` or `SelectField` with a `ListSheet`; never a raw `<select>` or an own dropdown (ESLint `no-raw-select`).",
+      "page": "components/select",
+      "url": "https://platform-upstream.github.io/app-foundation/components/select/#rule-select.kit-only"
+    },
+    {
+      "id": "select.label",
+      "level": "MUST",
+      "text": "Every select has a `label`; with `bare` or `hideLabel` it is spoken only, so the row around it must make the choice clear.",
+      "page": "components/select",
+      "url": "https://platform-upstream.github.io/app-foundation/components/select/#rule-select.label"
+    },
+    {
+      "id": "select.value-shown",
+      "level": "MUST",
+      "text": "A `SelectField` always shows the chosen value; before a choice it shows a `placeholder` (\"Bitte wählen\"), never an empty field.",
+      "page": "components/select",
+      "url": "https://platform-upstream.github.io/app-foundation/components/select/#rule-select.value-shown"
+    },
+    {
+      "id": "select.native-short",
+      "level": "SHOULD",
+      "text": "Use `Select` for up to about a dozen plain words; with more, or with counts and hints, use `SelectField` and a `ListSheet`.",
+      "page": "components/select",
+      "url": "https://platform-upstream.github.io/app-foundation/components/select/#rule-select.native-short"
+    },
+    {
+      "id": "select.sheet-title",
+      "level": "SHOULD",
+      "text": "The `ListSheet` title repeats the field's label, so the person knows what they choose.",
+      "page": "components/select",
+      "url": "https://platform-upstream.github.io/app-foundation/components/select/#rule-select.sheet-title"
+    },
+    {
+      "id": "select.navigate",
+      "level": "NEVER",
+      "text": "A select never navigates or runs an action on change; it only sets a value. For views use `Tabs`, `Segment` or `ViewSwitch`.",
+      "page": "components/select",
+      "url": "https://platform-upstream.github.io/app-foundation/components/select/#rule-select.navigate"
+    },
+    {
+      "id": "settings.one-page",
+      "level": "MUST",
+      "text": "All settings sit on one page (`/settings`, or `#/settings`), reached from the profile card and, on a desktop, from a sidebar entry; Back on it is `phoneOnly`.",
+      "page": "components/settings",
+      "url": "https://platform-upstream.github.io/app-foundation/components/settings/#rule-settings.one-page"
+    },
+    {
+      "id": "settings.order",
+      "level": "MUST",
+      "text": "Groups stand in the order person, \"Allgemein\", the app's own, connections, pages below.",
+      "page": "components/settings",
+      "url": "https://platform-upstream.github.io/app-foundation/components/settings/#rule-settings.order"
+    },
+    {
+      "id": "settings.saved",
+      "level": "MUST",
+      "text": "A change takes effect and is saved at once; the page has no Save button.",
+      "page": "components/settings",
+      "url": "https://platform-upstream.github.io/app-foundation/components/settings/#rule-settings.saved"
+    },
+    {
+      "id": "settings.kind",
+      "level": "SHOULD",
+      "text": "Pick the row by the value: `switch` for on/off, `segment` for two or three short values, `choice` for more, `link` for a page below.",
+      "page": "components/settings",
+      "url": "https://platform-upstream.github.io/app-foundation/components/settings/#rule-settings.kind"
+    },
+    {
+      "id": "settings.hint",
+      "level": "SHOULD",
+      "text": "A `hint` says what the setting does when the label alone does not; it wraps, never cut.",
+      "page": "components/settings",
+      "url": "https://platform-upstream.github.io/app-foundation/components/settings/#rule-settings.hint"
+    },
+    {
+      "id": "settings.group-id",
+      "level": "SHOULD",
+      "text": "A `SettingsGroup` with a `title` gets an `id`, so the section is named by its head.",
+      "page": "components/settings",
+      "url": "https://platform-upstream.github.io/app-foundation/components/settings/#rule-settings.group-id"
+    },
+    {
+      "id": "settings.switch-group",
+      "level": "NEVER",
+      "text": "No row of switches for one value with several options; that is a `segment` or a `choice`.",
+      "page": "components/settings",
+      "url": "https://platform-upstream.github.io/app-foundation/components/settings/#rule-settings.switch-group"
+    },
+    {
+      "id": "sheet.module-only",
+      "level": "MUST",
+      "text": "Every modal layer is `Sheet`, `ListSheet`, `MoreSheet` or `Lightbox`; never an own `<dialog>`, a `position: fixed` layer or a modal library (lint `design/no-raw-dialog`).",
+      "page": "components/sheet",
+      "url": "https://platform-upstream.github.io/app-foundation/components/sheet/#rule-sheet.module-only"
+    },
+    {
+      "id": "sheet.one-action",
+      "level": "MUST",
+      "text": "On a phone the foot holds one main action, `<Button variant=\"primary\" block>`; the × in the head cancels, so the foot has no \"Abbrechen\".",
+      "page": "components/sheet",
+      "url": "https://platform-upstream.github.io/app-foundation/components/sheet/#rule-sheet.one-action"
+    },
+    {
+      "id": "sheet.close-label",
+      "level": "MUST",
+      "text": "`closeLabel` names the × in the app's language (\"Schliessen\"); it is the button's accessible name.",
+      "page": "components/sheet",
+      "url": "https://platform-upstream.github.io/app-foundation/components/sheet/#rule-sheet.close-label"
+    },
+    {
+      "id": "sheet.row-foot",
+      "level": "SHOULD",
+      "text": "Several actions in the foot stand in a `ButtonRow` (right-aligned by their words from 744), never stacked by hand.",
+      "page": "components/sheet",
+      "url": "https://platform-upstream.github.io/app-foundation/components/sheet/#rule-sheet.row-foot"
+    },
+    {
+      "id": "sheet.choice",
+      "level": "SHOULD",
+      "text": "A pick from a list is a `ListSheet`, not a `Sheet` with own buttons or rows.",
+      "page": "components/sheet",
+      "url": "https://platform-upstream.github.io/app-foundation/components/sheet/#rule-sheet.choice"
+    },
+    {
+      "id": "sheet.stable-page",
+      "level": "SHOULD",
+      "text": "A sheet over a long list keeps the page's element stable (`useMemo` for the list, or the open state in a component of its own), so opening it does not re-render every row.",
+      "page": "components/sheet",
+      "url": "https://platform-upstream.github.io/app-foundation/components/sheet/#rule-sheet.stable-page"
+    },
+    {
+      "id": "sheet.sideways",
+      "level": "NEVER",
+      "text": "Nothing in a sheet scrolls sideways (audit `ds-sheet-overflow`); wide content wraps or goes on a page.",
+      "page": "components/sheet",
+      "url": "https://platform-upstream.github.io/app-foundation/components/sheet/#rule-sheet.sideways"
+    },
+    {
+      "id": "sheet.glass",
+      "level": "NEVER",
+      "text": "No translucent or blurred sheet in app code; glass is a brand choice (`--brand-sheet: glass`), off by default.",
+      "page": "components/sheet",
+      "url": "https://platform-upstream.github.io/app-foundation/components/sheet/#rule-sheet.glass"
+    },
+    {
+      "id": "shell.slots",
+      "level": "MUST",
+      "text": "The shell parts go in the `AppShell` slots (`topBar`, `nav`, `sidebar`, `footer`); the nav is never `position: fixed` and the app sets no own bar heights.",
+      "page": "components/shell",
+      "url": "https://platform-upstream.github.io/app-foundation/components/shell/#rule-shell.slots"
+    },
+    {
+      "id": "shell.one-title",
+      "level": "MUST",
+      "text": "Every top-level page has one `LargeTitle` or `PageHead` (its `h1`); the top bar's title is the same words or `barTitle`.",
+      "page": "components/shell",
+      "url": "https://platform-upstream.github.io/app-foundation/components/shell/#rule-shell.one-title"
+    },
+    {
+      "id": "shell.labels",
+      "level": "MUST",
+      "text": "`TabBar`, `Sidebar` and every `HeadButton` get a `label` in the app's language; a badge or count carries its spoken `label`.",
+      "page": "components/shell",
+      "url": "https://platform-upstream.github.io/app-foundation/components/shell/#rule-shell.labels"
+    },
+    {
+      "id": "shell.viewport",
+      "level": "MUST",
+      "text": "`index.html` has `viewport-fit=cover` in the viewport meta, so the bars reach under the home indicator.",
+      "page": "components/shell",
+      "url": "https://platform-upstream.github.io/app-foundation/components/shell/#rule-shell.viewport"
+    },
+    {
+      "id": "shell.tabs-few",
+      "level": "SHOULD",
+      "text": "Three to five tabs, More included; the rest goes in the `MoreSheet`. On a desktop every destination is a sidebar entry, no More.",
+      "page": "components/shell",
+      "url": "https://platform-upstream.github.io/app-foundation/components/shell/#rule-shell.tabs-few"
+    },
+    {
+      "id": "shell.page-head",
+      "level": "SHOULD",
+      "text": "Apps whose routes draw their own title use `PageProvider` with `PageTopBar` and `PageHead`, not a title kept in the shell.",
+      "page": "components/shell",
+      "url": "https://platform-upstream.github.io/app-foundation/components/shell/#rule-shell.page-head"
+    },
+    {
+      "id": "shell.dot",
+      "level": "SHOULD",
+      "text": "A \"look here\" mark on a sidebar entry is `dot` (with a spoken label), not a dot drawn into the icon; a number is `count`.",
+      "page": "components/shell",
+      "url": "https://platform-upstream.github.io/app-foundation/components/shell/#rule-shell.dot"
+    },
+    {
+      "id": "shell.logo-link",
+      "level": "NEVER",
+      "text": "`Logo` is no link and no button.",
+      "page": "components/shell",
+      "url": "https://platform-upstream.github.io/app-foundation/components/shell/#rule-shell.logo-link"
+    },
+    {
+      "id": "shell.both-kinds",
+      "level": "NEVER",
+      "text": "The page head holds round head buttons (phone) or text buttons (desktop), never both.",
+      "page": "components/shell",
+      "url": "https://platform-upstream.github.io/app-foundation/components/shell/#rule-shell.both-kinds"
+    },
+    {
+      "id": "skeleton.final-size",
+      "level": "MUST",
+      "text": "Skeletons take the size of what replaces them (row height, line width, figure height); nothing under them moves when the data comes.",
+      "page": "components/skeleton",
+      "url": "https://platform-upstream.github.io/app-foundation/components/skeleton/#rule-skeleton.final-size"
+    },
+    {
+      "id": "skeleton.label",
+      "level": "MUST",
+      "text": "`SkeletonGroup` gets a `label` that says what loads (\"Buchungen werden geladen\"); loose `Skeleton` shapes sit in a container with `role=\"status\"` and a label.",
+      "page": "components/skeleton",
+      "url": "https://platform-upstream.github.io/app-foundation/components/skeleton/#rule-skeleton.label"
+    },
+    {
+      "id": "skeleton.keep-old",
+      "level": "SHOULD",
+      "text": "Where an old picture exists (cached data, the previous page of a list), keep it instead of a skeleton.",
+      "page": "components/skeleton",
+      "url": "https://platform-upstream.github.io/app-foundation/components/skeleton/#rule-skeleton.keep-old"
+    },
+    {
+      "id": "skeleton.count",
+      "level": "SHOULD",
+      "text": "As many skeleton rows as fit the first screen, not more; the real list may be longer.",
+      "page": "components/skeleton",
+      "url": "https://platform-upstream.github.io/app-foundation/components/skeleton/#rule-skeleton.count"
+    },
+    {
+      "id": "skeleton.spinner",
+      "level": "NEVER",
+      "text": "No lone spinner or \"Wird geladen …\" text in place of a list or a page.",
+      "page": "components/skeleton",
+      "url": "https://platform-upstream.github.io/app-foundation/components/skeleton/#rule-skeleton.spinner"
+    },
+    {
+      "id": "skeleton.forever",
+      "level": "NEVER",
+      "text": "A skeleton never stays after a failure: it becomes an `EmptyState` with \"Erneut versuchen\", or a `Banner` over old data.",
+      "page": "components/skeleton",
+      "url": "https://platform-upstream.github.io/app-foundation/components/skeleton/#rule-skeleton.forever"
+    },
+    {
+      "id": "slider.commit",
+      "level": "MUST",
+      "text": "Save in `onCommit`, not in `onChange`: `onChange` runs on every move, `onCommit` once on release, after the keys or −/+ rest (`SLIDER_COMMIT_MS`, 400 ms), or on blur.",
+      "page": "components/slider",
+      "url": "https://platform-upstream.github.io/app-foundation/components/slider/#rule-slider.commit"
+    },
+    {
+      "id": "slider.format",
+      "level": "MUST",
+      "text": "Give `format` (or `valueText`) so the value and the scale read with their unit (\"20 %\", \"CHF 500\"); the same words are the spoken value.",
+      "page": "components/slider",
+      "url": "https://platform-upstream.github.io/app-foundation/components/slider/#rule-slider.format"
+    },
+    {
+      "id": "slider.step",
+      "level": "MUST",
+      "text": "Choose `step` so every reachable value makes sense (5 % steps for a share, not 1 % when nobody needs it).",
+      "page": "components/slider",
+      "url": "https://platform-upstream.github.io/app-foundation/components/slider/#rule-slider.step"
+    },
+    {
+      "id": "slider.scale",
+      "level": "SHOULD",
+      "text": "Show `scale` (true for round values from min to max, or the values) when the ends are not obvious.",
+      "page": "components/slider",
+      "url": "https://platform-upstream.github.io/app-foundation/components/slider/#rule-slider.scale"
+    },
+    {
+      "id": "slider.stepper",
+      "level": "SHOULD",
+      "text": "Add `stepper` (with spoken names) when a person needs a value between two thumb positions on a phone.",
+      "page": "components/slider",
+      "url": "https://platform-upstream.github.io/app-foundation/components/slider/#rule-slider.stepper"
+    },
+    {
+      "id": "slider.own",
+      "level": "NEVER",
+      "text": "No own range input or slider: `<input type=\"range\">` is a raw input (`field.kit-only`).",
+      "page": "components/slider",
+      "url": "https://platform-upstream.github.io/app-foundation/components/slider/#rule-slider.own"
+    },
+    {
+      "id": "stage.opaque-controls",
+      "level": "MUST",
+      "text": "Controls on a stage carry their own opaque surface: `Segment floating`, `SwitchButton floating`, buttons with `.ds-float`; never a plain or see-through control on the picture.",
+      "page": "components/stage",
+      "url": "https://platform-upstream.github.io/app-foundation/components/stage/#rule-stage.opaque-controls"
+    },
+    {
+      "id": "stage.label",
+      "level": "MUST",
+      "text": "`Stage label` names what the stage shows (\"Grundriss Projekt Nord\"); it makes the stage a named region.",
+      "page": "components/stage",
+      "url": "https://platform-upstream.github.io/app-foundation/components/stage/#rule-stage.label"
+    },
+    {
+      "id": "stage.close-label",
+      "level": "MUST",
+      "text": "`Inspector closeLabel` names the × in the app's language.",
+      "page": "components/stage",
+      "url": "https://platform-upstream.github.io/app-foundation/components/stage/#rule-stage.close-label"
+    },
+    {
+      "id": "stage.controls-few",
+      "level": "SHOULD",
+      "text": "At most one `StageControls` per corner or edge, with few controls; more tools go into a `Sheet` or the page head.",
+      "page": "components/stage",
+      "url": "https://platform-upstream.github.io/app-foundation/components/stage/#rule-stage.controls-few"
+    },
+    {
+      "id": "stage.fit",
+      "level": "SHOULD",
+      "text": "`Inspector fit` only for a short detail that is complete at the first paint; a detail that grows later would move the stage.",
+      "page": "components/stage",
+      "url": "https://platform-upstream.github.io/app-foundation/components/stage/#rule-stage.fit"
+    },
+    {
+      "id": "stage.modal",
+      "level": "NEVER",
+      "text": "No scrim and no focus trap for details beside a stage: that is what `Inspector` is for; a modal over the stage is a `Sheet`.",
+      "page": "components/stage",
+      "url": "https://platform-upstream.github.io/app-foundation/components/stage/#rule-stage.modal"
+    },
+    {
+      "id": "stage.fixed",
+      "level": "NEVER",
+      "text": "No own `position: fixed` panel over the stage: use `Inspector window`.",
+      "page": "components/stage",
+      "url": "https://platform-upstream.github.io/app-foundation/components/stage/#rule-stage.fixed"
+    },
+    {
+      "id": "stat-band.few",
+      "level": "MUST",
+      "text": "Two to four figures per band; more figures belong in a list.",
+      "page": "components/stat-band",
+      "url": "https://platform-upstream.github.io/app-foundation/components/stat-band/#rule-stat-band.few"
+    },
+    {
+      "id": "stat-band.loading",
+      "level": "MUST",
+      "text": "While data load, the band renders with `loading` (or the item's `loading`) and its final items, not a spinner or an empty band: the placeholders hold the final size.",
+      "page": "components/stat-band",
+      "url": "https://platform-upstream.github.io/app-foundation/components/stat-band/#rule-stat-band.loading"
+    },
+    {
+      "id": "stat-band.action-outside",
+      "level": "MUST",
+      "text": "An `action` is never inside the figure's link; use the item's `action`, not a button in `label` or `value`.",
+      "page": "components/stat-band",
+      "url": "https://platform-upstream.github.io/app-foundation/components/stat-band/#rule-stat-band.action-outside"
+    },
+    {
+      "id": "stat-band.amount",
+      "level": "MUST",
+      "text": "Money in `value` is an `Amount` with `decimals={0}` where cents do not matter.",
+      "page": "components/stat-band",
+      "url": "https://platform-upstream.github.io/app-foundation/components/stat-band/#rule-stat-band.amount"
+    },
+    {
+      "id": "stat-band.tone",
+      "level": "SHOULD",
+      "text": "Use `tone` only where the figure calls for attention (`warning`, `negative`) or is money in (`positive`); most figures stay ink.",
+      "page": "components/stat-band",
+      "url": "https://platform-upstream.github.io/app-foundation/components/stat-band/#rule-stat-band.tone"
+    },
+    {
+      "id": "stat-band.aside-decoration",
+      "level": "SHOULD",
+      "text": "`aside` charts are decoration: the value and `context` say in words what the chart shows.",
+      "page": "components/stat-band",
+      "url": "https://platform-upstream.github.io/app-foundation/components/stat-band/#rule-stat-band.aside-decoration"
+    },
+    {
+      "id": "stat-band.figure-tools",
+      "level": "SHOULD",
+      "text": "A `Figure`'s period switch is a `Segment inline` in `tools`, not a separate control above it.",
+      "page": "components/stat-band",
+      "url": "https://platform-upstream.github.io/app-foundation/components/stat-band/#rule-stat-band.figure-tools"
+    },
+    {
+      "id": "stat-band.wrap-own",
+      "level": "NEVER",
+      "text": "No own grid or flex row around figures: the band fits values to their columns and shrinks them together.",
+      "page": "components/stat-band",
+      "url": "https://platform-upstream.github.io/app-foundation/components/stat-band/#rule-stat-band.wrap-own"
+    },
+    {
+      "id": "status.words",
+      "level": "MUST",
+      "text": "A `Status` always has words; the colour and the dot repeat them, never replace them.",
+      "page": "components/status",
+      "url": "https://platform-upstream.github.io/app-foundation/components/status/#rule-status.words"
+    },
+    {
+      "id": "status.tone-meaning",
+      "level": "MUST",
+      "text": "Tones by meaning: `positive` done or fine, `warning` soon or needs a look, `negative` late or failed, `accent` open or current (also the default without `tone`), `neutral` (muted) for states without weight.",
+      "page": "components/status",
+      "url": "https://platform-upstream.github.io/app-foundation/components/status/#rule-status.tone-meaning"
+    },
+    {
+      "id": "status.badge-label",
+      "level": "MUST",
+      "text": "A `Badge` has a `label` that says what is counted (\"7 neue Dokumente\"); the number alone is not enough.",
+      "page": "components/status",
+      "url": "https://platform-upstream.github.io/app-foundation/components/status/#rule-status.badge-label"
+    },
+    {
+      "id": "status.pill-head",
+      "level": "SHOULD",
+      "text": "Use `pill` for the one state in a detail's head; in rows the plain status.",
+      "page": "components/status",
+      "url": "https://platform-upstream.github.io/app-foundation/components/status/#rule-status.pill-head"
+    },
+    {
+      "id": "status.stamp-not-state",
+      "level": "SHOULD",
+      "text": "`Stamp` for stamps and tags only; a state in a frame reads as a button, so use `Status pill` there.",
+      "page": "components/status",
+      "url": "https://platform-upstream.github.io/app-foundation/components/status/#rule-status.stamp-not-state"
+    },
+    {
+      "id": "status.many",
+      "level": "NEVER",
+      "text": "No more than one `Status` per row; several facts go in the subtitle or as `Stamp` tags.",
+      "page": "components/status",
+      "url": "https://platform-upstream.github.io/app-foundation/components/status/#rule-status.many"
+    },
+    {
+      "id": "stepper.bounds",
+      "level": "MUST",
+      "text": "Set `min` and `max` the data allows; the module turns the button off at each end, so a person cannot step out of range.",
+      "page": "components/stepper",
+      "url": "https://platform-upstream.github.io/app-foundation/components/stepper/#rule-stepper.bounds"
+    },
+    {
+      "id": "stepper.button-names",
+      "level": "MUST",
+      "text": "`less` and `more` name the change with the unit (\"Eine Portion weniger\", \"Eine Portion mehr\"), never \"Minus\" and \"Plus\".",
+      "page": "components/stepper",
+      "url": "https://platform-upstream.github.io/app-foundation/components/stepper/#rule-stepper.button-names"
+    },
+    {
+      "id": "stepper.label",
+      "level": "MUST",
+      "text": "`label` names the whole control (\"Portionen\"); it is the group's spoken name.",
+      "page": "components/stepper",
+      "url": "https://platform-upstream.github.io/app-foundation/components/stepper/#rule-stepper.label"
+    },
+    {
+      "id": "stepper.text",
+      "level": "SHOULD",
+      "text": "Use `text` to write the value with its unit (\"3 Portionen\", \"2 Nächte\") when the number alone is unclear.",
+      "page": "components/stepper",
+      "url": "https://platform-upstream.github.io/app-foundation/components/stepper/#rule-stepper.text"
+    },
+    {
+      "id": "stepper.instant",
+      "level": "SHOULD",
+      "text": "A step takes effect at once (the recipe scales); no Save button for a stepper.",
+      "page": "components/stepper",
+      "url": "https://platform-upstream.github.io/app-foundation/components/stepper/#rule-stepper.instant"
+    },
+    {
+      "id": "stepper.typing",
+      "level": "NEVER",
+      "text": "No stepper for values a person would rather type (a year, a postcode, an amount): use `Field`.",
+      "page": "components/stepper",
+      "url": "https://platform-upstream.github.io/app-foundation/components/stepper/#rule-stepper.typing"
+    },
+    {
+      "id": "switch-button.state",
+      "level": "MUST",
+      "text": "The on/off state is `checked`; never show it by swapping the variant, the icon or the words.",
+      "page": "components/switch-button",
+      "url": "https://platform-upstream.github.io/app-foundation/components/switch-button/#rule-switch-button.state"
+    },
+    {
+      "id": "switch-button.name",
+      "level": "MUST",
+      "text": "The words name the thing that is switched (\"Licht\", \"Leitungen\"), not the action (\"Einschalten\") and not the state (\"An\").",
+      "page": "components/switch-button",
+      "url": "https://platform-upstream.github.io/app-foundation/components/switch-button/#rule-switch-button.name"
+    },
+    {
+      "id": "switch-button.floating",
+      "level": "MUST",
+      "text": "On a picture, a map or a canvas use `floating`; never a see-through surface of your own.",
+      "page": "components/switch-button",
+      "url": "https://platform-upstream.github.io/app-foundation/components/switch-button/#rule-switch-button.floating"
+    },
+    {
+      "id": "switch-button.instant",
+      "level": "SHOULD",
+      "text": "A switch takes effect at once; no Save button after it.",
+      "page": "components/switch-button",
+      "url": "https://platform-upstream.github.io/app-foundation/components/switch-button/#rule-switch-button.instant"
+    },
+    {
+      "id": "switch-button.size",
+      "level": "SHOULD",
+      "text": "In a row end or tool row use `size=\"compact\"` or `\"small\"`, one size per row.",
+      "page": "components/switch-button",
+      "url": "https://platform-upstream.github.io/app-foundation/components/switch-button/#rule-switch-button.size"
+    },
+    {
+      "id": "switch-button.settings",
+      "level": "NEVER",
+      "text": "No `SwitchButton` in a settings list: that is `Row toggle`.",
+      "page": "components/switch-button",
+      "url": "https://platform-upstream.github.io/app-foundation/components/switch-button/#rule-switch-button.settings"
+    },
+    {
+      "id": "table.module-only",
+      "level": "MUST",
+      "text": "Data tables use `Table` (or an app's own markup inside `.ds-table-wrap` with the module's classes), never a raw `<table>`: the lint rule `no-raw-table` warns.",
+      "page": "components/table",
+      "url": "https://platform-upstream.github.io/app-foundation/components/table/#rule-table.module-only"
+    },
+    {
+      "id": "table.label",
+      "level": "MUST",
+      "text": "Every table has a `label` that names its content (\"Buchungen Dezember\").",
+      "page": "components/table",
+      "url": "https://platform-upstream.github.io/app-foundation/components/table/#rule-table.label"
+    },
+    {
+      "id": "table.num",
+      "level": "MUST",
+      "text": "Columns of figures set `num` (right aligned, tabular figures) and render an `Amount`.",
+      "page": "components/table",
+      "url": "https://platform-upstream.github.io/app-foundation/components/table/#rule-table.num"
+    },
+    {
+      "id": "table.widths",
+      "level": "SHOULD",
+      "text": "Every column except the title has a `width` (`date`, `amount`, `short`, `medium`); the title column takes the rest and keeps at least `--ds-col-title-min`.",
+      "page": "components/table",
+      "url": "https://platform-upstream.github.io/app-foundation/components/table/#rule-table.widths"
+    },
+    {
+      "id": "table.drop",
+      "level": "SHOULD",
+      "text": "Columns whose data also show elsewhere (the detail, a side column) get `drop: 1` or `drop: 2`, so the title keeps its room on a narrow table.",
+      "page": "components/table",
+      "url": "https://platform-upstream.github.io/app-foundation/components/table/#rule-table.drop"
+    },
+    {
+      "id": "table.wrap",
+      "level": "SHOULD",
+      "text": "A column with long text (a purpose, a description) sets `wrap`; others stay on one line.",
+      "page": "components/table",
+      "url": "https://platform-upstream.github.io/app-foundation/components/table/#rule-table.wrap"
+    },
+    {
+      "id": "table.phone",
+      "level": "NEVER",
+      "text": "No `Table` as the only view on a phone: show the rows as a `Group`.",
+      "page": "components/table",
+      "url": "https://platform-upstream.github.io/app-foundation/components/table/#rule-table.phone"
+    },
+    {
+      "id": "tabs.label",
+      "level": "MUST",
+      "text": "Give `label`: it names the tablist or the nav (\"Sichten\").",
+      "page": "components/tabs",
+      "url": "https://platform-upstream.github.io/app-foundation/components/tabs/#rule-tabs.label"
+    },
+    {
+      "id": "tabs.panel",
+      "level": "MUST",
+      "text": "With a tablist the app renders the panel with `role=\"tabpanel\"` and `aria-labelledby` set to `${idBase}-${id}` of the chosen tab, and passes that `idBase` to `Tabs`.",
+      "page": "components/tabs",
+      "url": "https://platform-upstream.github.io/app-foundation/components/tabs/#rule-tabs.panel"
+    },
+    {
+      "id": "tabs.routes",
+      "level": "MUST",
+      "text": "Views that are routes give every item an `href` (and `link`), so each view has a URL; never a tablist whose change pushes a route.",
+      "page": "components/tabs",
+      "url": "https://platform-upstream.github.io/app-foundation/components/tabs/#rule-tabs.routes"
+    },
+    {
+      "id": "tabs.count",
+      "level": "MUST",
+      "text": "A number goes in `count`, never in the label.",
+      "page": "components/tabs",
+      "url": "https://platform-upstream.github.io/app-foundation/components/tabs/#rule-tabs.count"
+    },
+    {
+      "id": "tabs.instant",
+      "level": "SHOULD",
+      "text": "A tab switch starts no page transition: a router checks `IN_PAGE_SWITCH` and updates at once.",
+      "page": "components/tabs",
+      "url": "https://platform-upstream.github.io/app-foundation/components/tabs/#rule-tabs.instant"
+    },
+    {
+      "id": "tabs.own",
+      "level": "NEVER",
+      "text": "No own tab row of buttons or links: `Tabs` or `ViewSwitch`.",
+      "page": "components/tabs",
+      "url": "https://platform-upstream.github.io/app-foundation/components/tabs/#rule-tabs.own"
+    },
+    {
+      "id": "text-action.verb",
+      "level": "MUST",
+      "text": "The words say what happens or where it goes (\"Alle\", \"Vergleichen\", \"Als bezahlt markieren\"), never \"Hier\" or \"Mehr erfahren\".",
+      "page": "components/text-action",
+      "url": "https://platform-upstream.github.io/app-foundation/components/text-action/#rule-text-action.verb"
+    },
+    {
+      "id": "text-action.href",
+      "level": "MUST",
+      "text": "A text action that only moves to another place has an `href` (a link), not an `onClick` that navigates.",
+      "page": "components/text-action",
+      "url": "https://platform-upstream.github.io/app-foundation/components/text-action/#rule-text-action.href"
+    },
+    {
+      "id": "text-action.external",
+      "level": "MUST",
+      "text": "A link to another site sets `external`: it opens a new tab with `noopener` and shows the arrow.",
+      "page": "components/text-action",
+      "url": "https://platform-upstream.github.io/app-foundation/components/text-action/#rule-text-action.external"
+    },
+    {
+      "id": "text-action.muted",
+      "level": "SHOULD",
+      "text": "In an action line, the less important action is `muted`; at most one action per line keeps the brand colour.",
+      "page": "components/text-action",
+      "url": "https://platform-upstream.github.io/app-foundation/components/text-action/#rule-text-action.muted"
+    },
+    {
+      "id": "text-action.line-only",
+      "level": "SHOULD",
+      "text": "An action line under a row holds text actions only, never buttons mixed in.",
+      "page": "components/text-action",
+      "url": "https://platform-upstream.github.io/app-foundation/components/text-action/#rule-text-action.line-only"
+    },
+    {
+      "id": "text-action.main",
+      "level": "NEVER",
+      "text": "A text action is never the only way to the main action of a form or sheet.",
+      "page": "components/text-action",
+      "url": "https://platform-upstream.github.io/app-foundation/components/text-action/#rule-text-action.main"
+    },
+    {
+      "id": "text-action.own-gap",
+      "level": "NEVER",
+      "text": "No own margin or gap between text actions: in a row they stand 16 apart text to text (audit `ds-action-gap`).",
+      "page": "components/text-action",
+      "url": "https://platform-upstream.github.io/app-foundation/components/text-action/#rule-text-action.own-gap"
+    },
+    {
+      "id": "feedback.no-alert",
+      "level": "NEVER",
+      "text": "No `alert()`, `confirm()` or `prompt()`: they block the page and cannot be styled. Report with `toast()`, ask in a `Sheet` (lint `design/no-alert`).",
+      "page": "components/toast",
+      "url": "https://platform-upstream.github.io/app-foundation/components/toast/#rule-feedback.no-alert"
+    },
+    {
+      "id": "toast.module-only",
+      "level": "MUST",
+      "text": "Toasts come from `toast()` and render in the one `<Toasts>` region; never an own toast component or a fixed layer.",
+      "page": "components/toast",
+      "url": "https://platform-upstream.github.io/app-foundation/components/toast/#rule-toast.module-only"
+    },
+    {
+      "id": "toast.once",
+      "level": "MUST",
+      "text": "`<Toasts>` is mounted once per app, with `label` in the app's language (\"Mitteilungen\").",
+      "page": "components/toast",
+      "url": "https://platform-upstream.github.io/app-foundation/components/toast/#rule-toast.once"
+    },
+    {
+      "id": "toast.undo",
+      "level": "SHOULD",
+      "text": "A reversible delete runs at once and offers `undo` in its toast, instead of a confirmation before it.",
+      "page": "components/toast",
+      "url": "https://platform-upstream.github.io/app-foundation/components/toast/#rule-toast.undo"
+    },
+    {
+      "id": "toast.undo-label",
+      "level": "SHOULD",
+      "text": "Set the undo label once with `configureToasts({ undoLabel: 'Rückgängig' })`, not per call.",
+      "page": "components/toast",
+      "url": "https://platform-upstream.github.io/app-foundation/components/toast/#rule-toast.undo-label"
+    },
+    {
+      "id": "toast.error-tone",
+      "level": "SHOULD",
+      "text": "A failure carries `tone: 'error'` (announced at once, stays 7 s); everything else stays polite.",
+      "page": "components/toast",
+      "url": "https://platform-upstream.github.io/app-foundation/components/toast/#rule-toast.error-tone"
+    },
+    {
+      "id": "toast.essential",
+      "level": "NEVER",
+      "text": "Nothing the person must read or do lives only in a toast: it goes after seconds. A lasting state is a `Banner`.",
+      "page": "components/toast",
+      "url": "https://platform-upstream.github.io/app-foundation/components/toast/#rule-toast.essential"
+    }
+  ],
+  "lint": [
+    {
+      "id": "design/no-raw-input",
+      "tool": "eslint",
+      "level": "error",
+      "message": "Raw <input type=\"{{type}}\">: use {{use}}.",
+      "fix": "Field (text, email, date …), Search, Slider, Row check/toggle, SwitchButton or Group choice from ./foundation/Design.js",
+      "rules": [
+        "field.kit-only"
+      ]
+    },
+    {
+      "id": "design/no-raw-select",
+      "tool": "eslint",
+      "level": "error",
+      "message": "Raw <select>: use Select (native, short lists) or SelectField with a ListSheet.",
+      "fix": "Select or SelectField + ListSheet",
+      "rules": [
+        "select.kit-only"
+      ]
+    },
+    {
+      "id": "design/no-raw-textarea",
+      "tool": "eslint",
+      "level": "error",
+      "message": "Raw <textarea>: use TextArea (label, help, error).",
+      "fix": "TextArea",
+      "rules": [
+        "field.kit-only"
+      ]
+    },
+    {
+      "id": "design/no-number-input",
+      "tool": "eslint",
+      "level": "error",
+      "message": "type=\"number\" loses the decimal comma on a German iPhone: use inputMode=\"decimal\" and parse de-CH (comma, point, apostrophe).",
+      "fix": "inputMode=\"decimal\" with a de-CH parser",
+      "rules": [
+        "field.no-number"
+      ]
+    },
+    {
+      "id": "design/no-raw-button",
+      "tool": "eslint",
+      "level": "warn",
+      "message": "Raw <button>: use Button, IconButton, TextAction or SwitchButton.",
+      "fix": "Button / IconButton / TextAction",
+      "rules": [
+        "button.words"
+      ]
+    },
+    {
+      "id": "design/no-raw-dialog",
+      "tool": "eslint",
+      "level": "warn",
+      "message": "Own <dialog>: use Sheet, ListSheet or Lightbox (focus, scroll lock, Escape, drag to close).",
+      "fix": "Sheet / ListSheet / Lightbox",
+      "rules": [
+        "sheet.module-only"
+      ]
+    },
+    {
+      "id": "design/no-raw-table",
+      "tool": "eslint",
+      "level": "warn",
+      "message": "Raw <table>: use Table (fixed columns, sticky head, row hover, reach on small widths).",
+      "fix": "Table",
+      "rules": [
+        "table.module-only"
+      ]
+    },
+    {
+      "id": "design/icon-name",
+      "tool": "eslint",
+      "level": "error",
+      "message": "Unknown icon \"{{name}}\": not in design-icons.ts.",
+      "fix": "a name from icons.json, or registerIcons for an own glyph (then list it in the rule's extra option)",
+      "rules": [
+        "icon.known-names"
+      ]
+    },
+    {
+      "id": "design/one-primary",
+      "tool": "eslint",
+      "level": "warn",
+      "message": "A second filled main action (variant=\"{{variant}}\") beside another: one primary per region.",
+      "fix": "secondary, quiet or text for the other actions",
+      "rules": [
+        "button.one-primary"
+      ]
+    },
+    {
+      "id": "design/no-alert",
+      "tool": "eslint",
+      "level": "warn",
+      "message": "{{name}}() blocks the page: use a Sheet to confirm or toast() to report.",
+      "fix": "Sheet / toast()",
+      "rules": [
+        "feedback.no-alert"
+      ]
+    },
+    {
+      "id": "design/tokens-only",
+      "tool": "eslint",
+      "level": "error",
+      "message": "design-check: {{rule}}: {{text}}",
+      "fix": "a --ds-* token (docs: Foundations, Tokens) or design-allow: <reason>",
+      "rules": [
+        "tokens.only"
+      ]
+    },
+    {
+      "id": "design/tokens-only",
+      "tool": "stylelint",
+      "level": "error",
+      "message": "design-check: {rule}: {text}",
+      "fix": "a --ds-* token (docs: Foundations, Tokens) or design-allow: <reason>",
+      "rules": [
+        "tokens.only"
+      ]
+    },
+    {
+      "id": "design/undefined-token",
+      "tool": "stylelint",
+      "level": "error",
+      "message": "Undefined token {text}: the browser drops the whole declaration.",
+      "fix": "a token the module defines (tokens-index.json)",
+      "rules": [
+        "tokens.defined"
+      ]
+    },
+    {
+      "id": "design/no-fixed-layer",
+      "tool": "stylelint",
+      "level": "warn",
+      "message": "position: fixed in app CSS: an ancestor with a transform keeps it under the shell. Use a <dialog> (Sheet) or a portal with --ds-z-overlay.",
+      "fix": "Sheet / useSheet or a body portal with --ds-z-overlay",
+      "rules": [
+        "layers.no-fixed"
+      ]
+    }
+  ]
+}

@@ -24,6 +24,11 @@ A pin bump is `go get -tool github.com/platform-upstream/app-foundation/cmd/fron
 (the module is public: no GOPRIVATE, no credential), then `sync` for the installed modules
 (`scripts/foundation-sync.sh`) and review the diff.
 
+A registry file with `"block": "<name>"` is not a whole file but one managed block inside its
+target, between `<!-- frontend-registry:begin <name> -->` and `<!-- frontend-registry:end <name> -->`
+(the design rules in an app's `AGENTS.md`). `install` and `sync` append the block when it is
+missing and leave the rest of the file alone; `check` compares only the block.
+
 `install` writes missing files but refuses to replace a changed target. `check` exits non-zero and
 lists missing or changed registry-owned files. `sync` is the explicit replacement operation; review
 its diff because it overwrites selected registry-owned source. Selecting `template` automatically
@@ -513,6 +518,14 @@ change is tested end to end, and `TestDesignLab` keeps the lab in step with the 
 `ci/check.sh` runs the lab's `pnpm check` (registry check, typecheck, design-check, build) and
 `ci/Dockerfile` the design audit rules in Chromium (`testdata/design_audit_test.mjs`); the device
 matrix needs three browser engines and stays the manual gate before a release of `design`.
+
+The documentation of the module (every component with live examples, props, rules, do and
+don't; the foundations; patterns; writing; accessibility) is the site in `site/`, generated from
+the registry sources and `site/content/` and published at
+https://platform-upstream.github.io/app-foundation/. For agents the same content exists as
+`llms.txt`, one `.md` per page and JSON indexes (`designdocs/data/`, embedded by the MCP server
+`cmd/design-mcp`), as the managed block `design` in the app's `AGENTS.md`, and as the ESLint and
+Stylelint rules `scripts/eslint-design.mjs` and `scripts/stylelint-design.mjs`.
 
 An app adds `design` to the `frontend-registry check … -modules` line of its Dockerfile (the
 modules `foundation-sync.sh` keeps in step) and runs `scripts/design-check.mjs` in CI. `--root`

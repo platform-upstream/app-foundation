@@ -31,11 +31,15 @@ type Module struct {
 	Requires    []string `json:"requires,omitempty"`
 }
 
-// File maps one embedded registry source to its consumer-relative target.
+// File maps one embedded registry source to its consumer-relative target. With Block set, the
+// source is not the whole target but one managed block inside it, between the markers
+// `<!-- frontend-registry:begin <block> -->` and `<!-- frontend-registry:end <block> -->` (for
+// example the design rules inside an app's AGENTS.md, whose other text stays the app's own).
 type File struct {
 	Module string `json:"module"`
 	Source string `json:"source"`
 	Target string `json:"target"`
+	Block  string `json:"block,omitempty"`
 }
 
 // Difference describes one missing or changed registry-owned target.
@@ -134,6 +138,14 @@ func (registry *Registry) Check(target string, modules ...string) ([]Difference,
 			differences = append(differences, Difference{Target: file.Target, Reason: "missing"})
 		case err != nil:
 			return nil, fmt.Errorf("read target %q: %w", file.Target, err)
+		case file.Block != "":
+			current, found := findBlock(string(actual), file.Block)
+			switch {
+			case !found:
+				differences = append(differences, Difference{Target: file.Target, Reason: "missing block " + file.Block})
+			case current != blockText(file.Block, expected):
+				differences = append(differences, Difference{Target: file.Target, Reason: "changed block " + file.Block})
+			}
 		case string(actual) != string(expected):
 			differences = append(differences, Difference{Target: file.Target, Reason: "changed"})
 		}
@@ -162,6 +174,7 @@ func (registry *Registry) write(target string, overwrite bool, modules ...string
 		data []byte
 	}
 	pending := make([]pendingFile, 0, len(files))
+	blocks := map[string]int{}
 	for _, file := range files {
 		data, err := fs.ReadFile(content, file.Source)
 		if err != nil {
@@ -169,6 +182,32 @@ func (registry *Registry) write(target string, overwrite bool, modules ...string
 		}
 		if err := tree.CheckParents(file.Target); err != nil {
 			return fmt.Errorf("inspect target %q: %w", file.Target, err)
+		}
+		if file.Block != "" {
+			// Several blocks may share one target: later blocks build on the pending text.
+			var current []byte
+			index, queued := blocks[file.Target]
+			if queued {
+				current = pending[index].data
+			} else {
+				actual, readErr := tree.ReadFile(file.Target)
+				if readErr != nil && !errors.Is(readErr, os.ErrNotExist) {
+					return fmt.Errorf("read target %q: %w", file.Target, readErr)
+				}
+				current = actual
+			}
+			next, changed, err := placeBlock(string(current), file.Block, data, overwrite)
+			if err != nil {
+				return fmt.Errorf("target %q: %w", file.Target, err)
+			}
+			switch {
+			case queued:
+				pending[index].data = []byte(next)
+			case changed:
+				blocks[file.Target] = len(pending)
+				pending = append(pending, pendingFile{file: file, data: []byte(next)})
+			}
+			continue
 		}
 		if !overwrite {
 			actual, readErr := tree.ReadFile(file.Target)
@@ -240,6 +279,7 @@ func validateManifest(value manifest) error {
 		}
 	}
 	seen := make(map[string]bool, len(value.Files))
+	blockTargets := map[string]bool{}
 	for _, file := range value.Files {
 		if _, ok := value.Modules[file.Module]; !ok {
 			return fmt.Errorf("registry file %q has unknown module %q", file.Target, file.Module)
@@ -250,15 +290,97 @@ func validateManifest(value manifest) error {
 		if !safeRelative(file.Target) {
 			return fmt.Errorf("unsafe registry target %q", file.Target)
 		}
-		if seen[file.Target] {
-			return fmt.Errorf("duplicate registry target %q", file.Target)
-		}
-		seen[file.Target] = true
 		if _, err := fs.Stat(content, file.Source); err != nil {
 			return fmt.Errorf("missing registry source %q: %w", file.Source, err)
 		}
+		if file.Block != "" {
+			if !validBlockName(file.Block) {
+				return fmt.Errorf("registry file %q has an invalid block name %q", file.Target, file.Block)
+			}
+			key := file.Target + "#" + file.Block
+			if seen[file.Target] || blockTargets[key] {
+				return fmt.Errorf("duplicate registry target %q", key)
+			}
+			blockTargets[key] = true
+			blockTargets[file.Target] = true
+			continue
+		}
+		if seen[file.Target] || blockTargets[file.Target] {
+			return fmt.Errorf("duplicate registry target %q", file.Target)
+		}
+		seen[file.Target] = true
 	}
 	return nil
+}
+
+func validBlockName(name string) bool {
+	if name == "" {
+		return false
+	}
+	for _, r := range name {
+		if (r < 'a' || r > 'z') && (r < '0' || r > '9') && r != '-' {
+			return false
+		}
+	}
+	return true
+}
+
+func blockMarkers(name string) (string, string) {
+	return "<!-- frontend-registry:begin " + name + " -->", "<!-- frontend-registry:end " + name + " -->"
+}
+
+// blockText is a managed block as it stands in the target: the markers around the source.
+func blockText(name string, source []byte) string {
+	begin, end := blockMarkers(name)
+	body := string(source)
+	if body != "" && !strings.HasSuffix(body, "\n") {
+		body += "\n"
+	}
+	return begin + "\n" + body + end
+}
+
+// findBlock returns the block (markers included) when the text holds both of its markers.
+func findBlock(text, name string) (string, bool) {
+	begin, end := blockMarkers(name)
+	start := strings.Index(text, begin)
+	if start < 0 {
+		return "", false
+	}
+	stop := strings.Index(text[start:], end)
+	if stop < 0 {
+		return "", false
+	}
+	return text[start : start+stop+len(end)], true
+}
+
+// placeBlock puts the block into text: appended when absent (Install and Sync alike; the rest of
+// the file stays), replaced when it differs and overwrite is set, an error otherwise.
+func placeBlock(text, name string, source []byte, overwrite bool) (string, bool, error) {
+	want := blockText(name, source)
+	begin, _ := blockMarkers(name)
+	current, found := findBlock(text, name)
+	switch {
+	case found && current == want:
+		return text, false, nil
+	case found && !overwrite:
+		return "", false, fmt.Errorf("block %s differs; use sync to replace registry-owned source", name)
+	case found:
+		return strings.Replace(text, current, want, 1), true, nil
+	case strings.Contains(text, begin):
+		return "", false, fmt.Errorf("block %s has a begin marker without its end marker", name)
+	case text == "":
+		return want + "\n", true, nil
+	default:
+		sep := "\n"
+		if !strings.HasSuffix(text, "\n") {
+			sep = "\n\n"
+		} else if !strings.HasSuffix(text, "\n\n") {
+			sep = "\n"
+		} else {
+			sep = ""
+		}
+		return text + sep + want + "\n", true, nil
+	}
 }
 
 func safeRelative(name string) bool {

@@ -115,6 +115,9 @@
     { "module": "design", "source": "sources/design/DesignKit.tsx", "target": "src/foundation/DesignKit.tsx" },
     { "module": "design", "source": "sources/design/design-check.mjs", "target": "scripts/design-check.mjs" },
     { "module": "design", "source": "sources/design/design-codemod.mjs", "target": "scripts/design-codemod.mjs" },
-    { "module": "design", "source": "sources/design/design-audit.ts", "target": "e2e/foundation/design-audit.ts" }
+    { "module": "design", "source": "sources/design/design-audit.ts", "target": "e2e/foundation/design-audit.ts" },
+    { "module": "design", "source": "sources/design/eslint-design.mjs", "target": "scripts/eslint-design.mjs" },
+    { "module": "design", "source": "sources/design/stylelint-design.mjs", "target": "scripts/stylelint-design.mjs" },
+    { "module": "design", "source": "sources/design/AGENTS.design.md", "target": "AGENTS.md", "block": "design" }
   ]
 }

@@ -1,3 +1,31 @@
+# Migrating to v1.31.0
+
+Documentation and agent tools for the registry module `design`. No Go API change; no component,
+token or look change.
+
+- Docs site: https://platform-upstream.github.io/app-foundation/ (every component with live
+  examples, props, rules, do and don't; foundations, patterns, writing, accessibility). Every page
+  is also Markdown (`<page>.md`), with `llms.txt`, `llms-full.txt`, `components.json`,
+  `tokens.json` (W3C design tokens, modes in `modes/`), `icons.json` and `rules.json`.
+- New module files of `design` (after the pin bump `go tool frontend-registry sync`):
+  - `AGENTS.md`: a managed block `design` between `<!-- frontend-registry:begin design -->` and
+    `<!-- frontend-registry:end design -->`, appended to the app's `AGENTS.md` at the registry
+    target (for an app with `-target web`: `web/AGENTS.md`). The rest of the file stays the app's;
+    `check` compares only the block. Agents that start at the repository root need a pointer: one
+    line in the root `AGENTS.md` (or `CLAUDE.md`: `@web/AGENTS.md`). The image build that runs
+    `frontend-registry check` needs `AGENTS.md` in its context (a `.dockerignore` with `*.md` or a
+    `COPY` list without it fails the check with "missing").
+  - `scripts/eslint-design.mjs` and `scripts/stylelint-design.mjs`: lint rules (raw controls,
+    `type="number"`, unknown icon names, a second primary action, `alert()`, raw look values,
+    undefined tokens, `position: fixed`). Optional: the setup is in each file's head
+    (`pnpm add -D eslint @typescript-eslint/parser stylelint`); an app's own icons from
+    `registerIcons` go into `design/icon-name`'s `extra` option. Stylelint needs Node 22.22+.
+- MCP server for coding agents: `go run github.com/platform-upstream/app-foundation/cmd/design-mcp@v1.31.0`
+  (stdio; tools `search_components`, `get_component`, `get_tokens`, `find_icon`, `get_guideline`,
+  `check_snippet`).
+- `frontend-registry`: a registry file may carry `"block"`, a managed block inside a file the app
+  shares (docs/frontend-registry.md).
+
 # Migrating to v1.30.1
 
 - `Trend` pill (F184, owner's find 2026-12-10): corners like a small panel (`--ds-trend-radius`,

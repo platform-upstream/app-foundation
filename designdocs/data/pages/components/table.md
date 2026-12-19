@@ -1,0 +1,156 @@
+# Table
+
+> Rows of the same columns on a wide screen, with fixed column widths, a sticky head and columns that step aside when the table gets narrow.
+
+Source: https://platform-upstream.github.io/app-foundation/components/table/
+
+```tsx
+import { Table } from './foundation/Design.js';
+```
+`Table` shows many entries with the same columns where there is room: a month of bookings on a
+desktop. Column widths come from tokens, so two tables of one kind line up; the head stays in
+view while the page scrolls, and a table wider than its box scrolls sideways inside it.
+
+**Example: Bookings as a table.** Fixed column widths from the tokens, the amount right aligned; Kategorie and Konto step aside on a narrow table (drop).
+
+```tsx
+import { Amount, Table } from './foundation/Design.js';
+import { toast } from './foundation/toast.js';
+
+interface Booking { id: string; day: string; title: string; cat: string; account: string; value: number }
+
+const BOOKINGS: Booking[] = [
+  { id: 'b1', day: '01.12.2026', title: 'Supermarkt Beispiel', cat: 'Lebensmittel', account: 'Privatkonto', value: -42.1 },
+  { id: 'b2', day: '01.12.2026', title: 'Bahn, Halbtax-Abo Verlängerung', cat: 'Mobilität', account: 'Privatkonto', value: -20.3 },
+  { id: 'b3', day: '28.11.2026', title: 'Lohn November', cat: 'Einkommen', account: 'Privatkonto', value: 6200 },
+  { id: 'b4', day: '27.11.2026', title: 'Miete Dezember', cat: 'Wohnen', account: 'Gemeinschaftskonto', value: -1850 },
+];
+
+export default function Example() {
+  return (
+    <Table<Booking>
+      label="Buchungen Dezember"
+      rows={BOOKINGS}
+      rowKey={(r) => r.id}
+      onRow={(r) => toast(r.title)}
+      columns={[
+        { id: 'day', head: 'Datum', width: 'date', cell: (r) => r.day },
+        { id: 'title', head: 'Buchung', wrap: true, cell: (r) => r.title },
+        { id: 'cat', head: 'Kategorie', width: 'medium', drop: 2, cell: (r) => r.cat },
+        { id: 'account', head: 'Konto', width: 'short', drop: 1, cell: (r) => r.account },
+        { id: 'value', head: 'Betrag', num: true, width: 'amount', cell: (r) => <Amount value={r.value} tone={r.value > 0 ? 'positive' : undefined} /> },
+      ]}
+    />
+  );
+}
+```
+
+## When to use
+
+- Entries that people compare column by column (date, title, category, account, amount), on a tablet or desktop.
+- The same data a phone shows as `Row`s: switch on `useBreakpoint()` and render `Table` from the desk breakpoint.
+- Rows that open a detail: `onRow`.
+
+## When not to use
+
+- On a phone: a `Group` of `Row`s (`metaLine` for bookings) carries the same data.
+- Facts of one thing: `KeyValue`.
+- Two or three columns: a `Group` with `Row value meta` reads better.
+- A layout grid: tables are for data, never for placing things.
+
+## Rules
+
+- MUST `table.module-only` Data tables use `Table` (or an app's own markup inside `.ds-table-wrap` with the module's classes), never a raw `<table>`: the lint rule `no-raw-table` warns.
+- MUST `table.label` Every table has a `label` that names its content ("Buchungen Dezember").
+- MUST `table.num` Columns of figures set `num` (right aligned, tabular figures) and render an `Amount`.
+- SHOULD `table.widths` Every column except the title has a `width` (`date`, `amount`, `short`, `medium`); the title column takes the rest and keeps at least `--ds-col-title-min`.
+- SHOULD `table.drop` Columns whose data also show elsewhere (the detail, a side column) get `drop: 1` or `drop: 2`, so the title keeps its room on a narrow table.
+- SHOULD `table.wrap` A column with long text (a purpose, a description) sets `wrap`; others stay on one line.
+- NEVER `table.phone` No `Table` as the only view on a phone: show the rows as a `Group`.
+
+## Do and don't
+
+**Do:** Amounts in a `num` column with `Amount`: right aligned, de-CH grouping, real minus, one decimal format.
+
+```tsx
+import { Amount, Table } from './foundation/Design.js';
+
+interface Item { id: string; title: string; value: number }
+const ROWS: Item[] = [
+  { id: 'a', title: 'Miete', value: -1850 },
+  { id: 'b', title: 'Strom', value: -142.3 },
+  { id: 'c', title: 'Internet', value: -59.9 },
+];
+
+export default function Example() {
+  return (
+    <Table<Item> label="Fixkosten" rows={ROWS} rowKey={(r) => r.id} columns={[
+      { id: 'title', head: 'Posten', cell: (r) => r.title },
+      { id: 'value', head: 'Betrag', num: true, width: 'amount', cell: (r) => <Amount value={r.value} /> },
+    ]} />
+  );
+}
+```
+
+**Don't:** Amounts as strings in a plain column: left aligned, hyphen as minus, digits that do not line up.
+
+```tsx
+import { Table } from './foundation/Design.js';
+
+interface Item { id: string; title: string; value: string }
+const ROWS: Item[] = [
+  { id: 'a', title: 'Miete', value: '-1850' },
+  { id: 'b', title: 'Strom', value: '-142.3' },
+  { id: 'c', title: 'Internet', value: '-59.90' },
+];
+
+export default function Example() {
+  return (
+    <Table<Item> label="Fixkosten" rows={ROWS} rowKey={(r) => r.id} columns={[
+      { id: 'title', head: 'Posten', cell: (r) => r.title },
+      { id: 'value', head: 'Betrag', cell: (r) => r.value },
+    ]} />
+  );
+}
+```
+
+## Accessibility
+
+- The table is a native `<table>` with `aria-label` from `label`; head cells are `<th scope="col">`.
+- `onRow` puts a click handler on the `<tr>`; a row is not focusable and has no key handling. When rows open something, give the title cell a link or a button (keyboard users reach it), or offer the same entries as rows elsewhere.
+- Columns that step aside (`drop`) are hidden, not only narrowed: their data must be reachable in the detail.
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Tab | Moves to the next link or button in a cell |
+
+## Content
+
+- Column heads: one noun, sentence case, no unit in the head when the cell shows it ("Betrag", not "Betrag (CHF)" with CHF in every cell).
+- Dates in one format per table; amounts with `Amount`, never typed by hand.
+- Title cells: the thing, as in a row title.
+
+## Props
+
+### Table
+
+A table in a box (wide screens; a phone shows the same data as rows). The head stays in view while the page scrolls; a wide table scrolls sideways in its box (useTableReach).
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `columns` (required) | `TableColumn<R>[]` |  |  |
+| `rows` (required) | `R[]` |  |  |
+| `rowKey` (required) | `(row: R) => string` |  |  |
+| `label` (required) | `string` |  |  |
+| `onRow` | `(row: R) => void` |  |  |
+| `className` | `string` |  |  |
+
+## Related
+
+- [List](https://platform-upstream.github.io/app-foundation/components/list.md)
+- [Amount and trend](https://platform-upstream.github.io/app-foundation/components/amount.md)
+- [Section head](https://platform-upstream.github.io/app-foundation/components/section-head.md)
+- [Layout](https://platform-upstream.github.io/app-foundation/foundations/layout.md)
+- [Lists](https://platform-upstream.github.io/app-foundation/patterns/lists.md)

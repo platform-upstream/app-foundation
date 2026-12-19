@@ -1,0 +1,76 @@
+{
+  "name": "design",
+  "version": "2025.10",
+  "description": "Light and dark, per lab brand. Sources: tokens.json (light, module defaults) plus one override set per context.",
+  "sets": {
+    "base": {
+      "sources": [
+        {
+          "$ref": "tokens.json"
+        }
+      ]
+    }
+  },
+  "modifiers": {
+    "mode": {
+      "description": "Theme, alone (module defaults) or with a lab brand",
+      "contexts": {
+        "light": [],
+        "dark": [
+          {
+            "$ref": "modes/dark.json"
+          }
+        ],
+        "finance-light": [
+          {
+            "$ref": "modes/finance-light.json"
+          }
+        ],
+        "finance-dark": [
+          {
+            "$ref": "modes/finance-dark.json"
+          }
+        ],
+        "paper-light": [
+          {
+            "$ref": "modes/paper-light.json"
+          }
+        ],
+        "paper-dark": [
+          {
+            "$ref": "modes/paper-dark.json"
+          }
+        ],
+        "omni-light": [
+          {
+            "$ref": "modes/omni-light.json"
+          }
+        ],
+        "omni-dark": [
+          {
+            "$ref": "modes/omni-dark.json"
+          }
+        ],
+        "acme-light": [
+          {
+            "$ref": "modes/acme-light.json"
+          }
+        ],
+        "acme-dark": [
+          {
+            "$ref": "modes/acme-dark.json"
+          }
+        ]
+      },
+      "default": "light"
+    }
+  },
+  "resolutionOrder": [
+    {
+      "$ref": "#/sets/base"
+    },
+    {
+      "$ref": "#/modifiers/mode"
+    }
+  ]
+}
