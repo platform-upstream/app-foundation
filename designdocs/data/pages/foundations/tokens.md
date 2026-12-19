@@ -166,7 +166,7 @@ once. Each level reads only the levels before it; tests hold that rule.
 | ds.field | 2 |
 | ds.check | 3 |
 | ds.switch | 4 |
-| ds.badge | 5 |
+| ds.badge | 8 |
 | ds.progress | 2 |
 | ds.slider | 2 |
 | ds.stamp | 1 |
@@ -174,7 +174,7 @@ once. Each level reads only the levels before it; tests hold that rule.
 | ds.loading | 1 |
 | ds.tabs | 2 |
 | ds.segment | 14 |
-| ds.tile | 5 |
+| ds.tile | 7 |
 | ds.tiles | 1 |
 | ds.handle | 2 |
 | ds.grab | 1 |

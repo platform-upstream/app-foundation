@@ -42,7 +42,7 @@ fixed line height in whole pixels; the ratio shrinks as the size grows.
 | Section head | 16, semibold | `--ds-section-size`, `--ds-section-weight` |
 | Secondary text, labels, help | 14 | `--ds-type-14` |
 | Tab bar labels | 11–13 | `--ds-tab-label`, `--ds-tab-docked-label` |
-| Badges, counts, a date lead's month, a slider's scale, compact hints | 12 | the module's small places only (`--ds-type-12`) |
+| Badges, counts, a date lead's month, a slider's scale, compact hints; More tile labels when a word needs it | 12 | the module's small places only (`--ds-type-12`, `--ds-tile-label-fit`) |
 
 Every size is `calc(size × --ds-text-scale)` and has its line height `--ds-leading-N`, a fixed px
 value per size, not tied to the font. Fields always use 16 so iOS does not zoom into them.
@@ -73,7 +73,7 @@ use the brand's display face.
 ## Rules
 
 - MUST `typography.tokens` Set sizes, line heights and weights with `--ds-type-*`, `--ds-leading-*` and `--ds-weight-*`.
-- MUST `typography.floor` Keep text at 14 px or more; smaller only in the module's own places (tab bar labels 11–13; badges, counts, a date lead's month, a slider's scale, stacked segment labels and compact choice hints 12).
+- MUST `typography.floor` Keep text at 14 px or more; smaller only in the module's own places (tab bar labels 11–13; badges, counts, a date lead's month, a slider's scale, stacked segment labels, compact choice hints and More tile labels whose word is too wide at 14: 12).
 - MUST `typography.tabular` Show amounts and figures with tabular figures (`Amount`, `--ds-font-numeric`).
 - SHOULD `typography.rich-not-small` Fit more by layout (columns, a figure with an icon) rather than by smaller type.
 - NEVER `typography.no-rem` No rem or em lengths for type in app CSS; the scale is px and the text-size setting scales it.

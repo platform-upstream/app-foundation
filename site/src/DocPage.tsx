@@ -2,7 +2,7 @@
 // examples, widgets and do/don't pairs in place, the props of its components, related pages.
 import { Inline, breakable } from './Inline';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from 'react';
-import { scrollEdges } from '@ds/scroll-edges';
+import { scrollEdges, useScrollEdges } from '@ds/scroll-edges';
 import { Button, ContextMenu, HeadingLevel, Icon, IconButton, Segment, Status, Tabs, TextAction } from '@ds/Design';
 import { DEVICE_ICON, DEVICES, DeviceFrame, type Device } from './DeviceFrame';
 import { copyText } from './copy';
@@ -630,6 +630,9 @@ export function DocPage() {
   const at = useSpy(toc.map((t) => t.id), tab);
   const importBlock = page.importHtml && page.importCode ? <Code html={page.importHtml} code={page.importCode} label="Import" /> : null;
   const tabsRef = useRef<HTMLDivElement>(null);
+  // The tab strip (inside Tabs) fades at the edge where more tabs are (a phone cuts the row)
+  const tabStrip = useMemo(() => ({ get current() { return tabsRef.current?.querySelector<HTMLElement>('.ds-tabs') ?? null; } }), []);
+  useScrollEdges(tabStrip as RefObject<HTMLElement | null>);
   const choose = (id: string) => {
     setTab(id as TabId);
     if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);

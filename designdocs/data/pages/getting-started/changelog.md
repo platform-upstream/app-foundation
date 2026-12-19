@@ -11,6 +11,16 @@ page lists the releases that changed it under "Changes".
 Releases follow SemVer: a minor release adds and fixes without breaking, a major one breaks and
 says how to move. Apps pin a release in `go.mod` and sync with `go tool frontend-registry sync`.
 
+## v1.44.0
+
+### Badge tone, More tile labels whole
+
+- Nothing to do in most apps; run `go tool frontend-registry sync` after the pin bump. Check a `badge.dot` that means an error or a warning (see the first point).
+- `TabBar` (`items[].badge`, `more.badge`), `MoreSheet` (`tiles[].badge`) and `HeadButton` (`badge`) take one badge type, `ShellBadge`: `{ count, label, dot?, tone? }` with `tone: 'accent' | 'danger'`. A dot without `tone` is now **accent** (the brand's mark colour, `--ds-color-indicator`; was red): the dot means new or unread. A dot for an error, a warning or something overdue sets `tone: 'danger'` to stay red. A count without `tone` stays red as before; `tone: 'accent'` draws it in the app colour with the on-accent ink. `HeadButton` badges may now be dots too.
+- New component tokens: `--ds-badge-dot` (`--ds-color-indicator`), `--ds-badge-accent-bg` (`--ds-color-accent`), `--ds-badge-accent-ink` (`--ds-color-text-on-accent`). The accent dot measured 3.64:1 (Omni light) to 8.12:1 against the docked bar, the capsule and the sheet in every lab brand, light and dark.
+- In the docked bar a dot sits beside the icon's top end like a count (2 px clear of the icon), no longer on its corner.
+- `MoreSheet` tile labels never break inside a word (no `hyphens: auto`, no `break-word`; `text-wrap: balance`, whole words on up to two lines). When a word is wider than its tile, every label of the grid takes `--ds-tile-label-fit` (12 px, new token with `--ds-tile-label-fit-leading`); if it still does not fit, the grid drops a column, down to two (`data-fit`, `data-fit-columns` on `.ds-tiles`, set by `MoreSheet`; over a `columns` prop too). Short labels keep four columns at 14 px. Keep tile labels short ("Einstellungen", "Mitteilungen"): "Benachrichtigungen" costs a column on a phone. The phone audit accepts the 12 px labels (`ds-small-text`) and now judges tile labels by `ds-label-break`.
+
 ## v1.42.0
 
 ### Sheet exit, docs of every prop, small look fixes

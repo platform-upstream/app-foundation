@@ -273,6 +273,10 @@
     --nav-badge-size: var(--ds-badge-size); --nav-badge-top: calc(-1 * var(--ds-space-4)); --nav-badge-overlap: var(--ds-badge-overlap); --nav-badge-font-size: var(--ds-type-12);
     border-radius: var(--ds-radius-full); background: var(--ds-badge-bg); color: var(--ds-badge-ink); font-family: var(--ds-font-numeric); font-weight: var(--ds-weight-semibold); letter-spacing: var(--ds-tracking-none); box-shadow: 0 0 0 var(--ds-badge-ring) var(--ds-glass-tint);
   }
+  /* Its tone (ShellBadge): accent for new or unread (a dot by default) in the app colour, danger
+     (the red above; a count by default) for errors and warnings */
+  :is(.ds-tab, .ds-tile, .ds-headbtn) .nav-badge[data-tone='accent'] { background: var(--ds-badge-accent-bg); color: var(--ds-badge-accent-ink); }
+  :is(.ds-tab, .ds-tile, .ds-headbtn) .nav-badge[data-tone='accent'][data-dot] { background: var(--ds-badge-dot); }
   /* An inline badge (in a row or a heading), not at an icon */
   .ds-badge { display: inline-flex; align-items: center; justify-content: center; min-width: var(--ds-badge-size); height: var(--ds-badge-size); padding: var(--ds-space-0) var(--ds-size-5); font-size: var(--ds-type-12); line-height: var(--ds-leading-none); font-variant-numeric: tabular-nums; box-shadow: none; }
   .ds-badge--accent { background: var(--ds-color-accent); color: var(--ds-color-text-on-accent); }
@@ -320,6 +324,8 @@
   }
   .ds-dock[data-style='docked'] .ds-tab { transition: color var(--ds-duration-fast) var(--ds-ease-standard); }
   .ds-dock[data-style='docked'] .nav-badge { --nav-badge-overlap: var(--ds-tab-docked-badge-overlap); box-shadow: 0 0 0 var(--ds-badge-ring) var(--ds-tabbar-docked-bg); }
+  /* A dot there too: beside the icon's top end like a count, never on its stroke */
+  .ds-dock[data-style='docked'] .nav-badge[data-dot] { inset-inline-start: calc(100% - var(--nav-badge-overlap)); }
   /* A count at the icon (a cart's "2"): a neutral pill where a badge sits, beside the glyph's top
      end, so it never covers a stroke */
   .ds-tab__count { position: absolute; top: calc(-1 * var(--ds-space-4)); inset-inline-start: calc(100% - var(--ds-tab-docked-badge-overlap)); display: grid; place-items: center; min-width: var(--ds-badge-size); height: var(--ds-badge-size); padding: var(--ds-space-0) var(--ds-size-5); border-radius: var(--ds-radius-full); background: var(--ds-color-bg-fill); color: var(--ds-color-text); font-family: var(--ds-font-numeric); font-size: var(--ds-type-12); font-weight: var(--ds-weight-semibold); line-height: var(--ds-leading-none); font-variant-numeric: tabular-nums; }
@@ -392,8 +398,13 @@
   .ds-tile[aria-current] { color: var(--ds-color-text-accent); }
   .ds-tile__glyph { position: relative; display: grid; place-items: center; }
   .ds-tile__glyph > .ds-i { width: var(--ds-tile-glyph); height: var(--ds-tile-glyph); stroke-width: var(--ds-stroke-thin); }
-  .ds-tile__label { display: -webkit-box; max-width: 100%; overflow: hidden; padding: var(--ds-space-0) var(--ds-space-2); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); font-weight: var(--ds-weight-medium); text-align: center; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; -webkit-box-orient: vertical; -webkit-line-clamp: var(--ds-tile-label-lines); }
+  .ds-tile__label { display: -webkit-box; max-width: 100%; overflow: hidden; padding: var(--ds-space-0) var(--ds-space-2); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); font-weight: var(--ds-weight-medium); text-align: center; text-wrap: balance; hyphens: manual; -webkit-hyphens: manual; overflow-wrap: normal; word-break: normal; -webkit-box-orient: vertical; -webkit-line-clamp: var(--ds-tile-label-lines); }
   @media (width < 360px) { .ds-tiles { --ds-tiles-columns: 3; } }
+  /* A word never breaks (MoreSheet fits the grid): too wide a word makes every label small, then
+     the grid drops a column (over a columns prop too) */
+  .ds-tiles[data-fit] .ds-tile__label { font-size: var(--ds-tile-label-fit); line-height: var(--ds-tile-label-fit-leading); }
+  .ds-tiles[data-fit-columns='3'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ds-tiles[data-fit-columns='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* Five tabs on a 320 phone: the capsule comes closer to the sides so labels keep their room. */
   @media (width < 360px) { .ds-dock { --ds-float-x: var(--ds-space-8); } }
   @media (prefers-reduced-motion: no-preference) {

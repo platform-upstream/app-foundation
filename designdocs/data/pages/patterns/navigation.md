@@ -15,7 +15,9 @@ sidebar (or a top bar, `--brand-nav: top`) from 900.
 - Docked by default: opaque, full width, a hairline on top, 56 px plus the home indicator. The
   chosen tab has a mark on top that slides to the next tab and a bold label that moves nothing.
 - One main action may be an accent tab (`TabItem.accent`, Paper's "Scannen").
-- Badges are red pills for new items; counts are neutral pills.
+- A badge at a tab: a dot for "new here" in the app colour (`badge.dot`, tone `accent` by
+  default), a count as a red pill; `tone: 'danger'` makes a dot red for an error or a warning,
+  `tone: 'accent'` a count in the app colour. A count inside the icon (`iconCount`) is a neutral pill.
 - A tap on the active tab goes back to the list's root or scrolls to the top (`onReselect`).
 
 ## Sidebar (from 900)

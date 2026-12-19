@@ -498,8 +498,9 @@ export interface HeadButtonProps {
   href?: string;
   /** A toggle's state (aria-pressed); buttons only. */
   pressed?: boolean;
-  /** A count on the icon (count, and its words for a screen reader). */
-  badge?: { count: number; label: string };
+  /** A count or dot on the icon, with its words for a screen reader (ShellBadge: a dot is accent,
+   *  a count red unless `tone` says otherwise). */
+  badge?: ShellBadge;
   /** The router's link component for the links here (default a plain <a>). */
   link?: LinkComponent;
 }
@@ -509,7 +510,7 @@ export function HeadButton({ label, icon, children, onClick, href, pressed, badg
   const inner = (
     <span className="nav-badge-anchor">
       {children ?? renderIcon(icon)}
-      {badge && <NavBadge count={badge.count} label={badge.label} />}
+      <ShellNavBadge badge={badge} />
     </span>
   );
   if (href != null) {
@@ -520,6 +521,34 @@ export function HeadButton({ label, icon, children, onClick, href, pressed, badg
   return <button type="button" className="ds-headbtn" aria-label={label} aria-pressed={pressed} onClick={onClick}>{inner}</button>;
 }
 
+// ================================================================ Badge at a nav icon
+
+/**
+ * A badge at a tab's, a More tile's or a head button's icon: a count or a dot. `tone` says what it
+ * means: `accent` (the app colour; new or unread, nothing wrong) or `danger` (red; an error, a
+ * warning, something overdue). Default: a dot is `accent`, a count `danger` (the red pill as on iOS).
+ */
+export interface ShellBadge {
+  /** How many; nothing is shown at 0. A dot shows no number but needs a count above 0. */
+  count: number;
+  /** The spoken text, the app's words ("3 neue Belege"). */
+  label: string;
+  /** A small dot without the number ("look here"); `label` still says what is new. */
+  dot?: boolean;
+  /** accent (new, unread; default for a dot) or danger (errors and warnings; default for a count). */
+  tone?: 'accent' | 'danger';
+}
+
+/** The tone a badge is drawn in: its own, else accent for a dot and danger for a count. */
+function shellBadgeTone(badge: Pick<ShellBadge, 'dot' | 'tone'>): 'accent' | 'danger' {
+  return badge.tone ?? (badge.dot ? 'accent' : 'danger');
+}
+
+function ShellNavBadge({ badge }: { badge?: ShellBadge }) {
+  if (!badge) return null;
+  return <NavBadge count={badge.count} label={badge.label} dot={badge.dot} tone={shellBadgeTone(badge)} />;
+}
+
 // ================================================================ Tab bar (capsule or docked)
 
 export interface TabItem {
@@ -528,7 +557,9 @@ export interface TabItem {
   icon: IconLike;
   href?: string;
   onClick?: () => void;
-  badge?: { count: number; label: string; dot?: boolean };
+  /** A count or dot on the icon (ShellBadge): a dot is accent (new, unread), a count red; `tone`
+   *  sets it ('danger' for an error or a warning). */
+  badge?: ShellBadge;
   /** A count inside the icon instead of a badge (a cart's "0"); `label` is its spoken text. */
   iconCount?: { count: number; label: string };
   /** Optional: one main action as a filled field in the app colour. */
@@ -580,8 +611,9 @@ export interface TabBarProps {
   /** The id of the active tab; null (or an id no tab has) when a page under More is open: the More
    *  tab is then marked active (or say so with `more.active`). */
   current: string | null;
-  /** The More tab (opens MoreSheet); leave out when More opens from the avatar. */
-  more?: { label: string; icon?: IconLike; onClick: () => void; active?: boolean; badge?: { count: number; label: string; dot?: boolean } };
+  /** The More tab (opens MoreSheet); leave out when More opens from the avatar. `badge` sums up
+   *  what is new under More (ShellBadge: a dot is accent, a count red unless `tone` is set). */
+  more?: { label: string; icon?: IconLike; onClick: () => void; active?: boolean; badge?: ShellBadge };
   /** A tap on the tab that is already active (scroll to top, back to the list root). */
   onReselect?: (id: string) => void;
   /** docked (opaque, full width, a mark over the active icon; the standard) or capsule (floating
@@ -615,7 +647,7 @@ export function TabBar({ label, items, current, more, onReselect, variant, link,
       <>
         <span className="ds-tab__icon nav-badge-anchor">
           {renderIcon(t.icon)}
-          {t.badge && <NavBadge count={t.badge.count} label={t.badge.label} dot={t.badge.dot} />}
+          <ShellNavBadge badge={t.badge} />
           {t.iconCount && <span className="ds-tab__count" aria-hidden="true">{t.iconCount.count}</span>}
         </span>
         <span className="ds-tab__label" data-label={t.label}>{t.label}</span>
@@ -646,7 +678,7 @@ export function TabBar({ label, items, current, more, onReselect, variant, link,
           <button type="button" className="ds-tab ds-tab--more" data-active={moreActive ? '' : undefined} aria-current={moreActive ? 'page' : undefined} aria-haspopup="dialog" onClick={more.onClick}>
             <span className="ds-tab__icon nav-badge-anchor">
               {renderIcon(more.icon ?? 'grid')}
-              {more.badge && <NavBadge count={more.badge.count} label={more.badge.label} dot={more.badge.dot} />}
+              <ShellNavBadge badge={more.badge} />
             </span>
             <span className="ds-tab__label" data-label={more.label}>{more.label}</span>
           </button>
@@ -664,7 +696,9 @@ export interface MoreTile {
   icon: IconLike;
   href?: string;
   onClick?: () => void;
-  badge?: { count: number; label: string; dot?: boolean };
+  /** A count or dot on the glyph (ShellBadge): a dot is accent (new, unread), a count red; `tone`
+   *  sets it ('danger' for an error or a warning). */
+  badge?: ShellBadge;
   current?: boolean;
 }
 
@@ -692,19 +726,76 @@ export interface MoreSheetProps {
   link?: LinkComponent;
 }
 
+/**
+ * Tile labels never break inside a word (no hyphen, no torn "Einstellunge-n"): when a label's
+ * longest word is wider than its tile, the grid's labels step down to the small size (data-fit,
+ * all tiles alike), and if a word is still too wide, the grid drops a column (data-fit-columns, down
+ * to 2). Run again on a resize (rotation, text size) and once the fonts have loaded.
+ */
+function fitTileLabels(list: HTMLElement): void {
+  list.removeAttribute('data-fit');
+  list.removeAttribute('data-fit-columns');
+  const labels = [...list.querySelectorAll<HTMLElement>('.ds-tile__label')];
+  if (!labels.length || list.clientWidth === 0) return;
+  const fits = () => labels.every((label) => {
+    const tile = label.parentElement;
+    const text = label.firstChild;
+    if (!tile || !text || text.nodeType !== Node.TEXT_NODE) return true;
+    const cs = getComputedStyle(label);
+    const room = tile.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const range = document.createRange();
+    const value = text.textContent ?? '';
+    for (const m of value.matchAll(/\S+/g)) {
+      range.setStart(text, m.index);
+      range.setEnd(text, m.index + m[0].length);
+      if (range.getBoundingClientRect().width > room + 0.5) return false;
+    }
+    return true;
+  });
+  if (fits()) return;
+  list.setAttribute('data-fit', '');
+  if (fits()) return;
+  for (let n = getComputedStyle(list).gridTemplateColumns.split(' ').length - 1; n >= 2; n--) {
+    list.setAttribute('data-fit-columns', String(n));
+    if (fits()) return;
+  }
+}
+
 export function MoreSheet({ open, onClose, title, closeLabel, tiles, top, extra, children, columns, tall = true, link }: MoreSheetProps) {
   const style = columns ? ({ '--ds-tiles-columns': columns } as CSSProperties) : undefined;
+  // The tile grid, fitted to its labels' longest words (fitTileLabels): on mount, on a resize,
+  // after the fonts, and when the tiles change
+  const [list, setList] = useState<HTMLUListElement | null>(null);
+  const labelKey = tiles.map((t) => t.label).join('\n');
+  useLayoutEffect(() => {
+    if (!list) return undefined;
+    fitTileLabels(list);
+    let width = list.clientWidth;
+    const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
+      // Only a change of the grid's width refits (fitting changes the height, not the width)
+      if (list.clientWidth === width) return;
+      width = list.clientWidth;
+      fitTileLabels(list);
+    });
+    resize?.observe(list);
+    const fonts = onFontsLoaded(() => fitTileLabels(list));
+    // A web font still loading at the first fit (WebKit may not report it by loadingdone): once
+    // more when they are ready, read after the commit's frame (fonts.ready lays out, F157)
+    let alive = true;
+    const frame = requestAnimationFrame(() => { void document.fonts?.ready.then(() => { if (alive) fitTileLabels(list); }); });
+    return () => { alive = false; cancelAnimationFrame(frame); resize?.disconnect(); fonts(); };
+  }, [list, labelKey, columns]);
   return (
     <Sheet open={open} onClose={onClose} title={title} closeLabel={closeLabel} tall={tall}>
       {top != null && <div className="ds-sheet__top">{top}</div>}
       {tiles.length > 0 && (
-        <ul className="ds-tiles" style={style}>
+        <ul ref={setList} className="ds-tiles" style={style}>
           {tiles.map((t) => {
             const inner = (
               <>
                 <span className="ds-tile__glyph nav-badge-anchor">
                   {renderIcon(t.icon)}
-                  {t.badge && <NavBadge count={t.badge.count} label={t.badge.label} dot={t.badge.dot} />}
+                  <ShellNavBadge badge={t.badge} />
                 </span>
                 <span className="ds-tile__label" lang="de">{t.label}</span>
               </>

@@ -2011,6 +2011,45 @@
           "hex": "#d01a33"
         },
         "$type": "color"
+      },
+      "accent-bg": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9412,
+            0.698,
+            0.2275
+          ],
+          "alpha": 1,
+          "hex": "#f0b23a"
+        },
+        "$type": "color"
+      },
+      "accent-ink": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1176,
+            0.098,
+            0.0824
+          ],
+          "alpha": 1,
+          "hex": "#1e1915"
+        },
+        "$type": "color"
+      },
+      "dot": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9412,
+            0.698,
+            0.2275
+          ],
+          "alpha": 1,
+          "hex": "#f0b23a"
+        },
+        "$type": "color"
       }
     },
     "content": {

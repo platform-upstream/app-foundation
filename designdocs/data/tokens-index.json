@@ -24525,6 +24525,218 @@
       }
     },
     {
+      "name": "--ds-badge-accent-bg",
+      "path": [
+        "ds",
+        "badge",
+        "accent-bg"
+      ],
+      "level": 3,
+      "type": "color",
+      "description": "tone accent (new, unread): a count in the app colour",
+      "raw": "var(--ds-color-accent)",
+      "light": "#1f4fc1",
+      "dark": "#1f4fc1",
+      "brands": {
+        "finance": {
+          "light": "#1f6feb",
+          "dark": "#1f6feb"
+        },
+        "paper": {
+          "light": "#d9381e",
+          "dark": "#d9381e"
+        },
+        "omni": {
+          "light": "#e9a114",
+          "dark": "#f0b23a"
+        },
+        "acme": {
+          "light": "#0f7b6c",
+          "dark": "#0f7b6c"
+        }
+      },
+      "contrast": {
+        "light": {
+          "text": 2.59
+        },
+        "dark": {
+          "text": 6.42
+        },
+        "finance:light": {
+          "text": 3.98
+        },
+        "finance:dark": {
+          "text": 4.17
+        },
+        "paper:light": {
+          "text": 3.98
+        },
+        "paper:dark": {
+          "text": 4.17
+        },
+        "omni:light": {
+          "text": 7.94
+        },
+        "omni:dark": {
+          "text": 1.58
+        },
+        "acme:light": {
+          "text": 3.57
+        },
+        "acme:dark": {
+          "text": 4.65
+        }
+      }
+    },
+    {
+      "name": "--ds-badge-accent-ink",
+      "path": [
+        "ds",
+        "badge",
+        "accent-ink"
+      ],
+      "level": 3,
+      "type": "color",
+      "description": "",
+      "raw": "var(--ds-color-text-on-accent)",
+      "light": "#ffffff",
+      "dark": "#ffffff",
+      "brands": {
+        "finance": {
+          "light": "#ffffff",
+          "dark": "#ffffff"
+        },
+        "paper": {
+          "light": "#ffffff",
+          "dark": "#ffffff"
+        },
+        "omni": {
+          "light": "#1e1915",
+          "dark": "#1e1915"
+        },
+        "acme": {
+          "light": "#ffffff",
+          "dark": "#ffffff"
+        }
+      },
+      "contrast": {
+        "light": {
+          "page": 1.11,
+          "surface": 1
+        },
+        "dark": {
+          "page": 19.56,
+          "surface": 16.82
+        },
+        "finance:light": {
+          "page": 1.11,
+          "surface": 1
+        },
+        "finance:dark": {
+          "page": 19.56,
+          "surface": 16.82
+        },
+        "paper:light": {
+          "page": 1.13,
+          "surface": 1
+        },
+        "paper:dark": {
+          "page": 19.56,
+          "surface": 16.82
+        },
+        "omni:light": {
+          "page": 15.2,
+          "surface": 17.43
+        },
+        "omni:dark": {
+          "page": 1.11,
+          "surface": 1.34
+        },
+        "acme:light": {
+          "page": 1.11,
+          "surface": 1
+        },
+        "acme:dark": {
+          "page": 19.56,
+          "surface": 16.82
+        }
+      }
+    },
+    {
+      "name": "--ds-badge-dot",
+      "path": [
+        "ds",
+        "badge",
+        "dot"
+      ],
+      "level": 3,
+      "type": "color",
+      "description": "tone accent as a dot (the default dot): the mark colour, 3:1 on the bars and the sheet",
+      "raw": "var(--ds-color-indicator)",
+      "light": "#1f4fc1",
+      "dark": "#5f86d7",
+      "brands": {
+        "finance": {
+          "light": "#1f6feb",
+          "dark": "#679df5"
+        },
+        "paper": {
+          "light": "#d9381e",
+          "dark": "#f0553b"
+        },
+        "omni": {
+          "light": "#b47b00",
+          "dark": "#f0b23a"
+        },
+        "acme": {
+          "light": "#0f7b6c",
+          "dark": "#2fb8a4"
+        }
+      },
+      "contrast": {
+        "light": {
+          "page": 6.42,
+          "surface": 7.13
+        },
+        "dark": {
+          "page": 5.5,
+          "surface": 4.73
+        },
+        "finance:light": {
+          "page": 4.18,
+          "surface": 4.63
+        },
+        "finance:dark": {
+          "page": 7.21,
+          "surface": 6.2
+        },
+        "paper:light": {
+          "page": 4.1,
+          "surface": 4.63
+        },
+        "paper:dark": {
+          "page": 5.65,
+          "surface": 4.86
+        },
+        "omni:light": {
+          "page": 3.17,
+          "surface": 3.64
+        },
+        "omni:dark": {
+          "page": 8.35,
+          "surface": 6.91
+        },
+        "acme:light": {
+          "page": 4.65,
+          "surface": 5.16
+        },
+        "acme:dark": {
+          "page": 7.93,
+          "surface": 6.82
+        }
+      }
+    },
+    {
       "name": "--ds-badge-ring",
       "path": [
         "ds",
@@ -24775,6 +24987,34 @@
       "raw": "2",
       "light": "2",
       "dark": "2"
+    },
+    {
+      "name": "--ds-tile-label-fit",
+      "path": [
+        "ds",
+        "tile",
+        "label-fit"
+      ],
+      "level": 3,
+      "type": "dimension",
+      "description": "all tile labels when one word is too wide at 14 (a word never breaks)",
+      "raw": "var(--ds-type-12)",
+      "light": "calc(12px * 1)",
+      "dark": "calc(12px * 1)"
+    },
+    {
+      "name": "--ds-tile-label-fit-leading",
+      "path": [
+        "ds",
+        "tile",
+        "label-fit-leading"
+      ],
+      "level": 3,
+      "type": "dimension",
+      "description": "",
+      "raw": "var(--ds-leading-12)",
+      "light": "calc(16px * 1)",
+      "dark": "calc(16px * 1)"
     },
     {
       "name": "--ds-tiles-columns",

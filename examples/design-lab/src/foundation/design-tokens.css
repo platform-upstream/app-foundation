@@ -905,6 +905,9 @@
     --ds-badge-size: var(--ds-size-18);
     --ds-badge-bg: var(--ds-color-badge);         /* the count pill at an icon: red like iOS; a brand with a light core may take its accent */
     --ds-badge-ink: var(--ds-color-text-on-color); /* its digits; with an accent pill var(--ds-color-text-on-accent) */
+    --ds-badge-accent-bg: var(--ds-color-accent);  /* tone accent (new, unread): a count in the app colour */
+    --ds-badge-accent-ink: var(--ds-color-text-on-accent);
+    --ds-badge-dot: var(--ds-color-indicator);     /* tone accent as a dot (the default dot): the mark colour, 3:1 on the bars and the sheet */
     --ds-badge-ring: var(--ds-border-2);
     --ds-badge-overlap: var(--ds-size-10);
     --ds-progress-height: var(--ds-size-6);
@@ -923,6 +926,8 @@
     --ds-tile-min: var(--ds-size-92);
     --ds-tile-glyph: var(--ds-icon-xl);
     --ds-tile-label-lines: 2;
+    --ds-tile-label-fit: var(--ds-type-12);          /* all tile labels when one word is too wide at 14 (a word never breaks) */
+    --ds-tile-label-fit-leading: var(--ds-leading-12);
     --ds-tiles-columns: 4;
     --ds-handle-width: var(--ds-size-36);
     --ds-handle-height: var(--ds-size-5);

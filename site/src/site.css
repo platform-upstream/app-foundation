@@ -1453,14 +1453,13 @@ html.docs-frame-doc::-webkit-scrollbar { display: none; }
    sidebar and the first figures readable), not the whole 1440 px screen squeezed into the tile */
 .docs-tile__desk .docs-shot img { inline-size: calc(1440px * 0.64); max-inline-size: none; block-size: auto; }
 /* Overview targets at 44 px on a phone and a tablet (and wherever the pointer is a finger): the
-   group chips and the filter field; the breadcrumb link's own box reaches 44 px without moving
-   the line */
+   group chips and the filter field (the breadcrumb link reaches 44 px with its coarse-pointer rule
+   above) */
 @media (max-width: 899px), (pointer: coarse) {
   .docs-jump { min-block-size: 44px; }
   .docs-section__tools .ds-search { --ds-search-height: 44px; }
   .docs-section__tools .ds-search input { min-block-size: 44px; }
 }
-.docs-crumbs a { display: inline-block; padding-block: 11px; margin-block: -11px; }
 /* The icon wall: its caption and its link both centred under the grid */
 .docs-iconwall .docs-home__more { display: flex; justify-content: center; margin-block-start: var(--ds-space-4); }
 /* The agent links as a 2 × 2 grid wherever two fit side by side, so none is left alone on a line */
@@ -1475,3 +1474,9 @@ html.docs-frame-doc::-webkit-scrollbar { display: none; }
 /* A preview shows once it is fitted (thumbfit.ts sets data-fit), so its content never jumps from
    the prerendered size to the fitted one; without scripts the prerendered one stays */
 @media (scripting: enabled) { .docs-thumb:not([data-fit]) { visibility: hidden; } }
+/* The menu's search field stays one line at 320 (the placeholder ends with an ellipsis) */
+.docs-menu-search > span { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The component tab strip fades where more tabs are (DocPage marks the edges) */
+.docs-tabs .ds-tabs[data-more-end] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
+.docs-tabs .ds-tabs[data-more-start] { -webkit-mask-image: linear-gradient(to right, transparent, #000 28px); mask-image: linear-gradient(to right, transparent, #000 28px); }
+.docs-tabs .ds-tabs[data-more-start][data-more-end] { -webkit-mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 40px), transparent); }

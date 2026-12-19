@@ -47,6 +47,14 @@ import { PageProvider, PageTopBar, PageHead, PageFooter, TabBar, Sidebar, Sideba
 - `PageProvider` lets each page render its own head and foot: `PageHead` tells `PageTopBar` its title, `back` and whether the large title has scrolled away; `PageFooter` puts the page's `ActionBar` into the shell's footer slot only while the page is shown. Handlers stay in the page.
 - Without `PageProvider` the shell renders `TopBar` itself with `collapsed` from `useLargeTitle()`, and the page renders `LargeTitle ref={titleRef}`.
 - `TopBar mode="bar"` is for a detail page or a sub-page with `back` (the bar always shows, `titleFollows` brings the title in once the hero has scrolled away); `mode="large"` hides the bar until the large title collapses. `back.phoneOnly` hides Back from 900, where the sidebar is the way back.
+- A badge at a tab, a More tile or a head button (`badge`, type `ShellBadge`) is a count or a
+  dot with its spoken `label`. Its `tone` says what it means: `accent` (the app colour) for new or
+  unread, `danger` (red) for errors, warnings and overdue items. Without `tone` a dot is accent
+  and a count red, as before: `{ count: 1, label: 'Neue Belege', dot: true }` is an accent dot,
+  `{ count: 1, label: 'Sync fehlgeschlagen', dot: true, tone: 'danger' }` a red one.
+- `MoreSheet` tile labels never break inside a word: a word wider than its tile makes every
+  label 12 px, and if it still does not fit, the grid drops a column (down to two). Short labels
+  keep four columns at 14 px.
 - With `--brand-nav: top` the same `Sidebar` renders as a bar over the content from 900; give it the main destinations only and the profile in `foot`.
 
 ## When to use
@@ -75,6 +83,8 @@ import { PageProvider, PageTopBar, PageHead, PageFooter, TabBar, Sidebar, Sideba
 - MUST `shell.viewport` `index.html` has `viewport-fit=cover` in the viewport meta, so the bars reach under the home indicator.
 - SHOULD `shell.tabs-few` Three to five tabs, More included; the rest goes in the `MoreSheet`. On a desktop every destination is a sidebar entry, no More.
 - SHOULD `shell.page-head` Apps whose routes draw their own title use `PageProvider` with `PageTopBar` and `PageHead`, not a title kept in the shell.
+- SHOULD `shell.badge-tone` A badge for new or unread items keeps the accent dot (the default) or a count; red (`tone: 'danger'`, a count's default) is for errors, warnings and overdue items.
+- SHOULD `shell.tile-labels` More tile labels are one or two short words ("Einstellungen", not "Benachrichtigungen"): a word wider than its tile shrinks every label and may cost a column.
 - SHOULD `shell.dot` A "look here" mark on a sidebar entry is `dot` (with a spoken label), not a dot drawn into the icon; a number is `count`.
 - NEVER `shell.logo-link` `Logo` is no link and no button.
 - NEVER `shell.both-kinds` The page head holds round head buttons (phone) or text buttons (desktop), never both.

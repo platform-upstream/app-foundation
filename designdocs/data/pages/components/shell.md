@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/shell/
 
-Status: Stable · since v1.23.0 · last changed v1.33.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.44.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { TopBar, PageTopBar, LargeTitle, PageHead, PageProvider, PageFooter, Logo, HeadButton, TabBar, MoreSheet, Sidebar, SidebarProfile } from './foundation/DesignShell.js';
@@ -68,6 +68,14 @@ import { PageProvider, PageTopBar, PageHead, PageFooter, TabBar, Sidebar, Sideba
 - `PageProvider` lets each page render its own head and foot: `PageHead` tells `PageTopBar` its title, `back` and whether the large title has scrolled away; `PageFooter` puts the page's `ActionBar` into the shell's footer slot only while the page is shown. Handlers stay in the page.
 - Without `PageProvider` the shell renders `TopBar` itself with `collapsed` from `useLargeTitle()`, and the page renders `LargeTitle ref={titleRef}`.
 - `TopBar mode="bar"` is for a detail page or a sub-page with `back` (the bar always shows, `titleFollows` brings the title in once the hero has scrolled away); `mode="large"` hides the bar until the large title collapses. `back.phoneOnly` hides Back from 900, where the sidebar is the way back.
+- A badge at a tab, a More tile or a head button (`badge`, type `ShellBadge`) is a count or a
+  dot with its spoken `label`. Its `tone` says what it means: `accent` (the app colour) for new or
+  unread, `danger` (red) for errors, warnings and overdue items. Without `tone` a dot is accent
+  and a count red, as before: `{ count: 1, label: 'Neue Belege', dot: true }` is an accent dot,
+  `{ count: 1, label: 'Sync fehlgeschlagen', dot: true, tone: 'danger' }` a red one.
+- `MoreSheet` tile labels never break inside a word: a word wider than its tile makes every
+  label 12 px, and if it still does not fit, the grid drops a column (down to two). Short labels
+  keep four columns at 14 px.
 - With `--brand-nav: top` the same `Sidebar` renders as a bar over the content from 900; give it the main destinations only and the profile in `foot`.
 
 ## When to use
@@ -82,7 +90,7 @@ import { PageProvider, PageTopBar, PageHead, PageFooter, TabBar, Sidebar, Sideba
 - A detail's own head with over-line, tags and actions: `Hero`.
 - A logo that links home: the way home is the first tab or sidebar entry; `Logo` is decoration.
 
-**Example: TabBar with a More tab.** The docked bar: a mark slides over the chosen tab, its label turns bold without moving a neighbour. A badge counts new items; More opens the MoreSheet.
+**Example: TabBar with a More tab.** The docked bar: a mark slides over the chosen tab, its label turns bold without moving a neighbour. A badge counts new items, a dot in the app colour marks something new; More opens the MoreSheet.
 
 ```tsx
 import { useState } from 'react';
@@ -93,14 +101,14 @@ export default function Example() {
   const items: TabItem[] = [
     { id: 'heute', label: 'Heute', icon: 'house', onClick: () => setCurrent('heute') },
     { id: 'eingang', label: 'Eingang', icon: 'inbox', badge: { count: 3, label: '3 neu' }, onClick: () => setCurrent('eingang') },
-    { id: 'mappen', label: 'Mappen', icon: 'folder', onClick: () => setCurrent('mappen') },
+    { id: 'mappen', label: 'Mappen', icon: 'folder', badge: { count: 1, label: 'Neue Mappe', dot: true }, onClick: () => setCurrent('mappen') },
     { id: 'suche', label: 'Suche', icon: 'search', onClick: () => setCurrent('suche') },
   ];
   return <TabBar label="Navigation" variant="docked" items={items} current={current} more={{ label: 'Mehr', onClick: () => setCurrent('mehr') }} />;
 }
 ```
 
-**Example: MoreSheet with tiles.** The destinations that have no tab, as tiles (four a row), the profile row on top and app sections under them. A tap on a tile closes the sheet.
+**Example: MoreSheet with tiles.** The destinations that have no tab, as tiles (four a row), the profile row on top and app sections under them. A dot marks something new (app colour) or a fault (tone danger, red); a label never breaks inside a word. A tap on a tile closes the sheet.
 
 ```tsx
 import { useState } from 'react';
@@ -114,8 +122,8 @@ export default function Example() {
     { id: 'vertraege', label: 'Verträge', icon: 'fileCheck' },
     { id: 'belege', label: 'Belege', icon: 'receipt', badge: { count: 2, label: '2 neu' } },
     { id: 'kalender', label: 'Kalender', icon: 'calendar' },
-    { id: 'archiv', label: 'Archiv', icon: 'archive' },
-    { id: 'einstellungen', label: 'Einstellungen', icon: 'settings' },
+    { id: 'archiv', label: 'Archiv', icon: 'archive', badge: { count: 1, label: 'Neu archiviert', dot: true } },
+    { id: 'einstellungen', label: 'Einstellungen', icon: 'settings', badge: { count: 1, label: 'Sync fehlgeschlagen', dot: true, tone: 'danger' as const } },
   ].map((t) => ({ ...t, onClick: () => setPlace(t.label) }));
   return (
     <div className="ds-stack">
@@ -161,6 +169,8 @@ export default function Example() {
 - MUST `shell.viewport` `index.html` has `viewport-fit=cover` in the viewport meta, so the bars reach under the home indicator.
 - SHOULD `shell.tabs-few` Three to five tabs, More included; the rest goes in the `MoreSheet`. On a desktop every destination is a sidebar entry, no More.
 - SHOULD `shell.page-head` Apps whose routes draw their own title use `PageProvider` with `PageTopBar` and `PageHead`, not a title kept in the shell.
+- SHOULD `shell.badge-tone` A badge for new or unread items keeps the accent dot (the default) or a count; red (`tone: 'danger'`, a count's default) is for errors, warnings and overdue items.
+- SHOULD `shell.tile-labels` More tile labels are one or two short words ("Einstellungen", not "Benachrichtigungen"): a word wider than its tile shrinks every label and may cost a column.
 - SHOULD `shell.dot` A "look here" mark on a sidebar entry is `dot` (with a spoken label), not a dot drawn into the icon; a number is `count`.
 - NEVER `shell.logo-link` `Logo` is no link and no button.
 - NEVER `shell.both-kinds` The page head holds round head buttons (phone) or text buttons (desktop), never both.
@@ -344,7 +354,7 @@ German search terms: Kopfknopf, Knopf, oben, Kopfleiste.
 | `onClick` | `() => void` |  | Called on a tap; with `href`, called as the link is followed. |
 | `href` | `string` |  | Makes it a link to this address instead of a button. |
 | `pressed` | `boolean` |  | A toggle's state (aria-pressed); buttons only. |
-| `badge` | `{ count: number; label: string }` |  | A count on the icon (count, and its words for a screen reader). |
+| `badge` | `ShellBadge` |  | A count or dot on the icon, with its words for a screen reader (ShellBadge: a dot is accent, a count red unless `tone` says otherwise). |
 | `link` | `LinkComponent` |  | The router's link component for the links here (default a plain <a>). |
 
 ### TabBar
@@ -356,7 +366,7 @@ German search terms: Tableiste, Navigation, unten, Menü, Reiter, Hauptnavigatio
 | `label` (required) | `string` |  | The nav's accessible name. |
 | `items` (required) | `TabItem[]` |  | The tabs, in this order. |
 | `current` (required) | `string \| null` |  | The id of the active tab; null (or an id no tab has) when a page under More is open: the More tab is then marked active (or say so with `more.active`). |
-| `more` | `{ label: string; icon?: IconLike; onClick: () => void; active?: boolean; badge?: { count: number; label: string; dot?: boolean } }` |  | The More tab (opens MoreSheet); leave out when More opens from the avatar. |
+| `more` | `{ label: string; icon?: IconLike; onClick: () => void; active?: boolean; badge?: ShellBadge }` |  | The More tab (opens MoreSheet); leave out when More opens from the avatar. `badge` sums up what is new under More (ShellBadge: a dot is accent, a count red unless `tone` is set). |
 | `onReselect` | `(id: string) => void` |  | A tap on the tab that is already active (scroll to top, back to the list root). |
 | `variant` | `TabBarStyle` |  | docked (opaque, full width, a mark over the active icon; the standard) or capsule (floating glass, kept for old apps). Without it the tokens decide (--ds-tabbar-style). |
 | `link` | `LinkComponent` |  | The router's link component for the tabs (default a plain <a>). |
@@ -408,9 +418,10 @@ German search terms: Profil, Konto, Person, Abmelden, Seitenleiste.
 
 ## Changes
 
+- v1.44.0: `TabBar` (`items[].badge`, `more.badge`), `MoreSheet` (`tiles[].badge`) and `HeadButton` (`badge`) take one badge type, `ShellBadge`: `{ count, label, dot?, tone? }` with `tone: 'accent' | 'danger'`.
+- v1.44.0: `MoreSheet` tile labels never break inside a word (no `hyphens: auto`, no `break-word`; `text-wrap: balance`, whole words on up to two lines).
 - v1.29.0: `LargeTitle`: while the app loads (before the person's first pointer, key or history input) a head is fitted in its layout effect, before the first paint.
 - v1.26.0: `LargeTitle` fits its title in the frame's animation callbacks instead of the layout effect (still before the first paint, the frame's own layout); a head without logo and buttons reads no layout.
-- v1.25.0: `LargeTitle` fits its title before the first paint; a hidden head (width 0, under Suspense) keeps its fit.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

@@ -1455,6 +1455,32 @@
           "hex": "#d01a33"
         },
         "$type": "color"
+      },
+      "accent-bg": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1216,
+            0.4353,
+            0.9216
+          ],
+          "alpha": 1,
+          "hex": "#1f6feb"
+        },
+        "$type": "color"
+      },
+      "dot": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4039,
+            0.6157,
+            0.9608
+          ],
+          "alpha": 1,
+          "hex": "#679df5"
+        },
+        "$type": "color"
       }
     },
     "nav": {

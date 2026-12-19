@@ -7244,6 +7244,8 @@
         "shell.viewport",
         "shell.tabs-few",
         "shell.page-head",
+        "shell.badge-tone",
+        "shell.tile-labels",
         "shell.dot",
         "shell.logo-link",
         "shell.both-kinds"
@@ -7285,6 +7287,8 @@
         "shell.viewport",
         "shell.tabs-few",
         "shell.page-head",
+        "shell.badge-tone",
+        "shell.tile-labels",
         "shell.dot",
         "shell.logo-link",
         "shell.both-kinds"
@@ -7326,6 +7330,8 @@
         "shell.viewport",
         "shell.tabs-few",
         "shell.page-head",
+        "shell.badge-tone",
+        "shell.tile-labels",
         "shell.dot",
         "shell.logo-link",
         "shell.both-kinds"
@@ -7430,6 +7436,8 @@
         "shell.viewport",
         "shell.tabs-few",
         "shell.page-head",
+        "shell.badge-tone",
+        "shell.tile-labels",
         "shell.dot",
         "shell.logo-link",
         "shell.both-kinds"
@@ -7520,6 +7528,8 @@
         "shell.viewport",
         "shell.tabs-few",
         "shell.page-head",
+        "shell.badge-tone",
+        "shell.tile-labels",
         "shell.dot",
         "shell.logo-link",
         "shell.both-kinds"
@@ -7575,6 +7585,8 @@
         "shell.viewport",
         "shell.tabs-few",
         "shell.page-head",
+        "shell.badge-tone",
+        "shell.tile-labels",
         "shell.dot",
         "shell.logo-link",
         "shell.both-kinds"
@@ -7599,7 +7611,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.23.0",
+      "changed": "v1.44.0",
       "import": "import { HeadButton } from './foundation/DesignShell.js';",
       "source": "frontendregistry/sources/design/DesignShell.tsx",
       "props": [
@@ -7647,10 +7659,10 @@
         },
         {
           "name": "badge",
-          "type": "{ count: number; label: string }",
+          "type": "ShellBadge",
           "required": false,
           "default": null,
-          "description": "A count on the icon (count, and its words for a screen reader)."
+          "description": "A count or dot on the icon, with its words for a screen reader (ShellBadge: a dot is accent, a count red unless `tone` says otherwise)."
         },
         {
           "name": "link",
@@ -7668,6 +7680,8 @@
         "shell.viewport",
         "shell.tabs-few",
         "shell.page-head",
+        "shell.badge-tone",
+        "shell.tile-labels",
         "shell.dot",
         "shell.logo-link",
         "shell.both-kinds"
@@ -7693,7 +7707,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.23.0",
+      "changed": "v1.44.0",
       "import": "import { TabBar } from './foundation/DesignShell.js';",
       "source": "frontendregistry/sources/design/DesignShell.tsx",
       "props": [
@@ -7720,10 +7734,10 @@
         },
         {
           "name": "more",
-          "type": "{ label: string; icon?: IconLike; onClick: () => void; active?: boolean; badge?: { count: number; label: string; dot?: boolean } }",
+          "type": "{ label: string; icon?: IconLike; onClick: () => void; active?: boolean; badge?: ShellBadge }",
           "required": false,
           "default": null,
-          "description": "The More tab (opens MoreSheet); leave out when More opens from the avatar."
+          "description": "The More tab (opens MoreSheet); leave out when More opens from the avatar. `badge` sums up what is new under More (ShellBadge: a dot is accent, a count red unless `tone` is set)."
         },
         {
           "name": "onReselect",
@@ -7762,6 +7776,8 @@
         "shell.viewport",
         "shell.tabs-few",
         "shell.page-head",
+        "shell.badge-tone",
+        "shell.tile-labels",
         "shell.dot",
         "shell.logo-link",
         "shell.both-kinds"
@@ -7786,7 +7802,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.23.0",
+      "changed": "v1.44.0",
       "import": "import { MoreSheet } from './foundation/DesignShell.js';",
       "source": "frontendregistry/sources/design/DesignShell.tsx",
       "props": [
@@ -7876,6 +7892,8 @@
         "shell.viewport",
         "shell.tabs-few",
         "shell.page-head",
+        "shell.badge-tone",
+        "shell.tile-labels",
         "shell.dot",
         "shell.logo-link",
         "shell.both-kinds"
@@ -7954,6 +7972,8 @@
         "shell.viewport",
         "shell.tabs-few",
         "shell.page-head",
+        "shell.badge-tone",
+        "shell.tile-labels",
         "shell.dot",
         "shell.logo-link",
         "shell.both-kinds"
@@ -8019,6 +8039,8 @@
         "shell.viewport",
         "shell.tabs-few",
         "shell.page-head",
+        "shell.badge-tone",
+        "shell.tile-labels",
         "shell.dot",
         "shell.logo-link",
         "shell.both-kinds"
@@ -8111,6 +8133,8 @@
         "shell.viewport",
         "shell.tabs-few",
         "shell.page-head",
+        "shell.badge-tone",
+        "shell.tile-labels",
         "shell.dot",
         "shell.logo-link",
         "shell.both-kinds"

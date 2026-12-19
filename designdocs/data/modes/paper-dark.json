@@ -1507,6 +1507,32 @@
           "hex": "#d01a33"
         },
         "$type": "color"
+      },
+      "accent-bg": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.851,
+            0.2196,
+            0.1176
+          ],
+          "alpha": 1,
+          "hex": "#d9381e"
+        },
+        "$type": "color"
+      },
+      "dot": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9412,
+            0.3333,
+            0.2314
+          ],
+          "alpha": 1,
+          "hex": "#f0553b"
+        },
+        "$type": "color"
       }
     },
     "nav": {

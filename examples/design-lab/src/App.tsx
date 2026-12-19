@@ -40,8 +40,18 @@ const MORE_PLACES = [
   { id: 'senders', label: 'Absender', icon: 'building', dot: { label: 'Neuer Absender', tone: 'accent' } },
   { id: 'contracts', label: 'Verträge & Abos', icon: 'fileCheck', count: 3, countLabel: '3 fällig' },
   { id: 'import', label: 'Daten & Import', icon: 'database', count: 12, countLabel: '12 neue Dateien' },
-  { id: 'retention', label: 'Aufbewahrung', icon: 'shield' },
+  { id: 'retention', label: 'Aufbewahrung', icon: 'shield', dot: { label: 'Frist überschritten', tone: 'warning' } },
 ] as const;
+/** ?tiles=long: long German single words as More tiles; a label never breaks inside a word, the
+ *  grid fits instead (smaller labels, then fewer columns). */
+const LONG_TILES = [
+  { id: 'household', label: 'Haushaltsbuch', icon: 'book' },
+  { id: 'notifications', label: 'Benachrichtigungen', icon: 'bell' },
+  { id: 'preferences', label: 'Einstellungen', icon: 'settings' },
+] as const;
+/** A More place's badge on its tile: its count (red), or its dot (accent, a warning in red). */
+const placeBadge = (p: (typeof MORE_PLACES)[number]): MoreTile['badge'] => ('count' in p ? { count: p.count, label: p.countLabel }
+  : 'dot' in p ? { count: 1, label: p.dot.label, dot: true, tone: p.dot.tone === 'warning' ? 'danger' : 'accent' } : undefined);
 
 /** True once the scroller is past `px` (the detail bar shows its title then). */
 function useScrolledPast(px: number, key: unknown) {
@@ -93,7 +103,9 @@ export function App() {
     id, label: routeTitle(brand, id), icon: routeIcon(brand, id), onClick: () => go(id),
     // Acme shows its count inside the icon (docked bar), the others as a badge.
     iconCount: id === 'list' && brand === 'acme' ? { count: 2, label: '2 heute fällig' } : undefined,
-    badge: id === 'home' && brand === 'paper' ? { count: 8, label: '8 neue' } : id === 'list' && listBadge ? { count: listBadge, label: `${listBadge} ungelesen` } : undefined,
+    badge: id === 'home' && brand === 'paper' ? { count: 8, label: '8 neue' } : id === 'list' && listBadge ? { count: listBadge, label: `${listBadge} ungelesen` }
+      // A dot for "new here" (accent by default)
+      : id === 'kit' ? { count: 1, label: 'Neue Bausteine', dot: true } : undefined,
   }));
   // ?tabaccent=on: the brand's main action as an accent tab in the middle (Paper's Scannen)
   if (lab.v.tabaccent === 'on') tabs.splice(2, 0, { id: 'new', label: NEW_ACTION[brand].label, icon: NEW_ACTION[brand].icon, accent: true, onClick: () => toast(NEW_ACTION[brand].label) });
@@ -102,7 +114,8 @@ export function App() {
     { id: 'sheets', label: 'Sheets', icon: routeIcon(brand, 'sheets'), onClick: () => { setMore(false); go('sheets'); } },
     { id: 'states', label: 'Zustände', icon: routeIcon(brand, 'states'), badge: { count: 2, label: '2 neu' }, onClick: () => { setMore(false); go('states'); } },
     { id: 'kit', label: 'Kit', icon: 'sliders', onClick: () => { setMore(false); go('kit'); } },
-    ...MORE_PLACES.map((p) => ({ id: p.id, label: p.label, icon: p.icon, badge: 'count' in p ? { count: p.count, label: p.countLabel } : undefined, onClick: () => toast(p.label) })),
+    ...MORE_PLACES.map((p) => ({ id: p.id, label: p.label, icon: p.icon, badge: placeBadge(p), onClick: () => toast(p.label) })),
+    ...(lab.v.tiles === 'long' ? LONG_TILES.map((p) => ({ ...p, onClick: () => toast(p.label) })) : []),
   ];
 
   const detailActions = <><Button variant="secondary" icon="share" onClick={() => toast('Geteilt')}>Teilen</Button><Button variant="secondary" onClick={() => toast('Später')}>Später</Button><Button variant="primary" icon="check" onClick={() => toast('Erledigt')}>Erledigt</Button></>;

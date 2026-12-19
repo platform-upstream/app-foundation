@@ -28,12 +28,13 @@ export const VARIANTS = {
   tabaccent: ['off', 'on'],
   vt: ['off', 'page'],
   align: ['center', 'start'],
+  tiles: ['short', 'long'],
 } as const;
 export type VariantKey = keyof typeof VARIANTS;
 export type Variants = { [K in VariantKey]: (typeof VARIANTS)[K][number] };
-/** The attribute on <html> for each switch (omnifilter, tabaccent and vt are the lab's own: Omni's
- *  demo reads the one, the tab bar the other). */
-export const VARIANT_ATTR: Record<Exclude<VariantKey, 'omnifilter' | 'tabaccent' | 'vt'>, { attr: string; value?: (v: string) => string }> = {
+/** The attribute on <html> for each switch (omnifilter, tabaccent, vt and tiles are the lab's own:
+ *  Omni's demo reads the one, the tab bar, the page change and the More sheet the others). */
+export const VARIANT_ATTR: Record<Exclude<VariantKey, 'omnifilter' | 'tabaccent' | 'vt' | 'tiles'>, { attr: string; value?: (v: string) => string }> = {
   shape: { attr: 'data-ds-shape' },
   surface: { attr: 'data-ds-surface' },
   sel: { attr: 'data-ds-sel' },
@@ -52,6 +53,7 @@ export const VARIANT_LABELS: { [K in VariantKey]: { title: string; options: Reco
   tabaccent: { title: 'Akzent-Tab', options: { off: 'Aus', on: 'An' } },
   vt: { title: 'Seitenübergang', options: { off: 'Aus', page: 'Seite' } },
   align: { title: 'Inhalt am Desktop', options: { center: 'Mittig', start: 'An der Sidebar' } },
+  tiles: { title: 'Mehr-Kacheln', options: { short: 'Kurz', long: 'Lange Wörter' } },
 };
 
 export const BRAND_NAMES: Record<BrandId, string> = { paper: 'Paper', finance: 'Finance', omni: 'Omni', acme: 'Acme' };

@@ -406,6 +406,34 @@
         "$type": "color"
       }
     },
+    "badge": {
+      "accent-bg": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1216,
+            0.4353,
+            0.9216
+          ],
+          "alpha": 1,
+          "hex": "#1f6feb"
+        },
+        "$type": "color"
+      },
+      "dot": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1216,
+            0.4353,
+            0.9216
+          ],
+          "alpha": 1,
+          "hex": "#1f6feb"
+        },
+        "$type": "color"
+      }
+    },
     "nav": {
       "active-bg": {
         "$value": {

@@ -529,7 +529,7 @@
     {
       "id": "typography.floor",
       "level": "MUST",
-      "text": "Keep text at 14 px or more; smaller only in the module's own places (tab bar labels 11–13; badges, counts, a date lead's month, a slider's scale, stacked segment labels and compact choice hints 12).",
+      "text": "Keep text at 14 px or more; smaller only in the module's own places (tab bar labels 11–13; badges, counts, a date lead's month, a slider's scale, stacked segment labels, compact choice hints and More tile labels whose word is too wide at 14: 12).",
       "page": "foundations/typography",
       "url": "https://platform-upstream.github.io/app-foundation/foundations/typography/#rule-typography.floor"
     },
@@ -2800,6 +2800,20 @@
       "text": "Apps whose routes draw their own title use `PageProvider` with `PageTopBar` and `PageHead`, not a title kept in the shell.",
       "page": "components/shell",
       "url": "https://platform-upstream.github.io/app-foundation/components/shell/#rule-shell.page-head"
+    },
+    {
+      "id": "shell.badge-tone",
+      "level": "SHOULD",
+      "text": "A badge for new or unread items keeps the accent dot (the default) or a count; red (`tone: 'danger'`, a count's default) is for errors, warnings and overdue items.",
+      "page": "components/shell",
+      "url": "https://platform-upstream.github.io/app-foundation/components/shell/#rule-shell.badge-tone"
+    },
+    {
+      "id": "shell.tile-labels",
+      "level": "SHOULD",
+      "text": "More tile labels are one or two short words (\"Einstellungen\", not \"Benachrichtigungen\"): a word wider than its tile shrinks every label and may cost a column.",
+      "page": "components/shell",
+      "url": "https://platform-upstream.github.io/app-foundation/components/shell/#rule-shell.tile-labels"
     },
     {
       "id": "shell.dot",

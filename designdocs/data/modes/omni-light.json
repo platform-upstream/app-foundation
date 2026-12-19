@@ -1223,6 +1223,47 @@
         "$type": "dimension"
       }
     },
+    "badge": {
+      "accent-bg": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9137,
+            0.6314,
+            0.0784
+          ],
+          "alpha": 1,
+          "hex": "#e9a114"
+        },
+        "$type": "color"
+      },
+      "accent-ink": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1176,
+            0.098,
+            0.0824
+          ],
+          "alpha": 1,
+          "hex": "#1e1915"
+        },
+        "$type": "color"
+      },
+      "dot": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7059,
+            0.4824,
+            0
+          ],
+          "alpha": 1,
+          "hex": "#b47b00"
+        },
+        "$type": "color"
+      }
+    },
     "content": {
       "max-desk": {
         "$value": {

@@ -1211,6 +1211,19 @@
           "hex": "#d01a33"
         },
         "$type": "color"
+      },
+      "dot": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3725,
+            0.5255,
+            0.8431
+          ],
+          "alpha": 1,
+          "hex": "#5f86d7"
+        },
+        "$type": "color"
       }
     },
     "nav": {
