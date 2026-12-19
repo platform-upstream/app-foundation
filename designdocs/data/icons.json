@@ -3,6 +3,7 @@
   "icons": [
     {
       "name": "rocket",
+      "category": "Life",
       "keywords": [
         "rocket",
         "launch",
@@ -27,6 +28,7 @@
     },
     {
       "name": "cake",
+      "category": "Life",
       "keywords": [
         "cake",
         "birthday",
@@ -49,6 +51,7 @@
     },
     {
       "name": "scale",
+      "category": "Money",
       "keywords": [
         "scale",
         "balance",
@@ -73,6 +76,7 @@
     },
     {
       "name": "database",
+      "category": "Documents",
       "keywords": [
         "database",
         "data",
@@ -97,6 +101,7 @@
     },
     {
       "name": "bike",
+      "category": "Life",
       "keywords": [
         "bike",
         "bicycle",
@@ -121,6 +126,7 @@
     },
     {
       "name": "plane",
+      "category": "Life",
       "keywords": [
         "plane",
         "flight",
@@ -145,6 +151,7 @@
     },
     {
       "name": "mail",
+      "category": "Documents",
       "keywords": [
         "mail",
         "email",
@@ -169,6 +176,7 @@
     },
     {
       "name": "bookmark",
+      "category": "Documents",
       "keywords": [
         "bookmark",
         "save",
@@ -193,6 +201,7 @@
     },
     {
       "name": "newspaper",
+      "category": "Documents",
       "keywords": [
         "newspaper",
         "news",
@@ -217,6 +226,7 @@
     },
     {
       "name": "chefHat",
+      "category": "Life",
       "keywords": [
         "chef",
         "hat",
@@ -243,6 +253,7 @@
     },
     {
       "name": "flame",
+      "category": "Life",
       "keywords": [
         "flame",
         "fire",
@@ -269,6 +280,7 @@
     },
     {
       "name": "users",
+      "category": "Life",
       "keywords": [
         "users",
         "people",
@@ -295,6 +307,7 @@
     },
     {
       "name": "basket",
+      "category": "Money",
       "keywords": [
         "basket",
         "shopping",
@@ -319,6 +332,7 @@
     },
     {
       "name": "rss",
+      "category": "Documents",
       "keywords": [
         "rss",
         "feed",
@@ -343,6 +357,7 @@
     },
     {
       "name": "listChecks",
+      "category": "Documents",
       "keywords": [
         "list",
         "checks",
@@ -369,6 +384,7 @@
     },
     {
       "name": "reply",
+      "category": "Actions",
       "keywords": [
         "reply",
         "answer",
@@ -391,6 +407,7 @@
     },
     {
       "name": "archive",
+      "category": "Documents",
       "keywords": [
         "archive",
         "store",
@@ -415,6 +432,7 @@
     },
     {
       "name": "folder",
+      "category": "Documents",
       "keywords": [
         "folder",
         "directory",
@@ -439,6 +457,7 @@
     },
     {
       "name": "scan",
+      "category": "Documents",
       "keywords": [
         "scan",
         "camera",
@@ -463,6 +482,7 @@
     },
     {
       "name": "sun",
+      "category": "Life",
       "keywords": [
         "sun",
         "light",
@@ -491,6 +511,7 @@
     },
     {
       "name": "leaf",
+      "category": "Life",
       "keywords": [
         "leaf",
         "nature",
@@ -515,6 +536,7 @@
     },
     {
       "name": "soup",
+      "category": "Life",
       "keywords": [
         "soup",
         "food",
@@ -539,6 +561,7 @@
     },
     {
       "name": "pause",
+      "category": "Status",
       "keywords": [
         "pause",
         "hold",
@@ -563,6 +586,7 @@
     },
     {
       "name": "timer",
+      "category": "Time",
       "keywords": [
         "timer",
         "stopwatch",
@@ -587,6 +611,7 @@
     },
     {
       "name": "cpu",
+      "category": "Life",
       "keywords": [
         "cpu",
         "processor",
@@ -613,6 +638,7 @@
     },
     {
       "name": "building",
+      "category": "Life",
       "keywords": [
         "building",
         "company",
@@ -637,6 +663,7 @@
     },
     {
       "name": "flask",
+      "category": "Life",
       "keywords": [
         "flask",
         "lab",
@@ -661,6 +688,7 @@
     },
     {
       "name": "ellipsis",
+      "category": "Actions",
       "keywords": [
         "ellipsis",
         "more",
@@ -687,6 +715,7 @@
     },
     {
       "name": "info",
+      "category": "Status",
       "keywords": [
         "info",
         "information",
@@ -709,6 +738,7 @@
     },
     {
       "name": "alert",
+      "category": "Status",
       "keywords": [
         "alert",
         "warning",
@@ -733,6 +763,7 @@
     },
     {
       "name": "wheat",
+      "category": "Life",
       "keywords": [
         "wheat",
         "grain",
@@ -757,6 +788,7 @@
     },
     {
       "name": "house",
+      "category": "Life",
       "keywords": [
         "house",
         "home",
@@ -783,6 +815,7 @@
     },
     {
       "name": "arrows",
+      "category": "Arrows",
       "keywords": [
         "arrows",
         "transfer",
@@ -807,6 +840,7 @@
     },
     {
       "name": "file",
+      "category": "Documents",
       "keywords": [
         "file",
         "document",
@@ -831,6 +865,7 @@
     },
     {
       "name": "target",
+      "category": "Status",
       "keywords": [
         "target",
         "goal",
@@ -853,6 +888,7 @@
     },
     {
       "name": "grid",
+      "category": "Documents",
       "keywords": [
         "grid",
         "apps",
@@ -879,6 +915,7 @@
     },
     {
       "name": "search",
+      "category": "Actions",
       "keywords": [
         "search",
         "find",
@@ -903,6 +940,7 @@
     },
     {
       "name": "chevR",
+      "category": "Arrows",
       "keywords": [
         "chev",
         "r",
@@ -931,6 +969,7 @@
     },
     {
       "name": "chevL",
+      "category": "Arrows",
       "keywords": [
         "chev",
         "l",
@@ -957,6 +996,7 @@
     },
     {
       "name": "chevD",
+      "category": "Arrows",
       "keywords": [
         "chev",
         "d",
@@ -981,6 +1021,7 @@
     },
     {
       "name": "x",
+      "category": "Actions",
       "keywords": [
         "x",
         "close",
@@ -1007,6 +1048,7 @@
     },
     {
       "name": "xCircle",
+      "category": "Status",
       "keywords": [
         "x",
         "circle",
@@ -1033,6 +1075,7 @@
     },
     {
       "name": "check",
+      "category": "Actions",
       "keywords": [
         "check",
         "done",
@@ -1059,6 +1102,7 @@
     },
     {
       "name": "checkCircle",
+      "category": "Status",
       "keywords": [
         "check",
         "circle",
@@ -1085,6 +1129,7 @@
     },
     {
       "name": "cart",
+      "category": "Money",
       "keywords": [
         "cart",
         "shopping",
@@ -1109,6 +1154,7 @@
     },
     {
       "name": "fuel",
+      "category": "Money",
       "keywords": [
         "fuel",
         "petrol",
@@ -1133,6 +1179,7 @@
     },
     {
       "name": "zap",
+      "category": "Life",
       "keywords": [
         "zap",
         "lightning",
@@ -1163,6 +1210,7 @@
     },
     {
       "name": "heart",
+      "category": "Life",
       "keywords": [
         "heart",
         "favourite",
@@ -1187,6 +1235,7 @@
     },
     {
       "name": "ticket",
+      "category": "Money",
       "keywords": [
         "ticket",
         "event",
@@ -1211,6 +1260,7 @@
     },
     {
       "name": "utensils",
+      "category": "Life",
       "keywords": [
         "utensils",
         "restaurant",
@@ -1235,6 +1285,7 @@
     },
     {
       "name": "briefcase",
+      "category": "Life",
       "keywords": [
         "briefcase",
         "work",
@@ -1259,6 +1310,7 @@
     },
     {
       "name": "wallet",
+      "category": "Money",
       "keywords": [
         "wallet",
         "money",
@@ -1283,6 +1335,7 @@
     },
     {
       "name": "landmark",
+      "category": "Money",
       "keywords": [
         "landmark",
         "bank",
@@ -1309,6 +1362,7 @@
     },
     {
       "name": "piggy",
+      "category": "Money",
       "keywords": [
         "piggy",
         "savings",
@@ -1331,6 +1385,7 @@
     },
     {
       "name": "card",
+      "category": "Money",
       "keywords": [
         "card",
         "credit card",
@@ -1355,6 +1410,7 @@
     },
     {
       "name": "trending",
+      "category": "Money",
       "keywords": [
         "trending",
         "growth",
@@ -1381,6 +1437,7 @@
     },
     {
       "name": "clock",
+      "category": "Time",
       "keywords": [
         "clock",
         "time",
@@ -1409,6 +1466,7 @@
     },
     {
       "name": "calendar",
+      "category": "Time",
       "keywords": [
         "calendar",
         "date",
@@ -1435,6 +1493,7 @@
     },
     {
       "name": "tag",
+      "category": "Money",
       "keywords": [
         "tag",
         "label",
@@ -1459,6 +1518,7 @@
     },
     {
       "name": "clip",
+      "category": "Actions",
       "keywords": [
         "clip",
         "attachment",
@@ -1483,6 +1543,7 @@
     },
     {
       "name": "copy",
+      "category": "Actions",
       "keywords": [
         "copy",
         "duplicate",
@@ -1505,6 +1566,7 @@
     },
     {
       "name": "sliders",
+      "category": "Actions",
       "keywords": [
         "sliders",
         "settings",
@@ -1531,6 +1593,7 @@
     },
     {
       "name": "fileCheck",
+      "category": "Documents",
       "keywords": [
         "file",
         "check",
@@ -1557,6 +1620,7 @@
     },
     {
       "name": "receipt",
+      "category": "Money",
       "keywords": [
         "receipt",
         "invoice",
@@ -1581,6 +1645,7 @@
     },
     {
       "name": "chart",
+      "category": "Money",
       "keywords": [
         "chart",
         "statistics",
@@ -1607,6 +1672,7 @@
     },
     {
       "name": "upload",
+      "category": "Actions",
       "keywords": [
         "upload",
         "import",
@@ -1629,6 +1695,7 @@
     },
     {
       "name": "help",
+      "category": "Status",
       "keywords": [
         "help",
         "question",
@@ -1653,6 +1720,7 @@
     },
     {
       "name": "settings",
+      "category": "Actions",
       "keywords": [
         "settings",
         "preferences",
@@ -1679,6 +1747,7 @@
     },
     {
       "name": "user",
+      "category": "Life",
       "keywords": [
         "user",
         "person",
@@ -1707,6 +1776,7 @@
     },
     {
       "name": "plus",
+      "category": "Actions",
       "keywords": [
         "plus",
         "add",
@@ -1731,6 +1801,7 @@
     },
     {
       "name": "minus",
+      "category": "Actions",
       "keywords": [
         "minus",
         "remove",
@@ -1753,6 +1824,7 @@
     },
     {
       "name": "trash",
+      "category": "Actions",
       "keywords": [
         "trash",
         "delete",
@@ -1777,6 +1849,7 @@
     },
     {
       "name": "inbox",
+      "category": "Documents",
       "keywords": [
         "inbox",
         "incoming",
@@ -1803,6 +1876,7 @@
     },
     {
       "name": "refresh",
+      "category": "Actions",
       "keywords": [
         "refresh",
         "reload",
@@ -1829,6 +1903,7 @@
     },
     {
       "name": "repeat",
+      "category": "Actions",
       "keywords": [
         "repeat",
         "recurring",
@@ -1855,6 +1930,7 @@
     },
     {
       "name": "shield",
+      "category": "Status",
       "keywords": [
         "shield",
         "security",
@@ -1881,6 +1957,7 @@
     },
     {
       "name": "bell",
+      "category": "Status",
       "keywords": [
         "bell",
         "notification",
@@ -1905,6 +1982,7 @@
     },
     {
       "name": "pencil",
+      "category": "Actions",
       "keywords": [
         "pencil",
         "edit",
@@ -1931,6 +2009,7 @@
     },
     {
       "name": "tv",
+      "category": "Life",
       "keywords": [
         "tv",
         "television",
@@ -1957,6 +2036,7 @@
     },
     {
       "name": "eyeOff",
+      "category": "Status",
       "keywords": [
         "eye",
         "off",
@@ -1985,6 +2065,7 @@
     },
     {
       "name": "share",
+      "category": "Actions",
       "keywords": [
         "share",
         "export",
@@ -2009,6 +2090,7 @@
     },
     {
       "name": "arrowUpRight",
+      "category": "Arrows",
       "keywords": [
         "arrow",
         "up",
@@ -2037,6 +2119,7 @@
     },
     {
       "name": "arrowDownLeft",
+      "category": "Arrows",
       "keywords": [
         "arrow",
         "down",
@@ -2061,6 +2144,7 @@
     },
     {
       "name": "book",
+      "category": "Documents",
       "keywords": [
         "book",
         "read",
@@ -2087,6 +2171,7 @@
     },
     {
       "name": "gift",
+      "category": "Life",
       "keywords": [
         "gift",
         "present",
@@ -2109,6 +2194,7 @@
     },
     {
       "name": "logout",
+      "category": "Actions",
       "keywords": [
         "logout",
         "sign out",
@@ -2131,6 +2217,7 @@
     },
     {
       "name": "loader",
+      "category": "Status",
       "keywords": [
         "loader",
         "loading",
@@ -2157,6 +2244,7 @@
     },
     {
       "name": "send",
+      "category": "Actions",
       "keywords": [
         "send",
         "submit",
@@ -2181,6 +2269,7 @@
     },
     {
       "name": "calendarPlus",
+      "category": "Time",
       "keywords": [
         "calendar",
         "plus",
@@ -2205,6 +2294,7 @@
     },
     {
       "name": "arrowRight",
+      "category": "Arrows",
       "keywords": [
         "arrow",
         "right",
@@ -2229,6 +2319,7 @@
     },
     {
       "name": "undo",
+      "category": "Actions",
       "keywords": [
         "undo",
         "revert",
@@ -2251,6 +2342,7 @@
     },
     {
       "name": "textSize",
+      "category": "Documents",
       "keywords": [
         "text",
         "size",
@@ -2277,6 +2369,7 @@
     },
     {
       "name": "contrast",
+      "category": "Documents",
       "keywords": [
         "contrast",
         "theme",
@@ -2301,6 +2394,7 @@
     },
     {
       "name": "mailOpen",
+      "category": "Documents",
       "keywords": [
         "mail",
         "open",
@@ -2327,6 +2421,7 @@
     },
     {
       "name": "mapPin",
+      "category": "Life",
       "keywords": [
         "map",
         "pin",
@@ -2355,6 +2450,7 @@
     },
     {
       "name": "sunrise",
+      "category": "Time",
       "keywords": [
         "sunrise",
         "morning",
@@ -2379,6 +2475,7 @@
     },
     {
       "name": "stamp",
+      "category": "Documents",
       "keywords": [
         "stamp",
         "approve",
@@ -2403,6 +2500,7 @@
     },
     {
       "name": "maximize",
+      "category": "Actions",
       "keywords": [
         "maximize",
         "fullscreen",
@@ -2425,6 +2523,7 @@
     },
     {
       "name": "euro",
+      "category": "Money",
       "keywords": [
         "euro",
         "currency",

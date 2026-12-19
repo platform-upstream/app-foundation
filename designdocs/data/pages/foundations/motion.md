@@ -9,6 +9,19 @@ edge, a dismissed toast fades. It never decorates. Every movement runs under
 `prefers-reduced-motion: no-preference`; with reduced motion the spatial durations become
 instant and the press scale 1.
 
+Each easing as a graph with a moving dot and ball (slowed down to read):
+
+| Token | Curve |
+|---|---|
+| `--ds-ease-standard` | cubic-bezier(0.32, 0.72, 0, 1) |
+| `--ds-ease-exit` | cubic-bezier(0.4, 0, 1, 1) |
+| `--ds-ease-press` | cubic-bezier(0.16, 1, 0.3, 1) |
+| `--ds-ease-spatial` | linear(0, 0.025, 0.087, 0.171, 0.264, 0.358, 0.45, 0.535, 0.612, 0.68, 0.739, 0.79, 0.833, 0.868, 0.897, 0.921, 0.94, 0.955, 0.967, 0.976, 0.984, 0.989, 0.993, 0.996, 1) |
+| `--ds-ease-effects` | linear(0, 0.049, 0.157, 0.284, 0.41, 0.525, 0.623, 0.705, 0.771, 0.824, 0.866, 0.898, 0.923, 0.942, 0.957, 0.968, 0.976, 0.982, 0.987, 0.99, 0.993, 0.995, 0.996, 0.997, 1) |
+| `--ds-ease-lens` | linear(0, 0.21 6%, 0.58 14%, 0.88 23%, 1.04 33%, 1.07 40%, 1.04 50%, 1.005 62%, 0.996 75%, 1) |
+
+*Takeaway:* entrances decelerate, exits accelerate, the lens springs past its end and settles; reduced motion stops them.
+
 | Token | Value | Reduced motion |
 |---|---|---|
 | `--ds-ease-standard` | cubic-bezier(0.32, 0.72, 0, 1) |  |

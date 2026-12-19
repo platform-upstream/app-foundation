@@ -10,6 +10,8 @@ chosen by the brand (`--brand-elevation`, attribute `data-ds-elevation`) or the 
 ("Schatten" in settings, `data-ds-elevation-choice`), and it applies in light mode only. Dark
 mode keeps the box line: a dark shadow on a dark page reads as a smudge.
 
+<!-- widget: v-elevation -->
+
 <!-- widget: elevation-levels -->
 
 | Step | Name in settings | What |

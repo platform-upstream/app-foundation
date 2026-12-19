@@ -8,7 +8,7 @@ related: [foundations/elevation, foundations/brands, foundations/tokens, compone
 Corners are set by role, not by number: a box, a control, a field, a tag, a hover surface. One
 preset switches all of them together, so a page never mixes a soft box with a sharp button.
 
-<!-- widget: shape-preview -->
+<!-- widget: v-shape-presets -->
 
 ## The five steps
 

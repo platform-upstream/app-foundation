@@ -9,6 +9,8 @@ chosen by the brand (`--brand-elevation`, attribute `data-ds-elevation`) or the 
 ("Schatten" in settings, `data-ds-elevation-choice`), and it applies in light mode only. Dark
 mode keeps the box line: a dark shadow on a dark page reads as a smudge.
 
+A box at each elevation step (flat, raised, medium, deep, floating), in light and dark mode. Light lifts the box with a shadow; dark keeps the line at every step. Flat is the default.
+
 | Token | flat | raised | medium | deep | floating |
 |---|---|---|---|---|---|
 | `--ds-box-line` | 0 0 0 1px rgb(0 0 0 / 0.12) | 0 0 0 1px transparent | 0 0 0 1px transparent | 0 0 0 1px transparent | 0 0 0 1px transparent |

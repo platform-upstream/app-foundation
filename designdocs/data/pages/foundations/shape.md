@@ -7,7 +7,20 @@ Source: https://platform-upstream.github.io/app-foundation/foundations/shape/
 Corners are set by role, not by number: a box, a control, a field, a tag, a hover surface. One
 preset switches all of them together, so a page never mixes a soft box with a sharp button.
 
-Five shape steps: sharp, medium (default), soft, round, rounder; see the radius table.
+The same small screen (a box of rows, a button, a chip) in each shape step:
+
+| Token | sharp | medium | soft | round | rounder |
+|---|---|---|---|---|---|
+| `--ds-radius-tag` | 4px | 6px | 8px | 10px | 12px |
+| `--ds-radius-control` | 4px | 8px | 12px | 14px | 16px |
+| `--ds-radius-field` | 6px | 8px | 12px | 14px | 16px |
+| `--ds-radius-segment` | 6px | 8px | 12px | 14px | 16px |
+| `--ds-radius-surface` | 6px | 10px | 18px | 24px | 28px |
+| `--ds-radius-lead` | 4px | 8px | 12px | 14px | 16px |
+| `--ds-radius-max` | 6px | 10px | 18px | 24px | 28px |
+| `--ds-radius-hover` | 0px | 4px | 12px | 18px | 22px |
+
+*Takeaway:* only the radii move, together; medium is the default.
 
 ## The five steps
 

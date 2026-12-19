@@ -148,6 +148,17 @@ export function buildVisuals(index, rows, brands) {
         .map((t) => { const c = shown(t, b, mode, t === '--ds-color-bg-fill' ? '--ds-color-bg-surface' : undefined); return [t, c ? toHex({ ...c, a: 1 }) : null]; }));
     }
   }
+  // The app tiles: field, glyph, their contrast, and how far each field stands from the nearest other
+  out.logos = brands.map((b) => {
+    const field = shown('--ds-logo-field', b, 'light'), ink = shown('--ds-logo-ink', b, 'light');
+    return { brand: b, field: toHex({ ...field, a: 1 }), ink: toHex({ ...ink, a: 1 }), ratio: r2(contrast(ink, field)), ...lchOf(field), c0: field };
+  });
+  for (const l of out.logos) {
+    const others = out.logos.filter((o) => o !== l);
+    const near = others.map((o) => ({ brand: o.brand, de: r2(deltaE(l.c0, o.c0)) })).sort((a, b) => a.de - b.de)[0];
+    l.nearest = near;
+  }
+  for (const l of out.logos) delete l.c0;
   out.cvdMatrices = CVD;
   out.cvdKinds = CVD_KINDS;
   out.deMin = DE_MIN;

@@ -1,0 +1,9 @@
+# Categories of the icon browser (Foundations › Icons): every icon of design-icons.ts in exactly one.
+# The generator fails on a missing or unknown name.
+Actions: [plus, minus, check, x, pencil, trash, copy, clip, share, upload, send, refresh, repeat, undo, reply, logout, maximize, sliders, settings, search, ellipsis]
+Arrows: [chevR, chevL, chevD, arrowRight, arrowUpRight, arrowDownLeft, arrows]
+Status: [info, alert, help, checkCircle, xCircle, loader, bell, eyeOff, shield, target, pause]
+Money: [wallet, landmark, piggy, card, receipt, cart, basket, tag, ticket, euro, scale, chart, trending, fuel]
+Time: [clock, calendar, calendarPlus, timer, sunrise]
+Documents: [file, fileCheck, folder, archive, inbox, mail, mailOpen, newspaper, book, bookmark, stamp, scan, listChecks, textSize, contrast, grid, database, rss]
+Life: [house, building, users, user, gift, cake, heart, chefHat, utensils, soup, wheat, leaf, sun, flame, zap, tv, bike, plane, mapPin, rocket, briefcase, cpu, flask]

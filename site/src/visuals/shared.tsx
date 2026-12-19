@@ -20,6 +20,7 @@ export interface Visuals {
   cvdMatrices: Record<string, number[]>;
   cvdKinds: { id: string; label: string; share: string }[];
   deMin: number;
+  logos: { brand: string; field: string; ink: string; ratio: number; l: number; c: number; h: number; nearest: { brand: string; de: number } }[];
 }
 export type VisualTokenData = TokenData & { visuals: Visuals };
 

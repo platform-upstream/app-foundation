@@ -10,7 +10,36 @@ The module ships one outline set (`design-icons.ts`, Lucide, ISC; a Feather part
 same in a button, a tab, a row lead and the sidebar. Icons are line drawings; icon chips are
 filled with an outline only for "planned".
 
-<!-- widget: icons -->
+<!-- widget: v-icon-gallery -->
+
+## The grid and its keylines
+
+Every glyph is drawn on a 24 × 24 grid with 2 px of padding. Shapes do not fill the same box:
+a circle looks smaller than a square of the same width, so each shape has its own keyline.
+
+<!-- widget: v-icon-grid -->
+
+## Beside words
+
+The slot picks the size from the text it sits beside: a little larger than the words, because a
+line drawing carries less ink than a letter of the same height.
+
+<!-- widget: v-icon-text -->
+
+## Icon tiles
+
+An `IconChip` puts a glyph on a coloured tile to name a category in a list: groceries, rent,
+insurance. One colour per meaning, the same across the app.
+
+<!-- widget: v-icon-tiles -->
+
+## App icons
+
+The lab brands each have one app icon: a flat field in the brand's core colour, a glyph from
+this set, a corner of 22.5 % like the phone's own icons. The same tile works from a 16 px
+favicon to a 120 px home-screen icon; as a maskable icon the glyph stays in the safe circle.
+
+<!-- widget: v-app-icons -->
 
 ## Choosing an icon
 
@@ -18,6 +47,22 @@ filled with an outline only for "planned".
 - One meaning, one glyph across the app: `receipt` for bills everywhere, not `file` in one place.
 - An icon next to words repeats their meaning; an icon alone needs a `label` (`IconButton`).
 - State actions are words ("Starten", "Stoppen"), not a play or pause glyph alone.
+
+::: do icon/do-one-meaning
+Every bill has the receipt: the eye finds the bills by the glyph without reading.
+:::
+
+::: dont icon/dont-mixed-meaning
+Three glyphs and three colours for the same kind of thing: the list looks like three kinds.
+:::
+
+::: do icon/do-state-words
+What happens when the button is pressed, in words.
+:::
+
+::: dont icon/dont-state-glyph
+A pause glyph alone: does it pause, stop or show that it is paused?
+:::
 
 ## Own glyphs
 

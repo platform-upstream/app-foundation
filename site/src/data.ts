@@ -36,7 +36,7 @@ export interface TokenEntry {
   presets?: Record<string, string | null>;
 }
 export interface TokenData { index: TokenEntry[]; situations: string[]; presets: string[]; media: string[]; brands: string[] }
-export interface IconEntry { name: string; keywords: string[]; en: string[]; de: string[]; svg: string }
+export interface IconEntry { name: string; category?: string; keywords: string[]; en: string[]; de: string[]; svg: string }
 
 export const nav = navData as unknown as { nav: { id: string; title: string; pages: { slug: string; title: string; group: string | null; badge: string | null }[] }[]; sections: { id: string; title: string }[]; groups: string[]; pages: NavPage[] };
 export const meta = metaData as { version: SiteVersion; latestRelease: string; siteUrl: string; components: number; tokens: number; icons: number; rules: number; lint: number };

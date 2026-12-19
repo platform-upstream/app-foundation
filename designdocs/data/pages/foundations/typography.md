@@ -11,6 +11,50 @@ size, and browser zoom scales px anyway. Larger text is its own setting (`data-t
 
 ## Scale
 
+The steps are the sizes iOS uses for the same jobs (34 large title, 22 title, 17 body, 15 and 14
+secondary, 12 caption), so a web app reads like its neighbours on the phone. Each size has a
+fixed line height in whole pixels; the ratio shrinks as the size grows.
+
+| Size | Line height | Ratio | Token |
+|---|---|---|---|
+| 34 px | 41 px | ×1.21 | `--ds-type-34` |
+| 28 px | 34 px | ×1.21 | `--ds-type-28` |
+| 22 px | 28 px | ×1.27 | `--ds-type-22` |
+| 17 px | 22 px | ×1.29 | `--ds-type-17` |
+| 16 px | 22 px | ×1.38 | `--ds-type-16` |
+| 14 px | 20 px | ×1.43 | `--ds-type-14` |
+| 12 px | 16 px | ×1.33 | `--ds-type-12` |
+
+*Takeaway:* line height falls from 1.43 times the size at 14 to 1.21 at 34; every line height is a whole pixel.
+
+## On a real screen
+
+Type on a phone screen, measured on the real components (touch; a mouse tightens controls):
+
+| What | Token | Touch | Mouse |
+|---|---|---|---|
+| large title: 34, fits 9.5 % of a narrow screen, 28 beside a sidebar | `--ds-largetitle-size` | 34 px | same |
+| the title's subtitle | `--ds-type-14` | 14 px | same |
+| section head | `--ds-type-16` | 16 px | same |
+| row title | `--ds-type-16` | 16 px | same |
+| second line: the floor for words | `--ds-type-14` | 14 px | same |
+| amount, tabular figures | `--ds-type-16` | 16 px | same |
+
+*Takeaway:* Four sizes carry a screen: the large title, the section head, the row title and the second line. The second line is 14, the smallest size for words; the large title shrinks with a narrow screen before it wraps.
+
+## The 14 px floor
+
+| Size | Use |
+|---|---|
+| 12 | tab labels and badges only |
+| 13 | not on the scale |
+| 14 | the floor: second lines, labels, help |
+| 16 | reading text |
+
+*Takeaway:* 14 px is the smallest size for words a person has to read.
+
+## Every step
+
 | Token | Size | Line height token | Line height |
 |---|---|---|---|
 | `--ds-type-34` | 34px | `--ds-leading-34` | 41px |
@@ -46,6 +90,8 @@ changes them through the component tokens, not in app CSS.
 Amounts are always tabular (`font-variant-numeric: tabular-nums`) in `--ds-font-numeric`, so
 columns of numbers line up and a changing value does not shift its neighbours. Hero figures may
 use the brand's display face.
+
+A column of amounts in proportional and in tabular figures, with a mark at each decimal point: tabular figures (the kit) keep the points on one line, proportional ones drift. Money is always `tabular-nums`.
 
 ## Titles
 

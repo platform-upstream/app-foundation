@@ -77,8 +77,55 @@ const V = {
       return [x.what, `\`${x.token}\``, `${pxOf(t.light)} px`, fine != null ? `${pxOf(fine)} px` : 'same'];
     }))}\n\n*Takeaway:* ${sc.take}`;
   },
+  'v-type-plot'(arg, { tokens }) {
+    const lead = new Map(tokens.index.filter((t) => /^--ds-leading-\d+$/.test(t.name)).map((t) => [t.name.replace('leading', 'type'), pxOf(t.light)]));
+    const steps = tokens.index.filter((t) => /^--ds-type-\d+$/.test(t.name) && lead.has(t.name)).map((t) => [pxOf(t.light), lead.get(t.name), t.name]).sort((a, b) => b[0] - a[0]);
+    return `${table(['Size', 'Line height', 'Ratio', 'Token'], steps.map(([sz, l, n]) => [`${sz} px`, `${l} px`, `×${(l / sz).toFixed(2)}`, `\`${n}\``]))}\n\n*Takeaway:* line height falls from 1.43 times the size at 14 to 1.21 at 34; every line height is a whole pixel.`;
+  },
+  'v-type-floor'() {
+    return '| Size | Use |\n|---|---|\n| 12 | tab labels and badges only |\n| 13 | not on the scale |\n| 14 | the floor: second lines, labels, help |\n| 16 | reading text |\n\n*Takeaway:* 14 px is the smallest size for words a person has to read.';
+  },
+  'v-numerals'() {
+    return 'A column of amounts in proportional and in tabular figures, with a mark at each decimal point: tabular figures (the kit) keep the points on one line, proportional ones drift. Money is always `tabular-nums`.';
+  },
+  'v-shape-presets'(arg, { tokens }) {
+    const steps = ['sharp', 'medium', 'soft', 'round', 'rounder'];
+    const list = tokens.index.filter((t) => t.name.startsWith('--ds-radius-') && t.presets && steps.some((s) => t.presets[`shape:${s}`] != null));
+    return `The same small screen (a box of rows, a button, a chip) in each shape step:\n\n${table(['Token', ...steps], list.map((t) => [`\`${t.name}\``, ...steps.map((s) => t.presets[`shape:${s}`] ?? '')]))}\n\n*Takeaway:* only the radii move, together; medium is the default.`;
+  },
+  'v-elevation'() {
+    return 'A box at each elevation step (flat, raised, medium, deep, floating), in light and dark mode. Light lifts the box with a shadow; dark keeps the line at every step. Flat is the default.';
+  },
+  'v-motion-curves'(arg, { tokens }) {
+    return `Each easing as a graph with a moving dot and ball (slowed down to read):\n\n${table(['Token', 'Curve'], tokens.index.filter((t) => /^--ds-ease-/.test(t.name)).map((t) => [`\`${t.name}\``, t.light]))}\n\n*Takeaway:* entrances decelerate, exits accelerate, the lens springs past its end and settles; reduced motion stops them.`;
+  },
   'v-money-colours'() {
     return 'A booking list and an in/out chart, once as most people see it and once through a colour-vision filter: income green with a plus, spending in ink with a real minus, red only for a reminder or an error. Without red-green vision the colours merge; the signs, the status word and the legend still say it.';
+  },
+  'v-icon-gallery'(arg, { tokens, icons }) {
+    const tok = (n) => pxOf(tokens.index.find((t) => t.name === n)?.light);
+    const slots = [['--ds-icon-sm', '--ds-stroke-firm', 'chips, field ends, inline'], ['--ds-icon-md', '--ds-stroke-medium', 'buttons, icon buttons'], ['--ds-icon', '--ds-icon-stroke', 'the default, sidebar'], ['--ds-icon-lg', '--ds-icon-stroke', 'row icons, head buttons, tabs'], ['--ds-icon-xl', '--ds-icon-stroke', 'large places']];
+    const cats = [...new Set(icons.map((i) => i.category))];
+    return [
+      `Every icon by category (${icons.length} in ${cats.length} categories); on the page with search and a detail view of each glyph on its 24 grid.`,
+      table(['Slot', 'Size', 'Stroke', 'Line on screen', 'Where'], slots.map(([s, k, w]) => [`\`${s}\``, `${tok(s)} px`, `\`${k}\` ${tok(k)}`, `${((tok(k) * tok(s)) / 24).toFixed(2)} px`, w])),
+      ...cats.map((c) => `**${c}**\n\n${table(['Name', 'Keywords'], icons.filter((i) => i.category === c).map((i) => [`\`${i.name}\``, i.keywords.join(', ')]))}`),
+      '*Takeaway:* small slots take a firmer stroke, so the line on screen stays near 1.5 px from 16 to 22 px.',
+    ].join('\n\n');
+  },
+  'v-icon-grid'() {
+    return `${table(['Icon', 'Keyline'], [['`clock`', 'circle Ø 20'], ['`calendar`', 'square 18'], ['`file`', 'upright 16 × 20'], ['`card`', 'wide 20 × 16']])}\n\nEach drawn on the 24 grid with 2 px padding.\n\n*Takeaway:* every glyph takes the keyline of its shape, so round, square, upright and wide icons look the same size side by side.`;
+  },
+  'v-icon-text'(arg, { tokens }) {
+    const tok = (n) => pxOf(tokens.index.find((t) => t.name === n)?.light);
+    return `A button ("Rechnung erfassen" with plus) and two rows (a bell lead, a receipt tile with an amount), measured:\n\n${table(['Measure', 'Token', 'px'], [['button icon', '`--ds-icon-md`', tok('--ds-icon-md')], ['icon to the words', '`--ds-space-8`', tok('--ds-space-8')], ['row lead icon', '`--ds-icon`', tok('--ds-icon')], ['icon tile', '`--ds-ichip-size`', tok('--ds-ichip-size')]])}\n\n*Takeaway:* the icon grows with the words beside it, about 1.1 to 1.3 times the text size; icon and words share one centre line.`;
+  },
+  'v-icon-tiles'() {
+    return `${table(['Tile', 'Size'], [['`IconChip size="sm"`', '22 px'], ['`IconChip` (default)', '28 px'], ['`IconChip size="md"`', '40 px'], ['`IconChip size="lg"`', '56 px']])}\n\nEight data colours, round with initials for people, outline for planned, neutral for settings.\n\n*Takeaway:* a tile carries a category: one data colour per meaning, a white glyph at 56 % of the tile.`;
+  },
+  'v-app-icons'(arg, { visuals: v, tokens }) {
+    const ratio = tokens.index.find((t) => t.name === '--ds-ratio-logo-glyph')?.light;
+    return `${table(['App', 'Field', 'Glyph colour', 'Contrast', 'Nearest app (ΔE)'], v.logos.map((l) => [l.brand, l.field, l.ink, `${l.ratio.toFixed(1)}:1`, `${l.nearest.brand} (${l.nearest.de.toFixed(0)})`]))}\n\nShown as tiles, on a phone home screen, at 16, 32, 64 and 120 px, and maskable with the safe circle. Glyph at ${Math.round(ratio * 100)} % of the tile, corner radius 22.5 %.\n\n*Takeaway:* one flat field per app in its brand core, a glyph from the same icon set; the fields stay far apart so the apps are told apart on a home screen.`;
   },
 };
 

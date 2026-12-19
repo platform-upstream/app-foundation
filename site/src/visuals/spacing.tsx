@@ -13,8 +13,9 @@ type Edge = 'top' | 'bottom' | 'left' | 'right';
 export type Spec =
   | { kind: 'dist'; a: string; ae: Edge; b: string; be: Edge; token: string; what: string; at?: number; dx?: number; dy?: number }
   | { kind: 'size'; el: string; axis: 'x' | 'y'; token: string; what: string; at?: number }
-  | { kind: 'box'; el: string; token: string; what: string };
-interface Drawn { i: number; x: number; y: number; w: number; h: number; value: number; kind: Spec['kind']; axis: 'x' | 'y'; px: number; py: number }
+  | { kind: 'box'; el: string; token: string; what: string }
+  | { kind: 'font'; el: string; token: string; what: string; dx?: number };
+interface Drawn { i: number; x: number; y: number; w: number; h: number; value: number; kind: Spec['kind']; axis: 'x' | 'y'; px: number; py: number; text?: string }
 
 /** `sel` or `sel@n` (the n-th match). */
 function pick(root: Element, sel: string): Element | null {
@@ -61,6 +62,14 @@ function measure(canvas: HTMLElement, specs: Spec[]): Drawn[] {
       if (!r) return;
       if (s.axis === 'y') out.push({ i, x: r.left - 14, y: r.top, w: 0, h: r.bottom - r.top, value: r.bottom - r.top, kind: s.kind, axis: 'y', px: r.left - 14, py: r.top + (r.bottom - r.top) * at });
       else out.push({ i, x: r.left, y: r.top - 14, w: r.right - r.left, h: 0, value: r.right - r.left, kind: s.kind, axis: 'x', px: r.left + (r.right - r.left) * at, py: r.top - 14 });
+    } else if (s.kind === 'font') {
+      const e = pick(canvas, s.el);
+      const r = rect(s.el);
+      if (!e || !r) return;
+      const cs = getComputedStyle(e);
+      const size = parseFloat(cs.fontSize), lh = parseFloat(cs.lineHeight);
+      // The pill stands just left of the line, on its first line
+      out.push({ i, x: r.left, y: r.top, w: r.right - r.left, h: Math.min(r.bottom - r.top, lh || size * 1.3), value: size, kind: s.kind, axis: 'y', px: r.left - 6 + (s.dx ?? 0), py: r.top + (lh || size) / 2, text: `${fmt(size)}/${Number.isNaN(lh) ? '–' : fmt(lh)}` });
     } else {
       const r = rect(s.el);
       if (!r) return;
@@ -101,13 +110,15 @@ export function Redline({ data, specs, children, label, wide }: { data: TokenDat
         <div className="docs-vred__stage" inert>{children}</div>
         <div className="docs-vred__ov" aria-hidden="true">
           {drawn.map((d) => (
-            d.kind === 'box'
+            d.kind === 'font'
+              ? <span key={d.i} className="docs-vred__line" style={{ left: d.x, top: d.y, width: d.w, height: d.h }} />
+              : d.kind === 'box'
               ? <span key={d.i} className="docs-vred__box" style={{ left: d.x, top: d.y, width: d.w, height: d.h }} />
               : d.kind === 'size'
               ? <span key={d.i} className="docs-vred__size" data-axis={d.axis} style={{ left: d.x, top: d.y, width: d.w, height: d.h }} />
               : <span key={d.i} className="docs-vred__band" data-axis={d.axis} style={{ left: d.x, top: d.y, width: d.w, height: d.h }} />
           ))}
-          {drawn.map((d) => <span key={`p${d.i}`} className="docs-vred__pill" data-kind={d.kind} style={{ left: d.px, top: d.py }}>{d.kind === 'box' ? `${Math.round(d.w)}×${Math.round(d.h)}` : fmt(d.value)}</span>)}
+          {drawn.map((d) => <span key={`p${d.i}`} className="docs-vred__pill" data-kind={d.kind} style={{ left: d.px, top: d.py }}>{d.kind === 'font' ? fmt(d.value) : d.text ?? (d.kind === 'box' ? `${Math.round(d.w)}×${Math.round(d.h)}` : fmt(d.value))}</span>)}
         </div>
       </div>
       <ul className="docs-vred__legend" aria-label={`${label}: measures`}>
@@ -117,7 +128,7 @@ export function Redline({ data, specs, children, label, wide }: { data: TokenDat
           const m = drawn.find((d) => d.i === i);
           return (
             <li key={i}>
-              <span className="docs-vred__key" data-kind={s.kind}>{m ? (s.kind === 'box' ? `${Math.round(m.w)}×${Math.round(m.h)}` : fmt(m.value)) : v.touch ?? '–'}</span>
+              <span className="docs-vred__key" data-kind={s.kind}>{m ? m.text ?? (s.kind === 'box' ? `${Math.round(m.w)}×${Math.round(m.h)}` : fmt(m.value)) : v.touch ?? '–'}</span>
               <span className="docs-vred__what">{s.what}</span>
               <span className="docs-vred__tok"><TokenName name={s.token} />{v.touch != null && <span className="docs-muted"> {v.touch}{v.mouse != null && v.mouse !== v.touch ? ` · mouse ${v.mouse}` : ''}</span>}</span>
             </li>
@@ -188,7 +199,19 @@ function TargetScene() {
 }
 
 
-const NODES: Record<string, () => ReactNode> = { row: RowScene, section: SectionScene, field: FieldScene, head: HeadScene, targets: TargetScene };
+function TypeScene() {
+  return (
+    <div className="docs-vred__page docs-vred__page--type">
+      <LargeTitle title="Übersicht" subtitle="Dezember 2026" />
+      <SectionHead title="Bald fällig" count={2} />
+      <Group label="Bald fällig">
+        <Row lead={<IconChip icon="zap" color={3} />} title="Strom" subtitle="Fällig am 31. Dez." value={<Amount value={-142.3} />} />
+      </Group>
+    </div>
+  );
+}
+
+const NODES: Record<string, () => ReactNode> = { type: TypeScene, row: RowScene, section: SectionScene, field: FieldScene, head: HeadScene, targets: TargetScene };
 /** The measures of each scene (src/visuals/redlines.json, also read by the Markdown twins). */
 const SCENES = redlines as unknown as Record<string, { specs: Spec[]; label: string; take: string; wide?: boolean }>;
 

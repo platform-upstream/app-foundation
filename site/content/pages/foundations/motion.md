@@ -10,6 +10,8 @@ edge, a dismissed toast fades. It never decorates. Every movement runs under
 `prefers-reduced-motion: no-preference`; with reduced motion the spatial durations become
 instant and the press scale 1.
 
+<!-- widget: v-motion-curves -->
+
 <!-- widget: motion -->
 
 ## Which token

@@ -4,6 +4,9 @@
 import { useRouter } from '../router';
 import type { VisualTokenData } from './shared';
 import { RedlineScene, SpaceScale } from './spacing';
+import { ElevationSteps, MotionCurves, ShapePresets } from './shape';
+import { AppIcons, IconGallery, IconGrid, IconInText, IconTiles } from './icons';
+import { Numerals, TypeFloor, TypePlot } from './typography';
 import { BrandDerivation, BrandPlane, BrandSheets, ColourLadder, ColourVision, ContrastMatrix, ContrastScale, MoneyColours } from './colour';
 
 export function VisualWidget({ id, arg }: { id: string; arg: string | null }) {
@@ -23,6 +26,17 @@ export function VisualWidget({ id, arg }: { id: string; arg: string | null }) {
       case 'v-money-colours': return <MoneyColours v={v} />;
       case 'v-space-scale': return <SpaceScale data={data} />;
       case 'v-redline': return <RedlineScene data={data} scene={arg ?? 'row'} />;
+      case 'v-type-plot': return <TypePlot data={data} />;
+      case 'v-type-floor': return <TypeFloor />;
+      case 'v-numerals': return <Numerals />;
+      case 'v-shape-presets': return <ShapePresets data={data} />;
+      case 'v-elevation': return <ElevationSteps data={data} />;
+      case 'v-motion-curves': return <MotionCurves data={data} />;
+      case 'v-icon-gallery': return <IconGallery data={data} />;
+      case 'v-icon-grid': return <IconGrid data={data} />;
+      case 'v-icon-text': return <IconInText data={data} />;
+      case 'v-icon-tiles': return <IconTiles />;
+      case 'v-app-icons': return <AppIcons v={v} data={data} />;
       default: return <p className="docs-muted">Unknown visual {id}{arg ? ` (${arg})` : ''}.</p>;
     }
   })();

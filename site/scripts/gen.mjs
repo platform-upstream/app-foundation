@@ -22,7 +22,7 @@ import { createHighlighter, createCssVariablesTheme } from 'shiki';
 import { installFoundation } from './lib/foundation.mjs';
 import { extractProps } from './lib/props.mjs';
 import { readTokens, buildIndex, buildDtcg, BRANDS } from './lib/tokens.mjs';
-import { readIcons } from './lib/icons.mjs';
+import { byCategory, readIcons } from './lib/icons.mjs';
 import { buildVisuals } from './lib/visuals.mjs';
 import { parseFrontMatter, loadPages, loadExamples, screensOf, rulesOf, pairsOf, examplesOf, widgetsOf, SECTIONS, COMPONENT_GROUPS } from './lib/content.mjs';
 import { widgetMarkdown } from './lib/widgets.mjs';
@@ -69,7 +69,7 @@ const tokens = buildIndex(tokenRows);
 const dtcg = buildDtcg(tokenRows, tokens.index);
 /** The measured facts behind the foundation charts (lib/visuals.mjs). */
 const visuals = buildVisuals(tokens.index, tokenRows, BRANDS);
-const icons = readIcons(readFileSync(join(design, 'icons.ts'), 'utf8'), join(content, 'icon-keywords.yaml'));
+const icons = readIcons(readFileSync(join(design, 'icons.ts'), 'utf8'), join(content, 'icon-keywords.yaml'), join(content, 'icon-categories.yaml'));
 const pages = loadPages(content);
 const examples = loadExamples(content);
 const coreRules = readFileSync(join(content, 'agents-core.md'), 'utf8');
@@ -533,7 +533,7 @@ for (const p of sitePages) {
 }
 writeJson('nav.json', { nav, sections: SECTIONS, groups: COMPONENT_GROUPS, pages: sitePages.map((p) => ({ slug: p.slug, title: p.title, summary: p.summary, section: p.section, group: p.group, components: p.components })) });
 writeJson('tokens.json', { ...tokens, brands: BRANDS, visuals });
-writeJson('icons.json', icons);
+writeJson('icons.json', byCategory(icons, join(content, 'icon-categories.yaml')));
 writeJson('mcp.json', mcpData());
 writeJson('search.json', { entries: search, synonyms });
 // The site's version: the release it was built after and the commit (git, at build time only; the

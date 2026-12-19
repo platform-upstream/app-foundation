@@ -12,6 +12,22 @@ size, and browser zoom scales px anyway. Larger text is its own setting (`data-t
 
 ## Scale
 
+The steps are the sizes iOS uses for the same jobs (34 large title, 22 title, 17 body, 15 and 14
+secondary, 12 caption), so a web app reads like its neighbours on the phone. Each size has a
+fixed line height in whole pixels; the ratio shrinks as the size grows.
+
+<!-- widget: v-type-plot -->
+
+## On a real screen
+
+<!-- widget: v-redline type -->
+
+## The 14 px floor
+
+<!-- widget: v-type-floor -->
+
+## Every step
+
 <!-- widget: type-scale -->
 
 | Use | Size | Token |
@@ -38,6 +54,8 @@ changes them through the component tokens, not in app CSS.
 Amounts are always tabular (`font-variant-numeric: tabular-nums`) in `--ds-font-numeric`, so
 columns of numbers line up and a changing value does not shift its neighbours. Hero figures may
 use the brand's display face.
+
+<!-- widget: v-numerals -->
 
 ## Titles
 
