@@ -1,7 +1,8 @@
 ---
 title: ContextMenu
 group: Overlays
-summary: A menu of actions for one entry at a ⋯ button, optionally also on long press and right click of the entry.
+summary: A menu of actions for one entry, opened from a ⋯ button, long press or right click.
+blurb: A menu of actions for one entry.
 components: [ContextMenu]
 classes: [.ds-menu, .ds-headbtn]
 related: [components/sheet, components/icon-button, components/section-head, components/list]

@@ -1,6 +1,7 @@
 ---
 title: Money
 summary: Amounts as Amount in de-CH, with a real minus or a plus beside the colour, the currency once where it is the app's own, totals on the amount edge, and input in an AmountField with the currency in the field.
+blurb: Amounts in de-CH, with a real minus.
 order: 14
 related: [components/amount, content/numbers, components/field, patterns/lists, components/stat-band]
 ---

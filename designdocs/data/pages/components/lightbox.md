@@ -128,12 +128,12 @@ German search terms: Bild, Vergrößerung, Vollbild, Foto, Beleg, anzeigen, zoom
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `open` (required) | `boolean` |  |  |
-| `onClose` (required) | `() => void` |  |  |
-| `src` (required) | `string` |  |  |
-| `alt` (required) | `string` |  |  |
-| `closeLabel` (required) | `string` |  |  |
-| `caption` | `ReactNode` |  |  |
+| `open` (required) | `boolean` |  | Shown or not; the app owns the state. |
+| `onClose` (required) | `() => void` |  | Called on ×, Escape or a tap outside the picture; set `open` to false there. |
+| `src` (required) | `string` |  | The picture's URL. |
+| `alt` (required) | `string` |  | The picture's alt text, also the dialog's name. |
+| `closeLabel` (required) | `string` |  | The close button's name ("Schliessen"). |
+| `caption` | `ReactNode` |  | A line under the picture. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Changes

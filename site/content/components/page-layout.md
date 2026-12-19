@@ -1,7 +1,8 @@
 ---
 title: Page layout
 group: Layout
-summary: "The page's columns: PageLayout for an overview or a detail with a side column, SplitView for a list beside its detail, Stacks for boxes in balanced columns, Prose for running text."
+summary: "The page's columns: overview with a side column, list beside detail, balanced boxes, running text."
+blurb: The page's columns, from phone to desktop.
 components: [PageLayout, SplitView, Stacks, Prose]
 classes: [.ds-layout, .ds-split, .ds-cols, .ds-stacks, .ds-prose, .ds-measure, .ds-form-col]
 related: [foundations/layout, components/shell, components/stage, components/hero, components/list]

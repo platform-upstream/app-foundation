@@ -1,6 +1,7 @@
 ---
 title: Accessibility
 summary: AA contrast in light and dark, 44 px touch targets, 16 px fields, a 14 px text floor, keyboard focus, labels, live regions and the system's motion, contrast and text-size settings, checked by the phone audit.
+blurb: Contrast, 44 px targets, focus and labels.
 order: 1
 related: [foundations/colour, foundations/motion, foundations/typography, content/language, getting-started/apps]
 ---

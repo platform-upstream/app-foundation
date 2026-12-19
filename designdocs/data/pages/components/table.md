@@ -1,6 +1,6 @@
 # Table
 
-> Rows of the same columns on a wide screen, with fixed column widths, a sticky head and columns that step aside when the table gets narrow.
+> Rows of the same columns on a wide screen, with a sticky head and columns that drop when narrow.
 
 Source: https://platform-upstream.github.io/app-foundation/components/table/
 
@@ -146,11 +146,11 @@ German search terms: Tabelle, Spalten, Zeilen, Daten, Liste.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `columns` (required) | `TableColumn<R>[]` |  |  |
-| `rows` (required) | `R[]` |  |  |
-| `rowKey` (required) | `(row: R) => string` |  |  |
-| `label` (required) | `string` |  |  |
-| `onRow` | `(row: R) => void` |  |  |
+| `columns` (required) | `TableColumn<R>[]` |  | The columns: id, head, cell renderer, and optional num, wrap, width and drop. |
+| `rows` (required) | `R[]` |  | The data, one row each. |
+| `rowKey` (required) | `(row: R) => string` |  | A row's stable key. |
+| `label` (required) | `string` |  | The table's name for screen readers ("Buchungen"). |
+| `onRow` | `(row: R) => void` |  | Called with the row on a click, Enter or Space; makes every row a Tab stop. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Changes

@@ -1,6 +1,7 @@
 ---
 title: Loading
 summary: Every wait is visible with a busy button, skeletons at the final size, the old content kept until the new one is there, status text for long jobs, no layout shift.
+blurb: Every wait visible, nothing jumps.
 order: 5
 thumb: patterns-loading/skeleton
 related: [components/skeleton, components/button, components/toast, components/ai, patterns/empty-states, foundations/motion]

@@ -1,6 +1,7 @@
 ---
 title: Agents
 summary: How AI coding agents find components, tokens, icons and rules, and check their own UI code against the design system.
+blurb: How coding agents find parts and check code.
 order: 2
 related: [getting-started/apps, foundations/tokens, foundations/icons, content/language]
 ---

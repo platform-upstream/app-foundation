@@ -1,6 +1,6 @@
 # Page layout
 
-> The page's columns: PageLayout for an overview or a detail with a side column, SplitView for a list beside its detail, Stacks for boxes in balanced columns, Prose for running text.
+> The page's columns: overview with a side column, list beside detail, balanced boxes, running text.
 
 Source: https://platform-upstream.github.io/app-foundation/components/page-layout/
 
@@ -242,11 +242,11 @@ German search terms: Seitenaufbau, Layout, Spalten, Seitenspalte, Übersicht.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `main` (required) | `ReactNode` |  |  |
-| `aside` | `ReactNode` |  |  |
-| `extra` | `ReactNode` |  |  |
-| `start` | `boolean` |  |  |
-| `variant` | `'overview' \| 'detail'` | `'overview'` |  |
+| `main` (required) | `ReactNode` |  | The main column. |
+| `aside` | `ReactNode` |  | The side column (facts, filters); leave it out when empty, the main then takes the width. |
+| `extra` | `ReactNode` |  | With variant detail: a third block (history, links, a preview), a column of its own on a very wide content. |
+| `start` | `boolean` |  | The side column on the left (372) instead of the right. |
+| `variant` | `'overview' \| 'detail'` | `'overview'` | overview (default): main and a 360 side column; detail: the reading column at 72ch and a 360 to 520 facts column. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### SplitView
@@ -257,15 +257,15 @@ German search terms: geteilt, Liste und Detail, Spalten, Postfach, nebeneinander
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `list` (required) | `ReactNode` |  |  |
-| `detail` (required) | `ReactNode` |  |  |
-| `detailOnly` | `boolean` |  |  |
-| `label` | `string` |  |  |
-| `variant` | `'narrow' \| 'wide'` | `'narrow'` |  |
-| `detailScroll` | `boolean` |  |  |
-| `detailFoot` | `ReactNode` |  |  |
-| `panes` | `boolean` |  |  |
-| `listRef` | `Ref<HTMLDivElement>` |  |  |
+| `list` (required) | `ReactNode` |  | The list column. |
+| `detail` (required) | `ReactNode` |  | The chosen entry (or a placeholder) beside the list. |
+| `detailOnly` | `boolean` |  | Below the split breakpoint: the detail alone instead of the list (an entry is open). |
+| `label` | `string` |  | The detail region's name for screen readers. |
+| `variant` | `'narrow' \| 'wide'` | `'narrow'` | narrow (default): a 380 list beside the detail; wide: 1fr to 1.12fr for rich rows. |
+| `detailScroll` | `boolean` |  | From the split on, the detail scrolls in its own box as high as the window. |
+| `detailFoot` | `ReactNode` |  | Actions at the detail's bottom (stays there with `detailScroll` or `panes`). |
+| `panes` | `boolean` |  | From the split on, list and detail are two window-high columns with their own scrollers. |
+| `listRef` | `Ref<HTMLDivElement>` |  | A ref to the list's scroller (to scroll the chosen entry into view). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### Stacks
@@ -276,9 +276,9 @@ German search terms: Spalten, Boxen, Raster, Kacheln, Layout.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode` |  | The content. |
+| `children` (required) | `ReactNode` |  | The blocks (a section: head and its box), each kept whole. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
-| `label` | `string` |  |  |
+| `label` | `string` |  | Names the columns as a group for screen readers. |
 
 ### Prose
 

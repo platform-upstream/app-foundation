@@ -1,7 +1,8 @@
 ---
 title: Form
 group: Inputs
-summary: A form whose fields show their errors under them, by name from the app's check (zod optional) or the field's own; a submit with errors focuses the first one on a desktop and scrolls to it on a phone; FieldShell gives an own control the field frame.
+summary: A form that shows each error under its field and leads to the first error on submit.
+blurb: Fields that show their errors under them.
 components: [Form, FieldShell, FieldMessage, FormTextProvider]
 classes: [.ds-field]
 related: [components/field, components/amount-field, components/date-picker, components/combo-field, components/checkbox, components/toast, patterns/forms]

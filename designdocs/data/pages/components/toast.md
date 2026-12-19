@@ -1,6 +1,6 @@
 # Toasts
 
-> A short report after an action at the bottom of the screen, with an optional undo; toast() speaks, Toasts renders the region once.
+> A short report at the bottom of the screen after an action, with an optional undo.
 
 Source: https://platform-upstream.github.io/app-foundation/components/toast/
 

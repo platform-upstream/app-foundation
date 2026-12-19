@@ -1,6 +1,6 @@
 # Text action
 
-> A text button in the brand colour, or a link with href, for section heads, action lines under rows, banners and running text.
+> A text button or link in the brand colour, for section heads, action lines and banners.
 
 Source: https://platform-upstream.github.io/app-foundation/components/text-action/
 
@@ -149,16 +149,16 @@ German search terms: Textknopf, Link, Verweis, mehr anzeigen, alle anzeigen, Akt
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode` |  | The content. |
-| `icon` | `IconLike` |  |  |
-| `muted` | `boolean` |  |  |
-| `inline` | `boolean` |  |  |
+| `children` (required) | `ReactNode` |  | The words: what happens ("Alle zeigen"). |
+| `icon` | `IconLike` |  | An icon name or element before the words. |
+| `muted` | `boolean` |  | The muted text colour instead of the brand colour (a secondary action). |
+| `inline` | `boolean` |  | In a line of text: without the small optical shift at its start. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
-| `href` | `string` |  |  |
+| `href` | `string` |  | Makes it a link (an <a>) to this URL; without it a button. |
 | `wrap` | `boolean` |  | Long words (an address, a file name) wrap at their spaces instead of shortening; the target stays 44 high (in a KeyValue value it wraps by itself). |
 | `external` | `boolean` |  | With `href`: opens in a new tab (target=_blank, rel=noopener noreferrer) with a small arrow after the words. |
-| `target` | `string` |  |  |
-| `rel` | `string` |  |  |
+| `target` | `string` |  | With `href`: the link's target; default _blank with `external`. |
+| `rel` | `string` |  | With `href`: the link's rel; default noopener noreferrer with `external`. |
 
 Also takes the native <button> attributes.
 

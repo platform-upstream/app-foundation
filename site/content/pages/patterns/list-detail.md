@@ -1,6 +1,7 @@
 ---
 title: List and detail
 summary: A list whose entries open a detail; on a phone the detail is pushed in place of the list with Back, from 1024 it stands beside the list in a SplitView and the shown row is selected.
+blurb: A list whose entries open a detail.
 order: 9
 related: [components/page-layout, components/list, components/hero, patterns/navigation, patterns/lists]
 ---

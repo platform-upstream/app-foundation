@@ -1,6 +1,7 @@
 ---
 title: Empty states
 summary: An empty place says what will appear there and offers the one action that fills it; an empty search names the term and the way back.
+blurb: Say what will appear and how to fill it.
 order: 4
 related: [components/empty-state, patterns/lists, patterns/loading, content/language]
 ---

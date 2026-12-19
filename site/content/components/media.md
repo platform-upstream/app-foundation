@@ -2,6 +2,7 @@
 title: Media tiles
 group: Lists
 summary: A picture with its title under it (an album, a film, a person), in a sideways Shelf or a TileGrid.
+blurb: A picture with its title under it.
 components: [MediaTile, Shelf, TileGrid]
 classes: [.ds-media, .ds-media__art, .ds-media__art--round, .ds-media__badge, .ds-media__title, .ds-media__sub, .ds-shelf, .ds-tilegrid]
 related: [components/list, components/section-head, components/lightbox, components/icon-chip]

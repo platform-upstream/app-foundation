@@ -1,7 +1,8 @@
 ---
 title: Combo field
 group: Selection
-summary: A searchable choice from many options with icons, hints and groups; on a phone a field that opens a sheet with search, from 744 a combo box that filters as you type.
+summary: A searchable choice from many options, with icons, hints and groups.
+blurb: A searchable choice from many options.
 components: [ComboField]
 classes: [.ds-combofield, .ds-combosheet, .ds-combopop]
 related: [components/select, components/sheet, components/search, components/form, patterns/forms]

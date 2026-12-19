@@ -1,43 +1,62 @@
-// Fits the live previews (`.docs-thumb` in a clipped stage) to their content: small content is
-// scaled up and centred, tall content scaled down, and what still does not fit starts at the top
-// (the stage fades it out at the bottom). Only transforms change, so nothing shifts the layout.
+// Fits the live previews (`.docs-thumb` in a clipped stage) to their content. A preview is laid
+// out at the stage's width less a 16 px inset per side (at least a small phone's width), at a
+// scale of at least --fit-min (0.75), so its text stays readable: small content is scaled up and
+// centred, content that does not fit is cropped rather than shrunk (it starts at the inset and
+// fades out at the stage's edge). Only the preview's own box and transform change, so nothing
+// shifts the page.
 import { useEffect, type RefObject } from 'react';
 
-const PAD = 0.86;
+/** The free edge around a preview, in stage pixels. */
+const INSET = 16;
+/** The narrowest layout, a small phone's content width: narrower, components would be squeezed. */
+const MIN_LAYOUT = 300;
 
-/** Whether the element draws a box of its own (a card, a field, a button), so it counts whole. */
+/**
+ * Whether the element draws a box of its own (a card, a field, a button), or clips a picture laid
+ * over it (a stage, a map), so it counts whole.
+ */
 function ownBox(el: Element): boolean {
   const c = getComputedStyle(el);
+  if (c.overflowX !== 'visible' && [...el.children].some((k) => getComputedStyle(k).position === 'absolute')) return true;
   return (c.backgroundColor !== 'rgba(0, 0, 0, 0)' && c.backgroundColor !== 'transparent') || c.borderTopWidth !== '0px' || c.borderBottomWidth !== '0px' || c.boxShadow !== 'none';
 }
 
 /**
  * The content's real extent: blocks that span the whole page without a box of their own (a row,
  * a stack, a paragraph) are measured by what is in them, so a single button is not as wide as the
- * page. Positioned helpers and anything outside the preview (a hidden native input) do not count.
+ * page. Positioned helpers and anything outside the preview (a hidden native input) do not count;
+ * what a clipping box hides does not count either. `cut` tells that a row inside scrolls or clips
+ * sideways (a shelf, a wide table): the preview is cropped there on purpose.
  */
 function extent(page: Element, t: DOMRect) {
-  const box = { l: Infinity, r: -Infinity, t: Infinity, b: -Infinity };
+  const box = { l: Infinity, r: -Infinity, t: Infinity, b: -Infinity, cut: false };
   const wide = page.getBoundingClientRect().width * 0.97;
-  const add = (x: DOMRect) => {
-    if (x.width < 1 || x.height < 1) return;
-    if (x.right <= t.left || x.left >= t.right || x.bottom <= t.top) return;
-    box.l = Math.min(box.l, x.left); box.r = Math.max(box.r, x.right); box.t = Math.min(box.t, x.top); box.b = Math.max(box.b, x.bottom);
+  const add = (x: DOMRect, clip: DOMRect | null) => {
+    const l = clip ? Math.max(x.left, clip.left) : x.left, r = clip ? Math.min(x.right, clip.right) : x.right;
+    const top = clip ? Math.max(x.top, clip.top) : x.top, bottom = clip ? Math.min(x.bottom, clip.bottom) : x.bottom;
+    if (r - l < 1 || bottom - top < 1) return;
+    if (r <= t.left || l >= t.right || bottom <= t.top) return;
+    box.l = Math.min(box.l, l); box.r = Math.max(box.r, r); box.t = Math.min(box.t, top); box.b = Math.max(box.b, bottom);
   };
-  const walk = (el: Element, depth: number) => {
+  const walk = (el: Element, depth: number, clip: DOMRect | null) => {
     for (const c of el.children) {
+      const cs = getComputedStyle(c);
+      // A box that only groups (display: contents) has no rectangle of its own
+      if (cs.display === 'contents') { walk(c, depth, clip); continue; }
       const x = c.getBoundingClientRect();
       if (x.width < 1 || x.height < 1) continue;
-      const pos = getComputedStyle(c).position;
-      if (pos === 'fixed' || pos === 'absolute') continue;
-      if (x.width < wide || depth > 5 || ownBox(c)) { add(x); continue; }
-      if (c.children.length) { walk(c, depth + 1); continue; }
+      if (cs.position === 'fixed' || cs.position === 'absolute') continue;
+      const clips = cs.overflowX !== 'visible';
+      // A row that scrolls, or runs past the preview's edge, is cropped there
+      if ((clips && c.scrollWidth > c.clientWidth + 1) || x.right > t.right + 1) box.cut = true;
+      if (x.width < wide || depth > 5 || ownBox(c)) { add(x, clip); continue; }
+      if (c.children.length) { walk(c, depth + 1, clips ? x : clip); continue; }
       const r = document.createRange();
       r.selectNodeContents(c);
-      add(r.getBoundingClientRect());
+      add(r.getBoundingClientRect(), clip);
     }
   };
-  walk(page, 0);
+  walk(page, 0, null);
   return box;
 }
 
@@ -46,22 +65,37 @@ function fit(thumb: HTMLElement) {
   if (!stage) return;
   const W = stage.clientWidth, H = stage.clientHeight;
   if (!W || !H) return;
-  const max = Number.parseFloat(getComputedStyle(stage).getPropertyValue('--fit-max')) || 1;
-  // Measure unscaled: the transform off
+  const css = getComputedStyle(stage);
+  const max = Number.parseFloat(css.getPropertyValue('--fit-max')) || 1;
+  const min = Math.min(max, Number.parseFloat(css.getPropertyValue('--fit-min')) || 0.75);
+  const room = { w: W - 2 * INSET, h: H - 2 * INSET };
+  // Measure unscaled: the transform off, laid out as wide as the stage allows at a scale of s
   thumb.style.transition = 'none';
   thumb.style.transform = 'none';
-  const t = thumb.getBoundingClientRect();
-  const { l, r, t: top, b } = extent(thumb.firstElementChild ?? thumb, t);
-  if (!Number.isFinite(l)) { thumb.style.transform = ''; thumb.style.transition = ''; return; }
-  const cw = r - l, ch = b - top;
-  // Narrow phone cards may go a little smaller, so a field is seen whole
-  const s = Math.max(W < 200 ? 0.44 : 0.5, Math.min(max, (W * PAD) / cw, (H * PAD) / ch));
-  // Too wide even at the smallest scale: start at the left edge, like a row that scrolls
-  const dx = cw * s > W * 0.96 ? W * 0.06 - (l - t.left) * s : W / 2 - (l - t.left + cw / 2) * s;
-  const tall = ch * s > H * 0.95;
-  const dy = tall ? H * 0.07 - (top - t.top) * s : H / 2 - (top - t.top + ch / 2) * s;
+  const measure = (s: number) => {
+    thumb.style.inlineSize = `${Math.max(MIN_LAYOUT, room.w / s)}px`;
+    const t = thumb.getBoundingClientRect();
+    const e = extent(thumb.firstElementChild ?? thumb, t);
+    // A page wider than its box has content that does not wrap (a shelf, a table): cropped
+    const page = thumb.firstElementChild?.getBoundingClientRect();
+    return { t, l: e.l - t.left, top: e.t - t.top, cw: e.r - e.l, ch: e.b - e.t, cut: e.cut || (!!page && page.width > t.width + 1) };
+  };
+  let m = measure(min);
+  if (!Number.isFinite(m.cw)) { thumb.style.transform = ''; thumb.style.transition = ''; return; }
+  // As large as fits, never under the floor (what does not fit is cropped). A larger scale lays
+  // out narrower, so measure again (text may wrap, a minimum width may grow the content)
+  let s = min;
+  for (let i = 0; i < 3; i++) {
+    const next = Math.max(min, Math.min(max, room.w / m.cw, room.h / m.ch));
+    if (Math.abs(next - s) < 0.005) break;
+    s = next;
+    m = measure(s);
+  }
+  const wide = m.cut || m.cw * s > room.w + 1, tall = m.ch * s > room.h + 1;
+  const dx = wide ? INSET - m.l * s : W / 2 - (m.l + m.cw / 2) * s;
+  const dy = tall ? INSET - m.top * s : H / 2 - (m.top + m.ch / 2) * s;
   // Placed from the stage's top-left corner (the CSS centring is undone by origin 0 0)
-  thumb.dataset.fit = tall ? 'tall' : '';
+  thumb.dataset.fit = [tall ? 'tall' : '', wide ? 'wide' : ''].join(' ').trim();
   void thumb.offsetWidth;
   thumb.style.transition = '';
   thumb.style.transformOrigin = '0 0';
@@ -79,9 +113,11 @@ export function useThumbFit(root: RefObject<HTMLElement | null>, key?: unknown) 
     void document.fonts?.ready.then(run);
     run();
     addEventListener('resize', onResize);
+    // A picture that arrives late changes its preview's size
+    el.addEventListener('load', run, true);
     // A brand brings its own fonts and radii: fit again once they are in
     const mo = new MutationObserver(() => { run(); void document.fonts?.ready.then(run); });
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-brand'] });
-    return () => { cancelAnimationFrame(raf); removeEventListener('resize', onResize); mo.disconnect(); };
+    return () => { cancelAnimationFrame(raf); removeEventListener('resize', onResize); el.removeEventListener('load', run, true); mo.disconnect(); };
   }, [root, key]);
 }

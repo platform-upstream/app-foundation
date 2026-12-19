@@ -122,8 +122,8 @@ German search terms: Laden, lädt, Platzhalter, Ladezustand, warten.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `variant` | `'text' \| 'hero' \| 'chip' \| 'block'` | `'text'` |  |
-| `width` | `string` |  |  |
+| `variant` | `'text' \| 'hero' \| 'chip' \| 'block'` | `'text'` | The shape: text (a 14 line, default), hero (a 34 key figure), chip (an icon chip), block (a 16 line at full width). |
+| `width` | `string` |  | The width as a CSS length ("62%", "8rem"); default 60 % for text, 50 % for hero. |
 
 ### SkeletonGroup
 
@@ -133,8 +133,8 @@ German search terms: Laden, lädt, Liste, Platzhalter, warten.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` (required) | `string` |  |  |
-| `rows` | `number` | `3` |  |
+| `label` (required) | `string` |  | Announced while loading ("Buchungen werden geladen"). |
+| `rows` | `number` | `3` | How many placeholder rows (default 3). |
 
 ## Related
 

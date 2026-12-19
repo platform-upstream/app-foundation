@@ -1,6 +1,6 @@
 # Chips
 
-> A row of pill buttons for filters that combine, a single choice among short values, a filter that opens a list sheet, or removable search words.
+> A row of pill buttons for filters, a single short choice or removable search words.
 
 Source: https://platform-upstream.github.io/app-foundation/components/chips/
 
@@ -182,10 +182,10 @@ German search terms: Filter, filtern, Auswahl, Kategorien, Tags, Schlagworte.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` (required) | `string` |  |  |
-| `children` (required) | `ReactNode` |  | The content. |
-| `wrap` | `boolean` |  |  |
-| `single` | `boolean` |  |  |
+| `label` (required) | `string` |  | The group's name for screen readers ("Filter"). |
+| `children` (required) | `ReactNode` |  | The chips. |
+| `wrap` | `boolean` |  | Breaks into lines inside its box (a sheet, a group) instead of one scrolling line that bleeds to the page edge. |
+| `single` | `boolean` |  | A radio group: one chip chosen, `Chip selected` becomes aria-checked. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### Chip
@@ -195,13 +195,13 @@ German search terms: Filter, Tag, Schlagwort, Etikett, Auswahl, Kategorie, wähl
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` (required) | `ReactNode` |  | The content. |
-| `selected` | `boolean` |  |  |
-| `count` | `ReactNode` |  |  |
-| `icon` | `IconLike` |  |  |
+| `selected` | `boolean` |  | On (a filter applied): pressed, or checked in a `single` ChipRow. |
+| `count` | `ReactNode` |  | A muted number after the text (matches of the filter). |
+| `icon` | `IconLike` |  | A symbol before the text. |
 | `menu` | `boolean` |  | Opens a choice (a list sheet): a chevron after the text. |
 | `onRemove` | `() => void` |  | A removable chip (a recognised search word); the label names the action. |
-| `removeLabel` | `string` |  |  |
-| `onClick` | `() => void` |  |  |
+| `removeLabel` | `string` |  | The remove button's name ("Entfernen: Migros"); needed with `onRemove`. |
+| `onClick` | `() => void` |  | Called on a press (toggle the filter, open the menu); ignored with `onRemove`. |
 
 ## Changes
 

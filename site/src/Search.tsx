@@ -91,8 +91,12 @@ export function SearchSheet({ open, onClose, initialQuery = '' }: { open: boolea
     navigate(`${BASE}${e.href}`);
   };
   let n = -1;
+  const keyHints = typeof matchMedia === 'function' && matchMedia('(min-width: 900px) and (pointer: fine)').matches;
   return (
-    <Sheet open={open} onClose={onClose} title="Search" closeLabel="Close" tall className="docs-search-sheet">
+    <Sheet open={open} onClose={onClose} title="Search" closeLabel="Close" tall className="docs-search-sheet" foot={keyHints ? (
+      // Pinned under the results (they scroll, the hints stay); only with a keyboard and a pointer
+      <p className="docs-search__keys" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd>to move</span><span><kbd>↵</kbd>to open</span><span><kbd>esc</kbd>to close</span></p>
+    ) : undefined}>
       <div className="docs-search" onKeyDown={(e) => {
         if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => Math.min(results.length - 1, a + 1)); }
         else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(0, a - 1)); }
@@ -122,7 +126,6 @@ export function SearchSheet({ open, onClose, initialQuery = '' }: { open: boolea
             </li>
           ))}
         </ul>
-        <p className="docs-search__keys" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd>to move</span><span><kbd>↵</kbd>to open</span><span><kbd>esc</kbd>to close</span></p>
       </div>
     </Sheet>
   );

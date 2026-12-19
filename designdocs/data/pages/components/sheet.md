@@ -1,6 +1,6 @@
 # Sheet
 
-> A modal layer for a short task, a choice or an explanation; docked at the bottom on a phone, a centred dialog from 744.
+> A modal layer for a short task, choice or explanation, docked at the bottom on a phone.
 
 Source: https://platform-upstream.github.io/app-foundation/components/sheet/
 
@@ -241,15 +241,15 @@ German search terms: Blatt, Auswahl, Liste, wählen, auswählen, mehrere.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `open` (required) | `boolean` |  |  |
-| `onClose` (required) | `() => void` |  |  |
-| `title` (required) | `ReactNode` |  |  |
-| `closeLabel` (required) | `string` |  |  |
-| `options` (required) | `ListOption[]` |  |  |
-| `value` (required) | `string \| string[]` |  |  |
-| `onChange` (required) | `(value: string \| string[]) => void` |  |  |
-| `multiple` | `boolean` |  |  |
-| `doneLabel` | `string` |  |  |
+| `open` (required) | `boolean` |  | Shown or not; the app owns the state. |
+| `onClose` (required) | `() => void` |  | Called on ×, Escape, the scrim, a pick (single) or the done button; set `open` to false there. |
+| `title` (required) | `ReactNode` |  | The sheet's title (also the list's name). |
+| `closeLabel` (required) | `string` |  | The close button's name ("Schliessen"). |
+| `options` (required) | `ListOption[]` |  | The choices: value, label, and an optional muted count and hint line. |
+| `value` (required) | `string \| string[]` |  | The chosen value; with `multiple` the chosen values. |
+| `onChange` (required) | `(value: string \| string[]) => void` |  | Called with the picked value, or with `multiple` the new list of values. |
+| `multiple` | `boolean` |  | Several values can be chosen; a pick toggles and the sheet stays open. |
+| `doneLabel` | `string` |  | With `multiple`: the word of the done button in the foot ("Fertig"); without it no foot. |
 
 ## Changes
 

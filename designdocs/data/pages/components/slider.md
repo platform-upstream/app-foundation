@@ -1,6 +1,6 @@
 # Slider
 
-> A value on a range, with the value large next to the label, a scale under the track, an optional marked standard and −/+ for fine steps; it saves once when the gesture ends.
+> Sets a value on a range, with the value shown large and −/+ buttons for fine steps.
 
 Source: https://platform-upstream.github.io/app-foundation/components/slider/
 
@@ -146,11 +146,11 @@ German search terms: Schieberegler, Regler, Wert, Bereich, Prozent, einstellen, 
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `value` (required) | `number` |  |  |
-| `min` (required) | `number` |  |  |
-| `max` (required) | `number` |  |  |
+| `value` (required) | `number` |  | The saved value; a moved value shows until this follows it. |
+| `min` (required) | `number` |  | The track's lowest value. |
+| `max` (required) | `number` |  | The track's highest value. |
 | `label` (required) | `ReactNode` |  | The visible label above the field (also its accessible name); never only a placeholder. |
-| `step` | `number` | `1` |  |
+| `step` | `number` | `1` | The distance between choosable values (default 1); keys and −/+ move by one step. |
 | `onChange` | `(v: number) => void` |  | Every move while dragging or stepping (the value the slider shows). |
 | `onCommit` | `(v: number) => void` |  | Once the gesture ends: on release, after the keys or −/+ rest, on blur. Save here. |
 | `valueText` | `string` |  | The value as words (the big value next to the label and aria-valuetext); default `format`. |
@@ -158,7 +158,7 @@ German search terms: Schieberegler, Regler, Wert, Bereich, Prozent, einstellen, 
 | `scale` | `boolean \| number[]` |  | Scale values under the track: true for round ones from min to max, or the values. |
 | `mark` | `number` |  | A marked value on the track and the scale (the standard or the advice). |
 | `stepper` | `{ less: string; more: string }` |  | −/+ buttons for fine steps, with their spoken names. |
-| `disabled` | `boolean` |  |  |
+| `disabled` | `boolean` |  | Shows the value but cannot be moved. |
 | `id` | `string` |  | The element's id (a label elsewhere, aria-controls, tests). |
 | `help` | `ReactNode` |  | A sentence under the field that helps to fill it ("Komma oder Punkt, beides geht."). |
 | `error` | `ReactNode` |  | The error under the field, a sentence with the way out ("Bitte einen Betrag eingeben."); it replaces the help, marks the field invalid and is linked to it (aria-describedby). |

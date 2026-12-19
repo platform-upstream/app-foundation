@@ -1,6 +1,6 @@
 # Stepper
 
-> A − value + control for a small whole count (portions, people, nights), with 44 targets and the value between the buttons.
+> A − value + control for a small whole count, such as portions, people or nights.
 
 Source: https://platform-upstream.github.io/app-foundation/components/stepper/
 
@@ -134,16 +134,16 @@ German search terms: Anzahl, Menge, plus, minus, erhöhen, verringern, zählen, 
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `value` (required) | `number` |  |  |
-| `onChange` (required) | `(value: number) => void` |  |  |
-| `label` (required) | `string` |  |  |
-| `less` (required) | `string` |  |  |
-| `more` (required) | `string` |  |  |
-| `min` | `number` | `-Infinity` |  |
-| `max` | `number` | `Infinity` |  |
-| `step` | `number` | `1` |  |
-| `text` | `(value: number) => ReactNode` |  |  |
-| `disabled` | `boolean` |  |  |
+| `value` (required) | `number` |  | The current number. |
+| `onChange` (required) | `(value: number) => void` |  | Called with the new value after a press. |
+| `label` (required) | `string` |  | The group's name for screen readers ("Portionen"). |
+| `less` (required) | `string` |  | The minus button's name ("Weniger"). |
+| `more` (required) | `string` |  | The plus button's name ("Mehr"). |
+| `min` | `number` | `-Infinity` | The lowest value; the minus button stops there (default no limit). |
+| `max` | `number` | `Infinity` | The highest value; the plus button stops there (default no limit). |
+| `step` | `number` | `1` | How much one press changes the value (default 1); the result snaps to the step. |
+| `text` | `(value: number) => ReactNode` |  | Writes the value ("3 Portionen"); default the bare number. |
+| `disabled` | `boolean` |  | Both buttons off (the value still shows). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Changes

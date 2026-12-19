@@ -355,7 +355,7 @@
   .ds-sheet--tall { height: calc(var(--ds-sheet-tall) - var(--ds-sheet-gap)); }
   .ds-sheet__grab { display: grid; place-items: center; flex: none; height: var(--ds-grab-height); cursor: grab; }
   .ds-sheet__grab > span { width: var(--ds-handle-width); height: var(--ds-handle-height); margin-top: calc(-1 * var(--ds-space-2)); border-radius: var(--ds-radius-full); background: var(--ds-color-handle); }
-  .ds-sheet__head { display: flex; align-items: center; gap: var(--ds-space-12); flex: none; min-height: var(--ds-sheet-head); padding: var(--ds-space-0) var(--ds-space-8) var(--ds-space-4) var(--ds-space-20); }
+  .ds-sheet__head { display: flex; align-items: center; gap: var(--ds-space-12); flex: none; min-height: var(--ds-sheet-head); padding: var(--ds-space-0) var(--ds-space-16) var(--ds-space-4) var(--ds-space-20); }
   .ds-sheet__head h2 { flex: 1; min-width: 0; font-family: var(--ds-font-display); font-size: var(--ds-type-22); line-height: var(--ds-leading-22); font-weight: var(--ds-weight-bold); letter-spacing: var(--ds-tracking-head); }
   .ds-sheet__head h2:focus { outline: none; }
   .ds-sheet__close { display: grid; place-items: center; flex: none; width: var(--ds-target); height: var(--ds-target); border-radius: var(--ds-radius-round); background: var(--ds-color-bg-fill); color: var(--ds-color-text); }
@@ -399,7 +399,12 @@
   @media (prefers-reduced-motion: no-preference) {
     dialog.ds-sheet[open] { animation: ds-sheet-in var(--ds-duration-sheet) var(--ds-ease-standard); }
     dialog.ds-sheet[open]::backdrop { animation: ds-fade var(--ds-duration-sheet) var(--ds-ease-standard); }
+    /* Closing (sheet.ts sets data-closing and closes when this ends): out the way it came, faster */
+    dialog.ds-sheet[open][data-closing] { animation: ds-sheet-out var(--ds-duration-spatial) var(--ds-ease-exit) forwards; }
+    dialog.ds-sheet[open][data-closing]::backdrop { animation: ds-fade-out var(--ds-duration-spatial) var(--ds-ease-exit) forwards; }
   }
+  @keyframes ds-sheet-out { to { transform: translateY(calc(100% + var(--ds-sheet-gap))); } }
+  @keyframes ds-fade-out { to { opacity: 0; } }
   @keyframes ds-sheet-in { from { transform: translateY(calc(100% + var(--ds-sheet-gap))); } }
   @keyframes ds-fade { from { opacity: 0; } }
   /* While a sheet is open the bars lie under the scrim: their blur would not show (at most three glass layers) */
@@ -623,6 +628,7 @@
   }
   .ds-row__end { display: flex; flex-direction: column; align-items: flex-end; min-width: min-content; text-align: right; /* a cap never cuts a word or an amount */ }
   .ds-row__value { min-width: var(--ds-row-value-min); font-family: var(--ds-font-numeric); font-size: var(--ds-type-16); font-weight: var(--ds-weight-medium); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+  .ds-row__value[data-words] { font-family: var(--ds-font); font-variant-numeric: normal; }
   .ds-row__value[data-tone='positive'] { color: var(--ds-color-text-positive); }
   .ds-row__value[data-tone='negative'] { color: var(--ds-color-text-negative); }
   .ds-row__value[data-tone='warning'] { color: var(--ds-color-text-warning); }
@@ -994,6 +1000,8 @@
   /* A button lower than the touch target keeps a 44 (36 with a mouse) target beyond its edge */
   :is(.ds-btn, .ds-textaction, .ds-headbtn, .ds-back, .ds-capsule, .ds-search__cancel, .ds-row__action, .ds-sidebar__profile)::before { content: ''; position: absolute; inset: min(0px, calc((100% - var(--ds-target)) / 2)); }
   .ds-btn .ds-i { width: var(--ds-icon-md); height: var(--ds-icon-md); stroke-width: var(--ds-stroke-medium); }
+  /* An icon before the words sits 4 closer to the edge than the words' side (16 | 20, M3 and iOS) */
+  .ds-btn--lead > .ds-i:first-child { margin-inline-start: calc(-1 * var(--ds-space-4)); }
   .ds-btn--compact { min-height: var(--ds-button-height-compact); padding: var(--ds-space-0) var(--ds-space-16); }
   .ds-btn--small { min-height: var(--ds-button-height-small); padding: var(--ds-space-0) var(--ds-space-12); font-size: var(--ds-type-14); }
   /* A block button wraps a label longer than its width (larger text, a narrow sidebar). */

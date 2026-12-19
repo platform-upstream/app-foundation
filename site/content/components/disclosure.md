@@ -1,7 +1,8 @@
 ---
 title: Disclosure
 group: Lists
-summary: A box that opens in place to show more (an explanation, an answer, details); several share one box in a DisclosureGroup.
+summary: A box that opens in place to show more, such as an explanation, an answer or details.
+blurb: A box that opens in place to show more.
 components: [Disclosure, DisclosureGroup]
 classes: [.ds-disclosure, .ds-disclosure__head, .ds-disclosure__panel, .ds-disclosure__body, .ds-disclosures]
 related: [components/list, components/info-tip, components/sheet, components/key-value]

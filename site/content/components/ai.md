@@ -1,7 +1,8 @@
 ---
 title: AI places
 group: Feedback
-summary: KiPlace shows where the AI works and what it found; SuggestCard puts one suggestion of the AI up for the person to take or change.
+summary: Shows where the AI works and what it found, and offers one suggestion to take or change.
+blurb: Where the AI works and what it suggests.
 components: [KiPlace, SuggestCard]
 classes: [.ds-ki, .ds-suggest, .ds-on-tint]
 related: [components/banner, components/list, components/skeleton, components/button]

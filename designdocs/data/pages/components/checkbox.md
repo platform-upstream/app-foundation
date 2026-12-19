@@ -1,6 +1,6 @@
 # Checkbox and radio
 
-> Choices in form rows that are 44 px or more with a 24 px box; CheckboxField for one yes/no, CheckboxGroupField for several options, RadioGroupField for one of a few with a second line or a value.
+> Checkboxes and radio buttons in form rows, for one yes/no, several options or one of a few.
 
 Source: https://platform-upstream.github.io/app-foundation/components/checkbox/
 
@@ -111,14 +111,14 @@ German search terms: Häkchen, Checkbox, Kontrollkästchen, bestätigen, akzepti
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` (required) | `ReactNode` |  | The row's title (the checkbox's name). |
-| `checked` (required) | `boolean` |  |  |
-| `onChange` (required) | `(checked: boolean) => void` |  |  |
+| `checked` (required) | `boolean` |  | Whether the box is checked (controlled). |
+| `onChange` (required) | `(checked: boolean) => void` |  | Called with the new state when the row is tapped or Space pressed. |
 | `subtitle` | `ReactNode` |  | A muted line under the title. |
-| `help` | `ReactNode` |  |  |
-| `error` | `ReactNode` |  |  |
-| `name` | `string` |  |  |
+| `help` | `ReactNode` |  | A sentence under the row that helps to decide. |
+| `error` | `ReactNode` |  | The error under the row; it replaces the help and marks the checkbox invalid. |
+| `name` | `string` |  | The form field's name; a Form's errors for this name show as the error. |
 | `value` | `string` |  | The value sent with the form while checked (default "on"). |
-| `disabled` | `boolean` |  |  |
+| `disabled` | `boolean` |  | Greys the row out and ignores taps. |
 | `id` | `string` |  | The element's id (a label elsewhere, aria-controls, tests). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
@@ -130,14 +130,14 @@ German search terms: Optionen, mehrere wählen, Checkboxen, Mehrfachauswahl.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` (required) | `ReactNode` |  |  |
-| `options` (required) | `readonly ChoiceOption[]` |  |  |
-| `value` (required) | `readonly string[]` |  |  |
-| `onChange` (required) | `(value: string[]) => void` |  |  |
-| `help` | `ReactNode` |  |  |
-| `error` | `ReactNode` |  |  |
-| `name` | `string` |  |  |
-| `hideLabel` | `boolean` |  |  |
+| `label` (required) | `ReactNode` |  | The question above the rows (the group's accessible name). |
+| `options` (required) | `readonly ChoiceOption[]` |  | The options, one row each, in this order. |
+| `value` (required) | `readonly string[]` |  | The values of the checked options (controlled). |
+| `onChange` (required) | `(value: string[]) => void` |  | Called with the checked values, in the options' order. |
+| `help` | `ReactNode` |  | A sentence under the rows that helps to choose. |
+| `error` | `ReactNode` |  | The error under the rows; it replaces the help and marks the group invalid. |
+| `name` | `string` |  | The form field's name (sent with the form); a Form's errors for this name show as the error. |
+| `hideLabel` | `boolean` |  | Hides the label visually; it stays the group's accessible name. |
 | `id` | `string` |  | The element's id (a label elsewhere, aria-controls, tests). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
@@ -149,14 +149,14 @@ German search terms: Radio, eine wählen, Optionsfeld, Konto wählen, Einzelausw
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` (required) | `ReactNode` |  |  |
-| `options` (required) | `readonly RadioOption[]` |  |  |
-| `value` (required) | `string \| null` |  |  |
-| `onChange` (required) | `(value: string) => void` |  |  |
-| `help` | `ReactNode` |  |  |
-| `error` | `ReactNode` |  |  |
-| `name` | `string` |  |  |
-| `hideLabel` | `boolean` |  |  |
+| `label` (required) | `ReactNode` |  | The question above the rows (the group's accessible name). |
+| `options` (required) | `readonly RadioOption[]` |  | The options, one row each, in this order. |
+| `value` (required) | `string \| null` |  | The chosen option's value, null while none is chosen (controlled). |
+| `onChange` (required) | `(value: string) => void` |  | Called with the value of the option chosen (tap, arrow keys). |
+| `help` | `ReactNode` |  | A sentence under the rows that helps to choose. |
+| `error` | `ReactNode` |  | The error under the rows; it replaces the help and marks the group invalid. |
+| `name` | `string` |  | The form field's name (sent with the form); a Form's errors for this name show as the error. |
+| `hideLabel` | `boolean` |  | Hides the label visually; it stays the group's accessible name. |
 | `id` | `string` |  | The element's id (a label elsewhere, aria-controls, tests). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 

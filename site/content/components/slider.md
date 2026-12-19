@@ -1,7 +1,8 @@
 ---
 title: Slider
 group: Inputs
-summary: A value on a range, with the value large next to the label, a scale under the track, an optional marked standard and −/+ for fine steps; it saves once when the gesture ends.
+summary: Sets a value on a range, with the value shown large and −/+ buttons for fine steps.
+blurb: A value on a range, shown large.
 components: [Slider]
 classes: [.ds-slider-field, .ds-slider]
 related: [components/stepper, components/field, components/segment, patterns/forms]

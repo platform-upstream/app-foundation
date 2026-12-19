@@ -1,6 +1,6 @@
 # Icon button
 
-> A round button with one icon and a spoken label, for row ends, tool rows, floating controls and the close button of panels.
+> A round button with one icon and a spoken label, for row ends, tool rows and floating controls.
 
 Source: https://platform-upstream.github.io/app-foundation/components/icon-button/
 
@@ -149,8 +149,8 @@ German search terms: schließen, Schließen-Knopf, Kreuz, beenden.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` (required) | `string` |  |  |
-| `onClick` (required) | `() => void` |  |  |
+| `label` (required) | `string` |  | The button's name and tooltip ("Schliessen"). |
+| `onClick` (required) | `() => void` |  | Called on a press: close the sheet or panel. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Changes

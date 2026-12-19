@@ -73,6 +73,7 @@ type Vars = CSSProperties & Record<`--${string}`, string | number>;
 // ================================================================ Icon
 
 export interface IconProps {
+  /** The icon's name: one of the built-in set, a glyph from `registerIcons`, or a key of `extra`. */
   name: IconName | string;
   /** Extra classes (size and colour come from the surrounding component). */
   className?: string;
@@ -120,6 +121,7 @@ export function Icon({ name, className, label, extra }: IconProps) {
 // ================================================================ Amount
 
 export interface AmountProps {
+  /** The amount; a negative one gets a minus (−). Not finite shows "–". */
   value: number;
   /** The unit ("CHF", "€", "pro Monat"); smaller and muted. */
   unit?: ReactNode;
@@ -132,9 +134,13 @@ export interface AmountProps {
   masked?: boolean;
   /** A second line, e.g. the foreign currency. */
   alt?: ReactNode;
+  /** The large display size (34) for the page's key figure, as in a Hero. */
   hero?: boolean;
+  /** Digits after the decimal mark (default 2). */
   decimals?: number;
+  /** A plus before a positive amount (a minus is always shown). */
   signed?: boolean;
+  /** The number format's locale (default "de-CH": 1’234.50). */
   locale?: string;
   className?: string;
   /** Render the number yourself (an app's own roles), the frame stays. */
@@ -160,15 +166,20 @@ export function Amount({ value, unit, unitFirst, tone, masked = false, alt, hero
 export type ChipColor = 'accent' | 'neutral' | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
 export interface IconChipProps {
+  /** The icon: a name or an element. Without icon, text and logo the chip is an empty colour tile. */
   icon?: IconLike;
   /** Text instead of an icon (initials, a number); white on the fill. Drawn as generated content
    *  (`data-text`), like Avatar's initials: no text in the name of a link or button around it. */
   text?: string;
   /** A data slot, accent or neutral; or `fill` (a CSS colour token, e.g. var(--area-3)) with `on`. */
   color?: ChipColor;
+  /** The fill as a CSS colour (a token, e.g. var(--area-3)); overrides `color`. */
   fill?: string;
+  /** The icon or text colour on `fill` (a CSS colour); default: the text colour on accent. */
   on?: string;
+  /** sm 22, md 40, lg 56; default 28 (40 under the "large" chip setting). */
   size?: 'sm' | 'md' | 'lg';
+  /** A circle instead of the rounded square. */
   round?: boolean;
   /** Not yet there (planned): an outline instead of the fill. */
   outline?: boolean;
@@ -181,8 +192,10 @@ export interface IconChipProps {
    *  melt into a white page without it. Default: on for a logo on white, off for a filling one
    *  (a dark or coloured app icon stands on its own). */
   light?: boolean;
+  /** Makes the chip an image with this name; without it the chip is decorative. */
   label?: string;
   className?: string;
+  /** App-owned glyphs for `icon` (Icon's `extra`). */
   extraIcons?: Record<string, string>;
 }
 
@@ -234,16 +247,31 @@ export function lightRim(img: HTMLImageElement): boolean {
   }
 }
 
+export interface LogoTileProps {
+  /** The picture's URL; empty counts as missing (shows `fallback`). */
+  src: string;
+  /** The picture fills the tile to the edge (an app icon) instead of sitting at 64 % on white. */
+  fill?: boolean;
+  /** The tile size as IconChip's: sm 22, md 40, lg 56; default 28. */
+  size?: IconChipProps['size'];
+  /** Makes the tile an image with this name; without it the tile is decorative. */
+  label?: string;
+  /** Forces the ring on or off; default: always on white, judged from the picture's rim with `fill`. */
+  light?: boolean;
+  className?: string;
+  /** Called once when the picture fails to load. */
+  onError?: () => void;
+  /** The chip shown instead when the picture fails or `src` is empty (an app's glyph, initials). */
+  fallback?: Pick<IconChipProps, 'icon' | 'text' | 'color' | 'fill' | 'on' | 'extraIcons'>;
+}
+
 /** A third party's logo picture as a tile like the App Store's (F149): `fill` (an app icon, an
  *  apple-touch-icon) fills the tile to the edge, else it sits on white; every tile has one size and
  *  corner (22.5 %), and only a light picture gets the ring (judged from the rim once loaded).
  *  Loading, the tile stands in its final size in the skeleton tone (no shift when the picture
  *  comes); with `fallback` (F165: an app list's own glyph, initials) a picture that fails or is
  *  missing (`src` empty, a 204 or 404 from the icon route) shows that chip in the same size instead. */
-export function LogoTile({ src, fill, size, label, light, className, onError, fallback }: {
-  src: string; fill?: boolean; size?: IconChipProps['size']; label?: string; light?: boolean; className?: string; onError?: () => void;
-  fallback?: Pick<IconChipProps, 'icon' | 'text' | 'color' | 'fill' | 'on' | 'extraIcons'>;
-}) {
+export function LogoTile({ src, fill, size, label, light, className, onError, fallback }: LogoTileProps) {
   const [rim, setRim] = useState<boolean | null>(null);
   // The state belongs to one picture: a new src starts over
   const [state, setState] = useState<{ src: string; is: 'loading' | 'shown' | 'failed' }>({ src, is: src ? 'loading' : 'failed' });
@@ -263,9 +291,17 @@ export function LogoTile({ src, fill, size, label, light, className, onError, fa
   );
 }
 
+export interface LookSwatchProps {
+  /** The corner step to show (a value of the shape setting); default: the page's own. */
+  shape?: string;
+  /** The shadow step to show (a value of the elevation setting); default: the page's own. */
+  elevation?: string;
+  className?: string;
+}
+
 /** A look step as a small picture (F164): a real box at 60 % on the page tone, with the step's
  *  corner (`shape`) or shadow (`elevation`); what is not given comes from the page as it is. */
-export function LookSwatch({ shape, elevation, className }: { shape?: string; elevation?: string; className?: string }) {
+export function LookSwatch({ shape, elevation, className }: LookSwatchProps) {
   return (
     <span className={cx('ds-lookswatch', className)} data-shape={shape} data-elevation={elevation} aria-hidden="true">
       <span className="ds-lookswatch__box"><span className="ds-lookswatch__line" /><span className="ds-lookswatch__line ds-lookswatch__line--short" /></span>
@@ -278,8 +314,11 @@ export interface LookPickerProps<T extends string> {
   label: string;
   /** Which look the steps show: their corner or their shadow. */
   kind: 'shape' | 'elevation';
+  /** The steps in order: each a value (the step's name) and its word under the picture. */
   options: Array<{ value: T; label: string }>;
+  /** The chosen step. */
   value: T;
+  /** Called with the step chosen by tap or arrow key. */
   onChange: (value: T) => void;
   /** At the end of the head: a text action (back to the app's own step). */
   action?: ReactNode;
@@ -328,14 +367,34 @@ export function initialsOf(name: string): string {
   return (first + last).toUpperCase();
 }
 
+export interface InitialsProps {
+  /** The person's name; the first letters of its first and last word are shown. */
+  name: string;
+  /** The fill as a CSS colour token; drawn a shade darker so the letters keep AA. Default neutral. */
+  fill?: string;
+  /** The letter colour on `fill` (a CSS colour). */
+  on?: string;
+  className?: string;
+}
+
 /** A person in a list: round, neutral, 40 (a colour through `fill`/`on` tokens if the app has one; a fill is drawn a shade darker so the letters keep AA). */
-export function Initials({ name, fill, on, className }: { name: string; fill?: string; on?: string; className?: string }) {
+export function Initials({ name, fill, on, className }: InitialsProps) {
   const style: Vars | undefined = fill ? { '--ds-initials-bg': fill, ...(on ? { '--ds-initials-fg': on } : {}) } : undefined;
   return <span className={cx('ds-initials', fill && 'ds-initials--filled', className)} style={style} aria-hidden="true">{initialsOf(name)}</span>;
 }
 
+export interface AvatarProps {
+  /** The person's name: its initials stand in while there is no photo or it fails to load. */
+  name: string;
+  /** The photo's URL. */
+  photo?: string;
+  /** 72 instead of 36 (a profile page's head). */
+  large?: boolean;
+  className?: string;
+}
+
 /** The signed-in person in the header: photo or initials in the container tone. */
-export function Avatar({ name, photo, large = false, className }: { name: string; photo?: string; large?: boolean; className?: string }) {
+export function Avatar({ name, photo, large = false, className }: AvatarProps) {
   const [broken, setBroken] = useState(false);
   return (
     // Initials as generated content: the header button's name ("Profile") is not contradicted by
@@ -398,6 +457,7 @@ export function Group({ children, flush, lead40, tall, foot, long, label, choice
 }
 
 export interface DisclosureProps {
+  /** The head's text; a heading at `level`. */
   title: ReactNode;
   /** A line under the title that says what is inside while closed (muted). */
   summary?: ReactNode;
@@ -405,7 +465,9 @@ export interface DisclosureProps {
   icon?: IconLike;
   /** Controlled: open or not; with onToggle. Without it the disclosure keeps its own state. */
   open?: boolean;
+  /** Uncontrolled: open on first render. */
   defaultOpen?: boolean;
+  /** Called with the new state when the head is pressed. */
   onToggle?: (open: boolean) => void;
   /** The heading level of its head (default 3). */
   level?: 2 | 3 | 4;
@@ -458,8 +520,16 @@ export function Disclosure({ title, summary, icon, open, defaultOpen, onToggle, 
   );
 }
 
+export interface DisclosureGroupProps {
+  /** The disclosures. */
+  children: ReactNode;
+  /** Names the box as a group for screen readers. */
+  label?: string;
+  className?: string;
+}
+
 /** Several disclosures in one box, separated by lines. */
-export function DisclosureGroup({ children, label, className }: { children: ReactNode; label?: string; className?: string }) {
+export function DisclosureGroup({ children, label, className }: DisclosureGroupProps) {
   return <div className={cx('ds-disclosures', className)} role={label ? 'group' : undefined} aria-label={label}>{children}</div>;
 }
 
@@ -543,7 +613,7 @@ export interface RowProps {
   selected?: boolean;
   /** Title over up to three lines. */
   wrap?: boolean;
-  /** `double`: two lines of text; `media`: a picture lead; `tall`: at least 60 high. */
+  /** `double`: two lines of text; `media`: a picture lead; `tall`: at least 72 high (`--ds-row-height-tall`). */
   size?: 'double' | 'media' | 'tall';
   /** Two-line grid: value top right, the subtitle and then `metaLine` under title and value to the
    *  end (on a phone the title gets the width the value leaves, the second line the whole row).
@@ -591,6 +661,12 @@ function CheckButton({ done, onToggle, label, ring, color, paused }: NonNullable
   );
 }
 
+/** A row value of words ("Heute", "verbunden") rather than a figure: it takes the text face, not
+ *  the brand's numeric one (a figure, an Amount or an element keeps the numeric face). */
+function isWords(v: ReactNode): boolean {
+  return typeof v === 'string' && /\p{L}{3}/u.test(v) && !/\d/.test(v);
+}
+
 export function Row(props: RowProps) {
   const { title, subtitle, subtitleWrap, external, value, valueTone, meta, metaTone, href, unread, wrap, size, metaLine, expanded, actions, after, swipe, flush, more, link, className, id, endAction, check, toggle, selected, leadAlign, option, disabled, select, checkButton, tags, middle, actionsLast, liProps } = props;
   const choice = useContext(GroupChoice);
@@ -623,7 +699,7 @@ export function Row(props: RowProps) {
         <span className="ds-row__end">{end}</span>
       ) : value != null || meta != null ? (
         <span className="ds-row__end">
-          {value != null && <span className="ds-row__value" data-tone={valueTone}>{value}</span>}
+          {value != null && <span className="ds-row__value" data-tone={valueTone} data-words={isWords(value) ? '' : undefined}>{value}</span>}
           {meta != null && !grid && <span className="ds-row__meta" data-tone={metaTone}>{meta}</span>}
         </span>
       ) : null}
@@ -867,7 +943,9 @@ export function useStoredToggle(key: string, initial = true): [boolean, () => vo
 }
 
 export interface SectionHeadProps {
+  /** The section's heading (an h2). */
   title: ReactNode;
+  /** A muted number after the title (how many rows follow). */
   count?: ReactNode;
   /** An InfoTip after the title. */
   info?: ReactNode;
@@ -875,6 +953,7 @@ export interface SectionHeadProps {
   action?: ReactNode;
   /** A sum that ends on the amount edge of the rows below. */
   total?: ReactNode;
+  /** Colours `total`: positive green, negative red; default the text colour. */
   totalTone?: 'positive' | 'negative';
   /** Folding: the title becomes the button; the app shows or hides the group. */
   fold?: { open: boolean; onToggle: () => void; controls?: string };
@@ -923,7 +1002,17 @@ export function SectionHead({ title, count, info, action, total, totalTone, fold
   );
 }
 
-export function MonthHead({ title, count, side, className }: { title: ReactNode; count?: ReactNode; side?: ReactNode; className?: string }) {
+export interface MonthHeadProps {
+  /** The period's name ("März 2026"), an h2. */
+  title: ReactNode;
+  /** A muted number after the title (entries in the period). */
+  count?: ReactNode;
+  /** A muted figure at the end, in numeric digits (the period's sum). */
+  side?: ReactNode;
+  className?: string;
+}
+
+export function MonthHead({ title, count, side, className }: MonthHeadProps) {
   return (
     <div className={cx('ds-monthhead', className)}>
       <h2>{title}</h2>
@@ -933,7 +1022,15 @@ export function MonthHead({ title, count, side, className }: { title: ReactNode;
   );
 }
 
-export function DayHead({ title, sum, className }: { title: ReactNode; sum?: ReactNode; className?: string }) {
+export interface DayHeadProps {
+  /** The day's name ("Heute", "Mo, 3. März"), an h3. */
+  title: ReactNode;
+  /** A muted figure at the end, in numeric digits (the day's sum). */
+  sum?: ReactNode;
+  className?: string;
+}
+
+export function DayHead({ title, sum, className }: DayHeadProps) {
   return (
     <h3 className={cx('ds-dayhead', className)}>
       <span>{title}</span>
@@ -949,7 +1046,19 @@ export function DayHead({ title, sum, className }: { title: ReactNode; sum?: Rea
  *  bleed; `single` makes it a radio group (one chosen: `Chip selected` is `aria-checked`). */
 const ChipSingle = createContext(false);
 
-export function ChipRow({ label, children, wrap, single, className }: { label: string; children: ReactNode; wrap?: boolean; single?: boolean; className?: string }) {
+export interface ChipRowProps {
+  /** The group's name for screen readers ("Filter"). */
+  label: string;
+  /** The chips. */
+  children: ReactNode;
+  /** Breaks into lines inside its box (a sheet, a group) instead of one scrolling line that bleeds to the page edge. */
+  wrap?: boolean;
+  /** A radio group: one chip chosen, `Chip selected` becomes aria-checked. */
+  single?: boolean;
+  className?: string;
+}
+
+export function ChipRow({ label, children, wrap, single, className }: ChipRowProps) {
   const ref = useRef<HTMLDivElement>(null);
   useScrollEdges(ref);
   return (
@@ -961,14 +1070,19 @@ export function ChipRow({ label, children, wrap, single, className }: { label: s
 
 export interface ChipProps {
   children: ReactNode;
+  /** On (a filter applied): pressed, or checked in a `single` ChipRow. */
   selected?: boolean;
+  /** A muted number after the text (matches of the filter). */
   count?: ReactNode;
+  /** A symbol before the text. */
   icon?: IconLike;
   /** Opens a choice (a list sheet): a chevron after the text. */
   menu?: boolean;
   /** A removable chip (a recognised search word); the label names the action. */
   onRemove?: () => void;
+  /** The remove button's name ("Entfernen: Migros"); needed with `onRemove`. */
   removeLabel?: string;
+  /** Called on a press (toggle the filter, open the menu); ignored with `onRemove`. */
   onClick?: () => void;
 }
 
@@ -1009,11 +1123,26 @@ export interface TabsItem { id: string; label: ReactNode; count?: ReactNode; hre
 /** A link component of the app's router (the same shape as DesignShell's LinkComponent). */
 export type TabsLink = (props: { href: string; className: string; children: ReactNode; 'aria-current'?: 'page'; onClick?: () => void }) => ReactNode;
 
+export interface TabsProps {
+  /** The tabs: id, label, an optional muted count, and `href` on every item to make them route links. */
+  items: TabsItem[];
+  /** The id of the current tab. */
+  value: string;
+  /** Called with the tab's id on a press or arrow key; optional when the tabs are links. */
+  onChange?: (id: string) => void;
+  /** The tab list's (or nav's) name for screen readers. */
+  label: string;
+  /** The prefix of the tab ids (`${idBase}-${id}`) the panels name in aria-labelledby; default a generated id. */
+  idBase?: string;
+  /** The app router's link component for `href` items; default a plain <a>. */
+  link?: TabsLink;
+}
+
 /** Text tabs for views (a tablist with arrow keys); the app renders the panel with
  *  role=tabpanel and aria-labelledby = `${idBase}-${id}`. When every item has an `href` the views
  *  are routes: a nav of links (the current one `aria-current="page"`, through `link` for the app's
  *  router), no tablist, `onChange` optional. */
-export function Tabs({ items, value, onChange, label, idBase, link }: { items: TabsItem[]; value: string; onChange?: (id: string) => void; label: string; idBase?: string; link?: TabsLink }) {
+export function Tabs({ items, value, onChange, label, idBase, link }: TabsProps) {
   const ref = useRef<HTMLDivElement>(null);
   const auto = useId();
   const base = idBase ?? auto;
@@ -1161,16 +1290,23 @@ export function Segment<T extends string>({ options, value, onChange, label, sma
 }
 
 export interface SearchProps {
+  /** The search text (controlled). */
   value: string;
+  /** Called with the new text on every keystroke, and with "" on clear or cancel. */
   onChange: (value: string) => void;
   /** Placeholder as a sentence ("Search documents"); also the field's and the search landmark's name. */
   placeholder: string;
+  /** The clear button's name ("Löschen"); the button shows while there is text. */
   clearLabel: string;
   /** Shows a cancel text button while focused (iOS); its word. */
   cancelLabel?: string;
+  /** Called after cancel cleared the text and left the field. */
   onCancel?: () => void;
+  /** Sticks to the top of the scrolling page, on the page tone. */
   sticky?: boolean;
+  /** Called when the field gets focus. */
   onFocus?: () => void;
+  /** More attributes for the <input> (name, autoFocus, data-testid); they win over the defaults. */
   inputProps?: InputHTMLAttributes<HTMLInputElement>;
 }
 
@@ -1386,12 +1522,32 @@ export function NumberField({ value, onChange, decimals = 0, locale = 'de-CH', i
   );
 }
 
+export interface AddFieldProps {
+  /** The field's label (also its accessible name). */
+  label: ReactNode;
+  /** A muted example in the empty field ("Milch, Brot …"). */
+  placeholder?: string;
+  /** The Add button's word ("Hinzufügen"). */
+  addLabel: string;
+  /** Called with the trimmed text on Enter or the button; a rejected promise keeps (or brings back) the text. */
+  onAdd: (text: string) => void | Promise<void>;
+  /** The draft text (controlled, with `onChange`); default: the field keeps its own. */
+  value?: string;
+  /** Called with the draft on every keystroke and when the field empties. */
+  onChange?: (text: string) => void;
+  /** Empties at once and takes the next entry while `onAdd` runs; without it the button shows busy until it is done. */
+  optimistic?: boolean;
+  /** The label only for screen readers (a list with its own heading). */
+  hideLabel?: boolean;
+  className?: string;
+}
+
 /** A field with an Add button on its line (a shopping item, a tag): Enter or the button adds the
  *  trimmed text and empties the field; the button is off while the field is empty. `value` and
  *  `onChange` make it controlled (a draft kept per list by the app). `optimistic`: the field
  *  empties at once and takes the next entry while `onAdd` runs; if it fails (rejects) the text
  *  comes back, unless something new was typed meanwhile. */
-export function AddField({ label, placeholder, addLabel, onAdd, value, onChange, optimistic, hideLabel, className }: { label: ReactNode; placeholder?: string; addLabel: string; onAdd: (text: string) => void | Promise<void>; value?: string; onChange?: (text: string) => void; optimistic?: boolean; hideLabel?: boolean; className?: string }) {
+export function AddField({ label, placeholder, addLabel, onAdd, value, onChange, optimistic, hideLabel, className }: AddFieldProps) {
   const [own, setOwn] = useState('');
   const text = value ?? own;
   const latest = useRef(text);
@@ -1417,10 +1573,34 @@ export function AddField({ label, placeholder, addLabel, onAdd, value, onChange,
   );
 }
 
+export interface StepperProps {
+  /** The current number. */
+  value: number;
+  /** The lowest value; the minus button stops there (default no limit). */
+  min?: number;
+  /** The highest value; the plus button stops there (default no limit). */
+  max?: number;
+  /** How much one press changes the value (default 1); the result snaps to the step. */
+  step?: number;
+  /** Called with the new value after a press. */
+  onChange: (value: number) => void;
+  /** The group's name for screen readers ("Portionen"). */
+  label: string;
+  /** Writes the value ("3 Portionen"); default the bare number. */
+  text?: (value: number) => ReactNode;
+  /** The minus button's name ("Weniger"). */
+  less: string;
+  /** The plus button's name ("Mehr"). */
+  more: string;
+  /** Both buttons off (the value still shows). */
+  disabled?: boolean;
+  className?: string;
+}
+
 /** − value + on its own (out of the Slider): 44 targets, the value between them; fits a section
  *  head's action or a row's end. `text` writes the value ("3 Portionen"). At min or max the button
  *  is aria-disabled, not disabled: it keeps the focus (a disabled button drops it to the page). */
-export function Stepper({ value, min = -Infinity, max = Infinity, step = 1, onChange, label, text, less, more, disabled, className }: { value: number; min?: number; max?: number; step?: number; onChange: (value: number) => void; label: string; text?: (value: number) => ReactNode; less: string; more: string; disabled?: boolean; className?: string }) {
+export function Stepper({ value, min = -Infinity, max = Infinity, step = 1, onChange, label, text, less, more, disabled, className }: StepperProps) {
   const set = (v: number) => onChange(snapValue(v, Number.isFinite(min) ? min : v, Number.isFinite(max) ? max : v, step));
   return (
     <div className={cx('ds-stepper', className)} role="group" aria-label={label}>
@@ -1521,7 +1701,16 @@ export interface ChoiceCard<T extends string> {
  *  picture's shape (default 1, square). `dense`: many small pictures (24 emojis, 8 colours) as
  *  many tiles a row as fit, each a finger wide (48), the label read out but not shown. */
 export type ChoiceCardsProps<T extends string> = {
-  label: string; options: ChoiceCard<T>[]; value: T | null; columns?: 2 | 3 | 4; ratio?: number;
+  /** The radio group's name for screen readers ("Format"). */
+  label: string;
+  /** The tiles: value, picture (`art`) or `icon`, label, an optional hint, disabled. */
+  options: ChoiceCard<T>[];
+  /** The chosen tile's value; null while nothing is chosen. */
+  value: T | null;
+  /** Tiles per row (default 3); ignored with `dense`. */
+  columns?: 2 | 3 | 4;
+  /** The picture's width to height (default 1, square; 16 / 9 for a wide preview). */
+  ratio?: number;
   /** Many small pictures, the word read out only (48 a tile). */
   dense?: boolean;
   /** Small tiles (64) with the word shown: four short choices ("2 Min", "1 Std") in a phone sheet;
@@ -1530,8 +1719,18 @@ export type ChoiceCardsProps<T extends string> = {
   className?: string;
 } & (
   /** A second tap on the chosen tile clears the choice (value null): an optional answer. */
-  | { allowEmpty: true; onChange: (value: T | null) => void }
-  | { allowEmpty?: false; onChange: (value: T) => void }
+  | {
+    /** A second tap on the chosen tile clears the choice (value null): an optional answer. */
+    allowEmpty: true;
+    /** Called with the tapped tile's value, or null when the chosen tile is tapped again. */
+    onChange: (value: T | null) => void;
+  }
+  | {
+    /** A second tap on the chosen tile clears the choice (value null): an optional answer. */
+    allowEmpty?: false;
+    /** Called with the tapped tile's value. */
+    onChange: (value: T) => void;
+  }
 );
 
 /** A line icon given as `art` (`art={<Icon name="timer" />}`) is drawn as `icon`, in icon size: a
@@ -1577,9 +1776,13 @@ export function ChoiceCards<T extends string>(props: ChoiceCardsProps<T>) {
 }
 
 export interface SliderProps extends FieldFrame {
+  /** The saved value; a moved value shows until this follows it. */
   value: number;
+  /** The track's lowest value. */
   min: number;
+  /** The track's highest value. */
   max: number;
+  /** The distance between choosable values (default 1); keys and −/+ move by one step. */
   step?: number;
   /** Every move while dragging or stepping (the value the slider shows). */
   onChange?: (v: number) => void;
@@ -1595,6 +1798,7 @@ export interface SliderProps extends FieldFrame {
   mark?: number;
   /** −/+ buttons for fine steps, with their spoken names. */
   stepper?: { less: string; more: string };
+  /** Shows the value but cannot be moved. */
   disabled?: boolean;
   id?: string;
 }
@@ -1783,7 +1987,7 @@ type ButtonOwn = {
  *  busy ends; it stays focusable (aria-disabled) and is not dimmed. */
 export function Button({ variant = 'secondary', size, block, icon, busy, className, children, type = 'button', onClick, ...rest }: ButtonOwn & ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button type={type} className={cx('ds-btn', `ds-btn--${variant}`, size && `ds-btn--${size}`, block && 'ds-btn--block', className)} aria-busy={busy || undefined} aria-disabled={busy || undefined} {...rest}
+    <button type={type} className={cx('ds-btn', `ds-btn--${variant}`, size && `ds-btn--${size}`, block && 'ds-btn--block', (icon || busy) && children != null && 'ds-btn--lead', className)} aria-busy={busy || undefined} aria-disabled={busy || undefined} {...rest}
       onClick={(e) => { if (busy) { e.preventDefault(); return; } onClick?.(e); }}>
       {busy ? <Icon name="loader" className="ds-spin" /> : renderIcon(icon)}
       {children}
@@ -1793,24 +1997,43 @@ export function Button({ variant = 'secondary', size, block, icon, busy, classNa
 
 export function ButtonLink({ variant = 'secondary', size, block, icon, className, children, ...rest }: Omit<ButtonOwn, 'busy'> & AnchorHTMLAttributes<HTMLAnchorElement>) {
   return (
-    <a className={cx('ds-btn', `ds-btn--${variant}`, size && `ds-btn--${size}`, block && 'ds-btn--block', className)} {...rest}>
+    <a className={cx('ds-btn', `ds-btn--${variant}`, size && `ds-btn--${size}`, block && 'ds-btn--block', icon && children != null && 'ds-btn--lead', className)} {...rest}>
       {renderIcon(icon)}
       {children}
     </a>
   );
 }
 
-type TextActionOwn = { icon?: IconLike; muted?: boolean; inline?: boolean; className?: string; children: ReactNode; href?: string;
+type TextActionOwn = {
+  /** An icon name or element before the words. */
+  icon?: IconLike;
+  /** The muted text colour instead of the brand colour (a secondary action). */
+  muted?: boolean;
+  /** In a line of text: without the small optical shift at its start. */
+  inline?: boolean;
+  className?: string;
+  /** The words: what happens ("Alle zeigen"). */
+  children: ReactNode;
+  /** Makes it a link (an <a>) to this URL; without it a button. */
+  href?: string;
   /** Long words (an address, a file name) wrap at their spaces instead of shortening; the target
    *  stays 44 high (in a KeyValue value it wraps by itself). */
   wrap?: boolean;
   /** With `href`: opens in a new tab (target=_blank, rel=noopener noreferrer) with a small arrow after the words. */
-  external?: boolean; target?: string; rel?: string };
+  external?: boolean;
+  /** With `href`: the link's target; default _blank with `external`. */
+  target?: string;
+  /** With `href`: the link's rel; default noopener noreferrer with `external`. */
+  rel?: string;
+};
+
+/** TextAction's props: its own and a button's attributes. */
+export type TextActionProps = TextActionOwn & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'>;
 
 /** A text button in the brand colour (a link with `href`). Takes a button's attributes (disabled,
  *  type="submit", form, aria-*) and a ref (an anchor for a sheet or a menu): any element ref
  *  (`useRef<HTMLButtonElement>()` too). */
-export const TextAction = forwardRef<HTMLElement, TextActionOwn & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'>>(function TextAction({ icon, muted, inline, wrap, className, children, href, onClick, type = 'button', external, target, rel, ...rest }, ref) {
+export const TextAction = forwardRef<HTMLElement, TextActionProps>(function TextAction({ icon, muted, inline, wrap, className, children, href, onClick, type = 'button', external, target, rel, ...rest }, ref) {
   const cls = cx('ds-textaction', muted && 'ds-textaction--muted', inline && 'ds-textaction--inline', wrap && 'ds-textaction--wrap', className);
   const inner = <>{renderIcon(icon)}<span>{children}</span>{external && href != null && <Icon name="arrowUpRight" className="ds-textaction__ext" />}</>;
   if (href != null) {
@@ -1876,12 +2099,28 @@ export function SwitchButton({ checked, onChange, children, icon, floating, size
   );
 }
 
+export interface CloseButtonProps {
+  /** The button's name and tooltip ("Schliessen"). */
+  label: string;
+  /** Called on a press: close the sheet or panel. */
+  onClick: () => void;
+  className?: string;
+}
+
 /** The close button of sheets and panels: a filled round IconButton with ×. */
-export function CloseButton({ label, onClick, className }: { label: string; onClick: () => void; className?: string }) {
+export function CloseButton({ label, onClick, className }: CloseButtonProps) {
   return <IconButton icon="x" label={label} filled onClick={onClick} className={cx('ds-closebtn', className)} />;
 }
 
-export function ButtonRow({ children, align = 'end', className }: { children: ReactNode; align?: 'start' | 'end'; className?: string }) {
+export interface ButtonRowProps {
+  /** The buttons, the main one last. */
+  children: ReactNode;
+  /** Where the buttons sit from the tablet on: at the end (default) or the start. */
+  align?: 'start' | 'end';
+  className?: string;
+}
+
+export function ButtonRow({ children, align = 'end', className }: ButtonRowProps) {
   return <div className={cx('ds-buttonrow', align === 'start' && 'ds-buttonrow--start', className)}>{children}</div>;
 }
 
@@ -1896,11 +2135,21 @@ export function FieldRow({ children, className }: {
   return <div className={cx('ds-fieldrow', className)}>{children}</div>;
 }
 
+export interface ActionBarProps {
+  /** A line above the buttons (what comes next, a sum). */
+  above?: ReactNode;
+  /** Two or three buttons. */
+  children: ReactNode;
+  /** Hides the bar from the desk breakpoint on; the page shows the same actions in its head. */
+  phoneOnly?: boolean;
+  className?: string;
+}
+
 /** Detail pages: a slot above (what comes next) and two or three buttons, in the AppShell footer
  *  (from a page: `<PageFooter><ActionBar phoneOnly>…</ActionBar></PageFooter>`, DesignShell).
  *  `phoneOnly`: from the desk breakpoint the foot disappears; the page shows the same actions in
  *  its head (TopBar `tools`, Hero `actions`). */
-export function ActionBar({ above, children, phoneOnly, className }: { above?: ReactNode; children: ReactNode; phoneOnly?: boolean; className?: string }) {
+export function ActionBar({ above, children, phoneOnly, className }: ActionBarProps) {
   const ref = useRef<HTMLDivElement>(null);
   // The shell footer hides from the desk breakpoint by an attribute, never by :has()
   useLayoutEffect(() => (phoneOnly ? markAncestor(ref.current, '.app-shell-footer', 'data-phone-only') : undefined), [phoneOnly]);
@@ -1914,9 +2163,21 @@ export function ActionBar({ above, children, phoneOnly, className }: { above?: R
 
 // ================================================================ Marks: badge, status, stamp
 
+export interface BannerProps {
+  /** The colour and role: negative is an alert (role alert), the others a status (default neutral). */
+  tone?: 'neutral' | 'accent' | 'warning' | 'negative' | 'positive';
+  /** The icon; default alert for negative and warning, check for positive, info otherwise. */
+  icon?: IconLike;
+  /** One control at the end (a TextAction: retry, open). */
+  action?: ReactNode;
+  /** The notice, a sentence or two. */
+  children: ReactNode;
+  className?: string;
+}
+
 /** A standing notice in the page (not a toast): a quiet surface with a hairline, an icon, the text
  *  and an optional action at the end. `negative` is an alert, the others a status. */
-export function Banner({ tone = 'neutral', icon, action, children, className }: { tone?: 'neutral' | 'accent' | 'warning' | 'negative' | 'positive'; icon?: IconLike; action?: ReactNode; children: ReactNode; className?: string }) {
+export function Banner({ tone = 'neutral', icon, action, children, className }: BannerProps) {
   const glyph = icon ?? (tone === 'negative' || tone === 'warning' ? 'alert' : tone === 'positive' ? 'check' : 'info');
   return (
     <div className={cx('ds-banner', `ds-banner--${tone}`, className)} role={tone === 'negative' ? 'alert' : 'status'}>
@@ -1927,18 +2188,45 @@ export function Banner({ tone = 'neutral', icon, action, children, className }: 
   );
 }
 
-export function Badge({ count, label, tone }: { count: number; label: string; tone?: 'accent' | 'neutral' }) {
+export interface BadgeProps {
+  /** The number; nothing renders at 0 or below, above 99 it shows "99+". */
+  count: number;
+  /** The badge's name for screen readers ("3 neue"). */
+  label: string;
+  /** accent (the brand fill) or neutral (grey); default the badge colour (red, as on iOS). */
+  tone?: 'accent' | 'neutral';
+}
+
+export function Badge({ count, label, tone }: BadgeProps) {
   if (!(count > 0)) return null;
   return <span className={cx('ds-badge', tone && `ds-badge--${tone}`)} role="img" aria-label={label}>{count > 99 ? '99+' : count}</span>;
 }
 
+export interface StatusProps {
+  /** The state's colour: accent, positive, negative, warning or neutral; default muted. */
+  tone?: 'accent' | Tone;
+  /** An icon before the words; default a dot. */
+  icon?: IconLike;
+  /** Tinted in the tone's colour, no frame (a detail's state in its head). */
+  pill?: boolean;
+  /** The state in words ("Bezahlt"). */
+  children: ReactNode;
+}
+
 /** A state in its colour (dot or icon and words). `pill`: tinted in that colour, no frame (a
  *  detail's state in its head); never a frame, which reads as a button. */
-export function Status({ tone, icon, pill, children }: { tone?: 'accent' | Tone; icon?: IconLike; pill?: boolean; children: ReactNode }) {
+export function Status({ tone, icon, pill, children }: StatusProps) {
   return <span className={cx('ds-status', pill && 'ds-status--pill')} data-tone={tone}>{renderIcon(icon)}{children}</span>;
 }
 
-export function Stamp({ tone, children }: { tone?: 'accent' | Tone; children: ReactNode }) {
+export interface StampProps {
+  /** The frame's and text's colour: accent, positive, negative, warning or neutral; default muted. */
+  tone?: 'accent' | Tone;
+  /** The mark's words ("Storniert"). */
+  children: ReactNode;
+}
+
+export function Stamp({ tone, children }: StampProps) {
   return <span className="ds-stamp" data-tone={tone}>{children}</span>;
 }
 
@@ -2017,13 +2305,27 @@ function useStatFit(band: RefObject<HTMLDListElement | null>, inline?: boolean) 
   }, [band, inline]);
 }
 
+export interface StatBandProps {
+  /** The figures: label, value, and optional tone, delta, context, icon, aside, action, link. */
+  items: StatItem[];
+  /** The values in the large display size (34), for a page's key figures. */
+  hero?: boolean;
+  /** Value and label on one line (a compact band in a panel or a stage). */
+  inline?: boolean;
+  /** Every figure waits for the same data: placeholders at their final size. */
+  loading?: boolean;
+  className?: string;
+  /** The app router's link component for figures with `href`; default a plain <a>. */
+  link?: TabsLink;
+}
+
 /** Figures side by side, parted by hairlines; a figure that wraps to the next line starts without
  *  a line before it and on the same edge as the first. The columns do not follow the values (F155):
  *  two a row on a phone, from 744 as many as fit at --ds-stat-basis, so the band keeps its shape
  *  when the data come; a value wider than its column shrinks with the band's others (F148).
  *  `inline`: value and label on one line (a compact band in a panel or a stage). `loading`: every
  *  figure waits for the same data. */
-export function StatBand({ items, hero, inline, loading, className, link }: { items: StatItem[]; hero?: boolean; inline?: boolean; loading?: boolean; className?: string; link?: TabsLink }) {
+export function StatBand({ items, hero, inline, loading, className, link }: StatBandProps) {
   const band = useRef<HTMLDListElement>(null);
   useStatFit(band, inline);
   return (
@@ -2050,9 +2352,21 @@ export function StatBand({ items, hero, inline, loading, className, link }: { it
   );
 }
 
+export interface TicksProps {
+  /** One bar per value, scaled to the largest; 0 or less is a zero mark. */
+  values: number[];
+  /** The bars' colour (warning, negative, positive); default the chart series colour. */
+  tone?: Tone;
+  /** 30 high instead of 18. */
+  tall?: boolean;
+  /** The index of the bar the value reads out (marked, the others muted); null or absent: none. */
+  picked?: number | null;
+  className?: string;
+}
+
 /** Tiny bars for a figure's `aside` (runs per day, jobs per hour): one bar per value, the last one
  *  full colour; `picked` marks the one the value reads out. Decoration: the value says it. */
-export function Ticks({ values, tone, tall, picked, className }: { values: number[]; tone?: Tone; tall?: boolean; picked?: number | null; className?: string }) {
+export function Ticks({ values, tone, tall, picked, className }: TicksProps) {
   const max = Math.max(1, ...values);
   return (
     <span className={cx('ds-ticks', tall && 'ds-ticks--tall', className)} data-tone={tone} data-picking={picked != null ? '' : undefined} aria-hidden="true">
@@ -2064,9 +2378,23 @@ export function Ticks({ values, tone, tall, picked, className }: { values: numbe
   );
 }
 
+export interface SparkProps {
+  /** The course, oldest first; fewer than two values render nothing. */
+  values: number[];
+  /** Fills the area under the line. */
+  area?: boolean;
+  /** Takes 0 into the scale and draws a dashed zero line when the values cross it. */
+  zero?: boolean;
+  /** A dot on the last value (default true). */
+  dot?: boolean;
+  /** Makes the line an image with this name; without it decorative (the value says it). */
+  label?: string;
+  className?: string;
+}
+
 /** A small course line (and area) without axes; charts with axes stay the app's. The line is
  *  drawn in a stretched 100 × 100 box; the end dot is an element, so it stays round. */
-export function Spark({ values, area = false, zero = false, dot = true, label, className }: { values: number[]; area?: boolean; zero?: boolean; dot?: boolean; label?: string; className?: string }) {
+export function Spark({ values, area = false, zero = false, dot = true, label, className }: SparkProps) {
   if (values.length < 2) return null;
   const min = Math.min(...values, zero ? 0 : Infinity);
   const max = Math.max(...values, zero ? 0 : -Infinity);
@@ -2088,7 +2416,23 @@ export function Spark({ values, area = false, zero = false, dot = true, label, c
   );
 }
 
-export function Progress({ value, max = 1, tone, thin, label, text, className }: { value: number; max?: number; tone?: Tone; thin?: boolean; label: string; text?: ReactNode; className?: string }) {
+export interface ProgressProps {
+  /** How far, from 0 to `max`; the bar clamps outside that range. */
+  value: number;
+  /** The full value (default 1: `value` is a fraction). */
+  max?: number;
+  /** The bar's colour (warning, negative, positive); default the indicator colour. */
+  tone?: Tone;
+  /** 2 high instead of 6. */
+  thin?: boolean;
+  /** The progress bar's name for screen readers ("Budget Lebensmittel"). */
+  label: string;
+  /** A visible line above the bar ("CHF 320 von 500"). */
+  text?: ReactNode;
+  className?: string;
+}
+
+export function Progress({ value, max = 1, tone, thin, label, text, className }: ProgressProps) {
   const ratio = max > 0 ? Math.min(1, Math.max(0, value / max)) : 0;
   const style: Vars = { '--ds-progress': ratio };
   return (
@@ -2114,8 +2458,18 @@ export interface KeyValueItem {
   href?: string;
 }
 
+export interface KeyValueProps {
+  /** The rows: label, value, and optionally stack, edit, onClick or href. */
+  items: KeyValueItem[];
+  /** Names the block as a group for screen readers. */
+  label?: string;
+  /** Rows 44 high with 14 text, for a panel or a narrow column. */
+  dense?: boolean;
+  className?: string;
+}
+
 /** `dense`: rows 44 high (the target) with a 14 label, for facts in a panel or a narrow column. */
-export function KeyValue({ items, label, dense, className }: { items: KeyValueItem[]; label?: string; dense?: boolean; className?: string }) {
+export function KeyValue({ items, label, dense, className }: KeyValueProps) {
   return (
     <div className={cx('ds-kv', dense && 'ds-kv--dense', className)} role={label ? 'group' : undefined} aria-label={label}>
       {items.map((it, i) => {
@@ -2137,7 +2491,18 @@ export function KeyValue({ items, label, dense, className }: { items: KeyValueIt
 
 // ================================================================ Empty, loading
 
-export function EmptyState({ icon = 'inbox', title, text, action }: { icon?: IconLike; title?: ReactNode; text: ReactNode; action?: ReactNode }) {
+export interface EmptyStateProps {
+  /** The large muted icon on top (default inbox). */
+  icon?: IconLike;
+  /** A short bold line above the text ("Noch keine Belege"). */
+  title?: ReactNode;
+  /** What is missing and how it comes, a sentence. */
+  text: ReactNode;
+  /** One button under the text (the way out: add, import). */
+  action?: ReactNode;
+}
+
+export function EmptyState({ icon = 'inbox', title, text, action }: EmptyStateProps) {
   return (
     <div className="ds-empty">
       {renderIcon(icon)}
@@ -2148,14 +2513,28 @@ export function EmptyState({ icon = 'inbox', title, text, action }: { icon?: Ico
   );
 }
 
+export interface SkeletonProps {
+  /** The shape: text (a 14 line, default), hero (a 34 key figure), chip (an icon chip), block (a 16 line at full width). */
+  variant?: 'text' | 'hero' | 'chip' | 'block';
+  /** The width as a CSS length ("62%", "8rem"); default 60 % for text, 50 % for hero. */
+  width?: string;
+}
+
 /** Grey shapes while nothing is there yet. Where an old picture exists, keep it instead. */
-export function Skeleton({ variant = 'text', width }: { variant?: 'text' | 'hero' | 'chip' | 'block'; width?: string }) {
+export function Skeleton({ variant = 'text', width }: SkeletonProps) {
   const style: Vars | undefined = width ? { '--ds-skel-w': width } : undefined;
   return <span className={cx('ds-skel', variant !== 'block' && `ds-skel--${variant}`)} style={style} aria-hidden="true" />;
 }
 
+export interface SkeletonGroupProps {
+  /** How many placeholder rows (default 3). */
+  rows?: number;
+  /** Announced while loading ("Buchungen werden geladen"). */
+  label: string;
+}
+
 /** A group of skeleton rows (lead chip, two lines). `label` is announced ("Loading bookings"). */
-export function SkeletonGroup({ rows = 3, label }: { rows?: number; label: string }) {
+export function SkeletonGroup({ rows = 3, label }: SkeletonGroupProps) {
   return (
     <div className="ds-group" role="status" aria-label={label}>
       {Array.from({ length: rows }, (_, i) => (
@@ -2200,8 +2579,17 @@ function usePlacement(open: boolean, anchor: RefObject<HTMLElement | null>, pop:
   }, [open, anchor, pop, align, point]);
 }
 
+export interface InfoTipProps {
+  /** The info button's name ("Was heisst das?"). */
+  label: string;
+  /** A bold first line in the popover. */
+  title?: ReactNode;
+  /** The explanation shown in the popover. */
+  children: ReactNode;
+}
+
 /** An explanation behind an info button (instead of a sentence on the page). */
-export function InfoTip({ label, title, children }: { label: string; title?: ReactNode; children: ReactNode }) {
+export function InfoTip({ label, title, children }: InfoTipProps) {
   const btn = useRef<HTMLButtonElement>(null);
   const pop = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -2353,16 +2741,32 @@ export function ContextMenu({ label, groups = [], sections, target, trigger, cla
 
 // ================================================================ Stage and inspector
 
+export interface StageProps {
+  /** The view (picture, canvas, map) and its floating controls and inspector. */
+  children: ReactNode;
+  /** Makes the stage a named region for screen readers ("Grundriss"). */
+  label?: string;
+  className?: string;
+}
+
 /**
  * A stage: a photo, a canvas, a map or a 3D view that fills its box, with controls floating on it
  * (Segment floating, SwitchButton floating, `.ds-float`) and an Inspector. Positions its children.
  */
-export function Stage({ children, label, className }: { children: ReactNode; label?: string; className?: string }) {
+export function Stage({ children, label, className }: StageProps) {
   return <div className={cx('ds-stage', className)} role={label ? 'region' : undefined} aria-label={label}>{children}</div>;
 }
 
+export interface StageControlsProps {
+  /** The floating controls (Segment floating, SwitchButton floating, IconButton filled). */
+  children: ReactNode;
+  /** Where they sit on the stage: top (default), bottom, top-end or bottom-end. */
+  place?: 'top' | 'bottom' | 'top-end' | 'bottom-end';
+  className?: string;
+}
+
 /** Controls floating on a stage, at a corner or an edge; they wrap and never cover each other. */
-export function StageControls({ children, place = 'top', className }: { children: ReactNode; place?: 'top' | 'bottom' | 'top-end' | 'bottom-end'; className?: string }) {
+export function StageControls({ children, place = 'top', className }: StageControlsProps) {
   return <div className={cx('ds-stage__controls', `ds-stage__controls--${place}`, className)}>{children}</div>;
 }
 
@@ -2372,6 +2776,35 @@ function writeInspectorBlock(px: number): void {
   const root = document.documentElement;
   const v = `${Math.round(px)}px`;
   if (root.style.getPropertyValue('--ds-inspector-block') !== v) root.style.setProperty('--ds-inspector-block', v);
+}
+
+export interface InspectorProps {
+  /** Shows the details of what is chosen; the app owns the state. */
+  open: boolean;
+  /** Called on × or Escape; drop the selection there. */
+  onClose: () => void;
+  /** The chosen object's name, the panel's heading. */
+  title: ReactNode;
+  /** A muted line under the title. */
+  subtitle?: ReactNode;
+  /** A mark before the title (an icon chip, a symbol). */
+  lead?: ReactNode;
+  /** The close button's name ("Schliessen"). */
+  closeLabel: string;
+  /** The details. */
+  children: ReactNode;
+  /** One panel fixed at the window's edge for several stages of a page, instead of inside one stage. */
+  window?: boolean;
+  className?: string;
+  /** Shown while nothing is chosen (`open` false): a title (optional), its name for assistive
+   *  technology when there is no title, and the content. */
+  rest?: { title?: ReactNode; label?: string; children: ReactNode };
+  /** Two heights below 900; the labels of the grab button (to the large and back). */
+  stops?: { grow: string; shrink: string };
+  /** A window panel below 900 as high as its content instead of its stop's height (F166): only
+   *  for details that are short and complete at the first paint; one that grows later moves the
+   *  stage above it. */
+  fit?: boolean;
 }
 
 /**
@@ -2391,18 +2824,7 @@ function writeInspectorBlock(px: number): void {
  * heights, the medium (half) and the large one; the grab line becomes a button that switches them.
  * Closing with the focus inside, the focus goes back to what had it before (the chosen object).
  */
-export function Inspector({ open, onClose, title, subtitle, lead, closeLabel, children, window: fixed, rest, stops, fit, className }: {
-  open: boolean; onClose: () => void; title: ReactNode; subtitle?: ReactNode; lead?: ReactNode; closeLabel: string; children: ReactNode; window?: boolean; className?: string;
-  /** Shown while nothing is chosen (`open` false): a title (optional), its name for assistive
-   *  technology when there is no title, and the content. */
-  rest?: { title?: ReactNode; label?: string; children: ReactNode };
-  /** Two heights below 900; the labels of the grab button (to the large and back). */
-  stops?: { grow: string; shrink: string };
-  /** A window panel below 900 as high as its content instead of its stop's height (F166): only
-   *  for details that are short and complete at the first paint; one that grows later moves the
-   *  stage above it. */
-  fit?: boolean;
-}) {
+export function Inspector({ open, onClose, title, subtitle, lead, closeLabel, children, window: fixed, rest, stops, fit, className }: InspectorProps) {
   const titleId = useId();
   // The last open content stays while it fades out (the app usually drops the selection at once)
   const last = useRef({ title, subtitle, lead, children });
@@ -2593,11 +3015,29 @@ export function Sheet({ open, onClose, title, closeLabel, tall, children, foot, 
 /** `hint`: a muted line under the label (what the option does), `count` a number at the end. */
 export interface ListOption { value: string; label: ReactNode; count?: ReactNode; hint?: ReactNode }
 
+export interface ListSheetProps {
+  /** Shown or not; the app owns the state. */
+  open: boolean;
+  /** Called on ×, Escape, the scrim, a pick (single) or the done button; set `open` to false there. */
+  onClose: () => void;
+  /** The sheet's title (also the list's name). */
+  title: ReactNode;
+  /** The close button's name ("Schliessen"). */
+  closeLabel: string;
+  /** The choices: value, label, and an optional muted count and hint line. */
+  options: ListOption[];
+  /** The chosen value; with `multiple` the chosen values. */
+  value: string | string[];
+  /** Called with the picked value, or with `multiple` the new list of values. */
+  onChange: (value: string | string[]) => void;
+  /** Several values can be chosen; a pick toggles and the sheet stays open. */
+  multiple?: boolean;
+  /** With `multiple`: the word of the done button in the foot ("Fertig"); without it no foot. */
+  doneLabel?: string;
+}
+
 /** A choice as a sheet: one (closes on pick) or many (a done button in the foot). */
-export function ListSheet({ open, onClose, title, closeLabel, options, value, onChange, multiple, doneLabel }: {
-  open: boolean; onClose: () => void; title: ReactNode; closeLabel: string; options: ListOption[];
-  value: string | string[]; onChange: (value: string | string[]) => void; multiple?: boolean; doneLabel?: string;
-}) {
+export function ListSheet({ open, onClose, title, closeLabel, options, value, onChange, multiple, doneLabel }: ListSheetProps) {
   const titleId = useId();
   const selected = new Set(Array.isArray(value) ? value : [value]);
   const pick = (v: string) => {
@@ -2707,8 +3147,15 @@ export const FORM_TEXT_DE: FormText = {
 
 const FormTextContext = createContext<FormText>(FORM_TEXT_DE);
 
+export interface FormTextProviderProps {
+  /** The words to replace, merged over the outer provider's (or the German default). */
+  text: Partial<FormText>;
+  /** The part of the app whose controls use these words. */
+  children: ReactNode;
+}
+
 /** Words for every control inside (merged over the German default). */
-export function FormTextProvider({ text, children }: { text: Partial<FormText>; children: ReactNode }) {
+export function FormTextProvider({ text, children }: FormTextProviderProps) {
   const parent = useContext(FormTextContext);
   return <FormTextContext.Provider value={{ ...parent, ...text }}>{children}</FormTextContext.Provider>;
 }
@@ -2864,9 +3311,18 @@ export function popoverGap(): number {
   return typeof document === 'undefined' ? 0 : resolveLength('--ds-space-6');
 }
 
+export interface FieldMessageProps {
+  /** The control's id; the line gets `${id}-help` or `${id}-error` for aria-describedby. */
+  id: string;
+  /** A sentence that helps to fill the control; hidden while there is an error. */
+  help?: ReactNode;
+  /** The error with its icon; null, false or '' shows none. */
+  error?: ReactNode;
+}
+
 /** The help or error line under a control (ids `${id}-help`, `${id}-error`), as FieldShell draws
  *  it: for a control whose label the behaviour library renders. */
-export function FieldMessage({ id, help, error }: { id: string; help?: ReactNode; error?: ReactNode }) {
+export function FieldMessage({ id, help, error }: FieldMessageProps) {
   return (
     <>
       {help != null && !error && <p className="ds-field__help" id={`${id}-help`}>{help}</p>}
@@ -2895,6 +3351,7 @@ export type AmountFieldProps = FieldFrame & {
   currency?: string;
   /** Several currencies: the unit becomes a button that switches to the next one. */
   currencies?: readonly string[];
+  /** Called with the next currency when the unit button is pressed (with `currencies`). */
   onCurrencyChange?: (code: string) => void;
   /** A −/+ button before the number: an expense or an income. A typed minus (also − or –) sets it,
    *  a typed plus too; the sign follows the value (a reset shows the reset's sign). */
@@ -2903,16 +3360,24 @@ export type AmountFieldProps = FieldFrame & {
   large?: boolean;
   /** Fraction digits allowed and shown (default 2); more is an error, never rounded. */
   decimals?: number;
+  /** The locale the amount is shown in once left (default de-CH, "1’234.50"); every keyboard's mark is read. */
   locale?: string;
+  /** The input's name: a Form's errors by name reach it. */
   name?: string;
   id?: string;
+  /** The muted text in the empty field; default 0 in the field's format ("0.00"). */
   placeholder?: string;
+  /** Shows the amount but cannot be edited. */
   disabled?: boolean;
+  /** An empty field blocks the form's submit. */
   required?: boolean;
+  /** Takes the focus when it appears (the top of a booking sheet). */
   autoFocus?: boolean;
+  /** Called when the field is left. */
   onBlur?: () => void;
   /** The field's own error while its text is no amount (null when it is again). */
   onValidityChange?: (error: string | null) => void;
+  /** This field's own words over the FormTextProvider's (errors, the sign button). */
   text?: Partial<FormText>;
 };
 
@@ -3037,8 +3502,11 @@ export interface KiPlaceProps {
   busyText?: ReactNode;
   /** Words when done (the result or the way in). */
   children: ReactNode;
+  /** The symbol before the words (default zap). */
   icon?: IconLike;
+  /** Makes the card a link to this URL. */
   href?: string;
+  /** Makes the card a button (without `href`). */
   onClick?: () => void;
   /** A slim pill (an input or a link) instead of a card. */
   pill?: boolean;
@@ -3061,7 +3529,23 @@ export function KiPlace({ busy, busyText, children, icon = 'zap', href, onClick,
   );
 }
 
-export function SuggestCard({ kind, unsure, from, to, source, actions, className }: { kind: ReactNode; unsure?: boolean; from?: ReactNode; to: ReactNode; source?: ReactNode; actions: ReactNode; className?: string }) {
+export interface SuggestCardProps {
+  /** What kind of suggestion, after a zap icon ("Kategorie"). */
+  kind: ReactNode;
+  /** The AI is not sure: an alert icon instead of the zap, in the warning tone. */
+  unsure?: boolean;
+  /** The current value, struck through before an arrow; absent for a new value. */
+  from?: ReactNode;
+  /** The suggested value, bold. */
+  to: ReactNode;
+  /** A muted line on where the suggestion comes from ("aus 3 ähnlichen Buchungen"). */
+  source?: ReactNode;
+  /** The buttons in a row (accept, reject). */
+  actions: ReactNode;
+  className?: string;
+}
+
+export function SuggestCard({ kind, unsure, from, to, source, actions, className }: SuggestCardProps) {
   return (
     <div className={cx('ds-suggest', className)}>
       <span className="ds-suggest__kind" data-unsure={unsure ? '' : undefined}><Icon name={unsure ? 'alert' : 'zap'} />{kind}</span>
@@ -3074,10 +3558,17 @@ export function SuggestCard({ kind, unsure, from, to, source, actions, className
 
 const HeadingLevelContext = createContext<1 | 2 | 3 | 4>(1);
 
+export interface HeadingLevelProps {
+  /** The heading level of the page titles inside: 1 to 4. */
+  level: 1 | 2 | 3 | 4;
+  /** The page or preview. */
+  children?: ReactNode;
+}
+
 /** The level of the page titles inside (Hero, LargeTitle): h1 by default. Where a page is shown
  *  inside another one (a preview in documentation, a page in a dialog), level 2 or 3 keeps one h1
  *  per document; the look stays the same. */
-export function HeadingLevel({ level, children }: { level: 1 | 2 | 3 | 4; children?: ReactNode }) {
+export function HeadingLevel({ level, children }: HeadingLevelProps) {
   return <HeadingLevelContext.Provider value={level}>{children}</HeadingLevelContext.Provider>;
 }
 
@@ -3086,11 +3577,29 @@ export function usePageHeading(): 'h1' | 'h2' | 'h3' | 'h4' {
   return `h${useContext(HeadingLevelContext)}` as 'h1' | 'h2' | 'h3' | 'h4';
 }
 
+export interface HeroProps {
+  /** A muted line above the title (the kind or the parent: "Rechnung", "Konto"). */
+  over?: ReactNode;
+  /** The detail's name, the page heading (h1 under the nearest HeadingLevel). */
+  title: ReactNode;
+  /** The line under the title (often a hero Amount, or a date). */
+  sub?: ReactNode;
+  /** A row of marks under it (Status, Stamp, chips). */
+  tags?: ReactNode;
+  /** Links to the detail's parts or related pages, under the tags. */
+  jumps?: ReactNode;
+  /** The detail's buttons, right of the head in the head's control height. */
+  actions?: ReactNode;
+  /** A ref to the title (focus it after navigation; useLargeTitle collapses the top bar by it). */
+  titleRef?: RefObject<HTMLHeadingElement | null>;
+  className?: string;
+}
+
 /** The head of a pushed detail page; the title takes the focus after navigation (tabIndex -1). */
 /** The head of a detail: over-line, title, sub-line, tags, jumps (links under it) and `actions`
  *  (the detail's buttons, on the right of the head in the head's control height; a split's detail
  *  has no page head of its own). */
-export function Hero({ over, title, sub, tags, jumps, actions, titleRef, className }: { over?: ReactNode; title: ReactNode; sub?: ReactNode; tags?: ReactNode; jumps?: ReactNode; actions?: ReactNode; titleRef?: RefObject<HTMLHeadingElement | null>; className?: string }) {
+export function Hero({ over, title, sub, tags, jumps, actions, titleRef, className }: HeroProps) {
   const Title = usePageHeading();
   return (
     <header className={cx('ds-hero', className)}>
@@ -3118,9 +3627,18 @@ export function Toasts({ label }: {
 
 // ================================================================ Leads drawn by the module
 
+export interface CalendarLeadProps {
+  /** The month, short ("Mär"), small in the app colour. */
+  month: ReactNode;
+  /** The day of the month ("14"). */
+  day: ReactNode;
+  /** Makes the lead an image with this name ("14. März"); without it decorative. */
+  label?: string;
+}
+
 /** A calendar sheet as a row lead (a date: appointment, due date): the month small in the app
  *  colour, the day under it; fits the 44 lead column. */
-export function CalendarLead({ month, day, label }: { month: ReactNode; day: ReactNode; label?: string }) {
+export function CalendarLead({ month, day, label }: CalendarLeadProps) {
   return (
     <span className="ds-datelead" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
       <span className="ds-datelead__month">{month}</span>
@@ -3129,8 +3647,15 @@ export function CalendarLead({ month, day, label }: { month: ReactNode; day: Rea
   );
 }
 
+export interface PageLeadProps {
+  /** The thumbnail's URL; without it drawn lines stand for the page. */
+  src?: string;
+  /** Makes the lead an image with this name; without it decorative. */
+  label?: string;
+}
+
 /** A page preview as a row lead (a document): a thumbnail when there is one, else drawn lines. */
-export function PageLead({ src, label }: { src?: string; label?: string }) {
+export function PageLead({ src, label }: PageLeadProps) {
   return (
     <span className="ds-pagelead" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
       {src ? <img src={src} alt="" /> : <><span /><span /><span /><span /><span /></>}
@@ -3138,15 +3663,43 @@ export function PageLead({ src, label }: { src?: string; label?: string }) {
   );
 }
 
+export interface LogoLeadProps {
+  /** The logo's URL. */
+  src: string;
+  /** The logo's alt text; default '' (decorative, the row names the bank or shop). */
+  alt?: string;
+}
+
 /** A logo of any shape (a bank, a shop) as a row lead: one fixed frame (`--ds-logolead-size`, 40),
  *  and wide, tall and square logos fill the same optical area, so a list of them looks even. */
-export function LogoLead({ src, alt = '' }: { src: string; alt?: string }) {
+export function LogoLead({ src, alt = '' }: LogoLeadProps) {
   const [ar, setAr] = useState<number | null>(null);
   return (
     <span className="ds-logolead" style={ar ? ({ '--ds-logo-ar': ar } as Vars) : undefined}>
       <img src={src} alt={alt} onLoad={(e) => { const i = e.currentTarget; if (i.naturalWidth && i.naturalHeight) setAr(i.naturalWidth / i.naturalHeight); }} />
     </span>
   );
+}
+
+export interface TrendProps {
+  /** The change, signed (5.95 for +5.95 %); its sign gives the arrow and the colour. */
+  value: number;
+  /** Digits after the decimal mark (default 2); a value that rounds to 0 is flat. */
+  decimals?: number;
+  /** The number format's locale (default de-CH). */
+  locale?: string;
+  /** The unit after the number (default "%"). */
+  unit?: string;
+  /** Spoken before the change ("seit Vormonat: plus 5.95 %"). */
+  label?: string;
+  /** The spoken words for the direction (default plus and minus). */
+  words?: { up: string; down: string };
+  /** Which direction is good: up (default) is green when rising, down (costs, debt) green when falling. */
+  good?: 'up' | 'down';
+  /** The change as the app writes it (an amount) instead of the percentage; `value` still gives the direction. */
+  text?: string;
+  /** A muted line beside the pill ("ggü. 2025"), under it when narrow. */
+  context?: ReactNode;
 }
 
 /** A change as a pill: a circled arrow and the percentage ("↑ 5.95 %"), green up, red down, muted
@@ -3156,7 +3709,7 @@ export function LogoLead({ src, alt = '' }: { src: string; alt?: string }) {
  *  still shows the direction. `text`: the change as the app writes it (an amount, "1’234 €", with
  *  the app's own currency and sign rules) instead of the percentage; `value` still gives the
  *  direction. `context`: a muted line beside the pill ("ggü. 2025"), wrapping under it when narrow. */
-export function Trend({ value, decimals = 2, locale, unit = '%', label, words = { up: 'plus', down: 'minus' }, good = 'up', text, context }: { value: number; decimals?: number; locale?: string; unit?: string; label?: string; words?: { up: string; down: string }; good?: 'up' | 'down'; text?: string; context?: ReactNode }) {
+export function Trend({ value, decimals = 2, locale, unit = '%', label, words = { up: 'plus', down: 'minus' }, good = 'up', text, context }: TrendProps) {
   const zero = text != null ? value === 0 : Number(Math.abs(value).toFixed(decimals)) === 0;
   const tone = zero ? 'flat' : value > 0 ? 'up' : 'down';
   const number = formatAmount(Math.abs(value), { decimals, locale });
@@ -3229,9 +3782,23 @@ export function useChartPalette(scope?: RefObject<Element | null>): ChartPalette
   return palette;
 }
 
+export interface FigureProps {
+  /** The figure's name, its heading (an h2). */
+  label: ReactNode;
+  /** Controls on the label's line (an inline Segment for the period). */
+  tools?: ReactNode;
+  /** The value (a hero Amount). */
+  value: ReactNode;
+  /** The change under the value (a Trend). */
+  delta?: ReactNode;
+  /** The course under it (a Spark, a chart). */
+  children?: ReactNode;
+  className?: string;
+}
+
 /** A figure: its label with tools on one line (an inline Segment for the period), the value, a
  *  change and a course (Spark) under it. */
-export function Figure({ label, tools, value, delta, children, className }: { label: ReactNode; tools?: ReactNode; value: ReactNode; delta?: ReactNode; children?: ReactNode; className?: string }) {
+export function Figure({ label, tools, value, delta, children, className }: FigureProps) {
   return (
     <section className={cx('ds-figure', className)}>
       <div className="ds-figure__head">
@@ -3250,10 +3817,25 @@ export function Figure({ label, tools, value, delta, children, className }: { la
 /** A view of ViewSwitch: `id` (as Tabs) or `value` (as Segment's options), the same list either way. */
 export type ViewItem = { label: string; count?: ReactNode; href?: string } & ({ id: string; value?: never } | { value: string; id?: never });
 
+export interface ViewSwitchProps {
+  /** The views: `id` or `value`, label, an optional count, and `href` when the views are routes. */
+  items: ViewItem[];
+  /** The id of the current view. */
+  value: string;
+  /** Called with the chosen view's id (on a phone also for route views: navigate there). */
+  onChange: (id: string) => void;
+  /** The control's name for screen readers ("Ansicht"). */
+  label: string;
+  /** The tabs' id prefix (Tabs `idBase`), for the panels' aria-labelledby. */
+  idBase?: string;
+  /** The app router's link component for `href` views (Tabs `link`). */
+  link?: TabsLink;
+}
+
 /** Views as a segment on a phone and text tabs beside the sidebar. Views that are routes give each
  *  item an `href` (and `link`): beside the sidebar a nav of links; on a phone the segment calls
  *  `onChange`, where the app navigates. */
-export function ViewSwitch({ items, value, onChange, label, idBase, link }: { items: ViewItem[]; value: string; onChange: (id: string) => void; label: string; idBase?: string; link?: TabsLink }) {
+export function ViewSwitch({ items, value, onChange, label, idBase, link }: ViewSwitchProps) {
   const bp = useBreakpoint();
   const views = items.map((i) => ({ id: i.id ?? i.value ?? '', label: i.label, count: i.count, href: i.href }));
   if (bp === 'phone' || bp === 'tablet') {
@@ -3305,10 +3887,24 @@ export function useTableReach(ref: RefObject<HTMLElement | null>): void {
 
 const TABLE_COL = { date: 'var(--ds-col-date)', amount: 'var(--ds-col-amount)', short: 'var(--ds-col-short)', medium: 'var(--ds-col-medium)', title: 'var(--ds-col-title-min)' } as const;
 
+export interface TableProps<R> {
+  /** The columns: id, head, cell renderer, and optional num, wrap, width and drop. */
+  columns: TableColumn<R>[];
+  /** The data, one row each. */
+  rows: R[];
+  /** A row's stable key. */
+  rowKey: (row: R) => string;
+  /** The table's name for screen readers ("Buchungen"). */
+  label: string;
+  /** Called with the row on a click, Enter or Space; makes every row a Tab stop. */
+  onRow?: (row: R) => void;
+  className?: string;
+}
+
 /** A table in a box (wide screens; a phone shows the same data as rows). The head stays in view
  *  while the page scrolls; a wide table scrolls sideways in its box (useTableReach). With `onRow`
  *  every row is a stop of the Tab order: Enter or Space opens it as a click does. */
-export function Table<R>({ columns, rows, rowKey, label, onRow, className }: { columns: TableColumn<R>[]; rows: R[]; rowKey: (row: R) => string; label: string; onRow?: (row: R) => void; className?: string }) {
+export function Table<R>({ columns, rows, rowKey, label, onRow, className }: TableProps<R>) {
   const wrap = useRef<HTMLDivElement>(null);
   useTableReach(wrap);
   // The narrowest the table gets: the kept columns' widths and --ds-col-title-min for each column
@@ -3335,6 +3931,28 @@ export function Table<R>({ columns, rows, rowKey, label, onRow, className }: { c
   );
 }
 
+export interface SplitViewProps {
+  /** The list column. */
+  list: ReactNode;
+  /** The chosen entry (or a placeholder) beside the list. */
+  detail: ReactNode;
+  /** Below the split breakpoint: the detail alone instead of the list (an entry is open). */
+  detailOnly?: boolean;
+  /** The detail region's name for screen readers. */
+  label?: string;
+  /** narrow (default): a 380 list beside the detail; wide: 1fr to 1.12fr for rich rows. */
+  variant?: 'narrow' | 'wide';
+  /** From the split on, the detail scrolls in its own box as high as the window. */
+  detailScroll?: boolean;
+  /** Actions at the detail's bottom (stays there with `detailScroll` or `panes`). */
+  detailFoot?: ReactNode;
+  /** From the split on, list and detail are two window-high columns with their own scrollers. */
+  panes?: boolean;
+  /** A ref to the list's scroller (to scroll the chosen entry into view). */
+  listRef?: Ref<HTMLDivElement>;
+  className?: string;
+}
+
 /** List and detail side by side from the split breakpoint; below it the list alone, or the detail
  *  alone when `detailOnly` (the app's route opened one entry). `narrow`: a 380 list and the detail
  *  (mail, documents); `wide`: 1fr to 1.12fr for rich rows (Omni inbox). */
@@ -3349,7 +3967,7 @@ export function Table<R>({ columns, rows, rowKey, label, onRow, className }: { c
  *  shell's main (F162: Back to the page brings the list back where it was, also when its rows come
  *  later); `listRef` reaches its scroller (to scroll the chosen entry into view). Below the split as
  *  without it. */
-export function SplitView({ list, detail, detailOnly, label, variant = 'narrow', detailScroll, detailFoot, panes, listRef, className }: { list: ReactNode; detail: ReactNode; detailOnly?: boolean; label?: string; variant?: 'narrow' | 'wide'; detailScroll?: boolean; detailFoot?: ReactNode; panes?: boolean; listRef?: Ref<HTMLDivElement>; className?: string }) {
+export function SplitView({ list, detail, detailOnly, label, variant = 'narrow', detailScroll, detailFoot, panes, listRef, className }: SplitViewProps) {
   const pane = useRef<HTMLDivElement | null>(null);
   useScrollMemory(pane, !!panes, 'ds-split-list');
   const setList = useCallback((el: HTMLDivElement | null) => {
@@ -3372,15 +3990,21 @@ export function SplitView({ list, detail, detailOnly, label, variant = 'narrow',
 export interface MediaTileProps {
   /** The picture (an <img>, a cover); `ratio` its shape (1 square, 16/9, 2/3 a poster). */
   art: ReactNode;
+  /** The title under the picture. */
   title: ReactNode;
+  /** A muted line under the title (the artist, the year). */
   subtitle?: ReactNode;
+  /** The picture's width to height (default 1, square). */
   ratio?: number;
   /** A round picture (a person, an artist). */
   round?: boolean;
   /** A small mark on the picture's corner (a count, "neu"): text, on its own surface. */
   badge?: ReactNode;
+  /** Makes the tile a link to this URL. */
   href?: string;
+  /** Makes the tile a button (or runs with the link). */
   onClick?: () => void;
+  /** The app router's link component for `href`; default a plain <a>. */
   link?: TabsLink;
   className?: string;
 }
@@ -3401,21 +4025,53 @@ export function MediaTile({ art, title, subtitle, ratio, round, badge, href, onC
   return <div className={cls}>{inner}</div>;
 }
 
+export interface ShelfProps {
+  /** The list's name for screen readers (usually the section head's words). */
+  label: string;
+  /** The media tiles, one list item each. */
+  children: ReactNode;
+  className?: string;
+}
+
 /** A row of media tiles that scrolls sideways (edge fade, snap), under its section head. */
-export function Shelf({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
+export function Shelf({ label, children, className }: ShelfProps) {
   const ref = useRef<HTMLUListElement>(null);
   useScrollEdges(ref);
   return <ul ref={ref} className={cx('ds-shelf', 'edge-fade', className)} aria-label={label}>{Children.map(children, (c) => (c == null ? null : <li>{c}</li>))}</ul>;
 }
 
+export interface TileGridProps {
+  /** The list's name for screen readers. */
+  label?: string;
+  /** The media tiles, one list item each. */
+  children: ReactNode;
+  className?: string;
+}
+
 /** Media tiles in as many columns as fit (--ds-media-tile-min). */
-export function TileGrid({ label, children, className }: { label?: string; children: ReactNode; className?: string }) {
+export function TileGrid({ label, children, className }: TileGridProps) {
   return <ul className={cx('ds-tilegrid', className)} aria-label={label}>{Children.map(children, (c) => (c == null ? null : <li>{c}</li>))}</ul>;
+}
+
+export interface LightboxProps {
+  /** Shown or not; the app owns the state. */
+  open: boolean;
+  /** Called on ×, Escape or a tap outside the picture; set `open` to false there. */
+  onClose: () => void;
+  /** The picture's URL. */
+  src: string;
+  /** The picture's alt text, also the dialog's name. */
+  alt: string;
+  /** A line under the picture. */
+  caption?: ReactNode;
+  /** The close button's name ("Schliessen"). */
+  closeLabel: string;
+  className?: string;
 }
 
 /** A picture large over the page (a modal <dialog>: top layer, Escape and a tap outside close,
  *  focus returns). `caption` under it. */
-export function Lightbox({ open, onClose, src, alt, caption, closeLabel, className }: { open: boolean; onClose: () => void; src: string; alt: string; caption?: ReactNode; closeLabel: string; className?: string }) {
+export function Lightbox({ open, onClose, src, alt, caption, closeLabel, className }: LightboxProps) {
   const ref = useRef<HTMLDialogElement>(null);
   // The latest onClose without re-running the effect: an inline handler changes on every render of
   // the parent, and the effect would close, refocus and reopen the dialog each time.
@@ -3456,9 +4112,19 @@ export interface ActionTile {
   disabled?: boolean;
 }
 
+export interface ActionTilesProps {
+  /** The group's name for screen readers ("Vorlagen"). */
+  label: string;
+  /** The tiles: id, title, and optional numbers, icon, disabled. */
+  items: ActionTile[];
+  /** Called with the tile's id on a tap. */
+  onSelect: (id: string) => void;
+  className?: string;
+}
+
 /** One-tap entries from templates (a usual meal, a usual booking): tiles that are buttons, not a
  *  choice; a tap runs `onSelect` at once (arrow keys never enter anything). No picture needed. */
-export function ActionTiles({ label, items, onSelect, className }: { label: string; items: ActionTile[]; onSelect: (id: string) => void; className?: string }) {
+export function ActionTiles({ label, items, onSelect, className }: ActionTilesProps) {
   return (
     <div className={cx('ds-actiontiles', className)} role="group" aria-label={label}>
       {items.map((it) => (
@@ -3472,6 +4138,20 @@ export function ActionTiles({ label, items, onSelect, className }: { label: stri
   );
 }
 
+export interface PageLayoutProps {
+  /** The main column. */
+  main: ReactNode;
+  /** The side column (facts, filters); leave it out when empty, the main then takes the width. */
+  aside?: ReactNode;
+  /** With variant detail: a third block (history, links, a preview), a column of its own on a very wide content. */
+  extra?: ReactNode;
+  /** The side column on the left (372) instead of the right. */
+  start?: boolean;
+  /** overview (default): main and a 360 side column; detail: the reading column at 72ch and a 360 to 520 facts column. */
+  variant?: 'overview' | 'detail';
+  className?: string;
+}
+
 /** An overview or a detail with facts: the main column and a side column (--ds-aside-w, 360) from
  *  the split breakpoint, one column below it (the side column under the main). Leave `aside` out
  *  when it has nothing: the main column then takes the whole width. `start`: the side column on
@@ -3479,7 +4159,7 @@ export function ActionTiles({ label, items, onSelect, className }: { label: stri
  *  wider facts column (360 to 520); `extra` (detail only) a third block: under the facts beside
  *  the main, and a column of its own on a very wide content (--ds-cq-detail-3, 27"): history,
  *  links, a preview. In a SplitView detail the detail's own width counts. */
-export function PageLayout({ main, aside, extra, start, variant = 'overview', className }: { main: ReactNode; aside?: ReactNode; extra?: ReactNode; start?: boolean; variant?: 'overview' | 'detail'; className?: string }) {
+export function PageLayout({ main, aside, extra, start, variant = 'overview', className }: PageLayoutProps) {
   return (
     <div className={cx('ds-layout', start && 'ds-layout--start', variant === 'detail' && 'ds-layout--detail', className)}>
       <div className="ds-layout__main">{main}</div>
@@ -3508,13 +4188,21 @@ export function placeStacks(heights: readonly number[], columns: number, gap: nu
   });
 }
 
+export interface StacksProps {
+  /** The blocks (a section: head and its box), each kept whole. */
+  children: ReactNode;
+  className?: string;
+  /** Names the columns as a group for screen readers. */
+  label?: string;
+}
+
 /** Columns of boxes balanced by height: as many columns as keep `--ds-cols-min` (420), each
  *  child (a section: head and its box) stays whole and goes under the column that ends highest,
  *  so all columns start level at the top and end close together. Instead of `.ds-cols--flow`
  *  (CSS columns split a box at the column break and start the next column lower). One column on
  *  a phone, a tablet and a narrow content: then the children simply stack. The children keep
  *  their DOM place (no remount when the columns change): the placement is grid lines. */
-export function Stacks({ children, className, label }: { children: ReactNode; className?: string; label?: string }) {
+export function Stacks({ children, className, label }: StacksProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<StackPlace[] | null>(null);
   const count = Children.toArray(children).length;
@@ -3555,20 +4243,40 @@ export function Stacks({ children, className, label }: { children: ReactNode; cl
 
 // ================================================================ Settings
 
+export interface SettingsPageProps {
+  /** The SettingsGroups, in the order person, general, the app's own, connections, pages below. */
+  children: ReactNode;
+  /** Names the column as a group for screen readers. */
+  label?: string;
+  className?: string;
+}
+
 /** The app's settings on one page (/settings), as iOS does: groups of rows under section heads,
  *  one column at the reading measure. Groups in this order: the person (photo, name, account),
  *  general (language, appearance), the app's own switches and choices, connections, pages below.
  *  The profile menu keeps at most two quick switches and one entry to this page. */
 /** The settings page's column. It marks its shell (`data-ds-page="form"`), so head and column
  *  stand together in the middle of a wide screen, as `.ds-page--form` does for a form page. */
-export function SettingsPage({ children, label, className }: { children: ReactNode; label?: string; className?: string }) {
+export function SettingsPage({ children, label, className }: SettingsPageProps) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => markAncestor(ref.current, '.app-shell', 'data-ds-page', 'form'), []);
   return <div ref={ref} className={cx('ds-settings', className)} role={label ? 'group' : undefined} aria-label={label}>{children}</div>;
 }
 
+export interface SettingsGroupProps {
+  /** The section head's words; without it the rows stand under the previous group. */
+  title?: ReactNode;
+  /** A muted note under the box (what the settings change). */
+  foot?: ReactNode;
+  /** The SettingRows (or LookPicker, Row). */
+  children: ReactNode;
+  /** The head's id; with `title` it names the section. */
+  id?: string;
+  className?: string;
+}
+
 /** One group of settings: a section head over its rows, an optional note under the box. */
-export function SettingsGroup({ title, foot, children, id, className }: { title?: ReactNode; foot?: ReactNode; children: ReactNode; id?: string; className?: string }) {
+export function SettingsGroup({ title, foot, children, id, className }: SettingsGroupProps) {
   return (
     <section className={cx('ds-settings__group', className)} aria-labelledby={title != null && id ? id : undefined}>
       {title != null && <SectionHead title={title} id={id} />}
@@ -3579,20 +4287,56 @@ export function SettingsGroup({ title, foot, children, id, className }: { title?
 }
 
 interface SettingRowBase {
+  /** The setting's name, the row's title. */
   label: ReactNode;
   /** A muted sentence under the label (what the setting does); it wraps, never cut (F151). */
   hint?: ReactNode;
+  /** An icon chip before the label. */
   icon?: IconLike;
 }
 export type SettingRowProps = SettingRowBase & (
   /** A switch: the whole row toggles it. */
-  | { kind: 'switch'; checked: boolean; onChange: (checked: boolean) => void }
+  | {
+    /** The row's control: switch, segment, choice (a list sheet) or link. */
+    kind: 'switch';
+    /** kind switch: on or off. */
+    checked: boolean;
+    /** Called with the new state (switch), the chosen value (segment, choice). */
+    onChange: (checked: boolean) => void;
+  }
   /** Two or three short values side by side (Sprache: Auto, DE, EN). */
-  | { kind: 'segment'; value: string; options: Array<{ value: string; label: ReactNode }>; onChange: (value: string) => void; segmentLabel: string }
+  | {
+    kind: 'segment';
+    /** The chosen value (segment, choice); with kind link the words at the end. */
+    value: string;
+    /** The values to choose from (segment: two or three short ones; choice: a list sheet's). */
+    options: Array<{ value: string; label: ReactNode }>;
+    onChange: (value: string) => void;
+    /** kind segment: the segment's name for screen readers. */
+    segmentLabel: string;
+  }
   /** One of more values: the value at the end, a list sheet to pick from. */
-  | { kind: 'choice'; value: string; options: ListOption[]; onChange: (value: string) => void; closeLabel: string }
+  | {
+    kind: 'choice';
+    value: string;
+    options: ListOption[];
+    onChange: (value: string) => void;
+    /** kind choice: the list sheet's close button name ("Schliessen"). */
+    closeLabel: string;
+  }
   /** A page below (a connection, a sub-page) or elsewhere: the value at the end and a chevron. */
-  | { kind: 'link'; value?: ReactNode; href?: string; onClick?: () => void; link?: RowProps['link']; external?: boolean }
+  | {
+    kind: 'link';
+    value?: ReactNode;
+    /** kind link: the page's URL. */
+    href?: string;
+    /** kind link: called on a press (instead of or with `href`). */
+    onClick?: () => void;
+    /** kind link: the app router's link component (Row `link`). */
+    link?: RowProps['link'];
+    /** kind link: opens in a new tab with an arrow instead of the chevron. */
+    external?: boolean;
+  }
 );
 
 /** One setting as a row of a SettingsGroup. */

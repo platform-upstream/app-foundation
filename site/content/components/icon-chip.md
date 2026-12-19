@@ -1,7 +1,8 @@
 ---
 title: Icon chip and leads
 group: Marks
-summary: The marks in a row's lead column, an icon chip for a kind, a logo tile or logo for a third party, initials or an avatar for a person, a calendar leaf for a date, a page preview for a document.
+summary: "The mark in a row's lead column: icon chip, logo, initials, avatar, date leaf or page preview."
+blurb: The mark in a row's lead column.
 components: [IconChip, LogoTile, Initials, Avatar, CalendarLead, PageLead, LogoLead]
 classes: [.ds-ichip, .ds-ichip--sm, .ds-ichip--md, .ds-ichip--lg, .ds-ichip--round, .ds-ichip--outline, .ds-ichip--logo, .ds-initials, .ds-avatar, .ds-avatar--lg, .ds-datelead, .ds-pagelead, .ds-logolead]
 related: [components/list, components/icon, foundations/colour, components/hero, components/media]

@@ -1,6 +1,7 @@
 ---
 title: List and detail
 summary: "A list whose entries open a detail: pushed on a phone with Back named after the list, beside the list from 1024 px with the shown row selected."
+blurb: A list that opens a detail beside it.
 order: 3
 related: [patterns/list-detail, components/page-layout, components/hero, templates/list]
 ---

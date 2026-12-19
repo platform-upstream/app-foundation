@@ -389,9 +389,12 @@ for (const f of findings) {
 const counts = {};
 for (const { f } of grouped.values()) counts[f.check] = (counts[f.check] ?? 0) + 1;
 if (grouped.size) {
-  const lines = [...grouped.entries()].map(([k, { f, views }]) => `${k}: ${f.detail} (${[...views].join(', ')})`);
+  // Broken text or boxes (what fails the gate) first, then what is only reported
+  const entries = [...grouped.entries()].sort(([, a], [, b]) => Number(HARD.has(b.f.check)) - Number(HARD.has(a.f.check)));
+  const lines = entries.map(([k, { f, views }]) => `${HARD.has(f.check) ? 'HARD ' : ''}${k}: ${f.detail} (${[...views].join(', ')})`);
   console.error(`layout-audit: ${grouped.size} problem(s) in ${loads} page loads (${Object.entries(counts).map(([c, n]) => `${c} ${n}`).join(', ')})\n  ${lines.slice(0, Number(process.env.SHOW ?? 120)).join('\n  ')}`);
   const hard = [...grouped.values()].filter(({ f }) => HARD.has(f.check)).length;
+  if (gate && hard) console.error(`layout-audit gate: ${hard} broken text or box finding(s), marked HARD above`);
   if (gate && !hard) { console.log(`layout-audit gate: no broken text or boxes (${grouped.size} finding(s) to review)`); process.exit(0); }
   process.exit(1);
 }

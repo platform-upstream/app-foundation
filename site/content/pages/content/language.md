@@ -1,6 +1,7 @@
 ---
 title: Language
 summary: German UI text that is concrete and short, neutral noun titles with their total, verbs on buttons, explanations behind a tap and errors with the way out.
+blurb: Short, concrete German UI text.
 order: 1
 related: [content/numbers, components/button, components/info-tip, components/toast, patterns/empty-states]
 ---

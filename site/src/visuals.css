@@ -293,7 +293,7 @@ li[data-half] .docs-vspace__sq { background: color-mix(in srgb, #d6336c 55%, tra
 @media (prefers-reduced-motion: reduce) { .docs-vease__x, .docs-vease__y, .docs-vease__ball { animation-play-state: paused; } }
 
 /* ------------------------------------------------------------------ icons */
-.docs-vgallery { display: grid; gap: var(--ds-space-12); }
+.docs-vgallery { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-space-12); min-inline-size: 0; }
 .docs-vgallery > p { margin: 0; font-size: var(--ds-type-14); }
 .docs-vgallery__cats { display: flex; flex-wrap: wrap; gap: var(--ds-space-6); }
 .docs-vgallery__cat { display: inline-flex; align-items: center; gap: var(--ds-space-6); min-block-size: 36px; padding: 0 var(--ds-space-12); border: 0; border-radius: var(--ds-radius-full); background: var(--ds-color-bg-surface); box-shadow: inset 0 0 0 var(--ds-border-box) var(--ds-color-line-box); color: var(--ds-color-text); font: inherit; font-size: var(--ds-type-15); cursor: pointer; }

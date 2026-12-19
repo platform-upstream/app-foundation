@@ -1,7 +1,8 @@
 ---
 title: Search
 group: Inputs
-summary: A search field over a list, with a clear button, an optional iOS cancel button and a sticky mode that stays at the top while the list scrolls.
+summary: A search field over a list, with a clear button and an optional sticky mode.
+blurb: A search field over a list.
 components: [Search]
 classes: [.ds-search]
 related: [components/chips, components/list, components/field, components/empty-state, patterns/lists]

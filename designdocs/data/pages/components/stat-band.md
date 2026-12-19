@@ -1,6 +1,6 @@
 # Stat band and figure
 
-> StatBand sets a few key figures side by side under a page head; Figure is one figure with its period, value, change and course.
+> A few key figures side by side under a page head, each with period, value and change.
 
 Source: https://platform-upstream.github.io/app-foundation/components/stat-band/
 
@@ -188,12 +188,12 @@ German search terms: Kennzahlen, Zahlen, Übersicht, Werte, Statistik, Summe.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `items` (required) | `StatItem[]` |  |  |
-| `hero` | `boolean` |  |  |
-| `inline` | `boolean` |  |  |
-| `loading` | `boolean` |  |  |
+| `items` (required) | `StatItem[]` |  | The figures: label, value, and optional tone, delta, context, icon, aside, action, link. |
+| `hero` | `boolean` |  | The values in the large display size (34), for a page's key figures. |
+| `inline` | `boolean` |  | Value and label on one line (a compact band in a panel or a stage). |
+| `loading` | `boolean` |  | Every figure waits for the same data: placeholders at their final size. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
-| `link` | `TabsLink` |  |  |
+| `link` | `TabsLink` |  | The app router's link component for figures with `href`; default a plain <a>. |
 
 ### Figure
 
@@ -203,11 +203,11 @@ German search terms: Kennzahl, Zahl, Wert, Zeitraum, Diagramm.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` (required) | `ReactNode` |  |  |
-| `value` (required) | `ReactNode` |  |  |
-| `tools` | `ReactNode` |  |  |
-| `delta` | `ReactNode` |  |  |
-| `children` | `ReactNode` |  | The content. |
+| `label` (required) | `ReactNode` |  | The figure's name, its heading (an h2). |
+| `value` (required) | `ReactNode` |  | The value (a hero Amount). |
+| `tools` | `ReactNode` |  | Controls on the label's line (an inline Segment for the period). |
+| `delta` | `ReactNode` |  | The change under the value (a Trend). |
+| `children` | `ReactNode` |  | The course under it (a Spark, a chart). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Changes

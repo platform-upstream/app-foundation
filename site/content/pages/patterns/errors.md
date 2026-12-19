@@ -1,6 +1,7 @@
 ---
 title: Errors
 summary: When something fails outside a form, say what in a sentence and offer the way out in place; a lasting state is a Banner, a failed action a toast, a missing place an EmptyState, and what loaded stays.
+blurb: Say what failed and offer the way out.
 order: 8
 related: [components/banner, components/toast, components/empty-state, patterns/loading, patterns/validation, content/language]
 ---

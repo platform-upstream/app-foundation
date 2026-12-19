@@ -1,7 +1,8 @@
 ---
 title: Stepper
 group: Inputs
-summary: A − value + control for a small whole count (portions, people, nights), with 44 targets and the value between the buttons.
+summary: A − value + control for a small whole count, such as portions, people or nights.
+blurb: A − value + control for small counts.
 components: [Stepper]
 classes: [.ds-stepper]
 related: [components/slider, components/field, components/section-head, components/list]

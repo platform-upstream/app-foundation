@@ -71,13 +71,19 @@ export interface CheckboxFieldProps {
   label: ReactNode;
   /** A muted line under the title. */
   subtitle?: ReactNode;
+  /** Whether the box is checked (controlled). */
   checked: boolean;
+  /** Called with the new state when the row is tapped or Space pressed. */
   onChange: (checked: boolean) => void;
+  /** A sentence under the row that helps to decide. */
   help?: ReactNode;
+  /** The error under the row; it replaces the help and marks the checkbox invalid. */
   error?: ReactNode;
+  /** The form field's name; a Form's errors for this name show as the error. */
   name?: string;
   /** The value sent with the form while checked (default "on"). */
   value?: string;
+  /** Greys the row out and ignores taps. */
   disabled?: boolean;
   id?: string;
   className?: string;
@@ -108,9 +114,30 @@ export function CheckboxField({ label, subtitle, checked, onChange, help, error:
 
 export interface ChoiceOption { value: string; label: ReactNode; subtitle?: ReactNode; disabled?: boolean }
 
+export interface CheckboxGroupFieldProps {
+  /** The question above the rows (the group's accessible name). */
+  label: ReactNode;
+  /** The options, one row each, in this order. */
+  options: readonly ChoiceOption[];
+  /** The values of the checked options (controlled). */
+  value: readonly string[];
+  /** Called with the checked values, in the options' order. */
+  onChange: (value: string[]) => void;
+  /** A sentence under the rows that helps to choose. */
+  help?: ReactNode;
+  /** The error under the rows; it replaces the help and marks the group invalid. */
+  error?: ReactNode;
+  /** The form field's name (sent with the form); a Form's errors for this name show as the error. */
+  name?: string;
+  /** Hides the label visually; it stays the group's accessible name. */
+  hideLabel?: boolean;
+  id?: string;
+  className?: string;
+}
+
 /** Several on/off options of one question as rows in one box; `value` is the checked ones in the
  *  options' order. Space toggles, Tab moves on. */
-export function CheckboxGroupField({ label, options, value, onChange, help, error: ownError, name, hideLabel, id, className }: { label: ReactNode; options: readonly ChoiceOption[]; value: readonly string[]; onChange: (value: string[]) => void; help?: ReactNode; error?: ReactNode; name?: string; hideLabel?: boolean; id?: string; className?: string }) {
+export function CheckboxGroupField({ label, options, value, onChange, help, error: ownError, name, hideLabel, id, className }: CheckboxGroupFieldProps) {
   const auto = useId();
   const fid = id ?? auto;
   const error = useFieldError(name, ownError);
@@ -142,10 +169,31 @@ export interface RadioOption extends ChoiceOption {
   end?: ReactNode;
 }
 
+export interface RadioGroupFieldProps {
+  /** The question above the rows (the group's accessible name). */
+  label: ReactNode;
+  /** The options, one row each, in this order. */
+  options: readonly RadioOption[];
+  /** The chosen option's value, null while none is chosen (controlled). */
+  value: string | null;
+  /** Called with the value of the option chosen (tap, arrow keys). */
+  onChange: (value: string) => void;
+  /** A sentence under the rows that helps to choose. */
+  help?: ReactNode;
+  /** The error under the rows; it replaces the help and marks the group invalid. */
+  error?: ReactNode;
+  /** The form field's name (sent with the form); a Form's errors for this name show as the error. */
+  name?: string;
+  /** Hides the label visually; it stays the group's accessible name. */
+  hideLabel?: boolean;
+  id?: string;
+  className?: string;
+}
+
 /** One of a few options as an iOS list: rows, the check at the end of the chosen one; arrow keys
  *  move and choose, Tab leaves the group. For two or three short words a `Segment`, for many a
  *  `ComboField`. */
-export function RadioGroupField({ label, options, value, onChange, help, error: ownError, name, hideLabel, id, className }: { label: ReactNode; options: readonly RadioOption[]; value: string | null; onChange: (value: string) => void; help?: ReactNode; error?: ReactNode; name?: string; hideLabel?: boolean; id?: string; className?: string }) {
+export function RadioGroupField({ label, options, value, onChange, help, error: ownError, name, hideLabel, id, className }: RadioGroupFieldProps) {
   const auto = useId();
   const fid = id ?? auto;
   const error = useFieldError(name, ownError);
@@ -227,17 +275,21 @@ function dateError(v: { validationDetails: ValidityState }, t: FormText, min: Ca
 export interface DateFieldProps extends FieldFrame {
   /** An ISO date ("2026-12-06"), null while empty or incomplete. */
   value: string | null;
+  /** Called with the ISO date once it is complete, null when the field is cleared. */
   onChange: (value: string | null) => void;
   /** The earliest and latest date (ISO); a typed date outside is an error at once (RAC's check,
    *  the module's words), the calendar greys those days, quick picks outside are not offered. */
   min?: string;
+  /** The latest date (ISO); a later date is an error, the calendar greys those days. */
   max?: string;
   /** The form field's name: one hidden input with the ISO date (RAC's autofill input gets none). */
   name?: string;
   id?: string;
+  /** Greys the field out: no typing, the calendar button is off. */
   disabled?: boolean;
   /** Locale of the segments (default de-CH: TT.MM.JJJJ). */
   locale?: string;
+  /** Overrides of the module's words for this field (calendar button, quick picks, date errors); the rest from FormTextProvider. */
   text?: Partial<FormText>;
 }
 
@@ -344,19 +396,26 @@ export interface DateRangeValue { start: string; end: string }
 export interface DateRangePickerProps extends FieldFrame {
   /** ISO start and end, null while empty or incomplete. */
   value: DateRangeValue | null;
+  /** Called with start and end once both are complete, null when cleared. */
   onChange: (value: DateRangeValue | null) => void;
+  /** The earliest date (ISO); a start or end before it is an error, the calendar greys those days. */
   min?: string;
+  /** The latest date (ISO); a start or end after it is an error, the calendar greys those days. */
   max?: string;
   /** Quick picks (default this month, last month, this year); only those within min and max. */
   quick?: readonly QuickRange[];
   /** Form field names of the two hidden inputs (ISO dates). */
   startName?: string;
+  /** Form field name of the hidden input with the end date (ISO). */
   endName?: string;
   /** The name a Form's errors use for this field. */
   name?: string;
   id?: string;
+  /** Greys the field out: no typing, the calendar button is off. */
   disabled?: boolean;
+  /** Locale of the segments (default de-CH: TT.MM.JJJJ). */
   locale?: string;
+  /** Overrides of the module's words for this field (calendar button, quick picks, date errors); the rest from FormTextProvider. */
   text?: Partial<FormText>;
 }
 
@@ -482,15 +541,22 @@ function ComboItems({ options }: { options: readonly ComboOption[] }) {
 }
 
 export interface ComboFieldProps extends FieldFrame {
+  /** The choices, in this order; options with the same `group` stand under one heading. */
   options: readonly ComboOption[];
+  /** The chosen option's value, null while none is chosen (controlled). */
   value: string | null;
+  /** Called with the picked option's value, null when the choice is cleared. */
   onChange: (value: string | null) => void;
+  /** The muted text in the field while nothing is chosen. */
   placeholder?: string;
+  /** The form field's name: a hidden input with the value; a Form's errors for this name show as the error. */
   name?: string;
   id?: string;
+  /** Greys the field out; the list does not open. */
   disabled?: boolean;
   /** Locale of React Aria's own words (default de-CH). */
   locale?: string;
+  /** Overrides of the module's words for this field (search, no match, close); the rest from FormTextProvider. */
   text?: Partial<FormText>;
 }
 

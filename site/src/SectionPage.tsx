@@ -4,7 +4,7 @@
 // built from the tokens. Components can be filtered by name and jumped to by group.
 import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Icon, IconChip, Search } from '@ds/Design';
-import { GROUP_ICON, groupId, nav, SECTION_INFO, type NavPage } from './data';
+import { GROUP_ICON, groupId, meta, nav, SECTION_INFO, type NavPage } from './data';
 import { Link, useRouter } from './router';
 import { SectionChip } from './sections';
 import { useThumbFit } from './thumbfit';
@@ -26,6 +26,27 @@ const PAGE_ICON: Record<string, string> = {
   'content/language': 'pencil', 'content/numbers': 'euro', accessibility: 'shield',
 };
 
+/** A small terminal: commands, their indented arguments, results; lines break only between chunks. */
+function Term({ lines }: { lines: { kind: 'cmd' | 'arg' | 'ok'; chunks: string[] }[] }) {
+  return (
+    <span className="docs-tile__term docs-art--term">
+      {lines.map((l, i) => (
+        <span key={i} className={l.kind === 'cmd' ? 'docs-tile__line' : l.kind === 'arg' ? 'docs-tile__arg' : 'docs-tile__line docs-tile__ok'}>
+          {l.chunks.map((c, k) => <span key={c}>{k === 0 && l.kind !== 'arg' && <b>{l.kind === 'cmd' ? '$' : '✓'} </b>}{c}</span>)}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** Getting started: what each page sets up, as the terminal or file it ends in. */
+const START_ART: Record<string, ReactNode> = {
+  'getting-started/apps': <Term lines={[{ kind: 'cmd', chunks: ['frontend-registry', 'install'] }, { kind: 'ok', chunks: ['design', 'installed'] }]} />,
+  'getting-started/agents': <Term lines={[{ kind: 'cmd', chunks: ['design-mcp'] }, { kind: 'arg', chunks: ['search', '"betrag"'] }, { kind: 'ok', chunks: ['AmountField'] }]} />,
+  'getting-started/changelog': <div className="docs-art docs-art--versions"><span data-new="">{meta.version.release}</span><span /><span /></div>,
+  'getting-started/contributing': <Term lines={[{ kind: 'cmd', chunks: ['ci/check.sh'] }, { kind: 'ok', chunks: ['go test'] }, { kind: 'ok', chunks: ['pnpm check'] }]} />,
+};
+
 /** A small drawing of a foundation, from the tokens (it follows the brand and theme). */
 export function FoundationArt({ slug }: { slug: string }) {
   const name = slug.split('/').pop() ?? '';
@@ -38,12 +59,13 @@ export function FoundationArt({ slug }: { slug: string }) {
     motion: <div className="docs-art docs-art--motion"><svg viewBox="0 0 120 60" aria-hidden="true"><path d="M6 54 C 46 54, 50 6, 114 6" /></svg><span /></div>,
     icons: <div className="docs-art docs-art--icons">{['heart', 'bell', 'wallet', 'calendar', 'search', 'cart', 'leaf', 'mail', 'zap'].map((i) => <Icon key={i} name={i} />)}</div>,
     layout: <div className="docs-art docs-art--layout"><span /><span /><span /><span /></div>,
-    tokens: <div className="docs-art docs-art--tokens"><code>--ds-space-16</code><code>--ds-radius-control</code><code>--ds-color-accent</code></div>,
+    tokens: <div className="docs-art docs-art--tokens"><code>--ds-space-16</code><code>--ds-radius-full</code><code>--ds-color-accent</code></div>,
     brands: <div className="docs-art docs-art--brands">{['#1f6feb', '#d9381e', '#e9a114', '#0f7b6c'].map((c) => <span key={c} style={{ '--swatch': c } as CSSProperties} />)}</div>,
     numbers: <div className="docs-art docs-art--figure"><span>1’284.50</span></div>,
     language: <div className="docs-art docs-art--words"><span>Speichern</span><span>Rechnung senden</span></div>,
   };
   if (art[name]) return <>{art[name]}</>;
+  if (START_ART[slug]) return <>{START_ART[slug]}</>;
   const icon = PAGE_ICON[slug];
   const section = nav.pages.find((p) => p.slug === slug)?.section ?? '';
   return <div className="docs-art docs-art--icon">{icon ? <IconChip icon={icon} color={(SECTION_INFO[section]?.color ?? 1) as 1} size="lg" /> : <SectionChip id={section} size="lg" />}</div>;
@@ -62,7 +84,7 @@ export function PageCard({ page, thumb, compact }: { page: NavPage; thumb?: stri
       </span>
       <span className="docs-card__body">
         <span className="docs-card__title">{page.title}{badge && <span className="docs-nav__badge" data-badge={badge.toLowerCase()}>{badge}</span>}</span>
-        {!compact && <span className="docs-card__text" data-truncate="">{page.summary}</span>}
+        {!compact && <span className="docs-card__text">{page.blurb}</span>}
       </span>
     </Link>
   );
@@ -77,7 +99,7 @@ export function SectionPage({ id }: { id: string }) {
   const pages = nav.pages.filter((p) => p.section === id && p.slug !== `${id}/overview`);
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
-  const shown = useMemo(() => (q ? pages.filter((p) => [p.title, p.summary, p.group ?? '', ...p.components].join(' ').toLowerCase().includes(q)) : pages), [pages, q]);
+  const shown = useMemo(() => (q ? pages.filter((p) => [p.title, p.blurb, p.summary, p.group ?? '', ...p.components].join(' ').toLowerCase().includes(q)) : pages), [pages, q]);
   const groups = id === 'components' ? nav.groups.filter((g) => shown.some((p) => p.group === g)) : [null];
   const filterable = id === 'components' || id === 'patterns';
   const root = useRef<HTMLDivElement>(null);

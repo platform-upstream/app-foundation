@@ -19,7 +19,7 @@ and in which browser. A screenshot with demo data helps; never one with real dat
 
 Every page has **Edit this page**: it opens the page's Markdown on GitHub. Pages are in
 `site/content/pages` (guides) and `site/content/components` (one per component). The front matter
-holds title, summary and the related pages; the body is Markdown with three additions:
+holds title, summary, blurb (the card's one line, at most 48 characters) and the related pages; the body is Markdown with three additions:
 
 | Write | Gives |
 |---|---|

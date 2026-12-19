@@ -1,6 +1,6 @@
 # InfoTip
 
-> A small i button that opens a short explanation in a popover beside it, instead of a sentence on the page.
+> A small i button that opens a short explanation in a popover, instead of a sentence on the page.
 
 Source: https://platform-upstream.github.io/app-foundation/components/info-tip/
 
@@ -128,9 +128,9 @@ German search terms: Info, Hilfe, Erklärung, Hinweis, Tooltip, Fragezeichen.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` (required) | `string` |  |  |
-| `children` (required) | `ReactNode` |  | The content. |
-| `title` | `ReactNode` |  |  |
+| `label` (required) | `string` |  | The info button's name ("Was heisst das?"). |
+| `children` (required) | `ReactNode` |  | The explanation shown in the popover. |
+| `title` | `ReactNode` |  | A bold first line in the popover. |
 
 ## Changes
 

@@ -1,6 +1,7 @@
 ---
 title: Sheets
 summary: Short tasks and choices open in a sheet over the page; on a phone it docks at the bottom with one main action, from the tablet on it is a centred dialog.
+blurb: Short tasks in a sheet over the page.
 order: 3
 related: [components/sheet, components/context-menu, components/select, patterns/forms, foundations/layout]
 ---

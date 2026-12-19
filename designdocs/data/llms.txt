@@ -16,7 +16,7 @@ Common mistakes: a second filled button in a region; a full-width button on a de
 
 - [Apps](https://platform-upstream.github.io/app-foundation/getting-started/apps.md): Install the design module into an app, wire its CSS, brand file and index.html, build a first page and keep it checked in CI
 - [Agents](https://platform-upstream.github.io/app-foundation/getting-started/agents.md): How AI coding agents find components, tokens, icons and rules, and check their own UI code against the design system
-- [Changelog](https://platform-upstream.github.io/app-foundation/getting-started/changelog.md): What changed in each release of app-foundation since the design module came (v1.23.0), newest first
+- [Changelog](https://platform-upstream.github.io/app-foundation/getting-started/changelog.md): Every release since the design module came (v1.23.0), newest first
 - [Contributing](https://platform-upstream.github.io/app-foundation/getting-started/contributing.md): How to report a problem, change a page or an example, add a component and get it released
 
 ## Foundations
@@ -35,53 +35,53 @@ Common mistakes: a second filled button in a region; a full-width button on a de
 ## Components
 
 - [Button](https://platform-upstream.github.io/app-foundation/components/button.md): Starts an action
-- [Icon button](https://platform-upstream.github.io/app-foundation/components/icon-button.md): A round button with one icon and a spoken label, for row ends, tool rows, floating controls and the close button of panels
-- [Switch button](https://platform-upstream.github.io/app-foundation/components/switch-button.md): A button that turns one thing on or off, with a small switch at its end and role="switch", for layers and modes on a stage or in a tool row
-- [Text action](https://platform-upstream.github.io/app-foundation/components/text-action.md): A text button in the brand colour, or a link with href, for section heads, action lines under rows, banners and running text
-- [Amount field](https://platform-upstream.github.io/app-foundation/components/amount-field.md): A money amount typed on the decimal keypad with every keyboard's mark, shown as 1’234.50, with an optional sign button (expense or income), a currency switch a…
-- [Date picker](https://platform-upstream.github.io/app-foundation/components/date-picker.md): A date typed in segments or picked in a calendar that opens as a sheet on a phone and as a popover from 744, with quick picks
-- [Field](https://platform-upstream.github.io/app-foundation/components/field.md): A text input with its label on top, help or error under it, an optional unit and an end button
-- [Form](https://platform-upstream.github.io/app-foundation/components/form.md): A form whose fields show their errors under them, by name from the app's check (zod optional) or the field's own
-- [Search](https://platform-upstream.github.io/app-foundation/components/search.md): A search field over a list, with a clear button, an optional iOS cancel button and a sticky mode that stays at the top while the list scrolls
-- [Select](https://platform-upstream.github.io/app-foundation/components/select.md): A choice of one value from a list, as the native select in the field frame (Select) or as a field-like button that opens a list sheet (SelectField)
-- [Slider](https://platform-upstream.github.io/app-foundation/components/slider.md): A value on a range, with the value large next to the label, a scale under the track, an optional marked standard and −/+ for fine steps
-- [Stepper](https://platform-upstream.github.io/app-foundation/components/stepper.md): A − value + control for a small whole count (portions, people, nights), with 44 targets and the value between the buttons
-- [Checkbox and radio](https://platform-upstream.github.io/app-foundation/components/checkbox.md): Choices in form rows that are 44 px or more with a 24 px box
-- [Chips](https://platform-upstream.github.io/app-foundation/components/chips.md): A row of pill buttons for filters that combine, a single choice among short values, a filter that opens a list sheet, or removable search words
-- [Choice cards](https://platform-upstream.github.io/app-foundation/components/choice-cards.md): A choice of one option shown as tiles with a picture or an icon (ChoiceCards), and one-tap tiles that enter a template at once (ActionTiles)
-- [Combo field](https://platform-upstream.github.io/app-foundation/components/combo-field.md): A searchable choice from many options with icons, hints and groups
-- [Segment](https://platform-upstream.github.io/app-foundation/components/segment.md): Two to seven options side by side with a sliding thumb, for a view, a period or a short answer
-- [Tabs](https://platform-upstream.github.io/app-foundation/components/tabs.md): Text tabs with an underline for the views of one page, with optional counts
-- [Disclosure](https://platform-upstream.github.io/app-foundation/components/disclosure.md): A box that opens in place to show more (an explanation, an answer, details)
-- [Key-value](https://platform-upstream.github.io/app-foundation/components/key-value.md): Label and value pairs of one thing (a bill, an account, a task) in a box, a row may edit its value or open more
-- [List](https://platform-upstream.github.io/app-foundation/components/list.md): A Group is one calm box of rows
+- [Icon button](https://platform-upstream.github.io/app-foundation/components/icon-button.md): A round button with one icon and a spoken label, for row ends, tool rows and floating controls
+- [Switch button](https://platform-upstream.github.io/app-foundation/components/switch-button.md): A button with a small switch that turns a layer or mode on or off
+- [Text action](https://platform-upstream.github.io/app-foundation/components/text-action.md): A text button or link in the brand colour, for section heads, action lines and banners
+- [Amount field](https://platform-upstream.github.io/app-foundation/components/amount-field.md): A money amount typed on the decimal keypad, with an optional sign button and currency switch
+- [Date picker](https://platform-upstream.github.io/app-foundation/components/date-picker.md): A date typed in segments or picked in a calendar, with quick picks and a range variant
+- [Field](https://platform-upstream.github.io/app-foundation/components/field.md): A labelled text input with help or error text, an optional unit and an end button
+- [Form](https://platform-upstream.github.io/app-foundation/components/form.md): A form that shows each error under its field and leads to the first error on submit
+- [Search](https://platform-upstream.github.io/app-foundation/components/search.md): A search field over a list, with a clear button and an optional sticky mode
+- [Select](https://platform-upstream.github.io/app-foundation/components/select.md): A choice of one value from a list, as a native select or a button that opens a list sheet
+- [Slider](https://platform-upstream.github.io/app-foundation/components/slider.md): Sets a value on a range, with the value shown large and −/+ buttons for fine steps
+- [Stepper](https://platform-upstream.github.io/app-foundation/components/stepper.md): A − value + control for a small whole count, such as portions, people or nights
+- [Checkbox and radio](https://platform-upstream.github.io/app-foundation/components/checkbox.md): Checkboxes and radio buttons in form rows, for one yes/no, several options or one of a few
+- [Chips](https://platform-upstream.github.io/app-foundation/components/chips.md): A row of pill buttons for filters, a single short choice or removable search words
+- [Choice cards](https://platform-upstream.github.io/app-foundation/components/choice-cards.md): A choice of one option as tiles with a picture or icon, and one-tap template tiles
+- [Combo field](https://platform-upstream.github.io/app-foundation/components/combo-field.md): A searchable choice from many options, with icons, hints and groups
+- [Segment](https://platform-upstream.github.io/app-foundation/components/segment.md): Two to seven options side by side with a sliding thumb, for a view, period or short answer
+- [Tabs](https://platform-upstream.github.io/app-foundation/components/tabs.md): Text tabs with an underline for the views of one page, optionally with counts or route links
+- [Disclosure](https://platform-upstream.github.io/app-foundation/components/disclosure.md): A box that opens in place to show more, such as an explanation, an answer or details
+- [Key-value](https://platform-upstream.github.io/app-foundation/components/key-value.md): Label and value pairs of one thing, such as a bill or an account, in a box
+- [List](https://platform-upstream.github.io/app-foundation/components/list.md): Rows in a calm box, each with lead, title and value, that open, check, toggle or choose
 - [Media tiles](https://platform-upstream.github.io/app-foundation/components/media.md): A picture with its title under it (an album, a film, a person), in a sideways Shelf or a TileGrid
 - [Section head](https://platform-upstream.github.io/app-foundation/components/section-head.md): The heading over a box of rows
-- [Table](https://platform-upstream.github.io/app-foundation/components/table.md): Rows of the same columns on a wide screen, with fixed column widths, a sticky head and columns that step aside when the table gets narrow
-- [Amount and trend](https://platform-upstream.github.io/app-foundation/components/amount.md): Amount writes money and quantities in de-CH numbers (’ grouping, real minus, CHF before the number)
+- [Table](https://platform-upstream.github.io/app-foundation/components/table.md): Rows of the same columns on a wide screen, with a sticky head and columns that drop when narrow
+- [Amount and trend](https://platform-upstream.github.io/app-foundation/components/amount.md): Money and quantities in de-CH numbers, and a change shown as a coloured pill
 - [Hero](https://platform-upstream.github.io/app-foundation/components/hero.md): The head of a detail page or a split's detail, with over-line, title, sub-line, tags, jumps and the detail's actions
-- [Small charts](https://platform-upstream.github.io/app-foundation/components/charts.md): Spark draws a course without axes, Ticks a row of tiny bars, Progress a share of a whole
-- [Stat band and figure](https://platform-upstream.github.io/app-foundation/components/stat-band.md): StatBand sets a few key figures side by side under a page head
-- [Icon](https://platform-upstream.github.io/app-foundation/components/icon.md): A stroke icon by name from design-icons.ts (or a glyph the app registered), sized and coloured by the slot it stands in
-- [Icon chip and leads](https://platform-upstream.github.io/app-foundation/components/icon-chip.md): The marks in a row's lead column, an icon chip for a kind, a logo tile or logo for a third party, initials or an avatar for a person, a calendar leaf for a dat…
-- [Status, stamp and badge](https://platform-upstream.github.io/app-foundation/components/status.md): Status shows a state in its colour with words, Stamp a framed mark or tag, Badge a count on an icon
-- [ContextMenu](https://platform-upstream.github.io/app-foundation/components/context-menu.md): A menu of actions for one entry at a ⋯ button, optionally also on long press and right click of the entry
-- [InfoTip](https://platform-upstream.github.io/app-foundation/components/info-tip.md): A small i button that opens a short explanation in a popover beside it, instead of a sentence on the page
+- [Small charts](https://platform-upstream.github.io/app-foundation/components/charts.md): Small charts without axes
+- [Stat band and figure](https://platform-upstream.github.io/app-foundation/components/stat-band.md): A few key figures side by side under a page head, each with period, value and change
+- [Icon](https://platform-upstream.github.io/app-foundation/components/icon.md): A stroke icon by name, sized and coloured by the slot it stands in
+- [Icon chip and leads](https://platform-upstream.github.io/app-foundation/components/icon-chip.md): The mark in a row's lead column
+- [Status, stamp and badge](https://platform-upstream.github.io/app-foundation/components/status.md): Shows a state in its colour with words, a framed mark, or a count on an icon
+- [ContextMenu](https://platform-upstream.github.io/app-foundation/components/context-menu.md): A menu of actions for one entry, opened from a ⋯ button, long press or right click
+- [InfoTip](https://platform-upstream.github.io/app-foundation/components/info-tip.md): A small i button that opens a short explanation in a popover, instead of a sentence on the page
 - [Lightbox](https://platform-upstream.github.io/app-foundation/components/lightbox.md): Shows one picture large over the page in a modal dialog, with a caption and a close button
-- [Sheet](https://platform-upstream.github.io/app-foundation/components/sheet.md): A modal layer for a short task, a choice or an explanation
-- [Toasts](https://platform-upstream.github.io/app-foundation/components/toast.md): A short report after an action at the bottom of the screen, with an optional undo
-- [AI places](https://platform-upstream.github.io/app-foundation/components/ai.md): KiPlace shows where the AI works and what it found
+- [Sheet](https://platform-upstream.github.io/app-foundation/components/sheet.md): A modal layer for a short task, choice or explanation, docked at the bottom on a phone
+- [Toasts](https://platform-upstream.github.io/app-foundation/components/toast.md): A short report at the bottom of the screen after an action, with an optional undo
+- [AI places](https://platform-upstream.github.io/app-foundation/components/ai.md): Shows where the AI works and what it found, and offers one suggestion to take or change
 - [Banner](https://platform-upstream.github.io/app-foundation/components/banner.md): A standing notice in the page about a state that lasts, with an icon by tone and an optional action
 - [EmptyState](https://platform-upstream.github.io/app-foundation/components/empty-state.md): Fills a list or page that has nothing to show, says why and offers the next step
 - [Skeleton](https://platform-upstream.github.io/app-foundation/components/skeleton.md): Grey shapes at the final size while content loads, so nothing moves when the data arrives
 - [Page layout](https://platform-upstream.github.io/app-foundation/components/page-layout.md): The page's columns
-- [Stage](https://platform-upstream.github.io/app-foundation/components/stage.md): A picture, map, plan or canvas that fills its box, with controls floating on it and a non-modal Inspector for what is chosen
-- [App shell](https://platform-upstream.github.io/app-foundation/components/shell.md): The frame around every page, filled into pwa-shell's AppShell slots
+- [Stage](https://platform-upstream.github.io/app-foundation/components/stage.md): A picture, map, plan or canvas that fills its box, with floating controls and an inspector
+- [App shell](https://platform-upstream.github.io/app-foundation/components/shell.md): The frame around every page
 - [Settings](https://platform-upstream.github.io/app-foundation/components/settings.md): The app's settings on one page
 
 ## Patterns
 
-- [Overview](https://platform-upstream.github.io/app-foundation/patterns/overview.md): Every pattern by the task at hand, what to ask people for and what to help them do, each with the page that shows how
+- [By task](https://platform-upstream.github.io/app-foundation/patterns/overview.md): Every pattern by the task at hand, what to ask people for and what to help them do, each with the page that shows how
 - [Forms](https://platform-upstream.github.io/app-foundation/patterns/forms.md): Labels on top, help and errors at the field, one control height, money in an AmountField, other numbers in a NumberField, dates in a DatePicker, save in the pa…
 - [Lists](https://platform-upstream.github.io/app-foundation/patterns/lists.md): Section heads with their box of rows, one text edge and one amount edge, tasks and options as rows, and lists that keep their place while people act on them
 - [Sheets](https://platform-upstream.github.io/app-foundation/patterns/sheets.md): Short tasks and choices open in a sheet over the page
@@ -101,7 +101,7 @@ Common mistakes: a second filled button in a region; a full-width button on a de
 ## Templates
 
 - [Templates](https://platform-upstream.github.io/app-foundation/templates/overview.md): Whole screens built only from the kit, live at phone and desktop width, to copy as a start
-- [Overview](https://platform-upstream.github.io/app-foundation/templates/overview-page.md): A start page to begin from
+- [Overview page](https://platform-upstream.github.io/app-foundation/templates/overview-page.md): A start page to begin from
 - [List](https://platform-upstream.github.io/app-foundation/templates/list.md): A list screen to start from
 - [List and detail](https://platform-upstream.github.io/app-foundation/templates/list-detail.md): A list whose entries open a detail
 - [Form](https://platform-upstream.github.io/app-foundation/templates/form.md): A page that takes a new entry

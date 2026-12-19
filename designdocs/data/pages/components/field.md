@@ -1,10 +1,10 @@
 # Field
 
-> A text input with its label on top, help or error under it, an optional unit and an end button; NumberField takes amounts and numbers, FieldRow puts fields side by side, TextArea takes longer text, AddField adds entries to a list.
+> A labelled text input with help or error text, an optional unit and an end button.
 
 Source: https://platform-upstream.github.io/app-foundation/components/field/
 
-Status: Stable · since v1.23.0 · last changed v1.37.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.42.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Field, NumberField, FieldRow, TextArea, AddField } from './foundation/Design.js';
@@ -112,13 +112,14 @@ export default function Example() {
 
 ```tsx
 import { Field, FieldRow, NumberField, TextArea } from './foundation/Design.js';
+import { DateField } from './foundation/DesignForm.js';
 
 export default function Example() {
   return (
     <div className="ds-stack">
       <FieldRow>
         <NumberField label="Betrag" unit="CHF" decimals={2} value={84.6} onChange={() => undefined} />
-        <Field label="Datum" type="date" defaultValue="2026-12-06" />
+        <DateField label="Datum" value="2026-12-06" onChange={() => undefined} />
       </FieldRow>
       <FieldRow>
         <Field label="Vorname" defaultValue="Anna" autoComplete="given-name" />
@@ -262,14 +263,14 @@ German search terms: hinzufügen, Eintrag, Einkaufsliste, Tag, neu, eingeben.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` (required) | `ReactNode` |  |  |
-| `addLabel` (required) | `string` |  |  |
-| `onAdd` (required) | `(text: string) => void \| Promise<void>` |  |  |
-| `placeholder` | `string` |  |  |
-| `value` | `string` |  |  |
-| `onChange` | `(text: string) => void` |  |  |
-| `optimistic` | `boolean` |  |  |
-| `hideLabel` | `boolean` |  |  |
+| `label` (required) | `ReactNode` |  | The field's label (also its accessible name). |
+| `addLabel` (required) | `string` |  | The Add button's word ("Hinzufügen"). |
+| `onAdd` (required) | `(text: string) => void \| Promise<void>` |  | Called with the trimmed text on Enter or the button; a rejected promise keeps (or brings back) the text. |
+| `placeholder` | `string` |  | A muted example in the empty field ("Milch, Brot …"). |
+| `value` | `string` |  | The draft text (controlled, with `onChange`); default: the field keeps its own. |
+| `onChange` | `(text: string) => void` |  | Called with the draft on every keystroke and when the field empties. |
+| `optimistic` | `boolean` |  | Empties at once and takes the next entry while `onAdd` runs; without it the button shows busy until it is done. |
+| `hideLabel` | `boolean` |  | The label only for screen readers (a list with its own heading). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Changes

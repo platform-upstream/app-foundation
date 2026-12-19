@@ -1,6 +1,6 @@
 # Stage
 
-> A picture, map, plan or canvas that fills its box, with controls floating on it and a non-modal Inspector for what is chosen.
+> A picture, map, plan or canvas that fills its box, with floating controls and an inspector.
 
 Source: https://platform-upstream.github.io/app-foundation/components/stage/
 
@@ -179,8 +179,8 @@ German search terms: Bühne, Karte, Plan, Foto, 3D, Leinwand, Ansicht.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode` |  | The content. |
-| `label` | `string` |  |  |
+| `children` (required) | `ReactNode` |  | The view (picture, canvas, map) and its floating controls and inspector. |
+| `label` | `string` |  | Makes the stage a named region for screen readers ("Grundriss"). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### StageControls
@@ -191,8 +191,8 @@ German search terms: Steuerung, Bedienelemente, Werkzeuge, Bühne, Zoom.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode` |  | The content. |
-| `place` | `'top' \| 'bottom' \| 'top-end' \| 'bottom-end'` | `'top'` |  |
+| `children` (required) | `ReactNode` |  | The floating controls (Segment floating, SwitchButton floating, IconButton filled). |
+| `place` | `'top' \| 'bottom' \| 'top-end' \| 'bottom-end'` | `'top'` | Where they sit on the stage: top (default), bottom, top-end or bottom-end. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### Inspector
@@ -203,14 +203,14 @@ German search terms: Details, Eigenschaften, Seitenleiste, Auswahl, Bühne.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `open` (required) | `boolean` |  |  |
-| `onClose` (required) | `() => void` |  |  |
-| `title` (required) | `ReactNode` |  |  |
-| `closeLabel` (required) | `string` |  |  |
-| `children` (required) | `ReactNode` |  | The content. |
-| `subtitle` | `ReactNode` |  |  |
-| `lead` | `ReactNode` |  |  |
-| `window` | `boolean` |  |  |
+| `open` (required) | `boolean` |  | Shows the details of what is chosen; the app owns the state. |
+| `onClose` (required) | `() => void` |  | Called on × or Escape; drop the selection there. |
+| `title` (required) | `ReactNode` |  | The chosen object's name, the panel's heading. |
+| `closeLabel` (required) | `string` |  | The close button's name ("Schliessen"). |
+| `children` (required) | `ReactNode` |  | The details. |
+| `subtitle` | `ReactNode` |  | A muted line under the title. |
+| `lead` | `ReactNode` |  | A mark before the title (an icon chip, a symbol). |
+| `window` | `boolean` |  | One panel fixed at the window's edge for several stages of a page, instead of inside one stage. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 | `rest` | `{ title?: ReactNode; label?: string; children: ReactNode }` |  | Shown while nothing is chosen (`open` false): a title (optional), its name for assistive technology when there is no title, and the content. |
 | `stops` | `{ grow: string; shrink: string }` |  | Two heights below 900; the labels of the grab button (to the large and back). |

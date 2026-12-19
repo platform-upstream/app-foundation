@@ -127,10 +127,10 @@ German search terms: leer, Leerzustand, nichts, keine Einträge, keine Treffer, 
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `text` (required) | `ReactNode` |  |  |
-| `icon` | `IconLike` | `'inbox'` |  |
-| `title` | `ReactNode` |  |  |
-| `action` | `ReactNode` |  |  |
+| `text` (required) | `ReactNode` |  | What is missing and how it comes, a sentence. |
+| `icon` | `IconLike` | `'inbox'` | The large muted icon on top (default inbox). |
+| `title` | `ReactNode` |  | A short bold line above the text ("Noch keine Belege"). |
+| `action` | `ReactNode` |  | One button under the text (the way out: add, import). |
 
 ## Changes
 

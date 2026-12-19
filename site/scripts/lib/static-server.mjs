@@ -18,7 +18,7 @@ async function file(path) {
 }
 
 /** Starts the server; resolves with it once it listens (port 0: any free port). */
-export function startServer({ port = 5281, base = process.env.SITE_BASE ?? '/app-foundation/' } = {}) {
+export function startServer({ port = 0, base = process.env.SITE_BASE ?? '/app-foundation/' } = {}) {
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? '/', 'http://x');
     if (!url.pathname.startsWith(base)) { res.writeHead(302, { location: base }); res.end(); return; }

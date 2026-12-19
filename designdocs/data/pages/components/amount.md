@@ -1,6 +1,6 @@
 # Amount and trend
 
-> Amount writes money and quantities in de-CH numbers (’ grouping, real minus, CHF before the number); Trend shows a change as a coloured pill.
+> Money and quantities in de-CH numbers, and a change shown as a coloured pill.
 
 Source: https://platform-upstream.github.io/app-foundation/components/amount/
 
@@ -153,16 +153,16 @@ German search terms: Betrag, Geldbetrag, Summe, Preis, Zahl, Währung, Franken, 
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `value` (required) | `number` |  |  |
+| `value` (required) | `number` |  | The amount; a negative one gets a minus (−). Not finite shows "–". |
 | `unit` | `ReactNode` |  | The unit ("CHF", "€", "pro Monat"); smaller and muted. |
 | `unitFirst` | `boolean` |  | The unit before the number. Default: before for a three-letter currency code ("CHF 320.00"), after for a symbol or a word ("320,00 €", "12 pro Monat"). |
 | `tone` | `AmountTone \| 'auto'` |  | positive \| negative \| neutral \| accent; "auto" makes income positive (the app decides). |
 | `masked` | `boolean` | `false` | Privacy: dots instead of digits (the unit stays). |
 | `alt` | `ReactNode` |  | A second line, e.g. the foreign currency. |
-| `hero` | `boolean` | `false` |  |
-| `decimals` | `number` |  |  |
-| `signed` | `boolean` |  |  |
-| `locale` | `string` |  |  |
+| `hero` | `boolean` | `false` | The large display size (34) for the page's key figure, as in a Hero. |
+| `decimals` | `number` |  | Digits after the decimal mark (default 2). |
+| `signed` | `boolean` |  | A plus before a positive amount (a minus is always shown). |
+| `locale` | `string` |  | The number format's locale (default "de-CH": 1’234.50). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 | `children` | `(text: string) => ReactNode` |  | Render the number yourself (an app's own roles), the frame stays. |
 
@@ -174,15 +174,15 @@ German search terms: Trend, Veränderung, Prozent, Anstieg, Rückgang, Pfeil.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `value` (required) | `number` |  |  |
-| `decimals` | `number` | `2` |  |
-| `locale` | `string` |  |  |
-| `unit` | `string` | `'%'` |  |
-| `label` | `string` |  |  |
-| `words` | `{ up: string; down: string }` | `{ up: 'plus', down: 'minus' }` |  |
-| `good` | `'up' \| 'down'` | `'up'` |  |
-| `text` | `string` |  |  |
-| `context` | `ReactNode` |  |  |
+| `value` (required) | `number` |  | The change, signed (5.95 for +5.95 %); its sign gives the arrow and the colour. |
+| `decimals` | `number` | `2` | Digits after the decimal mark (default 2); a value that rounds to 0 is flat. |
+| `locale` | `string` |  | The number format's locale (default de-CH). |
+| `unit` | `string` | `'%'` | The unit after the number (default "%"). |
+| `label` | `string` |  | Spoken before the change ("seit Vormonat: plus 5.95 %"). |
+| `words` | `{ up: string; down: string }` | `{ up: 'plus', down: 'minus' }` | The spoken words for the direction (default plus and minus). |
+| `good` | `'up' \| 'down'` | `'up'` | Which direction is good: up (default) is green when rising, down (costs, debt) green when falling. |
+| `text` | `string` |  | The change as the app writes it (an amount) instead of the percentage; `value` still gives the direction. |
+| `context` | `ReactNode` |  | A muted line beside the pill ("ggü. 2025"), under it when narrow. |
 
 ## Changes
 

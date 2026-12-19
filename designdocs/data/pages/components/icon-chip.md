@@ -1,6 +1,6 @@
 # Icon chip and leads
 
-> The marks in a row's lead column, an icon chip for a kind, a logo tile or logo for a third party, initials or an avatar for a person, a calendar leaf for a date, a page preview for a document.
+> The mark in a row's lead column: icon chip, logo, initials, avatar, date leaf or page preview.
 
 Source: https://platform-upstream.github.io/app-foundation/components/icon-chip/
 
@@ -194,20 +194,20 @@ German search terms: Symbol, Kategorie, Art, Zeilensymbol, Kreis, Kachel.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `icon` | `IconLike` |  |  |
+| `icon` | `IconLike` |  | The icon: a name or an element. Without icon, text and logo the chip is an empty colour tile. |
 | `text` | `string` |  | Text instead of an icon (initials, a number); white on the fill. Drawn as generated content (`data-text`), like Avatar's initials: no text in the name of a link or button around it. |
 | `color` | `ChipColor` |  | A data slot, accent or neutral; or `fill` (a CSS colour token, e.g. var(--area-3)) with `on`. |
-| `fill` | `string` |  |  |
-| `on` | `string` |  |  |
-| `size` | `'sm' \| 'md' \| 'lg'` |  |  |
-| `round` | `boolean` |  |  |
+| `fill` | `string` |  | The fill as a CSS colour (a token, e.g. var(--area-3)); overrides `color`. |
+| `on` | `string` |  | The icon or text colour on `fill` (a CSS colour); default: the text colour on accent. |
+| `size` | `'sm' \| 'md' \| 'lg'` |  | sm 22, md 40, lg 56; default 28 (40 under the "large" chip setting). |
+| `round` | `boolean` |  | A circle instead of the rounded square. |
 | `outline` | `boolean` |  | Not yet there (planned): an outline instead of the fill. |
 | `logo` | `ReactNode` |  | A third party's logo (an <img> or <svg>) as the App Store shows app icons: the corner 22.5 % of the edge, one size in every list. For a picture `LogoTile` judges the ring itself. |
 | `logoFill` | `boolean` |  | The logo fills the box to the edge (an app icon) instead of sitting at 64 % on white. |
 | `light` | `boolean` |  | A visible ring (1.25 px, a cool blue-grey at 20 %): a light logo (white or near white at its rim) would melt into a white page without it. Default: on for a logo on white, off for a filling one (a dark or coloured app icon stands on its own). |
-| `label` | `string` |  |  |
+| `label` | `string` |  | Makes the chip an image with this name; without it the chip is decorative. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
-| `extraIcons` | `Record<string, string>` |  |  |
+| `extraIcons` | `Record<string, string>` |  | App-owned glyphs for `icon` (Icon's `extra`). |
 
 ### LogoTile
 
@@ -217,14 +217,14 @@ German search terms: Logo, Markenzeichen, Firmenlogo, App-Symbol, Kachel.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `src` (required) | `string` |  |  |
-| `fill` | `boolean` |  |  |
-| `size` | `IconChipProps['size']` |  |  |
-| `label` | `string` |  |  |
-| `light` | `boolean` |  |  |
+| `src` (required) | `string` |  | The picture's URL; empty counts as missing (shows `fallback`). |
+| `fill` | `boolean` |  | The picture fills the tile to the edge (an app icon) instead of sitting at 64 % on white. |
+| `size` | `IconChipProps['size']` |  | The tile size as IconChip's: sm 22, md 40, lg 56; default 28. |
+| `label` | `string` |  | Makes the tile an image with this name; without it the tile is decorative. |
+| `light` | `boolean` |  | Forces the ring on or off; default: always on white, judged from the picture's rim with `fill`. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
-| `onError` | `() => void` |  |  |
-| `fallback` | `Pick<IconChipProps, 'icon' \| 'text' \| 'color' \| 'fill' \| 'on' \| 'extraIcons'>` |  |  |
+| `onError` | `() => void` |  | Called once when the picture fails to load. |
+| `fallback` | `Pick<IconChipProps, 'icon' \| 'text' \| 'color' \| 'fill' \| 'on' \| 'extraIcons'>` |  | The chip shown instead when the picture fails or `src` is empty (an app's glyph, initials). |
 
 ### Initials
 
@@ -234,9 +234,9 @@ German search terms: Initialen, Person, Kürzel, Kontakt, Name.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `name` (required) | `string` |  |  |
-| `fill` | `string` |  |  |
-| `on` | `string` |  |  |
+| `name` (required) | `string` |  | The person's name; the first letters of its first and last word are shown. |
+| `fill` | `string` |  | The fill as a CSS colour token; drawn a shade darker so the letters keep AA. Default neutral. |
+| `on` | `string` |  | The letter colour on `fill` (a CSS colour). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### Avatar
@@ -247,9 +247,9 @@ German search terms: Profilbild, Profilfoto, Person, Konto, Benutzer, Foto.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `name` (required) | `string` |  |  |
-| `photo` | `string` |  |  |
-| `large` | `boolean` | `false` |  |
+| `name` (required) | `string` |  | The person's name: its initials stand in while there is no photo or it fails to load. |
+| `photo` | `string` |  | The photo's URL. |
+| `large` | `boolean` | `false` | 72 instead of 36 (a profile page's head). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### CalendarLead
@@ -260,9 +260,9 @@ German search terms: Datum, Termin, Kalender, Fälligkeit, fällig.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `month` (required) | `ReactNode` |  |  |
-| `day` (required) | `ReactNode` |  |  |
-| `label` | `string` |  |  |
+| `month` (required) | `ReactNode` |  | The month, short ("Mär"), small in the app colour. |
+| `day` (required) | `ReactNode` |  | The day of the month ("14"). |
+| `label` | `string` |  | Makes the lead an image with this name ("14. März"); without it decorative. |
 
 ### PageLead
 
@@ -272,8 +272,8 @@ German search terms: Dokument, Seite, Vorschau, Datei, Beleg, PDF.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `src` | `string` |  |  |
-| `label` | `string` |  |  |
+| `src` | `string` |  | The thumbnail's URL; without it drawn lines stand for the page. |
+| `label` | `string` |  | Makes the lead an image with this name; without it decorative. |
 
 ### LogoLead
 
@@ -283,8 +283,8 @@ German search terms: Logo, Bank, Geschäft, Firma, Händler.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `src` (required) | `string` |  |  |
-| `alt` | `string` | `''` |  |
+| `src` (required) | `string` |  | The logo's URL. |
+| `alt` | `string` | `''` | The logo's alt text; default '' (decorative, the row names the bank or shop). |
 
 ## Changes
 

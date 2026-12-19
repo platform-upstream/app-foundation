@@ -1,6 +1,7 @@
 ---
 title: Navigation
 summary: A docked tab bar of up to four or five destinations plus More on phones, a sidebar from 900, a page head with title and actions, and Back that restores the place.
+blurb: A tab bar on phones, a sidebar from 900.
 order: 6
 related: [components/shell, components/tabs, components/segment, foundations/layout, foundations/motion]
 ---

@@ -1,7 +1,8 @@
 ---
 title: Select
 group: Inputs
-summary: A choice of one value from a list, as the native select in the field frame (Select) or as a field-like button that opens a list sheet (SelectField).
+summary: A choice of one value from a list, as a native select or a button that opens a list sheet.
+blurb: One value from a list.
 components: [Select, SelectField]
 classes: [.ds-field__control--select, .ds-select-bare, .ds-field__select]
 related: [components/field, components/sheet, components/segment, components/choice-cards, components/chips, patterns/forms]

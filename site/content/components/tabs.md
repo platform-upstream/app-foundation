@@ -1,7 +1,8 @@
 ---
 title: Tabs
 group: Selection
-summary: Text tabs with an underline for the views of one page, with optional counts; with href on every item they become a nav of route links.
+summary: Text tabs with an underline for the views of one page, optionally with counts or route links.
+blurb: Text tabs for the views of one page.
 components: [Tabs]
 classes: [.ds-tabs, .ds-tabs-wrap]
 related: [components/segment, components/chips, components/shell, patterns/navigation]

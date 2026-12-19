@@ -1,6 +1,6 @@
 # Combo field
 
-> A searchable choice from many options with icons, hints and groups; on a phone a field that opens a sheet with search, from 744 a combo box that filters as you type.
+> A searchable choice from many options, with icons, hints and groups.
 
 Source: https://platform-upstream.github.io/app-foundation/components/combo-field/
 
@@ -84,16 +84,16 @@ German search terms: Auswahl, suchen, Kategorie, Konto, Händler, Liste, Combobo
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `options` (required) | `readonly ComboOption[]` |  |  |
-| `value` (required) | `string \| null` |  |  |
-| `onChange` (required) | `(value: string \| null) => void` |  |  |
+| `options` (required) | `readonly ComboOption[]` |  | The choices, in this order; options with the same `group` stand under one heading. |
+| `value` (required) | `string \| null` |  | The chosen option's value, null while none is chosen (controlled). |
+| `onChange` (required) | `(value: string \| null) => void` |  | Called with the picked option's value, null when the choice is cleared. |
 | `label` (required) | `ReactNode` |  | The visible label above the field (also its accessible name); never only a placeholder. |
-| `placeholder` | `string` |  |  |
-| `name` | `string` |  |  |
+| `placeholder` | `string` |  | The muted text in the field while nothing is chosen. |
+| `name` | `string` |  | The form field's name: a hidden input with the value; a Form's errors for this name show as the error. |
 | `id` | `string` |  | The element's id (a label elsewhere, aria-controls, tests). |
-| `disabled` | `boolean` |  |  |
+| `disabled` | `boolean` |  | Greys the field out; the list does not open. |
 | `locale` | `string` | `'de-CH'` | Locale of React Aria's own words (default de-CH). |
-| `text` | `Partial<FormText>` |  |  |
+| `text` | `Partial<FormText>` |  | Overrides of the module's words for this field (search, no match, close); the rest from FormTextProvider. |
 | `help` | `ReactNode` |  | A sentence under the field that helps to fill it ("Komma oder Punkt, beides geht."). |
 | `error` | `ReactNode` |  | The error under the field, a sentence with the way out ("Bitte einen Betrag eingeben."); it replaces the help, marks the field invalid and is linked to it (aria-describedby). |
 | `className` | `string` |  | Classes on the field's frame (its width in a layout); never a look of its own. |

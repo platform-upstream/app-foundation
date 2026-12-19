@@ -1,6 +1,6 @@
 # Disclosure
 
-> A box that opens in place to show more (an explanation, an answer, details); several share one box in a DisclosureGroup.
+> A box that opens in place to show more, such as an explanation, an answer or details.
 
 Source: https://platform-upstream.github.io/app-foundation/components/disclosure/
 
@@ -154,13 +154,13 @@ German search terms: aufklappen, ausklappen, zuklappen, Akkordeon, Details, mehr
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `title` (required) | `ReactNode` |  |  |
+| `title` (required) | `ReactNode` |  | The head's text; a heading at `level`. |
 | `children` (required) | `ReactNode` |  | The content. |
 | `summary` | `ReactNode` |  | A line under the title that says what is inside while closed (muted). |
 | `icon` | `IconLike` |  | An icon in the chip style of the row leads (an icon name or an IconChip). |
 | `open` | `boolean` |  | Controlled: open or not; with onToggle. Without it the disclosure keeps its own state. |
-| `defaultOpen` | `boolean` |  |  |
-| `onToggle` | `(open: boolean) => void` |  |  |
+| `defaultOpen` | `boolean` |  | Uncontrolled: open on first render. |
+| `onToggle` | `(open: boolean) => void` |  | Called with the new state when the head is pressed. |
 | `level` | `2 \| 3 \| 4` | `3` | The heading level of its head (default 3). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 | `id` | `string` |  | The element's id (a label elsewhere, aria-controls, tests). |
@@ -173,8 +173,8 @@ German search terms: aufklappen, Akkordeon, Gruppe, Details.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode` |  | The content. |
-| `label` | `string` |  |  |
+| `children` (required) | `ReactNode` |  | The disclosures. |
+| `label` | `string` |  | Names the box as a group for screen readers. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Changes

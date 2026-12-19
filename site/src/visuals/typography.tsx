@@ -47,8 +47,8 @@ export function TypePlot({ data }: { data: TokenData }) {
 }
 
 const FLOOR = [
-  { size: 12, verdict: 'tab labels and badges only', ok: false },
-  { size: 13, verdict: 'not on the scale', ok: false },
+  { size: 12, verdict: 'the module\'s marks only: badges, counts, a tab label', ok: false },
+  { size: 13, verdict: 'not on the scale (a tab label at most)', ok: false },
   { size: 14, verdict: 'the floor: second lines, labels, help', ok: true },
   { size: 16, verdict: 'reading text', ok: true },
 ];

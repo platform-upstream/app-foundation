@@ -1,10 +1,10 @@
 # List
 
-> A Group is one calm box of rows; a Row is an entry with a lead, title, subtitle and value that opens, checks, toggles or chooses.
+> Rows in a calm box, each with lead, title and value, that open, check, toggle or choose.
 
 Source: https://platform-upstream.github.io/app-foundation/components/list/
 
-Status: Stable · since v1.23.0 · last changed v1.38.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.42.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Group, Row } from './foundation/Design.js';
@@ -306,9 +306,9 @@ Marked on the example Rows in a group. Values light / dark.
 |---|---|---|---|
 | 1 | Group: The box around the rows (a list), its title above it | `.ds-group` | `border-radius`: `--ds-group-radius`, `background`: `--ds-group-bg`, `box-shadow`: `--ds-group-ring`, `padding-block`: `--ds-hover-inset`, `padding-block`: `--ds-hover-inset-block` |
 | 2 | Lead: Icon chip, avatar or date in the 44 column | `.ds-row__lead` | `align-self`: `--ds-lead-align` |
-| 3 | Title: One line, cut with an ellipsis | `.ds-row__title` | `gap`: `--ds-space-6`, `font-size`: `--ds-type-16`, `line-height`: `--ds-leading-17`, `font-weight`: `--ds-row-title-weight` |
+| 3 | Title: Up to 2 lines (3 below 360 px), then an ellipsis | `.ds-row__title` | `gap`: `--ds-space-6`, `font-size`: `--ds-type-16`, `line-height`: `--ds-leading-17`, `font-weight`: `--ds-row-title-weight` |
 | 4 | Subtitle: Muted second line | `.ds-row__subtitle` | `gap`: `--ds-space-6`, `margin-top`: `--ds-size-1`, `font-size`: `--ds-type-14`, `line-height`: `--ds-leading-14`, `font-weight`: `--ds-row-subtitle-weight`, `color`: `--ds-color-text-muted`, `-webkit-line-clamp`: `--ds-row-subtitle-lines` |
-| 5 | Value: The figure at the end: an amount, a date, a count | `.ds-row__value` | `min-width`: `--ds-row-value-min`, `font-family`: `--ds-font-numeric`, `font-size`: `--ds-type-16`, `font-weight`: `--ds-weight-medium`, `color`: `--ds-color-text-positive`, `color`: `--ds-color-text-negative`, `color`: `--ds-color-text-warning`, `color`: `--ds-color-text-muted` |
+| 5 | Value: The figure at the end: an amount, a date, a count | `.ds-row__value` | `min-width`: `--ds-row-value-min`, `font-family`: `--ds-font-numeric`, `font-size`: `--ds-type-16`, `font-weight`: `--ds-weight-medium`, `font-family`: `--ds-font`, `color`: `--ds-color-text-positive`, `color`: `--ds-color-text-negative`, `color`: `--ds-color-text-warning`, `color`: `--ds-color-text-muted` |
 | 6 | Chevron: The row opens something | `.ds-row__chev` | `width`: `--ds-row-chevron`, `height`: `--ds-row-chevron`, `margin-right`: `--ds-space-4`, `color`: `--ds-color-text-subtle`, `stroke-width`: `--ds-stroke-bold` |
 
 Component tokens:
@@ -396,7 +396,7 @@ German search terms: Zeile, Eintrag, Listeneintrag, Liste, Buchung, Element, Hä
 | `unread` | `boolean` |  | Bold title and a dot before it. |
 | `selected` | `boolean` |  | The entry shown beside the list (SplitView): a ring on the entry, aria-current. |
 | `wrap` | `boolean` |  | Title over up to three lines. |
-| `size` | `'double' \| 'media' \| 'tall'` |  | `double`: two lines of text; `media`: a picture lead; `tall`: at least 60 high. |
+| `size` | `'double' \| 'media' \| 'tall'` |  | `double`: two lines of text; `media`: a picture lead; `tall`: at least 72 high (`--ds-row-height-tall`). |
 | `metaLine` | `ReactNode` |  | Two-line grid: value top right, the subtitle and then `metaLine` under title and value to the end (on a phone the title gets the width the value leaves, the second line the whole row). `metaLine={true}`: only the subtitle, in that place (a booking: merchant and amount, the category under both). |
 | `expanded` | `boolean` |  | The row opens something in place (aria-expanded). |
 | `actions` | `ReactNode` |  | Text actions on a line under the row. |
@@ -411,12 +411,9 @@ German search terms: Zeile, Eintrag, Listeneintrag, Liste, Buchung, Element, Hä
 
 ## Changes
 
+- v1.42.0: `Row`: a `value` of words ("Heute", "verbunden") takes the text face (`data-words`), not the brand's numeric one; figures and elements keep the numeric face.
 - v1.38.0: `Row` below 360 px: the title hyphenates (set `lang` on the page) instead of tearing a word, and the subtitle wraps like `subtitleWrap` instead of cutting its parts with an ellipsis.
 - v1.27.0: `Row checkButton` with `swipe`: the check slides with the row (it stayed and covered the start actions).
-- v1.25.0: `Group long` draws its first 24 rows at once; `content-visibility` starts at the 25th.
-- v1.25.0: `Row middle` takes up to two lines (`--ds-row-middle-lines`) instead of one with an ellipsis.
-- v1.25.0: `Row metaLine={true}`: name and amount on the first line, the subtitle (the category) under both to the row's end on a phone; with `middle` (the purpose) from 744 the middle and the amount centred beside name and category.
-- v1.25.0: `Row option disabled` in a `Group choice`.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

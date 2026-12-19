@@ -2,6 +2,7 @@
 title: Section head
 group: Lists
 summary: The heading over a box of rows; MonthHead and DayHead part a long dated list by month and day.
+blurb: The heading over a box of rows.
 components: [SectionHead, MonthHead, DayHead]
 classes: [.ds-section, .ds-section--lg, .ds-section__end, .ds-section__total, .ds-section__hint, .ds-monthhead, .ds-dayhead, .ds-count]
 related: [components/list, components/info-tip, components/status, components/amount, patterns/lists]

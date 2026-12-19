@@ -1,7 +1,8 @@
 ---
 title: Toasts
 group: Overlays
-summary: A short report after an action at the bottom of the screen, with an optional undo; toast() speaks, Toasts renders the region once.
+summary: A short report at the bottom of the screen after an action, with an optional undo.
+blurb: A short report after an action.
 components: [Toasts]
 classes: [.ds-toasts, .ds-toast]
 related: [components/banner, components/sheet, components/context-menu, patterns/loading]

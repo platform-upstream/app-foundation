@@ -1,7 +1,8 @@
 ---
 title: Checkbox and radio
 group: Selection
-summary: Choices in form rows that are 44 px or more with a 24 px box; CheckboxField for one yes/no, CheckboxGroupField for several options, RadioGroupField for one of a few with a second line or a value.
+summary: Checkboxes and radio buttons in form rows, for one yes/no, several options or one of a few.
+blurb: Yes or no, several options, or one of a few.
 components: [CheckboxField, CheckboxGroupField, RadioGroupField]
 classes: [.ds-checkfield, .ds-choicerow, .ds-choicelist, .ds-radiofield__check]
 related: [components/list, components/switch-button, components/segment, components/choice-cards, components/form]

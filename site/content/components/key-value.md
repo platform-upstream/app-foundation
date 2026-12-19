@@ -1,7 +1,8 @@
 ---
 title: Key-value
 group: Lists
-summary: Label and value pairs of one thing (a bill, an account, a task) in a box, a row may edit its value or open more.
+summary: Label and value pairs of one thing, such as a bill or an account, in a box.
+blurb: Label and value pairs of one thing.
 components: [KeyValue]
 classes: [.ds-kv, .ds-kv--dense, .ds-kv__row, .ds-kv__row--stack, .ds-kv__label, .ds-kv__value, .ds-kv__edit]
 related: [components/list, components/hero, components/section-head, components/amount]

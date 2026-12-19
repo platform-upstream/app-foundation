@@ -131,13 +131,13 @@ German search terms: Kopf, Kopfbereich, Detailseite, Titel, Überschrift.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `title` (required) | `ReactNode` |  |  |
-| `over` | `ReactNode` |  |  |
-| `sub` | `ReactNode` |  |  |
-| `tags` | `ReactNode` |  |  |
-| `jumps` | `ReactNode` |  |  |
-| `actions` | `ReactNode` |  |  |
-| `titleRef` | `RefObject<HTMLHeadingElement \| null>` |  |  |
+| `title` (required) | `ReactNode` |  | The detail's name, the page heading (h1 under the nearest HeadingLevel). |
+| `over` | `ReactNode` |  | A muted line above the title (the kind or the parent: "Rechnung", "Konto"). |
+| `sub` | `ReactNode` |  | The line under the title (often a hero Amount, or a date). |
+| `tags` | `ReactNode` |  | A row of marks under it (Status, Stamp, chips). |
+| `jumps` | `ReactNode` |  | Links to the detail's parts or related pages, under the tags. |
+| `actions` | `ReactNode` |  | The detail's buttons, right of the head in the head's control height. |
+| `titleRef` | `RefObject<HTMLHeadingElement \| null>` |  | A ref to the title (focus it after navigation; useLargeTitle collapses the top bar by it). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### HeadingLevel
@@ -148,8 +148,8 @@ German search terms: Überschrift, Ebene, h1, h2, Vorschau, Gliederung.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `level` (required) | `1 \| 2 \| 3 \| 4` |  |  |
-| `children` | `ReactNode` |  | The content. |
+| `level` (required) | `1 \| 2 \| 3 \| 4` |  | The heading level of the page titles inside: 1 to 4. |
+| `children` | `ReactNode` |  | The page or preview. |
 
 ## Changes
 

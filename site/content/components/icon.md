@@ -1,7 +1,8 @@
 ---
 title: Icon
 group: Marks
-summary: A stroke icon by name from design-icons.ts (or a glyph the app registered), sized and coloured by the slot it stands in.
+summary: A stroke icon by name, sized and coloured by the slot it stands in.
+blurb: A stroke icon by name.
 components: [Icon]
 classes: [.ds-i]
 related: [foundations/icons, components/icon-chip, components/icon-button, components/button]

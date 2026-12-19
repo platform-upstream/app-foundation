@@ -1,6 +1,7 @@
 ---
 title: Forms
 summary: Labels on top, help and errors at the field, one control height, money in an AmountField, other numbers in a NumberField, dates in a DatePicker, save in the page head on a desktop and in the action bar on a phone.
+blurb: Labels on top, errors at the field.
 order: 1
 related: [components/field, components/select, components/stepper, components/button, patterns/sheets, patterns/validation, content/numbers]
 ---

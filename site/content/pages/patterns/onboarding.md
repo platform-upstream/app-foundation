@@ -1,6 +1,7 @@
 ---
 title: First start
 summary: A new person sees the real page, empty, with one sentence and the one action that fills it; no tours, no welcome slides; permissions are asked when a feature needs them.
+blurb: The real page, empty, with one action.
 order: 11
 related: [patterns/empty-states, components/empty-state, patterns/settings, components/banner]
 ---

@@ -8,16 +8,17 @@ A form is a column of labelled fields, the module's controls and one main action
 person types or picks goes through `Field`, `TextArea`, `Select`/`SelectField`, `Stepper`,
 `Slider`, `Segment`, `ChoiceCards` or a `Row check/toggle`; no raw inputs.
 
-**Example: A form column.** Labels on top, fields side by side in a FieldRow, the amount in a NumberField, the date with the phone's picker, the actions in a ButtonRow at the end.
+**Example: A form column.** Labels on top, fields side by side in a FieldRow, the amount in a NumberField, the date in a DatePicker, the actions in a ButtonRow at the end.
 
 ```tsx
 import { useState } from 'react';
 import { Button, ButtonRow, Field, FieldRow, NumberField, TextArea } from './foundation/Design.js';
+import { DatePicker } from './foundation/DesignForm.js';
 
 export default function Example() {
   const [name, setName] = useState('Stromrechnung');
   const [amount, setAmount] = useState<number | null>(1240.5);
-  const [date, setDate] = useState('2026-12-06');
+  const [date, setDate] = useState<string | null>('2026-12-06');
   const [note, setNote] = useState('');
   return (
     <div className="ds-stack">
@@ -26,7 +27,7 @@ export default function Example() {
         <NumberField label="Betrag" value={amount} onChange={setAmount} decimals={2} unit="CHF" help="Komma oder Punkt, beides geht." invalidText="Bitte einen Betrag eingeben." />
       </FieldRow>
       <FieldRow>
-        <Field label="Fällig am" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+        <DatePicker label="Fällig am" value={date} onChange={setDate} />
         <Field label="Referenz" placeholder="z. B. 2026-118" />
       </FieldRow>
       <TextArea label="Notiz" value={note} onChange={(e) => setNote(e.target.value)} rows={3} />

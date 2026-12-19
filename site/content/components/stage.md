@@ -1,7 +1,8 @@
 ---
 title: Stage
 group: Layout
-summary: A picture, map, plan or canvas that fills its box, with controls floating on it and a non-modal Inspector for what is chosen.
+summary: A picture, map, plan or canvas that fills its box, with floating controls and an inspector.
+blurb: A picture or map with floating controls.
 components: [Stage, StageControls, Inspector]
 classes: [.ds-stage, .ds-stage__controls, .ds-float, .ds-inspector]
 related: [components/segment, components/switch-button, components/lightbox, components/page-layout, components/key-value]

@@ -1,6 +1,7 @@
 ---
 title: Lists
 summary: Section heads with their box of rows, one text edge and one amount edge, tasks and options as rows, and lists that keep their place while people act on them.
+blurb: Boxes of rows with one amount edge.
 order: 2
 related: [components/list, components/section-head, components/table, components/search, components/chips, patterns/empty-states]
 ---

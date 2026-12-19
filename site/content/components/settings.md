@@ -2,6 +2,7 @@
 title: Settings
 group: Shell
 summary: "The app's settings on one page: SettingsPage, groups of SettingRow (switch, segment, choice, link) and LookPicker for look steps."
+blurb: The app's settings on one page.
 components: [SettingsPage, SettingsGroup, SettingRow, LookPicker, LookSwatch]
 classes: [.ds-settings, .ds-settings__group, .ds-lookpick, .ds-lookswatch]
 related: [components/shell, components/list, components/segment, components/sheet, patterns/forms]

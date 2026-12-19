@@ -1,6 +1,7 @@
 ---
 title: Form
 summary: "A page that takes a new entry: labels on top, two short fields side by side, an amount, a date with the device's picker, Save at the end (on a phone in the bar above the keyboard)."
+blurb: A page that takes a new entry.
 order: 4
 related: [patterns/forms, patterns/validation, components/field, components/select]
 ---

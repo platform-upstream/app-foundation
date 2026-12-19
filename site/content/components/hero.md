@@ -2,6 +2,7 @@
 title: Hero
 group: Figures
 summary: The head of a detail page or a split's detail, with over-line, title, sub-line, tags, jumps and the detail's actions.
+blurb: The head of a detail page.
 components: [Hero, HeadingLevel]
 classes: [.ds-hero, .ds-hero__over, .ds-hero__title, .ds-hero__sub, .ds-hero__tags, .ds-hero__jumps, .ds-hero__actions]
 related: [components/key-value, components/status, components/amount, components/button, components/page-layout]

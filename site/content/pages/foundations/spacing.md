@@ -1,6 +1,7 @@
 ---
 title: Spacing
 summary: A 4 px grid of space tokens, a 20 px page margin on phones, and block spacing that the module's components already carry.
+blurb: A 4 px grid and a 20 px page margin.
 order: 3
 related: [foundations/layout, foundations/tokens, components/section-head, components/list]
 ---

@@ -1,6 +1,6 @@
 # AI places
 
-> KiPlace shows where the AI works and what it found; SuggestCard puts one suggestion of the AI up for the person to take or change.
+> Shows where the AI works and what it found, and offers one suggestion to take or change.
 
 Source: https://platform-upstream.github.io/app-foundation/components/ai/
 
@@ -130,9 +130,9 @@ German search terms: KI, künstliche Intelligenz, Assistent, Vorschlag, automati
 | `busy` (required) | `boolean` |  | The AI works right now (from the app's state: a running job, an open run); the light edge shows only then. |
 | `children` (required) | `ReactNode` |  | Words when done (the result or the way in). |
 | `busyText` | `ReactNode` |  | Words while it works ("Paper reads 3 documents"); without it the done words stay. |
-| `icon` | `IconLike` | `'zap'` |  |
-| `href` | `string` |  |  |
-| `onClick` | `() => void` |  |  |
+| `icon` | `IconLike` | `'zap'` | The symbol before the words (default zap). |
+| `href` | `string` |  | Makes the card a link to this URL. |
+| `onClick` | `() => void` |  | Makes the card a button (without `href`). |
 | `pill` | `boolean` |  | A slim pill (an input or a link) instead of a card. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
@@ -142,12 +142,12 @@ German search terms: Vorschlag, KI, Empfehlung, übernehmen, bestätigen.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `kind` (required) | `ReactNode` |  |  |
-| `to` (required) | `ReactNode` |  |  |
-| `actions` (required) | `ReactNode` |  |  |
-| `unsure` | `boolean` |  |  |
-| `from` | `ReactNode` |  |  |
-| `source` | `ReactNode` |  |  |
+| `kind` (required) | `ReactNode` |  | What kind of suggestion, after a zap icon ("Kategorie"). |
+| `to` (required) | `ReactNode` |  | The suggested value, bold. |
+| `actions` (required) | `ReactNode` |  | The buttons in a row (accept, reject). |
+| `unsure` | `boolean` |  | The AI is not sure: an alert icon instead of the zap, in the warning tone. |
+| `from` | `ReactNode` |  | The current value, struck through before an arrow; absent for a new value. |
+| `source` | `ReactNode` |  | A muted line on where the suggestion comes from ("aus 3 ähnlichen Buchungen"). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Related

@@ -1,6 +1,7 @@
 ---
 title: Tokens
 summary: Every look value is a CSS variable in four levels (brand, base, semantic, component); apps read semantic and component tokens and set only brand keys.
+blurb: Every look value as a CSS variable.
 order: 9
 related: [foundations/brands, foundations/colour, foundations/spacing, getting-started/agents]
 ---

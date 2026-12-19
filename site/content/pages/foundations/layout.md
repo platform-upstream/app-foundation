@@ -1,6 +1,7 @@
 ---
 title: Layout
 summary: Phone first at 390 × 844, breakpoints as tokens, a 20 px page margin, one centred content block on the desktop, columns of boxes and a fixed layer order.
+blurb: Phone first, breakpoints as tokens.
 order: 8
 related: [foundations/spacing, components/page-layout, components/shell, patterns/navigation, components/sheet]
 ---

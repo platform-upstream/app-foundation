@@ -1,6 +1,7 @@
 ---
 title: Shape
 summary: Radii by role in five steps from sharp to rounder, a concentric hover surface, and a person's own choice in settings.
+blurb: Radii by role, in five steps.
 order: 4
 related: [foundations/elevation, foundations/brands, foundations/tokens, components/settings]
 ---

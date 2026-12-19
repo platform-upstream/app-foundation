@@ -2,6 +2,7 @@
 title: Button
 group: Actions
 summary: Starts an action. One filled main action per region; everything else is secondary, quiet or a text button.
+blurb: Starts an action.
 components: [Button, ButtonLink, ButtonRow, ActionBar]
 classes: [.ds-btn, .ds-buttonrow, .ds-actionbar]
 related: [components/icon-button, components/text-action, components/switch-button, patterns/forms]

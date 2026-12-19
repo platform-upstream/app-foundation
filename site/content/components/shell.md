@@ -1,7 +1,8 @@
 ---
 title: App shell
 group: Shell
-summary: "The frame around every page, filled into pwa-shell's AppShell slots: top bar, large title, tab bar and More sheet on a phone, sidebar on a desktop."
+summary: "The frame around every page: top bar and tab bar on a phone, sidebar on a desktop."
+blurb: The frame around every page.
 components: [TopBar, PageTopBar, LargeTitle, PageHead, PageProvider, PageFooter, Logo, HeadButton, TabBar, MoreSheet, Sidebar, SidebarProfile]
 classes: [.ds-topbar, .ds-largetitle, .ds-dock, .ds-tabbar, .ds-tab, .ds-sidebar, .ds-logo, .ds-headbtn]
 related: [patterns/navigation, foundations/layout, components/page-layout, components/settings, components/sheet]

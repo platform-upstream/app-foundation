@@ -1,7 +1,8 @@
 ---
 title: Text action
 group: Actions
-summary: A text button in the brand colour, or a link with href, for section heads, action lines under rows, banners and running text.
+summary: A text button or link in the brand colour, for section heads, action lines and banners.
+blurb: A text button or link in the brand colour.
 components: [TextAction]
 classes: [.ds-textaction]
 related: [components/button, components/icon-button, components/section-head, components/list, components/banner]

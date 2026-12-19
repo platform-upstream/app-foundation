@@ -1,6 +1,7 @@
 ---
-title: Overview
+title: Overview page
 summary: "A start page to begin from: the figures that need attention as a StatBand, the next due entries and the accounts beside them from 1024 px."
+blurb: Key figures, due entries and accounts.
 order: 1
 related: [components/stat-band, components/page-layout, patterns/money, templates/list]
 ---

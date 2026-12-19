@@ -1,6 +1,6 @@
 # Key-value
 
-> Label and value pairs of one thing (a bill, an account, a task) in a box, a row may edit its value or open more.
+> Label and value pairs of one thing, such as a bill or an account, in a box.
 
 Source: https://platform-upstream.github.io/app-foundation/components/key-value/
 
@@ -145,9 +145,9 @@ German search terms: Fakten, Eigenschaften, Details, Angaben, Schlüssel, Wert, 
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `items` (required) | `KeyValueItem[]` |  |  |
-| `label` | `string` |  |  |
-| `dense` | `boolean` |  |  |
+| `items` (required) | `KeyValueItem[]` |  | The rows: label, value, and optionally stack, edit, onClick or href. |
+| `label` | `string` |  | Names the block as a group for screen readers. |
+| `dense` | `boolean` |  | Rows 44 high with 14 text, for a panel or a narrow column. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Related

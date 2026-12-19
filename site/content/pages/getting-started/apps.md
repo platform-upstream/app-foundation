@@ -1,6 +1,7 @@
 ---
 title: Apps
 summary: Install the design module into an app, wire its CSS, brand file and index.html, build a first page and keep it checked in CI.
+blurb: Install the module and build a first page.
 order: 1
 related: [getting-started/agents, foundations/tokens, foundations/brands, components/shell, components/page-layout]
 ---

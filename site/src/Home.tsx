@@ -4,7 +4,7 @@
 // as an editor, the icons as a wall. Motion: CSS only (scroll-driven where the browser has it),
 // none with reduced motion, and one button stops it; every moving part is transformed, nothing
 // shifts the layout. The home page has no sidebar: the menu button opens the pages.
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Amount, Icon, IconButton, Progress, Segment, Status, SwitchButton } from '@ds/Design';
 import { BASE, meta, nav, SECTION_INFO } from './data';
 import { Link, useRouter } from './router';
@@ -17,6 +17,8 @@ import { useThumbFit } from './thumbfit';
 import { Shot, useBrandAfterMount } from './shot';
 
 const SCREENS = ['overview', 'list', 'form', 'settings', 'first-start'] as const;
+/** The phone's rhythm (site.css docs-phone-slide): a new screen every STEP ms, pushed in for PUSH ms. */
+const STEP = 3500, PUSH = 700;
 const INSTALL = 'go tool frontend-registry install -target . -modules design';
 /** Icons for the wall: the ones an app's content needs first, then the rest. */
 /** Glyphs that read as another one on the wall (share/upload, undo/reply): one of each pair. */
@@ -111,11 +113,11 @@ function Tile({ id, art, size }: { id: string; art: ReactNode; size?: 'wide' | '
 
 /** A command on one line with a button that copies it. */
 function Command({ text, label }: { text: string; label: string }) {
-  // Lines break between the command and its flags, never inside a word
-  const parts = text.split(/ (?=install |-target )/);
+  // Lines break between the tool, its verb and each flag with its value, never inside one
+  const parts = text.split(/ (?=frontend-registry|install|check|-)/);
   return (
     <div className="docs-cmd">
-      <code>{parts.map((p, i) => <span key={i} className="docs-cmd__part">{i > 0 ? ' ' : <span aria-hidden="true">$ </span>}{p}</span>)}</code>
+      <code><span aria-hidden="true">$ </span>{parts.map((p, i) => <Fragment key={i}>{i > 0 && ' '}<span className="docs-cmd__part">{p}</span></Fragment>)}</code>
       <IconButton icon="copy" label={label} onClick={() => void copyText(text, 'Command')} />
     </div>
   );
@@ -136,6 +138,18 @@ export function Home() {
   const { brand, setBrand } = useSharedPrefs();
   const pick = (b: BrandId, at: { clientX: number; clientY: number } | null) => revealChange(at, () => setBrand(b));
   const [paused, setPaused] = useState(false);
+  // The motion stops once the phone's current push has finished, never halfway through it
+  const [frozen, setFrozen] = useState(false);
+  useEffect(() => {
+    if (!paused) { setFrozen(false); return; }
+    const anim = root.current?.querySelector('.docs-phone__slide')?.getAnimations()[0];
+    const t = typeof anim?.currentTime === 'number' ? anim.currentTime : null;
+    // Slide 0 starts 0.7 s early; every 3.5 s a push of 0.7 s begins
+    const phase = t === null ? PUSH : (t + PUSH) % STEP;
+    const wait = phase < PUSH ? PUSH - phase + 20 : 0;
+    const id = setTimeout(() => setFrozen(true), wait);
+    return () => clearTimeout(id);
+  }, [paused]);
   const icons = loaded.icons ?? [];
   const [named, setNamed] = useState<string | null>(null);
   const wall = [...ICON_FIRST.map((n) => icons.find((i) => i.name === n)).filter((i) => !!i), ...icons.filter((i) => !ICON_FIRST.includes(i.name))].filter((i) => !LOOKALIKE.includes(i.name)).slice(0, 48);
@@ -146,11 +160,12 @@ export function Home() {
   const half = Math.ceil(thumbs.length / 2);
   const rows = [thumbs.slice(0, half), thumbs.slice(half)];
   const titleOf = (slug: string) => nav.pages.find((p) => p.slug === slug)?.title ?? slug;
-  const count = (section: string) => nav.pages.filter((p) => p.section === section).length;
+  // A section's own overview page is its intro, not one of its pages
+  const count = (section: string) => nav.pages.filter((p) => p.section === section && p.slug !== `${section}/overview`).length;
   const root = useRef<HTMLDivElement>(null);
   useThumbFit(root, thumbs.length);
   return (
-    <div className="docs-home" ref={root} data-paused={paused ? '' : undefined}>
+    <div className="docs-home" ref={root} data-paused={frozen ? '' : undefined}>
       <section className="docs-hero" aria-labelledby="home-title">
         <div className="docs-hero__bg" aria-hidden="true"><div className="docs-hero__glow" /></div>
         <div className="docs-hero__text">
@@ -229,7 +244,7 @@ export function Home() {
           <Tile id="templates" size="wide" art={<span className="docs-tile__screens"><span className="docs-tile__desk"><Shot name="overview" kind="desktop" /></span><span className="docs-tile__mini"><Shot name="list" kind="phone" /></span></span>} />
           <Tile id="foundations" size="tall" art={<span className="docs-tile__arts">{['colour', 'typography', 'shape', 'motion', 'elevation', 'icons'].map((f) => <span key={f} className="docs-tile__artcell" data-art={f}><FoundationArt slug={`foundations/${f}`} /></span>)}</span>} />
           <Tile id="patterns" art={patternThumb ? <span className="docs-tile__thumb"><span className="docs-thumb" aria-hidden="true" inert dangerouslySetInnerHTML={{ __html: patternThumb }} /></span> : <FoundationArt slug="foundations/layout" />} />
-          <Tile id="getting-started" art={<span className="docs-tile__term"><span><b>$</b> go tool frontend-registry install</span><span className="docs-tile__arg">-target . -modules design</span><span><b>$</b> go tool frontend-registry check</span><span className="docs-tile__arg">-target . -modules design</span></span>} />
+          <Tile id="getting-started" art={<span className="docs-tile__term">{['install', 'check'].map((verb) => <span key={verb} className="docs-tile__cmd"><span className="docs-tile__line"><span><b>$</b> go tool</span><span>frontend-registry</span></span><span className="docs-tile__arg">{[verb, '-target .', '-modules design'].map((w) => <span key={w}>{w}</span>)}</span></span>)}</span>} />
           <Tile id="components" art={componentThumb ? <span className="docs-tile__thumb"><span className="docs-thumb" aria-hidden="true" inert dangerouslySetInnerHTML={{ __html: componentThumb }} /></span> : <FoundationArt slug="foundations/tokens" />} />
           <Tile id="content" art={<span className="docs-art docs-art--copy" lang="de"><s>Bitte klicken Sie hier, um zu speichern</s><span><Icon name="check" />Speichern</span></span>} />
           <Tile id="accessibility" art={<span className="docs-art docs-art--a11y"><span>Aa</span><span>4.5:1</span><span className="docs-art__target">44</span></span>} />
@@ -265,7 +280,7 @@ export function Home() {
         <section className="docs-iconwall" aria-labelledby="icons-title">
           <div className="docs-home__head docs-reveal">
             <p className="docs-home__eyebrow">Icons</p>
-            <h2 id="icons-title" className="docs-home__h2">Icons with German and English names.</h2>
+            <h2 id="icons-title" className="docs-home__h2">Find an icon in German or English.</h2>
             <p className="docs-home__sub">{meta.icons} glyphs on one grid. Tap one to copy its name.</p>
           </div>
           <ul className="docs-iconwall__grid">

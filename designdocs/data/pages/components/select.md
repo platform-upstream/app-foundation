@@ -1,6 +1,6 @@
 # Select
 
-> A choice of one value from a list, as the native select in the field frame (Select) or as a field-like button that opens a list sheet (SelectField).
+> A choice of one value from a list, as a native select or a button that opens a list sheet.
 
 Source: https://platform-upstream.github.io/app-foundation/components/select/
 

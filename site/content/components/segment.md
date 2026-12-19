@@ -1,7 +1,8 @@
 ---
 title: Segment
 group: Selection
-summary: Two to seven options side by side with a sliding thumb, for a view, a period or a short answer; ViewSwitch is a segment on a phone and text tabs beside the sidebar.
+summary: Two to seven options side by side with a sliding thumb, for a view, period or short answer.
+blurb: Two to seven options with a sliding thumb.
 components: [Segment, ViewSwitch]
 classes: [.ds-segment]
 related: [components/tabs, components/chips, components/choice-cards, components/select, components/stage, patterns/navigation]

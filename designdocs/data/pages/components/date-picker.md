@@ -1,10 +1,10 @@
 # Date picker
 
-> A date typed in segments or picked in a calendar that opens as a sheet on a phone and as a popover from 744, with quick picks; DateField without calendar, DateRangePicker for a period.
+> A date typed in segments or picked in a calendar, with quick picks and a range variant.
 
 Source: https://platform-upstream.github.io/app-foundation/components/date-picker/
 
-Status: Stable · since v1.37.0 · last changed v1.40.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.37.0 · last changed v1.42.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { DatePicker, DateField, DateRangePicker } from './foundation/DesignForm.js';
@@ -116,16 +116,16 @@ German search terms: Datum, Datum wählen, Kalender, Tag, heute, gestern, Fälli
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `value` (required) | `string \| null` |  | An ISO date ("2026-12-06"), null while empty or incomplete. |
-| `onChange` (required) | `(value: string \| null) => void` |  |  |
+| `onChange` (required) | `(value: string \| null) => void` |  | Called with the ISO date once it is complete, null when the field is cleared. |
 | `label` (required) | `ReactNode` |  | The visible label above the field (also its accessible name); never only a placeholder. |
 | `quick` | `readonly QuickPick[]` |  | Quick picks under the calendar; only those within min and max. Default: today and yesterday for a date that has happened (a booking), today, tomorrow and the month's end once `min` is today or later (a due date). `[]` for none: a date years ahead (Zinsbindung bis) has no near pick. |
 | `min` | `string` |  | The earliest and latest date (ISO); a typed date outside is an error at once (RAC's check, the module's words), the calendar greys those days, quick picks outside are not offered. |
-| `max` | `string` |  |  |
+| `max` | `string` |  | The latest date (ISO); a later date is an error, the calendar greys those days. |
 | `name` | `string` |  | The form field's name: one hidden input with the ISO date (RAC's autofill input gets none). |
 | `id` | `string` |  | The element's id (a label elsewhere, aria-controls, tests). |
-| `disabled` | `boolean` |  |  |
+| `disabled` | `boolean` |  | Greys the field out: no typing, the calendar button is off. |
 | `locale` | `string` |  | Locale of the segments (default de-CH: TT.MM.JJJJ). |
-| `text` | `Partial<FormText>` |  |  |
+| `text` | `Partial<FormText>` |  | Overrides of the module's words for this field (calendar button, quick picks, date errors); the rest from FormTextProvider. |
 | `help` | `ReactNode` |  | A sentence under the field that helps to fill it ("Komma oder Punkt, beides geht."). |
 | `error` | `ReactNode` |  | The error under the field, a sentence with the way out ("Bitte einen Betrag eingeben."); it replaces the help, marks the field invalid and is linked to it (aria-describedby). |
 | `className` | `string` |  | Classes on the field's frame (its width in a layout); never a look of its own. |
@@ -139,15 +139,15 @@ German search terms: Datum, Geburtstag, Datum eingeben, Tag Monat Jahr.
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `value` (required) | `string \| null` |  | An ISO date ("2026-12-06"), null while empty or incomplete. |
-| `onChange` (required) | `(value: string \| null) => void` |  |  |
+| `onChange` (required) | `(value: string \| null) => void` |  | Called with the ISO date once it is complete, null when the field is cleared. |
 | `label` (required) | `ReactNode` |  | The visible label above the field (also its accessible name); never only a placeholder. |
 | `min` | `string` |  | The earliest and latest date (ISO); a typed date outside is an error at once (RAC's check, the module's words), the calendar greys those days, quick picks outside are not offered. |
-| `max` | `string` |  |  |
+| `max` | `string` |  | The latest date (ISO); a later date is an error, the calendar greys those days. |
 | `name` | `string` |  | The form field's name: one hidden input with the ISO date (RAC's autofill input gets none). |
 | `id` | `string` |  | The element's id (a label elsewhere, aria-controls, tests). |
-| `disabled` | `boolean` |  |  |
+| `disabled` | `boolean` |  | Greys the field out: no typing, the calendar button is off. |
 | `locale` | `string` |  | Locale of the segments (default de-CH: TT.MM.JJJJ). |
-| `text` | `Partial<FormText>` |  |  |
+| `text` | `Partial<FormText>` |  | Overrides of the module's words for this field (calendar button, quick picks, date errors); the rest from FormTextProvider. |
 | `help` | `ReactNode` |  | A sentence under the field that helps to fill it ("Komma oder Punkt, beides geht."). |
 | `error` | `ReactNode` |  | The error under the field, a sentence with the way out ("Bitte einen Betrag eingeben."); it replaces the help, marks the field invalid and is linked to it (aria-describedby). |
 | `className` | `string` |  | Classes on the field's frame (its width in a layout); never a look of its own. |
@@ -161,18 +161,18 @@ German search terms: Zeitraum, von bis, Periode, Ferien, Abrechnungszeitraum, Da
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `value` (required) | `DateRangeValue \| null` |  | ISO start and end, null while empty or incomplete. |
-| `onChange` (required) | `(value: DateRangeValue \| null) => void` |  |  |
+| `onChange` (required) | `(value: DateRangeValue \| null) => void` |  | Called with start and end once both are complete, null when cleared. |
 | `label` (required) | `ReactNode` |  | The visible label above the field (also its accessible name); never only a placeholder. |
-| `min` | `string` |  |  |
-| `max` | `string` |  |  |
+| `min` | `string` |  | The earliest date (ISO); a start or end before it is an error, the calendar greys those days. |
+| `max` | `string` |  | The latest date (ISO); a start or end after it is an error, the calendar greys those days. |
 | `quick` | `readonly QuickRange[]` | `['thisMonth', 'lastMonth', 'thisYear']` | Quick picks (default this month, last month, this year); only those within min and max. |
 | `startName` | `string` |  | Form field names of the two hidden inputs (ISO dates). |
-| `endName` | `string` |  |  |
+| `endName` | `string` |  | Form field name of the hidden input with the end date (ISO). |
 | `name` | `string` |  | The name a Form's errors use for this field. |
 | `id` | `string` |  | The element's id (a label elsewhere, aria-controls, tests). |
-| `disabled` | `boolean` |  |  |
-| `locale` | `string` | `'de-CH'` |  |
-| `text` | `Partial<FormText>` |  |  |
+| `disabled` | `boolean` |  | Greys the field out: no typing, the calendar button is off. |
+| `locale` | `string` | `'de-CH'` | Locale of the segments (default de-CH: TT.MM.JJJJ). |
+| `text` | `Partial<FormText>` |  | Overrides of the module's words for this field (calendar button, quick picks, date errors); the rest from FormTextProvider. |
 | `help` | `ReactNode` |  | A sentence under the field that helps to fill it ("Komma oder Punkt, beides geht."). |
 | `error` | `ReactNode` |  | The error under the field, a sentence with the way out ("Bitte einen Betrag eingeben."); it replaces the help, marks the field invalid and is linked to it (aria-describedby). |
 | `className` | `string` |  | Classes on the field's frame (its width in a layout); never a look of its own. |

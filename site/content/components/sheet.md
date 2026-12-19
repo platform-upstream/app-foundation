@@ -1,7 +1,8 @@
 ---
 title: Sheet
 group: Overlays
-summary: A modal layer for a short task, a choice or an explanation; docked at the bottom on a phone, a centred dialog from 744.
+summary: A modal layer for a short task, choice or explanation, docked at the bottom on a phone.
+blurb: A layer for a short task or choice.
 components: [Sheet, ListSheet]
 classes: [.ds-sheet, .ds-option]
 related: [patterns/sheets, components/select, components/context-menu, components/lightbox, components/button]

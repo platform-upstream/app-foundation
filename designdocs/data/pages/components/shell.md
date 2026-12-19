@@ -1,6 +1,6 @@
 # App shell
 
-> The frame around every page, filled into pwa-shell's AppShell slots: top bar, large title, tab bar and More sheet on a phone, sidebar on a desktop.
+> The frame around every page: top bar and tab bar on a phone, sidebar on a desktop.
 
 Source: https://platform-upstream.github.io/app-foundation/components/shell/
 
@@ -244,7 +244,7 @@ German search terms: Kopfleiste, Titelleiste, oben, Zurück, Navigation.
 | `back` | `{ label: string; href?: string; onClick?: () => void; phoneOnly?: boolean }` |  | Back with the previous page's name. `phoneOnly`: only below 900 (a page that is a sidebar entry on a desktop, such as the settings: there the sidebar is the way back). |
 | `actions` | `ReactNode` |  | Header buttons (HeadButton, avatar). On a page with a large title they belong to LargeTitle. |
 | `tools` | `ReactNode` |  | Wide screens: tools in the band (period, currency, "as of"). |
-| `link` | `LinkComponent` |  |  |
+| `link` | `LinkComponent` |  | The router's link component for Back with an href (default a plain <a>). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### PageTopBar
@@ -256,13 +256,13 @@ German search terms: Kopfleiste, Titelleiste, Zurück, oben.
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
-| `link` | `LinkComponent` |  |  |
+| `link` | `LinkComponent` |  | The router's link component for Back with an href (default a plain <a>). |
 | `mode` | `'large' \| 'bar'` |  | "bar": a detail page; the bar is always there, the title follows the hero (`titleFollows`). "large" hides the whole bar, Back included, until the title collapses: a sub-page with `back` takes "bar". |
 | `titleFollows` | `boolean` |  | In bar mode: hide the title until `collapsed` (the hero title scrolled away). |
 | `back` | `{ label: string; href?: string; onClick?: () => void; phoneOnly?: boolean }` |  | Back with the previous page's name. `phoneOnly`: only below 900 (a page that is a sidebar entry on a desktop, such as the settings: there the sidebar is the way back). |
 | `actions` | `ReactNode` |  | Header buttons (HeadButton, avatar). On a page with a large title they belong to LargeTitle. |
 | `tools` | `ReactNode` |  | Wide screens: tools in the band (period, currency, "as of"). |
-| `title` | `ReactNode` |  |  |
+| `title` | `ReactNode` |  | The band's title while no page has published its own (default empty). |
 
 ### LargeTitle
 
@@ -270,12 +270,12 @@ German search terms: großer Titel, Titel, Überschrift, Seitentitel.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `title` (required) | `ReactNode` |  |  |
-| `count` | `ReactNode` |  |  |
+| `title` (required) | `ReactNode` |  | The page title, the page's heading (h1 unless a HeadingLevel says otherwise). |
+| `count` | `ReactNode` |  | A muted number after the title (how many entries the page lists). |
 | `logo` | `ReactNode` |  | The app logo (Logo) before the title; hidden on wide screens (the sidebar shows it). |
-| `subtitle` | `ReactNode` |  |  |
+| `subtitle` | `ReactNode` |  | A muted line under the title (a period, a status). |
 | `lead` | `ReactNode` |  | A sentence or two that explain the page, under the title (16, a reading measure, 8 below it). |
-| `actions` | `ReactNode` |  |  |
+| `actions` | `ReactNode` |  | Header buttons at the end of the title line (HeadButton, avatar). |
 | `headingId` | `string` |  | Focus target after navigation. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
@@ -287,14 +287,14 @@ German search terms: Titel, Seitentitel, großer Titel, Überschrift.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `title` (required) | `ReactNode` |  |  |
+| `title` (required) | `ReactNode` |  | The page title, the page's heading (h1 unless a HeadingLevel says otherwise). |
 | `barTitle` | `ReactNode` |  | The band's title when it differs from the large title (a short form, plain text). |
-| `back` | `TopBarProps['back']` |  |  |
-| `count` | `ReactNode` |  |  |
+| `back` | `TopBarProps['back']` |  | Back with the previous page's name, shown in the top bar (see TopBar `back`). |
+| `count` | `ReactNode` |  | A muted number after the title (how many entries the page lists). |
 | `logo` | `ReactNode` |  | The app logo (Logo) before the title; hidden on wide screens (the sidebar shows it). |
-| `subtitle` | `ReactNode` |  |  |
+| `subtitle` | `ReactNode` |  | A muted line under the title (a period, a status). |
 | `lead` | `ReactNode` |  | A sentence or two that explain the page, under the title (16, a reading measure, 8 below it). |
-| `actions` | `ReactNode` |  |  |
+| `actions` | `ReactNode` |  | Header buttons at the end of the title line (HeadButton, avatar). |
 | `headingId` | `string` |  | Focus target after navigation. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
@@ -326,9 +326,9 @@ German search terms: Logo, App-Symbol, Marke, Zeichen.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode` |  | The content. |
-| `small` | `boolean` |  |  |
-| `label` | `string` |  |  |
+| `children` (required) | `ReactNode` |  | The glyph: an <svg> with fill="currentColor", or an <img>. |
+| `small` | `boolean` |  | The small size (28 instead of 36; --ds-logo-size-sm). |
+| `label` | `string` |  | The app's name, read out (role img); without it the mark is hidden from assistive tech. |
 
 ### HeadButton
 
@@ -338,14 +338,14 @@ German search terms: Kopfknopf, Knopf, oben, Kopfleiste.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` (required) | `string` |  |  |
-| `icon` | `IconLike` |  |  |
+| `label` (required) | `string` |  | The button's accessible name (it shows only the icon). |
+| `icon` | `IconLike` |  | The icon (a name from icons.ts or an element). |
 | `children` | `ReactNode` |  | Instead of an icon (an Avatar). |
-| `onClick` | `() => void` |  |  |
-| `href` | `string` |  |  |
-| `pressed` | `boolean` |  |  |
-| `badge` | `{ count: number; label: string }` |  |  |
-| `link` | `LinkComponent` |  |  |
+| `onClick` | `() => void` |  | Called on a tap; with `href`, called as the link is followed. |
+| `href` | `string` |  | Makes it a link to this address instead of a button. |
+| `pressed` | `boolean` |  | A toggle's state (aria-pressed); buttons only. |
+| `badge` | `{ count: number; label: string }` |  | A count on the icon (count, and its words for a screen reader). |
+| `link` | `LinkComponent` |  | The router's link component for the links here (default a plain <a>). |
 
 ### TabBar
 
@@ -354,12 +354,12 @@ German search terms: Tableiste, Navigation, unten, Menü, Reiter, Hauptnavigatio
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` (required) | `string` |  | The nav's accessible name. |
-| `items` (required) | `TabItem[]` |  |  |
+| `items` (required) | `TabItem[]` |  | The tabs, in this order. |
 | `current` (required) | `string \| null` |  | The id of the active tab; null (or an id no tab has) when a page under More is open: the More tab is then marked active (or say so with `more.active`). |
 | `more` | `{ label: string; icon?: IconLike; onClick: () => void; active?: boolean; badge?: { count: number; label: string; dot?: boolean } }` |  | The More tab (opens MoreSheet); leave out when More opens from the avatar. |
 | `onReselect` | `(id: string) => void` |  | A tap on the tab that is already active (scroll to top, back to the list root). |
 | `variant` | `TabBarStyle` |  | docked (opaque, full width, a mark over the active icon; the standard) or capsule (floating glass, kept for old apps). Without it the tokens decide (--ds-tabbar-style). |
-| `link` | `LinkComponent` |  |  |
+| `link` | `LinkComponent` |  | The router's link component for the tabs (default a plain <a>). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### MoreSheet
@@ -368,17 +368,17 @@ German search terms: Mehr, Menü, weitere Seiten, Navigation, Mehr-Blatt.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `open` (required) | `boolean` |  |  |
-| `onClose` (required) | `() => void` |  |  |
-| `title` (required) | `ReactNode` |  |  |
-| `closeLabel` (required) | `string` |  |  |
+| `open` (required) | `boolean` |  | Whether the sheet is shown (controlled). |
+| `onClose` (required) | `() => void` |  | Called to close it: the close button, Escape, a tap on a tile. |
+| `title` (required) | `ReactNode` |  | The sheet's title. |
+| `closeLabel` (required) | `string` |  | The accessible name of the close button ("Schliessen"). |
 | `tiles` (required) | `MoreTile[]` |  | Destinations as tiles (4 per row, 3 below 360 px, or `columns`). |
 | `top` | `ReactNode` |  | Above the tiles: the profile row or a menu anchor. |
 | `extra` | `ReactNode` |  | Under the tiles: app sections (people, areas, settings, a status line). |
 | `children` | `ReactNode` |  | The content. |
-| `columns` | `3 \| 4` |  |  |
+| `columns` | `3 \| 4` |  | Tiles per row: 3 or 4 (default 4, 3 below 360 px). |
 | `tall` | `boolean` | `true` | Opens in the large stop (default true). |
-| `link` | `LinkComponent` |  |  |
+| `link` | `LinkComponent` |  | The router's link component for tiles with an href (default a plain <a>). |
 
 ### Sidebar
 
@@ -386,12 +386,12 @@ German search terms: Seitenleiste, Navigation, Menü, links.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` (required) | `string` |  |  |
-| `brand` (required) | `{ logo?: ReactNode; name: ReactNode }` |  |  |
-| `sections` (required) | `SidebarSection[]` |  |  |
+| `label` (required) | `string` |  | The nav's accessible name. |
+| `brand` (required) | `{ logo?: ReactNode; name: ReactNode }` |  | The app's mark (Logo) and name on top. |
+| `sections` (required) | `SidebarSection[]` |  | The entries in groups, in this order. |
 | `primary` | `ReactNode` |  | A main action on top (scan, new). |
 | `foot` | `ReactNode` |  | At the bottom: status, profile. |
-| `link` | `LinkComponent` |  |  |
+| `link` | `LinkComponent` |  | The router's link component for the entries (default a plain <a>). |
 
 ### SidebarProfile
 
@@ -401,10 +401,10 @@ German search terms: Profil, Konto, Person, Abmelden, Seitenleiste.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `name` (required) | `string` |  |  |
-| `onClick` (required) | `() => void` |  |  |
-| `photo` | `string` |  |  |
-| `detail` | `ReactNode` |  |  |
+| `name` (required) | `string` |  | The person's name; also the initials when there is no photo. |
+| `onClick` (required) | `() => void` |  | Called on a tap: opens the person's sheet. |
+| `photo` | `string` |  | URL of the person's photo (default the initials). |
+| `detail` | `ReactNode` |  | A short muted line under the name ("Profile and display"). |
 
 ## Changes
 

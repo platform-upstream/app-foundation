@@ -1,7 +1,8 @@
 ---
 title: Amount and trend
 group: Figures
-summary: Amount writes money and quantities in de-CH numbers (’ grouping, real minus, CHF before the number); Trend shows a change as a coloured pill.
+summary: Money and quantities in de-CH numbers, and a change shown as a coloured pill.
+blurb: Money and quantities in de-CH numbers.
 components: [Amount, Trend]
 classes: [.ds-amount, .ds-amount--hero, .ds-amount__value, .ds-amount__unit, .ds-amount__alt, .ds-trend, .ds-trendline]
 related: [components/list, components/stat-band, components/table, content/numbers, components/charts]

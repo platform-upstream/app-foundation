@@ -1,6 +1,7 @@
 ---
 title: Motion
 summary: Short movement only where it carries meaning, durations and easings as tokens, nothing moving under reduced motion.
+blurb: Short movement only where it means something.
 order: 6
 related: [foundations/tokens, patterns/navigation, patterns/loading, accessibility]
 ---

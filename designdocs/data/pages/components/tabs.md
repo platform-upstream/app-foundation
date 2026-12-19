@@ -1,6 +1,6 @@
 # Tabs
 
-> Text tabs with an underline for the views of one page, with optional counts; with href on every item they become a nav of route links.
+> Text tabs with an underline for the views of one page, optionally with counts or route links.
 
 Source: https://platform-upstream.github.io/app-foundation/components/tabs/
 
@@ -203,12 +203,12 @@ German search terms: Reiter, Registerkarte, Ansicht, Ansichten, wechseln, Naviga
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `items` (required) | `TabsItem[]` |  |  |
-| `value` (required) | `string` |  |  |
-| `label` (required) | `string` |  |  |
-| `onChange` | `(id: string) => void` |  |  |
-| `idBase` | `string` |  |  |
-| `link` | `TabsLink` |  |  |
+| `items` (required) | `TabsItem[]` |  | The tabs: id, label, an optional muted count, and `href` on every item to make them route links. |
+| `value` (required) | `string` |  | The id of the current tab. |
+| `label` (required) | `string` |  | The tab list's (or nav's) name for screen readers. |
+| `onChange` | `(id: string) => void` |  | Called with the tab's id on a press or arrow key; optional when the tabs are links. |
+| `idBase` | `string` |  | The prefix of the tab ids (`${idBase}-${id}`) the panels name in aria-labelledby; default a generated id. |
+| `link` | `TabsLink` |  | The app router's link component for `href` items; default a plain <a>. |
 
 ## Related
 

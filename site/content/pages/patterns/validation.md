@@ -1,6 +1,7 @@
 ---
 title: Validation
 summary: Check a field when it is left and the form when it is saved; the error stands under its field as a sentence, a failed save reports with a toast and moves to the first error, optional fields say so.
+blurb: Check when a field is left and on save.
 order: 7
 related: [patterns/forms, components/field, components/toast, patterns/errors, content/language]
 ---

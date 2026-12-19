@@ -1,7 +1,8 @@
 ---
 title: Amount field
 group: Inputs
-summary: A money amount typed on the decimal keypad with every keyboard's mark, shown as 1’234.50, with an optional sign button (expense or income), a currency switch and a large variant for the top of a booking.
+summary: A money amount typed on the decimal keypad, with an optional sign button and currency switch.
+blurb: Money typed on the decimal keypad.
 components: [AmountField]
 classes: [.ds-amountfield, .ds-amountfield--large]
 related: [components/field, components/form, components/date-picker, content/numbers, patterns/forms]

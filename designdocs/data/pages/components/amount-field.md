@@ -1,6 +1,6 @@
 # Amount field
 
-> A money amount typed on the decimal keypad with every keyboard's mark, shown as 1’234.50, with an optional sign button (expense or income), a currency switch and a large variant for the top of a booking.
+> A money amount typed on the decimal keypad, with an optional sign button and currency switch.
 
 Source: https://platform-upstream.github.io/app-foundation/components/amount-field/
 
@@ -119,20 +119,20 @@ German search terms: Betrag, Betrag eingeben, eingeben, Geldbetrag, Preis, Währ
 | `className` | `string` |  | Classes on the field's frame (its width in a layout); never a look of its own. |
 | `currency` | `string` |  | The currency or unit shown at the number ("CHF", "€", "%"). |
 | `currencies` | `readonly string[]` |  | Several currencies: the unit becomes a button that switches to the next one. |
-| `onCurrencyChange` | `(code: string) => void` |  |  |
+| `onCurrencyChange` | `(code: string) => void` |  | Called with the next currency when the unit button is pressed (with `currencies`). |
 | `signed` | `boolean` |  | A −/+ button before the number: an expense or an income. A typed minus (also − or –) sets it, a typed plus too; the sign follows the value (a reset shows the reset's sign). |
 | `large` | `boolean` |  | Large and centred, the currency right at the number (the top of a booking sheet). |
 | `decimals` | `number` | `2` | Fraction digits allowed and shown (default 2); more is an error, never rounded. |
-| `locale` | `string` | `'de-CH'` |  |
-| `name` | `string` |  |  |
+| `locale` | `string` | `'de-CH'` | The locale the amount is shown in once left (default de-CH, "1’234.50"); every keyboard's mark is read. |
+| `name` | `string` |  | The input's name: a Form's errors by name reach it. |
 | `id` | `string` |  | The element's id (a label elsewhere, aria-controls, tests). |
-| `placeholder` | `string` |  |  |
-| `disabled` | `boolean` |  |  |
-| `required` | `boolean` |  |  |
-| `autoFocus` | `boolean` |  |  |
-| `onBlur` | `() => void` |  |  |
+| `placeholder` | `string` |  | The muted text in the empty field; default 0 in the field's format ("0.00"). |
+| `disabled` | `boolean` |  | Shows the amount but cannot be edited. |
+| `required` | `boolean` |  | An empty field blocks the form's submit. |
+| `autoFocus` | `boolean` |  | Takes the focus when it appears (the top of a booking sheet). |
+| `onBlur` | `() => void` |  | Called when the field is left. |
 | `onValidityChange` | `(error: string \| null) => void` |  | The field's own error while its text is no amount (null when it is again). |
-| `text` | `Partial<FormText>` |  |  |
+| `text` | `Partial<FormText>` |  | This field's own words over the FormTextProvider's (errors, the sign button). |
 
 ## Changes
 

@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/button/
 
-Status: Stable · since v1.23.0 · last changed v1.36.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.42.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Button, ButtonLink, ButtonRow, ActionBar } from './foundation/Design.js';
@@ -206,8 +206,8 @@ German search terms: Knöpfe, Aktionen, Knopfreihe, nebeneinander.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode` |  | The content. |
-| `align` | `'start' \| 'end'` | `'end'` |  |
+| `children` (required) | `ReactNode` |  | The buttons, the main one last. |
+| `align` | `'start' \| 'end'` | `'end'` | Where the buttons sit from the tablet on: at the end (default) or the start. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### ActionBar
@@ -218,13 +218,14 @@ German search terms: Aktionsleiste, Fußleiste, Knöpfe, speichern, unten.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode` |  | The content. |
-| `above` | `ReactNode` |  |  |
-| `phoneOnly` | `boolean` |  |  |
+| `children` (required) | `ReactNode` |  | Two or three buttons. |
+| `above` | `ReactNode` |  | A line above the buttons (what comes next, a sum). |
+| `phoneOnly` | `boolean` |  | Hides the bar from the desk breakpoint on; the page shows the same actions in its head. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Changes
 
+- v1.42.0: `Button` and `ButtonLink` with an icon and words get `ds-btn--lead`: the icon sits 4 px closer to the edge than the words' side (16 | 20).
 - v1.36.0: `ButtonRow`: buttons keep equal widths while their labels fit; a longer label is no longer clipped, the row wraps instead.
 - v1.32.0: `Button busy` is `aria-disabled` and ignores clicks (a form's submit too) until busy ends; it is not dimmed.
 

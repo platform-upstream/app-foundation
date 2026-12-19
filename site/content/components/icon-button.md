@@ -1,7 +1,8 @@
 ---
 title: Icon button
 group: Actions
-summary: A round button with one icon and a spoken label, for row ends, tool rows, floating controls and the close button of panels.
+summary: A round button with one icon and a spoken label, for row ends, tool rows and floating controls.
+blurb: A round button with one icon.
 components: [IconButton, CloseButton]
 classes: [.ds-iconbtn, .ds-closebtn]
 related: [components/button, components/switch-button, components/icon, components/sheet, foundations/icons, accessibility]

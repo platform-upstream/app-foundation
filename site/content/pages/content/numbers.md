@@ -1,6 +1,7 @@
 ---
 title: Numbers
 summary: de-CH formats for amounts, percentages, dates and times, written by the module's helpers and read back by NumberField (comma, point and apostrophe alike).
+blurb: de-CH amounts, dates and times.
 order: 2
 related: [components/amount, content/language, patterns/forms, foundations/typography]
 ---

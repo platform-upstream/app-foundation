@@ -2,9 +2,11 @@
 // the real viewport (a phone, tablet or desktop width) with the module's media queries and
 // useBreakpoint. Docs pages show it in an <iframe> (the viewport switch, the templates). Brand,
 // theme and presets follow the site's stored choice, also when it changes in the page around it.
-import { StrictMode, useEffect, useState, type ComponentType } from 'react';
+import { StrictMode, useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { HeadingLevel, Toasts } from '@ds/Design';
+import { Button, HeadingLevel, Icon, Toasts } from '@ds/Design';
+import { AppShell } from '@ds/AppShell';
+import { LargeTitle, Logo, Sidebar, TabBar, TopBar, useLargeTitle } from '@ds/DesignShell';
 import { applyPresets } from '@ds/design-core';
 import { exampleModules } from './data';
 
@@ -24,7 +26,34 @@ function applyStored() {
   } catch { /* private mode */ }
 }
 
-function Frame({ id }: { id: string }) {
+const NAV = [
+  { id: 'start', label: 'Übersicht', icon: 'house' },
+  { id: 'rechnungen', label: 'Rechnungen', icon: 'receipt' },
+  { id: 'konten', label: 'Konten', icon: 'landmark' },
+  { id: 'einstellungen', label: 'Einstellungen', icon: 'settings' },
+] as const;
+
+/** A single example on an iPad or MacBook: inside an app page (navigation, title, content column), so
+ *  it meets the width and the surroundings it gets in an app instead of a bare screen. */
+function InApp({ children }: { children: ReactNode }) {
+  const [current, setCurrent] = useState('start');
+  const { titleRef, collapsed } = useLargeTitle();
+  const logo = <Logo label="Haushalt"><Icon name="wallet" /></Logo>;
+  return (
+    <AppShell
+      topBar={<TopBar title="Übersicht" collapsed={collapsed} />}
+      nav={<TabBar label="Navigation" current={current} items={NAV.map((n) => ({ ...n, onClick: () => setCurrent(n.id) }))} />}
+      sidebar={<Sidebar label="Seiten" brand={{ logo, name: 'Haushalt' }}
+        primary={<Button variant="primary" icon="plus" block>Neu</Button>}
+        sections={[{ id: 'app', items: NAV.map((n) => ({ ...n, current: current === n.id, onClick: () => setCurrent(n.id) })) }]} />}
+    >
+      <LargeTitle ref={titleRef} title="Übersicht" logo={logo} />
+      <div className="ds-content docs-frame__content"><HeadingLevel level={2}>{children}</HeadingLevel></div>
+    </AppShell>
+  );
+}
+
+function Frame({ id, shell }: { id: string; shell: boolean }) {
   const [Component, setComponent] = useState<ComponentType | null>(null);
   const [missing, setMissing] = useState(false);
   useEffect(() => {
@@ -56,15 +85,17 @@ function Frame({ id }: { id: string }) {
   if (missing) return <p className="docs-frame__missing">No example {id}.</p>;
   if (!Component) return null;
   // A whole screen (templates/*) fills the window; a single example gets the page's padding
-  return id.startsWith('templates/')
-    ? <><Component /><Toasts label="Meldungen" /></>
-    : <main className="docs-frame"><HeadingLevel level={1}><Component /></HeadingLevel><Toasts label="Meldungen" /></main>;
+  if (id.startsWith('templates/')) return <><Component /><Toasts label="Meldungen" /></>;
+  if (shell) return <><InApp><Component /></InApp><Toasts label="Meldungen" /></>;
+  return <main className="docs-frame"><HeadingLevel level={1}><Component /></HeadingLevel><Toasts label="Meldungen" /></main>;
 }
 
 export function mountFrame() {
   applyStored();
-  const id = new URLSearchParams(location.search).get('ex') ?? '';
+  const params = new URLSearchParams(location.search);
+  const id = params.get('ex') ?? '';
+  const shell = params.get('shell') === '1';
   document.documentElement.classList.add('docs-frame-doc');
   document.title = `${id} · Example`;
-  createRoot(document.getElementById('root')!).render(<StrictMode><Frame id={id} /></StrictMode>);
+  createRoot(document.getElementById('root')!).render(<StrictMode><Frame id={id} shell={shell} /></StrictMode>);
 }

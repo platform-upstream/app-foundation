@@ -1,6 +1,7 @@
 ---
 title: Settings page
 summary: All settings on one page of groups and rows; every change takes effect and is saved at once, without Save; a destructive action stands alone at the end and asks first.
+blurb: Every change saved at once, no Save.
 order: 10
 related: [components/settings, patterns/confirm, patterns/onboarding, components/sheet]
 ---

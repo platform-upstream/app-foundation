@@ -1,6 +1,7 @@
 ---
 title: Icons
 summary: One outline icon set by name, sized and stroked by the slot it sits in, with a way to add an app's own glyphs.
+blurb: One outline set, sized by its slot.
 order: 7
 related: [components/icon, components/icon-chip, components/icon-button, getting-started/agents]
 ---

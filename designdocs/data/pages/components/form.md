@@ -1,6 +1,6 @@
 # Form
 
-> A form whose fields show their errors under them, by name from the app's check (zod optional) or the field's own; a submit with errors focuses the first one on a desktop and scrolls to it on a phone; FieldShell gives an own control the field frame.
+> A form that shows each error under its field and leads to the first error on submit.
 
 Source: https://platform-upstream.github.io/app-foundation/components/form/
 
@@ -138,9 +138,9 @@ German search terms: Hilfetext, Fehlermeldung, Hinweis unter dem Feld.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `id` (required) | `string` |  | The element's id (a label elsewhere, aria-controls, tests). |
-| `help` | `ReactNode` |  |  |
-| `error` | `ReactNode` |  |  |
+| `id` (required) | `string` |  | The control's id; the line gets `${id}-help` or `${id}-error` for aria-describedby. |
+| `help` | `ReactNode` |  | A sentence that helps to fill the control; hidden while there is an error. |
+| `error` | `ReactNode` |  | The error with its icon; null, false or '' shows none. |
 
 ### FormTextProvider
 
@@ -150,8 +150,8 @@ German search terms: Texte, Sprache, Übersetzung, Wörter, Beschriftungen.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `text` (required) | `Partial<FormText>` |  |  |
-| `children` (required) | `ReactNode` |  | The content. |
+| `text` (required) | `Partial<FormText>` |  | The words to replace, merged over the outer provider's (or the German default). |
+| `children` (required) | `ReactNode` |  | The part of the app whose controls use these words. |
 
 ## Changes
 

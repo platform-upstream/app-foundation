@@ -1,7 +1,8 @@
 ---
 title: Small charts
 group: Figures
-summary: Spark draws a course without axes, Ticks a row of tiny bars, Progress a share of a whole; charts with axes stay the app's.
+summary: "Small charts without axes: a course line, a row of tiny bars, a share of a whole."
+blurb: A course, tiny bars or a share of a whole.
 components: [Spark, Ticks, Progress]
 classes: [.ds-spark, .ds-spark__line, .ds-spark__area, .ds-spark__dot, .ds-ticks, .ds-ticks--tall, .ds-progress, .ds-progress--thin, .ds-progress__label]
 related: [components/stat-band, components/amount, foundations/colour, components/hero]

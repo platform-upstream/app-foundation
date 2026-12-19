@@ -2,6 +2,7 @@
 title: EmptyState
 group: Feedback
 summary: Fills a list or page that has nothing to show, says why and offers the next step.
+blurb: Says why nothing is here and what is next.
 components: [EmptyState]
 classes: [.ds-empty]
 related: [patterns/empty-states, components/banner, components/skeleton, components/list]

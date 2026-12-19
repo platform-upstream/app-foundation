@@ -1,7 +1,8 @@
 ---
 title: Field
 group: Inputs
-summary: A text input with its label on top, help or error under it, an optional unit and an end button; NumberField takes amounts and numbers, FieldRow puts fields side by side, TextArea takes longer text, AddField adds entries to a list.
+summary: A labelled text input with help or error text, an optional unit and an end button.
+blurb: A text input with its label on top.
 components: [Field, NumberField, FieldRow, TextArea, AddField]
 classes: [.ds-field, .ds-fieldrow, .ds-input]
 related: [components/amount-field, components/date-picker, components/form, components/select, components/stepper, components/slider, components/search, components/button, patterns/forms, content/numbers]

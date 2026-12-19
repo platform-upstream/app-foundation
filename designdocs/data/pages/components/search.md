@@ -1,6 +1,6 @@
 # Search
 
-> A search field over a list, with a clear button, an optional iOS cancel button and a sticky mode that stays at the top while the list scrolls.
+> A search field over a list, with a clear button and an optional sticky mode.
 
 Source: https://platform-upstream.github.io/app-foundation/components/search/
 
@@ -146,15 +146,15 @@ German search terms: Suche, suchen, Suchfeld, finden, filtern.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `value` (required) | `string` |  |  |
-| `onChange` (required) | `(value: string) => void` |  |  |
+| `value` (required) | `string` |  | The search text (controlled). |
+| `onChange` (required) | `(value: string) => void` |  | Called with the new text on every keystroke, and with "" on clear or cancel. |
 | `placeholder` (required) | `string` |  | Placeholder as a sentence ("Search documents"); also the field's and the search landmark's name. |
-| `clearLabel` (required) | `string` |  |  |
+| `clearLabel` (required) | `string` |  | The clear button's name ("Löschen"); the button shows while there is text. |
 | `cancelLabel` | `string` |  | Shows a cancel text button while focused (iOS); its word. |
-| `onCancel` | `() => void` |  |  |
-| `sticky` | `boolean` |  |  |
-| `onFocus` | `() => void` |  |  |
-| `inputProps` | `InputHTMLAttributes<HTMLInputElement>` |  |  |
+| `onCancel` | `() => void` |  | Called after cancel cleared the text and left the field. |
+| `sticky` | `boolean` |  | Sticks to the top of the scrolling page, on the page tone. |
+| `onFocus` | `() => void` |  | Called when the field gets focus. |
+| `inputProps` | `InputHTMLAttributes<HTMLInputElement>` |  | More attributes for the <input> (name, autoFocus, data-testid); they win over the defaults. |
 
 ## Changes
 

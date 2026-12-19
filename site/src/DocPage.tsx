@@ -1,7 +1,7 @@
 // One documentation page: head (title, summary, copy as Markdown), the generated body with live
 // examples, widgets and do/don't pairs in place, the props of its components, related pages.
 import { Inline, breakable } from './Inline';
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactElement, type ReactNode, type RefObject } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { scrollEdges } from '@ds/scroll-edges';
 import { Button, ContextMenu, HeadingLevel, Icon, IconButton, Segment, Status, Tabs, TextAction } from '@ds/Design';
 import { DEVICE_ICON, DEVICES, DeviceFrame, type Device } from './DeviceFrame';
@@ -31,7 +31,44 @@ export function Code({ html, code, label = 'Code' }: { html: string; code: strin
 }
 
 type View = 'fit' | Device;
-const VIEWS: { value: View; label: string; icon: ReactElement }[] = [{ value: 'fit', label: 'Fit', icon: DEVICE_ICON.fit }, ...(Object.keys(DEVICES) as Device[]).map((d) => ({ value: d, label: DEVICES[d].label, icon: DEVICE_ICON[d] }))];
+// "MacBook" ends in a part that a very narrow phone leaves out (CSS): "Mac" still names it
+const VIEWS: { value: View; label: ReactNode; icon: ReactElement }[] = [{ value: 'fit', label: 'Fit', icon: DEVICE_ICON.fit }, ...(Object.keys(DEVICES) as Device[]).map((d) => ({
+  value: d, icon: DEVICE_ICON[d],
+  label: d === 'desktop' ? <>Mac<span className="docs-example__long">Book</span></> : DEVICES[d].label,
+}))];
+
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+/** A device too wide for the column at 0.75 of its size: the example reaches out over the table of
+ *  contents and the main area's margins (never over the navigation), from 900 px on; the device then
+ *  grows into the wider stage (CSS). Below 900 px it pans inside the stage instead. Returns the
+ *  margins to set. */
+function useWideExample(fig: RefObject<HTMLElement | null>, view: View): { start: number; end: number } | null {
+  const [wide, setWide] = useState<{ start: number; end: number } | null>(null);
+  useIsoLayoutEffect(() => {
+    const el = fig.current;
+    if (!el || view === 'fit') { setWide(null); return; }
+    const measure = () => {
+      const col = el.parentElement;
+      if (!col || !matchMedia('(min-width: 900px)').matches) { setWide(null); return; }
+      const c = col.getBoundingClientRect();
+      const main = el.closest('.docs-main')?.getBoundingClientRect() ?? c;
+      const edge = 24;
+      const stagePad = 2 * 24 + 2 * 8 + 2; // the stage's sides, the panel's mat and border
+      const need = DEVICES[view].body[0] * 0.75 + stagePad - c.width;
+      if (need <= 0) { setWide(null); return; }
+      // Within the page's main area only (the navigation stays visible): first to the right, over
+      // the table of contents, then into the main area's left margin
+      const end = Math.max(0, Math.min(need, Math.min(main.right, document.documentElement.clientWidth) - edge - c.right));
+      const start = Math.max(0, Math.min(need - end, c.left - main.left - edge));
+      setWide((w) => (w && w.start === Math.round(start) && w.end === Math.round(end) ? w : { start: Math.round(start), end: Math.round(end) }));
+    };
+    measure();
+    addEventListener('resize', measure);
+    return () => removeEventListener('resize', measure);
+  }, [fig, view]);
+  return wide;
+}
 
 /** A preview taller than its cap (the hero on a phone, CSS): marked, so it fades out and the bar
  *  under it offers "Show all" (on the bar's one line: nothing moves when the mark comes). */
@@ -57,10 +94,33 @@ export function Example({ data, Component, compact, cap }: { data: ExampleData; 
   const [view, setView] = useState<View>(data.view ?? 'fit');
   const [all, setAll] = useState(false);
   const preview = useRef<HTMLDivElement>(null);
+  const fig = useRef<HTMLElement>(null);
   const capped = cap && !all && view === 'fit';
   const over = useCapped(preview, !!capped);
+  const wide = useWideExample(fig, view);
+  const [pans, setPans] = useState(false);
+  // The switch stays under the pointer: the page scrolls by what the stage above it grew or shrank
+  const anchor = useRef<number | null>(null);
+  const pick = (v: View) => {
+    anchor.current = fig.current?.querySelector('.docs-example__views')?.getBoundingClientRect().top ?? null;
+    setView(v);
+  };
+  // (again when the wider margins follow in a second render, and once more on the next frame)
+  useIsoLayoutEffect(() => {
+    const before = anchor.current;
+    const views = fig.current?.querySelector('.docs-example__views');
+    if (before == null || !views) return;
+    const keep = () => {
+      const diff = views.getBoundingClientRect().top - before;
+      if (Math.abs(diff) >= 1) scrollTo({ top: scrollY + diff, behavior: 'instant' });
+    };
+    keep();
+    const raf = requestAnimationFrame(() => { keep(); anchor.current = null; });
+    return () => cancelAnimationFrame(raf);
+  }, [view, wide]);
+  const wideStyle = wide ? ({ marginInlineStart: -wide.start, marginInlineEnd: -wide.end } as CSSProperties) : undefined;
   return (
-    <figure className="docs-example" data-layout={data.layout} id={`example-${data.id.replace(/\//g, '-')}`} aria-label={compact ? data.title : undefined}>
+    <figure className="docs-example" data-layout={data.layout} data-wide={wide ? '' : undefined} style={wideStyle} ref={fig} id={`example-${data.id.replace(/\//g, '-')}`} aria-label={compact ? data.title : undefined}>
       {!compact && (
         <figcaption className="docs-example__head">
           <span className="docs-example__title">{data.title}</span>
@@ -71,10 +131,11 @@ export function Example({ data, Component, compact, cap }: { data: ExampleData; 
         {view === 'fit'
           // A page shown inside the docs page: its title is an h3 (one h1 per document)
           ? <div className="docs-preview__inner" lang="de"><HeadingLevel level={3}>{Component ? <Component /> : <p className="docs-muted">Example missing.</p>}</HeadingLevel></div>
-          : <div className="docs-dev-stage" key={view}><DeviceFrame example={data.id} device={view} title={data.title} /></div>}
+          : <div className="docs-dev-stage" key={view} {...(pans ? { tabIndex: 0, role: 'region', 'aria-label': `${data.title} on the ${DEVICES[view].label}, scrolls sideways` } : {})}><DeviceFrame example={data.id} device={view} title={data.title} size="readable" shell={view !== 'phone' && !/^(templates|shell)\//.test(data.id)} onPan={setPans} /></div>}
+        {view !== 'fit' && pans && <p className="docs-dev-hint"><Icon name="chevL" />Swipe to see the whole {DEVICES[view].label}<Icon name="chevR" /></p>}
       </div>
       <div className="docs-example__bar">
-        <Segment small inline label={`Width of ${data.title}`} value={view} onChange={setView} options={VIEWS} className="docs-example__views" />
+        <Segment small inline label={`Width of ${data.title}`} value={view} onChange={pick} options={VIEWS} className="docs-example__views" />
         <TextAction icon={code ? 'chevD' : 'chevR'} onClick={() => setCode((c) => !c)} aria-expanded={code} muted>{code ? 'Hide code' : 'Show code'}</TextAction>
         <TextAction icon="copy" onClick={() => void copyText(data.code, 'Code')} muted>Copy</TextAction>
         {capped && over && <TextAction icon="chevD" className="docs-preview__all" onClick={() => setAll(true)}>Show all</TextAction>}
@@ -344,7 +405,7 @@ function StatusLine({ status, changes }: { status: PageStatus; changes: PageData
     <dl className="docs-status">
       <div><dt className="docs-sr">Status</dt><dd><Status tone={STATUS_TONE[status.status]} pill>{STATUS_LABEL[status.status]}{status.replacement ? ` · use ${status.replacement}` : ''}</Status></dd></div>
       <div><dt>Since</dt><dd><Link to="getting-started/changelog/">{release(status.since)}</Link></dd></div>
-      <div><dt>Changed</dt><dd>{status.changed !== status.since && changes.some((r) => r.version === status.changed) ? <a href="#changes">{release(status.changed)}</a> : <Link to="getting-started/changelog/">{release(status.changed)}</Link>}</dd></div>
+      {status.changed !== status.since && <div><dt>Changed</dt><dd>{changes.some((r) => r.version === status.changed) ? <a href="#changes">{release(status.changed)}</a> : <Link to="getting-started/changelog/">{release(status.changed)}</Link>}</dd></div>}
       <div><dt>Accessibility</dt><dd><Link to="accessibility/">{status.a11y ? `reviewed ${status.a11y.reviewed}` : 'axe on every build'}</Link></dd></div>
     </dl>
   );
@@ -524,10 +585,13 @@ export function DocPage() {
                 <Example data={page.exampleData[hero]!} Component={loaded.examples[hero]} compact cap />
               </div>
             )}
-            <div className="docs-tabs" ref={tabsRef}>
-              <Tabs label={`${page.title}: views`} idBase="tab" value={tab} onChange={choose} items={tabs.map((t) => ({ id: t.id, label: TAB_LABEL[t.id], count: t.id === 'props' ? page.components.length : t.id === 'changes' ? changesCount : undefined }))} />
+            {/* Tabs and "On this page" stick as one bar: no strip of content between them */}
+            <div className="docs-stick">
+              <div className="docs-tabs" ref={tabsRef}>
+                <Tabs label={`${page.title}: views`} idBase="tab" value={tab} onChange={choose} items={tabs.map((t) => ({ id: t.id, label: TAB_LABEL[t.id], count: t.id === 'props' ? page.components.length : t.id === 'changes' ? changesCount : undefined }))} />
+              </div>
+              <OnPage toc={toc} at={at} />
             </div>
-            <OnPage toc={toc} at={at} />
             <Panel id="usage" active={tab === 'usage'} onReveal={reveal}>
               {prose((id) => id === null || (TAB_OF[id] == null && id !== 'anatomy' && id !== 'props' && id !== 'changes'), true)}
               {related}

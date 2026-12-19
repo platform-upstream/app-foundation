@@ -1,7 +1,8 @@
 ---
 title: Switch button
 group: Actions
-summary: A button that turns one thing on or off, with a small switch at its end and role="switch", for layers and modes on a stage or in a tool row.
+summary: A button with a small switch that turns a layer or mode on or off.
+blurb: A button that turns one thing on or off.
 components: [SwitchButton]
 classes: [.ds-btn--switch, .ds-switch]
 related: [components/button, components/icon-button, components/list, components/stage, components/settings]

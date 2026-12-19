@@ -1,6 +1,6 @@
 # Status, stamp and badge
 
-> Status shows a state in its colour with words, Stamp a framed mark or tag, Badge a count on an icon.
+> Shows a state in its colour with words, a framed mark, or a count on an icon.
 
 Source: https://platform-upstream.github.io/app-foundation/components/status/
 
@@ -156,10 +156,10 @@ German search terms: Status, Zustand, Stand, offen, erledigt, aktiv, Farbe, Punk
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode` |  | The content. |
-| `tone` | `'accent' \| Tone` |  |  |
-| `icon` | `IconLike` |  |  |
-| `pill` | `boolean` |  |  |
+| `children` (required) | `ReactNode` |  | The state in words ("Bezahlt"). |
+| `tone` | `'accent' \| Tone` |  | The state's colour: accent, positive, negative, warning or neutral; default muted. |
+| `icon` | `IconLike` |  | An icon before the words; default a dot. |
+| `pill` | `boolean` |  | Tinted in the tone's colour, no frame (a detail's state in its head). |
 
 ### Stamp
 
@@ -167,8 +167,8 @@ German search terms: Stempel, Marke, Etikett, Tag, Kennzeichnung.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode` |  | The content. |
-| `tone` | `'accent' \| Tone` |  |  |
+| `children` (required) | `ReactNode` |  | The mark's words ("Storniert"). |
+| `tone` | `'accent' \| Tone` |  | The frame's and text's colour: accent, positive, negative, warning or neutral; default muted. |
 
 ### Badge
 
@@ -176,9 +176,9 @@ German search terms: Zähler, Anzahl, Plakette, ungelesen, neu, Zahl.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `count` (required) | `number` |  |  |
-| `label` (required) | `string` |  |  |
-| `tone` | `'accent' \| 'neutral'` |  |  |
+| `count` (required) | `number` |  | The number; nothing renders at 0 or below, above 99 it shows "99+". |
+| `label` (required) | `string` |  | The badge's name for screen readers ("3 neue"). |
+| `tone` | `'accent' \| 'neutral'` |  | accent (the brand fill) or neutral (grey); default the badge colour (red, as on iOS). |
 
 ## Related
 

@@ -1,6 +1,7 @@
 ---
 title: List
 summary: "A list screen to start from: the app shell, a large title with the main action, search with filter chips, rows grouped by month, the empty search."
+blurb: Search, filter chips and rows by month.
 order: 2
 related: [patterns/lists, patterns/search-filter, components/list, components/search, components/shell]
 ---

@@ -1,6 +1,6 @@
 # Segment
 
-> Two to seven options side by side with a sliding thumb, for a view, a period or a short answer; ViewSwitch is a segment on a phone and text tabs beside the sidebar.
+> Two to seven options side by side with a sliding thumb, for a view, period or short answer.
 
 Source: https://platform-upstream.github.io/app-foundation/components/segment/
 
@@ -204,12 +204,12 @@ German search terms: Ansicht, Ansichten, wechseln, Reiter, Umschalter.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `items` (required) | `ViewItem[]` |  |  |
-| `value` (required) | `string` |  |  |
-| `onChange` (required) | `(id: string) => void` |  |  |
-| `label` (required) | `string` |  |  |
-| `idBase` | `string` |  |  |
-| `link` | `TabsLink` |  |  |
+| `items` (required) | `ViewItem[]` |  | The views: `id` or `value`, label, an optional count, and `href` when the views are routes. |
+| `value` (required) | `string` |  | The id of the current view. |
+| `onChange` (required) | `(id: string) => void` |  | Called with the chosen view's id (on a phone also for route views: navigate there). |
+| `label` (required) | `string` |  | The control's name for screen readers ("Ansicht"). |
+| `idBase` | `string` |  | The tabs' id prefix (Tabs `idBase`), for the panels' aria-labelledby. |
+| `link` | `TabsLink` |  | The app router's link component for `href` views (Tabs `link`). |
 
 ## Changes
 

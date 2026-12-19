@@ -1,6 +1,7 @@
 ---
 title: Elevation
 summary: Boxes lie flat on the page with a hairline by default; a brand or person may add one of four shadow steps, in light mode only.
+blurb: Flat boxes with a hairline, shadows optional.
 order: 5
 related: [foundations/shape, foundations/colour, foundations/layout, components/sheet]
 ---

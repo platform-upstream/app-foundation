@@ -27,6 +27,6 @@ text, de-CH numbers. The phone frame is 390 × 780, the desktop frame 1440 × 90
 
 ## Related
 
-- [Overview](https://platform-upstream.github.io/app-foundation/patterns/overview.md)
+- [By task](https://platform-upstream.github.io/app-foundation/patterns/overview.md)
 - [App shell](https://platform-upstream.github.io/app-foundation/components/shell.md)
 - [Apps](https://platform-upstream.github.io/app-foundation/getting-started/apps.md)

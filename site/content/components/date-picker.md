@@ -1,7 +1,8 @@
 ---
 title: Date picker
 group: Inputs
-summary: A date typed in segments or picked in a calendar that opens as a sheet on a phone and as a popover from 744, with quick picks; DateField without calendar, DateRangePicker for a period.
+summary: A date typed in segments or picked in a calendar, with quick picks and a range variant.
+blurb: A date typed in segments or picked.
 components: [DatePicker, DateField, DateRangePicker]
 classes: [.ds-datefield, .ds-datefield--range, .ds-calendar, .ds-calpop, .ds-calsheet]
 related: [components/field, components/form, components/sheet, components/amount-field, patterns/forms]

@@ -1,7 +1,8 @@
 ---
 title: InfoTip
 group: Overlays
-summary: A small i button that opens a short explanation in a popover beside it, instead of a sentence on the page.
+summary: A small i button that opens a short explanation in a popover, instead of a sentence on the page.
+blurb: A short explanation behind an i button.
 components: [InfoTip]
 classes: [.ds-infotip, .ds-popover]
 related: [components/section-head, components/sheet, components/field, components/context-menu]

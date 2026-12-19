@@ -177,8 +177,8 @@ German search terms: Einstellungen, Einstellungsseite, Optionen, Konfiguration.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode` |  | The content. |
-| `label` | `string` |  |  |
+| `children` (required) | `ReactNode` |  | The SettingsGroups, in the order person, general, the app's own, connections, pages below. |
+| `label` | `string` |  | Names the column as a group for screen readers. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### SettingsGroup
@@ -189,10 +189,10 @@ German search terms: Einstellungen, Gruppe, Optionen.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode` |  | The content. |
-| `title` | `ReactNode` |  |  |
-| `foot` | `ReactNode` |  |  |
-| `id` | `string` |  | The element's id (a label elsewhere, aria-controls, tests). |
+| `children` (required) | `ReactNode` |  | The SettingRows (or LookPicker, Row). |
+| `title` | `ReactNode` |  | The section head's words; without it the rows stand under the previous group. |
+| `foot` | `ReactNode` |  | A muted note under the box (what the settings change). |
+| `id` | `string` |  | The head's id; with `title` it names the section. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### SettingRow
@@ -203,20 +203,20 @@ German search terms: Einstellung, Option, Einstellungszeile, Zeile.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` (required) | `ReactNode` |  |  |
-| `kind` (required) | `'switch'` |  |  |
+| `label` (required) | `ReactNode` |  | The setting's name, the row's title. |
+| `kind` (required) | `'switch'` |  | The row's control: switch, segment, choice (a list sheet) or link. |
 | `hint` | `ReactNode` |  | A muted sentence under the label (what the setting does); it wraps, never cut. |
-| `icon` | `IconLike` |  |  |
-| `checked` | `boolean` |  |  |
-| `onChange` | `(checked: boolean) => void` |  |  |
-| `value` | `string` |  |  |
-| `options` | `Array<{ value: string; label: ReactNode }>` |  |  |
-| `segmentLabel` | `string` |  |  |
-| `closeLabel` | `string` |  |  |
-| `href` | `string` |  |  |
-| `onClick` | `() => void` |  |  |
-| `link` | `RowProps['link']` |  |  |
-| `external` | `boolean` |  |  |
+| `icon` | `IconLike` |  | An icon chip before the label. |
+| `checked` | `boolean` |  | kind switch: on or off. |
+| `onChange` | `(checked: boolean) => void` |  | Called with the new state (switch), the chosen value (segment, choice). |
+| `value` | `string` |  | The chosen value (segment, choice); with kind link the words at the end. |
+| `options` | `Array<{ value: string; label: ReactNode }>` |  | The values to choose from (segment: two or three short ones; choice: a list sheet's). |
+| `segmentLabel` | `string` |  | kind segment: the segment's name for screen readers. |
+| `closeLabel` | `string` |  | kind choice: the list sheet's close button name ("Schliessen"). |
+| `href` | `string` |  | kind link: the page's URL. |
+| `onClick` | `() => void` |  | kind link: called on a press (instead of or with `href`). |
+| `link` | `RowProps['link']` |  | kind link: the app router's link component (Row `link`). |
+| `external` | `boolean` |  | kind link: opens in a new tab with an arrow instead of the chevron. |
 
 ### LookPicker
 
@@ -228,9 +228,9 @@ German search terms: Aussehen, Darstellung, Stil, wählen, Einstellung, Rundung,
 |---|---|---|---|
 | `label` (required) | `string` |  | The setting's name (Rundung, Schatten): the head of the entry and the radio group's name. |
 | `kind` (required) | `'shape' \| 'elevation'` |  | Which look the steps show: their corner or their shadow. |
-| `options` (required) | `Array<{ value: T; label: string }>` |  |  |
-| `value` (required) | `T` |  |  |
-| `onChange` (required) | `(value: T) => void` |  |  |
+| `options` (required) | `Array<{ value: T; label: string }>` |  | The steps in order: each a value (the step's name) and its word under the picture. |
+| `value` (required) | `T` |  | The chosen step. |
+| `onChange` (required) | `(value: T) => void` |  | Called with the step chosen by tap or arrow key. |
 | `action` | `ReactNode` |  | At the end of the head: a text action (back to the app's own step). |
 
 ### LookSwatch
@@ -241,8 +241,8 @@ German search terms: Aussehen, Darstellung, Muster, Vorschau, Stil.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `shape` | `string` |  |  |
-| `elevation` | `string` |  |  |
+| `shape` | `string` |  | The corner step to show (a value of the shape setting); default: the page's own. |
+| `elevation` | `string` |  | The shadow step to show (a value of the elevation setting); default: the page's own. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Changes

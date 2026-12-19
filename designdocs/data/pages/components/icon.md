@@ -1,6 +1,6 @@
 # Icon
 
-> A stroke icon by name from design-icons.ts (or a glyph the app registered), sized and coloured by the slot it stands in.
+> A stroke icon by name, sized and coloured by the slot it stands in.
 
 Source: https://platform-upstream.github.io/app-foundation/components/icon/
 
@@ -155,7 +155,7 @@ German search terms: Symbol, Piktogramm, Zeichen, Bildchen.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `name` (required) | `IconName \| string` |  |  |
+| `name` (required) | `IconName \| string` |  | The icon's name: one of the built-in set, a glyph from `registerIcons`, or a key of `extra`. |
 | `className` | `string` |  | Extra classes (size and colour come from the surrounding component). |
 | `label` | `string` |  | Makes the icon an image with this name; without it the icon is decorative. |
 | `extra` | `Record<string, string>` |  | App-owned glyphs in the same format (SVG inner markup), looked up before the set. |

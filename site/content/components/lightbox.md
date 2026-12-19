@@ -2,6 +2,7 @@
 title: Lightbox
 group: Overlays
 summary: Shows one picture large over the page in a modal dialog, with a caption and a close button.
+blurb: One picture large over the page.
 components: [Lightbox]
 classes: [.ds-lightbox]
 related: [components/media, components/sheet, components/stage]

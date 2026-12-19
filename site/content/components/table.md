@@ -1,7 +1,8 @@
 ---
 title: Table
 group: Lists
-summary: Rows of the same columns on a wide screen, with fixed column widths, a sticky head and columns that step aside when the table gets narrow.
+summary: Rows of the same columns on a wide screen, with a sticky head and columns that drop when narrow.
+blurb: Rows of the same columns on a wide screen.
 components: [Table]
 classes: [.ds-table-wrap, .ds-table, .ds-table__wrap]
 related: [components/list, components/amount, components/section-head, foundations/layout, patterns/lists]

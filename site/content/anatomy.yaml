@@ -25,7 +25,7 @@ components/list:
   parts:
     - { class: ds-group, name: Group, what: "The box around the rows (a list), its title above it" }
     - { class: ds-row__lead, name: Lead, what: "Icon chip, avatar or date in the 44 column" }
-    - { class: ds-row__title, name: Title, what: "One line, cut with an ellipsis" }
+    - { class: ds-row__title, name: Title, what: "Up to 2 lines (3 below 360 px), then an ellipsis" }
     - { class: ds-row__subtitle, name: Subtitle, what: "Muted second line" }
     - { class: ds-row__value, name: Value, what: "The figure at the end: an amount, a date, a count" }
     - { class: ds-row__chev, name: Chevron, what: "The row opens something" }

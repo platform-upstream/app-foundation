@@ -11,8 +11,9 @@ size, and browser zoom scales px anyway. Larger text is its own setting (`data-t
 
 ## Scale
 
-The steps are the sizes iOS uses for the same jobs (34 large title, 22 title, 17 body, 15 and 14
-secondary, 12 caption), so a web app reads like its neighbours on the phone. Each size has a
+The steps are the sizes iOS uses for the same jobs (34 large title, 22 title, 17 and 16 body, 14
+secondary, 12 caption), so a web app reads like its neighbours on the phone. `--ds-type-15` is a
+step only inside the module (calendar cells, a choice row's end), not one for pages. Each size has a
 fixed line height in whole pixels; the ratio shrinks as the size grows.
 
 | Size | Line height | Ratio | Token |
@@ -71,7 +72,8 @@ Type on a phone screen, measured on the real components (touch; a mouse tightens
 | Large title on a phone | 34 | `--ds-largetitle-size` (`--ds-type-34`) |
 | Page title on a desktop | 28 in a 56 px head | `--ds-largetitle-size-desk` (`--ds-type-28`) |
 | Hero figure, detail title | 22–34 | `--ds-type-22` and up |
-| Body, row titles, fields | 16 (15–17) | `--ds-type-16` |
+| Body, row titles, fields | 16 | `--ds-type-16` |
+| Bar titles, small heads, inline figures | 17 | `--ds-type-17` |
 | Section head | 16, semibold | `--ds-section-size`, `--ds-section-weight` |
 | Secondary text, labels, help | 14 | `--ds-type-14` |
 | Tab bar labels | 11–13 | `--ds-tab-label`, `--ds-tab-docked-label` |
@@ -100,7 +102,7 @@ A column of amounts in proportional and in tabular figures, with a mark at each 
   at all.
 - `LargeTitle` shrinks a long title to 80 % and then gives it its own line; the buttons keep
   their words.
-- Density comes from the grid and the width, not from smaller type: body 15–16, secondary text
+- Density comes from the grid and the width, not from smaller type: body 16, secondary text
   at least 14.
 
 ## Rules

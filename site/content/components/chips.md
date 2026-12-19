@@ -1,7 +1,8 @@
 ---
 title: Chips
 group: Selection
-summary: A row of pill buttons for filters that combine, a single choice among short values, a filter that opens a list sheet, or removable search words.
+summary: A row of pill buttons for filters, a single short choice or removable search words.
+blurb: Pill buttons that filter or choose.
 components: [ChipRow, Chip]
 classes: [.ds-chips, .ds-chips-wrap, .ds-chip]
 related: [components/search, components/segment, components/tabs, components/select, components/sheet, patterns/lists]

@@ -204,12 +204,12 @@ German search terms: Abschnitt, Überschrift, Titel, Kopf, Bereich, Anzahl.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `title` (required) | `ReactNode` |  |  |
-| `count` | `ReactNode` |  |  |
+| `title` (required) | `ReactNode` |  | The section's heading (an h2). |
+| `count` | `ReactNode` |  | A muted number after the title (how many rows follow). |
 | `info` | `ReactNode` |  | An InfoTip after the title. |
 | `action` | `ReactNode` |  | A TextAction or a small Segment at the end. |
 | `total` | `ReactNode` |  | A sum that ends on the amount edge of the rows below. |
-| `totalTone` | `'positive' \| 'negative'` |  |  |
+| `totalTone` | `'positive' \| 'negative'` |  | Colours `total`: positive green, negative red; default the text colour. |
 | `fold` | `{ open: boolean; onToggle: () => void; controls?: string }` |  | Folding: the title becomes the button; the app shows or hides the group. |
 | `large` | `boolean` |  | 22 instead of 16 (a page's main lists). |
 | `icon` | `IconLike` |  | A symbol before the title, as tall as its line (the head keeps its height). |
@@ -224,9 +224,9 @@ German search terms: Monat, Monatsüberschrift, Datum, Zeitraum, gruppieren.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `title` (required) | `ReactNode` |  |  |
-| `count` | `ReactNode` |  |  |
-| `side` | `ReactNode` |  |  |
+| `title` (required) | `ReactNode` |  | The period's name ("März 2026"), an h2. |
+| `count` | `ReactNode` |  | A muted number after the title (entries in the period). |
+| `side` | `ReactNode` |  | A muted figure at the end, in numeric digits (the period's sum). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### DayHead
@@ -235,8 +235,8 @@ German search terms: Tag, Tagesüberschrift, Datum, heute, gestern.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `title` (required) | `ReactNode` |  |  |
-| `sum` | `ReactNode` |  |  |
+| `title` (required) | `ReactNode` |  | The day's name ("Heute", "Mo, 3. März"), an h3. |
+| `sum` | `ReactNode` |  | A muted figure at the end, in numeric digits (the day's sum). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Changes

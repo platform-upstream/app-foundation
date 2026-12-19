@@ -1,6 +1,6 @@
 # Small charts
 
-> Spark draws a course without axes, Ticks a row of tiny bars, Progress a share of a whole; charts with axes stay the app's.
+> Small charts without axes: a course line, a row of tiny bars, a share of a whole.
 
 Source: https://platform-upstream.github.io/app-foundation/components/charts/
 
@@ -145,11 +145,11 @@ German search terms: Verlauf, Kurve, Linie, Diagramm, Trend, Entwicklung.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `values` (required) | `number[]` |  |  |
-| `area` | `boolean` | `false` |  |
-| `zero` | `boolean` | `false` |  |
-| `dot` | `boolean` | `true` |  |
-| `label` | `string` |  |  |
+| `values` (required) | `number[]` |  | The course, oldest first; fewer than two values render nothing. |
+| `area` | `boolean` | `false` | Fills the area under the line. |
+| `zero` | `boolean` | `false` | Takes 0 into the scale and draws a dashed zero line when the values cross it. |
+| `dot` | `boolean` | `true` | A dot on the last value (default true). |
+| `label` | `string` |  | Makes the line an image with this name; without it decorative (the value says it). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### Ticks
@@ -160,10 +160,10 @@ German search terms: Balken, Diagramm, Verlauf, Mini-Diagramm, Häufigkeit.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `values` (required) | `number[]` |  |  |
-| `tone` | `Tone` |  |  |
-| `tall` | `boolean` |  |  |
-| `picked` | `number \| null` |  |  |
+| `values` (required) | `number[]` |  | One bar per value, scaled to the largest; 0 or less is a zero mark. |
+| `tone` | `Tone` |  | The bars' colour (warning, negative, positive); default the chart series colour. |
+| `tall` | `boolean` |  | 30 high instead of 18. |
+| `picked` | `number \| null` |  | The index of the bar the value reads out (marked, the others muted); null or absent: none. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### Progress
@@ -172,12 +172,12 @@ German search terms: Fortschritt, Fortschrittsbalken, Anteil, Prozent, Budget, v
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `value` (required) | `number` |  |  |
-| `label` (required) | `string` |  |  |
-| `max` | `number` | `1` |  |
-| `tone` | `Tone` |  |  |
-| `thin` | `boolean` |  |  |
-| `text` | `ReactNode` |  |  |
+| `value` (required) | `number` |  | How far, from 0 to `max`; the bar clamps outside that range. |
+| `label` (required) | `string` |  | The progress bar's name for screen readers ("Budget Lebensmittel"). |
+| `max` | `number` | `1` | The full value (default 1: `value` is a fraction). |
+| `tone` | `Tone` |  | The bar's colour (warning, negative, positive); default the indicator colour. |
+| `thin` | `boolean` |  | 2 high instead of 6. |
+| `text` | `ReactNode` |  | A visible line above the bar ("CHF 320 von 500"). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Related

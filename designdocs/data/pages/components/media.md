@@ -183,14 +183,14 @@ German search terms: Bild, Kachel, Medien, Album, Buch, Film, Cover.
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `art` (required) | `ReactNode` |  | The picture (an <img>, a cover); `ratio` its shape (1 square, 16/9, 2/3 a poster). |
-| `title` (required) | `ReactNode` |  |  |
-| `subtitle` | `ReactNode` |  |  |
-| `ratio` | `number` |  |  |
+| `title` (required) | `ReactNode` |  | The title under the picture. |
+| `subtitle` | `ReactNode` |  | A muted line under the title (the artist, the year). |
+| `ratio` | `number` |  | The picture's width to height (default 1, square). |
 | `round` | `boolean` |  | A round picture (a person, an artist). |
 | `badge` | `ReactNode` |  | A small mark on the picture's corner (a count, "neu"): text, on its own surface. |
-| `href` | `string` |  |  |
-| `onClick` | `() => void` |  |  |
-| `link` | `TabsLink` |  |  |
+| `href` | `string` |  | Makes the tile a link to this URL. |
+| `onClick` | `() => void` |  | Makes the tile a button (or runs with the link). |
+| `link` | `TabsLink` |  | The app router's link component for `href`; default a plain <a>. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### Shelf
@@ -201,8 +201,8 @@ German search terms: Regal, Reihe, Karussell, Medien, wischen, seitlich.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` (required) | `string` |  |  |
-| `children` (required) | `ReactNode` |  | The content. |
+| `label` (required) | `string` |  | The list's name for screen readers (usually the section head's words). |
+| `children` (required) | `ReactNode` |  | The media tiles, one list item each. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### TileGrid
@@ -213,8 +213,8 @@ German search terms: Raster, Kacheln, Galerie, Medien, Bilder.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode` |  | The content. |
-| `label` | `string` |  |  |
+| `children` (required) | `ReactNode` |  | The media tiles, one list item each. |
+| `label` | `string` |  | The list's name for screen readers. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Changes

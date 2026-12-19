@@ -1,6 +1,7 @@
 ---
 title: First start
 summary: "The empty page a new person sees: the real page with one action that fills it, no tour, no sample data, a permission asked when its feature is first used."
+blurb: The empty page a new person sees.
 order: 6
 related: [patterns/onboarding, patterns/empty-states, components/empty-state]
 ---

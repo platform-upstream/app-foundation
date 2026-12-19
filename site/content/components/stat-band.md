@@ -1,7 +1,8 @@
 ---
 title: Stat band and figure
 group: Figures
-summary: StatBand sets a few key figures side by side under a page head; Figure is one figure with its period, value, change and course.
+summary: A few key figures side by side under a page head, each with period, value and change.
+blurb: A few key figures side by side.
 components: [StatBand, Figure]
 classes: [.ds-stats, .ds-stats--hero, .ds-stats--inline, .ds-stat, .ds-stat__label, .ds-stat__value, .ds-stat__delta, .ds-stat__context, .ds-stat__aside, .ds-figure, .ds-figure__head, .ds-figure__label]
 related: [components/amount, components/charts, components/hero, components/segment, components/skeleton]

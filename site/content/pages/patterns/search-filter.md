@@ -1,6 +1,7 @@
 ---
 title: Search and filter
 summary: A Search over the list and chips under it filter in place while the person types, the head counts the hits, nothing found names the query and resets it, and the query survives Back and a reload.
+blurb: Search and chips filter while typing.
 order: 13
 related: [components/search, components/chips, patterns/lists, patterns/empty-states, components/section-head]
 ---

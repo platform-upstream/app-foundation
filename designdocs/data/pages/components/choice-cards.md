@@ -1,6 +1,6 @@
 # Choice cards
 
-> A choice of one option shown as tiles with a picture or an icon (ChoiceCards), and one-tap tiles that enter a template at once (ActionTiles).
+> A choice of one option as tiles with a picture or icon, and one-tap template tiles.
 
 Source: https://platform-upstream.github.io/app-foundation/components/choice-cards/
 
@@ -167,13 +167,13 @@ German search terms: Auswahl, Karten, Kacheln, Option, Variante, wählen.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` (required) | `string` |  |  |
-| `options` (required) | `ChoiceCard<T>[]` |  |  |
-| `value` (required) | `T \| null` |  |  |
-| `allowEmpty` (required) | `true` |  |  |
-| `onChange` (required) | `(value: T \| null) => void` |  |  |
-| `columns` | `2 \| 3 \| 4` | `3` |  |
-| `ratio` | `number` |  |  |
+| `label` (required) | `string` |  | The radio group's name for screen readers ("Format"). |
+| `options` (required) | `ChoiceCard<T>[]` |  | The tiles: value, picture (`art`) or `icon`, label, an optional hint, disabled. |
+| `value` (required) | `T \| null` |  | The chosen tile's value; null while nothing is chosen. |
+| `allowEmpty` (required) | `true` |  | A second tap on the chosen tile clears the choice (value null): an optional answer. |
+| `onChange` (required) | `(value: T \| null) => void` |  | Called with the tapped tile's value, or null when the chosen tile is tapped again. |
+| `columns` | `2 \| 3 \| 4` | `3` | Tiles per row (default 3); ignored with `dense`. |
+| `ratio` | `number` |  | The picture's width to height (default 1, square; 16 / 9 for a wide preview). |
 | `dense` | `boolean` |  | Many small pictures, the word read out only (48 a tile). |
 | `compact` | `boolean` |  | Small tiles (64) with the word shown: four short choices ("2 Min", "1 Std") in a phone sheet; a hint there is 12 and may wrap. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
@@ -186,9 +186,9 @@ German search terms: Vorlagen, Kacheln, schnell, Abkürzung, Aktion.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` (required) | `string` |  |  |
-| `items` (required) | `ActionTile[]` |  |  |
-| `onSelect` (required) | `(id: string) => void` |  |  |
+| `label` (required) | `string` |  | The group's name for screen readers ("Vorlagen"). |
+| `items` (required) | `ActionTile[]` |  | The tiles: id, title, and optional numbers, icon, disabled. |
+| `onSelect` (required) | `(id: string) => void` |  | Called with the tile's id on a tap. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Changes

@@ -1,10 +1,11 @@
 // title: Form
-// description: A page that takes a new entry: labels on top, two short fields side by side in a FieldRow, the amount in a NumberField, the date with the device's picker; Save at the end of the form, on a phone in the bar above the keyboard.
+// description: A page that takes a new entry: labels on top, two short fields side by side in a FieldRow, the amount in a NumberField, the date in a DatePicker with quick picks; Save at the end of the form, on a phone in the bar above the keyboard.
 import { useState } from 'react';
 import { AppShell } from '@ds/AppShell';
 import { ActionBar, Button, ButtonRow, Field, FieldRow, Icon, NumberField, Select, TextArea, useBreakpoint } from '@ds/Design';
 import { HeadButton, LargeTitle, Logo, Sidebar, SidebarProfile, TabBar, TopBar, useLargeTitle } from '@ds/DesignShell';
 import { toast } from '@ds/toast';
+import { DatePicker } from '@ds/DesignForm';
 
 const NAV = [
   { id: 'start', label: 'Übersicht', icon: 'house' },
@@ -17,7 +18,7 @@ export default function Template() {
   const [current, setCurrent] = useState('rechnungen');
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState<number | null>(null);
-  const [due, setDue] = useState('2026-12-31');
+  const [due, setDue] = useState<string | null>('2026-12-31');
   const [account, setAccount] = useState('privat');
   const [tried, setTried] = useState(false);
   const { titleRef, collapsed } = useLargeTitle();
@@ -43,7 +44,7 @@ export default function Template() {
           <FieldRow>
             <NumberField label="Betrag" value={amount} onChange={setAmount} decimals={2} unit="CHF" invalidText="Bitte einen Betrag eingeben."
               error={tried && amount == null ? 'Bitte einen Betrag eingeben.' : undefined} />
-            <Field label="Fällig am" type="date" value={due} onChange={(e) => setDue(e.target.value)} />
+            <DatePicker label="Fällig am" value={due} onChange={setDue} />
           </FieldRow>
           <Select label="Konto" value={account} onChange={(e) => setAccount(e.target.value)}>
             <option value="privat">Privatkonto</option>

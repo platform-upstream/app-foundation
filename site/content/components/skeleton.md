@@ -2,6 +2,7 @@
 title: Skeleton
 group: Feedback
 summary: Grey shapes at the final size while content loads, so nothing moves when the data arrives.
+blurb: Grey shapes at the final size while loading.
 components: [Skeleton, SkeletonGroup]
 classes: [.ds-skel, .ds-skel-row]
 related: [patterns/loading, components/empty-state, components/stat-band, components/list]

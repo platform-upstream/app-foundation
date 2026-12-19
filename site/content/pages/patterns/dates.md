@@ -1,6 +1,7 @@
 ---
 title: Dates and periods
 summary: Dates entered with the phone's picker, periods chosen with a Segment and named by MonthHead, recent times relative and everything else written out in de-CH.
+blurb: Pickers, periods and dates in de-CH.
 order: 15
 related: [content/numbers, components/field, components/segment, components/section-head, patterns/money]
 ---

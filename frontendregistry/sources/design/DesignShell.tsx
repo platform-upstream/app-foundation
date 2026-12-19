@@ -99,6 +99,7 @@ export interface TopBarProps {
   actions?: ReactNode;
   /** Wide screens: tools in the band (period, currency, "as of"). */
   tools?: ReactNode;
+  /** The router's link component for Back with an href (default a plain <a>). */
   link?: LinkComponent;
   className?: string;
 }
@@ -210,13 +211,17 @@ export function TopBar({ title, collapsed = false, mode = 'large', titleFollows,
 }
 
 export interface LargeTitleProps {
+  /** The page title, the page's heading (h1 unless a HeadingLevel says otherwise). */
   title: ReactNode;
+  /** A muted number after the title (how many entries the page lists). */
   count?: ReactNode;
   /** The app logo (Logo) before the title; hidden on wide screens (the sidebar shows it). */
   logo?: ReactNode;
+  /** A muted line under the title (a period, a status). */
   subtitle?: ReactNode;
   /** A sentence or two that explain the page, under the title (16, a reading measure, 8 below it). */
   lead?: ReactNode;
+  /** Header buttons at the end of the title line (HeadButton, avatar). */
   actions?: ReactNode;
   /** Focus target after navigation. */
   headingId?: string;
@@ -424,6 +429,7 @@ export function usePageHeadState(): PageHeadState | null {
 export interface PageHeadProps extends LargeTitleProps {
   /** The band's title when it differs from the large title (a short form, plain text). */
   barTitle?: ReactNode;
+  /** Back with the previous page's name, shown in the top bar (see TopBar `back`). */
   back?: TopBarProps['back'];
 }
 
@@ -442,9 +448,14 @@ export function PageHead({ barTitle, back, ...title }: PageHeadProps) {
   return <LargeTitle ref={titleRef} {...title} />;
 }
 
+export type PageTopBarProps = Omit<TopBarProps, 'collapsed' | 'title'> & {
+  /** The band's title while no page has published its own (default empty). */
+  title?: ReactNode;
+};
+
 /** The shell's top bar for pages with a `PageHead`: title, back and `collapsed` come from the
  *  page; `title` and `back` given here are the fallback while no page has published. */
-export function PageTopBar({ title, back, mode, ...rest }: Omit<TopBarProps, 'collapsed' | 'title'> & { title?: ReactNode }) {
+export function PageTopBar({ title, back, mode, ...rest }: PageTopBarProps) {
   const head = usePageHeadState();
   const to = head?.back ?? back;
   const bp = useBreakpoint();
@@ -455,9 +466,18 @@ export function PageTopBar({ title, back, mode, ...rest }: Omit<TopBarProps, 'co
   return <TopBar {...rest} mode={mode ?? (shown != null ? 'bar' : 'large')} title={head?.title ?? title ?? ''} back={shown} collapsed={head?.collapsed ?? false} />;
 }
 
+export interface LogoProps {
+  /** The glyph: an <svg> with fill="currentColor", or an <img>. */
+  children: ReactNode;
+  /** The small size (28 instead of 36; --ds-logo-size-sm). */
+  small?: boolean;
+  /** The app's name, read out (role img); without it the mark is hidden from assistive tech. */
+  label?: string;
+}
+
 /** The app mark: a rounded square in the app colour (gradient to the partner) with a white glyph
  *  (an <svg> with fill="currentColor", or an <img>). */
-export function Logo({ children, small, label }: { children: ReactNode; small?: boolean; label?: string }) {
+export function Logo({ children, small, label }: LogoProps) {
   return (
     <span className={cx('ds-logo', small && 'ds-logo--sm')} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
       {children}
@@ -466,14 +486,21 @@ export function Logo({ children, small, label }: { children: ReactNode; small?: 
 }
 
 export interface HeadButtonProps {
+  /** The button's accessible name (it shows only the icon). */
   label: string;
+  /** The icon (a name from icons.ts or an element). */
   icon?: IconLike;
   /** Instead of an icon (an Avatar). */
   children?: ReactNode;
+  /** Called on a tap; with `href`, called as the link is followed. */
   onClick?: () => void;
+  /** Makes it a link to this address instead of a button. */
   href?: string;
+  /** A toggle's state (aria-pressed); buttons only. */
   pressed?: boolean;
+  /** A count on the icon (count, and its words for a screen reader). */
   badge?: { count: number; label: string };
+  /** The router's link component for the links here (default a plain <a>). */
   link?: LinkComponent;
 }
 
@@ -548,6 +575,7 @@ function useTokenTabbarStyle(el: RefObject<HTMLElement | null>, fixed?: TabBarSt
 export interface TabBarProps {
   /** The nav's accessible name. */
   label: string;
+  /** The tabs, in this order. */
   items: TabItem[];
   /** The id of the active tab; null (or an id no tab has) when a page under More is open: the More
    *  tab is then marked active (or say so with `more.active`). */
@@ -559,6 +587,7 @@ export interface TabBarProps {
   /** docked (opaque, full width, a mark over the active icon; the standard) or capsule (floating
    *  glass, kept for old apps). Without it the tokens decide (--ds-tabbar-style). */
   variant?: TabBarStyle;
+  /** The router's link component for the tabs (default a plain <a>). */
   link?: LinkComponent;
   className?: string;
 }
@@ -640,9 +669,13 @@ export interface MoreTile {
 }
 
 export interface MoreSheetProps {
+  /** Whether the sheet is shown (controlled). */
   open: boolean;
+  /** Called to close it: the close button, Escape, a tap on a tile. */
   onClose: () => void;
+  /** The sheet's title. */
   title: ReactNode;
+  /** The accessible name of the close button ("Schliessen"). */
   closeLabel: string;
   /** Destinations as tiles (4 per row, 3 below 360 px, or `columns`). */
   tiles: MoreTile[];
@@ -651,9 +684,11 @@ export interface MoreSheetProps {
   /** Under the tiles: app sections (people, areas, settings, a status line). */
   extra?: ReactNode;
   children?: ReactNode;
+  /** Tiles per row: 3 or 4 (default 4, 3 below 360 px). */
   columns?: 3 | 4;
   /** Opens in the large stop (default true). */
   tall?: boolean;
+  /** The router's link component for tiles with an href (default a plain <a>). */
   link?: LinkComponent;
 }
 
@@ -721,13 +756,17 @@ export interface SidebarSection {
 }
 
 export interface SidebarProps {
+  /** The nav's accessible name. */
   label: string;
+  /** The app's mark (Logo) and name on top. */
   brand: { logo?: ReactNode; name: ReactNode };
   /** A main action on top (scan, new). */
   primary?: ReactNode;
+  /** The entries in groups, in this order. */
   sections: SidebarSection[];
   /** At the bottom: status, profile. */
   foot?: ReactNode;
+  /** The router's link component for the entries (default a plain <a>). */
   link?: LinkComponent;
 }
 
@@ -756,12 +795,23 @@ export function Sidebar({ label, brand, primary, sections, foot, link }: Sidebar
   );
 }
 
+export interface SidebarProfileProps {
+  /** The person's name; also the initials when there is no photo. */
+  name: string;
+  /** URL of the person's photo (default the initials). */
+  photo?: string;
+  /** A short muted line under the name ("Profile and display"). */
+  detail?: ReactNode;
+  /** Called on a tap: opens the person's sheet. */
+  onClick: () => void;
+}
+
 /** The profile row at the bottom of the sidebar (Sidebar `foot`): photo or initials, the name and a
  *  short line; opens the person's sheet (profile, appearance). On a desktop every other
  *  destination is a sidebar entry, so there is no More button. */
 /** The account line at the foot of the sidebar: avatar, name and a detail line ("Profile and display").
     A top bar shows only the avatar; name and detail stay in the accessible name. */
-export function SidebarProfile({ name, photo, detail, onClick }: { name: string; photo?: string; detail?: ReactNode; onClick: () => void }) {
+export function SidebarProfile({ name, photo, detail, onClick }: SidebarProfileProps) {
   return (
     <button type="button" className="ds-sidebar__profile" onClick={onClick}>
       <Avatar name={name} photo={photo} />

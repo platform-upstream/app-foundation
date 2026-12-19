@@ -1,9 +1,12 @@
 // An example in a device: an <iframe> (/frame/?ex=…) at the device's real viewport inside a drawn
 // iPhone, iPad or MacBook (own renditions in CSS, no device images). The device is laid out at its
-// real size and scaled as a whole to the column and a maximum height; the box it sits in has the
-// device's aspect ratio from the first paint, so nothing shifts when it loads. The screen scrolls
-// inside, without visible scrollbars.
-import { useEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
+// real size and scaled as a whole; the box it sits in gets its size from CSS alone, so nothing shifts
+// when it loads. The screen scrolls inside, without visible scrollbars.
+// Two sizes: `fit` (the templates, the brand builder) scales the whole device to the column and a
+// height; `readable` (the example switch) never goes below a readable scale (CSS --dev-floor): a
+// device too tall for the height cap keeps its width and gets a shorter screen (its top part, the
+// page scrolls inside), one too wide for the stage is panned sideways (the caller shows the cue).
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 import { BASE } from './data';
 
 interface Spec { label: string; width: number; height: number; bar: number; body: readonly [number, number] }
@@ -24,8 +27,12 @@ export const DEVICE_ICON: Record<Device | 'fit', ReactElement> = {
   desktop: svg(<><rect x="4" y="4.5" width="16" height="11" rx="1.5" /><path d="M2 19.5h20" /></>),
 };
 
-/** `message`: posted to the frame on load and on every change (the brand builder's live brand). */
-export function DeviceFrame({ example, device, title, message }: { example: string; device: Device; title: string; message?: unknown }) {
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+/** `message`: posted to the frame on load and on every change (the brand builder's live brand).
+ *  `shell`: the example inside an app page (sidebar or tab bar, title), for the wide devices.
+ *  `onPan`: told whether the device is wider than its stage (panned sideways). */
+export function DeviceFrame({ example, device, title, message, size = 'fit', shell, onPan }: { example: string; device: Device; title: string; message?: unknown; size?: 'fit' | 'readable'; shell?: boolean; onPan?: (pans: boolean) => void }) {
   const spec: Spec = DEVICES[device];
   const [bw, bh] = spec.body;
   const box = useRef<HTMLDivElement>(null);
@@ -36,25 +43,48 @@ export function DeviceFrame({ example, device, title, message }: { example: stri
   latest.current = json;
   const post = () => { if (latest.current) frame.current?.contentWindow?.postMessage(JSON.parse(latest.current), location.origin); };
   useEffect(post, [json]);
-  const [scale, setScale] = useState(0);
-  useEffect(() => {
+  // The scale from the box's width; the part of the device cut off below (device px) from its height
+  const [fit, setFit] = useState({ scale: 0, crop: 0 });
+  const pans = useRef<boolean | null>(null);
+  const onPanRef = useRef(onPan);
+  onPanRef.current = onPan;
+  useIsoLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => setScale(el.clientWidth / bw));
+    const stage = el.parentElement;
+    const measure = () => {
+      const scale = el.clientWidth / bw;
+      const crop = size === 'readable' && scale ? Math.max(0, Math.round(bh - el.clientHeight / scale)) : 0;
+      setFit((f) => (Math.abs(f.scale - scale) < 1e-4 && f.crop === crop ? f : { scale, crop }));
+      if (size === 'readable' && stage) {
+        const p = stage.scrollWidth > stage.clientWidth + 1;
+        if (p !== pans.current) {
+          // A device wider than the stage starts at its left edge, where an app's page begins
+          if (p) stage.scrollLeft = 0;
+          pans.current = p;
+          onPanRef.current?.(p);
+        }
+      }
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
     ro.observe(el);
-    return () => ro.disconnect();
-  }, [bw]);
-  const style = { '--dw': bw, '--dh': bh } as CSSProperties;
+    if (stage) ro.observe(stage);
+    return () => { ro.disconnect(); if (pans.current) onPanRef.current?.(false); pans.current = null; };
+  }, [bw, bh, size]);
+  const { scale, crop } = fit;
+  const style = { '--dw': bw, '--dh': bh, '--crop': `${crop}px` } as CSSProperties;
+  const src = `${BASE}frame/?ex=${encodeURIComponent(example)}${shell ? '&shell=1' : ''}`;
   return (
-    <div className="docs-dev" data-device={device} style={style} ref={box}>
-      <div className="docs-dev__body" style={{ inlineSize: bw, blockSize: bh, transform: `scale(${scale})`, visibility: scale ? undefined : 'hidden' }}>
+    <div className="docs-dev" data-device={device} data-size={size} style={style} ref={box}>
+      <div className="docs-dev__body" style={{ inlineSize: bw, blockSize: bh - crop, transform: `scale(${scale})`, visibility: scale ? undefined : 'hidden' }}>
         {device === 'phone' && <><i className="docs-dev__key" data-key="action" /><i className="docs-dev__key" data-key="up" /><i className="docs-dev__key" data-key="down" /><i className="docs-dev__key" data-key="power" /></>}
         <div className="docs-dev__lid">
           <div className="docs-dev__screen">
             {spec.bar > 0 && <div className="docs-dev__bar" aria-hidden="true"><span>9:41</span><span className="docs-dev__batt" /></div>}
             {device === 'phone' && <span className="docs-dev__island" aria-hidden="true" />}
-            <iframe ref={frame} onLoad={() => { post(); setTimeout(post, 300); }} src={`${BASE}frame/?ex=${encodeURIComponent(example)}`} title={`${title} (${spec.label}, ${spec.width} px wide)`} loading="lazy"
-              width={spec.width} height={spec.height} />
+            <iframe ref={frame} onLoad={() => { post(); setTimeout(post, 300); }} src={src} title={`${title} (${spec.label}, ${spec.width} px wide)`} loading="lazy"
+              width={spec.width} height={spec.height - crop} />
           </div>
           {device !== 'phone' && <span className="docs-dev__cam" aria-hidden="true" />}
         </div>

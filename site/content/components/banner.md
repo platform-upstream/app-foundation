@@ -2,6 +2,7 @@
 title: Banner
 group: Feedback
 summary: A standing notice in the page about a state that lasts, with an icon by tone and an optional action.
+blurb: A standing notice about a lasting state.
 components: [Banner]
 classes: [.ds-banner]
 related: [components/toast, components/empty-state, components/info-tip, components/status]

@@ -1,6 +1,6 @@
 # ContextMenu
 
-> A menu of actions for one entry at a ⋯ button, optionally also on long press and right click of the entry.
+> A menu of actions for one entry, opened from a ⋯ button, long press or right click.
 
 Source: https://platform-upstream.github.io/app-foundation/components/context-menu/
 

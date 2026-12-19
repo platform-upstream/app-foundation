@@ -1,6 +1,6 @@
 # Switch button
 
-> A button that turns one thing on or off, with a small switch at its end and role="switch", for layers and modes on a stage or in a tool row.
+> A button with a small switch that turns a layer or mode on or off.
 
 Source: https://platform-upstream.github.io/app-foundation/components/switch-button/
 

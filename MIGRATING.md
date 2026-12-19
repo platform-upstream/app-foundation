@@ -1,3 +1,25 @@
+# Migrating to v1.42.0
+
+## Sheet exit, docs of every prop, small look fixes
+
+Nothing to do in the apps; run `go tool frontend-registry sync` after the pin bump.
+
+- `sheet`: a sheet leaves the way it came. `hide()` sets `data-closing` on the dialog and closes it
+  when the exit animation ends (at most 400 ms; at once without an animation or with reduced
+  motion); the sheet is inert meanwhile, and showing it again during the exit keeps it open.
+  `design` animates `dialog.ds-sheet[data-closing]` (slide down, backdrop fades,
+  `--ds-duration-spatial`, `--ds-ease-exit`). A test that expects the dialog closed right after
+  `hide()` waits for `close` instead.
+- Props docs: every prop is documented; inline prop types are exported as named `…Props` types (no
+  renames, no behaviour change).
+- `Button` and `ButtonLink` with an icon and words get `ds-btn--lead`: the icon sits 4 px closer
+  to the edge than the words' side (16 | 20).
+- `Row`: a `value` of words ("Heute", "verbunden") takes the text face (`data-words`), not the
+  brand's numeric one; figures and elements keep the numeric face.
+- The sheet head's close button sits 16 px from the sheet edge (was 8; the title stays at 20).
+- Docs and agent rules: dates take `DatePicker` (or `DateField`), not `<Field type="date">`; the
+  Form template does.
+
 # Migrating to v1.41.0
 
 ## Contrast and token fixes from the colour page review

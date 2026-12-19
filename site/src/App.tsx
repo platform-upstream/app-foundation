@@ -1,7 +1,8 @@
 // The site frame: a header (menu, search, brand, theme), the navigation (a sidebar from 900 with
 // one expandable block per section, a sheet on a phone with the sections as a strip of chips) and
 // the page. Built from the module's components and tokens (site.css reads --ds-* only).
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useScrollEdges } from '@ds/scroll-edges';
 import { Icon, Search, Segment, Sheet, Toasts } from '@ds/Design';
 import { createShortcutHandler, isApplePlatform } from '@ds/shortcuts';
 import { configureToasts } from '@ds/toast';
@@ -21,6 +22,9 @@ configureToasts({ undoLabel: 'Rückgängig' });
 
 const REPO = 'https://github.com/platform-upstream/app-foundation';
 type NavSection = { id: string; title: string; pages: { slug: string; title: string; group: string | null; badge: string | null }[] };
+
+/** A section's pages without its own overview page (that one is the section's intro). */
+const pageCount = (section: NavSection) => section.pages.filter((p) => p.slug !== `${section.id}/overview`).length;
 
 function PageList({ section, current, onPick }: { section: NavSection; current: string; onPick?: () => void }) {
   const groups = section.id === 'components' ? nav.groups.filter((g) => section.pages.some((p) => p.group === g)) : [null];
@@ -70,7 +74,7 @@ function SideNav({ current }: { current: string }) {
               {!single && (
                 <button type="button" className="docs-nav__toggle" aria-expanded={isOpen} aria-controls={`nav-${section.id}`} onClick={toggle}>
                   <span className="docs-sr">{section.title}: {isOpen ? 'hide pages' : 'show pages'}</span>
-                  <span className="docs-nav__count" aria-hidden="true">{section.pages.length}</span>
+                  <span className="docs-nav__count" aria-hidden="true">{pageCount(section)}</span>
                   <Icon name="chevR" className="docs-nav__chev" />
                 </button>
               )}
@@ -124,22 +128,32 @@ function MenuSheet({ open, onClose, current, onSearch, brand, setBrand, theme, s
   const [dir, setDir] = useState<'next' | 'prev' | null>(null);
   useEffect(() => { if (open) { setShown(here ?? 'getting-started'); setDir(null); } }, [open, here]);
   const section = sections.find((s) => s.id === shown) ?? sections[0]!;
-  const pick = (id: string) => {
+  const strip = useRef<HTMLDivElement>(null);
+  const look = useRef<HTMLDivElement>(null);
+  useScrollEdges(strip);
+  const pick = (id: string, chip?: HTMLElement) => {
     const a = sections.findIndex((s) => s.id === shown), b = sections.findIndex((s) => s.id === id);
     setDir(b >= a ? 'next' : 'prev');
     setShown(id);
+    // The chosen chip comes into the middle of the strip, so its neighbours stay in reach
+    chip?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  // Light and dark change with the same circle as the header's toggle, from the segment
+  const changeTheme = (t: Theme) => {
+    const r = look.current?.querySelector('.ds-segment')?.getBoundingClientRect();
+    revealChange(r ? { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 } : null, () => setTheme(t));
   };
   return (
     <Sheet open={open} onClose={onClose} title="Menu" closeLabel="Close" tall className="docs-menu-sheet" foot={
-      <div className="docs-menu-look" role="group" aria-label="Brand and appearance">
+      <div className="docs-menu-look" role="group" aria-label="Brand and appearance" ref={look}>
         <BrandSwitch brand={brand} onChange={setBrand} />
-        <Segment label="Appearance" value={theme} onChange={setTheme} options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />
+        <Segment label="Appearance" value={theme} onChange={changeTheme} options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />
       </div>
     }>
       <button type="button" className="docs-menu-search" onClick={() => { onClose(); onSearch(); }}><Icon name="search" /><span>Search pages, tokens and icons</span></button>
-      <div className="docs-menu-sections edge-fade" role="group" aria-label="Sections">
+      <div className="docs-menu-sections edge-fade" role="group" aria-label="Sections" ref={strip}>
         {sections.map((s) => (
-          <button key={s.id} type="button" className="docs-menu-chip" aria-pressed={shown === s.id} onClick={() => pick(s.id)} data-here={here === s.id ? '' : undefined}>
+          <button key={s.id} type="button" className="docs-menu-chip" aria-pressed={shown === s.id} onClick={(e) => pick(s.id, e.currentTarget)} data-here={here === s.id ? '' : undefined}>
             <SectionChip id={s.id} /><span>{s.title}</span>
           </button>
         ))}
@@ -149,7 +163,7 @@ function MenuSheet({ open, onClose, current, onSearch, brand, setBrand, theme, s
           <SectionChip id={section.id} size="md" />
           <span className="docs-menu-overview__text">
             <span className="docs-menu-overview__title">{section.title}</span>
-            <span className="docs-menu-overview__sub">{section.pages.length === 1 ? 'One page' : `Overview · ${section.pages.length} pages`}</span>
+            <span className="docs-menu-overview__sub">{section.pages.length === 1 ? 'One page' : `Overview · ${pageCount(section)} pages`}</span>
           </span>
           <Icon name="chevR" className="docs-menu-overview__chev" />
         </Link>

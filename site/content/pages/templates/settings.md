@@ -1,6 +1,7 @@
 ---
 title: Settings
 summary: "A settings page in the shell: groups in a fixed order, changes that take effect at once, the destructive action alone at the end and asked first."
+blurb: Groups of settings that apply at once.
 order: 5
 related: [patterns/settings, components/settings, patterns/confirm]
 ---

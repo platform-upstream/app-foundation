@@ -1,7 +1,8 @@
 ---
 title: List
 group: Lists
-summary: A Group is one calm box of rows; a Row is an entry with a lead, title, subtitle and value that opens, checks, toggles or chooses.
+summary: Rows in a calm box, each with lead, title and value, that open, check, toggle or choose.
+blurb: A calm box of rows.
 components: [Group, Row]
 classes: [.ds-group, .ds-row, .ds-row__lead, .ds-row__body, .ds-row__end, .ds-row-after, .ds-swipe__acts]
 related: [components/section-head, components/key-value, components/table, components/amount, components/icon-chip, patterns/lists]

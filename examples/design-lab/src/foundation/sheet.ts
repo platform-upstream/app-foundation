@@ -90,6 +90,8 @@ function quietFocus(el: HTMLElement): void {
   document.addEventListener('keydown', end, true);
 }
 const shown = new WeakMap<HTMLDialogElement, () => void>();
+/** A sheet sliding out (hide ran, the exit animation plays): calling this keeps it open. */
+const reopen = new WeakMap<HTMLDialogElement, () => void>();
 
 /** The sheets opened with showSheet, oldest first; the last one is on top. */
 export function openSheets(): readonly HTMLDialogElement[] {
@@ -107,7 +109,11 @@ export function openSheets(): readonly HTMLDialogElement[] {
  */
 export function showSheet(dialog: HTMLDialogElement, options: SheetOptions = {}): () => void {
   const existing = shown.get(dialog);
-  if (existing) return existing;
+  if (existing) {
+    // Shown again while it slides out: it stays (the exit stops, the entry plays again)
+    reopen.get(dialog)?.();
+    return existing;
+  }
 
   const active = document.activeElement;
   const opener = options.returnFocus ?? (active instanceof HTMLElement && active !== document.body ? active : null);
@@ -179,11 +185,37 @@ export function showSheet(dialog: HTMLDialogElement, options: SheetOptions = {})
       opener.focus({ preventScroll: true });
     }
   }
+  let leaving = false;
   function hide() {
-    if (done) return;
+    if (done || leaving) return;
     hiding = true;
-    if (dialog.open) dialog.close();
-    cleanup();
+    // The sheet leaves the way it came: `data-closing` starts the exit animation of the app's CSS
+    // (components.css: ds-sheet-out); the dialog closes when it ends. Without an animation (reduced
+    // motion, no CSS for it) it closes at once; a stalled one closes after 400 ms.
+    const finish = () => {
+      if (done) return;
+      dialog.removeAttribute('data-closing');
+      if (dialog.open) dialog.close();
+      cleanup();
+    };
+    if (!dialog.open || typeof dialog.getAnimations !== 'function') { finish(); return; }
+    leaving = true;
+    dialog.setAttribute('data-closing', '');
+    const running = dialog.getAnimations({ subtree: false }).filter((a) => a.playState === 'running');
+    if (!running.length) { leaving = false; finish(); return; }
+    // Nothing reacts to the sheet while it slides out
+    dialog.inert = true;
+    let cancelled = false;
+    const stall = setTimeout(done2, 400);
+    function done2() {
+      if (cancelled) return;
+      clearTimeout(stall); reopen.delete(dialog); dialog.inert = false; leaving = false; finish();
+    }
+    reopen.set(dialog, () => {
+      cancelled = true; clearTimeout(stall); reopen.delete(dialog);
+      dialog.removeAttribute('data-closing'); dialog.inert = false; leaving = false; hiding = false;
+    });
+    void Promise.allSettled(running.map((a) => a.finished)).then(done2);
   }
   shown.set(dialog, hide);
   return hide;

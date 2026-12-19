@@ -1,7 +1,8 @@
 ---
 title: Choice cards
 group: Selection
-summary: A choice of one option shown as tiles with a picture or an icon (ChoiceCards), and one-tap tiles that enter a template at once (ActionTiles).
+summary: A choice of one option as tiles with a picture or icon, and one-tap template tiles.
+blurb: A choice of one, as tiles with a picture.
 components: [ChoiceCards, ActionTiles]
 classes: [.ds-choices, .ds-choice, .ds-actiontiles, .ds-actiontile]
 related: [components/segment, components/chips, components/select, components/button, patterns/forms]

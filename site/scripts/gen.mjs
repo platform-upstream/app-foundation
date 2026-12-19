@@ -37,7 +37,7 @@ const escapeHtml = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace
 export function codePieces(text) {
   if (text.length <= 28) return `<span class="docs-nw">${escapeHtml(text)}</span>`;
   return text.split(/( +)/).map((word) => (/^ +$/.test(word) || !word ? word
-    : word.split(word.length > 28 ? /(?<=[/,|>.=-])(?=[A-Za-z_<{@"'])|(?<=[a-z])(?=<[A-Z])/ : /(?<=[/,|>])(?=[A-Za-z_<{@."'])/).map((part) => `<span class="docs-nw">${escapeHtml(part)}</span>`).join('<wbr>'))).join('');
+    : word.split(word.length > 28 ? /(?<=[/,|>.=-])(?=[A-Za-z_<{@"'])|(?<=[a-z])(?=<[A-Z])/ : /(?<=[/,|>])(?=[A-Za-z_<{@."'])/).map((part) => `<span class="${part.length > 28 ? 'docs-any' : 'docs-nw'}">${escapeHtml(part)}</span>`).join('<wbr>'))).join('');
 }
 
 
@@ -109,7 +109,9 @@ const bySlug = new Map(pages.map((p) => [p.slug, p]));
 const documented = new Map();
 const ruleIds = new Map();
 for (const p of pages) {
-  for (const k of ['title', 'summary']) if (!p.data[k]) problems.push(`${rel(p.file)}: front matter "${k}" missing`);
+  for (const k of ['title', 'summary', 'blurb']) if (!p.data[k]) problems.push(`${rel(p.file)}: front matter "${k}" missing`);
+  // The blurb is the one line of the page's card in the overviews: it must fit whole
+  if (p.data.blurb && String(p.data.blurb).length > 48) problems.push(`${rel(p.file)}: blurb over 48 characters (the card shows it whole)`);
   if (p.section === 'components') {
     if (!COMPONENT_GROUPS.includes(p.data.group)) problems.push(`${rel(p.file)}: group "${p.data.group}" is not one of ${COMPONENT_GROUPS.join(', ')}`);
     for (const c of p.data.components ?? []) {
@@ -469,7 +471,7 @@ const sitePages = ordered.map((p) => {
   const changes = pageChanges(p);
   if (changes.length) toc.push({ id: 'changes', title: 'Changes' });
   return {
-    slug: p.slug, section: p.section, title: p.data.title, summary: p.data.summary, group: p.data.group ?? null,
+    slug: p.slug, section: p.section, title: p.data.title, summary: p.data.summary, blurb: p.data.blurb, group: p.data.group ?? null,
     components: comps, classes: p.data.classes ?? [], related: (p.data.related ?? []).map((r) => ({ slug: r, title: bySlug.get(r)?.data.title ?? r })),
     importCode: comps.length ? importLine(comps) : null, importHtml: comps.length ? highlight(importLine(comps), 'tsx') : null,
     html, toc, pairs, rules: rulesOf(p.body), status: pageStatus(p), aliases: p.data.aliases ?? [],
@@ -590,7 +592,7 @@ for (const p of sitePages) {
   const neighbours = { prev: sitePages[i - 1] ? { slug: sitePages[i - 1].slug, title: sitePages[i - 1].title } : null, next: sitePages[i + 1] ? { slug: sitePages[i + 1].slug, title: sitePages[i + 1].title } : null };
   writeFileSync(join(gen, 'pages', `${p.slug.replace(/\//g, '__')}.json`), scrub(JSON.stringify({ ...p, exampleData: ex, props: pp, widgets, ...neighbours })));
 }
-writeJson('nav.json', { nav, sections: SECTIONS, groups: COMPONENT_GROUPS, pages: sitePages.map((p) => ({ slug: p.slug, title: p.title, summary: p.summary, section: p.section, group: p.group, components: p.components })) });
+writeJson('nav.json', { nav, sections: SECTIONS, groups: COMPONENT_GROUPS, pages: sitePages.map((p) => ({ slug: p.slug, title: p.title, summary: p.summary, blurb: p.blurb, section: p.section, group: p.group, components: p.components })) });
 writeJson('tokens.json', { ...tokens, brands: BRANDS, visuals });
 writeJson('icons.json', byCategory(icons, join(content, 'icon-categories.yaml')));
 writeJson('mcp.json', mcpData());

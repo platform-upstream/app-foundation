@@ -21,7 +21,7 @@ The app imports everything from `./foundation/Design.js` (shell parts from
 ## 2. Build
 
 - Components first: never a raw `<input>`, `<select>`, `<dialog>`, `<table>`, own tabs, sheets or
-  spinners. Amounts and numbers: `NumberField`; dates: `<Field type="date">`; fields side by
+  spinners. Amounts and numbers: `NumberField`; dates: `DatePicker` (never `<Field type="date">`); fields side by
   side: `FieldRow`.
 - Look values only as tokens (`var(--ds-*)`); raw colours only in `src/brand.css`.
 - One filled (primary) button per region; on a desktop no full-width buttons.

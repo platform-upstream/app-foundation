@@ -140,10 +140,10 @@ German search terms: Hinweis, Meldung, Warnung, Fehler, Info, Mitteilung, Störu
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` (required) | `ReactNode` |  | The content. |
-| `tone` | `'neutral' \| 'accent' \| 'warning' \| 'negative' \| 'positive'` | `'neutral'` |  |
-| `icon` | `IconLike` |  |  |
-| `action` | `ReactNode` |  |  |
+| `children` (required) | `ReactNode` |  | The notice, a sentence or two. |
+| `tone` | `'neutral' \| 'accent' \| 'warning' \| 'negative' \| 'positive'` | `'neutral'` | The colour and role: negative is an alert (role alert), the others a status (default neutral). |
+| `icon` | `IconLike` |  | The icon; default alert for negative and warning, check for positive, info otherwise. |
+| `action` | `ReactNode` |  | One control at the end (a TextAction: retry, open). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Changes

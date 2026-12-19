@@ -12,7 +12,7 @@ export interface ExampleData { id: string; file: string; code: string; title: st
 export interface PairHalf { kind: 'do' | 'dont'; example: string | null; html: string }
 export interface Rule { id: string; level: 'MUST' | 'SHOULD' | 'NEVER'; text: string }
 export interface PageData {
-  slug: string; section: string; title: string; summary: string; group: string | null;
+  slug: string; section: string; title: string; summary: string; blurb: string; group: string | null;
   components: string[]; classes: string[]; related: { slug: string; title: string }[];
   importCode: string | null; importHtml: string | null; html: string; toc: { id: string; title: string }[];
   pairs: { do: PairHalf | null; dont: PairHalf | null }[]; rules: Rule[]; examples: string[];
@@ -28,7 +28,7 @@ export interface AnatomyData {
 }
 export interface PageStatus { status: 'stable' | 'beta' | 'deprecated'; since: string; changed: string; replacement: string | null; new: boolean; a11y: { reviewed: string; scope: string } | null }
 export interface SiteVersion { release: string; describe: string; commit: string; short: string; date: string }
-export interface NavPage { slug: string; title: string; summary: string; section: string; group: string | null; components: string[] }
+export interface NavPage { slug: string; title: string; summary: string; blurb: string; section: string; group: string | null; components: string[] }
 export interface TokenEntry {
   name: string; path: string[]; level: number; type: string | null; description: string; raw: string;
   light: string | null; dark: string | null;

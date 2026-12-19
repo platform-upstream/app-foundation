@@ -1,7 +1,8 @@
 ---
 title: Status, stamp and badge
 group: Marks
-summary: Status shows a state in its colour with words, Stamp a framed mark or tag, Badge a count on an icon.
+summary: Shows a state in its colour with words, a framed mark, or a count on an icon.
+blurb: A state in its colour, with words.
 components: [Status, Stamp, Badge]
 classes: [.ds-status, .ds-status--pill, .ds-stamp, .ds-badge, .ds-badge--accent, .ds-badge--neutral]
 related: [components/list, components/hero, components/icon-chip, components/banner, foundations/colour]
