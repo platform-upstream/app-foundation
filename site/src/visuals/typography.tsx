@@ -55,7 +55,7 @@ const FLOOR = [
 
 export function TypeFloor() {
   return (
-    <Fig take="14 px is the smallest size for words a person has to read. 12 is kept for a tab label under its icon and a count in a badge, where the icon or the number carries the meaning.">
+    <Fig take="14 px is the smallest size for words a person has to read. Only the module's marks go below it: 11 to 13 for a tab label under its icon, 12 for a count in a badge or a date lead's month, where the icon, the number or the place carries the meaning.">
       <ul className="docs-vfloor">
         {FLOOR.map((f) => (
           <li key={f.size} data-ok={f.ok ? '' : undefined}>

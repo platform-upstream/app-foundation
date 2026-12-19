@@ -24,11 +24,12 @@ import { extractProps } from './lib/props.mjs';
 import { readTokens, buildIndex, buildDtcg, BRANDS } from './lib/tokens.mjs';
 import { byCategory, readIcons } from './lib/icons.mjs';
 import { buildVisuals } from './lib/visuals.mjs';
-import { parseFrontMatter, loadPages, loadExamples, screensOf, rulesOf, pairsOf, examplesOf, widgetsOf, SECTIONS, COMPONENT_GROUPS } from './lib/content.mjs';
+import { parseFrontMatter, loadPages, loadExamples, screensOf, rulesOf, pairsOf, pairHalves, examplesOf, widgetsOf, SECTIONS, COMPONENT_GROUPS } from './lib/content.mjs';
 import { widgetMarkdown } from './lib/widgets.mjs';
 import { agentsSnippet, llmsTxt } from './lib/agents.mjs';
 import { mcpData } from './lib/mcp-clients.mjs';
 import { readRules, tokensOfClass } from './lib/anatomy.mjs';
+import { renderExamples, visibleHtml, classesOf } from './lib/render.mjs';
 import { readChangelog, changelogMarkdown, changesOf, lastChanged, firstNamed, compareVersions } from './lib/changelog.mjs';
 
 const escapeHtml = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -119,6 +120,7 @@ for (const p of pages) {
   }
   for (const e of [...examplesOf(p.body), ...screensOf(p.body)]) if (!examples[e]) problems.push(`${rel(p.file)}: example ${e} not found (content/examples/${e}.tsx)`);
   for (const pair of pairsOf(p.body)) if (pair.example && !examples[pair.example]) problems.push(`${rel(p.file)}: example ${pair.example} not found`);
+  if (p.data.thumb && !examplesOf(p.body).includes(p.data.thumb)) problems.push(`${rel(p.file)}: thumb ${p.data.thumb} is not an example on the page`);
   for (const r of rulesOf(p.body)) {
     if (ruleIds.has(r.id)) problems.push(`${rel(p.file)}: rule id ${r.id} also on ${ruleIds.get(r.id)}`);
     ruleIds.set(r.id, p.slug);
@@ -155,7 +157,7 @@ function anatomyOf(slug) {
   // Long values (a spring's linear(), a shadow list) end at a comma or space, never inside a number
   const cut = (v) => { if (!v || v.length <= 64) return v ?? null; const at = Math.max(v.lastIndexOf(',', 60), v.lastIndexOf(' ', 60)); return `${v.slice(0, at > 20 ? at : 60).replace(/[,\s]+$/, '')} …`; };
   const val = (name) => { const t = tokenByName.get(name); return t ? { light: cut(t.light), dark: cut(t.dark) } : { light: null, dark: null }; };
-  const parts = (a.parts ?? []).map((p, i) => ({ n: i + 1, name: p.name, class: p.class, what: p.what ?? '', tokens: tokensOfClass(cssRules, p.class).map((x) => ({ ...x, ...val(x.token) })) }));
+  const parts = (a.parts ?? []).map((p, i) => ({ n: i + 1, name: p.name, class: p.class, text: !!p.text, what: p.what ?? '', tokens: tokensOfClass(cssRules, p.class).filter((x) => !p.props || p.props.includes(x.prop)).map((x) => ({ ...x, ...val(x.token) })) }));
   const own = tokens.index.filter((t) => (a.tokens ?? []).some((pre) => t.name.startsWith(pre))).map((t) => ({ token: t.name, description: t.description ?? '', light: cut(t.light), dark: cut(t.dark) }));
   return { example: a.example, parts, tokens: own };
 }
@@ -165,6 +167,32 @@ for (const [slug, a] of Object.entries(anatomyList)) {
   if (!examples[a.example] || !examplesOf(page.body).includes(a.example)) problems.push(`content/anatomy.yaml: ${slug}: example ${a.example} is not on the page`);
   for (const p of a.parts ?? []) if (p.class !== 'ds-i' && !tokensOfClass(cssRules, p.class).length && !cssRules.some((r) => r.selectors.some((s) => s.includes(`.${p.class}`)))) problems.push(`content/anatomy.yaml: ${slug}: no rule for .${p.class} in components.css`);
   for (const pre of a.tokens ?? []) if (!tokens.index.some((t) => t.name.startsWith(pre))) problems.push(`content/anatomy.yaml: ${slug}: no token starts with ${pre}`);
+}
+// What the examples show, rendered: a don't must look different from its do (a closed sheet shows
+// nothing, so it does not count unless the example stands open: `layout: open`), and
+// every anatomy part must be in its example
+{
+  const pairList = pages.flatMap((p) => pairHalves(p.body).map((x) => ({ file: rel(p.file), ...x }))).filter((x) => examples[x.do] && examples[x.dont]);
+  const anatomyIds = Object.values(anatomyList).map((a) => a.example).filter((id) => examples[id]);
+  const html = await renderExamples(site, [...new Set([...pairList.flatMap((x) => [x.do, x.dont]), ...anatomyIds])]);
+  const shown = (id) => (examples[id].layout === 'open' ? html[id] : visibleHtml(html[id]));
+  for (const [id, h] of Object.entries(html)) if (h instanceof Error) problems.push(`content/examples/${id}.tsx: does not render on the server: ${h.message.split('\n')[0]}`);
+  for (const x of pairList) {
+    if (html[x.do] instanceof Error || html[x.dont] instanceof Error) continue;
+    if (shown(x.do) === shown(x.dont)) problems.push(`${x.file}: do ${x.do} and don't ${x.dont} look the same (the same HTML on the stage); show what goes wrong`);
+  }
+  for (const [slug, a] of Object.entries(anatomyList)) {
+    const h = html[a.example];
+    if (typeof h !== 'string') continue;
+    const classes = classesOf(h);
+    for (const p of a.parts ?? []) if (!classes.has(p.class)) problems.push(`content/anatomy.yaml: ${slug}: part .${p.class} is not in example ${a.example}`);
+  }
+}
+// An example that reads the clock while rendering makes the prerendered HTML change daily and
+// differ from the browser's first render (a hydration mismatch): the date goes in an effect
+for (const [id, e] of Object.entries(examples)) {
+  const src = readFileSync(join(content, e.file), 'utf8');
+  if (/new Date\(\)|Date\.now\(\)/.test(src) && !/useEffect\(/.test(src)) problems.push(`content/examples/${id}.tsx: reads today's date while rendering; set it in useEffect (render a fixed date on the server)`);
 }
 const STATUSES = ['stable', 'beta', 'deprecated'];
 for (const [c, v] of Object.entries(statusList)) {
@@ -449,7 +477,8 @@ const sitePages = ordered.map((p) => {
     anatomy: anatomyOf(p.slug),
     playground: playground.pages?.[p.slug] ? { ...playground.pages[p.slug], types: playground.types ?? {} } : null,
     changes: changes.map((r) => ({ version: r.version, items: r.items.map((it) => ({ html: noteHtml(it.text), children: it.children.map(noteHtml) })) })),
-    examples: [...examplesOf(p.body), ...screensOf(p.body), ...pairsOf(p.body).map((x) => x.example).filter(Boolean)],
+    // The first is the page's preview in the overviews: front matter `thumb` picks another than the first
+    examples: [...new Set([...(p.data.thumb ? [p.data.thumb] : []), ...examplesOf(p.body), ...screensOf(p.body), ...pairsOf(p.body).map((x) => x.example).filter(Boolean)])],
   };
 });
 
@@ -513,6 +542,12 @@ for (const p of pages) put(`${dd}/pages/${p.slug}.md`, pageMarkdown(p));
 for (const sk of skills) put(`${dd}/skills/${sk.name}/SKILL.md`, sk.text);
 put(`${dd}/llms.txt`, llmsTxt({ SITE_URL, pages: ordered, sections: SECTIONS, components, skills: skills.map((sk) => ({ name: sk.name, description: sk.data.description })) }));
 put('frontendregistry/sources/design/AGENTS.design.md', agentsSnippet({ SITE_URL, pages: ordered, coreRules, icons }));
+
+// Props without a description (an inline-typed prop has no doc comment): a warning, not a failure
+if (check) {
+  const bare = components.flatMap((c) => c.props.filter((p) => !p.description).map((p) => `${c.name}.${p.name}`));
+  if (bare.length) console.warn(`gen --check: warning: ${bare.length} of ${components.reduce((n, c) => n + c.props.length, 0)} props have no description (a /** comment */ on the prop in the module), e.g.\n  ${bare.slice(0, 20).join(', ')}${bare.length > 20 ? ' …' : ''}`);
+}
 
 if (problems.length) {
   console.error(`gen: ${problems.length} problem(s) in the content:\n  ${problems.join('\n  ')}`);

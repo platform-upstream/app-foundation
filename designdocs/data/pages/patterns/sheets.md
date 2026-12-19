@@ -8,7 +8,7 @@ A sheet holds a short task that belongs to the page under it: a new entry, a cho
 details that need no page of their own. It is the `sheet` module's `<dialog>`: focus moves in,
 the page behind is inert, Escape and a tap outside close it, and on touch it can be dragged down.
 
-**Example: A sheet with one main action.** The × in the head cancels; the foot holds one full-width main action on a phone.
+**Example: A sheet with one main action.** The × in the head cancels; the foot holds one full-width main action on a phone. Shown open in place here; the button opens it over the page.
 
 ```tsx
 import { useState } from 'react';
@@ -30,6 +30,7 @@ export default function Example() {
         onClose={() => setOpen(false)}
         title="Neues Projekt"
         closeLabel="Schliessen"
+        keepMounted
         foot={<Button variant="primary" block disabled={!name.trim()} onClick={save}>Anlegen</Button>}
       >
         <Field label="Name" value={name} onChange={(e) => setName(e.target.value)} placeholder="z. B. Projekt Nord" />

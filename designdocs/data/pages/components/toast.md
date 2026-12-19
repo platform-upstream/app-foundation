@@ -14,6 +14,23 @@ A toast reports what just happened ("Gespeichert", "Gelöscht") and goes by itse
 `toast()` from `./foundation/toast.js` wherever the action ends, also outside React; `Toasts`
 renders the toast module's region in the module's look, mounted once.
 
+**Example: Toasts on screen.** A plain report, one with a second line and an action, an error (role alert, stays longer). Drawn in place here, so the code below is only that picture; in an app they float at the bottom above the nav and come from toast() calls, as in the next example.
+
+```tsx
+// A picture of what <Toasts> renders, for this page only: an app never writes this markup, it
+// calls toast('Gespeichert') and toast('Entwurf gelöscht', { undo }) and mounts <Toasts> once.
+export default function Example() {
+  return (
+    <div className="ds-stack" inert>
+      <div className="ds-toast" data-tone="info"><span>Gespeichert</span></div>
+      <div className="ds-toast" data-tone="success"><span>Rechnung gesendet</span><small>An Anna Muster</small></div>
+      <div className="ds-toast" data-tone="info"><span>Entwurf gelöscht</span><button type="button">Rückgängig</button></div>
+      <div className="ds-toast" data-tone="error" data-role="alert"><span>Konnte nicht laden</span><small>Der Server antwortet nicht.</small></div>
+    </div>
+  );
+}
+```
+
 **Example: toast() after an action.** One call from anywhere: a plain report, one with a second line, an error (role alert, stays longer). The app mounts <Toasts> once.
 
 ```tsx
@@ -115,8 +132,12 @@ import { Button } from './foundation/Design.js';
 
 export default function Example() {
   return (
-    <div className="ds-actions--row">
-      <Button variant="danger-quiet" icon="trash" onClick={() => toast('Entwurf gelöscht', { action: { label: 'Rückgängig', run: () => toast('Entwurf wiederhergestellt') } })}>Entwurf löschen</Button>
+    <div className="ds-stack">
+      <div className="ds-actions--row">
+        <Button variant="danger-quiet" icon="trash" onClick={() => toast('Entwurf gelöscht', { action: { label: 'Rückgängig', run: () => toast('Entwurf wiederhergestellt') } })}>Entwurf löschen</Button>
+      </div>
+      {/* What the press puts on screen (drawn here; the app only calls toast()) */}
+      <div className="ds-toast" data-tone="info" inert><span>Entwurf gelöscht</span><button type="button">Rückgängig</button></div>
     </div>
   );
 }
@@ -133,7 +154,7 @@ export default function Example() {
   return (
     <div className="ds-actions--row">
       <Button variant="danger-quiet" icon="trash" onClick={() => setOpen(true)}>Entwurf löschen</Button>
-      <Sheet open={open} onClose={() => setOpen(false)} title="Wirklich löschen?" closeLabel="Schliessen"
+      <Sheet open={open} onClose={() => setOpen(false)} title="Wirklich löschen?" closeLabel="Schliessen" keepMounted
         foot={<Button variant="danger" block onClick={() => setOpen(false)}>Löschen</Button>}>
         <p>Der Entwurf wird gelöscht.</p>
       </Sheet>
@@ -144,7 +165,7 @@ export default function Example() {
 
 ## Accessibility
 
-- Each toast carries `role="status"` (polite) or, with `tone: 'error'`, `role="alert"` (announced at once).
+- A new toast's words go into one of two live regions that stay mounted: `role="status"` (polite) for every tone but `error`, `role="alert"` (announced at once) for `tone: 'error'`. The visible toasts carry no live role of their own (`data-role` names which), so nothing is read twice.
 - The region is a labelled landmark (`label`) in the top layer; with a sheet open it moves into the sheet, so its button is not inert.
 - Pressing a toast's button while a field outside holds the focus keeps the focus in the field.
 - Timers pause on hover and focus, so a keyboard or screen-reader user can reach the undo button.

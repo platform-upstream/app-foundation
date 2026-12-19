@@ -5612,7 +5612,9 @@
         "toast.error-tone",
         "toast.essential"
       ],
-      "examples": []
+      "examples": [
+        "toast/open"
+      ]
     },
     {
       "name": "CalendarLead",
@@ -6507,6 +6509,7 @@
         "lightbox.actions"
       ],
       "examples": [
+        "lightbox/open",
         "lightbox/receipt",
         "lightbox/button"
       ]

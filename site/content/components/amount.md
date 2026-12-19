@@ -64,7 +64,7 @@ Strings: hyphen instead of minus, no grouping, one and two decimals mixed.
 
 ## Content
 
-- Currency code before the number with a space: `CHF 1’240.50`; a symbol after it: `84.60 €`.
+- Currency code before the number with a space: `CHF 1’240.50`; a symbol after it: `84.60 €`. In a field the code stands at the field's end (`unit`), as the field's unit.
 - Thousands with ’ (typographic apostrophe), decimals with a point: `81’446.20`.
 - Minus as − (U+2212), plus only for income (`signed`).
 - `alt`: the original amount and currency as the bank writes it ("−98.00 €").

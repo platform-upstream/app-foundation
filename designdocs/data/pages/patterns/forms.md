@@ -47,7 +47,8 @@ export default function Example() {
   other below that. Label, field and help each sit on their own grid line, so the fields of a
   row share their top edge and a help text under one of them moves nothing beside it.
 - Every field on a page has the same height (`--ds-control-lg`: 44 on touch, 36 with a mouse):
-  text, amount, date and select. Segment, search and buttons share it.
+  text, amount, date and select. Segment, search and a `compact` button share it; a default
+  button is 50 on a phone (the form's main action) and comes to 44 from 900 and in a page head.
 - On a desktop the form stands in `.ds-form-col` (760 from the content edge); a form never
   stretches across a 1440 screen.
 - Long forms are sections: a `SectionHead` per group, at most a sentence of help behind an
@@ -143,7 +144,7 @@ export default function Example() {
 
 - MUST `forms.labels-on-top` Give every field a visible label above it; a placeholder is an example, never the label.
 - MUST `forms.error-at-field` Show an error under its field as a sentence with the way out (`error` prop), not only in a banner or toast.
-- MUST `forms.one-height` Keep every field, select, segment and button of a page at one control height (`--ds-control-lg`).
+- MUST `forms.one-height` Keep every field, select, segment and search of a page at one control height (`--ds-control-lg`) and buttons at the size the module gives them; never set a control's height of your own.
 - MUST `forms.decimal` Take money with [`AmountField`](https://platform-upstream.github.io/app-foundation/components/amount-field.md) and other numbers with `NumberField` (`value: number | null`, `decimals`); never an own parser.
 - SHOULD `forms.date` Take a date with [`DatePicker`](https://platform-upstream.github.io/app-foundation/components/date-picker.md) (or `DateField` without calendar, `DateRangePicker` for a period; value `YYYY-MM-DD`), not `<Field type="date">` and not a typed text with a format hint.
 - MUST `forms.save-place` Put Save in the page head on a desktop and in an `ActionBar phoneOnly` on a phone.

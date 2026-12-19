@@ -100,7 +100,7 @@ does not come from a field.
 ## Rules
 
 - MUST `numbers.de-ch` Write numbers in de-CH: apostrophe grouping, decimal point, real minus sign.
-- MUST `numbers.currency-place` Put a currency code before the number ("CHF 84.60") and a symbol after it ("84.60 €").
+- MUST `numbers.currency-place` Put a currency code before the number ("CHF 84.60") and a symbol after it ("84.60 €"). In an input the code sits at the field's end (`unit`, `currency`): there it names the field, not a written figure.
 - MUST `numbers.module-format` Format with `Amount`, `Trend` or `formatAmount`, not with `toFixed` or string concatenation.
 - MUST `numbers.parse` Parse typed amounts with comma, point and apostrophe; never `type="number"`.
 - SHOULD `numbers.absolute` Show absolute values beside percentages and changes, so a figure can be checked.

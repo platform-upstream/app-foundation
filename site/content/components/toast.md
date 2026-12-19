@@ -11,6 +11,8 @@ A toast reports what just happened ("Gespeichert", "Gelöscht") and goes by itse
 `toast()` from `./foundation/toast.js` wherever the action ends, also outside React; `Toasts`
 renders the toast module's region in the module's look, mounted once.
 
+<!-- example: toast/open -->
+
 <!-- example: toast/basic -->
 
 ## Setup and the call
@@ -74,7 +76,7 @@ A question before every reversible delete slows each one down, and the person le
 
 ## Accessibility
 
-- Each toast carries `role="status"` (polite) or, with `tone: 'error'`, `role="alert"` (announced at once).
+- A new toast's words go into one of two live regions that stay mounted: `role="status"` (polite) for every tone but `error`, `role="alert"` (announced at once) for `tone: 'error'`. The visible toasts carry no live role of their own (`data-role` names which), so nothing is read twice.
 - The region is a labelled landmark (`label`) in the top layer; with a sheet open it moves into the sheet, so its button is not inert.
 - Pressing a toast's button while a field outside holds the focus keeps the focus in the field.
 - Timers pause on hover and focus, so a keyboard or screen-reader user can reach the undo button.

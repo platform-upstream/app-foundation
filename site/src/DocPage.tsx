@@ -33,18 +33,41 @@ export function Code({ html, code, label = 'Code' }: { html: string; code: strin
 type View = 'fit' | Device;
 const VIEWS: { value: View; label: string }[] = [{ value: 'fit', label: 'Fit' }, ...(Object.keys(DEVICES) as Device[]).map((d) => ({ value: d, label: DEVICES[d].label }))];
 
-export function Example({ data, Component, compact }: { data: ExampleData; Component: ComponentType | undefined; compact?: boolean }) {
+/** A preview taller than its cap (the hero on a phone, CSS): marked, so it fades out and the bar
+ *  under it offers "Show all" (on the bar's one line: nothing moves when the mark comes). */
+function useCapped(ref: RefObject<HTMLDivElement | null>, on: boolean) {
+  const [over, setOver] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!on || !el || typeof ResizeObserver === 'undefined') return;
+    const measure = () => setOver(el.scrollHeight > el.clientHeight + 1);
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    if (el.firstElementChild) ro.observe(el.firstElementChild);
+    return () => ro.disconnect();
+  }, [ref, on]);
+  return over;
+}
+
+/** `compact`: no caption (the hero, whose words stand in the page's lead above). `cap`: on a phone
+ *  the stage stops at a height and fades, with a button to show all of it (the hero: the tabs stay
+ *  near the top). */
+export function Example({ data, Component, compact, cap }: { data: ExampleData; Component: ComponentType | undefined; compact?: boolean; cap?: boolean }) {
   const [code, setCode] = useState(false);
   const [view, setView] = useState<View>(data.view ?? 'fit');
+  const [all, setAll] = useState(false);
+  const preview = useRef<HTMLDivElement>(null);
+  const capped = cap && !all && view === 'fit';
+  const over = useCapped(preview, !!capped);
   return (
-    <figure className="docs-example" data-layout={data.layout} id={`example-${data.id.replace(/\//g, '-')}`}>
+    <figure className="docs-example" data-layout={data.layout} id={`example-${data.id.replace(/\//g, '-')}`} aria-label={compact ? data.title : undefined}>
       {!compact && (
         <figcaption className="docs-example__head">
           <span className="docs-example__title">{data.title}</span>
           {data.description && <span className="docs-example__desc"><Inline text={data.description} /></span>}
         </figcaption>
       )}
-      <div className="docs-preview" data-view={view}>
+      <div className="docs-preview" data-view={view} data-cap={capped ? '' : undefined} data-over={capped && over ? '' : undefined} ref={preview}>
         {view === 'fit'
           // A page shown inside the docs page: its title is an h3 (one h1 per document)
           ? <div className="docs-preview__inner" lang="de"><HeadingLevel level={3}>{Component ? <Component /> : <p className="docs-muted">Example missing.</p>}</HeadingLevel></div>
@@ -54,6 +77,7 @@ export function Example({ data, Component, compact }: { data: ExampleData; Compo
         <Segment small inline label={`Width of ${data.title}`} value={view} onChange={setView} options={VIEWS} className="docs-example__views" />
         <TextAction icon={code ? 'chevD' : 'chevR'} onClick={() => setCode((c) => !c)} aria-expanded={code} muted>{code ? 'Hide code' : 'Show code'}</TextAction>
         <TextAction icon="copy" onClick={() => void copyText(data.code, 'Code')} muted>Copy</TextAction>
+        {capped && over && <TextAction icon="chevD" className="docs-preview__all" onClick={() => setAll(true)}>Show all</TextAction>}
       </div>
       {code && <div className="docs-example__code"><div className="docs-code" dangerouslySetInnerHTML={{ __html: data.html }} /></div>}
     </figure>
@@ -99,6 +123,8 @@ function PairCard({ half, Component, data }: { half: PairHalf; Component?: Compo
 }
 
 export function PropsTable({ comp }: { comp: ComponentProps }) {
+  // No column of dashes: the descriptions show only when a prop of this component has one
+  const described = comp.props.some((p) => p.description);
   return (
     <section className="docs-props" aria-labelledby={`props-${comp.name}`}>
       <h3 id={comp.name.toLowerCase()}><span id={`props-${comp.name}`}>{comp.name}</span></h3>
@@ -106,14 +132,14 @@ export function PropsTable({ comp }: { comp: ComponentProps }) {
       {comp.props.length === 0 ? <p className="docs-muted">No props of its own.</p> : (
         <div className="docs-table-wrap edge-fade" data-ds-scroll-x="" tabIndex={0} role="group" aria-label="Table, scrolls sideways">
           <table className="docs-table docs-proptable">
-            <thead><tr><th scope="col">Prop</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+            <thead><tr><th scope="col">Prop</th><th scope="col">Type</th><th scope="col">Default</th>{described && <th scope="col">Description</th>}</tr></thead>
             <tbody>
               {comp.props.map((p) => (
                 <tr key={p.name}>
                   <th scope="row"><code>{p.name}</code>{p.required && <span className="docs-required" title="required">required</span>}</th>
                   <td data-label="Type"><code className="docs-type">{breakable(p.type)}</code></td>
                   <td data-label="Default" data-empty={p.default ? undefined : ''}>{p.default ? <code>{breakable(p.default)}</code> : <span className="docs-muted">–</span>}</td>
-                  <td data-label="Description" data-empty={p.description ? undefined : ''}>{p.description ? <Inline text={p.description} /> : <span className="docs-muted">–</span>}</td>
+                  {described && <td data-label="Description" data-empty={p.description ? undefined : ''}>{p.description ? <Inline text={p.description} /> : <span className="docs-muted">–</span>}</td>}
                 </tr>
               ))}
             </tbody>
@@ -495,7 +521,7 @@ export function DocPage() {
             {hero && (
               <div className="docs-hero-demo">
                 <h2 id="example" className="docs-sr">Example</h2>
-                <Example data={page.exampleData[hero]!} Component={loaded.examples[hero]} />
+                <Example data={page.exampleData[hero]!} Component={loaded.examples[hero]} compact cap />
               </div>
             )}
             <div className="docs-tabs" ref={tabsRef}>

@@ -61,6 +61,14 @@ export function pairsOf(body) {
   return out;
 }
 
+/** The do/don't pairs whose two halves both have an example: [{ do, dont }] (example ids). */
+export function pairHalves(body) {
+  const list = pairsOf(body);
+  const out = [];
+  list.forEach((x, i) => { const next = list[i + 1]; if (x.kind === 'do' && next?.kind === 'dont' && x.example && next.example) out.push({ do: x.example, dont: next.example }); });
+  return out;
+}
+
 export function examplesOf(body) {
   return [...body.matchAll(/<!-- example: ([\w/-]+) -->/g)].map((m) => m[1]);
 }

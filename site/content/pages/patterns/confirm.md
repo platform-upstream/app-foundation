@@ -2,6 +2,7 @@
 title: Confirming
 summary: Act at once and offer undo in the toast where a step can be undone; ask once in a sheet only for what cannot, naming what goes, with a danger button that repeats the verb and the object.
 order: 12
+thumb: patterns-confirm/sheet
 related: [components/toast, components/sheet, components/button, patterns/sheets, patterns/settings]
 ---
 

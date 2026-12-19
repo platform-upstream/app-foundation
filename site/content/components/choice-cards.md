@@ -48,7 +48,7 @@ A line icon in `icon`: it stands in icon size over the word.
 :::
 
 ::: dont choice-cards/dont-icon-art
-A line icon in `art`: the picture square holds a tiny icon with empty space around it.
+A line icon wrapped in `art`: the picture square holds a tiny icon with empty space around it. (A bare `<Icon>` in `art` is drawn like `icon`; anything else counts as a picture.)
 :::
 
 <!-- example: choice-cards/action-tiles -->

@@ -130,7 +130,7 @@
     {
       "id": "numbers.currency-place",
       "level": "MUST",
-      "text": "Put a currency code before the number (\"CHF 84.60\") and a symbol after it (\"84.60 €\").",
+      "text": "Put a currency code before the number (\"CHF 84.60\") and a symbol after it (\"84.60 €\"). In an input the code sits at the field's end (`unit`, `currency`): there it names the field, not a written figure.",
       "page": "content/numbers",
       "url": "https://platform-upstream.github.io/app-foundation/content/numbers/#rule-numbers.currency-place"
     },
@@ -529,7 +529,7 @@
     {
       "id": "typography.floor",
       "level": "MUST",
-      "text": "Keep text at 14 px or more; smaller only in the module's own places (tab labels, badges, counts).",
+      "text": "Keep text at 14 px or more; smaller only in the module's own places (tab bar labels 11–13; badges, counts, a date lead's month, a slider's scale, stacked segment labels and compact choice hints 12).",
       "page": "foundations/typography",
       "url": "https://platform-upstream.github.io/app-foundation/foundations/typography/#rule-typography.floor"
     },
@@ -809,7 +809,7 @@
     {
       "id": "forms.one-height",
       "level": "MUST",
-      "text": "Keep every field, select, segment and button of a page at one control height (`--ds-control-lg`).",
+      "text": "Keep every field, select, segment and search of a page at one control height (`--ds-control-lg`) and buttons at the size the module gives them; never set a control's height of your own.",
       "page": "patterns/forms",
       "url": "https://platform-upstream.github.io/app-foundation/patterns/forms/#rule-forms.one-height"
     },
@@ -1502,7 +1502,7 @@
     {
       "id": "button.one-height",
       "level": "MUST",
-      "text": "One control height per page: buttons in the page head, top bar and detail head use the default size (`--ds-control-lg`, 44 on touch, 36 with a mouse); `compact` and `small` only inside lists, section heads and tiles.",
+      "text": "Leave `size` out where a button stands alone: the module sets the height by place. In a page head, the top bar and a detail head it is the head's `--ds-control-lg` (44 on touch, 36 with a mouse); elsewhere `--ds-button-height`: 50 on touch below 900 (a form's or a sheet's main action), 44 on touch from 900, 36 with a mouse. `compact` (44, the field height) and `small` (36) only inside lists, section heads and tiles.",
       "page": "components/button",
       "url": "https://platform-upstream.github.io/app-foundation/components/button/#rule-button.one-height"
     },

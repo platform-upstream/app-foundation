@@ -105,7 +105,7 @@ export default function Example() {
 }
 ```
 
-**Don't:** A line icon in `art`: the picture square holds a tiny icon with empty space around it.
+**Don't:** A line icon wrapped in `art`: the picture square holds a tiny icon with empty space around it. (A bare `<Icon>` in `art` is drawn like `icon`; anything else counts as a picture.)
 
 ```tsx
 import { useState } from 'react';
@@ -113,7 +113,7 @@ import { ChoiceCards, Icon } from './foundation/Design.js';
 
 export default function Example() {
   const [prio, setPrio] = useState('normal');
-  return <ChoiceCards label="Wie wichtig" value={prio} onChange={setPrio} columns={3} options={[{ value: 'tief', art: <Icon name="leaf" />, label: 'Tief' }, { value: 'normal', art: <Icon name="bell" />, label: 'Normal' }, { value: 'hoch', art: <Icon name="flame" />, label: 'Hoch' }]} />;
+  return <ChoiceCards label="Wie wichtig" value={prio} onChange={setPrio} columns={3} options={[{ value: 'tief', art: <span><Icon name="leaf" /></span>, label: 'Tief' }, { value: 'normal', art: <span><Icon name="bell" /></span>, label: 'Normal' }, { value: 'hoch', art: <span><Icon name="flame" /></span>, label: 'Hoch' }]} />;
 }
 ```
 

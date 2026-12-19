@@ -74,7 +74,8 @@ Type on a phone screen, measured on the real components (touch; a mouse tightens
 | Body, row titles, fields | 16 (15–17) | `--ds-type-16` |
 | Section head | 16, semibold | `--ds-section-size`, `--ds-section-weight` |
 | Secondary text, labels, help | 14 | `--ds-type-14` |
-| Tab labels, badges | 12–13 | the module's small places only |
+| Tab bar labels | 11–13 | `--ds-tab-label`, `--ds-tab-docked-label` |
+| Badges, counts, a date lead's month, a slider's scale, compact hints | 12 | the module's small places only (`--ds-type-12`) |
 
 Every size is `calc(size × --ds-text-scale)` and has its line height `--ds-leading-N`, a fixed px
 value per size, not tied to the font. Fields always use 16 so iOS does not zoom into them.
@@ -105,7 +106,7 @@ A column of amounts in proportional and in tabular figures, with a mark at each 
 ## Rules
 
 - MUST `typography.tokens` Set sizes, line heights and weights with `--ds-type-*`, `--ds-leading-*` and `--ds-weight-*`.
-- MUST `typography.floor` Keep text at 14 px or more; smaller only in the module's own places (tab labels, badges, counts).
+- MUST `typography.floor` Keep text at 14 px or more; smaller only in the module's own places (tab bar labels 11–13; badges, counts, a date lead's month, a slider's scale, stacked segment labels and compact choice hints 12).
 - MUST `typography.tabular` Show amounts and figures with tabular figures (`Amount`, `--ds-font-numeric`).
 - SHOULD `typography.rich-not-small` Fit more by layout (columns, a figure with an icon) rather than by smaller type.
 - NEVER `typography.no-rem` No rem or em lengths for type in app CSS; the scale is px and the text-size setting scales it.

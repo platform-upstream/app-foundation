@@ -7,8 +7,8 @@ classes: [.ds-field, .ds-fieldrow, .ds-input]
 related: [components/amount-field, components/date-picker, components/form, components/select, components/stepper, components/slider, components/search, components/button, patterns/forms, content/numbers]
 ---
 
-A `Field` is a native `<input>` in the field frame: the label above, the input as high as a button
-(`--ds-control-lg`), then a help text or an error. `unit` sits inside the field's end, `action`
+A `Field` is a native `<input>` in the field frame: the label above, the input 44 high on touch and 36 with a
+mouse (`--ds-field-height`, from `--ds-control-lg`; a `compact` button's height), then a help text or an error. `unit` sits inside the field's end, `action`
 puts a compact button on the same line. `TextArea` is the same frame around a `<textarea>`.
 `NumberField` is a `Field` for amounts and numbers: text with `inputMode="decimal"`, read with
 `parseNumber` (de-CH: comma, point, apostrophe; never a separator dropped in silence), shown in

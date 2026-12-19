@@ -14,7 +14,7 @@ A `Sheet` lies over the page for one short task: a form, a confirmation, an expl
 the `sheet` module's `<dialog>` (top layer, focus, scroll lock, Escape, drag to close). `ListSheet`
 is a `Sheet` with a list of options to pick one or several from.
 
-**Example: Form sheet with one main action.** The head holds the mark, the title, one line under it and the ×; the foot one filled, full-width action. On a phone the sheet is docked at the bottom, from 744 a centred dialog.
+**Example: Form sheet with one main action.** The head holds the mark, the title, one line under it and the ×; the foot one filled, full-width action. Shown open in place here; the button opens it over the page: docked at the bottom on a phone, a centred dialog from 744.
 
 ```tsx
 import { useState } from 'react';
@@ -25,7 +25,7 @@ export default function Example() {
   return (
     <div className="ds-actions--row">
       <Button variant="primary" icon="plus" onClick={() => setOpen(true)}>Neue Mappe</Button>
-      <Sheet open={open} onClose={() => setOpen(false)} title="Neue Mappe" subtitle="Für Projekt Nord" lead={<IconChip icon="folder" color={3} />} closeLabel="Schliessen"
+      <Sheet open={open} onClose={() => setOpen(false)} title="Neue Mappe" subtitle="Für Projekt Nord" lead={<IconChip icon="folder" color={3} />} closeLabel="Schliessen" keepMounted
         foot={<Button variant="primary" block onClick={() => setOpen(false)}>Mappe anlegen</Button>}>
         <div className="ds-stack">
           <Field label="Name" defaultValue="Verträge 2026" />
@@ -156,7 +156,7 @@ export default function Example() {
   return (
     <div className="ds-actions--row">
       <Button onClick={() => setOpen(true)}>Dokument ablegen</Button>
-      <Sheet open={open} onClose={() => setOpen(false)} title="Dokument ablegen?" closeLabel="Schliessen"
+      <Sheet open={open} onClose={() => setOpen(false)} title="Dokument ablegen?" closeLabel="Schliessen" keepMounted
         foot={<Button variant="primary" block onClick={() => setOpen(false)}>In Projekt Nord ablegen</Button>}>
         <p>Die Stromrechnung kommt in die Mappe Projekt Nord.</p>
       </Sheet>
@@ -176,7 +176,7 @@ export default function Example() {
   return (
     <div className="ds-actions--row">
       <Button onClick={() => setOpen(true)}>Dokument ablegen</Button>
-      <Sheet open={open} onClose={() => setOpen(false)} title="Dokument ablegen?" closeLabel="Schliessen"
+      <Sheet open={open} onClose={() => setOpen(false)} title="Dokument ablegen?" closeLabel="Schliessen" keepMounted
         foot={<ButtonRow><Button onClick={() => setOpen(false)}>Abbrechen</Button><Button variant="primary" onClick={() => setOpen(false)}>OK</Button></ButtonRow>}>
         <p>Die Stromrechnung kommt in die Mappe Projekt Nord.</p>
       </Sheet>

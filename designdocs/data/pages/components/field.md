@@ -10,8 +10,8 @@ Status: Stable · since v1.23.0 · last changed v1.37.0 · accessibility: axe-co
 import { Field, NumberField, FieldRow, TextArea, AddField } from './foundation/Design.js';
 ```
 
-A `Field` is a native `<input>` in the field frame: the label above, the input as high as a button
-(`--ds-control-lg`), then a help text or an error. `unit` sits inside the field's end, `action`
+A `Field` is a native `<input>` in the field frame: the label above, the input 44 high on touch and 36 with a
+mouse (`--ds-field-height`, from `--ds-control-lg`; a `compact` button's height), then a help text or an error. `unit` sits inside the field's end, `action`
 puts a compact button on the same line. `TextArea` is the same frame around a `<textarea>`.
 `NumberField` is a `Field` for amounts and numbers: text with `inputMode="decimal"`, read with
 `parseNumber` (de-CH: comma, point, apostrophe; never a separator dropped in silence), shown in
@@ -178,7 +178,7 @@ Marked on the example Label, help, error and end button. Values light / dark.
 | # | Part | Element | Tokens it reads |
 |---|---|---|---|
 | 1 | Label: Always above the field, never a placeholder instead | `.ds-field__label` | `margin`: `--ds-space-0`, `margin`: `--ds-space-6`, `font-size`: `--ds-type-14`, `font-weight`: `--ds-weight-medium`, `color`: `--ds-color-text-muted` |
-| 2 | Input: As high as a button; the border thickens on focus and turns red on error | `.ds-field__control` | – |
+| 2 | Input: 44 on touch, 36 with a mouse (a compact button); the border thickens on focus and turns red on error | `.ds-field__control` | – |
 | 3 | Help: One short line under the field | `.ds-field__help` | `margin`: `--ds-space-6`, `margin`: `--ds-space-0`, `font-size`: `--ds-type-14`, `color`: `--ds-color-text-muted` |
 | 4 | Error: Replaces the help: what is wrong and what to do | `.ds-field__error` | `gap`: `--ds-space-6`, `margin`: `--ds-space-6`, `margin`: `--ds-space-0`, `font-size`: `--ds-type-14`, `font-weight`: `--ds-weight-medium`, `color`: `--ds-color-text-negative` |
 | 5 | End button: Optional compact button on the field's line | `.ds-field__action` | – |

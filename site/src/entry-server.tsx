@@ -26,7 +26,7 @@ export async function prepare(): Promise<Record<string, Record<string, string>>>
     const load = id ? exampleModules[`../content/examples/${id}.tsx`] : undefined;
     if (!id || !load) continue;
     const Comp = (await load()).default;
-    const html = renderToString(<div className="docs-thumb__page" lang="de"><HeadingLevel level={4}><Comp /></HeadingLevel></div>, { identifierPrefix: `t-${p.slug.replace(/\W/g, '-')}-` });
+    const html = renderToString(<div className="docs-thumb__page" lang="de" data-layout={page.exampleData[id]?.layout}><HeadingLevel level={4}><Comp /></HeadingLevel></div>, { identifierPrefix: `t-${p.slug.replace(/\W/g, '-')}-` });
     // Links inside a preview would break the card's own link (the parser closes an <a> at the next)
     const safe = html.replace(/<a\b/g, '<span').replace(/<\/a>/g, '</span>').replace(/\shref="[^"]*"/g, '');
     (out[p.section] ??= {})[p.slug] = safe;

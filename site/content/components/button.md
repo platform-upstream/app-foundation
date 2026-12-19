@@ -35,7 +35,7 @@ place is a `ButtonLink` (an `<a>` with the button's look) or, in running text an
 - MUST `button.one-primary` At most one filled button (`primary`, `ink` or `tinted`) per region: page head, sheet foot, form, card.
 - MUST `button.words` A button says what happens, as a verb or verb phrase in the app's language ("Speichern", "Rechnung senden"), never "OK" or "Ja".
 - MUST `button.busy` While its request runs a button shows `busy` (a spinner in place of the icon, the width stays) and the app ignores a second press.
-- MUST `button.one-height` One control height per page: buttons in the page head, top bar and detail head use the default size (`--ds-control-lg`, 44 on touch, 36 with a mouse); `compact` and `small` only inside lists, section heads and tiles.
+- MUST `button.one-height` Leave `size` out where a button stands alone: the module sets the height by place. In a page head, the top bar and a detail head it is the head's `--ds-control-lg` (44 on touch, 36 with a mouse); elsewhere `--ds-button-height`: 50 on touch below 900 (a form's or a sheet's main action), 44 on touch from 900, 36 with a mouse. `compact` (44, the field height) and `small` (36) only inside lists, section heads and tiles.
 - SHOULD `button.secondary-default` Leave `variant` out for the usual case: the default is `secondary`.
 - SHOULD `button.row-gap` Buttons side by side stand in a `ButtonRow` or `.ds-actions--row` (gap `--ds-action-gap`, 8), never in an own flex box with its own gap.
 - NEVER `button.block-desktop` No `block` (full width) button from the tablet on: `block` is for the main action of a phone sheet or form.

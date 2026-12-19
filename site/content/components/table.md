@@ -49,14 +49,15 @@ Amounts as strings in a plain column: left aligned, hyphen as minus, digits that
 ## Accessibility
 
 - The table is a native `<table>` with `aria-label` from `label`; head cells are `<th scope="col">`.
-- `onRow` puts a click handler on the `<tr>`; a row is not focusable and has no key handling. When rows open something, give the title cell a link or a button (keyboard users reach it), or offer the same entries as rows elsewhere.
+- `onRow` makes each row focusable (`tabindex="0"`) and opens it on a click, Enter or Space. The row keeps the role of a table row, so a screen reader hears its cells but not that it opens something: where a row leads to a page of its own, also give the title cell a link.
 - Columns that step aside (`drop`) are hidden, not only narrowed: their data must be reachable in the detail.
 
 ## Keyboard
 
 | Key | Action |
 |---|---|
-| Tab | Moves to the next link or button in a cell |
+| Tab | Moves to the next row with `onRow`, or the next link or button in a cell |
+| Enter, Space | Opens the focused row (`onRow`) |
 
 ## Content
 

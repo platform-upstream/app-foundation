@@ -14,7 +14,7 @@ A `ContextMenu` is a round ⋯ button with a popover menu: entries 44 high, grou
 a destructive entry in red. It places itself at the button, keeps inside the window and closes on
 a pick, Escape, a tap outside or a second tap on the button.
 
-**Example: Menu at a ⋯ button.** Groups are parted by a line; the destructive entry stands last, in red. A pick closes the menu and runs onSelect.
+**Example: Menu at a ⋯ button.** Groups are parted by a line; the destructive entry stands last, in red. A pick closes the menu and runs onSelect. Shown open under its button here.
 
 ```tsx
 import { useState } from 'react';

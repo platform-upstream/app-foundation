@@ -1,5 +1,6 @@
 // title: Menu at a ⋯ button
-// description: Groups are parted by a line; the destructive entry stands last, in red. A pick closes the menu and runs onSelect.
+// description: Groups are parted by a line; the destructive entry stands last, in red. A pick closes the menu and runs onSelect. Shown open under its button here.
+// layout: open
 import { useState } from 'react';
 import { ContextMenu, SectionHead } from '@ds/Design';
 

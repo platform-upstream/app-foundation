@@ -1,19 +1,21 @@
 # "Anatomy and tokens" of a component page: numbered marks on a live example, one per part. Each
 # part names its element (a class of the module's CSS); the generator reads the tokens that
 # class's rules in components.css use (property and token, value from tokens-index.json), plus
-# the component tokens named in `tokens` (prefixes of --ds-* names).
+# the component tokens named in `tokens` (prefixes of --ds-* names). `text: true` marks the words
+# inside the class (a label that is no element of its own); `props` keeps only those properties'
+# tokens. gen.mjs fails when a part's class is not in its rendered example.
 components/button:
   example: button/sizes
   parts:
-    - { class: ds-btn, name: Container, what: "The box: height from the control scale, the radius, the variant's fill and border" }
-    - { class: ds-btn__label, name: Label, what: "The text: one verb, never cut (it wraps at most to two lines)" }
+    - { class: ds-btn, name: Container, what: "The box: height from the control scale, the radius, the variant's fill and border", props: [min-height, padding, border-radius, gap, transform, transition] }
+    - { class: ds-btn, text: true, name: Label, what: "The words, no element of their own: one verb, never cut", props: [font-size, font-weight, letter-spacing] }
     - { class: ds-i, name: Icon, what: "Optional, before the label, 20 px in the label's colour" }
   tokens: [--ds-button-]
 components/field:
   example: field/states
   parts:
     - { class: ds-field__label, name: Label, what: "Always above the field, never a placeholder instead" }
-    - { class: ds-field__control, name: Input, what: "As high as a button; the border thickens on focus and turns red on error" }
+    - { class: ds-field__control, name: Input, what: "44 on touch, 36 with a mouse (a compact button); the border thickens on focus and turns red on error" }
     - { class: ds-field__help, name: Help, what: "One short line under the field" }
     - { class: ds-field__error, name: Error, what: "Replaces the help: what is wrong and what to do" }
     - { class: ds-field__action, name: End button, what: "Optional compact button on the field's line" }

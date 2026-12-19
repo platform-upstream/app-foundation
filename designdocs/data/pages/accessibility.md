@@ -54,7 +54,7 @@ text keeps 4.5:1 on them in both modes, and the words carry the meaning, not the
   `::before`. With a mouse, controls are 36 and small ones 28. A grid of small cells marked
   `data-ds-grid` (days, colours) keeps 32.
 - Fields use 16 px text on touch, so iOS does not zoom into them.
-- Text is at least 14 px (`ds-small-text`); only tab labels, badges and counts are smaller.
+- Text is at least 14 px (`ds-small-text`); only the module's own marks are smaller: tab bar labels (11–13), badges and counts, a date lead's month, a slider's scale, stacked segment labels and compact choice hints (12).
 - Text keeps 8 px from the side of its box (`ds-text-inset`).
 
 ## Focus and keyboard

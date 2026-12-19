@@ -23,7 +23,7 @@ export interface PageData {
 export interface PlaygroundData { component: string; props: Record<string, string | number | boolean | null>; state?: string; hide?: string[]; types: Record<string, (string | number)[]> }
 export interface AnatomyData {
   example: string;
-  parts: { n: number; name: string; class: string; what: string; tokens: { prop: string; token: string; light: string | null; dark: string | null }[] }[];
+  parts: { n: number; name: string; class: string; text: boolean; what: string; tokens: { prop: string; token: string; light: string | null; dark: string | null }[] }[];
   tokens: { token: string; description: string; light: string | null; dark: string | null }[];
 }
 export interface PageStatus { status: 'stable' | 'beta' | 'deprecated'; since: string; changed: string; replacement: string | null; new: boolean; a11y: { reviewed: string; scope: string } | null }

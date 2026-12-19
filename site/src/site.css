@@ -337,6 +337,12 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 .docs-example[data-layout='center'] .docs-preview__inner { display: grid; place-items: center; min-block-size: 120px; }
 .docs-example[data-layout='full'] .docs-preview__inner { padding: 0; }
 .docs-example[data-layout='phone'] .docs-preview__inner { max-inline-size: 430px; margin-inline: auto; }
+/* A capped stage (the hero on a phone): it stops at a height and fades; "Show all" sits on the fade */
+@media (max-width: 599px) {
+  .docs-preview[data-cap] { position: relative; max-block-size: 340px; overflow: hidden; }
+  .docs-preview[data-over]::after { content: ''; position: absolute; inset: auto 0 0; block-size: 120px; background: linear-gradient(transparent, var(--ds-color-bg-page) 70%); pointer-events: none; }
+}
+@media (min-width: 600px) { .docs-preview__all { display: none; } }
 .docs-example__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-8); padding: var(--ds-space-4) var(--ds-space-16); border-block-start: var(--ds-border-hair) solid var(--ds-color-line); }
 .docs-example__code { border: 0; border-radius: 0; border-block-start: var(--ds-border-hair) solid var(--ds-color-line); }
 /* The first text action's words on the bar's edge (its own padding is the hit area) */
@@ -358,11 +364,15 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 
 /* do / don't */
 .docs-pairs { display: grid; gap: var(--ds-space-12); margin: var(--ds-space-8) 0 var(--ds-space-24); }
-/* Side by side the two stages share a height and the two captions start on one line (subgrid) */
-@media (min-width: 680px) { .docs-pairs { grid-template-columns: 1fr 1fr; } .docs-pairs > .docs-pair { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; } .docs-pairs > .docs-pair > .docs-pair__text:only-child { grid-row: 1 / -1; } }
-.docs-pair { margin: 0; display: flex; flex-direction: column; border-radius: var(--ds-radius-surface); overflow: hidden; background: var(--ds-color-bg-surface); border: var(--ds-border-hair) solid var(--ds-color-line); border-block-start: 4px solid var(--docs-pair); }
+/* Side by side the two stages share a height and the two captions start on one line (subgrid);
+   a column never grows past its share (a wide example scrolls or wraps inside its card) */
+@media (min-width: 680px) { .docs-pairs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); } .docs-pairs > .docs-pair { display: grid; grid-row: span 2; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); row-gap: 0; } .docs-pairs > .docs-pair > .docs-pair__text:only-child { grid-row: 1 / -1; } }
+.docs-pair { min-inline-size: 0; margin: 0; display: flex; flex-direction: column; border-radius: var(--ds-radius-surface); overflow: hidden; background: var(--ds-color-bg-surface); border: var(--ds-border-1) solid color-mix(in srgb, var(--docs-pair) 45%, var(--ds-color-line)); border-block-start: 4px solid var(--docs-pair); }
 .docs-pair[data-kind='do'] { --docs-pair: var(--ds-color-positive); }
 .docs-pair[data-kind='dont'] { --docs-pair: var(--ds-color-negative); }
+/* The caption in the pair's tone: green or red before a word is read */
+.docs-pair > .docs-pair__text { background: color-mix(in srgb, var(--docs-pair) 7%, var(--ds-color-bg-surface)); border-block-start-color: color-mix(in srgb, var(--docs-pair) 30%, var(--ds-color-line)); }
+.docs-preview--pair, .docs-preview--pair .docs-preview__inner { min-inline-size: 0; }
 .docs-preview--pair { flex: 1; }
 /* A pair's stage gives its example the full width, as an example's stage does (centred only for a centred example) */
 .docs-preview--pair .docs-preview__inner { display: flex; flex-direction: column; justify-content: center; min-block-size: 140px; }
@@ -943,8 +953,13 @@ li[data-kind='cmd'] .docs-editor__prompt { color: var(--ds-color-text-accent); }
 .docs-anatomy__stage { position: relative; border: var(--ds-border-hair) solid var(--ds-color-line-box); border-radius: var(--ds-radius-surface); }
 .docs-anatomy__mark, .docs-anatomy__num { display: inline-grid; place-items: center; inline-size: 24px; block-size: 24px; border-radius: var(--ds-radius-full); background: var(--ds-color-text); color: var(--ds-color-bg-surface); font-size: var(--ds-type-14); font-weight: var(--ds-weight-semibold); line-height: 1; }
 /* The marks stand in a gutter left of the example (never on it); a hairline leads to the part */
-.docs-anatomy__mark { position: absolute; z-index: 2; translate: -50% -50%; inline-size: 20px; block-size: 20px; font-size: var(--ds-type-14); box-shadow: 0 0 0 2px var(--ds-color-bg-page); pointer-events: none; }
-.docs-anatomy__stage .docs-preview__inner { position: relative; z-index: 1; }
+.docs-anatomy__mark { position: absolute; z-index: 3; translate: -50% -50%; inline-size: 22px; block-size: 22px; font-size: var(--ds-type-14); box-shadow: 0 0 0 2px var(--ds-color-bg-page); pointer-events: none; }
+/* The marks sit in a 48 gutter on each side of the example, a line from each to its part */
+.docs-anatomy__stage .docs-preview__inner { position: relative; z-index: 1; padding: var(--ds-space-32) 48px; }
+@media (max-width: 599px) { .docs-anatomy__stage .docs-preview__inner { padding-inline: 36px; } }
+.docs-anatomy__lines { position: absolute; inset: 0; z-index: 2; overflow: visible; pointer-events: none; color: var(--ds-color-text); }
+.docs-anatomy__lines line { stroke: currentColor; stroke-width: 1; }
+.docs-anatomy__lines circle { fill: currentColor; stroke: var(--ds-color-bg-page); stroke-width: 1.5; }
 .docs-anatomy__parts { margin: var(--ds-space-16) 0 0; padding: 0; list-style: none; }
 .docs-anatomy__parts > li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--ds-space-12); padding-block: var(--ds-space-12); }
 .docs-anatomy__parts > li + li { border-block-start: var(--ds-border-hair) solid var(--ds-color-line); }
@@ -972,8 +987,16 @@ li[data-kind='cmd'] .docs-editor__prompt { color: var(--ds-color-text-accent); }
 :where(.docs) :is(h1, h2, h3, h4, .docs-example__title, .docs-pager a, .docs-entry__title, .docs-pair__label, .docs-related__list a):not(.docs-preview *, .docs-playground__stage *) { text-wrap: balance; }
 :where(.docs) :is(p, li, .docs-example__desc, .docs-cell-desc, td, .docs-lead):not(.docs-preview *, .docs-playground__stage *) { text-wrap: pretty; }
 
-/* Do and don't of a menu or an info tip are about what it holds: it stands open under its button */
-.docs-preview--pair :is(.ds-menu, .ds-popover)[popover]:not(:popover-open) { display: block; position: static; inset: auto; margin: var(--ds-space-8) 0 0; translate: none; transform: none; opacity: 1; max-inline-size: 100%; }
+/* Do and don't of a menu or an info tip are about what it holds: it stands open under its button.
+   An overlay's example with `layout: open` (also its overview preview) shows its open surface the
+   same way: the closed sheet in place under its button, a toast or a lightbox drawn as a still */
+:is(.docs-preview--pair, :is(.docs-example, .docs-thumb__page)[data-layout='open']) :is(.ds-menu, .ds-popover)[popover]:not(:popover-open) { display: block; position: static; inset: auto; margin: var(--ds-space-8) 0 0; translate: none; transform: none; opacity: 1; max-inline-size: 100%; }
+/* A ⋯ at the end of a section head: its menu on a line of its own under the head, at the end */
+:is(.docs-example, .docs-thumb__page)[data-layout='open'] .ds-section__end:has(> .ds-menu[popover]:not(:popover-open)) { display: contents; }
+:is(.docs-example, .docs-thumb__page)[data-layout='open'] .ds-section__end > .ds-menu[popover]:not(:popover-open) { flex: 0 0 min(100%, var(--ds-menu-width)); margin-inline-start: calc(100% - min(100%, var(--ds-menu-width))); }
+:is(.docs-example, .docs-preview--pair, .docs-thumb__page)[data-layout='open'] dialog.ds-sheet:not([open]) { display: flex; position: relative; inset: auto; z-index: auto; inline-size: min(100%, var(--ds-dialog-width)); max-block-size: none; margin: var(--ds-space-16) auto 0; translate: none; }
+:is(.docs-example, .docs-thumb__page)[data-layout='open'] .ds-lightbox:not(dialog) { position: relative; display: grid; grid-template-rows: minmax(0, 1fr); block-size: 280px; padding: var(--ds-space-48) var(--ds-space-16) var(--ds-space-16); border-radius: var(--ds-radius-surface); background: var(--ds-color-scrim-strong); }
+:is(.docs-example, .docs-thumb__page)[data-layout='open'] .ds-lightbox:not(dialog) .ds-lightbox__close { top: var(--ds-space-8); }
 
 /* ================================================================== redesign 2026-12: page parts */
 /* Breadcrumbs over the title */

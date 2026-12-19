@@ -1,5 +1,5 @@
 // title: Sizes, icon and busy
-// description: The default height for page heads and forms; compact and small inside lists, heads and tiles. busy keeps the width.
+// description: The default is 50 on a phone (44 in a page head and from 900, 36 with a mouse); compact (44, a field's height) and small (36) inside lists, heads and tiles. busy keeps the width.
 import { useState } from 'react';
 import { Button } from '@ds/Design';
 

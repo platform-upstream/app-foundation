@@ -11,6 +11,8 @@ A `Lightbox` puts one picture over the whole page: a photo, a scanned document, 
 It is a modal `<dialog>` in the top layer, rendered into `document.body`; Escape, the × and a tap
 beside the picture close it, and the focus returns to what opened it.
 
+<!-- example: lightbox/open -->
+
 <!-- example: lightbox/receipt -->
 
 ## When to use
