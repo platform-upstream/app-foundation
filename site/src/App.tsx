@@ -1,68 +1,195 @@
-// The site frame: a header (search, brand, theme), the navigation (a column from 900, a sheet on a
-// phone), the page and its "On this page" column from 1240. Built from the module's components
-// and tokens (site.css reads --ds-* only).
+// The site frame: a header (menu, search, brand, theme), the navigation (a sidebar from 900 with
+// one expandable block per section, a sheet on a phone with the sections as a strip of chips) and
+// the page. Built from the module's components and tokens (site.css reads --ds-* only).
 import { useEffect, useMemo, useState } from 'react';
-import { Icon, IconButton, Sheet, Toasts } from '@ds/Design';
+import { Icon, Search, Segment, Sheet, Toasts } from '@ds/Design';
 import { createShortcutHandler, isApplePlatform } from '@ds/shortcuts';
 import { configureToasts } from '@ds/toast';
+import { GROUP_ICON, meta, nav } from './data';
+import { Link, useRouter } from './router';
+import { PrefsContext, usePrefs, type BrandId, type Theme } from './prefs';
+import { BrandSwitch } from './BrandSwitch';
+import { rememberVisit, SearchSheet } from './Search';
+import { DocPage, NotFound } from './DocPage';
+import { Home } from './Home';
+import { SectionPage } from './SectionPage';
+import { SectionChip, sectionHref, sectionOf } from './sections';
 
 // The examples speak German: the toast's undo shorthand too
 configureToasts({ undoLabel: 'Rückgängig' });
-import { meta, nav } from './data';
-import { Link, useRouter } from './router';
-import { BRANDS, usePrefs, type BrandId } from './prefs';
-import { SearchSheet } from './Search';
-import { DocPage, NotFound } from './DocPage';
-import { Home } from './Home';
 
-function NavTree({ current, onPick }: { current: string; onPick?: () => void }) {
+const REPO = 'https://github.com/platform-upstream/app-foundation';
+type NavSection = { id: string; title: string; pages: { slug: string; title: string; group: string | null; badge: string | null }[] };
+
+function PageList({ section, current, onPick }: { section: NavSection; current: string; onPick?: () => void }) {
+  const groups = section.id === 'components' ? nav.groups.filter((g) => section.pages.some((p) => p.group === g)) : [null];
+  return (
+    <>
+      {groups.map((g) => (
+        <div key={g ?? 'all'} className="docs-nav__group">
+          {g && <h3 className="docs-nav__group-title"><Icon name={GROUP_ICON[g] ?? 'grid'} />{g}</h3>}
+          <ul>
+            {section.pages.filter((p) => !g || p.group === g).map((p) => (
+              <li key={p.slug}>
+                <Link to={`${p.slug}/`} aria-current={current === p.slug ? 'page' : undefined} onClick={onPick}>
+                  <span className="docs-nav__label">{p.title}</span>
+                  {p.badge && <span className="docs-nav__badge" data-badge={p.badge.toLowerCase()}>{p.badge}</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </>
+  );
+}
+
+/** The sidebar: Overview, then one block per section; the current section stands open. */
+function SideNav({ current }: { current: string }) {
+  const active = sectionOf(current);
+  const [open, setOpen] = useState<Set<string>>(() => new Set(active ? [active] : []));
+  useEffect(() => { if (active) setOpen((o) => (o.has(active) ? o : new Set(o).add(active))); }, [active]);
   return (
     <nav className="docs-nav" aria-label="Documentation">
-      {onPick && <ul className="docs-nav__home"><li><Link to="" aria-current={current === '' ? 'page' : undefined} onClick={onPick}>Overview</Link></li></ul>}
-      {nav.nav.map((section) => {
+      <ul className="docs-nav__top">
+        <li><Link to="" className="docs-nav__title" aria-current={current === '' ? 'page' : undefined}><span className="docs-nav__home" aria-hidden="true"><Icon name="house" /></span><span className="docs-nav__label">Overview</span></Link></li>
+      </ul>
+      {(nav.nav as NavSection[]).map((section) => {
         if (!section.pages.length) return null;
-        const groups = section.id === 'components' ? nav.groups.filter((g) => section.pages.some((p) => p.group === g)) : [null];
+        const single = section.pages.length === 1;
+        const isOpen = !single && open.has(section.id);
+        const toggle = () => setOpen((o) => { const n = new Set(o); if (n.has(section.id)) n.delete(section.id); else n.add(section.id); return n; });
         return (
-          <div className="docs-nav__section" key={section.id}>
-            <h2 className="docs-nav__title">{section.title}</h2>
-            {groups.map((g) => (
-              <div key={g ?? 'all'} className="docs-nav__group">
-                {g && <h3 className="docs-nav__group-title">{g}</h3>}
-                <ul>
-                  {section.pages.filter((p) => !g || p.group === g).map((p) => (
-                    <li key={p.slug}>
-                      <Link to={`${p.slug}/`} aria-current={current === p.slug ? 'page' : undefined} onClick={onPick}>{p.title}{p.badge && <span className="docs-nav__badge" data-badge={p.badge.toLowerCase()}>{p.badge}</span>}</Link>
-                    </li>
-                  ))}
-                </ul>
+          <div className="docs-nav__section" key={section.id} data-open={isOpen ? '' : undefined} data-here={active === section.id ? '' : undefined}>
+            <div className="docs-nav__head">
+              <Link to={sectionHref(section.id)} className="docs-nav__title" aria-current={current === section.id || (single && current === section.pages[0]!.slug) ? 'page' : undefined}>
+                <SectionChip id={section.id} />
+                <span className="docs-nav__label">{section.title}</span>
+              </Link>
+              {!single && (
+                <button type="button" className="docs-nav__toggle" aria-expanded={isOpen} aria-controls={`nav-${section.id}`} onClick={toggle}>
+                  <span className="docs-sr">{section.title}: {isOpen ? 'hide pages' : 'show pages'}</span>
+                  <span className="docs-nav__count" aria-hidden="true">{section.pages.length}</span>
+                  <Icon name="chevR" className="docs-nav__chev" />
+                </button>
+              )}
+            </div>
+            {!single && (
+              <div className="docs-nav__pages" id={`nav-${section.id}`} inert={!isOpen}>
+                <div className="docs-nav__pages-inner"><PageList section={section} current={current} /></div>
               </div>
-            ))}
+            )}
           </div>
         );
       })}
-      <p className="docs-nav__version"><Link to="getting-started/changelog/" onClick={onPick}>Version {meta.version.release}</Link>{meta.version.short && <> · <a href={`https://github.com/platform-upstream/app-foundation/commit/${meta.version.commit}`}>{meta.version.short}</a></>}</p>
+      <div className="docs-nav__foot">
+        <Link to="getting-started/changelog/" className="docs-nav__version"><span className="docs-nav__version-dot" aria-hidden="true" />Version {meta.version.release}</Link>
+        {meta.version.short && <a href={`${REPO}/commit/${meta.version.commit}`} className="docs-nav__commit">{meta.version.short}</a>}
+      </div>
     </nav>
   );
 }
 
-function BrandPicker({ brand, onChange }: { brand: BrandId; onChange: (b: BrandId) => void }) {
+function ThemeToggle({ theme, onChange }: { theme: Theme; onChange: (t: Theme) => void }) {
+  const dark = theme === 'dark';
   return (
-    <label className="docs-brand">
-      <span className="docs-sr">Brand</span>
-      <span className="docs-brand__dot" aria-hidden="true" />
-      <select value={brand} onChange={(e) => onChange(e.target.value as BrandId)} aria-label="Brand of the examples">
-        {BRANDS.map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}
-      </select>
-      <Icon name="chevD" className="docs-brand__chev" />
-    </label>
+    <button type="button" className="docs-theme" aria-label={dark ? 'Light mode' : 'Dark mode'} title={dark ? 'Light mode' : 'Dark mode'} onClick={() => onChange(dark ? 'light' : 'dark')}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" className="docs-theme__glyph">
+        <mask id="docs-theme-mask"><rect width="24" height="24" fill="#fff" /><circle className="docs-theme__bite" cx="25" cy="3" r="8" fill="#000" /></mask>
+        <circle className="docs-theme__core" cx="12" cy="12" r="5" mask="url(#docs-theme-mask)" fill="currentColor" />
+        <path className="docs-theme__rays" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+      </svg>
+    </button>
+  );
+}
+
+function MenuButton({ open, onClick }: { open: boolean; onClick: () => void }) {
+  return (
+    <button type="button" className="docs-menu-btn" aria-label="Menu" aria-expanded={open} aria-haspopup="dialog" onClick={onClick}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16" /><path d="M4 15.5h10" /></svg>
+    </button>
+  );
+}
+
+export const GithubMark = () => (
+  <svg viewBox="0 0 16 16" aria-hidden="true" className="ds-i"><path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" /></svg>
+);
+
+/** The phone's menu: search, the sections as chips, the chosen section's pages, the look. */
+function MenuSheet({ open, onClose, current, onSearch, brand, setBrand, theme, setTheme }: { open: boolean; onClose: () => void; current: string; onSearch: (q?: string) => void; brand: BrandId; setBrand: (b: BrandId) => void; theme: Theme; setTheme: (t: Theme) => void }) {
+  const here = sectionOf(current);
+  const sections = (nav.nav as NavSection[]).filter((s) => s.pages.length);
+  const [shown, setShown] = useState(here ?? 'getting-started');
+  const [dir, setDir] = useState<'next' | 'prev' | null>(null);
+  const [query, setQuery] = useState('');
+  useEffect(() => { if (open) { setShown(here ?? 'getting-started'); setDir(null); setQuery(''); } }, [open, here]);
+  const q = query.trim().toLowerCase();
+  const hits = q ? nav.pages.filter((p) => [p.title, p.group ?? '', ...p.components].join(' ').toLowerCase().includes(q)).slice(0, 12) : [];
+  const section = sections.find((s) => s.id === shown) ?? sections[0]!;
+  const pick = (id: string) => {
+    const a = sections.findIndex((s) => s.id === shown), b = sections.findIndex((s) => s.id === id);
+    setDir(b >= a ? 'next' : 'prev');
+    setShown(id);
+  };
+  return (
+    <Sheet open={open} onClose={onClose} title="Menu" closeLabel="Close" tall className="docs-menu-sheet">
+      <div className="docs-menu-find">
+        <Search value={query} onChange={setQuery} placeholder="Find a page" clearLabel="Clear" />
+      </div>
+      {q ? (
+        <div className="docs-menu-hits">
+          <ul className="docs-nav docs-nav--sheet docs-menu-hitlist" aria-label="Pages found">
+            {hits.map((p) => (
+              <li key={p.slug}><Link to={`${p.slug}/`} onClick={onClose} aria-current={current === p.slug ? 'page' : undefined}><SectionChip id={p.section} /><span className="docs-nav__label">{p.title}<span className="docs-menu-hits__where">{p.group ?? nav.sections.find((s) => s.id === p.section)?.title}</span></span></Link></li>
+            ))}
+          </ul>
+          {hits.length === 0 && <p className="docs-menu-hits__none">No page called “{query}”.</p>}
+          <button type="button" className="docs-menu-search" onClick={() => { onClose(); onSearch(query); }}><Icon name="search" /><span>Search tokens, icons and sections for “{query}”</span></button>
+        </div>
+      ) : (
+      <>
+      <div className="docs-menu-sections edge-fade" role="group" aria-label="Sections">
+        {sections.map((s) => (
+          <button key={s.id} type="button" className="docs-menu-chip" aria-pressed={shown === s.id} onClick={() => pick(s.id)} data-here={here === s.id ? '' : undefined}>
+            <SectionChip id={s.id} /><span>{s.title}</span>
+          </button>
+        ))}
+      </div>
+      <div className="docs-menu-pages" key={section.id} data-dir={dir ?? undefined}>
+        <Link to={sectionHref(section.id)} className="docs-menu-overview" onClick={onClose} aria-current={current === section.id || (section.pages.length === 1 && current === section.pages[0]!.slug) ? 'page' : undefined}>
+          <SectionChip id={section.id} size="md" />
+          <span className="docs-menu-overview__text">
+            <span className="docs-menu-overview__title">{section.title}</span>
+            <span className="docs-menu-overview__sub">{section.pages.length === 1 ? 'One page' : `Overview · ${section.pages.length} pages`}</span>
+          </span>
+          <Icon name="chevR" className="docs-menu-overview__chev" />
+        </Link>
+        {section.pages.length > 1 && <nav className="docs-nav docs-nav--sheet" aria-label={section.title}><PageList section={section} current={current} onPick={onClose} /></nav>}
+      </div>
+      </>
+      )}
+      <section className="docs-menu-look" aria-labelledby="docs-look-brand">
+        <h2 className="docs-menu-look__title" id="docs-look-brand">Brand of the examples</h2>
+        <BrandSwitch brand={brand} onChange={setBrand} large />
+        <h2 className="docs-menu-look__title">Appearance</h2>
+        <Segment label="Appearance" value={theme} onChange={setTheme} options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />
+      </section>
+      <p className="docs-menu-foot">
+        <Link to="" onClick={onClose}><Icon name="house" />Overview</Link>
+        <Link to="getting-started/changelog/" onClick={onClose}><Icon name="tag" />{meta.version.release}</Link>
+        <a href={REPO}><GithubMark />Source</a>
+      </p>
+    </Sheet>
   );
 }
 
 export function App() {
   const { route, loaded, pending } = useRouter();
-  const { brand, theme, setBrand, setTheme } = usePrefs();
+  const prefs = usePrefs();
+  const { brand, theme, setBrand, setTheme } = prefs;
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const [mac, setMac] = useState(true);
   useEffect(() => {
     setMac(isApplePlatform());
@@ -71,65 +198,73 @@ export function App() {
     addEventListener('keydown', on);
     return () => removeEventListener('keydown', on);
   }, []);
-  // The menu closes when the page changes, and opens at the current page
+  // The menu closes when the page changes; a visited page is offered again in the empty search
+  useEffect(() => { if (loaded.page) rememberVisit(loaded.page.slug, loaded.page.title); }, [loaded.page]);
   useEffect(() => setMenu(false), [route.slug]);
   useEffect(() => {
     if (!menu) return;
-    const frame = requestAnimationFrame(() => document.querySelector('.docs-menu-sheet [aria-current="page"]')?.scrollIntoView({ block: 'center' }));
+    const frame = requestAnimationFrame(() => {
+      const strip = document.querySelector<HTMLElement>('.docs-menu-sections');
+      const chip = strip?.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if (strip && chip) strip.scrollLeft = chip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2;
+      document.querySelector('.docs-menu-sheet .docs-nav [aria-current="page"]')?.scrollIntoView({ block: 'center' });
+    });
     return () => cancelAnimationFrame(frame);
   }, [menu]);
 
   // The sidebar shows the current page: scrolled (only the sidebar) so its entry sits in view
   useEffect(() => {
-    const side = document.querySelector<HTMLElement>('.docs-side');
-    const item = side?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (!side || !item) return;
-    const s = side.getBoundingClientRect(), r = item.getBoundingClientRect();
-    if (r.top < s.top || r.bottom > s.bottom) side.scrollTop += r.top - s.top - (s.height - r.height) / 2;
+    const t = setTimeout(() => {
+      const side = document.querySelector<HTMLElement>('.docs-side');
+      const item = side?.querySelector<HTMLElement>('.docs-nav__pages [aria-current="page"]');
+      if (!side || !item) return;
+      const s = side.getBoundingClientRect(), r = item.getBoundingClientRect();
+      if (r.top < s.top || r.bottom > s.bottom) side.scrollTo({ top: side.scrollTop + r.top - s.top - (s.height - r.height) / 2 });
+    }, 280);
+    return () => clearTimeout(t);
   }, [route.slug]);
 
   const body = useMemo(() => {
     if (!route.slug) return <Home />;
+    if (loaded.section) return <SectionPage key={loaded.section} id={loaded.section} />;
     if (!loaded.page) return <NotFound />;
     return <DocPage key={loaded.page.slug} />;
   }, [route.slug, loaded]);
 
   return (
+    <PrefsContext.Provider value={prefs}>
     <div className="docs" data-pending={pending ? '' : undefined}>
       <a className="docs-skip" href="#main">Skip to content</a>
       <header className="docs-header">
         <div className="docs-header__start">
-          <IconButton icon="grid" label="Menu" className="docs-menu-btn" onClick={() => setMenu(true)} aria-expanded={menu} />
-          <Link to="" className="docs-logo">
-            <span className="docs-logo__mark" aria-hidden="true"><Icon name="grid" /></span>
+          <MenuButton open={menu} onClick={() => setMenu(true)} />
+          <Link to="" className="docs-logo" aria-label="Design system, overview">
+            <span className="docs-logo__mark" aria-hidden="true"><span /><span /><span /><span /></span>
             <span className="docs-logo__name">Design system</span>
           </Link>
           <Link to="getting-started/changelog/" className="docs-version" title={`Built from ${meta.version.describe}`}>{meta.version.release}</Link>
         </div>
-        <button type="button" className="docs-search-btn" onClick={() => setSearch(true)}>
+        <button type="button" className="docs-search-btn" onClick={() => setSearch(true)} aria-keyshortcuts={mac ? 'Meta+K' : 'Control+K'}>
           <Icon name="search" />
-          <span>Search</span>
-          <kbd aria-hidden="true">{mac ? '⌘K' : 'Ctrl K'}</kbd>
+          <span className="docs-search-btn__text">Search</span>
+          <kbd aria-hidden="true">{mac ? '⌘' : 'Ctrl'} K</kbd>
         </button>
         <div className="docs-header__end">
-          <BrandPicker brand={brand} onChange={setBrand} />
-          <IconButton icon={theme === 'dark' ? 'sun' : 'contrast'} label={theme === 'dark' ? 'Light mode' : 'Dark mode'} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />
-          <a className="docs-gh" href="https://github.com/platform-upstream/app-foundation" aria-label="Source on GitHub" title="Source on GitHub">
-            <svg viewBox="0 0 16 16" aria-hidden="true" className="ds-i"><path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" /></svg>
-          </a>
+          <div className="docs-header__brand"><BrandSwitch brand={brand} onChange={setBrand} /></div>
+          <ThemeToggle theme={theme} onChange={setTheme} />
+          <a className="docs-gh" href={REPO} aria-label="Source on GitHub" title="Source on GitHub"><GithubMark /></a>
         </div>
       </header>
       <div className="docs-body">
         <aside className="docs-side" aria-label="Pages">
-          <NavTree current={route.slug} />
+          <SideNav current={route.slug} />
         </aside>
         <main id="main" className="docs-main">{body}</main>
       </div>
-      <Sheet open={menu} onClose={() => setMenu(false)} title="Pages" closeLabel="Close" tall className="docs-menu-sheet">
-        <NavTree current={route.slug} onPick={() => setMenu(false)} />
-      </Sheet>
-      <SearchSheet open={search} onClose={() => setSearch(false)} />
+      <MenuSheet open={menu} onClose={() => setMenu(false)} current={route.slug} onSearch={(q) => { setSearchQuery(q ?? ''); setSearch(true); }} brand={brand} setBrand={setBrand} theme={theme} setTheme={setTheme} />
+      <SearchSheet open={search} initialQuery={searchQuery} onClose={() => { setSearch(false); setSearchQuery(''); }} />
       <Toasts label="Notifications" />
     </div>
+    </PrefsContext.Provider>
   );
 }

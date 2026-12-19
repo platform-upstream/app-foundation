@@ -1,14 +1,15 @@
 // Brand and theme of the whole site: attributes on <html> (the inline script in index.html sets
 // them before the first paint), stored per browser. A brand switch re-applies the module's presets
 // (shape, list, nav …) the brand's CSS asks for.
-import { useCallback, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { applyPresets } from '@ds/design-core';
 
+// Each brand's core and partner colour (from the lab's brand.css) for its swatch in the switch
 export const BRANDS = [
-  { id: 'finance', label: 'Finance' },
-  { id: 'paper', label: 'Paper' },
-  { id: 'omni', label: 'Omni' },
-  { id: 'acme', label: 'Acme' },
+  { id: 'finance', label: 'Finance', core: '#1f6feb', end: '#6fd3ff' },
+  { id: 'paper', label: 'Paper', core: '#d9381e', end: '#fc619e' },
+  { id: 'omni', label: 'Omni', core: '#e9a114', end: '#ffb98a' },
+  { id: 'acme', label: 'Acme', core: '#0f7b6c', end: '#9fc3ff' },
 ] as const;
 export type BrandId = (typeof BRANDS)[number]['id'];
 export type Theme = 'light' | 'dark';
@@ -48,4 +49,12 @@ export function usePrefs() {
     try { localStorage.setItem('docs.theme', t); } catch { /* private mode */ }
   }, []);
   return { brand, theme, setBrand, setTheme };
+}
+
+/** The site's one set of preferences (the header, the menu and the home page share it). */
+export const PrefsContext = createContext<ReturnType<typeof usePrefs> | null>(null);
+export function useSharedPrefs() {
+  const v = useContext(PrefsContext);
+  if (!v) throw new Error('useSharedPrefs outside PrefsContext');
+  return v;
 }

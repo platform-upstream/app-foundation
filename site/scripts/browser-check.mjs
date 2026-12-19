@@ -24,8 +24,9 @@ if (!SMALL_OK) throw new Error('browser-check: DESIGN_SMALL_TEXT_OK not found in
 const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
 const only = process.argv.slice(2);
-const slugs = only.length ? only : ['', ...nav.pages.map((p) => p.slug), '404'];
-const AXE_PAGES = only.length ? only : ['', 'components/button', 'components/field', 'components/icon-chip', 'components/hero', 'foundations/colour', 'patterns/forms'];
+const sectionPages = nav.sections.map((s) => s.id).filter((id) => nav.pages.filter((p) => p.section === id).length > 1);
+const slugs = only.length ? only : ['', ...sectionPages, ...nav.pages.map((p) => p.slug), '404'];
+const AXE_PAGES = only.length ? only : ['', 'components', 'foundations', 'components/button', 'components/field', 'components/icon-chip', 'components/hero', 'foundations/colour', 'patterns/forms'];
 const CLS_BUDGET = 0.01;
 
 let chromium;

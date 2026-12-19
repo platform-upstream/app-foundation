@@ -1,19 +1,16 @@
 // The overview: what the system is, a live screen built from its components (it follows the
 // brand and theme switch), the numbers, and the ways in for people and for agents.
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Amount, Button, Group, Icon, IconChip, Progress, Row, SectionHead, Segment, Status, SwitchButton } from '@ds/Design';
-import { meta, nav } from './data';
+import { meta, nav, SECTION_INFO } from './data';
+import { SectionChip, sectionHref } from './sections';
+import { FoundationArt } from './SectionPage';
+import { BrandSwitch } from './BrandSwitch';
+import { useSharedPrefs } from './prefs';
 import { Link, useRouter } from './router';
 import { copyText } from './copy';
 
-const ENTRIES = [
-  { id: 'getting-started', icon: 'rocket', text: 'Install the module in an app, or point an agent at the rules, the MCP server and the lint checks.' },
-  { id: 'foundations', icon: 'sliders', text: 'Colour roles, type, spacing, the five radius levels, elevation, motion and the icon set — all tokens.' },
-  { id: 'components', icon: 'grid', text: 'Every component with live examples, rules, do and don\'t, accessibility notes and its props.' },
-  { id: 'patterns', icon: 'listChecks', text: 'Forms, lists, sheets, empty states and loading: how the parts combine into screens.' },
-  { id: 'content', icon: 'pencil', text: 'Writing the interface: short German labels, numbers in de-CH format, no filler.' },
-  { id: 'accessibility', icon: 'shield', text: 'Contrast, focus, target sizes, screen readers and reduced motion, built in and checked.' },
-] as const;
+
 
 function Showcase() {
   const [range, setRange] = useState<'woche' | 'monat' | 'jahr'>('monat');
@@ -42,20 +39,44 @@ function Showcase() {
   );
 }
 
+/** A section's tile on the home page: chip, title, count, one line and a drawing or previews. */
+function Tile({ id, art, wide }: { id: string; art: ReactNode; wide?: boolean }) {
+  const s = nav.sections.find((x) => x.id === id);
+  const count = nav.pages.filter((p) => p.section === id).length;
+  if (!s || !count) return null;
+  return (
+    <li className="docs-tile" data-wide={wide ? '' : undefined} data-section={id}>
+      <Link to={sectionHref(id)} className="docs-tile__link">
+        <span className="docs-tile__art" aria-hidden="true">{art}</span>
+        <span className="docs-tile__body">
+          <span className="docs-tile__head"><SectionChip id={id} /><span className="docs-tile__title">{s.title}</span><span className="docs-tile__count">{count}</span></span>
+          <span className="docs-tile__text">{SECTION_INFO[id]?.blurb}</span>
+        </span>
+      </Link>
+    </li>
+  );
+}
+
 export function Home() {
   const { loaded } = useRouter();
-  const sections = nav.sections.map((s) => ({ ...s, count: nav.pages.filter((p) => p.section === s.id).length }));
+  const { brand, setBrand } = useSharedPrefs();
   const icons = (loaded.icons ?? []).slice(0, 24);
+  const thumbs = loaded.thumbs ?? {};
+  const live = Object.entries(thumbs).slice(0, 6);
   return (
     <div className="docs-home">
       <section className="docs-hero">
         <div className="docs-hero__text">
-          <p className="docs-eyebrow">Module design · app-foundation</p>
-          <h1 tabIndex={-1}>One design system for small, mobile-first apps</h1>
-          <p className="docs-lead">React components, tokens and rules that apps install from the frontend registry. Each app keeps its own brand; the shapes, spacing, motion and behaviour stay the same everywhere. Every page here is generated from the source, and every page is also Markdown for agents.</p>
+          <Link to="getting-started/changelog/" className="docs-hero__badge"><span className="docs-hero__badge-tag">{meta.version.release}</span>What changed<Icon name="arrowRight" /></Link>
+          <h1 tabIndex={-1}>One design system for small, mobile‑first apps</h1>
+          <p className="docs-lead">Components, tokens and rules that every app installs. Each app keeps its brand; shapes, spacing, motion and behaviour stay the same.</p>
           <div className="docs-hero__actions">
-            <Link to="getting-started/apps/" className="ds-btn ds-btn--primary"><Icon name="rocket" />Get started</Link>
-            <Link to="getting-started/agents/" className="ds-btn ds-btn--secondary"><Icon name="zap" />For agents</Link>
+            <Link to="components/" className="ds-btn ds-btn--primary"><Icon name="grid" />Browse components</Link>
+            <Link to="getting-started/apps/" className="ds-btn ds-btn--secondary"><Icon name="rocket" />Get started</Link>
+          </div>
+          <div className="docs-hero__brand">
+            <span className="docs-hero__brand-label">Try a brand</span>
+            <BrandSwitch brand={brand} onChange={setBrand} large />
           </div>
         </div>
         <Showcase />
@@ -69,30 +90,23 @@ export function Home() {
         <div><dt>Lint checks</dt><dd>{meta.lint}</dd></div>
       </dl>
 
-      <section className="docs-entries" aria-labelledby="sections-title">
-        <h2 id="sections-title" className="docs-home__h2">Sections</h2>
-        <ul className="docs-entries__grid">
-          {ENTRIES.map((e) => {
-            const s = sections.find((x) => x.id === e.id);
-            const first = nav.pages.find((p) => p.section === e.id);
-            if (!s || !first) return null;
-            return (
-              <li key={e.id}>
-                <Link to={`${first.slug}/`} className="docs-entry">
-                  <span className="docs-entry__icon" aria-hidden="true"><Icon name={e.icon} /></span>
-                  <span className="docs-entry__title">{s.title}<span className="docs-entry__count">{s.count} {s.count === 1 ? 'page' : 'pages'}</span></span>
-                  <span className="docs-entry__text">{e.text}</span>
-                </Link>
-              </li>
-            );
-          })}
+      <section className="docs-explore" aria-labelledby="sections-title">
+        <h2 id="sections-title" className="docs-home__h2">Explore</h2>
+        <ul className="docs-tiles">
+          <Tile id="components" wide art={<span className="docs-tile__thumbs">{live.map(([slug, html]) => <span key={slug} className="docs-thumb docs-thumb--mini" inert dangerouslySetInnerHTML={{ __html: html }} />)}</span>} />
+          <Tile id="foundations" art={<span className="docs-tile__arts"><FoundationArt slug="foundations/colour" /><FoundationArt slug="foundations/typography" /></span>} />
+          <Tile id="patterns" art={<FoundationArt slug="foundations/layout" />} />
+          <Tile id="templates" art={<span className="docs-tile__phones"><span /><span /></span>} />
+          <Tile id="getting-started" art={<FoundationArt slug="foundations/tokens" />} />
+          <Tile id="content" art={<FoundationArt slug="content/language" />} />
+          <Tile id="accessibility" art={<span className="docs-art docs-art--a11y"><span>Aa</span><span>4.5:1</span></span>} />
         </ul>
       </section>
 
       <section className="docs-agents" aria-labelledby="agents-title">
         <div>
           <h2 id="agents-title" className="docs-home__h2">Built for agents too</h2>
-          <p>Coding agents read the same source as people: a rules file installed into every app, <code>llms.txt</code> and one Markdown file per page, JSON indexes of components, tokens (W3C design tokens) and icons, an MCP server and lint rules that catch what the rules forbid.</p>
+          <p>Coding agents read the same source as people: a rules file in every app, Markdown for every page, JSON for components, tokens and icons, an MCP server and lint rules.</p>
         </div>
         <ul className="docs-agents__links">
           <li><a href={`${meta.siteUrl}/llms.txt`}><Icon name="file" />llms.txt</a></li>

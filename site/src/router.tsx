@@ -2,7 +2,8 @@
 // inside the site load the next page's data and swap the content without a reload (history API).
 // Hash links scroll; the back button restores the scroll position of the entry.
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type AnchorHTMLAttributes, type MouseEvent, type ReactNode } from 'react';
-import { BASE, loadPage, type Loaded } from './data';
+import { flushSync } from 'react-dom';
+import { BASE, loadPage, sectionTitle, type Loaded } from './data';
 
 export interface Route { slug: string; hash: string; search: string }
 
@@ -21,10 +22,13 @@ export function useRouter(): RouterValue {
   return v;
 }
 
-function scrollToHash(hash: string) {
+export function scrollToHash(hash: string) {
   if (!hash) return false;
   const el = document.getElementById(hash);
   if (!el) return false;
+  // A target in a closed tab of the page: the page opens that tab first (DocPage listens)
+  const panel = el.closest<HTMLElement>('[data-docs-panel]');
+  if (panel?.hidden) flushSync(() => { panel.dispatchEvent(new CustomEvent('docs-reveal', { bubbles: true })); });
   el.scrollIntoView({ block: 'start' });
   return true;
 }
@@ -50,14 +54,21 @@ export function RouterProvider({ initial, loaded: initialLoaded, children }: { i
       history.replaceState({ ...(history.state ?? {}), y: window.scrollY }, '');
       history[replace ? 'replaceState' : 'pushState']({ y: 0 }, '', url);
     }
-    setState({ route, loaded });
-    setPending(false);
-    requestAnimationFrame(() => {
+    const apply = () => { setState({ route, loaded }); setPending(false); };
+    // A view transition between pages where the browser has one (the page cross-fades and the
+    // navigation's marker glides to its new entry); without it, or with reduced motion, a swap
+    const after = () => {
       if (!push && typeof history.state?.y === 'number') window.scrollTo(0, history.state.y);
       else if (!scrollToHash(route.hash)) window.scrollTo(0, 0);
       const title = document.querySelector<HTMLElement>('main h1');
       if (push) title?.focus({ preventScroll: true });
-    });
+    };
+    const vt = (document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } }).startViewTransition;
+    if (vt && !matchMedia('(prefers-reduced-motion: reduce)').matches && document.visibilityState === 'visible') {
+      document.documentElement.dataset.nav = push ? 'forward' : 'back';
+      const t = vt.call(document, () => { flushSync(apply); after(); });
+      void t.finished.finally(() => { delete document.documentElement.dataset.nav; });
+    } else { apply(); requestAnimationFrame(after); }
   }, [state.route.slug, state.route.search]);
 
   const navigate = useCallback((to: string, opts?: { replace?: boolean }) => { void go(new URL(to, location.href), true, opts?.replace); }, [go]);
@@ -70,13 +81,15 @@ export function RouterProvider({ initial, loaded: initialLoaded, children }: { i
   }, [go]);
 
   useEffect(() => { document.title = titleOf(state.loaded); }, [state.loaded]);
-  useEffect(() => { if (initial.hash) scrollToHash(initial.hash); }, [initial.hash]);
+  useEffect(() => { if (!initial.hash) return; const t = setTimeout(() => scrollToHash(initial.hash)); return () => clearTimeout(t); }, [initial.hash]);
 
   return <RouterContext.Provider value={{ ...state, navigate, pending }}>{children}</RouterContext.Provider>;
 }
 
 export function titleOf(loaded: Loaded): string {
-  return loaded.page ? `${loaded.page.title} · Design system` : 'Design system';
+  if (loaded.page) return `${loaded.page.title} · Design system`;
+  if (loaded.section) return `${sectionTitle(loaded.section)} · Design system`;
+  return 'Design system';
 }
 
 /** An internal link: a normal <a> (prerendered, works without JS) that the router takes over. */

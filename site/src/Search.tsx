@@ -1,10 +1,11 @@
 // Cmd+K search over pages, headings, components, tokens and icons, ranked by searchRank (the
 // palette module's score, the shared synonym table, several words as a sum). The index loads on first open.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Icon, Search, Sheet } from '@ds/Design';
 import { score } from '@ds/palette';
 import { searchRank, synonymTable, type SearchEntry } from './searchRank';
-import { BASE } from './data';
+import { BASE, SECTION_INFO } from './data';
+import { SectionChip } from './sections';
 import { useRouter } from './router';
 
 type Entry = SearchEntry;
@@ -13,11 +14,36 @@ const KIND_ICON: Record<Entry['kind'], string> = { page: 'file', heading: 'listC
 let index: Entry[] | null = null;
 let table = new Map<string, string[]>();
 
-export function SearchSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+const KIND_TITLE: Record<Entry['kind'], string> = { component: 'Components', page: 'Pages', heading: 'Sections of pages', token: 'Tokens', icon: 'Icons' };
+const KIND_ORDER: Entry['kind'][] = ['component', 'page', 'heading', 'token', 'icon'];
+const RECENT = 'docs.recent';
+
+/** The pages visited last (newest first), kept in this browser for the empty search. */
+export function rememberVisit(slug: string, title: string) {
+  try {
+    const list = (JSON.parse(localStorage.getItem(RECENT) ?? '[]') as { slug: string; title: string }[]).filter((r) => r.slug !== slug);
+    localStorage.setItem(RECENT, JSON.stringify([{ slug, title }, ...list].slice(0, 5)));
+  } catch { /* private mode */ }
+}
+function recent(): { slug: string; title: string }[] {
+  try { return JSON.parse(localStorage.getItem(RECENT) ?? '[]'); } catch { return []; }
+}
+
+function Lead({ r }: { r: Entry }) {
+  if (r.kind === 'icon') return <span className="docs-results__lead" data-kind="icon"><Icon name={r.label} /></span>;
+  if (r.kind === 'page') {
+    const section = r.href.split('/')[0] ?? '';
+    if (SECTION_INFO[section]) return <span className="docs-results__lead"><SectionChip id={section} /></span>;
+  }
+  return <span className="docs-results__lead" data-kind={r.kind}><Icon name={KIND_ICON[r.kind]} /></span>;
+}
+
+export function SearchSheet({ open, onClose, initialQuery = '' }: { open: boolean; onClose: () => void; initialQuery?: string }) {
   const { navigate } = useRouter();
   const [entries, setEntries] = useState<Entry[] | null>(index);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
+  const [recents, setRecents] = useState<{ slug: string; title: string }[]>([]);
   const list = useRef<HTMLUListElement>(null);
   useEffect(() => {
     if (!open || entries) return;
@@ -30,17 +56,32 @@ export function SearchSheet({ open, onClose }: { open: boolean; onClose: () => v
   }, [open, entries]);
   useEffect(() => {
     if (!open) return;
-    setQuery('');
+    setQuery(initialQuery);
     setActive(0);
+    setRecents(recent());
     // The sheet focuses its title first; the search field takes the focus right after
     const t = setTimeout(() => document.querySelector<HTMLInputElement>('.docs-search-sheet input')?.focus(), 60);
     return () => clearTimeout(t);
   }, [open]);
-  const results = useMemo(() => {
-    if (!entries) return [];
-    if (!query.trim()) return entries.filter((e) => e.kind === 'page').slice(0, 12);
-    return searchRank(entries, query, table, score).slice(0, 30);
-  }, [entries, query]);
+  // The results in groups (components, pages, sections of pages, tokens, icons), best group first
+  const groups = useMemo(() => {
+    if (!entries) return [] as { kind: Entry['kind'] | 'recent' | 'start'; items: Entry[] }[];
+    if (!query.trim()) {
+      const byHref = new Map(entries.filter((e) => e.kind === 'page').map((e) => [e.href, e]));
+      const rec = recents.map((r) => byHref.get(`${r.slug}/`)).filter((e): e is Entry => !!e);
+      const start = ['components/button/', 'foundations/colour/', 'patterns/forms/', 'getting-started/apps/', 'getting-started/agents/', 'foundations/icons/'].map((h) => byHref.get(h)).filter((e): e is Entry => !!e && !rec.includes(e));
+      return [...(rec.length ? [{ kind: 'recent' as const, items: rec }] : []), { kind: 'start' as const, items: start.slice(0, rec.length ? 4 : 6) }];
+    }
+    // One hit per thing: a component whose page is a hit already (same name) stays out
+    const all = searchRank(entries, query, table, score).slice(0, 40);
+    const norm = (x: string) => x.toLowerCase().replace(/\s+/g, '');
+    const pageHits = new Set(all.filter((e) => e.kind === 'page').map((e) => norm(e.label)));
+    const ranked = all.filter((e) => !(e.kind === 'component' && pageHits.has(norm(e.label)))).slice(0, 30);
+    const first = ranked[0]?.kind;
+    const kinds = [...KIND_ORDER].sort((a, b) => (a === first ? -1 : b === first ? 1 : 0));
+    return kinds.map((kind) => ({ kind, items: ranked.filter((r) => r.kind === kind).slice(0, kind === 'heading' || kind === 'token' ? 6 : 8) })).filter((g) => g.items.length);
+  }, [entries, query, recents]);
+  const results = useMemo(() => groups.flatMap((g) => g.items), [groups]);
   useEffect(() => setActive(0), [query]);
   useEffect(() => { list.current?.querySelector('[data-active]')?.scrollIntoView({ block: 'nearest' }); }, [active]);
   const go = (e: Entry | undefined) => {
@@ -48,32 +89,38 @@ export function SearchSheet({ open, onClose }: { open: boolean; onClose: () => v
     onClose();
     navigate(`${BASE}${e.href}`);
   };
+  let n = -1;
   return (
     <Sheet open={open} onClose={onClose} title="Search" closeLabel="Close" tall className="docs-search-sheet">
-      <div onKeyDown={(e) => {
+      <div className="docs-search" onKeyDown={(e) => {
         if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => Math.min(results.length - 1, a + 1)); }
         else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(0, a - 1)); }
         else if (e.key === 'Enter') { e.preventDefault(); go(results[active]); }
       }}>
-        <Search value={query} onChange={setQuery} placeholder="Components, tokens, icons, guidelines" clearLabel="Clear" inputProps={{ 'aria-controls': 'docs-search-results', 'aria-activedescendant': results[active] ? `sr-${active}` : undefined, role: 'combobox', 'aria-expanded': true } as never} />
+        <Search value={query} onChange={setQuery} placeholder="Components, tokens, icons, guidelines" clearLabel="Clear" inputProps={{ 'aria-controls': 'docs-search-results', 'aria-activedescendant': results[active] ? `sr-${active}` : undefined, role: 'combobox', 'aria-expanded': true, 'aria-autocomplete': 'list' } as never} />
         <ul className="docs-results" id="docs-search-results" role="listbox" ref={list} aria-label="Results">
-          {!entries && <li className="docs-results__empty">Loading the index …</li>}
-          {entries && results.length === 0 && <li className="docs-results__empty">Nothing found for “{query}”.</li>}
-          {results.map((r, i) => (
-            <li key={r.id} id={`sr-${i}`} role="option" aria-selected={i === active} data-active={i === active ? '' : undefined}>
-              <a href={`${BASE}${r.href}`} onClick={(e) => { e.preventDefault(); go(r); }} onMouseMove={() => setActive(i)} tabIndex={-1}>
-                {r.kind === 'icon' ? <IconPreview name={r.label} /> : <Icon name={KIND_ICON[r.kind]} className="docs-results__icon" />}
-                <span className="docs-results__text"><span className="docs-results__label">{r.label}</span>{r.detail && <span className="docs-results__detail">{r.detail}</span>}</span>
-                <Icon name="chevR" className="docs-results__go" />
-              </a>
-            </li>
+          {!entries && <li className="docs-results__empty" role="presentation">Loading the index …</li>}
+          {entries && results.length === 0 && <li className="docs-results__empty" role="presentation"><span className="docs-results__none">Nothing found for “{query}”.</span><span>Try a German or English word: “Betrag”, “toggle”, “Abstand”.</span></li>}
+          {groups.map((g) => (
+            <Fragment key={g.kind}>
+              <li className="docs-results__group" role="presentation" aria-hidden="true">{g.kind === 'recent' ? 'Recent' : g.kind === 'start' ? 'Start here' : KIND_TITLE[g.kind]}</li>
+              {g.items.map((r) => {
+                const i = ++n;
+                return (
+                  <li key={`${g.kind}-${r.id}`} id={`sr-${i}`} role="option" aria-selected={i === active} data-active={i === active ? '' : undefined}>
+                    <a href={`${BASE}${r.href}`} onClick={(e) => { e.preventDefault(); go(r); }} onMouseMove={() => { if (i !== active) setActive(i); }} tabIndex={-1}>
+                      <Lead r={r} />
+                      <span className="docs-results__text"><span className="docs-results__label">{r.label}</span>{r.detail && <span className="docs-results__detail">{r.detail}</span>}</span>
+                      <Icon name="arrowRight" className="docs-results__go" />
+                    </a>
+                  </li>
+                );
+              })}
+            </Fragment>
           ))}
         </ul>
+        <p className="docs-search__keys" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd>to move</span><span><kbd>↵</kbd>to open</span><span><kbd>esc</kbd>to close</span></p>
       </div>
     </Sheet>
   );
-}
-
-function IconPreview({ name }: { name: string }) {
-  return <Icon name={name} className="docs-results__icon" />;
 }

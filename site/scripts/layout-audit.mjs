@@ -39,7 +39,9 @@ const site = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const base = process.env.SITE_BASE ?? '/app-foundation/';
 const nav = JSON.parse(readFileSync(join(site, 'src', 'generated', 'nav.json'), 'utf8'));
 const only = process.argv.slice(2);
-const slugs = only.length ? only : ['', ...nav.pages.map((p) => p.slug)];
+// The section overviews (components/ …) too: the sections with more than one page
+const sectionPages = nav.sections.map((s) => s.id).filter((id) => nav.pages.filter((p) => p.section === id).length > 1);
+const slugs = only.length ? only : ['', ...sectionPages, ...nav.pages.map((p) => p.slug)];
 const engines = (process.env.LAYOUT_ENGINES ?? 'chromium').split(',');
 const full = process.env.LAYOUT_FULL === '1';
 const gate = process.env.LAYOUT_GATE === '1';
@@ -52,7 +54,7 @@ const BRANDS = ['finance', 'paper', 'omni', 'acme'];
 const TRUNCATES = '.ds-row__title--clip, .docs-results__path, .ds-media__name, .ds-field__value--clip, [data-truncate], [data-kind="dont"] *';
 // (a don't may show the defect on purpose, as seven tabs cut their labels)
 // What the site's own checks leave out: read-out-only text, the colour specimens, code that scrolls
-const SKIP = '.docs-sr, .ds-sr, [aria-hidden="true"], .docs-swatch__chip, .docs-typescale__sample, .docs-vtype__sample, .docs-vfloor__sample, script, style, template, dialog:not([open])';
+const SKIP = '.docs-thumb, .docs-thumb *, .docs-sr, .ds-sr, [aria-hidden="true"], .docs-swatch__chip, .docs-typescale__sample, .docs-vtype__sample, .docs-vfloor__sample, script, style, template, dialog:not([open])';
 
 /** A view: a width, theme and brand, the slugs and the state to open. */
 function views() {
@@ -73,6 +75,9 @@ function views() {
 /** Open states: each runs on a loaded page, returns the selector the audit looks at (or null: the whole page). */
 const STATES = [
   { name: 'pages-sheet', slug: 'components/button', maxWidth: 899, run: async (p) => { await p.click('.docs-menu-btn'); await p.waitForSelector('.docs-menu-sheet [aria-current="page"]'); } },
+  { name: 'menu-section', slug: 'components/button', maxWidth: 899, run: async (p) => { await p.click('.docs-menu-btn'); await p.click('.docs-menu-chip:has-text("Foundations")'); await p.waitForSelector('.docs-menu-pages[data-dir]'); } },
+  { name: 'search-start', slug: 'components/button', run: async (p) => { await p.click('.docs-search-btn'); await p.waitForSelector('.docs-results li[role="option"]'); } },
+  { name: 'section-filter', slug: 'components', run: async (p) => { await p.fill('.docs-section__tools input', 'feld'); await p.waitForTimeout(200); } },
   { name: 'search', slug: '', run: async (p) => { await p.click('.docs-search-btn'); await p.keyboard.type('chip'); await p.waitForSelector('.docs-results li'); } },
   { name: 'search-empty', slug: '', run: async (p) => { await p.click('.docs-search-btn'); await p.keyboard.type('zzzqx'); await p.waitForTimeout(300); } },
   { name: 'agent-menu', slug: 'components/chips', run: async (p) => { await p.click('.docs-split__more'); await p.waitForSelector('[role="menu"]'); } },
@@ -308,6 +313,8 @@ if (shots) mkdirSync(shots, { recursive: true });
 const baseKeys = new Set();
 const keyOf = (w, f) => `${w.engine}|${w.width}|${w.theme}|${w.brand}|${f.check}|${f.selector ?? ''}|${f.text ?? ''}`;
 async function look(page, where, touch) {
+  // A component page's views (tabs): all of them shown at once, so every view is looked at
+  if (!where.state) await page.evaluate(() => { for (const p of document.querySelectorAll('[data-docs-panel][hidden]')) p.hidden = false; }).catch(() => {});
   const options = touch ? audit : { ...audit, minTarget: 24, minInputFont: 0 };
   const found = [...await auditPage(page, options), ...await page.evaluate(siteRules, { skip: SKIP, truncates: TRUNCATES })];
   for (const f of found) {
@@ -332,11 +339,12 @@ try {
       const phone = v.width < 900;
       const context = await browser.newContext({ viewport: { width: v.width, height: v.width < 600 ? 844 : v.width < 1000 ? 1133 : 900 }, ...(engineName !== 'firefox' && phone ? { isMobile: engineName === 'chromium', hasTouch: true } : {}), colorScheme: v.theme, deviceScaleFactor: 1 });
       await context.addInitScript(([theme]) => { try { localStorage.setItem('docs.theme', theme); } catch { /* */ } }, [v.theme]);
-      // The brand through the picker once (it applies and stores the brand's presets)
+      // The brand through the switch once (it applies and stores the brand's presets)
       if (v.brand !== 'finance') {
         const p = await context.newPage();
         await p.goto(urlOf(''), { waitUntil: 'networkidle' });
-        await p.selectOption('.docs-brand select', v.brand);
+        // The home page's brand switch (visible at every width) applies and stores the brand's presets
+        await p.click(`.docs-hero__brand [data-brand-id="${v.brand}"]`);
         await p.close();
       }
       for (const slug of v.slugs) {

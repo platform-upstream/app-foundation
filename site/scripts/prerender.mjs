@@ -24,10 +24,15 @@ const template = readFileSync(join(dist, 'index.html'), 'utf8')
 const server = await import(pathToFileURL(join(site, 'dist-ssr', 'entry-server.js')).href);
 const meta = JSON.parse(readFileSync(join(site, 'src', 'generated', 'meta.json'), 'utf8'));
 const slugs = server.allSlugs();
+// The section overviews (components/, patterns/ …) and the previews they show
+const sections = server.sectionSlugs();
+const thumbs = await server.prepare();
+mkdirSync(join(dist, 'thumbs'), { recursive: true });
+for (const [s, map] of Object.entries(thumbs)) writeFileSync(join(dist, 'thumbs', `${s}.json`), JSON.stringify(map));
 
 const page = ({ html, head }) => template.replace('<!--head-->', head).replace('<!--app-->', html);
 let count = 0;
-for (const slug of ['', ...slugs]) {
+for (const slug of ['', ...sections, ...slugs]) {
   const out = await server.render(`${base}${slug ? `${slug}/` : ''}`);
   if (!out.found) throw new Error(`prerender: ${slug} not found`);
   const file = join(dist, slug, 'index.html');
@@ -54,6 +59,13 @@ for (const slug of slugs) {
   writeFileSync(join(dist, `${slug}.md`), md);
   full.push(md.trim());
 }
+// A section overview as Markdown too: its pages with their summaries
+const navData = JSON.parse(readFileSync(join(site, 'src', 'generated', 'nav.json'), 'utf8'));
+for (const sec of sections) {
+  const title = navData.sections.find((x) => x.id === sec)?.title ?? sec;
+  const lines = [`# ${title}`, '', ...navData.pages.filter((p) => p.section === sec).map((p) => `- [${p.title}](${meta.siteUrl}/${p.slug}.md)${p.group ? ` (${p.group})` : ''}: ${p.summary}`)];
+  writeFileSync(join(dist, `${sec}.md`), `${lines.join('\n')}\n`);
+}
 writeFileSync(join(dist, 'llms-full.txt'), `${full.join('\n\n---\n\n')}\n`);
 cpSync(join(repo, 'frontendregistry', 'sources', 'design', 'AGENTS.design.md'), join(dist, 'AGENTS.md'));
 
@@ -78,7 +90,7 @@ if (skillNames.length) {
   writeFileSync(join(dist, '.well-known', 'skills', 'index.json'), `${JSON.stringify({ skills: legacySkills }, null, 2)}\n`);
 }
 
-const urls = ['', ...slugs.map((s) => `${s}/`)].map((p) => `  <url><loc>${meta.siteUrl}/${p}</loc></url>`);
+const urls = ['', ...sections.map((s) => `${s}/`), ...slugs.map((s) => `${s}/`)].map((p) => `  <url><loc>${meta.siteUrl}/${p}</loc></url>`);
 writeFileSync(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
 writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${meta.siteUrl}/sitemap.xml\n`);
 writeFileSync(join(dist, '.nojekyll'), '');

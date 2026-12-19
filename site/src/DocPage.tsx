@@ -1,12 +1,12 @@
 // One documentation page: head (title, summary, copy as Markdown), the generated body with live
 // examples, widgets and do/don't pairs in place, the props of its components, related pages.
 import { Inline, breakable } from './Inline';
-import { Fragment, useEffect, useRef, useState, type ComponentType, type ReactNode, type RefObject } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode, type RefObject } from 'react';
 import { scrollEdges } from '@ds/scroll-edges';
-import { Button, ContextMenu, HeadingLevel, Icon, IconButton, Segment, Status, TextAction } from '@ds/Design';
+import { Button, ContextMenu, HeadingLevel, Icon, IconButton, Segment, Status, Tabs, TextAction } from '@ds/Design';
 import { DEVICES, DeviceFrame, type Device } from './DeviceFrame';
 import { copyText } from './copy';
-import { BASE, meta, type ComponentProps, type ExampleData, type PageData, type PageStatus, type PairHalf } from './data';
+import { BASE, groupId, meta, nav, sectionSlugs, type ComponentProps, type ExampleData, type PageData, type PageStatus, type PairHalf } from './data';
 import { Link, useLinkCapture, useRouter } from './router';
 import { Widget } from './widgets';
 import { Playground } from './Playground';
@@ -126,33 +126,33 @@ export function PropsTable({ comp }: { comp: ComponentProps }) {
 }
 
 const PLACEHOLDER = /<div data-(example|widget|pair|screen)="([^"]+)"(?: data-arg="([^"]*)")?><\/div>/g;
+const H2 = /<h2 id="([^"]+)"/g;
 
-function Body({ page, importBlock }: { page: PageData; importBlock: ReactNode }) {
+/** The page's HTML cut at its h2s: the part before the first one (id null), then one part per h2. */
+function splitAtH2(html: string): { id: string | null; html: string }[] {
+  const out: { id: string | null; html: string }[] = [];
+  const starts: { id: string; at: number }[] = [];
+  H2.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = H2.exec(html))) starts.push({ id: m[1]!, at: m.index });
+  out.push({ id: null, html: html.slice(0, starts[0]?.at ?? html.length) });
+  starts.forEach((st, i) => out.push({ id: st.id, html: html.slice(st.at, starts[i + 1]?.at ?? html.length) }));
+  return out;
+}
+
+/** One part of the page: its prose with the live examples, widgets and do/don't pairs in place. */
+function Chunk({ page, html, skip }: { page: PageData; html: string; skip?: string }) {
   const { loaded } = useRouter();
   const parts: ReactNode[] = [];
   let last = 0;
   let m: RegExpExecArray | null;
   let i = 0;
-  let first = true;
   PLACEHOLDER.lastIndex = 0;
-  while ((m = PLACEHOLDER.exec(page.html))) {
-    const before = page.html.slice(last, m.index);
+  while ((m = PLACEHOLDER.exec(html))) {
+    const before = html.slice(last, m.index);
     const [, kind, id, arg] = m;
-    // The first example right under the page head (before the intro and the import), so a phone
-    // sees the component at once; a hidden h2 keeps the heading order (h1, h2, the example's h3)
-    if (first && kind === 'example' && id && page.exampleData[id] && !/<h2/.test(before)) {
-      first = false;
-      parts.push(<h2 key="ex-h" id="example" className="docs-sr">Example</h2>);
-      parts.push(<Example key={`e${i++}`} data={page.exampleData[id]!} Component={loaded.examples[id]} />);
-      if (page.playground && page.props[page.playground.component]) parts.push(<Playground key="playground" data={page.playground} comp={page.props[page.playground.component]!} />);
-      parts.push(<Fragment key="import">{importBlock}</Fragment>);
-      if (before.trim()) parts.push(<Html key={`h${i++}`} html={before} className="docs-prose" />);
-      last = m.index + m[0].length;
-      continue;
-    }
-    if (first && /<h2/.test(before)) { first = false; parts.push(<Fragment key="import">{importBlock}</Fragment>); }
     if (before.trim()) parts.push(<Html key={`h${i++}`} html={before} className="docs-prose" />);
-    if (kind === 'example' && id) {
+    if (kind === 'example' && id && id !== skip) {
       const data = page.exampleData[id];
       if (data) parts.push(<Example key={`e${i++}`} data={data} Component={loaded.examples[id]} />);
     } else if (kind === 'screen' && id) {
@@ -174,23 +174,120 @@ function Body({ page, importBlock }: { page: PageData; importBlock: ReactNode })
     }
     last = m.index + m[0].length;
   }
-  const rest = page.html.slice(last);
-  if (first) parts.push(<Fragment key="import">{importBlock}</Fragment>);
+  const rest = html.slice(last);
   if (rest.trim()) parts.push(<Html key={`h${i++}`} html={rest} className="docs-prose" />);
   return <>{parts}</>;
 }
 
-function Toc({ page }: { page: PageData }) {
-  if (page.toc.length < 2) return null;
+/** The first example of the page when it stands before any h2: the page's hero. */
+function heroOf(page: PageData): string | null {
+  const intro = splitAtH2(page.html)[0]!.html;
+  PLACEHOLDER.lastIndex = 0;
+  const m = PLACEHOLDER.exec(intro);
+  return m && m[1] === 'example' && m[2] && page.exampleData[m[2]] ? m[2] : null;
+}
+
+type TabId = 'usage' | 'playground' | 'accessibility' | 'anatomy' | 'props' | 'changes';
+const TAB_OF: Record<string, TabId> = { accessibility: 'accessibility', keyboard: 'accessibility', 'screen-readers': 'accessibility' };
+const TAB_LABEL: Record<TabId, string> = { usage: 'Usage', playground: 'Playground', accessibility: 'Accessibility', anatomy: 'Anatomy', props: 'Props', changes: 'Changes' };
+
+/** A component page's views: which tabs it has, and the toc entries of each. */
+function tabsOf(page: PageData): { id: TabId; toc: { id: string; title: string }[] }[] {
+  const out: { id: TabId; toc: { id: string; title: string }[] }[] = [];
+  const add = (id: TabId, t?: { id: string; title: string }) => {
+    let tab = out.find((x) => x.id === id);
+    if (!tab) { tab = { id, toc: [] }; out.push(tab); }
+    if (t) tab.toc.push(t);
+  };
+  add('usage');
+  if (page.playground && page.props[page.playground.component]) add('playground');
+  for (const t of page.toc) {
+    if (t.id === 'anatomy') add('anatomy', t);
+    else if (t.id === 'props') add('props', t);
+    else if (t.id === 'changes') add('changes', t);
+    else add(TAB_OF[t.id] ?? 'usage', t);
+  }
+  const order: TabId[] = ['usage', 'playground', 'accessibility', 'anatomy', 'props', 'changes'];
+  return out.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+}
+
+/** A panel of a component page: hidden until chosen, but found by the browser's find in page. */
+function Panel({ id, active, onReveal, children }: { id: TabId; active: boolean; onReveal: (id: TabId) => void; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const reveal = () => onReveal(id);
+    el.addEventListener('beforematch', reveal);
+    el.addEventListener('docs-reveal', reveal);
+    return () => { el.removeEventListener('beforematch', reveal); el.removeEventListener('docs-reveal', reveal); };
+  }, [id, onReveal]);
+  return (
+    <div ref={ref} className="docs-panel" id={`panel-${id}`} role="tabpanel" aria-labelledby={`tab-${id}`} data-docs-panel={id} hidden={active ? undefined : ('until-found' as unknown as boolean)}>
+      {children}
+    </div>
+  );
+}
+
+/** The headings the reader is at (the last one above the upper third of the window). */
+function useSpy(ids: string[], key: string) {
+  const [at, setAt] = useState<string | null>(null);
+  useEffect(() => {
+    if (!ids.length) return;
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const line = innerHeight * 0.3;
+      let cur: string | null = null;
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (!el || !el.offsetParent) continue;
+        if (el.getBoundingClientRect().top <= line) cur = id; else break;
+      }
+      // At the end of the page the last heading counts, even if it never reaches the line
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = [...ids].reverse().find((id) => document.getElementById(id)?.offsetParent) ?? cur;
+      setAt(cur);
+    };
+    const on = () => { if (!frame) frame = requestAnimationFrame(measure); };
+    measure();
+    addEventListener('scroll', on, { passive: true });
+    addEventListener('resize', on);
+    return () => { removeEventListener('scroll', on); removeEventListener('resize', on); cancelAnimationFrame(frame); };
+  }, [ids.join(), key]);
+  return at;
+}
+
+function Toc({ page, toc, at }: { page: PageData; toc: { id: string; title: string }[]; at: string | null }) {
   return (
     <nav className="docs-toc" aria-label="On this page">
-      <h2 className="docs-toc__title">On this page</h2>
-      <ul>{page.toc.map((t) => <li key={t.id}><a href={`#${t.id}`}>{t.title}</a></li>)}</ul>
+      {toc.length >= 2 && (
+        <>
+          <h2 className="docs-toc__title">On this page</h2>
+          <ul>{toc.map((t) => <li key={t.id}><a href={`#${t.id}`} aria-current={at === t.id ? 'location' : undefined}>{t.title}</a></li>)}</ul>
+        </>
+      )}
       <div className="docs-toc__agents">
-        <a href={`${BASE}${page.slug}.md`}><Icon name="file" />Markdown</a>
+        <a href={`${BASE}${page.slug}.md`}><Icon name="file" />View as Markdown</a>
         <a href={`${BASE}llms.txt`}><Icon name="zap" />llms.txt</a>
+        <a href="#main" className="docs-toc__top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }}><Icon name="arrowUpRight" />Back to top</a>
       </div>
     </nav>
+  );
+}
+
+/** Under the header on a phone and tablet: where the reader is, and a list of the page's parts. */
+function OnPage({ toc, at }: { toc: { id: string; title: string }[]; at: string | null }) {
+  if (toc.length < 3) return null;
+  const cur = toc.find((t) => t.id === at);
+  return (
+    <div className="docs-onpage">
+      <ContextMenu
+        label={`On this page: ${cur?.title ?? toc[0]!.title}`}
+        className="docs-onpage__btn"
+        trigger={<><span className="docs-onpage__label">On this page:</span> <span className="docs-onpage__at" data-truncate="">{cur?.title ?? toc[0]!.title}</span><Icon name="chevD" className="docs-onpage__chev" /></>}
+        groups={[toc.map((t) => ({ label: t.title, icon: t.id === at ? 'check' : 'arrowRight', onSelect: () => { const el = document.getElementById(t.id); el?.scrollIntoView({ block: 'start' }); history.replaceState(history.state, '', `#${t.id}`); } }))]}
+      />
+    </div>
   );
 }
 
@@ -274,59 +371,171 @@ function useTableEdges(root: RefObject<HTMLElement | null>, key: string) {
   }, [root, key]);
 }
 
+function Crumbs({ page }: { page: PageData }) {
+  const title = SECTION_TITLE[page.section] ?? page.section;
+  const hasOverview = sectionSlugs().includes(page.section);
+  return (
+    <nav className="docs-crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><Link to="">Overview</Link></li>
+        {page.slug !== page.section && <li>{hasOverview ? <Link to={`${page.section}/`}>{title}</Link> : title}</li>}
+        {page.group && <li><Link to={`${page.section}/#${groupId(page.group)}`}>{page.group}</Link></li>}
+      </ol>
+    </nav>
+  );
+}
+
+function Pager({ page }: { page: PageData }) {
+  const card = (to: { slug: string; title: string }, dir: 'prev' | 'next') => {
+    const p = nav.pages.find((x) => x.slug === to.slug);
+    return (
+      <Link to={`${to.slug}/`} className={`docs-pager__${dir}`}>
+        <span className="docs-pager__dir"><Icon name={dir === 'prev' ? 'chevL' : 'chevR'} />{dir === 'prev' ? 'Previous' : 'Next'}</span>
+        <span className="docs-pager__title">{to.title}</span>
+        {p && <span className="docs-pager__where">{p.group ?? SECTION_TITLE[p.section]}</span>}
+      </Link>
+    );
+  };
+  return (
+    <nav className="docs-pager" aria-label="Previous and next page">
+      {page.prev ? card(page.prev, 'prev') : <span />}
+      {page.next ? card(page.next, 'next') : <span />}
+    </nav>
+  );
+}
+
 export function DocPage() {
   const { loaded } = useRouter();
   const page = loaded.page as PageData;
   const pageRef = useRef<HTMLDivElement>(null);
   useTableEdges(pageRef, page.slug);
+  const isComponent = page.section === 'components' && page.components.length > 0;
+  const tabs = useMemo(() => (isComponent ? tabsOf(page) : []), [page, isComponent]);
+  const [tab, setTab] = useState<TabId>('usage');
+  const reveal = useCallback((id: TabId) => setTab(id), []);
+  const hero = heroOf(page);
+  const chunks = useMemo(() => splitAtH2(page.html), [page.html]);
+  const toc = isComponent ? (tabs.find((t) => t.id === tab)?.toc ?? []) : page.toc;
+  const at = useSpy(toc.map((t) => t.id), tab);
+  const importBlock = page.importHtml && page.importCode ? <Code html={page.importHtml} code={page.importCode} label="Import" /> : null;
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const choose = (id: string) => {
+    setTab(id as TabId);
+    if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+    // Back to the tabs when the reader was further down
+    const el = tabsRef.current;
+    if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' });
+  };
+  const changesCount = page.changes.length;
+
+  const prose = (filter: (id: string | null) => boolean, skipHero: boolean) => chunks.filter((c) => filter(c.id)).map((c, i) => <Chunk key={`${c.id ?? 'intro'}-${i}`} page={page} html={c.html} skip={skipHero && hero ? hero : undefined} />);
+  const propsBlock = page.components.length > 0 && (
+    <section className="docs-props-all">
+      <h2 id="props"><a className="docs-anchor" href="#props" aria-hidden="true" tabIndex={-1}>#</a>Props</h2>
+      <p className="docs-muted">Generated from the TypeScript source; {meta.components} components in total.</p>
+      {page.components.map((c) => page.props[c] && <PropsTable key={c} comp={page.props[c]} />)}
+    </section>
+  );
+  const changesBlock = changesCount > 0 && (
+    <section className="docs-changes">
+      <h2 id="changes"><a className="docs-anchor" href="#changes" aria-hidden="true" tabIndex={-1}>#</a>Changes</h2>
+      <p className="docs-muted">The last releases that changed {page.components.length > 1 ? 'these components' : page.components[0]}; all of them in the <Link to="getting-started/changelog/">changelog</Link>.</p>
+      <ol className="docs-changes__list">
+        {page.changes.map((r) => (
+          <li key={r.version} className="docs-changes__release">
+            <h3>{r.version}</h3>
+            <ul>{r.html.map((h, i) => <li key={i} dangerouslySetInnerHTML={{ __html: h }} />)}</ul>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+  const related = page.related.length > 0 && (
+    <section className="docs-related">
+      <h2 id="related">Related</h2>
+      <ul className="docs-related__list">
+        {page.related.map((r) => <li key={r.slug}><Link to={`${r.slug}/`}><Icon name="arrowRight" />{r.title}</Link></li>)}
+      </ul>
+    </section>
+  );
+
   return (
-    <div className="docs-page" ref={pageRef}>
+    <div className="docs-page" ref={pageRef} data-kind={isComponent ? 'component' : 'guide'}>
       <article className="docs-article">
         <header className="docs-page-head">
-          <p className="docs-eyebrow">{SECTION_TITLE[page.section] ?? page.section}{page.group ? ` · ${page.group}` : ''}</p>
-          <h1 tabIndex={-1}>{page.title}</h1>
+          <Crumbs page={page} />
+          <div className="docs-page-head__row">
+            <h1 tabIndex={-1}>{page.title}</h1>
+            <div className="docs-page-actions"><AgentActions page={page} /></div>
+          </div>
           <p className="docs-lead">{page.summary}</p>
           {page.status && <StatusLine status={page.status} />}
-          <div className="docs-page-actions">
-            <AgentActions page={page} />
-          </div>
         </header>
-        <Body page={page} importBlock={page.importHtml && page.importCode ? <Code html={page.importHtml} code={page.importCode} label="Import" /> : null} />
-        {page.anatomy && <Anatomy data={page.anatomy} Component={loaded.examples[page.anatomy.example]} title={page.title} />}
-        {page.components.length > 0 && (
-          <section className="docs-props-all">
-            <h2 id="props"><a className="docs-anchor" href="#props" aria-hidden="true" tabIndex={-1}>#</a>Props</h2>
-            <p className="docs-muted">Generated from the TypeScript source; {meta.components} components in total.</p>
-            {page.components.map((c) => page.props[c] && <PropsTable key={c} comp={page.props[c]} />)}
-          </section>
-        )}
-        {page.changes.length > 0 && (
-          <section className="docs-changes">
-            <h2 id="changes"><a className="docs-anchor" href="#changes" aria-hidden="true" tabIndex={-1}>#</a>Changes</h2>
-            <p className="docs-muted">The last releases that changed {page.components.length > 1 ? 'these components' : page.components[0]}; all of them in the <Link to="getting-started/changelog/">changelog</Link>.</p>
-            {page.changes.map((r) => (
-              <div key={r.version} className="docs-changes__release">
-                <h3>{r.version}</h3>
-                <ul>{r.html.map((h, i) => <li key={i} dangerouslySetInnerHTML={{ __html: h }} />)}</ul>
+        {isComponent ? (
+          <>
+            {hero && (
+              <div className="docs-hero-demo">
+                <h2 id="example" className="docs-sr">Example</h2>
+                <Example data={page.exampleData[hero]!} Component={loaded.examples[hero]} />
               </div>
-            ))}
-          </section>
-        )}
-        {page.related.length > 0 && (
-          <section className="docs-related">
-            <h2 id="related">Related</h2>
-            <ul className="docs-related__list">
-              {page.related.map((r) => <li key={r.slug}><Link to={`${r.slug}/`}><Icon name="arrowRight" />{r.title}</Link></li>)}
-            </ul>
-          </section>
+            )}
+            <div className="docs-tabs" ref={tabsRef}>
+              <Tabs label={`${page.title}: views`} idBase="tab" value={tab} onChange={choose} items={tabs.map((t) => ({ id: t.id, label: TAB_LABEL[t.id], count: t.id === 'props' ? page.components.length : t.id === 'changes' ? changesCount : undefined }))} />
+            </div>
+            <Panel id="usage" active={tab === 'usage'} onReveal={reveal}>
+              {prose((id) => id === null || (TAB_OF[id] == null && id !== 'anatomy' && id !== 'props' && id !== 'changes'), true)}
+              {related}
+            </Panel>
+            {tabs.some((t) => t.id === 'playground') && (
+              <Panel id="playground" active={tab === 'playground'} onReveal={reveal}>
+                <Playground data={page.playground!} comp={page.props[page.playground!.component]!} />
+              </Panel>
+            )}
+            {tabs.some((t) => t.id === 'accessibility') && (
+              <Panel id="accessibility" active={tab === 'accessibility'} onReveal={reveal}>
+                {prose((id) => id != null && TAB_OF[id] === 'accessibility', false)}
+                {page.status?.a11y && <p className="docs-muted">Reviewed {page.status.a11y.reviewed}: {page.status.a11y.scope}</p>}
+              </Panel>
+            )}
+            {page.anatomy && (
+              <Panel id="anatomy" active={tab === 'anatomy'} onReveal={reveal}>
+                <Anatomy data={page.anatomy} Component={loaded.examples[page.anatomy.example]} title={page.title} />
+              </Panel>
+            )}
+            <Panel id="props" active={tab === 'props'} onReveal={reveal}>
+              {importBlock}
+              {propsBlock}
+            </Panel>
+            {changesCount > 0 && (
+              <Panel id="changes" active={tab === 'changes'} onReveal={reveal}>
+                {changesBlock}
+              </Panel>
+            )}
+          </>
+        ) : (
+          <>
+            <OnPage toc={toc} at={at} />
+            {(() => {
+              // A guide's first example stays at the top; its import (if any) goes under the intro
+              const [intro, ...rest] = chunks;
+              return (
+                <>
+                  {intro && <Chunk page={page} html={intro.html} />}
+                  {importBlock}
+                  {rest.map((c, i) => <Chunk key={`${c.id}-${i}`} page={page} html={c.html} />)}
+                </>
+              );
+            })()}
+            {page.anatomy && <Anatomy data={page.anatomy} Component={loaded.examples[page.anatomy.example]} title={page.title} />}
+            {propsBlock}
+            {changesBlock}
+            {related}
+          </>
         )}
         <PageFoot page={page} />
-        <nav className="docs-pager" aria-label="Previous and next page">
-          {page.prev ? <Link to={`${page.prev.slug}/`} className="docs-pager__prev"><span>Previous</span>{page.prev.title}</Link> : <span />}
-          {page.next ? <Link to={`${page.next.slug}/`} className="docs-pager__next"><span>Next</span>{page.next.title}</Link> : <span />}
-        </nav>
+        <Pager page={page} />
       </article>
-      <Toc page={page} />
+      <Toc page={page} toc={toc} at={at} />
     </div>
   );
 }
