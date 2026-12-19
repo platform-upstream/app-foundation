@@ -6,7 +6,8 @@ Nothing to do in the apps; run `go tool frontend-registry sync` after the pin bu
 
 - `sheet`: a sheet leaves the way it came. `hide()` sets `data-closing` on the dialog and closes it
   when the exit animation ends (at most 400 ms; at once without an animation or with reduced
-  motion); the sheet is inert meanwhile, and showing it again during the exit keeps it open.
+  motion; a drag that slid it out closes at once); the sheet is inert meanwhile, and showing it
+  again during the exit completes the close and opens it afresh.
   `design` animates `dialog.ds-sheet[data-closing]` (slide down, backdrop fades,
   `--ds-duration-spatial`, `--ds-ease-exit`). A test that expects the dialog closed right after
   `hide()` waits for `close` instead.
