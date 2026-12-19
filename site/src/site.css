@@ -356,8 +356,9 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
   :is(.docs-example, .docs-pair) .docs-preview__inner { padding-inline: var(--ds-page-margin); }
   /* Their words stay on the page's text edge */
   :is(.docs-example, .docs-screen) :is(.docs-example__head, .docs-example__bar) { padding-inline: var(--ds-page-margin); }
-  /* A phone shows examples at its own width: no Tablet and Desktop switch */
-  .docs-example__views { display: none; }
+  /* A phone: the device switch in words only, on its own line above the code actions */
+  .docs-example__views .ds-i { display: none; }
+  .docs-example__bar .docs-example__views { flex-basis: 100%; }
   .docs-example__bar > :is(.ds-textaction:first-child, .docs-example__views + .ds-textaction) { margin-inline-start: calc(-1 * var(--ds-space-8)); }
   .docs-pairs { gap: var(--ds-space-16); }
 }
@@ -586,7 +587,7 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 .docs-hero__stage { --pw: min(64vw, 256px); position: relative; display: grid; place-items: center; min-block-size: calc(var(--pw) * 2.164 + 24px); }
 @media (min-width: 720px) { .docs-hero__stage { --pw: 250px; } }
 @media (min-width: 1100px) { .docs-hero__stage { --pw: 290px; min-block-size: 660px; } }
-.docs-phone { position: relative; inline-size: var(--pw); aspect-ratio: 390 / 844; padding: 9px; box-sizing: border-box; border-radius: 46px; background: linear-gradient(160deg, var(--device-shine), var(--device)); box-shadow: 0 0 0 1px var(--device-edge), inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 30px 60px -20px rgb(0 0 0 / 0.4), 0 12px 24px -12px rgb(0 0 0 / 0.3); }
+.docs-phone { position: relative; isolation: isolate; inline-size: var(--pw); aspect-ratio: 390 / 844; padding: 9px; box-sizing: border-box; border-radius: 46px; background: linear-gradient(160deg, var(--device-shine), var(--device)); box-shadow: 0 0 0 1px var(--device-edge), inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 30px 60px -20px rgb(0 0 0 / 0.4), 0 12px 24px -12px rgb(0 0 0 / 0.3); }
 @media (min-width: 1100px) { .docs-phone { border-radius: 54px; padding: 11px; } }
 .docs-phone__screen { position: relative; block-size: 100%; overflow: hidden; border-radius: 37px; background: var(--ds-color-bg-page); isolation: isolate; }
 @media (min-width: 1100px) { .docs-phone__screen { border-radius: 43px; } }
@@ -897,22 +898,18 @@ li[data-kind='cmd'] .docs-editor__prompt { color: var(--ds-color-text-accent); }
 .docs-frame { min-block-size: 100dvh; padding: var(--ds-space-24) var(--ds-space-16); background: var(--ds-color-bg-page); }
 /* Viewport switch: the example in a device-wide frame, scaled to the column */
 .docs-preview[data-view]:not([data-view='fit']) { padding: var(--ds-space-16); }
-.docs-device { position: relative; inline-size: 100%; max-inline-size: var(--docs-device-w); margin-inline: auto; overflow: hidden; border: var(--ds-border-hair) solid var(--ds-color-line-box); border-radius: var(--ds-radius-surface); background: var(--ds-color-bg-page); }
-.docs-device[data-device='phone'] { max-inline-size: min(var(--docs-device-w), 100%); border-width: var(--ds-space-4); border-color: var(--ds-color-line-input); border-radius: var(--ds-radius-surface); }
-.docs-device iframe { position: absolute; inset: 0 auto auto 0; border: 0; transform-origin: 0 0; display: block; }
 .docs-example__bar .docs-example__views { margin-inline-end: auto; }
 /* Templates: a whole screen at phone and desktop width */
 .docs-screen { margin: var(--ds-space-24) 0; border: var(--ds-border-hair) solid var(--ds-color-line-box); border-radius: var(--ds-radius-surface); background: var(--ds-color-bg-surface); overflow: hidden; }
 .docs-screen__frames { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-space-16); align-items: start; padding: var(--ds-space-16); background: var(--ds-color-bg-page); }
 @media (min-width: 1100px) { .docs-screen__frames { grid-template-columns: 220px minmax(0, 1fr); } }
-.docs-screen .docs-device[data-device='phone'] { max-inline-size: 300px; }
 /* A phone: the template at its real size, edge to edge, no frame; the desktop thumbnail (a quarter of
    its size, unreadable) gives way to "Open alone" */
 @media (max-width: 599px) {
   .docs-screen { margin-inline: calc(-1 * var(--ds-page-margin)); border-radius: 0; border-inline: 0; }
   .docs-screen__frames { padding: 0; }
-  .docs-screen .docs-device[data-device='phone'] { max-inline-size: none; border: 0; border-radius: 0; }
-  .docs-screen .docs-device[data-device='desktop'] { display: none; }
+  .docs-screen__frames { padding: var(--ds-space-24) var(--ds-space-16); }
+  .docs-screen .docs-dev[data-device='desktop'] { display: none; }
 }
 .docs-screen__open { display: inline-flex; align-items: center; gap: var(--ds-space-4); margin-inline-start: auto; min-block-size: 44px; color: var(--ds-color-text-muted); font-size: var(--ds-type-14); text-decoration: none; }
 .docs-screen__open:hover { color: var(--ds-color-text); }
@@ -940,7 +937,7 @@ li[data-kind='cmd'] .docs-editor__prompt { color: var(--ds-color-text-accent); }
 .docs-brandbuilder { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-space-24); margin-block: var(--ds-space-16); }
 @media (min-width: 1100px) { .docs-brandbuilder { grid-template-columns: minmax(0, 1fr) 300px; } .docs-brandbuilder__checks { grid-column: 1 / -1; } }
 .docs-brandbuilder__inputs { display: flex; flex-direction: column; gap: var(--ds-space-12); }
-.docs-brandbuilder__preview .docs-device { max-inline-size: 300px; }
+.docs-brandbuilder__preview .docs-dev { --dev-maxh: 560px; }
 .docs-brandbuilder__chip { display: inline-block; inline-size: var(--ds-space-20); block-size: var(--ds-space-20); border-radius: var(--ds-radius-tag); border: var(--ds-border-hair) solid var(--ds-color-line-input); }
 .docs-brandbuilder__checks h3 { display: flex; align-items: center; gap: var(--ds-space-12); margin: var(--ds-space-16) 0 var(--ds-space-8); font-size: var(--ds-type-17); }
 .docs-brandbuilder__checks ul { margin: 0; padding: 0; list-style: none; border: var(--ds-border-hair) solid var(--ds-color-line-box); border-radius: var(--ds-radius-surface); background: var(--ds-color-bg-surface); }
@@ -1256,3 +1253,54 @@ dialog.ds-sheet:is(.docs-menu-sheet, .docs-search-sheet)[open] { animation-timin
 :is(.docs-card, .docs-mcard, .docs-tile__link):hover::after { border-color: var(--ds-color-line-input); }
 /* The picture well a shade whiter than the page (lighter in dark mode), so the card reads as one box */
 :is(.docs-card__stage, .docs-mcard__stage) { background-color: color-mix(in srgb, var(--ds-color-bg-surface) 55%, var(--ds-color-bg-nested)); }
+
+/* ------------------------------------------------------------------ devices
+   Own renditions of an iPhone, iPad and MacBook, drawn at real size and scaled as a whole. The box
+   reserves the scaled size (aspect ratio, capped by --dev-maxh), so a switch never shifts the page
+   below it more than the new device's height. */
+.docs-dev { --dev-maxh: 640px; --dev-ring: #c9cad0; --dev-bezel: #0b0b0d; --dev-alu-1: #e6e7eb; --dev-alu-2: #b8b9c0; position: relative; inline-size: min(100%, calc(var(--dw) * var(--dev-maxh) / var(--dh))); aspect-ratio: var(--dw) / var(--dh); margin-inline: auto; }
+:root[data-theme='dark'] .docs-dev { --dev-ring: #4b4c54; --dev-alu-1: #5d5e66; --dev-alu-2: #2c2d32; }
+@media (max-width: 599px) { .docs-dev { --dev-maxh: 560px; } }
+.docs-dev__body { position: absolute; inset: 0 auto auto 0; transform-origin: 0 0; display: flex; flex-direction: column; align-items: center; }
+.docs-dev__lid { position: relative; box-sizing: border-box; background: var(--dev-bezel); box-shadow: 0 0 0 3px var(--dev-ring), 0 0 0 4px color-mix(in srgb, #000 18%, transparent), 0 30px 60px -20px color-mix(in srgb, #000 35%, transparent), 0 12px 24px -12px color-mix(in srgb, #000 25%, transparent); }
+.docs-dev__screen { position: relative; overflow: hidden; background: var(--ds-color-bg-page); isolation: isolate; }
+.docs-dev__screen iframe { display: block; border: 0; background: var(--ds-color-bg-page); }
+.docs-dev__bar { display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; color: var(--ds-color-text); font-weight: var(--ds-weight-semibold); font-variant-numeric: tabular-nums; background: var(--ds-color-bg-page); }
+.docs-dev__batt { position: relative; inline-size: 27px; block-size: 13px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px currentColor; opacity: 0.9; }
+.docs-dev__batt::after { content: ''; position: absolute; inset: 3px 6px 3px 3px; border-radius: 1.5px; background: currentColor; }
+/* iPhone: 14 px bezel, rounded screen, Dynamic Island, side keys */
+.docs-dev[data-device='phone'] .docs-dev__lid { inline-size: 418px; block-size: 872px; padding: 14px; border-radius: 66px; }
+.docs-dev[data-device='phone'] .docs-dev__screen { block-size: 844px; border-radius: 52px; }
+.docs-dev[data-device='phone'] .docs-dev__bar { block-size: 47px; padding: 4px 34px 0 46px; font-size: 17px; }
+.docs-dev__island { position: absolute; inset-block-start: 11px; inset-inline-start: 50%; z-index: 2; inline-size: 124px; block-size: 36px; border-radius: 18px; background: #000; transform: translateX(-50%); }
+.docs-dev__key { position: absolute; z-index: -1; inline-size: 5px; border-radius: 2px; background: var(--dev-ring); }
+.docs-dev__key[data-key='action'] { inset-inline-start: -4px; inset-block-start: 150px; block-size: 34px; }
+.docs-dev__key[data-key='up'] { inset-inline-start: -4px; inset-block-start: 214px; block-size: 64px; }
+.docs-dev__key[data-key='down'] { inset-inline-start: -4px; inset-block-start: 292px; block-size: 64px; }
+.docs-dev__key[data-key='power'] { inset-inline-end: -4px; inset-block-start: 240px; block-size: 100px; }
+/* iPad: thin even bezel, camera on the top edge */
+.docs-dev[data-device='tablet'] .docs-dev__lid { inline-size: 868px; block-size: 1228px; padding: 24px; border-radius: 46px; }
+.docs-dev[data-device='tablet'] .docs-dev__screen { block-size: 1180px; border-radius: 22px; }
+.docs-dev[data-device='tablet'] .docs-dev__bar { block-size: 24px; padding: 0 24px; font-size: 13px; }
+.docs-dev[data-device='tablet'] .docs-dev__batt { inline-size: 22px; block-size: 11px; }
+.docs-dev__cam { position: absolute; inset-block-start: 9px; inset-inline-start: 50%; inline-size: 6px; block-size: 6px; border-radius: 50%; background: #23242a; box-shadow: inset 0 0 0 1.5px #34363d; transform: translateX(-50%); }
+/* MacBook: lid with a slim bezel, a hinge and the aluminium base with its thumb notch */
+.docs-dev[data-device='desktop'] .docs-dev__lid { inline-size: 1484px; block-size: 954px; padding: 30px 22px 24px; border-radius: 28px 28px 12px 12px; box-shadow: 0 0 0 3px var(--dev-ring), 0 0 0 4px color-mix(in srgb, #000 18%, transparent); }
+.docs-dev[data-device='desktop'] .docs-dev__screen { block-size: 900px; border-radius: 6px; }
+.docs-dev[data-device='desktop'] .docs-dev__cam { inset-block-start: 12px; }
+.docs-dev__base { position: relative; inline-size: 1662px; block-size: 30px; margin-block-start: 0; border-radius: 4px 4px 22px 22px / 4px 4px 14px 14px; background: linear-gradient(var(--dev-alu-1), var(--dev-alu-2)); box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 55%, transparent), 0 24px 40px -18px color-mix(in srgb, #000 40%, transparent); }
+.docs-dev__base span { position: absolute; inset-block-start: 0; inset-inline-start: 50%; inline-size: 230px; block-size: 11px; border-radius: 0 0 12px 12px; background: linear-gradient(var(--dev-alu-2), var(--dev-alu-1)); transform: translateX(-50%); }
+/* The switch: the new device grows in (no motion when it is turned off) */
+.docs-dev-stage { animation: docs-dev-in var(--ds-duration-spatial) var(--ds-ease-spatial) both; }
+@keyframes docs-dev-in { from { opacity: 0; transform: scale(0.94); } }
+@media (prefers-reduced-motion: reduce) { .docs-dev-stage { animation: none; } }
+.docs-preview[data-view]:not([data-view='fit']) { padding: var(--ds-space-32) var(--ds-space-24); }
+/* The example inside a device scrolls without a visible scrollbar */
+html.docs-frame-doc { scrollbar-width: none; }
+html.docs-frame-doc::-webkit-scrollbar { display: none; }
+/* The hero phone has the same side keys as the example devices */
+.docs-phone__key { position: absolute; z-index: -1; inline-size: 4px; border-radius: 2px; background: var(--device-edge); }
+.docs-phone__key[data-key='action'] { inset-inline-start: -3px; inset-block-start: 17%; block-size: 4%; }
+.docs-phone__key[data-key='up'] { inset-inline-start: -3px; inset-block-start: 24.5%; block-size: 7.5%; }
+.docs-phone__key[data-key='down'] { inset-inline-start: -3px; inset-block-start: 33.5%; block-size: 7.5%; }
+.docs-phone__key[data-key='power'] { inset-inline-end: -3px; inset-block-start: 27.5%; block-size: 11.5%; }

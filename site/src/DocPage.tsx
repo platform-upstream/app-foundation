@@ -1,10 +1,10 @@
 // One documentation page: head (title, summary, copy as Markdown), the generated body with live
 // examples, widgets and do/don't pairs in place, the props of its components, related pages.
 import { Inline, breakable } from './Inline';
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode, type RefObject } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { scrollEdges } from '@ds/scroll-edges';
 import { Button, ContextMenu, HeadingLevel, Icon, IconButton, Segment, Status, Tabs, TextAction } from '@ds/Design';
-import { DEVICES, DeviceFrame, type Device } from './DeviceFrame';
+import { DEVICE_ICON, DEVICES, DeviceFrame, type Device } from './DeviceFrame';
 import { copyText } from './copy';
 import { BASE, groupId, meta, nav, sectionSlugs, type ComponentProps, type ExampleData, type PageData, type PageStatus, type PairHalf } from './data';
 import { Link, useLinkCapture, useRouter } from './router';
@@ -31,7 +31,7 @@ export function Code({ html, code, label = 'Code' }: { html: string; code: strin
 }
 
 type View = 'fit' | Device;
-const VIEWS: { value: View; label: string }[] = [{ value: 'fit', label: 'Fit' }, ...(Object.keys(DEVICES) as Device[]).map((d) => ({ value: d, label: DEVICES[d].label }))];
+const VIEWS: { value: View; label: string; icon: ReactElement }[] = [{ value: 'fit', label: 'Fit', icon: DEVICE_ICON.fit }, ...(Object.keys(DEVICES) as Device[]).map((d) => ({ value: d, label: DEVICES[d].label, icon: DEVICE_ICON[d] }))];
 
 /** A preview taller than its cap (the hero on a phone, CSS): marked, so it fades out and the bar
  *  under it offers "Show all" (on the bar's one line: nothing moves when the mark comes). */
@@ -71,7 +71,7 @@ export function Example({ data, Component, compact, cap }: { data: ExampleData; 
         {view === 'fit'
           // A page shown inside the docs page: its title is an h3 (one h1 per document)
           ? <div className="docs-preview__inner" lang="de"><HeadingLevel level={3}>{Component ? <Component /> : <p className="docs-muted">Example missing.</p>}</HeadingLevel></div>
-          : <DeviceFrame example={data.id} device={view} title={data.title} />}
+          : <div className="docs-dev-stage" key={view}><DeviceFrame example={data.id} device={view} title={data.title} /></div>}
       </div>
       <div className="docs-example__bar">
         <Segment small inline label={`Width of ${data.title}`} value={view} onChange={setView} options={VIEWS} className="docs-example__views" />

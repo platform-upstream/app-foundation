@@ -28,6 +28,7 @@ function Phone() {
   const brand = useBrandAfterMount();
   return (
     <div className="docs-phone" aria-hidden="true">
+      <i className="docs-phone__key" data-key="action" /><i className="docs-phone__key" data-key="up" /><i className="docs-phone__key" data-key="down" /><i className="docs-phone__key" data-key="power" />
       <div className="docs-phone__screen">
         <span className="docs-phone__status"><span>9:41</span><span className="docs-phone__bars" /></span>
         {SCREENS.map((s, i) => <div key={s} className="docs-phone__slide" style={{ '--i': i } as CSSProperties}><Shot name={s} kind="phone" brand={brand} eager={i === 0} /></div>)}
