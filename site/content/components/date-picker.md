@@ -15,6 +15,8 @@ Monatsende) sit under it, only those between `min` and `max`. The value is an IS
 
 <!-- example: date-picker/single -->
 
+<!-- example: date-picker/due -->
+
 ## When to use
 
 - A date near today: a booking date, a due date, an appointment: `DatePicker`.
@@ -34,7 +36,7 @@ Monatsende) sit under it, only those between `min` and `max`. The value is an IS
 - MUST `date.picker` Dates are `DatePicker`, `DateField` or `DateRangePicker`; not `Field type="date"` (ESLint `no-date-field`: no German message for `min`/`max`, no quick picks, the iOS wheel).
 - MUST `date.bounds` Give `min` and `max` when a date outside makes no sense (a booking in the future): a typed date outside is an error at once, the calendar greys those days.
 - MUST `date.name` A form field name goes on the module's own hidden input (`name`, `startName`, `endName`); never a second input with the same name.
-- SHOULD `date.quick` Offer the quick picks people use most (Heute, Gestern); the module drops those outside `min`/`max`.
+- SHOULD `date.quick` Quick picks fit the field's meaning: Heute and Gestern for what happened (a booking), Heute, Morgen and Monatsende for what is due (`min` today or later picks these by default), none (`quick={[]}`) for a date years ahead such as "Zinsbindung bis". The module drops picks outside `min`/`max`.
 - SHOULD `date.range-null` A `DateRangePicker` gives `null` while the period is incomplete or the end lies before the start; the field says why.
 
 ## Accessibility

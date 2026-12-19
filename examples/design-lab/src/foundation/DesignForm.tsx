@@ -184,7 +184,7 @@ function toCalendar(iso: string | null | undefined): CalendarDate | null {
 const loadCalendar = () => import('./DesignCalendar.js');
 const CalendarPanel = lazy(loadCalendar);
 
-export type QuickPick = 'today' | 'yesterday' | 'monthStart' | 'monthEnd';
+export type QuickPick = 'today' | 'yesterday' | 'tomorrow' | 'monthStart' | 'monthEnd';
 export type QuickRange = 'thisMonth' | 'lastMonth' | 'thisYear';
 
 /** Quick picks that lie inside min and max (Monatsende with max today is not offered). */
@@ -193,6 +193,7 @@ function quickDates(picks: readonly QuickPick[], t: FormText, min: CalendarDate 
   const at: Record<QuickPick, () => CalendarDate> = {
     today: () => now,
     yesterday: () => now.subtract({ days: 1 }),
+    tomorrow: () => now.add({ days: 1 }),
     monthStart: () => now.set({ day: 1 }),
     monthEnd: () => now.set({ day: now.calendar.getDaysInMonth(now) }),
   };
@@ -241,7 +242,9 @@ export interface DateFieldProps extends FieldFrame {
 }
 
 export interface DatePickerProps extends DateFieldProps {
-  /** Quick picks under the calendar (default today and yesterday); only those within min and max. */
+  /** Quick picks under the calendar; only those within min and max. Default: today and yesterday
+   *  for a date that has happened (a booking), today, tomorrow and the month's end once `min` is
+   *  today or later (a due date). `[]` for none: a date years ahead (Zinsbindung bis) has no near pick. */
   quick?: readonly QuickPick[];
 }
 
@@ -279,7 +282,7 @@ function CalendarLayer({ p, label, subtitle, t, children }: { p: ReturnType<type
 
 /** The shared frame of DateField and DatePicker: RAC's DateField (segments, min/max), the calendar
  *  lazily. */
-function SingleDate({ picker, label, help, error: ownError, className, value, onChange, min, max, name, id, disabled, locale = 'de-CH', quick = ['today', 'yesterday'], text: words }: DatePickerProps & { picker: boolean }) {
+function SingleDate({ picker, label, help, error: ownError, className, value, onChange, min, max, name, id, disabled, locale = 'de-CH', quick, text: words }: DatePickerProps & { picker: boolean }) {
   const t = useFormText(words);
   const auto = useId();
   const fid = id ?? auto;
@@ -289,7 +292,9 @@ function SingleDate({ picker, label, help, error: ownError, className, value, on
   const error = useFieldError(name, ownError);
   const current = toCalendar(value);
   const pick = (d: CalendarDate) => { onChange(d.toString()); p.close(); };
-  const quicks = quickDates(quick, t, minDate, maxDate);
+  // A field whose earliest day is today or later asks about the future: no past picks by default
+  const future = minDate != null && minDate.compare(todayDate(getLocalTimeZone())) >= 0;
+  const quicks = quickDates(quick ?? (future ? ['today', 'tomorrow', 'monthEnd'] : ['today', 'yesterday']), t, minDate, maxDate);
   return (
     <I18nProvider locale={locale}>
       <AriaDateField id={fid} data-keyboard-reveal="" className={cx('ds-field ds-datefield', className)}

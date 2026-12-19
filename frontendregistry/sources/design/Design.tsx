@@ -2652,6 +2652,7 @@ export interface FormText {
   quickPicks: string;
   today: string;
   yesterday: string;
+  tomorrow: string;
   monthStart: string;
   monthEnd: string;
   thisMonth: string;
@@ -2685,6 +2686,7 @@ export const FORM_TEXT_DE: FormText = {
   quickPicks: 'Schnellwahl',
   today: 'Heute',
   yesterday: 'Gestern',
+  tomorrow: 'Morgen',
   monthStart: 'Monatsanfang',
   monthEnd: 'Monatsende',
   thisMonth: 'Dieser Monat',

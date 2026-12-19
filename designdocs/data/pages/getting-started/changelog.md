@@ -12,6 +12,13 @@ changed it under "Changes"; its head shows since when it exists and when it last
 Releases follow SemVer: a minor release adds and fixes without breaking, a major one breaks and
 says how to move. Apps pin a release in `go.mod` and sync with `go tool frontend-registry sync`.
 
+## v1.40.0
+
+### Date quick picks that fit the field
+
+- Check date fields that ask about the future.
+- `DatePicker`: without `quick`, a field whose `min` is today or later offers Heute, Morgen and Monatsende instead of Heute and Gestern (no past pick for a due date). A date years ahead ("Zinsbindung bis") sets `quick={[]}`. New pick `'tomorrow'` ("Morgen", `FormText.tomorrow`; an app with its own `FormTextProvider` words adds it).
+
 ## v1.39.0
 
 ### Fit fixes from the design docs review (round 5)

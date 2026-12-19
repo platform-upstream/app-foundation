@@ -1803,7 +1803,7 @@
     {
       "id": "date.quick",
       "level": "SHOULD",
-      "text": "Offer the quick picks people use most (Heute, Gestern); the module drops those outside `min`/`max`.",
+      "text": "Quick picks fit the field's meaning: Heute and Gestern for what happened (a booking), Heute, Morgen and Monatsende for what is due (`min` today or later picks these by default), none (`quick={[]}`) for a date years ahead such as \"Zinsbindung bis\". The module drops picks outside `min`/`max`.",
       "page": "components/date-picker",
       "url": "https://platform-upstream.github.io/app-foundation/components/date-picker/#rule-date.quick"
     },

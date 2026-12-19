@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/date-picker/
 
-Status: Stable · since v1.39.0 · last changed v1.39.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.40.0 · last changed v1.40.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { DatePicker, DateField, DateRangePicker } from './foundation/DesignForm.js';
@@ -25,6 +25,29 @@ import { DatePicker } from './foundation/DesignForm.js';
 export default function Example() {
   const [date, setDate] = useState<string | null>('2026-12-06');
   return <DatePicker label="Datum" value={date} onChange={setDate} max="2026-12-19" quick={['today', 'yesterday']} help="Wann die Buchung belastet wurde" />;
+}
+```
+
+**Example: A date ahead.** A due date starts today (min): the quick picks look ahead (Heute, Morgen, Monatsende) and the calendar greys the past. A date years ahead ("Zinsbindung bis") gets no quick picks.
+
+```tsx
+import { useEffect, useState } from 'react';
+import { DatePicker } from './foundation/DesignForm.js';
+
+const iso = (days: number) => new Date(Date.now() + days * 864e5).toISOString().slice(0, 10);
+
+export default function Example() {
+  // Today is the browser's (the prerendered page has no date yet)
+  const [today, setToday] = useState<string>();
+  const [due, setDue] = useState<string | null>(null);
+  const [fixed, setFixed] = useState<string | null>('2031-05-30');
+  useEffect(() => { setToday(iso(0)); setDue(iso(14)); }, []);
+  return (
+    <>
+      <DatePicker label="Fällig am" value={due} onChange={setDue} min={today} help="Wann die Rechnung bezahlt sein muss" />
+      <DatePicker label="Zinsbindung bis" value={fixed} onChange={setFixed} min={today} quick={[]} />
+    </>
+  );
 }
 ```
 
@@ -57,7 +80,7 @@ export default function Example() {
 - MUST `date.picker` Dates are `DatePicker`, `DateField` or `DateRangePicker`; not `Field type="date"` (ESLint `no-date-field`: no German message for `min`/`max`, no quick picks, the iOS wheel).
 - MUST `date.bounds` Give `min` and `max` when a date outside makes no sense (a booking in the future): a typed date outside is an error at once, the calendar greys those days.
 - MUST `date.name` A form field name goes on the module's own hidden input (`name`, `startName`, `endName`); never a second input with the same name.
-- SHOULD `date.quick` Offer the quick picks people use most (Heute, Gestern); the module drops those outside `min`/`max`.
+- SHOULD `date.quick` Quick picks fit the field's meaning: Heute and Gestern for what happened (a booking), Heute, Morgen and Monatsende for what is due (`min` today or later picks these by default), none (`quick={[]}`) for a date years ahead such as "Zinsbindung bis". The module drops picks outside `min`/`max`.
 - SHOULD `date.range-null` A `DateRangePicker` gives `null` while the period is incomplete or the end lies before the start; the field says why.
 
 ## Accessibility
@@ -95,7 +118,7 @@ German search terms: Datum, Datum wählen, Kalender, Tag, heute, gestern, Fälli
 | `value` (required) | `string \| null` |  | An ISO date ("2026-12-06"), null while empty or incomplete. |
 | `onChange` (required) | `(value: string \| null) => void` |  |  |
 | `label` (required) | `ReactNode` |  | The visible label above the field (also its accessible name); never only a placeholder. |
-| `quick` | `readonly QuickPick[]` |  | Quick picks under the calendar (default today and yesterday); only those within min and max. |
+| `quick` | `readonly QuickPick[]` |  | Quick picks under the calendar; only those within min and max. Default: today and yesterday for a date that has happened (a booking), today, tomorrow and the month's end once `min` is today or later (a due date). `[]` for none: a date years ahead (Zinsbindung bis) has no near pick. |
 | `min` | `string` |  | The earliest and latest date (ISO); a typed date outside is an error at once (RAC's check, the module's words), the calendar greys those days, quick picks outside are not offered. |
 | `max` | `string` |  |  |
 | `name` | `string` |  | The form field's name: one hidden input with the ISO date (RAC's autofill input gets none). |
@@ -156,6 +179,7 @@ German search terms: Zeitraum, von bis, Periode, Ferien, Abrechnungszeitraum, Da
 
 ## Changes
 
+- v1.40.0: `DatePicker`: without `quick`, a field whose `min` is today or later offers Heute, Morgen and Monatsende instead of Heute and Gestern (no past pick for a due date).
 - v1.37.0: Docs rules: `forms.date` now recommends `DatePicker`/`DateField` (v1.35.0 said `<Field type="date">`), `forms.decimal` names `AmountField` for money.
 - v1.37.0: ESLint: new rule `design/no-date-field` (warn: `Field type="date"` → `DatePicker`/`DateField`); `no-raw-input` names `CheckboxField`, `RadioGroupField` and `DatePicker`, `no-number-input` names `AmountField`.
 

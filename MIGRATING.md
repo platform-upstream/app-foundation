@@ -1,3 +1,14 @@
+# Migrating to v1.40.0
+
+## Date quick picks that fit the field
+
+Check date fields that ask about the future.
+
+- `DatePicker`: without `quick`, a field whose `min` is today or later offers Heute, Morgen and
+  Monatsende instead of Heute and Gestern (no past pick for a due date). A date years ahead
+  ("Zinsbindung bis") sets `quick={[]}`. New pick `'tomorrow'` ("Morgen", `FormText.tomorrow`; an
+  app with its own `FormTextProvider` words adds it).
+
 # Migrating to v1.39.0
 
 ## Fit fixes from the design docs review (round 5)

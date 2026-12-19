@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/combo-field/
 
-Status: Stable · since v1.39.0 · last changed v1.39.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.40.0 · last changed v1.40.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { ComboField } from './foundation/DesignForm.js';
