@@ -19,6 +19,7 @@ const files = {
   '/touch.css': ['text/css', readFileSync(join(sources, 'touch', 'touch.css'), 'utf8')],
   '/sheet.css': ['text/css', readFileSync(join(sources, 'sheet', 'sheet.css'), 'utf8')],
   '/sheet.js': ['text/javascript', stripTypeScriptTypes(readFileSync(join(sources, 'sheet', 'sheet.ts'), 'utf8'))],
+  '/keyboard.js': ['text/javascript', stripTypeScriptTypes(readFileSync(join(sources, 'keyboard', 'keyboard.ts'), 'utf8'))],
   '/pull.js': ['text/javascript', stripTypeScriptTypes(readFileSync(join(sources, 'pull-refresh', 'pull.ts'), 'utf8'))],
   '/': ['text/html', `<!doctype html>
 <html lang="de"><head><meta name="viewport" content="width=device-width, initial-scale=1">
