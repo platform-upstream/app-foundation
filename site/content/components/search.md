@@ -63,5 +63,5 @@ A single word: "Suche" says nothing about what the list holds.
 
 ## Content
 
-- Placeholder: "<Things> durchsuchen" ("Aufgaben durchsuchen", "Dokumente durchsuchen").
+- Placeholder: `<Was> durchsuchen` ("Aufgaben durchsuchen", "Dokumente durchsuchen").
 - `clearLabel`: "Suche leeren"; `cancelLabel`: "Abbrechen".

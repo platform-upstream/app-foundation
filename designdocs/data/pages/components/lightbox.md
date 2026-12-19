@@ -117,7 +117,6 @@ German search terms: Bild, Vergrößerung, Vollbild, Foto, Beleg, anzeigen, zoom
 ## Changes
 
 - v1.32.0: `Lightbox` keeps `onClose` in a ref: an inline handler no longer closes, refocuses and reopens it on every render of the parent.
-- v1.24.0: `MediaTile`, `Shelf`, `TileGrid` (F79), `Lightbox` (F80, a modal `<dialog>`), `ActionTiles` (F97, one-tap entries from templates with a figures line), `.ds-flow` (F81, block spacing for app blocks in `.ds-content`), …
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

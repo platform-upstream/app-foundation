@@ -214,9 +214,8 @@ German search terms: Ansicht, Ansichten, wechseln, Reiter, Umschalter.
 ## Changes
 
 - v1.36.0: `Segment`: options keep their words at every width (before only under 744 px).
-- v1.32.0: On a phone (below 744) a full-width `Segment`'s options are equally wide where their words fit (iOS); a longer one keeps its words and the others share the rest (its label no longer shrinks to an ellipsis; a segment too narrow for its …
-- v1.24.0: Floating controls on a picture, map or canvas (F28): `Segment floating` (an opaque raised track with a shadow and a tinted thumb, `--ds-segment-float-*`), `.ds-float` for any button, `Stage` (the picture fills its box), …
-- v1.24.0: `Segment options[].icon` (F27, an icon over the word with `stacked`), `TextAction wrap`, `KeyValue dense` (F25).
+- v1.32.0: On a phone (below 744) a full-width `Segment`'s options are equally wide where their words fit (iOS); a longer one keeps its words and the others share the rest.
+- v1.24.0: `Segment options[].icon` (an icon over the word with `stacked`), `TextAction wrap`, `KeyValue dense`.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

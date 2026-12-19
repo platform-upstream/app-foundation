@@ -6,6 +6,19 @@
 
 const SKIP_SECTION = /delete list|per app|übergänge/i;
 
+/** A note as the public reads it: without review ticket numbers, who found it and work-package names. */
+export function publicText(text) {
+  return text
+    .replace(/\(([^()]*)\)/g, (m, inner) => {
+      const parts = inner.split(/, /).filter((p) => !/^(F\d+(?:[-–]F?\d+)?(?: and F\d+)?|owner(?:'s)?(?: find)?(?: \d{4}-\d\d-\d\d)?|fundament register .*)$/i.test(p.trim()));
+      return parts.length === inner.split(/, /).length ? m : parts.length ? `(${parts.join(', ')})` : '';
+    })
+    .replace(/"Paket [A-Z]" of the controls review/g, 'Controls review')
+    .replace(/Owner's find on /g, 'Found on ')
+    .replace(/ +([.,;:])/g, '$1')
+    .replace(/ {2,}/g, ' ');
+}
+
 /** Releases newest first: [{ version, blocks: [{ section, text }] }]. */
 export function readChangelog(md) {
   const releases = [];
@@ -14,7 +27,7 @@ export function readChangelog(md) {
   let skip = false;
   let block = null;
   let fence = false;
-  const flush = () => { if (block && rel && !skip) rel.blocks.push({ section, text: block.join(' ').replace(/\s+/g, ' ').trim() }); block = null; };
+  const flush = () => { if (block && rel && !skip) rel.blocks.push({ section, text: publicText(block.join(' ').replace(/\s+/g, ' ').trim()) }); block = null; };
   for (const line of md.split('\n')) {
     if (line.startsWith('```')) { fence = !fence; flush(); continue; }
     if (fence) continue;

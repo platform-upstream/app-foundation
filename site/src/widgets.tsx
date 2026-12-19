@@ -52,7 +52,7 @@ function Ratio({ value, min = 4.5 }: { value: number | undefined; min?: number }
   const large = !ok && value >= 3;
   return (
     <span className="docs-ratio" data-ok={ok ? '' : undefined} data-large={large ? '' : undefined} title={ok ? `Passes ${min}:1` : large ? 'Large text and non-text only (3:1)' : 'Below 3:1'}>
-      {value.toFixed(2)}
+      {value.toFixed(2)}:1
       <span className="docs-sr">{ok ? 'passes' : large ? 'large text only' : 'fails'}</span>
     </span>
   );
@@ -102,7 +102,7 @@ function ColourRoles({ data, prefix }: { data: TokenData; prefix: string }) {
 function TokenTable({ list, head, cells }: { list: TokenEntry[]; head: string[]; cells: (t: TokenEntry) => ReactNode[] }) {
   return (
     <div className="docs-table-wrap edge-fade" data-ds-scroll-x="">
-      <table className="docs-table">
+      <table className="docs-table docs-table--tokens">
         <thead><tr><th scope="col">Token</th>{head.map((h) => <th scope="col" key={h}>{h}</th>)}</tr></thead>
         <tbody>
           {list.map((t) => (

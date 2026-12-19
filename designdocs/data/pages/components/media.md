@@ -211,7 +211,6 @@ German search terms: Raster, Kacheln, Galerie, Medien, Bilder.
 ## Changes
 
 - v1.25.0: `MediaTile` titles hyphenate.
-- v1.24.0: `MediaTile`, `Shelf`, `TileGrid` (F79), `Lightbox` (F80, a modal `<dialog>`), `ActionTiles` (F97, one-tap entries from templates with a figures line), `.ds-flow` (F81, block spacing for app blocks in `.ds-content`), …
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

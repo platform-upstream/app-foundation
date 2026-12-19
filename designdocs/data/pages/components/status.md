@@ -29,12 +29,12 @@ export default function Example() {
         <Status tone="neutral">Entwurf</Status>
       </div>
       <div className="ds-actions--row">
-        <Status pill tone="accent">offen</Status>
-        <Status pill tone="positive">im Plan</Status>
+        <Status pill tone="accent">Offen</Status>
+        <Status pill tone="positive">Im Plan</Status>
         <Status pill tone="warning" icon="clock">2 Tage</Status>
       </div>
       <div className="ds-actions--row">
-        <Stamp tone="positive">bezahlt</Stamp>
+        <Stamp tone="positive">Bezahlt</Stamp>
         <Stamp tone="negative">Gekündigt</Stamp>
         <Stamp>Projekt Nord</Stamp>
         <Badge count={7} label="7 neue Dokumente" />
@@ -179,12 +179,6 @@ German search terms: Zähler, Anzahl, Plakette, ungelesen, neu, Zahl.
 | `count` (required) | `number` |  |  |
 | `label` (required) | `string` |  |  |
 | `tone` | `'accent' \| 'neutral'` |  |  |
-
-## Changes
-
-- v1.23.0: Building blocks for forms and details: `FieldRow` (fields side by side, aligned by subgrid), `ButtonRow` (a form's actions; from 744 px as wide as their words, at the end), `Button variant="text"`, `Group foot` (an action under the box …
-
-All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 
 ## Related
 

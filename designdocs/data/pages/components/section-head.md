@@ -242,9 +242,7 @@ German search terms: Tag, Tagesüberschrift, Datum, heute, gestern.
 ## Changes
 
 - v1.36.0: `MonthHead`: the title no longer breaks inside a word; the figures beside it move under it when both do not fit.
-- v1.24.0: `SectionHead icon`, `status` (F61, in the title line, the head keeps its height) and `hint` (F74, a muted line under the title).
-- v1.23.0: Section heads, nearness: everything in a head is centred on the title line, and a head is `--ds-section-head` high whatever it holds (a `TextAction` with an icon made it 41, a fold or a sum in a display face 39–44).
-- v1.23.0: Patterns without a new block (docs/design-language.md, "Patterns"):
+- v1.24.0: `SectionHead icon`, `status` (in the title line, the head keeps its height) and `hint` (a muted line under the title).
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

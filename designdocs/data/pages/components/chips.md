@@ -153,7 +153,7 @@ export default function Example() {
 
 - One or two words per chip, lower case for plain values ("offen", "bezahlt"), as written in the data for names ("Steuer", "Versicherung").
 - A `menu` chip shows the property while nothing is chosen ("Art"), then the value.
-- `removeLabel`: "<Wort> entfernen".
+- `removeLabel`: `<Wort> entfernen`.
 
 ## Anatomy and tokens
 
@@ -202,13 +202,6 @@ German search terms: Filter, Tag, Schlagwort, Etikett, Auswahl, Kategorie, wähl
 | `onRemove` | `() => void` |  | A removable chip (a recognised search word); the label names the action. |
 | `removeLabel` | `string` |  |  |
 | `onClick` | `() => void` |  |  |
-
-## Changes
-
-- v1.23.0: New building blocks (each replaces an app's own; delete the app's version when it moves):
-- v1.23.0: Last step of the series (for apps on a v1.23.0 pre-release; registry files in `design`, `profile`, `phone-audit`, `motion`, `scroll-edges` and `pwa-shell`, `sync` after the bump):
-
-All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 
 ## Related
 

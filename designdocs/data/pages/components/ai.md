@@ -150,12 +150,6 @@ German search terms: Vorschlag, KI, Empfehlung, übernehmen, bestätigen.
 | `source` | `ReactNode` |  |  |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
-## Changes
-
-- v1.23.0: Building blocks for forms and details: `FieldRow` (fields side by side, aligned by subgrid), `ButtonRow` (a form's actions; from 744 px as wide as their words, at the end), `Button variant="text"`, `Group foot` (an action under the box …
-
-All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
-
 ## Related
 
 - [Banner](https://platform-upstream.github.io/app-foundation/components/banner.md)

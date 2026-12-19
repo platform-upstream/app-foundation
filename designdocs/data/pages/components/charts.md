@@ -182,7 +182,7 @@ German search terms: Fortschritt, Fortschrittsbalken, Anteil, Prozent, Budget, v
 
 ## Changes
 
-- v1.25.0: `StatItem icon`, `aside` (`Spark`, new `Ticks`), `action`, `wide`, `loading`;
+- v1.25.0: `StatItem icon`, `aside` (`Spark`, new `Ticks`), `action`, `wide`, `loading`; `StatBand loading`.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

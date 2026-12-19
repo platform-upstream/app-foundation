@@ -410,7 +410,6 @@ German search terms: Profil, Konto, Person, Abmelden, Seitenleiste.
 
 - v1.33.0: New `HeadingLevel level={2|3|4}`: `Hero` and `LargeTitle` inside render `<h2>`… instead of `<h1>` (a page shown inside another page); the look stays.
 - v1.29.0: `LargeTitle`: while the app loads (before the person's first pointer, key or history input) a head is fitted in its layout effect, before the first paint.
-- v1.28.0: `TopBar` / `PageTopBar`: the title's room (`--ds-topbar-need`, `data-title-fill`) is measured in the coming frame's animation callbacks, also the first time; a route that renders its own top bar no longer lays out the new page a …
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

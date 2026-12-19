@@ -247,10 +247,8 @@ German search terms: Aussehen, Darstellung, Muster, Vorschau, Stil.
 
 ## Changes
 
-- v1.27.0: New in `design`: `LookPicker` (a settings entry with steps as pictures; radio group with arrow keys), `LookSwatch`, `LogoTile fallback`, tokens `--ds-radius-*` per step, `--ds-shadow-quiet|medium|deep|floating`, `--ds-box-line`, …
 - v1.26.0: `SettingRow`: `hint` wraps (`subtitleWrap`) instead of an ellipsis, as in the profile menu.
 - v1.24.0: `SettingsPage` marks `.app-shell` with `data-ds-page="form"` (as `.ds-page--form`): the head and content of a settings or form page are centred at the form width on wide screens (2560 no longer starts left).
-- v1.24.0: All apps with UI: `interactive-widget=resizes-content` out of the viewport meta;
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

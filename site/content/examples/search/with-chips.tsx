@@ -5,13 +5,13 @@ import { Chip, ChipRow, Search } from '@ds/Design';
 
 export default function Example() {
   const [query, setQuery] = useState('');
-  const [chips, setChips] = useState<string[]>(['offen']);
+  const [chips, setChips] = useState<string[]>(['Offen']);
   const toggle = (c: string) => setChips((xs) => (xs.includes(c) ? xs.filter((x) => x !== c) : [...xs, c]));
   return (
     <div>
       <Search value={query} onChange={setQuery} placeholder="Aufgaben durchsuchen" clearLabel="Suche leeren" sticky />
       <ChipRow label="Filter">
-        {['offen', 'Diese Woche', 'Blockiert', 'Erledigt'].map((c) => <Chip key={c} selected={chips.includes(c)} onClick={() => toggle(c)}>{c}</Chip>)}
+        {['Offen', 'Diese Woche', 'Blockiert', 'Erledigt'].map((c) => <Chip key={c} selected={chips.includes(c)} onClick={() => toggle(c)}>{c}</Chip>)}
       </ChipRow>
     </div>
   );

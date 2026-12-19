@@ -188,7 +188,7 @@ German search terms: Trend, Veränderung, Prozent, Anstieg, Rückgang, Pfeil.
 
 - v1.36.0: `Trend`: no longer stretches to the width of a flex column.
 - v1.33.0: A masked `Amount` (`data-masked`) shows its dots in `--ds-color-text-muted` instead of `-subtle`.
-- v1.30.1: `Trend` pill (owner's find 2026-12-10): corners like a small panel (`--ds-trend-radius`, the box radius, 10 px by default) instead of the circle's 50 %, which drew an ellipse on the wide pill.
+- v1.30.1: `Trend` pill: corners like a small panel (`--ds-trend-radius`, the box radius, 10 px by default) instead of the circle's 50 %, which drew an ellipse on the wide pill.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

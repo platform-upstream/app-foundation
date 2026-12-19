@@ -218,9 +218,7 @@ German search terms: Auswahl, Kategorie, Konto, Liste, wählen, auswählen, Ausw
 ## Changes
 
 - v1.32.0: `SelectField`: a placeholder shows in the muted text colour.
-- v1.32.0: `SelectField options` (the list sheet's options): `value` is then the key and its label shows;
-- v1.23.0: New building blocks (each replaces an app's own; delete the app's version when it moves):
-- v1.23.0: Last step of the series (for apps on a v1.23.0 pre-release; registry files in `design`, `profile`, `phone-audit`, `motion`, `scroll-edges` and `pwa-shell`, `sync` after the bump):
+- v1.32.0: `SelectField options` (the list sheet's options): `value` is then the key and its label shows; `id`, `disabled`.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

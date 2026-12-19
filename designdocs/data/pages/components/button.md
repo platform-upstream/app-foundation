@@ -227,10 +227,6 @@ German search terms: Aktionsleiste, Fußleiste, Knöpfe, speichern, unten.
 
 - v1.36.0: `ButtonRow`: buttons keep equal widths while their labels fit; a longer label is no longer clipped, the row wraps instead.
 - v1.32.0: `Button busy` is `aria-disabled` and ignores clicks (a form's submit too) until busy ends; it is not dimmed.
-- v1.23.0: Page and box: the page has a light tint (`--ds-color-bg-page`, per app `--brand-page` and `--brand-page-dark`), boxes are white with a 1 px line (`--ds-color-bg-surface`, in dark lighter than the page).
-- v1.23.0: Building blocks for forms and details: `FieldRow` (fields side by side, aligned by subgrid), `ButtonRow` (a form's actions; from 744 px as wide as their words, at the end), `Button variant="text"`, `Group foot` (an action under the box …
-- v1.23.0: Sheets and toasts: `design` requires `sheet`, `toast` and `scroll-edges`.
-- v1.23.0: Shell structure as attributes, never `:has()` (a `:has()` on the shell restyled the whole document on every badge or row change; traced: style and layout per page change about halved): `AppShell` sets `data-sidebar` on `.app-shell` and …
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

@@ -273,12 +273,8 @@ German search terms: hinzufügen, Eintrag, Einkaufsliste, Tag, neu, eingeben.
 
 ## Changes
 
-- v1.34.0: Every component has a status (`stable`, `beta`, `deprecated`), the release it came in (`since`) and the newest release whose notes name it (`changed`): in the page head, as a badge in the menu, in `components.json` and in the MCP tool …
-- v1.33.0: MCP (`cmd/design-mcp`, package `designdocs`): one synonym table for everyday words in English and German (`site/content/synonyms.yaml`: checkbox, Dropdown, modal, Fehlermeldung, spinner, Abstand, Fehler, Formulare, Zahlen, writing …) …
-- v1.33.0: Docs: amounts and numbers take `NumberField` (rule `forms.decimal`), dates `<Field type="date">` (new rule `forms.date`);
+- v1.33.0: Docs: amounts and numbers take `NumberField` (rule `forms.decimal`), dates `<Field type="date">` (new rule `forms.date`); `components-index.json` and `synonyms.json` beside `components.json`.
 - v1.32.0: `Field type="number"` renders `type="text"` with `inputmode="decimal"` (the app's `inputMode` wins).
-- v1.32.0: `NumberField` (Design.tsx): `value: number | null`, `onChange(number | null)`, `decimals` (shown at least, never rounded: 12500.5 with `decimals={2}` is "12’500.50"), `locale` (default de-CH), `integer`, `invalidText`, `unit`, `action`, …
-- v1.32.0: App side (no module change needed, only when you use them): forms whose options are `Row check` (struck through when checked, it is a task) use `Row select` or `toggle`; an app with `<input type="number">` of its own moves to …
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

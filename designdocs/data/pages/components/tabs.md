@@ -200,12 +200,6 @@ German search terms: Reiter, Registerkarte, Ansicht, Ansichten, wechseln, Naviga
 | `idBase` | `string` |  |  |
 | `link` | `TabsLink` |  |  |
 
-## Changes
-
-- v1.23.0: Pages that render their own head and foot: `PageProvider` around the `AppShell`, `PageTopBar` in the `topBar` slot, `PageHead` in the page (before or inside `.ds-content`); no negative margins in the app.
-
-All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
-
 ## Related
 
 - [Segment](https://platform-upstream.github.io/app-foundation/components/segment.md)

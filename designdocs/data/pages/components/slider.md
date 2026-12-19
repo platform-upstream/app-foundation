@@ -164,12 +164,6 @@ German search terms: Schieberegler, Regler, Wert, Bereich, Prozent, einstellen, 
 | `error` | `ReactNode` |  | The error under the field, a sentence with the way out ("Bitte einen Betrag eingeben."); it replaces the help, marks the field invalid and is linked to it (aria-describedby). |
 | `className` | `string` |  | Classes on the field's frame (its width in a layout); never a look of its own. |
 
-## Changes
-
-- v1.23.0: `Slider` is a building block of its own (no native range input): the value next to the label, large and live while dragging (`format`), a scale under the track (`scale`: true for round values with both ends, or the values), a marked …
-
-All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
-
 ## Related
 
 - [Stepper](https://platform-upstream.github.io/app-foundation/components/stepper.md)

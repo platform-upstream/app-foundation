@@ -12,12 +12,12 @@ export default function Example() {
         <Status tone="neutral">Entwurf</Status>
       </div>
       <div className="ds-actions--row">
-        <Status pill tone="accent">offen</Status>
-        <Status pill tone="positive">im Plan</Status>
+        <Status pill tone="accent">Offen</Status>
+        <Status pill tone="positive">Im Plan</Status>
         <Status pill tone="warning" icon="clock">2 Tage</Status>
       </div>
       <div className="ds-actions--row">
-        <Stamp tone="positive">bezahlt</Stamp>
+        <Stamp tone="positive">Bezahlt</Stamp>
         <Stamp tone="negative">Gekündigt</Stamp>
         <Stamp>Projekt Nord</Stamp>
         <Badge count={7} label="7 neue Dokumente" />

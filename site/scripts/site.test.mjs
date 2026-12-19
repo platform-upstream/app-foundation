@@ -152,3 +152,18 @@ test('changelog: releases, changes per component, last changed', async () => {
   assert.equal(lastChanged(r, 'Button'), 'v1.2.0');
   assert.deepEqual(changesOf(r, ['Button']).map((x) => x.texts.length), [1, 1], '`ButtonRow` is not `Button`');
 });
+
+test('every rule line in the page sources renders as a rule card', async () => {
+  const { readdirSync } = await import('node:fs');
+  const pages = join(here, '..', 'content', 'pages');
+  const generated = join(here, '..', 'src', 'generated', 'pages');
+  const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : e.name.endsWith('.md') ? [join(dir, e.name)] : []));
+  for (const file of walk(pages)) {
+    const src = readFileSync(file, 'utf8');
+    const ids = [...src.matchAll(/^\s*- (?:MUST|SHOULD|NEVER) `([a-z0-9][a-z0-9.-]*)` /gm)].map((m) => m[1]);
+    if (!ids.length) continue;
+    const slug = file.slice(pages.length + 1, -3).replace(/\//g, '__');
+    const html = readFileSync(join(generated, `${slug}.json`), 'utf8');
+    for (const id of ids) assert.ok(html.includes(`id=\\"rule-${id}\\"`), `${slug}: rule ${id} renders as a card`);
+  }
+});

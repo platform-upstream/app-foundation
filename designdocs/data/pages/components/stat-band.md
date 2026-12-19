@@ -213,9 +213,7 @@ German search terms: Kennzahl, Zahl, Wert, Zeitraum, Diagramm.
 ## Changes
 
 - v1.32.0: `StatBand`: in a band below `--ds-cq-stats` (two figures a row) a figure's `action` stands under the figure on its text edge (it covered the label "Fehler" at 390).
-- v1.29.0: `StatBand`: a figure with `aside` or `action` keeps its `delta` and `context` under the chart over the figure's full width (the chart's and the action's columns included; they stood in the first column beside an empty room and a …
 - v1.27.0: `StatBand`: the columns follow the band's own width (a container query on `.ds-stats`, `--ds-cq-stats` 552 = four figures at `--ds-stat-basis` and their gaps), no longer the window's (`width < 744px`).
-- v1.27.0: `StatBand loading`: the value's `.ds-stat__num` is there while loading too (the placeholder inside it) and one line of the value's type high, so its box does not move when the number comes (it was 17 px high and 5 px lower: a …
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

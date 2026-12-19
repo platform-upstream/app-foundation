@@ -98,6 +98,9 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 /* prose */
 .docs-prose { font-size: var(--ds-type-16); line-height: 1.62; }
 .docs-prose > :first-child { margin-block-start: 0; }
+/* A heading right after a live block (widget, example, pair) keeps its full air above */
+:is(.docs-widget, .docs-example, .docs-pairs, .docs-screen, .docs-anatomy) + .docs-prose > h2:first-child { margin-block-start: var(--ds-space-40); }
+:is(.docs-widget, .docs-example, .docs-pairs, .docs-screen) + .docs-prose > h3:first-child { margin-block-start: var(--ds-space-32); }
 .docs-prose p, .docs-prose ul, .docs-prose ol { margin-block: 0 var(--ds-space-16); }
 .docs-prose ul, .docs-prose ol { padding-inline-start: var(--ds-space-24); }
 .docs-prose li + li { margin-block-start: var(--ds-space-4); }
@@ -106,13 +109,16 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 .docs-anchor { position: absolute; inset-inline-start: -1em; padding-inline-end: 0.3em; color: var(--ds-color-text-muted); text-decoration: none; opacity: 0; }
 :is(h2, h3):hover > .docs-anchor { opacity: 1; }
 .docs-prose a, .docs-props a, .docs-related a, .docs-pair a { color: var(--ds-color-text-link); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
-.docs-prose code, .docs-props code, .docs-pair code, .docs-agents code, .docs-table code, .docs-changes code, .docs-example__desc code { padding: 0.1em var(--ds-space-8); border-radius: var(--ds-radius-tag); background: var(--ds-color-bg-fill); font-family: var(--ds-font-mono); font-size: max(var(--ds-type-14), 0.875em); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.docs-prose code, .docs-props code, .docs-pair code, .docs-agents code, .docs-table code, .docs-changes code, .docs-example__desc code { padding: 0.1em var(--ds-space-6); border-radius: var(--ds-radius-tag); background: var(--ds-color-bg-fill); font-family: var(--ds-font-mono); font-size: max(var(--ds-type-14), 0.875em); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 /* Inline code moves to the next line whole (a token never splits at its hyphens); only one longer
    than the whole line breaks inside */
-:is(.docs-prose, .docs-pair, .docs-agents, .docs-changes, .docs-example__desc, .docs-props__desc) code { display: inline-block; max-inline-size: 100%; overflow-wrap: anywhere; vertical-align: baseline; }
+:is(.docs-prose, .docs-pair, .docs-agents, .docs-changes, .docs-example__desc, .docs-props__desc) code { overflow-wrap: normal; }
+/* Pieces of inline code that never break (gen.mjs codePieces, Inline.tsx breakable); the space
+   around a chip is its padding only, punctuation stays on the chip's line */
+.docs-nw { white-space: nowrap; }
 /* In a table, code breaks at spaces only; an identifier stays whole (the table scrolls sideways when it must) */
 :is(.docs-prose, .docs-props) .docs-table code, .docs-table code { display: inline; overflow-wrap: normal; }
-.docs-table td:first-child code, .docs-table td:first-child > a, .docs-table th code, .docs-proptable th code, .docs-proptable td[data-label="Default"] code { white-space: nowrap; }
+.docs-table td:first-child > a, .docs-proptable th code, .docs-proptable td[data-label="Default"] code { white-space: nowrap; }
 .docs-prose blockquote { margin: 0 0 var(--ds-space-16); padding: var(--ds-space-12) var(--ds-space-16); border-inline-start: 3px solid var(--ds-color-accent); border-radius: 0 var(--ds-radius-control) var(--ds-radius-control) 0; background: var(--ds-color-accent-wash); }
 .docs-prose blockquote > :last-child { margin-block-end: 0; }
 .docs-prose hr { border: 0; border-block-start: var(--ds-border-hair) solid var(--ds-color-line); margin-block: var(--ds-space-32); }
@@ -129,7 +135,6 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 .docs-copy { position: absolute !important; inset-block-start: var(--ds-space-4); inset-inline-end: var(--ds-space-4); background: var(--docs-code-bg) !important; }
 .docs-article > .docs-codeblock pre { white-space: pre-wrap; overflow-wrap: break-word; }
 /* On a phone code wraps at its spaces instead of running out of the box unseen */
-@media (max-width: 599px) { .docs-code pre { white-space: pre-wrap; overflow-wrap: break-word; } }
 :root {
   --docs-code-bg: color-mix(in srgb, var(--ds-color-bg-surface) 70%, var(--ds-color-bg-page));
   --shiki-foreground: var(--ds-color-text);
@@ -159,6 +164,15 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 .docs-required { display: inline-block; margin-inline-start: var(--ds-space-6); padding: 0 var(--ds-space-8); white-space: nowrap; font-weight: var(--ds-weight-medium); border-radius: var(--ds-radius-tag); background: var(--ds-color-accent-soft); color: var(--ds-color-text-accent); font-size: var(--ds-type-14); }
 @media (max-width: 599px) {
   /* Props tables as cards on a phone: the name, then label/value lines */
+  /* Token tables: the name on its own line, then each value under its column's name */
+  .docs-table--tokens thead { display: none; }
+  .docs-table--tokens, .docs-table--tokens tbody, .docs-table--tokens tr, .docs-table--tokens th { display: block; }
+  .docs-table--tokens tr { padding: var(--ds-space-12); border-block-end: var(--ds-border-hair) solid var(--ds-color-line); }
+  .docs-table--tokens tr:last-child { border-block-end: 0; }
+  .docs-table--tokens th, .docs-table--tokens td { padding: 0; border: 0; }
+  .docs-table--tokens td { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--ds-space-8); align-items: baseline; margin-block-start: var(--ds-space-4); }
+  .docs-table--tokens td::before { content: attr(data-label); color: var(--ds-color-text-muted); font-size: var(--ds-type-14); }
+  .docs-table--tokens td code { overflow-wrap: anywhere; }
   .docs-table--stack thead { display: none; }
   .docs-table--stack, .docs-table--stack tbody, .docs-table--stack tr, .docs-table--stack td { display: block; }
   .docs-table--stack tr { padding: var(--ds-space-12); border-block-end: var(--ds-border-hair) solid var(--ds-color-line); }
@@ -166,7 +180,6 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
   .docs-table--stack td { padding: 0; border: 0; }
   .docs-table--stack td + td { margin-block-start: var(--ds-space-4); color: var(--ds-color-text-muted); }
   .docs-table--stack td:first-child code, .docs-table--stack td:first-child > a { white-space: normal; }
-  .docs-table--stack code { overflow-wrap: anywhere; }
   .docs-table--stack:not(.docs-table--keys) td + td::before { content: attr(data-label) ': '; font-weight: var(--ds-weight-medium); color: var(--ds-color-text); }
   .docs-proptable thead { display: none; }
   .docs-proptable, .docs-proptable tbody, .docs-proptable tr, .docs-proptable th, .docs-proptable td { display: block; }
@@ -187,10 +200,11 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 .docs-rules { list-style: none; padding: 0 !important; display: grid; gap: var(--ds-space-8); }
 .docs-rule { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--ds-space-4) var(--ds-space-12); align-items: baseline; margin: 0 !important; padding: var(--ds-space-12) var(--ds-space-16); border-radius: var(--ds-radius-surface); background: var(--ds-color-bg-surface); border: var(--ds-border-hair) solid var(--ds-color-line); scroll-margin-top: calc(var(--docs-header) + var(--ds-space-16)); }
 .docs-rule:target { border-color: var(--ds-color-accent); box-shadow: 0 0 0 3px var(--ds-color-accent-soft); }
-.docs-rule__level { box-sizing: border-box; min-inline-size: 5.25em; text-align: center; font-size: var(--ds-type-14); font-weight: var(--ds-weight-bold); letter-spacing: 0.04em; padding: 0 var(--ds-space-8); border-radius: var(--ds-radius-tag); }
+.docs-rule__level { box-sizing: border-box; min-inline-size: 6.25em; text-align: center; font-size: var(--ds-type-14); font-weight: var(--ds-weight-bold); letter-spacing: 0.04em; padding: 0 var(--ds-space-8); border-radius: var(--ds-radius-tag); }
 .docs-rule[data-level='must'] .docs-rule__level { background: var(--ds-color-accent-soft); color: var(--ds-color-text-accent); }
 .docs-rule[data-level='should'] .docs-rule__level { background: var(--ds-color-bg-fill); color: var(--ds-color-text-muted); }
 .docs-rule[data-level='never'] .docs-rule__level { background: var(--ds-color-negative-soft); color: var(--ds-color-text-negative); }
+@media (max-width: 479px) { .docs-rule { grid-template-columns: minmax(0, 1fr); } .docs-rule__level { justify-self: start; min-inline-size: 0; } .docs-rule__id { grid-column: 1; } }
 .docs-rule__text { line-height: 1.5; }
 .docs-rule__id { grid-column: 2; justify-self: start; background: none !important; padding: 0 !important; color: var(--ds-color-text-muted); font-size: var(--ds-type-14) !important; }
 
@@ -212,6 +226,11 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 /* On a phone the stages run edge to edge: an example meets the width it gets in an app */
 @media (max-width: 599px) {
   :is(.docs-example, .docs-pair, .docs-playground, .docs-screen, .docs-anatomy__stage) { margin-inline: calc(-1 * var(--ds-page-margin)); border-radius: 0; border-inline: 0; }
+  /* Their words stay on the page's text edge */
+  :is(.docs-example, .docs-screen) :is(.docs-example__head, .docs-example__bar) { padding-inline: var(--ds-page-margin); }
+  /* A phone shows examples at its own width: no Tablet and Desktop switch */
+  .docs-example__views { display: none; }
+  .docs-example__bar > :is(.ds-textaction:first-child, .docs-example__views + .ds-textaction) { margin-inline-start: calc(-1 * var(--ds-space-8)); }
   .docs-pairs { gap: var(--ds-space-16); }
 }
 
@@ -246,9 +265,9 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 /* On a phone: one grouped list, as iOS shows related places */
 @media (max-width: 599px) {
   .docs-related__list { gap: 0; overflow: hidden; border: var(--ds-border-hair) solid var(--ds-color-line); border-radius: var(--ds-radius-surface); background: var(--ds-color-bg-surface); }
-  .docs-related__list a { padding-inline: var(--ds-space-16); border: 0; border-radius: 0; background: none; }
-  .docs-related__list li + li { border-block-start: var(--ds-border-hair) solid var(--ds-color-line); margin-inline-start: calc(var(--ds-space-16) + var(--ds-icon-md, 20px) + var(--ds-space-8)); }
-  .docs-related__list li + li a { margin-inline-start: calc(-1 * (var(--ds-space-16) + var(--ds-icon-md, 20px) + var(--ds-space-8))); }
+  .docs-related .docs-related__list a { padding-inline: var(--ds-space-16); border: 0; border-radius: 0; background: none; }
+  .docs-related .docs-related__list li + li { border-block-start: var(--ds-border-hair) solid var(--ds-color-line); margin-inline-start: calc(var(--ds-space-16) + var(--ds-icon-md, 20px) + var(--ds-space-8)); }
+  .docs-related .docs-related__list li + li a { margin-inline-start: calc(-1 * (var(--ds-space-16) + var(--ds-icon-md, 20px) + var(--ds-space-8))); }
 }
 .docs-related__list a { display: flex; align-items: center; gap: var(--ds-space-8); min-block-size: 44px; padding: var(--ds-space-8) var(--ds-space-12); border-radius: var(--ds-radius-control); background: var(--ds-color-bg-surface); border: var(--ds-border-hair) solid var(--ds-color-line); text-decoration: none; color: var(--ds-color-text); font-weight: var(--ds-weight-medium); }
 .docs-related__list a:hover { border-color: var(--ds-color-accent); }
@@ -285,6 +304,18 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 .docs-swatches { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--ds-space-8); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
 .docs-swatch { display: flex; gap: var(--ds-space-12); padding: var(--ds-space-12); border-radius: var(--ds-radius-surface); background: var(--ds-color-bg-surface); border: var(--ds-border-hair) solid var(--ds-color-line); }
 .docs-swatch__chip { flex: none; display: grid; place-items: center; inline-size: 48px; block-size: 48px; border-radius: var(--ds-radius-lead); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-color-text) 12%, transparent); font-weight: var(--ds-weight-bold); font-size: var(--ds-type-17); }
+/* A phone: the swatches as one grouped list, the whole row copies the token */
+@media (max-width: 599px) {
+  .docs-swatches { gap: 0; border: var(--ds-border-hair) solid var(--ds-color-line); border-radius: var(--ds-radius-surface); background: var(--ds-color-bg-surface); overflow: hidden; }
+  .docs-swatch { position: relative; border: 0; border-radius: 0; background: none; align-items: center; }
+  .docs-swatch + .docs-swatch { box-shadow: inset 0 var(--ds-border-hair) 0 var(--ds-color-line); }
+  .docs-swatch__chip { inline-size: 40px; block-size: 40px; }
+}
+@media (pointer: coarse) {
+  .docs-swatch { position: relative; }
+  .docs-swatch .docs-token { min-block-size: 0; }
+  .docs-swatch .docs-token::before { content: ''; position: absolute; inset: 0; }
+}
 .docs-swatch__chip[data-text] { background: var(--ds-color-bg-page) !important; }
 .docs-swatch__body { display: flex; flex-direction: column; gap: var(--ds-space-2); min-inline-size: 0; font-size: var(--ds-type-14); }
 .docs-swatch__value { font-family: var(--ds-font-mono); font-size: var(--ds-type-14); color: var(--ds-color-text-muted); }
@@ -464,7 +495,7 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 /* Viewport switch: the example in a device-wide frame, scaled to the column */
 .docs-preview[data-view]:not([data-view='fit']) { padding: var(--ds-space-16); }
 .docs-device { position: relative; inline-size: 100%; max-inline-size: var(--docs-device-w); margin-inline: auto; overflow: hidden; border: var(--ds-border-hair) solid var(--ds-color-line-box); border-radius: var(--ds-radius-surface); background: var(--ds-color-bg-page); }
-.docs-device[data-device='phone'] { max-inline-size: min(var(--docs-device-w), 100%); border-width: var(--ds-space-4); border-color: var(--ds-color-line-input); border-radius: var(--ds-radius-sheet); }
+.docs-device[data-device='phone'] { max-inline-size: min(var(--docs-device-w), 100%); border-width: var(--ds-space-4); border-color: var(--ds-color-line-input); border-radius: var(--ds-radius-surface); }
 .docs-device iframe { position: absolute; inset: 0 auto auto 0; border: 0; transform-origin: 0 0; display: block; }
 .docs-example__bar .docs-example__views { margin-inline-end: auto; }
 /* Templates: a whole screen at phone and desktop width */
@@ -472,6 +503,14 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 .docs-screen__frames { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-space-16); align-items: start; padding: var(--ds-space-16); background: var(--ds-color-bg-page); }
 @media (min-width: 1100px) { .docs-screen__frames { grid-template-columns: 220px minmax(0, 1fr); } }
 .docs-screen .docs-device[data-device='phone'] { max-inline-size: 300px; }
+/* A phone: the template at its real size, edge to edge, no frame; the desktop thumbnail (a quarter of
+   its size, unreadable) gives way to "Open alone" */
+@media (max-width: 599px) {
+  .docs-screen { margin-inline: calc(-1 * var(--ds-page-margin)); border-radius: 0; border-inline: 0; }
+  .docs-screen__frames { padding: 0; }
+  .docs-screen .docs-device[data-device='phone'] { max-inline-size: none; border: 0; border-radius: 0; }
+  .docs-screen .docs-device[data-device='desktop'] { display: none; }
+}
 .docs-screen__open { display: inline-flex; align-items: center; gap: var(--ds-space-4); margin-inline-start: auto; min-block-size: 44px; color: var(--ds-color-text-muted); font-size: var(--ds-type-14); text-decoration: none; }
 .docs-screen__open:hover { color: var(--ds-color-text); }
 /* Prop playground under the first example */
@@ -493,7 +532,7 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 .docs-playground__label { font-size: var(--ds-type-14); font-weight: var(--ds-weight-medium); color: var(--ds-color-text-muted); }
 .docs-playground__code { display: flex; align-items: flex-start; gap: var(--ds-space-12); padding: var(--ds-space-8) var(--ds-space-16); border-block-start: var(--ds-border-hair) solid var(--ds-color-line); }
 .docs-playground__code pre { flex: 1; min-inline-size: 0; margin: 0; padding-block: var(--ds-space-12); overflow-x: auto; }
-.docs-playground__code code { display: block; white-space: pre; font-family: var(--ds-font-mono); line-height: var(--ds-leading-14); font-size: var(--ds-type-14); }
+.docs-playground__code code { display: block; white-space: pre-wrap; overflow-wrap: break-word; font-family: var(--ds-font-mono); line-height: var(--ds-leading-14); font-size: var(--ds-type-14); }
 /* Brand builder */
 .docs-brandbuilder { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-space-24); margin-block: var(--ds-space-16); }
 @media (min-width: 1100px) { .docs-brandbuilder { grid-template-columns: minmax(0, 1fr) 300px; } .docs-brandbuilder__checks { grid-column: 1 / -1; } }
@@ -541,3 +580,6 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
    labels balance their lines (no word alone on the last line); running text avoids a lone last word */
 :where(.docs) :is(h1, h2, h3, h4, .docs-example__title, .docs-pager a, .docs-entry__title, .docs-pair__label, .docs-related__list a):not(.docs-preview *, .docs-playground__stage *) { text-wrap: balance; }
 :where(.docs) :is(p, li, .docs-example__desc, .docs-cell-desc, td, .docs-lead):not(.docs-preview *, .docs-playground__stage *) { text-wrap: pretty; }
+
+/* Do and don't of a menu or an info tip are about what it holds: it stands open under its button */
+.docs-preview--pair :is(.ds-menu, .ds-popover)[popover]:not(:popover-open) { display: block; position: static; inset: auto; margin: var(--ds-space-8) 0 0; translate: none; transform: none; opacity: 1; max-inline-size: 100%; }

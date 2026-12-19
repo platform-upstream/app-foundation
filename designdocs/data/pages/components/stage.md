@@ -219,12 +219,9 @@ German search terms: Details, Eigenschaften, Seitenleiste, Auswahl, Bühne.
 ## Changes
 
 - v1.32.0: `Inspector`: closing it with the focus inside gives the focus back to what had it before.
-- v1.27.0: `Inspector window` below 900: details stand in the stop's height (half the room above the tab bar, `large` 82 %), not the content's, from the first frame; the page's bottom room (`--ds-inspector-block`) is written in the commit …
 - v1.27.0: `Inspector window` from 900: at most half the window (`--ds-inspector-max-window`, 50dvh) instead of up to the top bar; a long detail scrolls inside and no longer covers the stage's bar, chips and switches.
 - v1.27.0: `Inspector stops`: the grab button shows a pressed state (`--ds-color-bg-pressed`).
 - v1.27.0: `Inspector fit` (see above).
-- v1.26.0: `Inspector window`: on a phone the panel lies above the tab bar and the footer (it no longer covers them) and the page's scroller ends above it (`.app-shell-main` gets a bottom margin of the panel's height, `--ds-inspector-block` …
-- v1.26.0: `Inspector rest` (`{ title?, label?, children }`: the panel stays while nothing is chosen and shows it;
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

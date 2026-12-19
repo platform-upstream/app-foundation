@@ -153,9 +153,7 @@ German search terms: Überschrift, Ebene, h1, h2, Vorschau, Gliederung.
 
 ## Changes
 
-- v1.34.0: Every component has a status (`stable`, `beta`, `deprecated`), the release it came in (`since`) and the newest release whose notes name it (`changed`): in the page head, as a badge in the menu, in `components.json` and in the MCP tool …
 - v1.33.0: New `HeadingLevel level={2|3|4}`: `Hero` and `LargeTitle` inside render `<h2>`… instead of `<h1>` (a page shown inside another page); the look stays.
-- v1.23.0: Title actions: in a page head (`LargeTitle`, `PageHead`) and a detail head (`Hero` with actions) the actions centre on the title's first line, also when the title wraps (before, a wrapped page title pulled them and the logo to its …
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

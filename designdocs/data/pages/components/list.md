@@ -410,13 +410,8 @@ German search terms: Zeile, Eintrag, Listeneintrag, Liste, Buchung, Element, Hä
 
 ## Changes
 
-- v1.32.0: App side (no module change needed, only when you use them): forms whose options are `Row check` (struck through when checked, it is a task) use `Row select` or `toggle`; an app with `<input type="number">` of its own moves to …
-- v1.28.0: `Row swipe` / `swipeRelease` / `swipeArmed` (owner 2026-12-08): a full swipe commits past **half** the row as in Mail (`SWIPE_COMMIT` 0.5, was 0.6), and never before the side's actions are fully out and a finger's slip of 24 px …
-- v1.28.0: `Row swipe`: the row keeps its ground while it springs back (`data-settling`), so the actions no longer show through its title and meta line; once the row is back they hide at once (they stayed visible through the transparent row …
 - v1.27.0: `useSwipe` / `Row swipe`: the mouse swipes too (main button, a drag on a desktop or a trackpad click-drag); the click that ends a mouse swipe does not open the row, the text under it is not selected and its link not dragged.
-- v1.27.0: `Row swipe` as in Mail: a tap on an action runs it and closes the row at once (it stayed open until the next tap); the row follows the finger past its actions (no resistance) up to its width, the actions widen with it, and past …
 - v1.27.0: `Row checkButton` with `swipe`: the check slides with the row (it stayed and covered the start actions).
-- v1.27.0: `Row liProps`: a class, a style and `data-*` on the entry's own `<li>` (keyboard navigation, a focus return or an animation finds the entry without `closest('li')`).
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

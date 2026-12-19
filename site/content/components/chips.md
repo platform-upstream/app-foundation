@@ -69,4 +69,4 @@ A scrolling row inside a box: the last chips hide behind the fade on a phone, an
 
 - One or two words per chip, lower case for plain values ("offen", "bezahlt"), as written in the data for names ("Steuer", "Versicherung").
 - A `menu` chip shows the property while nothing is chosen ("Art"), then the value.
-- `removeLabel`: "<Wort> entfernen".
+- `removeLabel`: `<Wort> entfernen`.

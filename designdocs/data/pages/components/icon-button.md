@@ -153,14 +153,6 @@ German search terms: schließen, Schließen-Knopf, Kreuz, beenden.
 | `onClick` (required) | `() => void` |  |  |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
-## Changes
-
-- v1.33.0: MCP (`cmd/design-mcp`, package `designdocs`): one synonym table for everyday words in English and German (`site/content/synonyms.yaml`: checkbox, Dropdown, modal, Fehlermeldung, spinner, Abstand, Fehler, Formulare, Zahlen, writing …) …
-- v1.23.0: New building blocks (each replaces an app's own; delete the app's version when it moves):
-- v1.23.0: Patterns without a new block (docs/design-language.md, "Patterns"):
-
-All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
-
 ## Related
 
 - [Button](https://platform-upstream.github.io/app-foundation/components/button.md)

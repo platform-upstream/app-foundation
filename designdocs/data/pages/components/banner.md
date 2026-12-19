@@ -149,7 +149,6 @@ German search terms: Hinweis, Meldung, Warnung, Fehler, Info, Mitteilung, Störu
 ## Changes
 
 - v1.36.0: `Banner`: with an action, the action moves under the text (aligned with the text) once the text would get narrower than `--ds-banner-text-min` (new token, 200 px).
-- v1.23.0: New building blocks (each replaces an app's own; delete the app's version when it moves):
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

@@ -31,7 +31,7 @@ export default function Example() {
     <div>
       <Search value={query} onChange={setQuery} placeholder="Rechnungen durchsuchen" clearLabel="Suche leeren" />
       <ChipRow label="Filter">
-        <Chip selected={openOnly} count={BILLS.filter((b) => b.open).length} onClick={() => setOpenOnly(!openOnly)}>offen</Chip>
+        <Chip selected={openOnly} count={BILLS.filter((b) => b.open).length} onClick={() => setOpenOnly(!openOnly)}>Offen</Chip>
       </ChipRow>
       <SectionHead title={words || openOnly ? 'Treffer' : 'Alle Rechnungen'} count={hits.length} />
       {hits.length ? (

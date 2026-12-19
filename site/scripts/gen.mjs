@@ -30,6 +30,14 @@ import { mcpData } from './lib/mcp-clients.mjs';
 import { readRules, tokensOfClass } from './lib/anatomy.mjs';
 import { readChangelog, changelogMarkdown, changesOf, lastChanged, compareVersions } from './lib/changelog.mjs';
 
+const escapeHtml = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+/** Inline code as unbreakable pieces (see the codespan renderer); the same as Inline.tsx on the client. */
+export function codePieces(text) {
+  return text.split(/( +)/).map((word) => (/^ +$/.test(word) || !word ? word
+    : word.split(/(?<=[/,|>])(?=[A-Za-z_<{@.])/).map((part) => `<span class="docs-nw">${escapeHtml(part)}</span>`).join('<wbr>'))).join('');
+}
+
+
 export const SITE_URL = 'https://platform-upstream.github.io/app-foundation';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -203,12 +211,10 @@ function renderMarkdown(md) {
   const marked = new Marked({
     gfm: true,
     renderer: {
-      // Long inline code may wrap after a tag, comma, pipe, dot or slash, never inside a name
-      codespan({ text }) {
-        const html = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-        return `<code>${text.length < 20 ? html : html.replace(/(&gt;|[,|./])(?=\S)/g, '$1<wbr>')}</code>`;
-      },
-      code({ text, lang }) { return `<div class="docs-code">${highlight(text, lang ?? '')}</div>`; },
+      // Inline code never breaks inside a name: each piece between spaces is kept whole, and long
+      // pieces may wrap only after a slash, dot, comma, pipe or tag end
+      codespan({ text }) { return `<code>${codePieces(text)}</code>`; },
+      code({ text, lang }) { return `<div class="docs-code">${highlight(text, lang ?? '').replace('<pre', '<pre tabindex="0"')}</div>`; },
       heading({ tokens: t, depth }) {
         const html = this.parser.parseInline(t);
         const id = slugify(html);
@@ -230,9 +236,14 @@ function renderMarkdown(md) {
     },
   });
   let html = marked.parse(md);
-  html = html.replace(/<li>(MUST|SHOULD|NEVER) <code>([a-z0-9][a-z0-9.-]*)<\/code> ([\s\S]*?)<\/li>/g,
-    (_, level, id, text) => `<li class="docs-rule" id="rule-${id}" data-level="${level.toLowerCase()}"><span class="docs-rule__level">${level}</span><span class="docs-rule__text">${text}</span><code class="docs-rule__id">${id.replace(/\./g, '.<wbr>')}</code></li>`);
+  html = html.replace(/<li>(MUST|SHOULD|NEVER) <code>((?:<span class="docs-nw">[a-z0-9.-]+<\/span>(?:<wbr>)?)+)<\/code> ([\s\S]*?)<\/li>/g,
+    (_, level, rawId, text) => { const id = rawId.replace(/<[^>]+>/g, ''); return `<li class="docs-rule" id="rule-${id}" data-level="${level.toLowerCase()}"><span class="docs-rule__level">${level}</span><span class="docs-rule__text">${text}</span><code class="docs-rule__id">${id.replace(/\./g, '.<wbr>')}</code></li>`; });
   html = html.replace(/<ul>\s*(<li class="docs-rule")/g, '<ul class="docs-rules">$1');
+  // Running text keeps a number with its unit, "1440 × 900" and "de-CH" together (code untouched)
+  html = html.split(/(<code[\s\S]*?<\/code>|<pre[\s\S]*?<\/pre>|<[^>]+>)/).map((part, i) => (i % 2 ? part : part
+    .replace(/\bde-CH\b/g, 'de\u2011CH')
+    .replace(/(\d) (px|%|ms|s|pt|em|ch|CHF|KB|MB)(?![\w-])/g, '$1\u00a0$2')
+    .replace(/(\d) × (\d)/g, '$1\u00a0×\u00a0$2'))).join('');
   return { html, toc };
 }
 
@@ -318,14 +329,15 @@ function importLine(names) {
 
 /** A release note cut to its first sentence, without the per-app steps folded into it. */
 function gist(text) {
-  const head = text.split(/ - (?=\S)/)[0];
-  const m = /^(.+?[.;!?])(?=\s+[A-Z`(])/.exec(head);
+  // The first whole sentence, without review ticket numbers or notes on who found it; none when the
+  // sentence only introduces a list (ends on a colon) or is too long to stand as a short note
+  const clean = text.replace(/\(F\d+, /g, '(').replace(/\s*\((?:F\d+(?:, F\d+)*|owner[^)]*|[^)]*find[^)]*)\)/gi, '');
+  const head = clean.split(/ - (?=\S)/)[0];
+  const m = /^(.+?[.!?])(?=\s+[A-Z`(]|$)/.exec(head);
   const out = (m ? m[1] : head).trim();
-  if (out.length <= 240) return out;
-  let cut = out.slice(0, out.lastIndexOf(' ', 236));
-  // No code span cut open
-  if ((cut.match(/`/g) ?? []).length % 2) cut = cut.slice(0, cut.lastIndexOf('`')).trimEnd();
-  return `${cut} …`;
+  if (/[:;,]$/.test(out) || out.length > 240) return null;
+  if ((out.match(/`/g) ?? []).length % 2) return null;
+  return out;
 }
 
 /** The last three releases that changed a component of the page, each with its notes in short
@@ -335,7 +347,7 @@ function pageChanges(p) {
   if (p.section !== 'components' || !comps.length) return [];
   return changesOf(releases, comps).slice(0, 3).map((r) => ({
     version: r.version,
-    texts: r.texts.filter((t) => !/^[a-z][\w-]*: /.test(t)).map(gist).slice(0, 4),
+    texts: r.texts.filter((t) => !/^[a-z][\w-]*: /.test(t)).map(gist).filter((t) => t && comps.some((c) => new RegExp(`\\b${c}\\b`).test(t))).slice(0, 4),
   })).filter((r) => r.texts.length);
 }
 
@@ -402,7 +414,7 @@ const sitePages = ordered.map((p) => {
     source: rel(p.file),
     anatomy: anatomyOf(p.slug),
     playground: playground.pages?.[p.slug] ? { ...playground.pages[p.slug], types: playground.types ?? {} } : null,
-    changes: pageChanges(p).map((r) => ({ version: r.version, html: r.texts.map((t) => new Marked().parseInline(t)) })),
+    changes: pageChanges(p).map((r) => ({ version: r.version, html: r.texts.map((t) => new Marked().parseInline(t).replace(/<code>([^<]*)<\/code>/g, (_, c) => `<code>${codePieces(decode(c))}</code>`)) })),
     examples: [...examplesOf(p.body), ...screensOf(p.body), ...pairsOf(p.body).map((x) => x.example).filter(Boolean)],
   };
 });
