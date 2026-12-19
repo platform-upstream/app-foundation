@@ -179,7 +179,7 @@ German search terms: aufklappen, Akkordeon, Gruppe, Details.
 
 ## Changes
 
-- v1.23.0: `Disclosure` (new): a box that opens in place. Head with an icon chip (`icon`), title (600), a muted `summary` line, a chevron that turns; `aria-expanded`, Enter and Space; the content under a separator at the box's inset, height and opacity animated (grid rows), still under reduced motion. `open`/`onToggle` or `defaultOpen`. Several in a `DisclosureGroup` share one box with separators. The head's hover surface is concentric with the box (6 inside, radius minus 6); a closed box alone takes the hover as a whole with its own radius. Apps replace their own `details`/`summary` styles and accordions (Finance pension "Grundlagen und Grenzen") with it. New audit rule `ds-hover-radius`: a hover or selection surface near a box corner whose radius is not the box's minus its inset (±2).
+- v1.23.0: `Disclosure` (new): a box that opens in place.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

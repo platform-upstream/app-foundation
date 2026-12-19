@@ -293,3 +293,10 @@ func TestStdioBinary(t *testing.T) {
 		t.Fatalf("get_component: %v %+v", err, result)
 	}
 }
+
+func TestServerVersion(t *testing.T) {
+	info := connect(t).InitializeResult().ServerInfo
+	if info.Name != "design" || info.Version != "dev" {
+		t.Errorf("server info %s %s, want design dev (CI overrides it with -ldflags -X main.version)", info.Name, info.Version)
+	}
+}

@@ -25543,9 +25543,23 @@
       "level": 3,
       "type": null,
       "description": "",
-      "raw": "30ch",
-      "light": "30ch",
-      "dark": "30ch"
+      "raw": "36ch",
+      "light": "36ch",
+      "dark": "36ch"
+    },
+    {
+      "name": "--ds-banner-text-min",
+      "path": [
+        "ds",
+        "banner",
+        "text-min"
+      ],
+      "level": 3,
+      "type": "dimension",
+      "description": "a banner's text keeps this width; a wider action goes under it",
+      "raw": "var(--ds-size-200)",
+      "light": "200px",
+      "dark": "200px"
     },
     {
       "name": "--ds-group-bg",

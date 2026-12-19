@@ -36,7 +36,7 @@ MCP server `go run github.com/platform-upstream/app-foundation/cmd/design-mcp@la
 
 ### Icons
 
-`icon` takes one of: rocket, cake, scale, database, bike, plane, mail, bookmark, newspaper, chefHat, flame, users, basket, rss, listChecks, reply, archive, folder, scan, sun, leaf, soup, pause, timer, cpu, building, flask, ellipsis, info, alert, wheat, house, arrows, file, target, grid, search, chevR, chevL, chevD, x, xCircle, check, checkCircle, cart, fuel, zap, heart, ticket, utensils, briefcase, wallet, landmark, piggy, card, trending, clock, calendar, tag, clip, sliders, fileCheck, receipt, chart, upload, help, settings, user, plus, minus, trash, inbox, refresh, repeat, shield, bell, pencil, tv, eyeOff, share, arrowUpRight, arrowDownLeft, book, gift, logout, loader, send, calendarPlus, arrowRight, undo, textSize, contrast, mailOpen, mapPin, sunrise, stamp, maximize, euro.
+`icon` takes one of: rocket, cake, scale, database, bike, plane, mail, bookmark, newspaper, chefHat, flame, users, basket, rss, listChecks, reply, archive, folder, scan, sun, leaf, soup, pause, timer, cpu, building, flask, ellipsis, info, alert, wheat, house, arrows, file, target, grid, search, chevR, chevL, chevD, x, xCircle, check, checkCircle, cart, fuel, zap, heart, ticket, utensils, briefcase, wallet, landmark, piggy, card, trending, clock, calendar, tag, clip, copy, sliders, fileCheck, receipt, chart, upload, help, settings, user, plus, minus, trash, inbox, refresh, repeat, shield, bell, pencil, tv, eyeOff, share, arrowUpRight, arrowDownLeft, book, gift, logout, loader, send, calendarPlus, arrowRight, undo, textSize, contrast, mailOpen, mapPin, sunrise, stamp, maximize, euro.
 
 ### Checks
 

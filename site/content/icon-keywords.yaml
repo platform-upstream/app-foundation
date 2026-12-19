@@ -59,6 +59,7 @@ clock: { en: [time, later, schedule, due], de: [Uhr, Zeit, Später, Fällig] }
 calendar: { en: [date, event, day, month], de: [Kalender, Datum, Termin] }
 tag: { en: [label, category, price], de: [Kategorie, Etikett, Preis] }
 clip: { en: [attachment, attach, paperclip], de: [Anhang, Anhängen, Büroklammer] }
+copy: { en: [copy, duplicate, clipboard], de: [Kopieren, Duplizieren, Zwischenablage] }
 sliders: { en: [settings, filter, adjust, controls], de: [Filter, Einstellen, Regler] }
 fileCheck: { en: [contract, approved, document done], de: [Vertrag, Geprüft, Erledigt] }
 receipt: { en: [invoice, bill, payment], de: [Rechnung, Quittung, Beleg] }

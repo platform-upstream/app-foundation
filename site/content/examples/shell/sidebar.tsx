@@ -1,5 +1,6 @@
 // title: Sidebar with brand, sections and profile
-// description: The desktop navigation (from 900 px; below it the tab bar takes over, so this preview is empty on a narrow window). The chosen entry's pill slides to the next one.
+// description: The desktop navigation from 900 px (below it the tab bar takes over), shown in a desktop frame. The chosen entry's pill slides to the next one.
+// view: desktop
 import { useState } from 'react';
 import { Button, Icon } from '@ds/Design';
 import { Logo, Sidebar, SidebarProfile, type SidebarItem, type SidebarSection } from '@ds/DesignShell';

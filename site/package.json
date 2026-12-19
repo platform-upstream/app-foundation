@@ -14,7 +14,8 @@
     "test": "node --test scripts/",
     "browser-check": "node scripts/browser-check.mjs",
     "check": "node scripts/gen.mjs --check && tsc --noEmit && node --test scripts/ && pnpm build && node scripts/verify-dist.mjs && node scripts/browser-check.mjs",
-    "publish:pages": "bash scripts/publish-pages.sh"
+    "publish:pages": "bash scripts/publish-pages.sh",
+    "layout-audit": "node scripts/layout-audit.mjs"
   },
   "dependencies": {
     "react": "19.3.1",

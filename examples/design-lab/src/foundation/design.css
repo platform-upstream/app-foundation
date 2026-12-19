@@ -482,8 +482,8 @@
   .ds-textaction--inline { margin: 0; }
   .ds-textaction--muted { color: var(--ds-color-text-muted); }
   /* Month head: the level above day heads, sticky, without blur */
-  .ds-monthhead { position: sticky; top: var(--ds-monthhead-top, 0px); z-index: var(--ds-z-sticky); display: flex; align-items: baseline; gap: var(--ds-space-8); min-height: var(--ds-month-height); margin: var(--ds-space-24) calc(-1 * var(--ds-page-margin)) var(--ds-space-4); padding: var(--ds-space-12) var(--ds-page-margin) var(--ds-space-4); background: var(--ds-color-bg-page); }
-  .ds-monthhead h2 { min-width: 0; overflow-wrap: anywhere; font-family: var(--ds-font-display); font-size: var(--ds-type-22); line-height: var(--ds-leading-22); font-weight: var(--ds-weight-bold); letter-spacing: var(--ds-tracking-head); }
+  .ds-monthhead { position: sticky; top: var(--ds-monthhead-top, 0px); z-index: var(--ds-z-sticky); display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--ds-space-8); min-height: var(--ds-month-height); margin: var(--ds-space-24) calc(-1 * var(--ds-page-margin)) var(--ds-space-4); padding: var(--ds-space-12) var(--ds-page-margin) var(--ds-space-4); background: var(--ds-color-bg-page); }
+  .ds-monthhead h2 { min-width: 0; max-width: 100%; overflow-wrap: break-word; font-family: var(--ds-font-display); font-size: var(--ds-type-22); line-height: var(--ds-leading-22); font-weight: var(--ds-weight-bold); letter-spacing: var(--ds-tracking-head); }
   .ds-monthhead__side { margin-left: auto; margin-right: var(--ds-row-pad); color: var(--ds-color-text-muted); font-family: var(--ds-font-numeric); font-size: var(--ds-type-14); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .ds-dayhead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ds-space-12); margin: var(--ds-space-20) var(--ds-space-0) var(--ds-section-to-group); font-size: var(--ds-type-14); font-weight: var(--ds-weight-semibold); color: var(--ds-section-color); }
   .ds-dayhead__sum { flex: none; margin-right: var(--ds-row-pad); white-space: nowrap; color: var(--ds-color-text-muted); font-family: var(--ds-font-numeric); font-weight: var(--ds-weight-medium); font-variant-numeric: tabular-nums; }
@@ -857,15 +857,16 @@
   .ds-segment:not([aria-disabled='true']) .ds-segment__option:disabled { opacity: var(--ds-ratio-disabled); }
   .ds-segment--wide .ds-segment__option { padding: var(--ds-space-0) var(--ds-space-2); }
   /* On a phone the options share the width: little side padding, so "Übersicht" fits four to a 375 row */
+  /* Equal options as on iOS where the words fit ("Hell", "Dunkel", "System" a third each); an
+     option whose words need more keeps them ("Gesamt" beside "Plan" at 320 with larger text, "Gut zu
+     wissen" in a narrow pane on a desktop) and the others share the rest evenly. Segment measures
+     the chosen option for the thumb. A small (inline) switch keeps equal options: "1 M", "1 J" stay
+     44 wide targets */
+  .ds-segment:not(.ds-segment--inline, .ds-segment--sm) { grid-auto-columns: 1fr; }
+  .ds-segment:not(.ds-segment--inline, .ds-segment--sm) > .ds-segment__option { min-width: min-content; }
+  .ds-segment:not(.ds-segment--inline, .ds-segment--sm) .ds-segment__label { min-width: max-content; }
   /* A phone: options size closer to their words (no "Übersi…" at 375), the outer text keeps 8 to the box */
   @media (width < 744px) {
-    /* Equal options as on iOS where the words fit ("Hell", "Dunkel", "System" a third each); an
-       option whose words need more keeps them ("Gesamt" beside "Plan" at 320 with larger text) and
-       the others share the rest evenly. Segment measures the chosen option for the thumb. A small
-       (inline) switch keeps equal options: "1 M", "1 J" stay 44 wide targets */
-    .ds-segment:not(.ds-segment--inline, .ds-segment--sm) { grid-auto-columns: 1fr; }
-    .ds-segment:not(.ds-segment--inline, .ds-segment--sm) > .ds-segment__option { min-width: min-content; }
-    .ds-segment:not(.ds-segment--inline, .ds-segment--sm) .ds-segment__label { min-width: max-content; }
     .ds-segment__option { padding-inline: var(--ds-space-4); }
     .ds-segment__option:nth-child(1 of .ds-segment__option) { padding-inline-start: calc(var(--ds-space-8) - var(--ds-segment-inset)); }
     .ds-segment__option:nth-last-child(1 of .ds-segment__option) { padding-inline-end: calc(var(--ds-space-8) - var(--ds-segment-inset)); }
@@ -997,7 +998,8 @@
   /* Button row (a form's actions): on a phone the buttons share the width, from the tablet on they
      are as wide as their words, at the end (or the start) */
   .ds-buttonrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-action-gap); }
-  .ds-buttonrow > .ds-btn { flex: 1 1 0; min-width: 0; }
+  /* Equal widths while the words fit; a label longer than its share takes its own line, never clipped */
+  .ds-buttonrow > .ds-btn { flex: 1 1 0; min-width: fit-content; }
   /* Main button and a text action ("Bestätigen" + "Papier hinzufügen"): the button keeps its words, the
      text action wraps under it when the row is short */
   .ds-buttonrow:has(> .ds-textaction) > .ds-btn { flex: 1 0 auto; }
@@ -1490,6 +1492,10 @@
   .ds-banner__icon { flex: none; width: var(--ds-icon-md); height: var(--ds-icon-md); margin-top: var(--ds-space-2); color: var(--ds-color-text-muted); }
   .ds-banner__text { flex: 1; min-width: 0; padding-block: var(--ds-space-2); }
   .ds-banner__action { flex: none; align-self: center; }
+  /* Narrow: the action goes under the text, on the text's edge (the text keeps the width) */
+  .ds-banner:has(> .ds-banner__action) { flex-wrap: wrap; }
+  .ds-banner:has(> .ds-banner__action) > .ds-banner__text { flex: 1 1 var(--ds-banner-text-min); }
+  .ds-banner:has(> .ds-banner__icon) > .ds-banner__action { margin-inline-start: calc(var(--ds-icon-md) + var(--ds-space-12)); }
   .ds-banner--accent .ds-banner__icon { color: var(--ds-color-text-accent); }
   .ds-banner--warning .ds-banner__icon { color: var(--ds-color-warning); }
   .ds-banner--negative .ds-banner__icon { color: var(--ds-color-negative); }
@@ -1592,7 +1598,7 @@
 @layer design.components {
   /* Trend: "↑ 5.95 %" in a pill at a row's end; green up, red down, muted at zero. The number is
      the dark text variant on a faint mark tint (AA); the arrow sits in a circle of the mark colour. */
-  .ds-trend { display: inline-flex; align-items: center; gap: var(--ds-trend-gap); flex: none; min-height: var(--ds-trend-height); padding: var(--ds-space-0) var(--ds-trend-pad-end) var(--ds-space-0) var(--ds-trend-pad-start); border-radius: var(--ds-trend-radius); background: var(--ds-color-bg-fill); color: var(--ds-color-text-muted); font-family: var(--ds-font-numeric); font-size: var(--ds-type-14); font-weight: var(--ds-trend-weight); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ds-trend { display: inline-flex; align-items: center; gap: var(--ds-trend-gap); flex: none; max-inline-size: max-content; min-height: var(--ds-trend-height); padding: var(--ds-space-0) var(--ds-trend-pad-end) var(--ds-space-0) var(--ds-trend-pad-start); border-radius: var(--ds-trend-radius); background: var(--ds-color-bg-fill); color: var(--ds-color-text-muted); font-family: var(--ds-font-numeric); font-size: var(--ds-type-14); font-weight: var(--ds-trend-weight); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .ds-trend__arrow { display: grid; place-items: center; width: var(--ds-trend-arrow); height: var(--ds-trend-arrow); border-radius: var(--ds-radius-round); background: var(--ds-color-text-muted); color: var(--ds-color-bg-surface); }
   .ds-trend__arrow svg { width: var(--ds-size-12); height: var(--ds-size-12); }
   .ds-trend[data-tone='up'] { background: var(--ds-color-positive-soft); color: var(--ds-color-text-positive); }
@@ -1811,7 +1817,7 @@
   .ds-field__action > .ds-btn { min-height: var(--ds-field-height); }
   /* Stepper on its own: − value + */
   .ds-stepper { display: inline-flex; align-items: center; gap: var(--ds-space-8); }
-  .ds-stepper__value { min-width: var(--ds-target); text-align: center; font-family: var(--ds-font-numeric); font-size: var(--ds-type-16); font-weight: var(--ds-weight-semibold); font-variant-numeric: tabular-nums; }
+  .ds-stepper__value { min-width: var(--ds-target); text-align: center; white-space: nowrap; font-family: var(--ds-font-numeric); font-size: var(--ds-type-16); font-weight: var(--ds-weight-semibold); font-variant-numeric: tabular-nums; }
   .ds-section__end > .ds-stepper { margin-block: calc((var(--ds-section-head) - var(--ds-target)) / 2); }
   /* A select shortens its value with an ellipsis, never a hard cut */
   .ds-field__control--select > select, select.ds-input { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

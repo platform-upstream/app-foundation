@@ -130,7 +130,7 @@ export default function Example() {
 }
 ```
 
-**Example: Sidebar with brand, sections and profile.** The desktop navigation (from 900 px; below it the tab bar takes over, so this preview is empty on a narrow window). The chosen entry's pill slides to the next one.
+**Example: Sidebar with brand, sections and profile.** The desktop navigation from 900 px (below it the tab bar takes over), shown in a desktop frame. The chosen entry's pill slides to the next one.
 
 ```tsx
 import { useState } from 'react';
@@ -408,9 +408,9 @@ German search terms: Profil, Konto, Person, Abmelden, Seitenleiste.
 
 ## Changes
 
-- v1.33.0: New `HeadingLevel level={2|3|4}`: `Hero` and `LargeTitle` inside render `<h2>`… instead of `<h1>` (a page shown inside another page); the look stays. CSS that targets `.ds-largetitle h1` should use `.ds-largetitle > :is(h1, h2, h3, h4)`.
-- v1.29.0: `LargeTitle`: while the app loads (before the person's first pointer, key or history input) a head is fitted in its layout effect, before the first paint. A page that mounted in a commit after the frame's animation callbacks was painted with its title beside the logo and moved ~43 px a frame later (cls 0.05-0.08 on a 375 phone under CPU throttling, finance `/income`, `/wealth`, `/report`). After the first input every fit stays in the frame's animation callbacks: a navigation reads no layout of the head in its task. Lab: six cold loads of a stacked title at 320 under 4x throttling, cls 0 (was 0.064); a route switch 0.006.
-- v1.28.0: `TopBar` / `PageTopBar`: the title's room (`--ds-topbar-need`, `data-title-fill`) is measured in the coming frame's animation callbacks, also the first time; a route that renders its own top bar no longer lays out the new page a second time in the middle of the commit.
+- v1.33.0: New `HeadingLevel level={2|3|4}`: `Hero` and `LargeTitle` inside render `<h2>`… instead of `<h1>` (a page shown inside another page); the look stays.
+- v1.29.0: `LargeTitle`: while the app loads (before the person's first pointer, key or history input) a head is fitted in its layout effect, before the first paint.
+- v1.28.0: `TopBar` / `PageTopBar`: the title's room (`--ds-topbar-need`, `data-title-fill`) is measured in the coming frame's animation callbacks, also the first time; a route that renders its own top bar no longer lays out the new page a …
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

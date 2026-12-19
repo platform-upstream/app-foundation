@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/banner/
 
-Status: Stable · since v1.23.0 · last changed v1.23.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.36.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Banner } from './foundation/Design.js';
@@ -148,7 +148,8 @@ German search terms: Hinweis, Meldung, Warnung, Fehler, Info, Mitteilung, Störu
 
 ## Changes
 
-- v1.23.0: New building blocks (each replaces an app's own; delete the app's version when it moves): - `Select` (native `<select>` in the field frame, same height as `Field`, the module's chevron, the system picker; `hideLabel`, `bare` for a filter row or table head) and the class `.ds-input` for a free `<input>`/`<select>` outside `.ds-field` (same frame, focus, error and iOS date rules). Replaces own `Select`/`NativeSelect` wrappers and field classes. `SelectField` + `ListSheet` stays for many or rich options. - `ChoiceCards` (a choice with pictures: radio group of tiles in 2 to 4 `columns`, arrow keys, chosen tile tinted with a check; `art` is an image, an emoji, an `IconChip` or a swatch; `ratio` for the picture). Replaces own choice tiles (symbols, colours, formats). - `ChipRow wrap` (breaks into lines in its box, no fade, no bleed) and `ChipRow single` (radio group; `Chip selected` becomes `aria-checked`). Chip and tab rows bleed to the window edge only inside `.ds-content`; on a stage, in a sheet or a box they stay in their parent (an app's negative-margin fix goes). - `Banner` (`tone` neutral, accent, warning, negative, positive; `icon`, `action`): a standing notice in the page; `negative` is an alert. Footer content on the column's edges: wrap it in `<div className="ds-footcol">` (the width and centring of `.ds-content`). - `IconButton` (44 target, 36 visible, `size="sm"` 32, `tone`, `pressed`, `filled`, `label` required) and `CloseButton` (filled ×); `Sheet` uses `CloseButton`. Replaces `HeadButton` at row ends and raw `ds-sheet__close` buttons outside a sheet.
+- v1.36.0: `Banner`: with an action, the action moves under the text (aligned with the text) once the text would get narrower than `--ds-banner-text-min` (new token, 200 px).
+- v1.23.0: New building blocks (each replaces an app's own; delete the app's version when it moves):
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

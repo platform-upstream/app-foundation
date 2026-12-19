@@ -2,7 +2,7 @@
 // generated token or icon data; swatches and previews paint with the live custom properties, so
 // they follow the brand and theme switch. scripts/lib/widgets.mjs writes the same facts as tables
 // into the Markdown twins.
-import { useDeferredValue, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useDeferredValue, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { Chip, Icon, Search, Segment } from '@ds/Design';
 import type { TokenData, TokenEntry } from './data';
 import { useRouter } from './router';
@@ -40,7 +40,8 @@ function contrastIn(t: TokenEntry, brand: string, theme: 'light' | 'dark') {
 function TokenName({ name }: { name: string }) {
   return (
     <button type="button" className="docs-token" onClick={() => void copyText(`var(${name})`, name)} title="Copy as var()">
-      <code>{name}</code>
+      {/* Long names may wrap, but only after a hyphen, never inside a word */}
+      <code>{name.replace(/^--/, '').split('-').map((part, i) => <Fragment key={i}>{i ? <>-<wbr /></> : '--'}{part}</Fragment>)}</code>
     </button>
   );
 }
@@ -100,7 +101,7 @@ function ColourRoles({ data, prefix }: { data: TokenData; prefix: string }) {
 
 function TokenTable({ list, head, cells }: { list: TokenEntry[]; head: string[]; cells: (t: TokenEntry) => ReactNode[] }) {
   return (
-    <div className="docs-table-wrap" data-ds-scroll-x="">
+    <div className="docs-table-wrap edge-fade" data-ds-scroll-x="">
       <table className="docs-table">
         <thead><tr><th scope="col">Token</th>{head.map((h) => <th scope="col" key={h}>{h}</th>)}</tr></thead>
         <tbody>
@@ -225,18 +226,61 @@ function ElevationLevels({ data }: { data: TokenData }) {
   );
 }
 
+/** An easing as a small curve: cubic-bezier() as its path, linear() through its stops. */
+function EaseCurve({ value }: { value: string }) {
+  const W = 56, H = 40, pad = 6;
+  let d = '';
+  const bez = /cubic-bezier\(([^)]+)\)/.exec(value);
+  const lin = /linear\(([^)]+)\)/.exec(value);
+  const y = (v: number) => (H - pad) - v * (H - 2 * pad);
+  const x = (t: number) => t * W;
+  if (bez) {
+    const [a, b, c, e] = bez[1]!.split(',').map(Number) as [number, number, number, number];
+    d = `M0 ${y(0)} C${x(a)} ${y(b)} ${x(c)} ${y(e)} ${W} ${y(1)}`;
+  } else if (lin) {
+    const stops = lin[1]!.split(',').map((p) => p.trim().split(/\s+/));
+    const pts: [number, number][] = [];
+    stops.forEach((p, i) => pts.push([p[1] ? parseFloat(p[1]) / 100 : NaN, parseFloat(p[0]!)]));
+    // Stops without a position share the room between their neighbours
+    pts[0]![0] = Number.isNaN(pts[0]![0]) ? 0 : pts[0]![0];
+    pts[pts.length - 1]![0] = Number.isNaN(pts[pts.length - 1]![0]) ? 1 : pts[pts.length - 1]![0];
+    for (let i = 1; i < pts.length; i++) {
+      if (!Number.isNaN(pts[i]![0])) continue;
+      let j = i; while (Number.isNaN(pts[j]![0])) j++;
+      const from = pts[i - 1]![0], to = pts[j]![0];
+      for (let k = i; k < j; k++) pts[k]![0] = from + ((to - from) * (k - i + 1)) / (j - i + 1);
+    }
+    d = pts.map(([t, v], i) => `${i ? 'L' : 'M'}${x(t).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
+  }
+  return (
+    <svg className="docs-ease" viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden="true">
+      <path d={`M0 ${y(0)} H${W} M0 ${y(1)} H${W}`} className="docs-ease__grid" />
+      <path d={d} className="docs-ease__curve" />
+    </svg>
+  );
+}
+
+const ms = (v: string) => (/ms$/.test(v) ? parseFloat(v) : parseFloat(v) * 1000);
+
 function Motion({ data }: { data: TokenData }) {
-  const list = data.index.filter((t) => /^--ds-(duration|ease)-/.test(t.name));
+  const durations = data.index.filter((t) => /^--ds-duration-/.test(t.name));
+  const eases = data.index.filter((t) => /^--ds-ease-/.test(t.name));
+  const longest = Math.max(...durations.map((t) => ms(t.light ?? "0")));
   const [run, setRun] = useState(0);
   return (
     <>
       <button type="button" className="ds-btn ds-btn--secondary ds-btn--compact docs-motion__play" onClick={() => setRun((r) => r + 1)}><Icon name="refresh" />Play</button>
-      <ul className="docs-motion" key={run}>
-        {list.filter((t) => t.name.includes('duration')).map((t) => (
-          <li key={t.name}><TokenName name={t.name} /><code>{t.light}</code><span className="docs-motion__track"><span className="docs-motion__dot" style={{ animationDuration: `var(${t.name})` }} /></span></li>
+      {/* Each bar as long as its duration (square root, so the short ones still show); Play runs a dot along each */}
+      <ul className="docs-motion" key={run} data-run={run ? '' : undefined}>
+        {durations.map((t) => (
+          <li key={t.name}>
+            <TokenName name={t.name} />
+            <code>{t.light}{t.presets?.['media:reduced-motion'] ? <span className="docs-muted"> · {t.presets['media:reduced-motion']} reduced</span> : null}</code>
+            <span className="docs-motion__track"><span className="docs-motion__bar" style={{ inlineSize: `${Math.max(3, Math.sqrt(ms(t.light ?? "0") / longest) * 100)}%` }}>{run > 0 && <span className="docs-motion__dot" style={{ animationDuration: `var(${t.name})` }} />}</span></span>
+          </li>
         ))}
       </ul>
-      <TokenTable list={list} head={['Value', 'Reduced motion']} cells={(t) => [<code key="v">{t.light}</code>, t.presets?.['media:reduced-motion'] ? <code key="r">{t.presets['media:reduced-motion']}</code> : <span key="r" className="docs-muted">–</span>]} />
+      <TokenTable list={eases} head={['Curve', 'Value']} cells={(t) => [<EaseCurve key="c" value={t.light ?? ""} />, <code key="v" title={t.light ?? undefined}>{short(t.light ?? "", 30)}</code>]} />
     </>
   );
 }
@@ -258,14 +302,25 @@ function TokenOverview({ data }: { data: TokenData }) {
   const [q, setQ] = useState('');
   useEffect(() => setQ(initial), [initial]);
   const query = useDeferredValue(q.trim().toLowerCase());
-  const counts = new Map<string, number>();
-  for (const t of data.index) { const k = t.path.slice(0, 2).join('.'); counts.set(k, (counts.get(k) ?? 0) + 1); }
+  // Per level, the groups of names (--ds-color-*, …) with their counts
+  const LEVELS = ['Brand', 'Base', 'Semantic', 'Component'];
+  const levels = LEVELS.map(() => new Map<string, number>());
+  for (const t of data.index) {
+    const k = t.path[0] === 'brand' ? '--brand-*' : `--ds-${t.path[1]}-*`;
+    const m = levels[t.level] ?? levels[3]!;
+    m.set(k, (m.get(k) ?? 0) + 1);
+  }
   const hits = query ? data.index.filter((t) => t.name.toLowerCase().includes(query) || t.description.toLowerCase().includes(query)) : [];
   return (
     <>
-      <ul className="docs-overview">
-        {[...counts].map(([k, n]) => <li key={k}><code>{k}</code><span>{n}</span></li>)}
-      </ul>
+      <div className="docs-overview">
+        {levels.map((m, i) => (
+          <section key={LEVELS[i]} className="docs-overview__level" aria-label={`${i} ${LEVELS[i]}`}>
+            <p className="docs-overview__head"><span>{i} {LEVELS[i]}</span><span className="docs-muted">{[...m.values()].reduce((a, b) => a + b, 0)} tokens</span></p>
+            <ul>{[...m].map(([k, n]) => <li key={k}><code>{k}</code><span className="docs-muted">{n}</span></li>)}</ul>
+          </section>
+        ))}
+      </div>
       <div className="docs-finder">
         <Search value={q} onChange={setQ} placeholder="Find a token by name or meaning" clearLabel="Clear" inputProps={{ 'aria-label': 'Find a token' }} />
         {query && <p className="docs-muted" aria-live="polite">{hits.length} of {data.index.length} tokens{hits.length > 80 ? ', the first 80 shown' : ''}</p>}

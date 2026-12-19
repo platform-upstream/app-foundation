@@ -7,7 +7,7 @@ import type { AnatomyData } from './data';
 
 export function Anatomy({ data, Component, title }: { data: AnatomyData; Component: ComponentType | undefined; title: string }) {
   const stage = useRef<HTMLDivElement>(null);
-  const [marks, setMarks] = useState<{ n: number; x: number; y: number }[]>([]);
+  const [marks, setMarks] = useState<{ n: number; x: number; y: number; ly: number }[]>([]);
   useLayoutEffect(() => {
     const el = stage.current;
     if (!el) return;
@@ -17,8 +17,13 @@ export function Anatomy({ data, Component, title }: { data: AnatomyData; Compone
         const target = el.querySelector(`.${p.class}`);
         if (!target) return [];
         const r = target.getBoundingClientRect();
-        return [{ n: p.n, x: Math.max(12, r.left - box.left), y: r.top - box.top + Math.min(r.height / 2, 14) }];
-      }));
+        // The mark stands in the stage's left gutter, a leader line runs to the part's edge
+        return [{ n: p.n, x: r.left - box.left, y: r.top - box.top + Math.min(r.height / 2, 14) }];
+      }).sort((a, b) => a.y - b.y).reduce<{ n: number; x: number; y: number; ly: number }[]>((out, m) => {
+        // Marks never sit on each other: one under the other, 26 apart
+        const prev = out[out.length - 1];
+        return [...out, { ...m, ly: m.y, y: prev ? Math.max(m.y, prev.y + 26) : m.y }];
+      }, []));
     };
     place();
     const ro = new ResizeObserver(place);
@@ -31,7 +36,11 @@ export function Anatomy({ data, Component, title }: { data: AnatomyData; Compone
       <p className="docs-muted">The parts of {title} marked on a live example, the element of each and the tokens its CSS reads. Click a token to copy it.</p>
       <div className="docs-anatomy__stage docs-preview" ref={stage} inert>
         <div className="docs-preview__inner"><HeadingLevel level={3}>{Component ? <Component /> : null}</HeadingLevel></div>
-        {marks.map((m) => <span key={m.n} className="docs-anatomy__mark" style={{ insetInlineStart: m.x, insetBlockStart: m.y }} aria-hidden="true">{m.n}</span>)}
+        {/* Leader lines run behind the example: they show in the gutter and in gaps, never across text */}
+        <svg className="docs-anatomy__leads" aria-hidden="true">
+          {marks.map((m) => <path key={m.n} d={`M30 ${m.y} H36 L42 ${m.ly} H${Math.max(42, m.x)}`} />)}
+        </svg>
+        {marks.map((m) => <span key={m.n} className="docs-anatomy__mark" aria-hidden="true" style={{ insetBlockStart: m.y }}>{m.n}</span>)}
       </div>
       <ol className="docs-anatomy__parts">
         {data.parts.map((p) => (

@@ -147,7 +147,7 @@ export function BrandBuilder({ data }: { data: TokenData }) {
         <h3>brand.css</h3>
         <pre className="docs-brandbuilder__css" tabIndex={0} aria-label="brand.css"><code>{css}</code></pre>
         <ButtonRow align="start">
-          <Button variant="primary" icon="clip" onClick={() => void copyText(css, 'brand.css')}>Copy brand.css</Button>
+          <Button variant="primary" icon="copy" onClick={() => void copyText(css, 'brand.css')}>Copy brand.css</Button>
           <Button icon="upload" onClick={download}>Download</Button>
         </ButtonRow>
       </div>

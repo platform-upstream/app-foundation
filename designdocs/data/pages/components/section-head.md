@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/section-head/
 
-Status: Stable · since v1.23.0 · last changed v1.24.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.36.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { SectionHead, MonthHead, DayHead } from './foundation/Design.js';
@@ -241,11 +241,10 @@ German search terms: Tag, Tagesüberschrift, Datum, heute, gestern.
 
 ## Changes
 
+- v1.36.0: `MonthHead`: the title no longer breaks inside a word; the figures beside it move under it when both do not fit.
 - v1.24.0: `SectionHead icon`, `status` (F61, in the title line, the head keeps its height) and `hint` (F74, a muted line under the title).
-- v1.24.0: directory: skips for the profile card in the audit; `.dir-grp__dot` → `SectionHead status`/`icon`.
-- v1.24.0: read: `.rd-hint` → `SectionHead hint`; `.rd-split*` → `SplitView detailScroll`/`detailFoot`; `.ds-row-actions` at the end of `after` → `Row actionsLast`; clamp skips in the audit.
-- v1.23.0: Section heads, nearness: everything in a head is centred on the title line, and a head is `--ds-section-head` high whatever it holds (a `TextAction` with an icon made it 41, a fold or a sum in a display face 39–44). `--ds-section-to-group` is now the visible air from the title's text to its own box, 8 (was a 12 margin under a 36 head, about 28 visible, so a head read as the box above's); a head with a compact button keeps at least `--ds-section-action-air` (4) from button to box. New token `--ds-section-line` (the title line; `SectionHead large` sets 22). Heads inside the box (`--brand-head: inside`) are one height, `--ds-section-head` + 8. An app's own bridge (Finance `.fin-accounts`: `--ds-section-to-group: 0`, centred head and fold) goes. New audit rule `ds-section-proximity`: title to its box more than 12, the box above less than 20 or less than twice that, or a one-line head taller than `--ds-section-head`. `ds-head-actions` now also checks a section head's action on the title's line (±2). The head's end no longer squeezes the title: when it does not fit beside the title's longest word it moves under the title, right-aligned (it used to shrink the title into a column of broken words at 320).
-- v1.23.0: Patterns without a new block (docs/design-language.md, "Patterns"): - A sheet section and a repeatable group: `SectionHead` (with an `IconButton` "remove" as `action`) + `FieldRow` + `ButtonRow` with a `TextAction` "add"; sections in a sheet body separated by the section gap, no card in a card. - A panel with a head: `SectionHead count action` + `Group`; a row with a figure: `Row value meta`. - `Row check` is a task (struck through when checked), `Row toggle` an option; `Row swipe` with `start`/`end` actions exists. - Token traps: `--ds-size-full` is the pill radius 999px (write `100%` for a full width); `--ds-leading-N` is the line height for type size N; `--ds-stroke-*` are unitless SVG stroke widths (lengths are `--ds-border-*`/`--ds-size-*`); `--ds-duration-instant` is 1 ms, a press state needs `transition: none`. - Spacing between blocks comes from the module's sibling margins; an app wrapper with its own `margin-top` or `display: flex; gap` doubles it. - Segment widths: without a modifier the phone sizes options by their words; `small` and `inline` options are equally wide. - `import './x.css'` from JS cannot take `layer()`: wrap the file itself in `@layer legacy { … }`. `ButtonLink` is the link that looks like a button. Own field classes lack the iOS date rule: use `.ds-input`. An app without view transitions needs nothing; fade only the content. A plain-JS app first moves to React on the template (the blocks are React).
+- v1.23.0: Section heads, nearness: everything in a head is centred on the title line, and a head is `--ds-section-head` high whatever it holds (a `TextAction` with an icon made it 41, a fold or a sum in a display face 39–44).
+- v1.23.0: Patterns without a new block (docs/design-language.md, "Patterns"):
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

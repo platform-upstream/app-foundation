@@ -29,7 +29,7 @@ function Showcase() {
           <Progress value={0.64} label="Budget verbraucht" text="64 % verbraucht" />
         </div>
         <Group>
-          <Row lead={<IconChip icon="cart" />} title="Einkauf" subtitle="Heute · 3 Positionen" value={<Amount value={-86.4} unit="CHF" decimals={2} />} />
+          <Row lead={<IconChip icon="cart" />} title="Einkauf" subtitle="3 Positionen" value={<Amount value={-86.4} unit="CHF" decimals={2} />} />
           <Row lead={<IconChip icon="utensils" />} title="Restaurant" subtitle="Gestern" value={<Amount value={-42} unit="CHF" decimals={2} />} />
           <Row lead={<IconChip icon="wallet" />} title="Gutschrift" subtitle="Montag" value={<Amount value={250} unit="CHF" decimals={2} tone="auto" signed />} />
         </Group>

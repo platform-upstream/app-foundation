@@ -196,9 +196,7 @@ German search terms: Vorlagen, Kacheln, schnell, Abkürzung, Aktion.
 - v1.32.0: `ChoiceCards`: a line icon given as `art` (`art={<Icon name="timer" />}`) is drawn as `icon` (it filled the 75 pt square).
 - v1.25.0: `ChoiceCards compact` with `hint`: 8 from the tile's edge, a 12 px hint that may wrap; option `icon` instead of `art`: a line icon in icon size, no picture square.
 - v1.24.0: `ChoiceCards compact` (64 tiles with the word shown: four fit a phone sheet) and `allowEmpty` (a second tap clears).
-- v1.24.0: `MediaTile`, `Shelf`, `TileGrid` (F79), `Lightbox` (F80, a modal `<dialog>`), `ActionTiles` (F97, one-tap entries from templates with a figures line), `.ds-flow` (F81, block spacing for app blocks in `.ds-content`), `SplitView detailScroll` and `detailFoot` (F75, a detail with its own scroller and foot).
-- v1.24.0: familien-todo: `OptionGrid` / `.opt-grid` → `ChoiceCards compact` (with `allowEmpty` for an optional answer); own "Abmelden" entry on the settings page (now in the module); toast region overrides; `backFor()` → `back.phoneOnly`; own check button in the lead → `Row checkButton`.
-- v1.24.0: fit: `.fit-presets` → `ActionTiles`.
+- v1.24.0: `MediaTile`, `Shelf`, `TileGrid` (F79), `Lightbox` (F80, a modal `<dialog>`), `ActionTiles` (F97, one-tap entries from templates with a figures line), `.ds-flow` (F81, block spacing for app blocks in `.ds-content`), …
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

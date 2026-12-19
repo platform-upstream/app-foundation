@@ -23,26 +23,7 @@ holds title, summary and the related pages; the body is Markdown with three addi
 
 | Write | Gives |
 |---|---|
-| `**Example: Variants.** The eight variants. primary once per region; secondary is the default.
-
-```tsx
-import { Button } from './foundation/Design.js';
-
-export default function Example() {
-  return (
-    <div className="ds-actions--row">
-      <Button variant="primary">Speichern</Button>
-      <Button>Abbrechen</Button>
-      <Button variant="tinted">Als Fokus</Button>
-      <Button variant="ink" icon="check">Erledigt</Button>
-      <Button variant="quiet">Später</Button>
-      <Button variant="text">Ändern</Button>
-      <Button variant="danger">Löschen</Button>
-      <Button variant="danger-quiet">Entfernen</Button>
-    </div>
-  );
-}
-```` | a live example from `site/content/examples/button/variants.tsx` |
+| `<!-- example: button/variants -->` | a live example from `site/content/examples/button/variants.tsx` |
 | `::: do button/one-primary` … `:::` | one half of a do and don't pair |
 | ``- MUST `button.one-primary` …`` | a rule with a stable id (`rules.json`, the MCP server) |
 

@@ -117,8 +117,7 @@ German search terms: Bild, Vergrößerung, Vollbild, Foto, Beleg, anzeigen, zoom
 ## Changes
 
 - v1.32.0: `Lightbox` keeps `onClose` in a ref: an inline handler no longer closes, refocuses and reopens it on every render of the parent.
-- v1.24.0: `MediaTile`, `Shelf`, `TileGrid` (F79), `Lightbox` (F80, a modal `<dialog>`), `ActionTiles` (F97, one-tap entries from templates with a figures line), `.ds-flow` (F81, block spacing for app blocks in `.ds-content`), `SplitView detailScroll` and `detailFoot` (F75, a detail with its own scroller and foot).
-- v1.24.0: listen: `Tile`, `AlbumCard`, `Shelf`, `CardGrid`, `.lst-tile/.lst-shelf/.lst-grid/.lst-cover*` → `MediaTile`, `Shelf`, `TileGrid`; `Lightbox` and `.lst-lightbox` → `Lightbox`; `toggle` rows in AdminAdd, AdminInbox, Playlists → `Row select`; `src/layers.css` → `.ds-flow`.
+- v1.24.0: `MediaTile`, `Shelf`, `TileGrid` (F79), `Lightbox` (F80, a modal `<dialog>`), `ActionTiles` (F97, one-tap entries from templates with a figures line), `.ds-flow` (F81, block spacing for app blocks in `.ds-content`), …
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

@@ -107,6 +107,7 @@ export default function Example() {
 
 ```tsx
 import { MediaTile, Shelf } from './foundation/Design.js';
+import { toast } from './foundation/toast.js';
 
 const cover = (shade: number) =>
   `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill-opacity="${shade}"/></svg>`)}`;
@@ -114,9 +115,9 @@ const cover = (shade: number) =>
 export default function Example() {
   return (
     <Shelf label="Hörbücher">
-      <MediaTile art={<img src={cover(0.1)} alt="" />} title="Nordwind" subtitle="Hörbuch" />
-      <MediaTile art={<img src={cover(0.2)} alt="" />} title="Am See" subtitle="Hörbuch" />
-      <MediaTile art={<img src={cover(0.3)} alt="" />} title="Abendrot" subtitle="Hörbuch" />
+      <MediaTile art={<img src={cover(0.1)} alt="" />} title="Nordwind" subtitle="Hörbuch" onClick={() => toast('Nordwind')} />
+      <MediaTile art={<img src={cover(0.2)} alt="" />} title="Am See" subtitle="Hörbuch" onClick={() => toast('Am See')} />
+      <MediaTile art={<img src={cover(0.3)} alt="" />} title="Abendrot" subtitle="Hörbuch" onClick={() => toast('Abendrot')} />
     </Shelf>
   );
 }
@@ -126,6 +127,7 @@ export default function Example() {
 
 ```tsx
 import { MediaTile, Shelf } from './foundation/Design.js';
+import { toast } from './foundation/toast.js';
 
 const cover = (shade: number) =>
   `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill-opacity="${shade}"/></svg>`)}`;
@@ -133,9 +135,9 @@ const cover = (shade: number) =>
 export default function Example() {
   return (
     <Shelf label="Hörbücher">
-      <MediaTile art={<img src={cover(0.1)} alt="" />} title="Nordwind" subtitle="Hörbuch" />
-      <MediaTile ratio={2 / 3} art={<img src={cover(0.2)} alt="" />} title="Am See" subtitle="Hörbuch" />
-      <MediaTile ratio={16 / 9} art={<img src={cover(0.3)} alt="" />} title="Abendrot" subtitle="Hörbuch" />
+      <MediaTile art={<img src={cover(0.1)} alt="" />} title="Nordwind" subtitle="Hörbuch" onClick={() => toast('Nordwind')} />
+      <MediaTile ratio={2 / 3} art={<img src={cover(0.2)} alt="" />} title="Am See" subtitle="Hörbuch" onClick={() => toast('Am See')} />
+      <MediaTile ratio={16 / 9} art={<img src={cover(0.3)} alt="" />} title="Abendrot" subtitle="Hörbuch" onClick={() => toast('Abendrot')} />
     </Shelf>
   );
 }
@@ -208,9 +210,8 @@ German search terms: Raster, Kacheln, Galerie, Medien, Bilder.
 
 ## Changes
 
-- v1.25.0: `MediaTile` titles hyphenate. Icon `pause`.
-- v1.24.0: `MediaTile`, `Shelf`, `TileGrid` (F79), `Lightbox` (F80, a modal `<dialog>`), `ActionTiles` (F97, one-tap entries from templates with a figures line), `.ds-flow` (F81, block spacing for app blocks in `.ds-content`), `SplitView detailScroll` and `detailFoot` (F75, a detail with its own scroller and foot).
-- v1.24.0: listen: `Tile`, `AlbumCard`, `Shelf`, `CardGrid`, `.lst-tile/.lst-shelf/.lst-grid/.lst-cover*` → `MediaTile`, `Shelf`, `TileGrid`; `Lightbox` and `.lst-lightbox` → `Lightbox`; `toggle` rows in AdminAdd, AdminInbox, Playlists → `Row select`; `src/layers.css` → `.ds-flow`.
+- v1.25.0: `MediaTile` titles hyphenate.
+- v1.24.0: `MediaTile`, `Shelf`, `TileGrid` (F79), `Lightbox` (F80, a modal `<dialog>`), `ActionTiles` (F97, one-tap entries from templates with a figures line), `.ds-flow` (F81, block spacing for app blocks in `.ds-content`), …
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

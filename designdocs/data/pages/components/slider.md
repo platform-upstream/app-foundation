@@ -166,7 +166,7 @@ German search terms: Schieberegler, Regler, Wert, Bereich, Prozent, einstellen, 
 
 ## Changes
 
-- v1.23.0: `Slider` is a building block of its own (no native range input): the value next to the label, large and live while dragging (`format`), a scale under the track (`scale`: true for round values with both ends, or the values), a marked value (`mark`), −/+ buttons (`stepper={{ less, more }}`, their spoken names), a 44 target on touch, keys (arrows, Page Up/Down a tenth, Home/End). New `onCommit`: called once when the gesture ends (release, keys or −/+ resting 400 ms, blur); save there, not in `onChange`. The slider keeps the committed value until `value` follows, so a save that answers late never jumps back. A tap on the track sets one value; on touch a gesture the page takes for a scroll sets nothing. The old props (`label`, `value`, `min`, `max`, `step`, `onChange`, `valueText`, `help`) keep working. Apps replace their own range inputs and draft hooks (Finance: `RangeInput`, `useSliderDraft`, the sliders in pension and investments) with `Slider` and `onCommit`. Cause of the jump in the own versions: the draft was dropped on release before the saved value came back, so the slider showed the old value for a moment.
+- v1.23.0: `Slider` is a building block of its own (no native range input): the value next to the label, large and live while dragging (`format`), a scale under the track (`scale`: true for round values with both ends, or the values), a marked …
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

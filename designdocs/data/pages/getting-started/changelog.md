@@ -12,6 +12,22 @@ changed it under "Changes"; its head shows since when it exists and when it last
 Releases follow SemVer: a minor release adds and fixes without breaking, a major one breaks and
 says how to move. Apps pin a release in `go.mod` and sync with `go tool frontend-registry sync`.
 
+## v1.36.0
+
+### Fit and wrapping fixes in the design module, design-mcp version
+
+- Nothing to do in the apps; check screens that relied on the old behaviour.
+- `Segment`: options keep their words at every width (before only under 744 px). An option whose label needs more room takes it and the others share the rest; a long label in a narrow pane on a desktop is no longer cut with an ellipsis.
+- `ButtonRow`: buttons keep equal widths while their labels fit; a longer label is no longer clipped, the row wraps instead.
+- `Banner`: with an action, the action moves under the text (aligned with the text) once the text would get narrower than `--ds-banner-text-min` (new token, 200 px).
+- `MonthHead`: the title no longer breaks inside a word; the figures beside it move under it when both do not fit.
+- `Stepper`: the value never wraps.
+- `Trend`: no longer stretches to the width of a flex column.
+- `EmptyState` and other texts on `--ds-text-measure`: the measure is 36ch (was 30ch), fewer lines with a single word.
+- Icons: new `copy`.
+- `design-mcp` reports its release tag as the server version (built with `-ldflags "-X main.version=<tag>"`; `dev` when built from source).
+- Docs site: layout audit (`pnpm layout-audit` in `site/`), stacked tables and full-width examples on a phone, inline code that wraps only between names, anatomy leader lines behind the example.
+
 ## v1.35.0
 
 ### Docs: playground, anatomy, brand builder (design docs, MCP)

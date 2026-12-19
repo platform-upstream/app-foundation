@@ -213,9 +213,9 @@ German search terms: Kennzahl, Zahl, Wert, Zeitraum, Diagramm.
 ## Changes
 
 - v1.32.0: `StatBand`: in a band below `--ds-cq-stats` (two figures a row) a figure's `action` stands under the figure on its text edge (it covered the label "Fehler" at 390).
-- v1.29.0: `StatBand`: a figure with `aside` or `action` keeps its `delta` and `context` under the chart over the figure's full width (the chart's and the action's columns included; they stood in the first column beside an empty room and a context was cut after two lines at 46-83 px). Value and label stay beside the chart. Screenshots of such figures change: the context is wider and wraps less.
-- v1.27.0: `StatBand`: the columns follow the band's own width (a container query on `.ds-stats`, `--ds-cq-stats` 552 = four figures at `--ds-stat-basis` and their gaps), no longer the window's (`width < 744px`). A band in a sheet or a side column on a desktop goes two a row like on a phone (four figures in a 450 sheet were three and one); a band wider than 552 in a window under 744 (a phone in landscape) puts its figures side by side. `.ds-stats` (not `inline`) is now an inline-size container: it takes its width from its parent, so a band inside a box that sizes to its content (an `inline-flex`, a float, an `auto` grid column) needs a width there.
-- v1.27.0: `StatBand loading`: the value's `.ds-stat__num` is there while loading too (the placeholder inside it) and one line of the value's type high, so its box does not move when the number comes (it was 17 px high and 5 px lower: a `cls` source in every band). App CSS that selects `.ds-stat__value > .ds-skel--stat` adds the level (`.ds-stat__num > .ds-skel--stat`).
+- v1.29.0: `StatBand`: a figure with `aside` or `action` keeps its `delta` and `context` under the chart over the figure's full width (the chart's and the action's columns included; they stood in the first column beside an empty room and a …
+- v1.27.0: `StatBand`: the columns follow the band's own width (a container query on `.ds-stats`, `--ds-cq-stats` 552 = four figures at `--ds-stat-basis` and their gaps), no longer the window's (`width < 744px`).
+- v1.27.0: `StatBand loading`: the value's `.ds-stat__num` is there while loading too (the placeholder inside it) and one line of the value's type high, so its box does not move when the number comes (it was 17 px high and 5 px lower: a …
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

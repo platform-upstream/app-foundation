@@ -140,8 +140,7 @@ Also takes the native <button> attributes.
 
 ## Changes
 
-- v1.24.0: `SwitchButton`: a button that switches on and off (`role="switch"`, `aria-checked`, a small switch at its end, `floating` for a stage, `size`). Replaces knob buttons whose state was only the variant.
-- v1.24.0: haus: knob buttons and `.ds-switch` markup → `SwitchButton`; `.detail`, `.cab-panel`, `.h3d-float` → `Stage`, `StageControls`, `Inspector`, `Segment floating`; own `StatBand`, `TextAction` and `KeyValue` overrides → `StatBand inline`, `TextAction wrap`, `KeyValue dense`.
+- v1.24.0: `SwitchButton`: a button that switches on and off (`role="switch"`, `aria-checked`, a small switch at its end, `floating` for a stage, `size`).
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

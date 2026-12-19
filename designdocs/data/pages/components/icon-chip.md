@@ -288,9 +288,9 @@ German search terms: Logo, Bank, Geschäft, Firma, Händler.
 
 ## Changes
 
-- v1.33.0: `Initials` with a `fill`: the fill is drawn 16 % darker (`--ds-initials-shade`), so the 14 px letters keep 4.5:1 on every data colour (orange was 4.2:1). Without `fill` nothing changes.
-- v1.29.0: `IconChip text` (also `LogoTile fallback={{ text }}`): the letters are generated content (`data-text` on `.ds-ichip`, drawn by `::before`), as `Avatar`'s initials, no longer a text node. A link or button named by `aria-label` around the chip ("Color öffnen" around "C Color") no longer fails axe `label-content-name-mismatch`. A test that reads the chip's text (`toHaveText('Fi')`) reads `data-text` instead (`toHaveAttribute('data-text', 'Fi')`). An app's own `::before` on `.ds-ichip` would replace the letter.
-- v1.28.0: `appicon.Serve`: an app without an icon (or an unknown key) gets **204 No Content** without a body instead of 404 `{"error":"no icon"}`. The `<img>` fails the same way (`LogoTile` shows its `fallback`), but the browser logs nothing; a 404 was one console error per tile. A test that expects 404 asks for 204.
+- v1.33.0: `Initials` with a `fill`: the fill is drawn 16 % darker (`--ds-initials-shade`), so the 14 px letters keep 4.5:1 on every data colour (orange was 4.2:1).
+- v1.29.0: `IconChip text` (also `LogoTile fallback={{ text }}`): the letters are generated content (`data-text` on `.ds-ichip`, drawn by `::before`), as `Avatar`'s initials, no longer a text node.
+- v1.28.0: `appicon.Serve`: an app without an icon (or an unknown key) gets **204 No Content** without a body instead of 404 `{"error":"no icon"}`.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

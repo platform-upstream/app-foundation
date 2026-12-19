@@ -1411,7 +1411,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.23.0",
+      "changed": "v1.36.0",
       "import": "import { MonthHead } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -1778,7 +1778,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.32.0",
+      "changed": "v1.36.0",
       "import": "import { Segment } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -2314,7 +2314,7 @@
       ],
       "status": "stable",
       "since": "v1.24.0",
-      "changed": "v1.32.0",
+      "changed": "v1.36.0",
       "import": "import { Stepper } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -3223,7 +3223,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.23.0",
+      "changed": "v1.36.0",
       "import": "import { ButtonRow } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -3398,7 +3398,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.23.0",
+      "changed": "v1.36.0",
       "import": "import { Banner } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -4016,7 +4016,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.23.0",
+      "changed": "v1.36.0",
       "import": "import { EmptyState } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -5349,7 +5349,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.30.1",
+      "changed": "v1.36.0",
       "import": "import { Trend } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [

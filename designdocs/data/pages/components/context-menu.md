@@ -202,7 +202,6 @@ German search terms: Menü, Kontextmenü, Optionen, mehr, Punkte, langes Drücke
 
 - v1.24.0: `ContextMenu groups` is optional (`sections` with titles replaces it).
 - v1.24.0: `ContextMenu sections` (F34, titled groups) and `MenuItem checked` (a choice inside the menu, `menuitemradio` with a check).
-- v1.24.0: cook: `useAccount()` sign-out entry → `onLogout` on `ProfileMenu`/`ProfileSettings`; own portion stepper → `Stepper`; `.cook-add*` → `AddField`; list menu with titles → `ContextMenu sections`.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

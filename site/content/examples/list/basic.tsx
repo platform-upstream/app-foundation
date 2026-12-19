@@ -8,7 +8,7 @@ export default function Example() {
     <Group label="Rechnungen">
       <Row
         title="Stromrechnung Dezember"
-        subtitle={['Energie Nord', 'fällig 4. Jan.']}
+        subtitle={['EW Nord', '4. Jan.']}
         lead={<IconChip icon="zap" color={3} />}
         value={<Amount value={-142.3} unit="CHF" />}
         meta="in 3 Tagen"
@@ -17,7 +17,7 @@ export default function Example() {
       />
       <Row
         title="Internet und Telefon"
-        subtitle={['Acme Telecom', 'monatlich']}
+        subtitle={['Acme', 'monatlich']}
         lead={<IconChip icon="tv" color={5} />}
         value={<Amount value={-59.9} unit="CHF" />}
         meta="12. Jan."

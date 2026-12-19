@@ -140,7 +140,8 @@ const tokenByName = new Map(tokens.index.map((t) => [t.name, t]));
 function anatomyOf(slug) {
   const a = anatomyList[slug];
   if (!a) return null;
-  const cut = (v) => (v && v.length > 40 ? `${v.slice(0, 39)}…` : v ?? null);
+  // Long values (a spring's linear(), a shadow list) end at a comma or space, never inside a number
+  const cut = (v) => { if (!v || v.length <= 64) return v ?? null; const at = Math.max(v.lastIndexOf(',', 60), v.lastIndexOf(' ', 60)); return `${v.slice(0, at > 20 ? at : 60).replace(/[,\s]+$/, '')} …`; };
   const val = (name) => { const t = tokenByName.get(name); return t ? { light: cut(t.light), dark: cut(t.dark) } : { light: null, dark: null }; };
   const parts = (a.parts ?? []).map((p, i) => ({ n: i + 1, name: p.name, class: p.class, what: p.what ?? '', tokens: tokensOfClass(cssRules, p.class).map((x) => ({ ...x, ...val(x.token) })) }));
   const own = tokens.index.filter((t) => (a.tokens ?? []).some((pre) => t.name.startsWith(pre))).map((t) => ({ token: t.name, description: t.description ?? '', light: cut(t.light), dark: cut(t.dark) }));
@@ -202,6 +203,11 @@ function renderMarkdown(md) {
   const marked = new Marked({
     gfm: true,
     renderer: {
+      // Long inline code may wrap after a tag, comma, pipe, dot or slash, never inside a name
+      codespan({ text }) {
+        const html = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        return `<code>${text.length < 20 ? html : html.replace(/(&gt;|[,|./])(?=\S)/g, '$1<wbr>')}</code>`;
+      },
       code({ text, lang }) { return `<div class="docs-code">${highlight(text, lang ?? '')}</div>`; },
       heading({ tokens: t, depth }) {
         const html = this.parser.parseInline(t);
@@ -211,13 +217,21 @@ function renderMarkdown(md) {
       },
       table(token) {
         const out = this.constructor.prototype.table.call(this, token);
-        return `<div class="docs-table-wrap" data-ds-scroll-x tabindex="0" role="group" aria-label="Table, scrolls sideways">${out.replace('<table>', '<table class="docs-table">')}</div>`;
+        // A keyboard table: the keys as keycaps, their column as wide as the longest key
+        const keys = /^key$/i.test(token.header?.[0]?.text ?? '');
+        const html = keys ? out.replace(/<tr>\s*<td>([^<]*)<\/td>/g, (_, k) => `<tr><td>${k.split(/,\s*/).map((x) => `<kbd>${x}</kbd>`).join(' ')}</td>`) : out;
+        // Up to four columns stack on a phone: each row a card, every cell after the first under its column's name
+        const heads = (token.header ?? []).map((h) => h.text.replace(/[`*_]/g, '').replace(/"/g, '&quot;'));
+        const stack = heads.length <= 4;
+        const labelled = stack ? html.replace(/<tbody>([\s\S]*)<\/tbody>/, (_, body) => `<tbody>${body.replace(/<tr>([\s\S]*?)<\/tr>/g, (__, row) => { let i = 0; return `<tr>${row.replace(/<td(\s[^>]*)?>/g, (___, attrs = '') => `<td${attrs} data-label="${heads[i++] ?? ''}">`)}</tr>`; })}</tbody>`) : html;
+        const cls = ['docs-table', keys && 'docs-table--keys', stack && 'docs-table--stack'].filter(Boolean).join(' ');
+        return `<div class="docs-table-wrap edge-fade" data-ds-scroll-x tabindex="0" role="group" aria-label="Table, scrolls sideways">${labelled.replace('<table>', `<table class="${cls}">`)}</div>`;
       },
     },
   });
   let html = marked.parse(md);
   html = html.replace(/<li>(MUST|SHOULD|NEVER) <code>([a-z0-9][a-z0-9.-]*)<\/code> ([\s\S]*?)<\/li>/g,
-    (_, level, id, text) => `<li class="docs-rule" id="rule-${id}" data-level="${level.toLowerCase()}"><span class="docs-rule__level">${level}</span><span class="docs-rule__text">${text}</span><code class="docs-rule__id">${id}</code></li>`);
+    (_, level, id, text) => `<li class="docs-rule" id="rule-${id}" data-level="${level.toLowerCase()}"><span class="docs-rule__level">${level}</span><span class="docs-rule__text">${text}</span><code class="docs-rule__id">${id.replace(/\./g, '.<wbr>')}</code></li>`);
   html = html.replace(/<ul>\s*(<li class="docs-rule")/g, '<ul class="docs-rules">$1');
   return { html, toc };
 }
@@ -257,7 +271,7 @@ function pageHtml(body, from) {
     pairs.push({ do: null, dont: { kind: 'dont', example: ex === '-' ? null : ex, html: new Marked().parse(Buffer.from(b64, 'base64').toString()) } });
     return `\n<div data-pair="${pairs.length - 1}"></div>\n`;
   });
-  md = md.replace(/<!-- example: ([\w/-]+) -->/g, '\n<div data-example="$1"></div>\n');
+  md = md.replace(/^<!-- example: ([\w/-]+) -->$/gm, '\n<div data-example="$1"></div>\n');
   md = md.replace(/<!-- screen: ([\w/-]+) -->/g, '\n<div data-screen="$1"></div>\n');
   md = md.replace(/<!-- widget: ([\w-]+)(?: ([^>]*?))? -->/g, (_, id, arg) => `\n<div data-widget="${id}"${arg ? ` data-arg="${arg}"` : ''}></div>\n`);
   const { html, toc } = renderMarkdown(md);
@@ -302,10 +316,27 @@ function importLine(names) {
   return lines.join('\n');
 }
 
-/** The last three releases that changed a component of the page, with their notes. */
+/** A release note cut to its first sentence, without the per-app steps folded into it. */
+function gist(text) {
+  const head = text.split(/ - (?=\S)/)[0];
+  const m = /^(.+?[.;!?])(?=\s+[A-Z`(])/.exec(head);
+  const out = (m ? m[1] : head).trim();
+  if (out.length <= 240) return out;
+  let cut = out.slice(0, out.lastIndexOf(' ', 236));
+  // No code span cut open
+  if ((cut.match(/`/g) ?? []).length % 2) cut = cut.slice(0, cut.lastIndexOf('`')).trimEnd();
+  return `${cut} …`;
+}
+
+/** The last three releases that changed a component of the page, each with its notes in short
+ *  (first sentences, at most four; per-app notes such as "chat: …" stay in the changelog). */
 function pageChanges(p) {
   const comps = p.data.components ?? [];
-  return p.section === 'components' && comps.length ? changesOf(releases, comps).slice(0, 3) : [];
+  if (p.section !== 'components' || !comps.length) return [];
+  return changesOf(releases, comps).slice(0, 3).map((r) => ({
+    version: r.version,
+    texts: r.texts.filter((t) => !/^[a-z][\w-]*: /.test(t)).map(gist).slice(0, 4),
+  })).filter((r) => r.texts.length);
 }
 
 function pageMarkdown(p) {
@@ -315,7 +346,7 @@ function pageMarkdown(p) {
     const head = `**${kind === 'do' ? 'Do' : "Don't"}:** ${text.trim()}`;
     return example && ex(example) ? `${head}\n\n\`\`\`tsx\n${ex(example).code}\`\`\`` : head;
   });
-  md = md.replace(/<!-- example: ([\w/-]+) -->/g, (_, id) => {
+  md = md.replace(/^<!-- example: ([\w/-]+) -->$/gm, (_, id) => {
     const e = ex(id);
     if (!e) return '';
     return `**Example: ${e.title}.**${e.description ? ` ${e.description}` : ''}\n\n\`\`\`tsx\n${e.code}\`\`\``;

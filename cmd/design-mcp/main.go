@@ -32,6 +32,9 @@ const Instructions = `Design system of the apps (React, import from './foundatio
 // maxText bounds a tool's text answer (characters).
 const maxText = 24000
 
+// version is the release tag; CI sets it with -ldflags "-X main.version=<tag>".
+var version = "dev"
+
 func main() {
 	log.SetFlags(0)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
@@ -46,7 +49,7 @@ func main() {
 }
 
 func newServer() (*mcp.Server, error) {
-	server := mcp.NewServer(&mcp.Implementation{Name: "design", Title: "Design system", Version: "1"}, &mcp.ServerOptions{Instructions: Instructions})
+	server := mcp.NewServer(&mcp.Implementation{Name: "design", Title: "Design system", Version: version}, &mcp.ServerOptions{Instructions: Instructions})
 	readOnly := &mcp.ToolAnnotations{ReadOnlyHint: true, IdempotentHint: true, OpenWorldHint: new(bool)}
 	mcp.AddTool(server, &mcp.Tool{Name: "search_components", Annotations: readOnly,
 		Description: "Find the component for a need in English or German, everyday words too (\"checkbox\", \"dropdown\", \"modal\", \"date field\", \"betrag eingeben\", \"Fehlermeldung\"): name, group, summary and docs page, best first. Several words: any may miss, the best match of most words first."}, searchComponents)

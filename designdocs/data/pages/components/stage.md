@@ -219,12 +219,12 @@ German search terms: Details, Eigenschaften, Seitenleiste, Auswahl, Bühne.
 ## Changes
 
 - v1.32.0: `Inspector`: closing it with the focus inside gives the focus back to what had it before.
-- v1.27.0: `Inspector window` below 900: details stand in the stop's height (half the room above the tab bar, `large` 82 %), not the content's, from the first frame; the page's bottom room (`--ds-inspector-block`) is written in the commit that shows the panel (one read of its height), not a frame later by the observer. A detail that fills in after the first paint (photos, an index, a trace) moves neither the panel nor the stage. Short details leave room under them; `fit` keeps a panel as high as its content (only for details complete at the first paint). At rest (`rest`) the panel stays as high as its content.
+- v1.27.0: `Inspector window` below 900: details stand in the stop's height (half the room above the tab bar, `large` 82 %), not the content's, from the first frame; the page's bottom room (`--ds-inspector-block`) is written in the commit …
 - v1.27.0: `Inspector window` from 900: at most half the window (`--ds-inspector-max-window`, 50dvh) instead of up to the top bar; a long detail scrolls inside and no longer covers the stage's bar, chips and switches.
 - v1.27.0: `Inspector stops`: the grab button shows a pressed state (`--ds-color-bg-pressed`).
 - v1.27.0: `Inspector fit` (see above).
-- v1.26.0: `Inspector window`: on a phone the panel lies above the tab bar and the footer (it no longer covers them) and the page's scroller ends above it (`.app-shell-main` gets a bottom margin of the panel's height, `--ds-inspector-block` on `<html>`), so a stage that fills the page shrinks with it. From 900 it sits at the bottom right, as high as its content, no longer at the top under the top bar. Head and body have the page margin inside (20, was 16), as `ds-page-margin` asks. `<html data-ds-inspector>` is set in a layout effect (before the paint).
-- v1.26.0: `Inspector rest` (`{ title?, label?, children }`: the panel stays while nothing is chosen and shows it; `open` swaps in the details, closing goes back to it without a fade) and `stops` (`{ grow, shrink }`: below 900 a medium and a large height, the grab line a 44 button that switches them, `data-stop="large"`).
+- v1.26.0: `Inspector window`: on a phone the panel lies above the tab bar and the footer (it no longer covers them) and the page's scroller ends above it (`.app-shell-main` gets a bottom margin of the panel's height, `--ds-inspector-block` …
+- v1.26.0: `Inspector rest` (`{ title?, label?, children }`: the panel stays while nothing is chosen and shows it;
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

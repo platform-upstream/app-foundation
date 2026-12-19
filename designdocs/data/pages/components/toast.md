@@ -179,7 +179,7 @@ German search terms: Meldung, Benachrichtigung, Rückmeldung, gespeichert, rück
 
 ## Changes
 
-- v1.32.0: Toasts (`toast` module, `ToastRegion`, the design module's `Toasts`): a toast's element no longer carries `role="status"`/`"alert"` and `aria-atomic`; it has `data-role` instead. The region holds two live regions that stay mounted (`.toast-live`, `role="status"` and `role="alert"`, visually hidden by toast.css) and the new toast's words are written into them: a live region inserted with its text was often not read by VoiceOver in Safari, and the region rendered anew on a modal's open or close read its toasts twice. The region's element is made once and moved between the page and the topmost modal (`toastRegion(…, { followModals: true })`). A test that finds a toast by `.toast-region [role=status]` uses `[data-toast-id]` (or the text); an app CSS rule on `.toast-region > [role=…]` uses `[data-role=…]`; `.toast-region > *` now also matches the two live regions (hidden; they are `position: absolute`, no flex item).
+- v1.32.0: Toasts (`toast` module, `ToastRegion`, the design module's `Toasts`): a toast's element no longer carries `role="status"`/`"alert"` and `aria-atomic`; it has `data-role` instead.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

@@ -23,7 +23,7 @@ function Steps({ steps, label }: { steps: Step[]; label: string }) {
           {s.code && (
             <div className="docs-codeblock">
               <div className="docs-code"><pre><code>{s.code}</code></pre></div>
-              <IconButton icon="clip" label="Copy" size="sm" className="docs-copy" onClick={() => void copyText(s.code, label)} />
+              <IconButton icon="copy" label="Copy" size="sm" className="docs-copy" onClick={() => void copyText(s.code, label)} />
             </div>
           )}
         </div>

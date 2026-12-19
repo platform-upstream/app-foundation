@@ -981,7 +981,8 @@
     --ds-spark-end: calc(var(--ds-spark-dot) / 2 + var(--ds-border-2)); /* the line ends this far inside, so the end dot and its ring stay in the box */
     --ds-swatch-min: var(--ds-size-64);
     --ds-swatch-height: var(--ds-size-56);
-    --ds-text-measure: 30ch;
+    --ds-text-measure: 36ch;
+    --ds-banner-text-min: var(--ds-size-200);   /* a banner's text keeps this width; a wider action goes under it */
     /* App look (an app may override any component token on :root in its brand file, with tokens,
        never raw values; docs: "App-Anmutung über Komponenten-Tokens") */
     --ds-group-bg: var(--ds-color-bg-surface);

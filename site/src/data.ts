@@ -7,7 +7,7 @@ import metaData from './generated/meta.json';
 
 export interface PropRow { name: string; type: string; required: boolean; default: string | null; description: string }
 export interface ComponentProps { name: string; source: string; line: number; description: string; props: PropRow[]; native: string[]; nativeText: string }
-export interface ExampleData { id: string; file: string; code: string; title: string; description: string; layout: string; html: string }
+export interface ExampleData { id: string; file: string; code: string; title: string; description: string; layout: string; view?: 'fit' | 'phone' | 'tablet' | 'desktop'; html: string }
 export interface PairHalf { kind: 'do' | 'dont'; example: string | null; html: string }
 export interface Rule { id: string; level: 'MUST' | 'SHOULD' | 'NEVER'; text: string }
 export interface PageData {

@@ -104,13 +104,15 @@ export function loadExamples(contentDir) {
     const description = /^\/\/ description: (.+)$/m.exec(source)?.[1]?.trim() ?? '';
     // The code an app writes: header comments gone, imports as in an app (src/foundation)
     const code = source
-      .replace(/^\/\/ (title|description|layout): .*\n/gm, '')
+      .replace(/^\/\/ (title|description|layout|view): .*\n/gm, '')
       .replace(/from '@ds\/([\w-]+)'/g, "from './foundation/$1.js'")
       .replace(/from '@ds\/([\w-]+)\.js'/g, "from './foundation/$1.js'")
       .replace(/^\n+/, '')
       .trimEnd() + '\n';
     const layout = /^\/\/ layout: (.+)$/m.exec(source)?.[1]?.trim() ?? 'stack';
-    out[id] = { id, file: relative(contentDir, file).split(sep).join('/'), code, title, description, layout };
+    // The width the example opens at: fit (the column) or a device frame (a desktop-only part)
+    const view = /^\/\/ view: (phone|tablet|desktop)$/m.exec(source)?.[1] ?? 'fit';
+    out[id] = { id, file: relative(contentDir, file).split(sep).join('/'), code, title, description, layout, view };
   }
   return out;
 }

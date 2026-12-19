@@ -1,6 +1,8 @@
 // One documentation page: head (title, summary, copy as Markdown), the generated body with live
 // examples, widgets and do/don't pairs in place, the props of its components, related pages.
-import { Fragment, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import { Inline } from './Inline';
+import { Fragment, useEffect, useRef, useState, type ComponentType, type ReactNode, type RefObject } from 'react';
+import { scrollEdges } from '@ds/scroll-edges';
 import { Button, ContextMenu, HeadingLevel, Icon, IconButton, Segment, Status, TextAction } from '@ds/Design';
 import { DEVICES, DeviceFrame, type Device } from './DeviceFrame';
 import { copyText } from './copy';
@@ -22,7 +24,7 @@ export function Code({ html, code, label = 'Code' }: { html: string; code: strin
   return (
     <div className="docs-codeblock">
       <div className="docs-code" dangerouslySetInnerHTML={{ __html: html }} />
-      <IconButton icon="clip" label={`Copy ${label.toLowerCase()}`} size="sm" className="docs-copy" onClick={() => void copyText(code, label)} />
+      <IconButton icon="copy" label={`Copy ${label.toLowerCase()}`} size="sm" className="docs-copy" onClick={() => void copyText(code, label)} />
     </div>
   );
 }
@@ -32,13 +34,13 @@ const VIEWS: { value: View; label: string }[] = [{ value: 'fit', label: 'Fit' },
 
 export function Example({ data, Component, compact }: { data: ExampleData; Component: ComponentType | undefined; compact?: boolean }) {
   const [code, setCode] = useState(false);
-  const [view, setView] = useState<View>('fit');
+  const [view, setView] = useState<View>(data.view ?? 'fit');
   return (
     <figure className="docs-example" data-layout={data.layout} id={`example-${data.id.replace(/\//g, '-')}`}>
       {!compact && (
         <figcaption className="docs-example__head">
           <span className="docs-example__title">{data.title}</span>
-          {data.description && <span className="docs-example__desc">{data.description}</span>}
+          {data.description && <span className="docs-example__desc"><Inline text={data.description} /></span>}
         </figcaption>
       )}
       <div className="docs-preview" data-view={view}>
@@ -50,7 +52,7 @@ export function Example({ data, Component, compact }: { data: ExampleData; Compo
       <div className="docs-example__bar">
         <Segment small inline label={`Width of ${data.title}`} value={view} onChange={setView} options={VIEWS} className="docs-example__views" />
         <TextAction icon={code ? 'chevD' : 'chevR'} onClick={() => setCode((c) => !c)} aria-expanded={code} muted>{code ? 'Hide code' : 'Show code'}</TextAction>
-        <TextAction icon="clip" onClick={() => void copyText(data.code, 'Code')} muted>Copy</TextAction>
+        <TextAction icon="copy" onClick={() => void copyText(data.code, 'Code')} muted>Copy</TextAction>
       </div>
       {code && <div className="docs-example__code"><div className="docs-code" dangerouslySetInnerHTML={{ __html: data.html }} /></div>}
     </figure>
@@ -64,7 +66,7 @@ function Screen({ data }: { data: ExampleData }) {
     <figure className="docs-screen" id={`screen-${data.id.replace(/\//g, '-')}`}>
       <figcaption className="docs-example__head">
         <span className="docs-example__title">{data.title}</span>
-        {data.description && <span className="docs-example__desc">{data.description}</span>}
+        {data.description && <span className="docs-example__desc"><Inline text={data.description} /></span>}
       </figcaption>
       <div className="docs-screen__frames">
         <DeviceFrame example={data.id} device="phone" title={data.title} />
@@ -72,7 +74,7 @@ function Screen({ data }: { data: ExampleData }) {
       </div>
       <div className="docs-example__bar">
         <TextAction icon={code ? 'chevD' : 'chevR'} onClick={() => setCode((c) => !c)} aria-expanded={code} muted>{code ? 'Hide code' : 'Show code'}</TextAction>
-        <TextAction icon="clip" onClick={() => void copyText(data.code, 'Code')} muted>Copy</TextAction>
+        <TextAction icon="copy" onClick={() => void copyText(data.code, 'Code')} muted>Copy</TextAction>
         <a className="docs-screen__open" href={`${BASE}frame/?ex=${encodeURIComponent(data.id)}`} target="_blank" rel="noopener">Open alone<Icon name="arrowUpRight" /></a>
       </div>
       {code && <div className="docs-example__code"><div className="docs-code" dangerouslySetInnerHTML={{ __html: data.html }} /></div>}
@@ -85,7 +87,7 @@ function PairCard({ half, Component, data }: { half: PairHalf; Component?: Compo
   return (
     <figure className="docs-pair" data-kind={half.kind}>
       {data && (
-        <div className="docs-preview docs-preview--pair"><div className="docs-preview__inner"><HeadingLevel level={3}>{Component ? <Component /> : null}</HeadingLevel></div></div>
+        <div className="docs-preview docs-preview--pair" data-layout={data.layout}><div className="docs-preview__inner"><HeadingLevel level={3}>{Component ? <Component /> : null}</HeadingLevel></div></div>
       )}
       <figcaption className="docs-pair__text">
         <span className="docs-pair__label"><Icon name={ok ? 'checkCircle' : 'xCircle'} />{ok ? 'Do' : "Don't"}</span>
@@ -99,9 +101,9 @@ export function PropsTable({ comp }: { comp: ComponentProps }) {
   return (
     <section className="docs-props" aria-labelledby={`props-${comp.name}`}>
       <h3 id={comp.name.toLowerCase()}><span id={`props-${comp.name}`}>{comp.name}</span></h3>
-      {comp.description && <p className="docs-props__desc">{comp.description}</p>}
+      {comp.description && <p className="docs-props__desc"><Inline text={comp.description} /></p>}
       {comp.props.length === 0 ? <p className="docs-muted">No props of its own.</p> : (
-        <div className="docs-table-wrap" data-ds-scroll-x="">
+        <div className="docs-table-wrap edge-fade" data-ds-scroll-x="">
           <table className="docs-table docs-proptable">
             <thead><tr><th scope="col">Prop</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
             <tbody>
@@ -110,7 +112,7 @@ export function PropsTable({ comp }: { comp: ComponentProps }) {
                   <th scope="row"><code>{p.name}</code>{p.required && <span className="docs-required" title="required">required</span>}</th>
                   <td data-label="Type"><code className="docs-type">{p.type}</code></td>
                   <td data-label="Default" data-empty={p.default ? undefined : ''}>{p.default ? <code>{p.default}</code> : <span className="docs-muted">–</span>}</td>
-                  <td data-label="Description" data-empty={p.description ? undefined : ''}>{p.description || <span className="docs-muted">–</span>}</td>
+                  <td data-label="Description" data-empty={p.description ? undefined : ''}>{p.description ? <Inline text={p.description} /> : <span className="docs-muted">–</span>}</td>
                 </tr>
               ))}
             </tbody>
@@ -223,7 +225,7 @@ function AgentActions({ page }: { page: PageData }) {
   const open = (url: string) => { window.open(url, '_blank', 'noopener'); };
   return (
     <div className="docs-split" role="group" aria-label="Page for agents">
-      <Button size="compact" icon="clip" onClick={() => void copyMarkdown()}>Copy for agents</Button>
+      <Button size="compact" icon="copy" onClick={() => void copyMarkdown()}>Copy for agents</Button>
       <ContextMenu
         label="More ways to use this page with an agent"
         className="docs-split__more"
@@ -256,11 +258,29 @@ function PageFoot({ page }: { page: PageData }) {
   );
 }
 
+/** The page's tables that scroll sideways fade the edge with more (scroll-edges' marks). */
+function useTableEdges(root: RefObject<HTMLElement | null>, key: string) {
+  useEffect(() => {
+    const wraps = [...(root.current?.querySelectorAll<HTMLElement>('.docs-table-wrap') ?? [])];
+    const mark = (el: HTMLElement) => {
+      const { start, end } = scrollEdges(el.scrollLeft, el.clientWidth, el.scrollWidth);
+      el.toggleAttribute('data-more-start', start);
+      el.toggleAttribute('data-more-end', end);
+    };
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver((entries) => { for (const e of entries) mark(e.target as HTMLElement); });
+    const onScroll = (e: Event) => mark(e.currentTarget as HTMLElement);
+    for (const el of wraps) { ro?.observe(el); el.addEventListener('scroll', onScroll, { passive: true }); }
+    return () => { ro?.disconnect(); for (const el of wraps) el.removeEventListener('scroll', onScroll); };
+  }, [root, key]);
+}
+
 export function DocPage() {
   const { loaded } = useRouter();
   const page = loaded.page as PageData;
+  const pageRef = useRef<HTMLDivElement>(null);
+  useTableEdges(pageRef, page.slug);
   return (
-    <div className="docs-page">
+    <div className="docs-page" ref={pageRef}>
       <article className="docs-article">
         <header className="docs-page-head">
           <p className="docs-eyebrow">{SECTION_TITLE[page.section] ?? page.section}{page.group ? ` · ${page.group}` : ''}</p>

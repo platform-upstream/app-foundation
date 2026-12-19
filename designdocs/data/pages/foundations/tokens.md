@@ -198,6 +198,7 @@ once. Each level reads only the levels before it; tests hold that rule.
 | ds.tick | 2 |
 | ds.spark | 4 |
 | ds.swatch | 2 |
+| ds.banner | 1 |
 | ds.group | 4 |
 | ds.section | 8 |
 | ds.stats | 1 |

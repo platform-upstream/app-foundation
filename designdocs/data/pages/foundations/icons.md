@@ -71,6 +71,7 @@ filled with an outline only for "planned".
 | `calendar` | calendar, date, event, day, month, Kalender, Datum, Termin |
 | `tag` | tag, label, category, price, Kategorie, Etikett, Preis |
 | `clip` | clip, attachment, attach, paperclip, Anhang, Anhängen, Büroklammer |
+| `copy` | copy, duplicate, clipboard, Kopieren, Duplizieren, Zwischenablage |
 | `sliders` | sliders, settings, filter, adjust, controls, Filter, Einstellen, Regler |
 | `fileCheck` | file, check, contract, approved, document done, Vertrag, Geprüft, Erledigt |
 | `receipt` | receipt, invoice, bill, payment, Rechnung, Quittung, Beleg |

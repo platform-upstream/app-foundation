@@ -291,7 +291,7 @@ German search terms: Text, Fließtext, Artikel, Lesetext, Absatz.
 
 ## Changes
 
-- v1.28.0: Deep shadows in the module's own scrollers and clips: new token `--ds-box-reach-side` (0 / 4 / 8 / 18 / 24 by elevation step, the room a box's shadow needs at its sides). At `flat` (the default) nothing changes. From `raised` on: `.ds-sheet__body` keeps `max(16, reach-side)` at its sides and `max(32, --ds-box-reach)` at its end; `.ds-disclosure__clip` has room for the shadow of a box inside (padding given back by a negative margin: nothing moves; only its content takes taps, the room over what follows does not); the panes of `SplitView panes` (from 1024) have `--ds-box-reach-side` at their outer side (given back by a negative margin: the content stays on the page's edge), at least that much at the hairline and `--ds-box-reach` at their end. With `floating`/`rounder` the lab shows no `ds-shadow-clip` in open sheets over a locked page, open disclosures with a box inside and both panes at 375 to 2560.
+- v1.28.0: Deep shadows in the module's own scrollers and clips: new token `--ds-box-reach-side` (0 / 4 / 8 / 18 / 24 by elevation step, the room a box's shadow needs at its sides).
 - v1.27.0: `.ds-content` and the list column of `SplitView panes` end at least `--ds-box-reach` below the last box (0 at `flat`: unchanged; up to 52 at `floating`) so the shadow is not cut.
 - v1.27.0: `SplitView panes`: the list pane keeps its scroll position per history entry like the shell's main and restores it when the page comes back (Back), also while its rows still load (every frame for up to 1 s).
 - v1.25.0: `SplitView panes` and `listRef`: from 1024 list and detail as two full-height columns with their own scrollers and a hairline between them.

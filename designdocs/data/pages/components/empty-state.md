@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/empty-state/
 
-Status: Stable · since v1.23.0 · last changed v1.23.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.36.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { EmptyState } from './foundation/Design.js';
@@ -131,6 +131,12 @@ German search terms: leer, Leerzustand, nichts, keine Einträge, keine Treffer, 
 | `icon` | `IconLike` | `'inbox'` |  |
 | `title` | `ReactNode` |  |  |
 | `action` | `ReactNode` |  |  |
+
+## Changes
+
+- v1.36.0: `EmptyState` and other texts on `--ds-text-measure`: the measure is 36ch (was 30ch), fewer lines with a single word.
+
+All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 
 ## Related
 

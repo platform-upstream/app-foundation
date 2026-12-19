@@ -44,7 +44,9 @@ export function Playground({ data, comp }: { data: PlaygroundData; comp: Compone
     .map((p) => controlOf(p.name, p.type, p.required, data.types))
     .filter((c): c is Control => c != null)
     // The props it starts with first, then the rest in source order
-    .sort((a, b) => Number(b.prop in data.props) - Number(a.prop in data.props)), [comp, data]); // eslint-disable-line react-hooks/exhaustive-deps
+    .sort((a, b) => Number(b.prop in data.props) - Number(a.prop in data.props))
+    // Switches last, as a block of rows under the fields and segments
+    .sort((a, b) => Number(a.kind === 'bool') - Number(b.kind === 'bool')), [comp, data]); // eslint-disable-line react-hooks/exhaustive-deps
   const [values, setValues] = useState<Record<string, Value>>(() => ({ ...data.props }));
   const set = (prop: string, v: Value) => setValues((s) => ({ ...s, [prop]: v }));
   const live: Record<string, unknown> = {};
@@ -58,7 +60,11 @@ export function Playground({ data, comp }: { data: PlaygroundData; comp: Compone
     const parts = Object.entries(attrs).filter(([k]) => k !== 'onChange').map(([k, v]) => (v === true ? k : `${k}=${jsxValue(v as Value)}`));
     if (data.state) parts.push(`onChange={${data.state === 'checked' ? 'setChecked' : 'setValue'}}`);
     const open = `<${data.component}${parts.length ? ` ${parts.join(' ')}` : ''}`;
-    return children != null && children !== '' ? `${open}>${String(children)}</${data.component}>` : `${open} />`;
+    const one = children != null && children !== '' ? `${open}>${String(children)}</${data.component}>` : `${open} />`;
+    if (one.length <= 44) return one;
+    // Longer: one prop per line, as a formatter writes it (no word torn on a phone)
+    const head = `<${data.component}\n${parts.map((p) => `  ${p}`).join('\n')}`;
+    return children != null && children !== '' ? `${head}\n>\n  ${String(children)}\n</${data.component}>` : `${head}\n/>`;
   }, [attrs, children, data]);
   if (!Component) return null;
   const id = `pg-${data.component}`;
@@ -85,8 +91,8 @@ export function Playground({ data, comp }: { data: PlaygroundData; comp: Compone
         </div>
       </div>
       <div className="docs-playground__code">
-        <code>{code}</code>
-        <TextAction icon="clip" muted onClick={() => void copyText(code, 'Code')}>Copy</TextAction>
+        <pre tabIndex={0} aria-label="Code"><code>{code}</code></pre>
+        <TextAction icon="copy" muted onClick={() => void copyText(code, 'Code')}>Copy</TextAction>
       </div>
     </section>
   );
