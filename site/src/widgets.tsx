@@ -29,6 +29,7 @@ const px = (v: string | null | undefined) => {
   return m ? `${+m[1]! * +m[2]!}px` : (v ?? '');
 };
 const short = (v: string | null | undefined, n = 48) => { const s = px(v); return s.length > n ? `${s.slice(0, n - 1)}…` : s; };
+const full = (v: string | null | undefined) => px(v);
 
 function valueIn(t: TokenEntry, brand: string, theme: 'light' | 'dark') {
   return t.brands?.[brand]?.[theme] ?? t[theme] ?? t.light;
@@ -120,7 +121,7 @@ function TokenTable({ list, head, cells }: { list: TokenEntry[]; head: string[];
 function Tokens({ data, prefix }: { data: TokenData; prefix: string }) {
   const { brand, theme } = useSituation();
   const list = data.index.filter((t) => t.name.startsWith(prefix));
-  return <TokenTable list={list} head={['Value']} cells={(t) => [<code key="v">{short(valueIn(t, brand, theme))}</code>]} />;
+  return <TokenTable list={list} head={['Value']} cells={(t) => [<code key="v">{full(valueIn(t, brand, theme))}</code>]} />;
 }
 
 function BrandInputs({ data }: { data: TokenData }) {
@@ -129,7 +130,7 @@ function BrandInputs({ data }: { data: TokenData }) {
   return (
     <TokenTable list={list} head={['This brand']} cells={(t) => {
       const v = valueIn(t, brand, theme);
-      return [<span key="v" className="docs-inline-value">{t.type === 'color' && <span className="docs-dot" style={{ background: `var(${t.name})` }} />}<code>{short(v)}</code></span>];
+      return [<span key="v" className="docs-inline-value">{t.type === 'color' && <span className="docs-dot" style={{ background: `var(${t.name})` }} />}<code>{full(v)}</code></span>];
     }} />
   );
 }
@@ -221,7 +222,7 @@ function ElevationLevels({ data }: { data: TokenData }) {
           <li key={e} data-ds-elevation={e === 'medium' ? undefined : e}><span className="docs-elevations__box" /><span>{e}{e === 'medium' ? ' (default)' : ''}</span></li>
         ))}
       </ul>
-      <TokenTable list={list} head={[...ELEVATIONS]} cells={(t) => ELEVATIONS.map((e) => <code key={e}>{short(t.presets?.[`elevation:${e}`] ?? t.light, 28)}</code>)} />
+      <TokenTable list={list} head={[...ELEVATIONS]} cells={(t) => ELEVATIONS.map((e) => <code key={e}>{full(t.presets?.[`elevation:${e}`] ?? t.light)}</code>)} />
     </>
   );
 }
@@ -280,13 +281,13 @@ function Motion({ data }: { data: TokenData }) {
           </li>
         ))}
       </ul>
-      <TokenTable list={eases} head={['Curve', 'Value']} cells={(t) => [<EaseCurve key="c" value={t.light ?? ""} />, <code key="v" title={t.light ?? undefined}>{short(t.light ?? "", 30)}</code>]} />
+      <TokenTable list={eases} head={['Curve', 'Value']} cells={(t) => [<EaseCurve key="c" value={t.light ?? ""} />, <code key="v" title={t.light ?? undefined}>{full(t.light)}</code>]} />
     </>
   );
 }
 
 function Simple({ data, prefix }: { data: TokenData; prefix: string }) {
-  return <TokenTable list={data.index.filter((t) => t.name.startsWith(prefix))} head={['Value']} cells={(t) => [<code key="v">{short(t.light)}</code>]} />;
+  return <TokenTable list={data.index.filter((t) => t.name.startsWith(prefix))} head={['Value']} cells={(t) => [<code key="v">{full(t.light)}</code>]} />;
 }
 
 /** The ?q= of the address (search results link to a filtered widget). */
@@ -326,7 +327,7 @@ function TokenOverview({ data }: { data: TokenData }) {
         {query && <p className="docs-muted" aria-live="polite">{hits.length} of {data.index.length} tokens{hits.length > 80 ? ', the first 80 shown' : ''}</p>}
         {hits.length > 0 && (
           <TokenTable list={hits.slice(0, 80)} head={['Value here', 'Type']} cells={(t) => [
-            <span key="v" className="docs-inline-value">{t.type === 'color' && <span className="docs-dot" style={{ background: `var(${t.name})` }} />}<code>{short(valueIn(t, brand, theme))}</code></span>,
+            <span key="v" className="docs-inline-value">{t.type === 'color' && <span className="docs-dot" style={{ background: `var(${t.name})` }} />}<code>{full(valueIn(t, brand, theme))}</code></span>,
             <span key="t" className="docs-muted">{t.type ?? '–'}</span>,
           ]} />
         )}

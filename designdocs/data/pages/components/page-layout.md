@@ -14,7 +14,7 @@ Four blocks lay out a page's content inside `.ds-content`. They take their colum
 content's width (container queries on `.ds-content`), not from the window, so the same page works
 beside a sidebar, in a split detail and on a phone.
 
-**Example: Overview with a side column.** main and aside. From the split breakpoint (content at least 820 wide) the aside stands at the right, 360 wide; below it follows the main.
+**Example: Overview with a side column.** `PageLayout` with `main` and `aside`. From the split breakpoint (content at least 820 wide) the aside stands at the right, 360 wide; below it follows the main.
 
 ```tsx
 import { Group, KeyValue, PageLayout, Row, SectionHead } from './foundation/Design.js';

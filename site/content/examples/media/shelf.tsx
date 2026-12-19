@@ -3,8 +3,11 @@
 import { MediaTile, SectionHead, Shelf } from '@ds/Design';
 import { toast } from '@ds/toast';
 
-const cover = (shade: number) =>
-  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill-opacity="${shade}"/><circle cx="60" cy="60" r="30" fill-opacity="0.18"/></svg>`)}`;
+// A cover: a two-tone gradient with a sun, one hue per title
+const cover = (shade: number) => {
+  const hue = Math.round(shade * 1200) % 360;
+  return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hue} 70% 62%)"/><stop offset="1" stop-color="hsl(${(hue + 40) % 360} 60% 38%)"/></linearGradient></defs><rect width="120" height="120" fill="url(#g)"/><circle cx="84" cy="36" r="16" fill="#fff" fill-opacity="0.55"/><path d="M0 92 L40 64 L72 86 L120 58 V120 H0 Z" fill="#000" fill-opacity="0.18"/></svg>`)}`;
+};
 
 const ALBUMS = ['Morgenlicht', 'Nordwind', 'Stille Stunden', 'Am See', 'Projekt Nord', 'Abendrot'];
 

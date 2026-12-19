@@ -1,5 +1,5 @@
 // title: Overview with a side column
-// description: main and aside. From the split breakpoint (content at least 820 wide) the aside stands at the right, 360 wide; below it follows the main.
+// description: `PageLayout` with `main` and `aside`. From the split breakpoint (content at least 820 wide) the aside stands at the right, 360 wide; below it follows the main.
 import { Group, KeyValue, PageLayout, Row, SectionHead } from '@ds/Design';
 
 export default function Example() {

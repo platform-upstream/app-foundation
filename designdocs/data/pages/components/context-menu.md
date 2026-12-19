@@ -34,7 +34,7 @@ export default function Example() {
           [{ label: 'Löschen', icon: 'trash', tone: 'negative', onSelect: () => setLast('Löschen') }],
         ]} />
       } />
-      <p>Zuletzt gewählt: {last}</p>
+      {last !== '–' && <p className="ds-muted">{last} gewählt</p>}
     </div>
   );
 }

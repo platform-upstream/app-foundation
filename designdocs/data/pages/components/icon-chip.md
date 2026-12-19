@@ -23,9 +23,9 @@ import { CalendarLead, Group, Initials, LogoLead, LogoTile, PageLead, Row } from
 const svg = (inner: string, w: number, h: number) =>
   `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${inner}</svg>`)}`;
 
-// A wide word mark and an app icon, drawn in grey tones (opacity only)
-const WIDE_LOGO = svg('<rect x="0" y="8" width="24" height="24" rx="6" fill-opacity="0.75"/><rect x="32" y="14" width="88" height="12" rx="6" fill-opacity="0.45"/>', 120, 40);
-const APP_ICON = svg('<rect width="64" height="64" fill-opacity="0.7"/><circle cx="32" cy="32" r="14" fill-opacity="0.5"/>', 64, 64);
+// A wide word mark (a sign and a name) and an app icon, as a bank and an app would send them
+const WIDE_LOGO = svg('<rect x="0" y="6" width="28" height="28" rx="7" fill="#0f5bd7"/><path d="M8 26V14l6-4 6 4v12M11 26v-7h6v7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><text x="36" y="27" font-family="system-ui, sans-serif" font-size="17" font-weight="700" fill="#0f2a55">Beispiel</text>', 120, 40);
+const APP_ICON = svg('<defs><linearGradient id="a" x2="0" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#e8590c"/></linearGradient></defs><rect width="64" height="64" fill="url(#a)"/><path d="M20 14h16l10 10v26H20z" fill="#fff"/><path d="M36 14v10h10" fill="#ffd8a8"/><path d="M25 32h14M25 38h14M25 44h9" stroke="#e8590c" stroke-width="2.5" stroke-linecap="round"/>', 64, 64);
 
 export default function Example() {
   return (
@@ -35,7 +35,7 @@ export default function Example() {
       <Row title="Anna Muster" subtitle="Projekt Nord" lead={<Initials name="Anna Muster" />} />
       <Row title="Beispielbank" subtitle="Privatkonto" lead={<LogoLead src={WIDE_LOGO} />} />
       <Row title="Paper" subtitle="App-Icon" lead={<LogoTile src={APP_ICON} fill size="md" />} />
-      <Row title="Finance" subtitle="Kein Icon: die Glyphe der Liste" lead={<LogoTile src="" fill size="md" fallback={{ icon: 'chart', color: 1 }} />} />
+      <Row title="Finance" subtitle="Ohne Logo" lead={<LogoTile src="" fill size="md" fallback={{ icon: 'chart', color: 1 }} />} />
     </Group>
   );
 }

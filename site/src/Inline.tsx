@@ -7,9 +7,10 @@ export function Inline({ text }: { text: string }) {
   return <>{parts.map((p, i) => (i % 2 ? <code key={i}>{breakable(p)}</code> : <Fragment key={i}>{p}</Fragment>))}</>;
 }
 
-/** Inline code never breaks inside a name: the pieces between spaces stay whole, and long pieces
+/** Inline code up to 28 characters never breaks; longer code keeps the pieces between spaces whole, and they
  *  wrap only after a slash, dot, comma, pipe or tag end (the same as codePieces in gen.mjs). */
 export function breakable(code: string) {
+  if (code.length <= 28) return <span className="docs-nw">{code}</span>;
   return code.split(/( +)/).map((word, w) => (/^ +$/.test(word) || !word ? word : (
     <Fragment key={w}>{word.split(/(?<=[/,|>])(?=[A-Za-z_<{@.])/).map((part, i) => <Fragment key={i}>{i ? <wbr /> : null}<span className="docs-nw">{part}</span></Fragment>)}</Fragment>
   )));

@@ -1,5 +1,5 @@
 // title: A band of figures
-// description: Figures side by side, parted by hairlines; two a row on a phone. A figure may carry a tone, a delta and a context line.
+// description: Figures side by side, parted by hairlines; on a phone three share a row, four or more go two a row. A figure may carry a tone, a delta and a context line.
 import { Amount, StatBand } from '@ds/Design';
 
 export default function Example() {

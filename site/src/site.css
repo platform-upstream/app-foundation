@@ -204,9 +204,10 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 .docs-rule[data-level='must'] .docs-rule__level { background: var(--ds-color-accent-soft); color: var(--ds-color-text-accent); }
 .docs-rule[data-level='should'] .docs-rule__level { background: var(--ds-color-bg-fill); color: var(--ds-color-text-muted); }
 .docs-rule[data-level='never'] .docs-rule__level { background: var(--ds-color-negative-soft); color: var(--ds-color-text-negative); }
-@media (max-width: 479px) { .docs-rule { grid-template-columns: minmax(0, 1fr); } .docs-rule__level { justify-self: start; min-inline-size: 0; } .docs-rule__id { grid-column: 1; } }
 .docs-rule__text { line-height: 1.5; }
 .docs-rule__id { grid-column: 2; justify-self: start; background: none !important; padding: 0 !important; color: var(--ds-color-text-muted); font-size: var(--ds-type-14) !important; }
+/* A phone: the badge on its own line above the rule, text and id at full width */
+@media (max-width: 479px) { .docs-rule { grid-template-columns: minmax(0, 1fr); } .docs-rule > * { grid-column: 1; } .docs-rule__level { justify-self: start; min-inline-size: 0; } }
 
 /* examples */
 .docs-example { margin: var(--ds-space-8) 0 var(--ds-space-24); border: var(--ds-border-hair) solid var(--ds-color-line); border-radius: var(--ds-radius-surface); background: var(--ds-color-bg-surface); overflow: hidden; }
@@ -550,9 +551,7 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 .docs-anatomy__stage { position: relative; border: var(--ds-border-hair) solid var(--ds-color-line-box); border-radius: var(--ds-radius-surface); }
 .docs-anatomy__mark, .docs-anatomy__num { display: inline-grid; place-items: center; inline-size: 24px; block-size: 24px; border-radius: var(--ds-radius-full); background: var(--ds-color-text); color: var(--ds-color-bg-surface); font-size: var(--ds-type-14); font-weight: var(--ds-weight-semibold); line-height: 1; }
 /* The marks stand in a gutter left of the example (never on it); a hairline leads to the part */
-.docs-anatomy__stage .docs-preview__inner { padding-inline-start: 44px; }
-.docs-anatomy__mark { position: absolute; z-index: 1; inset-inline-start: 8px; translate: 0 -50%; inline-size: 22px; block-size: 22px; font-size: var(--ds-type-14); box-shadow: 0 0 0 2px var(--ds-color-bg-page); pointer-events: none; }
-.docs-anatomy__leads { position: absolute; inset: 0; z-index: 0; inline-size: 100%; block-size: 100%; overflow: visible; pointer-events: none; fill: none; stroke: var(--ds-color-text-muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.docs-anatomy__mark { position: absolute; z-index: 2; translate: -50% -50%; inline-size: 20px; block-size: 20px; font-size: var(--ds-type-14); box-shadow: 0 0 0 2px var(--ds-color-bg-page); pointer-events: none; }
 .docs-anatomy__stage .docs-preview__inner { position: relative; z-index: 1; }
 .docs-anatomy__parts { margin: var(--ds-space-16) 0 0; padding: 0; list-style: none; }
 .docs-anatomy__parts > li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--ds-space-12); padding-block: var(--ds-space-12); }

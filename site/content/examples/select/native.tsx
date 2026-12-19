@@ -6,7 +6,7 @@ import { Select } from '@ds/Design';
 export default function Example() {
   const [currency, setCurrency] = useState('CHF');
   return (
-    <Select label="Währung" value={currency} onChange={(e) => setCurrency(e.target.value)} help="Die Systemauswahl des Geräts.">
+    <Select label="Währung" value={currency} onChange={(e) => setCurrency(e.target.value)} help="Für neue Buchungen.">
       <option value="CHF">Schweizer Franken</option>
       <option value="EUR">Euro</option>
       <option value="USD">US-Dollar</option>

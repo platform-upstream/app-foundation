@@ -49,8 +49,8 @@ import { Amount, Group, Row } from './foundation/Design.js';
 export default function Example() {
   return (
     <Group label="Buchungen">
-      <Row title="Bahnbillett" value={<Amount value={-84.6} unit="CHF" />} />
-      <Row title="Rückerstattung" value={<Amount value={84.6} unit="CHF" tone="positive" signed />} />
+      <Row title="Bahnbillett" value={<Amount value={-84.6} />} />
+      <Row title="Rückerstattung" value={<Amount value={84.6} tone="positive" signed />} />
     </Group>
   );
 }
@@ -64,8 +64,8 @@ import { Amount, Group, Row } from './foundation/Design.js';
 export default function Example() {
   return (
     <Group label="Buchungen">
-      <Row title="Bahnbillett" value={<Amount value={84.6} unit="CHF" tone="negative" />} />
-      <Row title="Rückerstattung" value={<Amount value={84.6} unit="CHF" tone="positive" />} />
+      <Row title="Bahnbillett" value={<Amount value={84.6} tone="negative" />} />
+      <Row title="Rückerstattung" value={<Amount value={84.6} tone="positive" />} />
     </Group>
   );
 }

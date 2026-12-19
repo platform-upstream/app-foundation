@@ -15,7 +15,7 @@ columns come from the number of figures and the band's own width, never from the
 band keeps its shape when the data arrive. A `Figure` is one figure in its own box: a label with a
 period switch, the value, a change and a small course.
 
-**Example: A band of figures.** Figures side by side, parted by hairlines; two a row on a phone. A figure may carry a tone, a delta and a context line.
+**Example: A band of figures.** Figures side by side, parted by hairlines; on a phone three share a row, four or more go two a row. A figure may carry a tone, a delta and a context line.
 
 ```tsx
 import { Amount, StatBand } from './foundation/Design.js';

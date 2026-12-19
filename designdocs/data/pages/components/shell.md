@@ -122,7 +122,7 @@ export default function Example() {
       <div className="ds-actions--row">
         <Button icon="grid" onClick={() => setOpen(true)}>Mehr</Button>
       </div>
-      <p>Gewählt: {place}</p>
+      {place !== '–' && <p className="ds-muted">{place} geöffnet</p>}
       <MoreSheet open={open} onClose={() => setOpen(false)} title="Mehr" closeLabel="Schliessen" tiles={tiles}
         top={<Group><Row lead={<Avatar name="Anna Muster" />} title="Anna Muster" subtitle="Profil und Anzeige" chevron onClick={() => setPlace('Profil')} /></Group>} />
     </div>

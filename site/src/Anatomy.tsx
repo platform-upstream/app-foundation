@@ -7,23 +7,24 @@ import type { AnatomyData } from './data';
 
 export function Anatomy({ data, Component, title }: { data: AnatomyData; Component: ComponentType | undefined; title: string }) {
   const stage = useRef<HTMLDivElement>(null);
-  const [marks, setMarks] = useState<{ n: number; x: number; y: number; ly: number }[]>([]);
+  const [marks, setMarks] = useState<{ n: number; x: number; y: number }[]>([]);
   useLayoutEffect(() => {
     const el = stage.current;
     if (!el) return;
     const place = () => {
       const box = el.getBoundingClientRect();
-      setMarks(data.parts.flatMap((p) => {
+      const out: { n: number; x: number; y: number }[] = [];
+      for (const p of data.parts) {
         const target = el.querySelector(`.${p.class}`);
-        if (!target) return [];
+        if (!target) continue;
         const r = target.getBoundingClientRect();
-        // The mark stands in the stage's left gutter, a leader line runs to the part's edge
-        return [{ n: p.n, x: r.left - box.left, y: r.top - box.top + Math.min(r.height / 2, 14) }];
-      }).sort((a, b) => a.y - b.y).reduce<{ n: number; x: number; y: number; ly: number }[]>((out, m) => {
-        // Marks never sit on each other: one under the other, 26 apart
-        const prev = out[out.length - 1];
-        return [...out, { ...m, ly: m.y, y: prev ? Math.max(m.y, prev.y + 26) : m.y }];
-      }, []));
+        // The mark sits just outside the part's top-left corner; one that would cover another moves right
+        let x = Math.max(12, r.left - box.left - 8);
+        const y = Math.max(12, r.top - box.top - 2);
+        while (out.some((m) => Math.abs(m.x - x) < 24 && Math.abs(m.y - y) < 24)) x += 26;
+        out.push({ n: p.n, x, y });
+      }
+      setMarks(out);
     };
     place();
     const ro = new ResizeObserver(place);
@@ -36,11 +37,7 @@ export function Anatomy({ data, Component, title }: { data: AnatomyData; Compone
       <p className="docs-muted">The parts of {title} marked on a live example, the element of each and the tokens its CSS reads. Click a token to copy it.</p>
       <div className="docs-anatomy__stage docs-preview" ref={stage} inert>
         <div className="docs-preview__inner"><HeadingLevel level={3}>{Component ? <Component /> : null}</HeadingLevel></div>
-        {/* Leader lines run behind the example: they show in the gutter and in gaps, never across text */}
-        <svg className="docs-anatomy__leads" aria-hidden="true">
-          {marks.map((m) => <path key={m.n} d={`M30 ${m.y} H36 L42 ${m.ly} H${Math.max(42, m.x)}`} />)}
-        </svg>
-        {marks.map((m) => <span key={m.n} className="docs-anatomy__mark" aria-hidden="true" style={{ insetBlockStart: m.y }}>{m.n}</span>)}
+        {marks.map((m) => <span key={m.n} className="docs-anatomy__mark" aria-hidden="true" style={{ insetBlockStart: m.y, insetInlineStart: m.x }}>{m.n}</span>)}
       </div>
       <ol className="docs-anatomy__parts">
         {data.parts.map((p) => (
@@ -49,13 +46,13 @@ export function Anatomy({ data, Component, title }: { data: AnatomyData; Compone
             <div>
               <p className="docs-anatomy__name"><strong>{p.name}</strong> <code>.{p.class}</code></p>
               {p.what && <p className="docs-anatomy__what">{p.what}</p>}
-              {p.tokens.length > 0 && (
+              {shown(p.tokens).length > 0 && (
                 <ul className="docs-anatomy__tokens">
-                  {p.tokens.map((t) => (
+                  {shown(p.tokens).map((t) => (
                     <li key={`${t.prop} ${t.token}`}>
                       <span className="docs-anatomy__prop">{t.prop}</span>
                       <button type="button" className="docs-token" onClick={() => void copyText(`var(${t.token})`, t.token)} title="Copy as var()">{t.token}</button>
-                      {t.light && <span className="docs-anatomy__value">{t.light}{t.dark && t.dark !== t.light ? ` / ${t.dark}` : ''}</span>}
+                      {t.light && <span className="docs-anatomy__value">{plain(t.light)}{t.dark && t.dark !== t.light ? ` / ${plain(t.dark)}` : ''}</span>}
                     </li>
                   ))}
                 </ul>
@@ -71,7 +68,7 @@ export function Anatomy({ data, Component, title }: { data: AnatomyData; Compone
             {data.tokens.map((t) => (
               <li key={t.token}>
                 <button type="button" className="docs-token" onClick={() => void copyText(`var(${t.token})`, t.token)} title="Copy as var()">{t.token}</button>
-                {t.light && <span className="docs-anatomy__value">{t.light}{t.dark && t.dark !== t.light ? ` / ${t.dark}` : ''}</span>}
+                {t.light && <span className="docs-anatomy__value">{plain(t.light)}{t.dark && t.dark !== t.light ? ` / ${plain(t.dark)}` : ''}</span>}
                 {t.description && <span className="docs-anatomy__desc">{t.description}</span>}
               </li>
             ))}
@@ -80,4 +77,14 @@ export function Anatomy({ data, Component, title }: { data: AnatomyData; Compone
       )}
     </section>
   );
+}
+
+/** The tokens worth showing on a part: with a value (not set at run time) and not zero. */
+function shown<T extends { light?: string | null }>(tokens: T[]): T[] {
+  return tokens.filter((t) => t.light && !/^0(px)?$/.test(t.light.trim()));
+}
+
+/** "calc(14px * 1)" as "14px": the scale factor 1 says nothing on a docs page. */
+function plain(v: string): string {
+  return v.replace(/^calc\((\d+(?:\.\d+)?px) \* 1\)$/, '$1');
 }
