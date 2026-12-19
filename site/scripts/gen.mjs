@@ -84,7 +84,8 @@ const highlight = (code, lang) => {
   return highlighter.codeToHtml(code.replace(/\n$/, ''), { lang: l, theme: 'ds' });
 };
 
-const slugify = (s) => s.toLowerCase().replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, '').replace(/[`'’"]/g, '').replace(/[^a-z0-9äöü]+/g, '-').replace(/^-|-$/g, '');
+const decode = (s) => s.replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const slugify = (s) => decode(s.toLowerCase().replace(/<[^>]+>/g, '')).replace(/[`'’"]/g, '').replace(/[^a-z0-9äöü]+/g, '-').replace(/^-|-$/g, '');
 
 function renderMarkdown(md) {
   const toc = [];
@@ -95,7 +96,7 @@ function renderMarkdown(md) {
       heading({ tokens: t, depth }) {
         const html = this.parser.parseInline(t);
         const id = slugify(html);
-        if (depth === 2) toc.push({ id, title: html.replace(/<[^>]+>/g, '') });
+        if (depth === 2) toc.push({ id, title: decode(html.replace(/<[^>]+>/g, '')) });
         return `<h${depth} id="${id}"><a class="docs-anchor" href="#${id}" aria-hidden="true" tabindex="-1">#</a>${html}</h${depth}>`;
       },
       table(token) {
