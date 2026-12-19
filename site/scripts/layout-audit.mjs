@@ -54,7 +54,7 @@ const BRANDS = ['finance', 'paper', 'omni', 'acme'];
 const TRUNCATES = '.ds-row__title--clip, .docs-results__path, .ds-media__name, .ds-field__value--clip, [data-truncate], [data-kind="dont"] *';
 // (a don't may show the defect on purpose, as seven tabs cut their labels)
 // What the site's own checks leave out: read-out-only text, the colour specimens, code that scrolls
-const SKIP = '.docs-thumb, .docs-thumb *, .docs-sr, .ds-sr, [aria-hidden="true"], .docs-swatch__chip, .docs-typescale__sample, .docs-vtype__sample, .docs-vfloor__sample, script, style, template, dialog:not([open])';
+const SKIP = '.docs-thumb, .docs-thumb *, .docs-marquee, .docs-marquee *, .docs-sr, .ds-sr, [aria-hidden="true"], .docs-swatch__chip, .docs-typescale__sample, .docs-vtype__sample, .docs-vfloor__sample, script, style, template, dialog:not([open])';
 
 /** A view: a width, theme and brand, the slugs and the state to open. */
 function views() {
@@ -290,7 +290,7 @@ function siteRules({ skip, truncates }) {
 // The module's audit, for a docs page: the site is no app shell (no tab bar, no .app-shell-main)
 const audit = designAudit({
   // Inline code in running text is a text style, not a pill: its 6 px side air is checked by the site's own rule
-  ignore: '.docs-swatch__chip, .docs-sr, .docs-typescale__sample, .docs-vtype__sample, .docs-vfloor__sample, .docs-skip, [data-kind="dont"] *, :is(.docs-prose, .docs-pair, .docs-agents, .docs-table, .docs-changes, .docs-example__desc, .docs-props, .docs-rule) code',
+  ignore: '.docs-thumb, .docs-marquee, .docs-tile__art, .docs-swatch__chip, .docs-sr, .docs-typescale__sample, .docs-vtype__sample, .docs-vfloor__sample, .docs-skip, [data-kind="dont"] *, :is(.docs-prose, .docs-pair, .docs-agents, .docs-table, .docs-changes, .docs-example__desc, .docs-props, .docs-rule) code',
   scroller: 'html',
   axe: false,
   skip: ['axe', 'sideways-pan', 'covered-target', 'layout-shift', 'autofocus', 'nav-on-focus', 'ds-page-margin', 'ds-desktop-block', 'cls'],
@@ -344,7 +344,7 @@ try {
         const p = await context.newPage();
         await p.goto(urlOf(''), { waitUntil: 'networkidle' });
         // The home page's brand switch (visible at every width) applies and stores the brand's presets
-        await p.click(`.docs-hero__brand [data-brand-id="${v.brand}"]`);
+        await p.click(`.docs-brandcard[data-brand-card="${v.brand}"]`);
         await p.close();
       }
       for (const slug of v.slugs) {

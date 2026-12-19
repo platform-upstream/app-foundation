@@ -84,8 +84,8 @@
       "height": 1688,
       "cssWidth": 390,
       "cssHeight": 844,
-      "avif": 15854,
-      "webp": 28500
+      "avif": 15750,
+      "webp": 28326
     },
     {
       "template": "form",
@@ -96,8 +96,8 @@
       "height": 1688,
       "cssWidth": 390,
       "cssHeight": 844,
-      "avif": 15769,
-      "webp": 27682
+      "avif": 15693,
+      "webp": 27476
     },
     {
       "template": "form",
@@ -108,8 +108,8 @@
       "height": 1200,
       "cssWidth": 1440,
       "cssHeight": 900,
-      "avif": 19753,
-      "webp": 31280
+      "avif": 19719,
+      "webp": 31192
     },
     {
       "template": "form",
@@ -120,8 +120,8 @@
       "height": 1200,
       "cssWidth": 1440,
       "cssHeight": 900,
-      "avif": 20325,
-      "webp": 30298
+      "avif": 20279,
+      "webp": 30192
     },
     {
       "template": "list-detail",

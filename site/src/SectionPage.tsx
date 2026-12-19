@@ -2,11 +2,12 @@
 // previews of components, patterns and templates are their first example, rendered to HTML by
 // the prerender (no script, no example code here); foundations and the rest get a small drawing
 // built from the tokens. Components can be filtered by name and jumped to by group.
-import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Icon, IconChip, Search } from '@ds/Design';
 import { GROUP_ICON, groupId, nav, SECTION_INFO, type NavPage } from './data';
 import { Link, useRouter } from './router';
 import { SectionChip } from './sections';
+import { useThumbFit } from './thumbfit';
 
 const PAGE_ICON: Record<string, string> = {
   'getting-started/apps': 'rocket', 'getting-started/agents': 'cpu', 'getting-started/changelog': 'clock', 'getting-started/contributing': 'users',
@@ -65,8 +66,10 @@ export function SectionPage({ id }: { id: string }) {
   const shown = useMemo(() => (q ? pages.filter((p) => [p.title, p.summary, p.group ?? '', ...p.components].join(' ').toLowerCase().includes(q)) : pages), [pages, q]);
   const groups = id === 'components' ? nav.groups.filter((g) => shown.some((p) => p.group === g)) : [null];
   const filterable = id === 'components' || id === 'patterns';
+  const root = useRef<HTMLDivElement>(null);
+  useThumbFit(root, `${id} ${shown.length}`);
   return (
-    <div className="docs-section" data-section={id}>
+    <div className="docs-section" data-section={id} ref={root}>
       <header className="docs-section__head">
         <nav className="docs-crumbs" aria-label="Breadcrumb"><ol><li><Link to="">Overview</Link></li><li aria-current="page">{title}</li></ol></nav>
         <div className="docs-section__title">

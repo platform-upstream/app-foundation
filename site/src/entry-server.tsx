@@ -14,7 +14,7 @@ export { allSlugs, sectionSlugs };
 // A page's preview for the overviews: its first example rendered to HTML once (ids prefixed, so
 // many previews on one page never share an id or a radio group's name)
 const THUMB_SECTIONS = ['components', 'patterns', 'templates'];
-const HOME_THUMBS = ['components/button', 'components/segment', 'components/switch-button', 'components/status', 'components/chips', 'components/field'];
+const HOME_THUMBS = ['components/button', 'components/segment', 'components/switch-button', 'components/amount', 'components/chips', 'components/banner', 'components/charts', 'components/choice-cards', 'components/stepper', 'components/slider', 'components/status', 'components/stat-band', 'components/list', 'components/icon-chip', 'components/tabs', 'components/date-picker', 'patterns/lists'];
 export async function prepare(): Promise<Record<string, Record<string, string>>> {
   const out: Record<string, Record<string, string>> = { home: {} };
   for (const p of nav.pages) {

@@ -6,6 +6,9 @@
 //
 //   pnpm build && node scripts/screens.mjs        (needs Playwright's Chromium and libvips' `vips`)
 //
+// The other brands get the phone screens too (AVIF only, `<id>-phone-<brand>-<theme>.avif`): the
+// landing page's phone follows the brand switch.
+//
 // Re-run after a change to the templates or the shell and commit public/screens and screens.json.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -30,16 +33,27 @@ const templates = readdirSync(join(site, 'content', 'examples', 'templates')).fi
 });
 
 const { chromium } = await import('playwright');
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--lang=de-CH'], env: { ...process.env, LANG: 'de_CH.UTF-8', LANGUAGE: 'de_CH' } });
 const server = await startServer({ port: 0, base });
 const origin = `http://127.0.0.1:${server.address().port}${base}`;
 const tmp = mkdtempSync(join(tmpdir(), 'screens-'));
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
-async function open(width, height, mobile, theme, deviceScaleFactor) {
-  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor, isMobile: mobile, hasTouch: mobile, reducedMotion: 'reduce', colorScheme: theme });
-  await ctx.addInitScript(([t]) => { localStorage.setItem('docs.theme', t); localStorage.setItem('docs.brand', 'finance'); }, [theme]);
+const BRANDS = ['paper', 'omni', 'acme'];
+
+async function open(width, height, mobile, theme, deviceScaleFactor, brand = 'finance') {
+  // de-CH: native date and number inputs show the format the examples are written for
+  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor, isMobile: mobile, hasTouch: mobile, reducedMotion: 'reduce', colorScheme: theme, locale: 'de-CH' });
+  await ctx.addInitScript(([t]) => { localStorage.setItem('docs.theme', t); if (!localStorage.getItem('docs.brand')) localStorage.setItem('docs.brand', 'finance'); }, [theme]);
+  if (brand !== 'finance') {
+    // The brand switch on the home page applies and stores the brand with its presets
+    const page = await ctx.newPage();
+    await page.goto(origin, { waitUntil: 'networkidle' });
+    await page.click(`[data-brand-card="${brand}"]`);
+    await page.waitForTimeout(800);
+    await page.close();
+  }
   return ctx;
 }
 
@@ -65,6 +79,22 @@ for (const t of templates) for (const [device, d] of Object.entries(DEVICES)) fo
   execFileSync('vips', ['copy', scaled, join(out, `${name}.webp[Q=82,effort=6]`)]);
   shots.push({ template: t.id, title: t.title, device, theme, width: w, height: h, cssWidth: d.width, cssHeight: d.height,
     avif: statSync(join(out, `${name}.avif`)).size, webp: statSync(join(out, `${name}.webp`)).size });
+  console.log(`screens: ${name}`);
+}
+
+// The phone screens in the other brands (the landing page's phone)
+for (const t of templates) for (const brand of BRANDS) for (const theme of THEMES) {
+  const d = DEVICES.phone;
+  const ctx = await open(d.width, d.height, d.mobile, theme, 2, brand);
+  const page = await ctx.newPage();
+  await settle(page, `${origin}frame/?ex=${encodeURIComponent(`templates/${t.id}`)}`);
+  const png = join(tmp, `${t.id}-phone-${brand}-${theme}.png`);
+  await page.screenshot({ path: png });
+  await ctx.close();
+  const name = `${t.id}-phone-${brand}-${theme}`;
+  const scaled = join(tmp, `${name}-s.png`);
+  execFileSync('vips', ['thumbnail', png, scaled, String(STORE_W.phone), '--height', String(Math.round((d.height / d.width) * STORE_W.phone)), '--size', 'down']);
+  execFileSync('vips', ['copy', scaled, join(out, `${name}.avif[Q=55,effort=6]`)]);
   console.log(`screens: ${name}`);
 }
 

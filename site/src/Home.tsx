@@ -1,55 +1,127 @@
-// The overview: what the system is, a live screen built from its components (it follows the
-// brand and theme switch), the numbers, and the ways in for people and for agents.
-import { useState, type ReactNode } from 'react';
-import { Amount, Button, Group, Icon, IconChip, Progress, Row, SectionHead, Segment, Status, SwitchButton } from '@ds/Design';
-import { meta, nav, SECTION_INFO } from './data';
-import { SectionChip, sectionHref } from './sections';
-import { FoundationArt } from './SectionPage';
-import { BrandSwitch } from './BrandSwitch';
-import { useSharedPrefs } from './prefs';
+// The landing page: a hero with a phone that runs through real screens (the template captures,
+// in the site's brand and theme) and live components floating around it, the brands, the
+// numbers, the components running past as live previews, the sections as tiles, the agent side
+// as an editor, the icons as a wall. Motion: CSS only (scroll-driven where the browser has it),
+// none with reduced motion, and one button stops it; every moving part is transformed, nothing
+// shifts the layout. The home page has no sidebar: the menu button opens the pages.
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Amount, Icon, IconButton, Progress, Segment, Status, SwitchButton } from '@ds/Design';
+import { BASE, meta, nav, SECTION_INFO } from './data';
 import { Link, useRouter } from './router';
 import { copyText } from './copy';
+import { SectionChip, sectionHref } from './sections';
+import { FoundationArt } from './SectionPage';
+import { BRANDS, useSharedPrefs, type BrandId } from './prefs';
+import { pointOf, revealChange } from './reveal';
+import { useThumbFit } from './thumbfit';
 
+const SCREENS = ['overview', 'list', 'form', 'settings', 'first-start'] as const;
+const INSTALL = 'go tool frontend-registry install -target . -modules design';
+/** Icons for the wall: the ones an app's content needs first, then the rest. */
+const ICON_FIRST = ['wallet', 'landmark', 'piggy', 'card', 'receipt', 'cart', 'basket', 'tag', 'ticket', 'euro', 'chart', 'trending', 'calendar', 'clock', 'house', 'building', 'users', 'heart', 'gift', 'utensils', 'plane', 'bike', 'mapPin', 'flame'];
 
+/**
+ * A captured screen in the site's brand and theme. Both themes are in the page (CSS shows the one
+ * that fits); the brand comes from the stored choice after hydration (Finance in the HTML), as
+ * AVIF only, with Finance's WebP as the fallback.
+ */
+function Shot({ name, kind, brand, eager }: { name: string; kind: 'phone' | 'desktop'; brand?: BrandId; eager?: boolean }) {
+  const own = kind === 'phone' && brand && brand !== 'finance';
+  const img = (theme: 'light' | 'dark') => (
+    <picture className="docs-shot" data-theme-img={theme}>
+      <source type="image/avif" srcSet={`${BASE}screens/${name}-${kind}${own ? `-${brand}` : ''}-${theme}.avif`} />
+      <img src={`${BASE}screens/${name}-${kind}-${theme}.webp`} alt="" width={kind === 'phone' ? 390 : 960} height={kind === 'phone' ? 844 : 600} loading={eager ? 'eager' : 'lazy'} decoding="async" draggable={false} />
+    </picture>
+  );
+  return <>{img('light')}{img('dark')}</>;
+}
 
-function Showcase() {
+/** The stored brand, read after hydration so the server's HTML (Finance) matches the first render. */
+function useBrandAfterMount(): BrandId {
+  const { brand } = useSharedPrefs();
+  const [shown, setShown] = useState<BrandId>('finance');
+  useEffect(() => setShown(brand), [brand]);
+  return shown;
+}
+
+/** The hero's phone: five screens in turn, each new one slides in over the last. */
+function Phone() {
+  const brand = useBrandAfterMount();
+  return (
+    <div className="docs-phone" aria-hidden="true">
+      <div className="docs-phone__screen">
+        <span className="docs-phone__status"><span>9:41</span><span className="docs-phone__bars" /></span>
+        {SCREENS.map((s, i) => <div key={s} className="docs-phone__slide" style={{ '--i': i } as CSSProperties}><Shot name={s} kind="phone" brand={brand} eager={i === 0} /></div>)}
+      </div>
+      <div className="docs-phone__island" />
+    </div>
+  );
+}
+
+/** Live components around the phone: they follow the brand and the theme, and they work. */
+function Floats() {
   const [range, setRange] = useState<'woche' | 'monat' | 'jahr'>('monat');
   const [remind, setRemind] = useState(true);
   return (
-    <div className="docs-showcase" aria-label="Example screen built from the components">
-      <div className="docs-showcase__screen" lang="de">
-        <SectionHead title="Übersicht" large status={<Status tone="positive" pill>Aktuell</Status>} />
+    <div className="docs-floats" lang="de">
+      <div className="docs-float docs-float--amount" style={{ '--d': '0s' } as CSSProperties}>
+        <span className="docs-float__label">Budget Dezember</span>
+        <Amount value={1284.5} unit="CHF" hero decimals={2} />
+        <Progress value={0.64} label="Budget verbraucht" text="64 % verbraucht" />
+      </div>
+      <div className="docs-float docs-float--segment" style={{ '--d': '-1.4s' } as CSSProperties}>
         <Segment label="Zeitraum" value={range} onChange={setRange} options={[{ value: 'woche', label: 'Woche' }, { value: 'monat', label: 'Monat' }, { value: 'jahr', label: 'Jahr' }]} />
-        <div className="docs-showcase__figure">
-          <span className="docs-showcase__label">Budget Dezember</span>
-          <Amount value={1284.5} unit="CHF" hero decimals={2} />
-          <Progress value={0.64} label="Budget verbraucht" text="64 % verbraucht" />
-        </div>
-        <Group>
-          <Row lead={<IconChip icon="cart" />} title="Einkauf" subtitle="3 Positionen" value={<Amount value={-86.4} unit="CHF" decimals={2} />} />
-          <Row lead={<IconChip icon="utensils" />} title="Restaurant" subtitle="Gestern" value={<Amount value={-42} unit="CHF" decimals={2} />} />
-          <Row lead={<IconChip icon="wallet" />} title="Gutschrift" subtitle="Montag" value={<Amount value={250} unit="CHF" decimals={2} tone="auto" signed />} />
-        </Group>
-        <div className="docs-showcase__actions">
-          <SwitchButton checked={remind} onChange={setRemind} icon="bell" size="small">Erinnern</SwitchButton>
-          <Button variant="primary" icon="plus">Erfassen</Button>
-        </div>
+      </div>
+      <div className="docs-float docs-float--toast" style={{ '--d': '-2.6s' } as CSSProperties}>
+        <span className="docs-float__check" aria-hidden="true"><Icon name="check" /></span>Gespeichert
+      </div>
+      <div className="docs-float docs-float--switch" style={{ '--d': '-0.7s' } as CSSProperties}>
+        <SwitchButton checked={remind} onChange={setRemind} icon="bell">Erinnern</SwitchButton>
+      </div>
+      <div className="docs-float docs-float--status" style={{ '--d': '-3.3s' } as CSSProperties}>
+        <Status tone="positive" pill>Bezahlt</Status>
       </div>
     </div>
   );
 }
 
-/** A section's tile on the home page: chip, title, count, one line and a drawing or previews. */
-function Tile({ id, art, wide }: { id: string; art: ReactNode; wide?: boolean }) {
+/** A number that counts up once it scrolls into view (only if it starts out of view). */
+function Count({ to }: { to: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [n, setN] = useState(to);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches || typeof IntersectionObserver === 'undefined') return;
+    if (el.getBoundingClientRect().top < innerHeight) return;
+    setN(0);
+    let raf = 0;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e?.isIntersecting) return;
+      io.disconnect();
+      const t0 = performance.now();
+      const step = (t: number) => {
+        const p = Math.min(1, (t - t0) / 900);
+        setN(Math.round(to * (1 - (1 - p) ** 3)));
+        if (p < 1) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    }, { threshold: 0.9 });
+    io.observe(el);
+    return () => { io.disconnect(); cancelAnimationFrame(raf); };
+  }, [to]);
+  return <span ref={ref} className="docs-count" style={{ '--w': `${String(to).length}ch` } as CSSProperties}>{n}</span>;
+}
+
+/** A section tile of the bento: a picture, the chip, the title, one line. */
+function Tile({ id, art, size }: { id: string; art: ReactNode; size?: 'wide' | 'tall' }) {
   const s = nav.sections.find((x) => x.id === id);
-  const count = nav.pages.filter((p) => p.section === id).length;
-  if (!s || !count) return null;
+  if (!s) return null;
   return (
-    <li className="docs-tile" data-wide={wide ? '' : undefined} data-section={id}>
+    <li className="docs-tile docs-reveal" data-size={size} data-section={id}>
       <Link to={sectionHref(id)} className="docs-tile__link">
         <span className="docs-tile__art" aria-hidden="true">{art}</span>
         <span className="docs-tile__body">
-          <span className="docs-tile__head"><SectionChip id={id} /><span className="docs-tile__title">{s.title}</span><span className="docs-tile__count">{count}</span></span>
+          <span className="docs-tile__head"><SectionChip id={id} /><span className="docs-tile__title">{s.title}</span><Icon name="arrowRight" className="docs-tile__go" /></span>
           <span className="docs-tile__text">{SECTION_INFO[id]?.blurb}</span>
         </span>
       </Link>
@@ -57,82 +129,178 @@ function Tile({ id, art, wide }: { id: string; art: ReactNode; wide?: boolean })
   );
 }
 
+/** A command on one line with a button that copies it. */
+function Command({ text, label }: { text: string; label: string }) {
+  return (
+    <div className="docs-cmd">
+      <code><span aria-hidden="true">$ </span>{text}</code>
+      <IconButton icon="copy" label={label} onClick={() => void copyText(text, 'Command')} />
+    </div>
+  );
+}
+
+const AGENT_LINES: { kind: 'cmd' | 'out' | 'ok' | 'warn'; text: string }[] = [
+  { kind: 'cmd', text: 'design-mcp' },
+  { kind: 'out', text: 'search_components "betrag eingeben"' },
+  { kind: 'ok', text: 'AmountField · NumberField · Amount' },
+  { kind: 'out', text: 'check_snippet <input type="number" />' },
+  { kind: 'warn', text: 'design/no-number-input: use AmountField or NumberField' },
+  { kind: 'out', text: 'check_snippet <AmountField label="Betrag" … />' },
+  { kind: 'ok', text: 'no findings' },
+];
+
 export function Home() {
   const { loaded } = useRouter();
   const { brand, setBrand } = useSharedPrefs();
-  const icons = (loaded.icons ?? []).slice(0, 24);
-  const thumbs = loaded.thumbs ?? {};
-  const live = Object.entries(thumbs).slice(0, 6);
+  const pick = (b: BrandId, at: { clientX: number; clientY: number } | null) => revealChange(at, () => setBrand(b));
+  const [paused, setPaused] = useState(false);
+  const icons = loaded.icons ?? [];
+  const wall = [...ICON_FIRST.map((n) => icons.find((i) => i.name === n)).filter((i) => !!i), ...icons.filter((i) => !ICON_FIRST.includes(i.name))].slice(0, 48);
+  const thumbs = Object.entries(loaded.thumbs ?? {}).filter(([slug]) => slug.startsWith('components/'));
+  const patternThumb = loaded.thumbs?.['patterns/lists'];
+  const half = Math.ceil(thumbs.length / 2);
+  const rows = [thumbs.slice(0, half), thumbs.slice(half)];
+  const titleOf = (slug: string) => nav.pages.find((p) => p.slug === slug)?.title ?? slug;
+  const count = (section: string) => nav.pages.filter((p) => p.section === section).length;
+  const root = useRef<HTMLDivElement>(null);
+  useThumbFit(root, thumbs.length);
   return (
-    <div className="docs-home">
-      <section className="docs-hero">
+    <div className="docs-home" ref={root} data-paused={paused ? '' : undefined}>
+      <section className="docs-hero" aria-labelledby="home-title">
+        <div className="docs-hero__bg" aria-hidden="true"><div className="docs-hero__glow" /></div>
         <div className="docs-hero__text">
-          <Link to="getting-started/changelog/" className="docs-hero__badge"><span className="docs-hero__badge-tag">{meta.version.release}</span>What changed<Icon name="arrowRight" /></Link>
-          <h1 tabIndex={-1}>One design system for small, mobile‑first apps</h1>
-          <p className="docs-lead">Components, tokens and rules that every app installs. Each app keeps its brand; shapes, spacing, motion and behaviour stay the same.</p>
+          <Link to="getting-started/changelog/" className="docs-hero__badge"><span className="docs-hero__badge-tag">{meta.version.release}</span>What’s new<Icon name="arrowRight" /></Link>
+          <h1 id="home-title" tabIndex={-1}>One design language. <span className="docs-hero__accent">Every app its own.</span></h1>
+          <p className="docs-lead">{count('components')} React components, {meta.tokens} tokens and the rules for small, German‑language apps on the phone. Each app keeps its brand.</p>
           <div className="docs-hero__actions">
-            <Link to="components/" className="ds-btn ds-btn--primary"><Icon name="grid" />Browse components</Link>
-            <Link to="getting-started/apps/" className="ds-btn ds-btn--secondary"><Icon name="rocket" />Get started</Link>
-          </div>
-          <div className="docs-hero__brand">
-            <span className="docs-hero__brand-label">Try a brand</span>
-            <BrandSwitch brand={brand} onChange={setBrand} large />
+            <Link to="components/" className="ds-btn ds-btn--primary docs-hero__cta"><Icon name="grid" /><span><span className="docs-hero__more">Browse </span>components</span></Link>
+            <Link to="getting-started/apps/" className="ds-btn ds-btn--secondary docs-hero__cta"><Icon name="rocket" />Get started</Link>
           </div>
         </div>
-        <Showcase />
+        <div className="docs-hero__stage">
+          <Phone />
+          <Floats />
+          <button type="button" className="docs-pause" aria-pressed={paused} onClick={() => setPaused((p) => !p)}>
+            {paused ? <svg className="ds-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg> : <Icon name="pause" />}<span className="docs-sr">{paused ? 'Play the animations' : 'Pause the animations'}</span>
+          </button>
+        </div>
       </section>
 
-      <dl className="docs-stats-band">
-        <div><dt>Components</dt><dd>{meta.components}</dd></div>
-        <div><dt>Tokens</dt><dd>{meta.tokens}</dd></div>
-        <div><dt>Icons</dt><dd>{meta.icons}</dd></div>
-        <div><dt>Rules</dt><dd>{meta.rules}</dd></div>
-        <div><dt>Lint checks</dt><dd>{meta.lint}</dd></div>
-      </dl>
+      <section className="docs-brandband" aria-labelledby="brands-title">
+        <h2 id="brands-title" className="docs-brandband__label">Try a brand. The whole site follows.</h2>
+        <div className="docs-brandband__list" role="radiogroup" aria-labelledby="brands-title">
+          {BRANDS.map((b) => (
+            <button key={b.id} type="button" role="radio" aria-checked={brand === b.id} className="docs-brandcard" data-brand-card={b.id} style={{ '--swatch': b.core, '--swatch-end': b.end } as CSSProperties} onClick={(e) => pick(b.id, pointOf(e))}>
+              <span className="docs-brandcard__swatch" aria-hidden="true"><span className="docs-brandcard__check"><Icon name="check" /></span></span>
+              <span className="docs-brandcard__name">{b.label}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="docs-numbers docs-reveal" aria-label="The system in numbers">
+        <ul>
+          <li><Link to="components/"><span className="docs-numbers__n"><Count to={count('components')} /></span><span className="docs-numbers__l">components</span></Link></li>
+          <li><Link to="foundations/tokens/"><span className="docs-numbers__n"><Count to={meta.tokens} /></span><span className="docs-numbers__l">tokens</span></Link></li>
+          <li><Link to="foundations/icons/"><span className="docs-numbers__n"><Count to={meta.icons} /></span><span className="docs-numbers__l">icons</span></Link></li>
+          <li><Link to="getting-started/agents/"><span className="docs-numbers__n"><Count to={meta.rules} /></span><span className="docs-numbers__l">usage rules</span></Link></li>
+        </ul>
+      </section>
+
+      {thumbs.length > 0 && (
+        <section className="docs-marquee-sec" aria-labelledby="live-title">
+          <div className="docs-home__head docs-reveal">
+            <h2 id="live-title" className="docs-home__h2">Rendered live, in your brand.</h2>
+            <p className="docs-home__sub">Real React on the tokens. Pick another brand above and every preview follows.</p>
+          </div>
+          <div className="docs-marquee">
+            {rows.map((row, r) => (
+              <div key={r} className="docs-marquee__row" data-dir={r ? 'rev' : 'fwd'} style={{ '--n': row.length } as CSSProperties}>
+                <ul className="docs-marquee__track" aria-label={r ? 'More components' : 'Components'}>
+                  {[...row, ...row].map(([slug, html], i) => (
+                    <li key={`${slug}-${i}`} aria-hidden={i >= row.length ? true : undefined} data-copy={i >= row.length ? '' : undefined}>
+                      <Link to={`${slug}/`} className="docs-mcard" tabIndex={i >= row.length ? -1 : undefined}>
+                        <span className="docs-mcard__stage"><span className="docs-thumb" aria-hidden="true" inert dangerouslySetInnerHTML={{ __html: html }} /></span>
+                        <span className="docs-mcard__name">{titleOf(slug)}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <div className="docs-home__more"><Link to="components/" className="docs-more">All {count('components')} components<Icon name="arrowRight" /></Link></div>
+        </section>
+      )}
 
       <section className="docs-explore" aria-labelledby="sections-title">
-        <h2 id="sections-title" className="docs-home__h2">Explore</h2>
+        <div className="docs-home__head docs-reveal">
+          <h2 id="sections-title" className="docs-home__h2">From the first token to whole screens.</h2>
+          <p className="docs-home__sub">{count('templates')} templates to copy, at phone and desktop width, built from the same parts.</p>
+        </div>
         <ul className="docs-tiles">
-          <Tile id="components" wide art={<span className="docs-tile__thumbs">{live.map(([slug, html]) => <span key={slug} className="docs-thumb docs-thumb--mini" inert dangerouslySetInnerHTML={{ __html: html }} />)}</span>} />
-          <Tile id="foundations" art={<span className="docs-tile__arts"><FoundationArt slug="foundations/colour" /><FoundationArt slug="foundations/typography" /></span>} />
-          <Tile id="patterns" art={<FoundationArt slug="foundations/layout" />} />
-          <Tile id="templates" art={<span className="docs-tile__phones"><span /><span /></span>} />
-          <Tile id="getting-started" art={<FoundationArt slug="foundations/tokens" />} />
+          <Tile id="templates" size="wide" art={<span className="docs-tile__screens"><span className="docs-tile__desk"><Shot name="overview" kind="desktop" /></span><span className="docs-tile__mini"><Shot name="list" kind="phone" /></span></span>} />
+          <Tile id="foundations" size="tall" art={<span className="docs-tile__arts"><FoundationArt slug="foundations/colour" /><FoundationArt slug="foundations/typography" /><FoundationArt slug="foundations/shape" /><FoundationArt slug="foundations/motion" /></span>} />
+          <Tile id="patterns" art={patternThumb ? <span className="docs-tile__thumb"><span className="docs-thumb" aria-hidden="true" inert dangerouslySetInnerHTML={{ __html: patternThumb }} /></span> : <FoundationArt slug="foundations/layout" />} />
+          <Tile id="getting-started" art={<span className="docs-tile__term"><span><b>$</b> go tool frontend-registry install</span><span className="docs-tile__arg">-target . -modules design</span><span><b>$</b> go tool frontend-registry check</span><span className="docs-tile__arg">-target . -modules design</span></span>} />
+          <Tile id="components" art={<FoundationArt slug="foundations/tokens" />} />
           <Tile id="content" art={<FoundationArt slug="content/language" />} />
-          <Tile id="accessibility" art={<span className="docs-art docs-art--a11y"><span>Aa</span><span>4.5:1</span></span>} />
+          <Tile id="accessibility" art={<span className="docs-art docs-art--a11y"><span>Aa</span><span>4.5:1</span><span className="docs-art__target">44</span></span>} />
         </ul>
       </section>
 
-      <section className="docs-agents" aria-labelledby="agents-title">
-        <div>
-          <h2 id="agents-title" className="docs-home__h2">Built for agents too</h2>
-          <p>Coding agents read the same source as people: a rules file in every app, Markdown for every page, JSON for components, tokens and icons, an MCP server and lint rules.</p>
+      <section className="docs-agentsx" aria-labelledby="agents-title">
+        <div className="docs-agentsx__text docs-reveal">
+          <h2 id="agents-title" className="docs-home__h2">Your agent reads the same rules.</h2>
+          <p className="docs-home__sub">Every page is Markdown. Components, tokens and icons are JSON. An MCP server finds the right part and checks the code against the rules.</p>
+          <ul className="docs-agentsx__links">
+            <li><a href={`${BASE}llms.txt`}><Icon name="file" />llms.txt</a></li>
+            <li><a href={`${BASE}components.json`}><Icon name="grid" />components.json</a></li>
+            <li><a href={`${BASE}tokens.json`}><Icon name="sliders" />tokens.json</a></li>
+            <li><Link to="getting-started/agents/"><Icon name="cpu" />MCP server</Link></li>
+          </ul>
         </div>
-        <ul className="docs-agents__links">
-          <li><a href={`${meta.siteUrl}/llms.txt`}><Icon name="file" />llms.txt</a></li>
-          <li><a href={`${meta.siteUrl}/llms-full.txt`}><Icon name="book" />llms-full.txt</a></li>
-          <li><a href={`${meta.siteUrl}/components.json`}><Icon name="grid" />components.json</a></li>
-          <li><a href={`${meta.siteUrl}/tokens.json`}><Icon name="sliders" />tokens.json</a></li>
-          <li><a href={`${meta.siteUrl}/icons.json`}><Icon name="tag" />icons.json</a></li>
-          <li><Link to="getting-started/agents/"><Icon name="cpu" />MCP server and lint</Link></li>
-        </ul>
+        <figure className="docs-editor docs-reveal">
+          <div className="docs-editor__bar" aria-hidden="true"><span /><span /><span /><span className="docs-editor__title">agent · design-mcp</span></div>
+          <ol className="docs-editor__lines" aria-label="An agent using the MCP server">
+            {AGENT_LINES.map((l, i) => (
+              <li key={i} data-kind={l.kind} style={{ '--i': i } as CSSProperties}>
+                <span className="docs-editor__prompt" aria-hidden="true">{l.kind === 'cmd' ? '$' : l.kind === 'out' ? '›' : l.kind === 'warn' ? '!' : '✓'}</span>
+                <span className="docs-editor__text">{l.text}</span>
+              </li>
+            ))}
+          </ol>
+        </figure>
       </section>
 
       {icons.length > 0 && (
-        <section className="docs-icon-strip" aria-labelledby="icons-title">
-          <h2 id="icons-title" className="docs-home__h2">{meta.icons} icons, searchable in German and English</h2>
-          <ul>
-            {icons.map((i) => (
-              <li key={i.name}>
+        <section className="docs-iconwall" aria-labelledby="icons-title">
+          <div className="docs-home__head docs-reveal">
+            <h2 id="icons-title" className="docs-home__h2">Icons with German and English names.</h2>
+            <p className="docs-home__sub">{meta.icons} glyphs on one grid. Tap one to copy its name.</p>
+          </div>
+          <ul className="docs-iconwall__grid">
+            {wall.map((i, k) => (
+              <li key={i.name} style={{ '--k': k } as CSSProperties}>
                 <button type="button" title={i.name} onClick={() => void copyText(i.name, `Icon name "${i.name}"`)}>
                   <Icon name={i.name} /><span className="docs-sr">Copy {i.name}</span>
                 </button>
               </li>
             ))}
           </ul>
-          <Link to="foundations/icons/" className="docs-more">All icons<Icon name="arrowRight" /></Link>
+          <div className="docs-home__more"><Link to="foundations/icons/" className="docs-more">All {meta.icons} icons<Icon name="arrowRight" /></Link></div>
         </section>
       )}
+
+      <section className="docs-final docs-reveal" aria-labelledby="final-title">
+        <h2 id="final-title">Start with one screen.</h2>
+        <p className="docs-home__sub">Install the module, pick a template, keep your brand.</p>
+        <Command text={INSTALL} label="Copy the install command" />
+        <div className="docs-hero__actions">
+          <Link to="templates/" className="ds-btn ds-btn--primary docs-hero__cta"><Icon name="tv" />See the templates</Link>
+          <Link to="getting-started/apps/" className="ds-btn ds-btn--secondary docs-hero__cta"><Icon name="file" />Read the setup</Link>
+        </div>
+      </section>
     </div>
   );
 }

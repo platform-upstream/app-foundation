@@ -9,6 +9,7 @@ import { GROUP_ICON, meta, nav } from './data';
 import { Link, useRouter } from './router';
 import { PrefsContext, usePrefs, type BrandId, type Theme } from './prefs';
 import { BrandSwitch } from './BrandSwitch';
+import { pointOf, revealChange } from './reveal';
 import { rememberVisit, SearchSheet } from './Search';
 import { DocPage, NotFound } from './DocPage';
 import { Home } from './Home';
@@ -93,7 +94,7 @@ function SideNav({ current }: { current: string }) {
 function ThemeToggle({ theme, onChange }: { theme: Theme; onChange: (t: Theme) => void }) {
   const dark = theme === 'dark';
   return (
-    <button type="button" className="docs-theme" aria-label={dark ? 'Light mode' : 'Dark mode'} title={dark ? 'Light mode' : 'Dark mode'} onClick={() => onChange(dark ? 'light' : 'dark')}>
+    <button type="button" className="docs-theme" aria-label={dark ? 'Light mode' : 'Dark mode'} title={dark ? 'Light mode' : 'Dark mode'} onClick={(e) => revealChange(pointOf(e), () => onChange(dark ? 'light' : 'dark'))}>
       <svg viewBox="0 0 24 24" aria-hidden="true" className="docs-theme__glyph">
         <mask id="docs-theme-mask"><rect width="24" height="24" fill="#fff" /><circle className="docs-theme__bite" cx="25" cy="3" r="8" fill="#000" /></mask>
         <circle className="docs-theme__core" cx="12" cy="12" r="5" mask="url(#docs-theme-mask)" fill="currentColor" />
@@ -116,7 +117,7 @@ export const GithubMark = () => (
 );
 
 /** The phone's menu: search, the sections as chips, the chosen section's pages, the look. */
-function MenuSheet({ open, onClose, current, onSearch, brand, setBrand, theme, setTheme }: { open: boolean; onClose: () => void; current: string; onSearch: (q?: string) => void; brand: BrandId; setBrand: (b: BrandId) => void; theme: Theme; setTheme: (t: Theme) => void }) {
+function MenuSheet({ open, onClose, current, onSearch, brand, setBrand, theme, setTheme }: { open: boolean; onClose: () => void; current: string; onSearch: (q?: string) => void; brand: BrandId; setBrand: (b: BrandId, at?: { clientX: number; clientY: number } | null) => void; theme: Theme; setTheme: (t: Theme) => void }) {
   const here = sectionOf(current);
   const sections = (nav.nav as NavSection[]).filter((s) => s.pages.length);
   const [shown, setShown] = useState(here ?? 'getting-started');
@@ -186,7 +187,8 @@ function MenuSheet({ open, onClose, current, onSearch, brand, setBrand, theme, s
 export function App() {
   const { route, loaded, pending } = useRouter();
   const prefs = usePrefs();
-  const { brand, theme, setBrand, setTheme } = prefs;
+  const { brand, theme, setTheme } = prefs;
+  const setBrand = (b: BrandId, at?: { clientX: number; clientY: number } | null) => revealChange(at ?? null, () => prefs.setBrand(b));
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -233,7 +235,7 @@ export function App() {
 
   return (
     <PrefsContext.Provider value={prefs}>
-    <div className="docs" data-pending={pending ? '' : undefined}>
+    <div className="docs" data-pending={pending ? '' : undefined} data-home={route.slug === '' ? '' : undefined}>
       <a className="docs-skip" href="#main">Skip to content</a>
       <header className="docs-header">
         <div className="docs-header__start">
