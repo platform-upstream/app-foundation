@@ -151,6 +151,23 @@ export default function Example() {
 - Name the object when the region has several: "Rechnung löschen" rather than "Löschen".
 - Keep it under three words where possible; never wrap a button label to two lines on a phone.
 
+## Anatomy and tokens
+
+Marked on the example Sizes, icon and busy. Values light / dark.
+
+| # | Part | Element | Tokens it reads |
+|---|---|---|---|
+| 1 | Container: The box: height from the control scale, the radius, the variant's fill and border | `.ds-btn` | `gap`: `--ds-space-8`, `min-height`: `--ds-button-height`, `padding`: `--ds-space-6`, `padding`: `--ds-space-20`, `border-radius`: `--ds-button-radius`, `font-size`: `--ds-type-16`, `font-weight`: `--ds-weight-semibold`, `letter-spacing`: `--ds-text-tracking`, `transform`: `--ds-press-scale`, `transition`: `--ds-duration-button`, `transition`: `--ds-ease-press`, `transition`: `--ds-ease-standard` |
+| 2 | Label: The text: one verb, never cut (it wraps at most to two lines) | `.ds-btn__label` | – |
+| 3 | Icon: Optional, before the label, 20 px in the label's colour | `.ds-i` | `width`: `--ds-icon`, `height`: `--ds-icon`, `stroke-width`: `--ds-icon-stroke` |
+
+Component tokens:
+
+- `--ds-button-height` = `50px`
+- `--ds-button-height-compact` = `44px`
+- `--ds-button-height-small` = `36px`
+- `--ds-button-radius` = `8px`
+
 ## Props
 
 ### Button

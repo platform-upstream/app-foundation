@@ -8,6 +8,7 @@ import type { TokenData, TokenEntry } from './data';
 import { useRouter } from './router';
 import { copyText } from './copy';
 import { McpSetup } from './McpSetup';
+import { BrandBuilder } from './BrandBuilder';
 
 /** The brand and theme on <html> (finance/light while prerendering). */
 function useSituation() {
@@ -349,6 +350,7 @@ export function Widget({ id, arg }: { id: string; arg: string | null }) {
       case 'z-layers': return <Simple data={data} prefix="--ds-z-" />;
       case 'token-overview': return <TokenOverview data={data} />;
       case 'contrast-checks': return <ContrastChecks data={data} />;
+      case 'brand-builder': return <BrandBuilder data={data} />;
       default: return <p className="docs-muted">Unknown widget {id}.</p>;
     }
   })();

@@ -124,6 +124,20 @@ export default function Example() {
 - Placeholder: "<Things> durchsuchen" ("Aufgaben durchsuchen", "Dokumente durchsuchen").
 - `clearLabel`: "Suche leeren"; `cancelLabel`: "Abbrechen".
 
+## Anatomy and tokens
+
+Marked on the example Search with a filtered list. Values light / dark.
+
+| # | Part | Element | Tokens it reads |
+|---|---|---|---|
+| 1 | Box: The filled field with the magnifier | `.ds-search__box` | – |
+| 2 | Input: The query; the placeholder says what is searched | `.ds-search__field` | `gap`: `--ds-space-6`, `min-height`: `--ds-search-height`, `padding`: `--ds-space-0`, `padding`: `--ds-target`, `padding`: `--ds-space-12`, `z-index`: `--ds-z-behind`, `border-radius`: `--ds-radius-field`, `background`: `--ds-color-bg-fill`, `box-shadow`: `--ds-border-2`, `box-shadow`: `--ds-color-focus` |
+
+Component tokens:
+
+- `--ds-search-height` = `44px`
+- `--ds-search-field` = `36px`
+
 ## Props
 
 ### Search

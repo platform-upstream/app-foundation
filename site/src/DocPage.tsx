@@ -7,6 +7,8 @@ import { copyText } from './copy';
 import { BASE, meta, type ComponentProps, type ExampleData, type PageData, type PageStatus, type PairHalf } from './data';
 import { Link, useLinkCapture, useRouter } from './router';
 import { Widget } from './widgets';
+import { Playground } from './Playground';
+import { Anatomy } from './Anatomy';
 
 const SECTION_TITLE: Record<string, string> = { 'getting-started': 'Getting started', foundations: 'Foundations', components: 'Components', patterns: 'Patterns', templates: 'Templates', content: 'Content', accessibility: 'Accessibility' };
 
@@ -140,6 +142,7 @@ function Body({ page, importBlock }: { page: PageData; importBlock: ReactNode })
       first = false;
       parts.push(<h2 key="ex-h" id="example" className="docs-sr">Example</h2>);
       parts.push(<Example key={`e${i++}`} data={page.exampleData[id]!} Component={loaded.examples[id]} />);
+      if (page.playground && page.props[page.playground.component]) parts.push(<Playground key="playground" data={page.playground} comp={page.props[page.playground.component]!} />);
       parts.push(<Fragment key="import">{importBlock}</Fragment>);
       if (before.trim()) parts.push(<Html key={`h${i++}`} html={before} className="docs-prose" />);
       last = m.index + m[0].length;
@@ -269,6 +272,7 @@ export function DocPage() {
           </div>
         </header>
         <Body page={page} importBlock={page.importHtml && page.importCode ? <Code html={page.importHtml} code={page.importCode} label="Import" /> : null} />
+        {page.anatomy && <Anatomy data={page.anatomy} Component={loaded.examples[page.anatomy.example]} title={page.title} />}
         {page.components.length > 0 && (
           <section className="docs-props-all">
             <h2 id="props"><a className="docs-anchor" href="#props" aria-hidden="true" tabIndex={-1}>#</a>Props</h2>

@@ -32,8 +32,25 @@ function Frame({ id }: { id: string }) {
     void load().then((m) => setComponent(() => m.default));
   }, [id]);
   useEffect(() => {
-    addEventListener('storage', applyStored);
-    return () => removeEventListener('storage', applyStored);
+    // The brand builder around the frame sends its brand keys: a style on :root after the brands
+    // (unlayered, so it wins over the layer design.brand), then the presets from the new CSS
+    let brand: Record<string, string> | null = null;
+    const apply = () => {
+      if (!brand) return;
+      let style = document.getElementById('docs-live-brand');
+      if (!style) { style = document.createElement('style'); style.id = 'docs-live-brand'; document.head.append(style); }
+      style.textContent = `:root { ${Object.entries(brand).filter(([k, v]) => /^--brand-[a-z0-9-]+$/.test(k) && /^[#\w-]+$/.test(v)).map(([k, v]) => `${k}: ${v};`).join(' ')} }`;
+      applyPresets(document.documentElement, true);
+    };
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== location.origin || (e.data as { type?: string })?.type !== 'docs-brand') return;
+      brand = (e.data as { vars: Record<string, string> }).vars;
+      apply();
+    };
+    const onStorage = () => { applyStored(); apply(); };
+    addEventListener('message', onMessage);
+    addEventListener('storage', onStorage);
+    return () => { removeEventListener('message', onMessage); removeEventListener('storage', onStorage); };
   }, []);
   if (missing) return <p className="docs-frame__missing">No example {id}.</p>;
   if (!Component) return null;

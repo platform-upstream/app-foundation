@@ -167,6 +167,25 @@ export default function Example() {
 - `Initials name`: the full name; the module takes the first letters of the first and last word ("Anna Muster" → "AM").
 - `label` on a lead: the fact in words, not the picture ("geplant", not "gestrichelter Kreis").
 
+## Anatomy and tokens
+
+Marked on the example Row leads. Values light / dark.
+
+| # | Part | Element | Tokens it reads |
+|---|---|---|---|
+| 1 | Icon chip: The tinted square with a glyph; colour from the data palette | `.ds-ichip` | `width`: `--ds-ichip-size`, `height`: `--ds-ichip-size`, `border-radius`: `--ds-ichip-radius`, `background`: `--ds-ichip-bg`, `color`: `--ds-ichip-fg`, `font-size`: `--ds-ichip-size`, `font-size`: `--ds-ratio-initials`, `font-weight`: `--ds-weight-semibold`, `line-height`: `--ds-leading-none`, `letter-spacing`: `--ds-tracking-none` |
+
+Component tokens:
+
+- `--ds-ichip-size` = `28px`
+- `--ds-ichip-size-sm` = `22px`
+- `--ds-ichip-size-md` = `40px`
+- `--ds-ichip-size-lg` = `56px`
+- `--ds-ichip-radius` = `min(22%, 8px)`
+- `--ds-ichip-glyph` = `0.56`
+- `--ds-ichip-logo` = `0.64`
+- `--ds-ichip-logo-radius` = `22.5%`: a logo tile's corner: the App Store's app icon
+
 ## Props
 
 ### IconChip

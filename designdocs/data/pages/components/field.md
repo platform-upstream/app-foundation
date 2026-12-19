@@ -171,6 +171,23 @@ export default function Example() {
 - An error says what is wrong and how to fix it, without blame: "Bitte eine Mailadresse mit @ angeben."
 - Amounts show in de-CH (`1’240.50`); accept comma, point and apostrophe as the person types them.
 
+## Anatomy and tokens
+
+Marked on the example Label, help, error and end button. Values light / dark.
+
+| # | Part | Element | Tokens it reads |
+|---|---|---|---|
+| 1 | Label: Always above the field, never a placeholder instead | `.ds-field__label` | `margin`: `--ds-space-0`, `margin`: `--ds-space-6`, `font-size`: `--ds-type-14`, `font-weight`: `--ds-weight-medium`, `color`: `--ds-color-text-muted` |
+| 2 | Input: As high as a button; the border thickens on focus and turns red on error | `.ds-field__control` | – |
+| 3 | Help: One short line under the field | `.ds-field__help` | `margin`: `--ds-space-6`, `margin`: `--ds-space-0`, `font-size`: `--ds-type-14`, `color`: `--ds-color-text-muted` |
+| 4 | Error: Replaces the help: what is wrong and what to do | `.ds-field__error` | `gap`: `--ds-space-6`, `margin`: `--ds-space-6`, `margin`: `--ds-space-0`, `font-size`: `--ds-type-14`, `font-weight`: `--ds-weight-medium`, `color`: `--ds-color-text-negative` |
+| 5 | End button: Optional compact button on the field's line | `.ds-field__action` | – |
+
+Component tokens:
+
+- `--ds-field-height` = `44px`
+- `--ds-field-area` = `112px`
+
 ## Props
 
 ### Field

@@ -12,6 +12,15 @@ changed it under "Changes"; its head shows since when it exists and when it last
 Releases follow SemVer: a minor release adds and fixes without breaking, a major one breaks and
 says how to move. Apps pin a release in `go.mod` and sync with `go tool frontend-registry sync`.
 
+## v1.35.0
+
+### Docs: playground, anatomy, brand builder (design docs, MCP)
+
+- Nothing to do in the apps.
+- Component pages for the simple controls (Button, Field, Slider, Chips, Banner and others) have a playground: the props as controls, the component live, the JSX to copy.
+- Twelve component pages (Button, Field, List, Chips, Segment, Search and others) show the anatomy: numbered parts with their class and the tokens each part reads, with values. The `.md` twins and the MCP `get_page` carry the same as a table.
+- Foundations, Brands has a brand builder: pick the core colours, shape and elevation, see a template in a phone frame, check the contrast pairs, copy or download `brand.css`.
+
 ## v1.34.0
 
 ### Docs: status, changelog, agent menu (design docs, MCP)

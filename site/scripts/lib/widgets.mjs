@@ -85,6 +85,7 @@ export const WIDGETS = {
 };
 
 WIDGETS['mcp-setup'] = () => mcpMarkdown();
+WIDGETS['brand-builder'] = () => 'An interactive brand builder on the site: type the brand keys as hex, see the contrast checks above (4.5:1 for text and on-core, 3:1 for the indicator, the box 3.5 L* over the page), watch the Overview template take the brand, and export src/brand.css.';
 
 export function widgetMarkdown(id, arg, data) {
   const w = WIDGETS[id];

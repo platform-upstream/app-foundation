@@ -120,6 +120,16 @@ export default function Example() {
 - One or two short sentences, no title.
 - The action is a verb that fixes the state: "Verbinden", "Erneut versuchen", "Einrichten".
 
+## Anatomy and tokens
+
+Marked on the example Tones. Values light / dark.
+
+| # | Part | Element | Tokens it reads |
+|---|---|---|---|
+| 1 | Container: The tinted box in the tone of the message | `.ds-banner` | `gap`: `--ds-space-12`, `padding`: `--ds-space-12`, `padding`: `--ds-space-16`, `border`: `--ds-border-hair`, `border`: `--ds-color-line`, `border-radius`: `--ds-radius-surface`, `background`: `--ds-color-bg-surface`, `font-size`: `--ds-type-14`, `line-height`: `--ds-leading-14` |
+| 2 | Icon: The tone's icon | `.ds-banner__icon` | `width`: `--ds-icon-md`, `height`: `--ds-icon-md`, `margin-top`: `--ds-space-2`, `color`: `--ds-color-text-muted` |
+| 3 | Text: What happened and what to do | `.ds-banner__text` | `padding-block`: `--ds-space-2` |
+
 ## Props
 
 ### Banner

@@ -1,0 +1,29 @@
+# The prop playground under a component page's first example: which component it shows and the
+# props it starts with. The controls come from the component's props in components.json (the
+# TypeScript source): a boolean is a switch, a few words a segment, more a select, text a field,
+# a number a number field; functions and objects stay out. `state` names the prop the playground
+# keeps in state and writes back through the matching onChange. `hide` leaves props out.
+types:
+  ButtonVariant: [primary, secondary, tinted, quiet, ink, text, danger, danger-quiet]
+  Tone: [positive, negative, warning, neutral]
+  AmountTone: [positive, negative, neutral, accent]
+  ChipColor: [accent, neutral, 1, 2, 3, 4, 5, 6, 7, 8]
+  IconLike: [plus, check, trash, pencil, share, search, calendar, bell, receipt, wallet]
+pages:
+  components/button: { component: Button, props: { children: Speichern, variant: primary, icon: check } }
+  components/icon-button: { component: IconButton, props: { icon: share, label: Teilen } }
+  components/text-action: { component: TextAction, props: { children: Alle Rechnungen, icon: chevR }, hide: [href, target, rel, external] }
+  components/switch-button: { component: SwitchButton, state: checked, props: { checked: true, children: Nur offene } }
+  components/field: { component: Field, props: { label: Name, placeholder: z. B. Stromrechnung, help: Erscheint in der Liste. }, hide: [locale, action] }
+  components/search: { component: Search, state: value, props: { value: '', placeholder: Belege durchsuchen, clearLabel: Suche leeren }, hide: [cancelLabel] }
+  components/slider: { component: Slider, state: value, props: { value: 40, min: 0, max: 100, step: 5, label: Sparquote, valueText: '' }, hide: [valueText, mark] }
+  components/stepper: { component: Stepper, state: value, props: { value: 2, label: Personen, less: Weniger, more: Mehr, min: 1, max: 8 } }
+  components/chips: { component: Chip, props: { children: Offen, selected: true } }
+  components/status: { component: Status, props: { children: Offen, tone: warning, pill: true } }
+  components/banner: { component: Banner, props: { children: Die Verbindung zur Bank ist abgelaufen., tone: warning } }
+  components/empty-state: { component: EmptyState, props: { title: Noch keine Rechnungen, text: Erfasse die erste Rechnung oder fotografiere sie., icon: receipt } }
+  components/amount: { component: Amount, props: { value: -1240.5, unit: CHF }, hide: [alt, locale] }
+  components/icon-chip: { component: IconChip, props: { icon: receipt, color: 3 }, hide: [fill, on, text, logo, label] }
+  components/disclosure: { component: Disclosure, props: { title: Details, children: Die Rechnung kam am 4. Dezember per Post. }, hide: [open, summary, level] }
+  components/skeleton: { component: Skeleton, props: { variant: text } }
+  components/info-tip: { component: InfoTip, props: { label: Was heisst fällig?, children: Bis zu diesem Tag muss der Betrag auf dem Konto sein., title: Fällig } }

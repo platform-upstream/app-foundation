@@ -132,6 +132,20 @@ export default function Example() {
 - Time states relative and short ("2 Tage", "bald").
 - Badge labels name the count and what it counts.
 
+## Anatomy and tokens
+
+Marked on the example Status, stamp and badge. Values light / dark.
+
+| # | Part | Element | Tokens it reads |
+|---|---|---|---|
+| 1 | Status: A dot or icon and words in the tone's colour | `.ds-status` | `gap`: `--ds-space-6`, `min-height`: `--ds-status-height`, `color`: `--ds-status`, `color`: `--ds-color-text-accent`, `font-size`: `--ds-type-14`, `font-weight`: `--ds-weight-semibold` |
+
+Component tokens:
+
+- `--ds-status-dot` = `8px`
+- `--ds-status-height` = `24px`
+- `--ds-status-pill-mix` = `72%`: the pill's text: its tone mixed into the ink, AA on the tinted pill in every brand
+
 ## Props
 
 ### Status

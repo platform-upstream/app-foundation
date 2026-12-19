@@ -36,6 +36,14 @@ box and soft, `--brand-indicator` 3:1 on page and box (a light core sets a darke
 the box at least 3.5 L* lighter than the page (dark: 6 L*). The kit (`/_kit`) runs these checks
 on the app's palette.
 
+## Build a brand
+
+Type the keys, or the core alone and "Derive from core". The checks are the ones above; the
+phone shows the [Overview template](../../templates/overview-page/) in the brand, light or dark
+as this site. Copy or download the result as `src/brand.css`.
+
+<!-- widget: brand-builder -->
+
 ## Dark keys
 
 The module derives dark tones. A brand whose colour needs a lighter tone in dark sets the

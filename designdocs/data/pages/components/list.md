@@ -298,6 +298,50 @@ export default function Example() {
 - The show-all row says how many: "Alle 24 Rechnungen".
 - A disabled option's subtitle gives the reason, not "nicht verfügbar".
 
+## Anatomy and tokens
+
+Marked on the example Rows in a group. Values light / dark.
+
+| # | Part | Element | Tokens it reads |
+|---|---|---|---|
+| 1 | Group: The box around the rows (a list), its title above it | `.ds-group` | `border-radius`: `--ds-group-radius`, `background`: `--ds-group-bg`, `box-shadow`: `--ds-group-ring`, `padding-block`: `--ds-hover-inset`, `padding-block`: `--ds-hover-inset-block` |
+| 2 | Lead: Icon chip, avatar or date in the 44 column | `.ds-row__lead` | `align-self`: `--ds-lead-align` |
+| 3 | Title: One line, cut with an ellipsis | `.ds-row__title` | `gap`: `--ds-space-6`, `font-size`: `--ds-type-16`, `line-height`: `--ds-leading-17`, `font-weight`: `--ds-row-title-weight` |
+| 4 | Subtitle: Muted second line | `.ds-row__subtitle` | `gap`: `--ds-space-6`, `margin-top`: `--ds-size-1`, `font-size`: `--ds-type-14`, `line-height`: `--ds-leading-14`, `font-weight`: `--ds-row-subtitle-weight`, `color`: `--ds-color-text-muted` |
+| 5 | Value: The figure at the end: an amount, a date, a count | `.ds-row__value` | `min-width`: `--ds-row-value-min`, `font-family`: `--ds-font-numeric`, `font-size`: `--ds-type-16`, `font-weight`: `--ds-weight-medium`, `color`: `--ds-color-text-positive`, `color`: `--ds-color-text-negative`, `color`: `--ds-color-text-warning`, `color`: `--ds-color-text-muted` |
+| 6 | Chevron: The row opens something | `.ds-row__chev` | `width`: `--ds-row-chevron`, `height`: `--ds-row-chevron`, `margin-right`: `--ds-space-4`, `color`: `--ds-color-text-subtle`, `stroke-width`: `--ds-stroke-bold` |
+
+Component tokens:
+
+- `--ds-row-height` = `48px`
+- `--ds-row-height-double` = `56px`
+- `--ds-row-height-60` = `60px`
+- `--ds-row-height-media` = `64px`
+- `--ds-row-height-tall` = `72px`
+- `--ds-row-estimate` = `60px`
+- `--ds-row-estimate-media` = `76px`
+- `--ds-row-pad` = `16px`
+- `--ds-row-gap` = `12px`
+- `--ds-row-lead` = `44px`
+- `--ds-row-middle-width` = `180px`: Row middle: the column from the tablet on
+- `--ds-row-middle-lines` = `2`: Row middle: lines before the ellipsis
+- `--ds-row-chevron` = `13px`
+- `--ds-row-value-min` = `7ch`
+- `--ds-row-title-lines` = `2`
+- `--ds-row-title-lines-wrap` = `3`
+- `--ds-row-end-max` = `50%`: an end column never takes more than half the row
+- `--ds-row-end-max-narrow` = `33%`: below 360 a third: a long meta wraps before the title is cut
+- `--ds-row-title-weight` = `500`
+- `--ds-row-title-weight-unread` = `600`
+- `--ds-row-subtitle-weight` = `400`
+- `--ds-row-subtitle-lines` = `3`: Row subtitleWrap: lines before it shortens
+- `--ds-row-meta-weight` = `400`
+- `--ds-row-dot-size` = `6px`: the unread dot in the 10 px air between the hover surface and the lead
+- `--ds-group-bg` = `#ffffff` / `#1c1d22`
+- `--ds-group-radius` = `10px`
+- `--ds-group-ring` = `0 0 0 1px rgb(0 0 0 / 0.12), 0 0 0 0 tr…` / `0 0 0 1px rgb(255 255 255 / 0.12), 0 0 …`: flat: a line round the box; an elevation step: its shadow
+- `--ds-group-gap` = `24px`: box to the next head or box (soft: 32)
+
 ## Props
 
 ### Group

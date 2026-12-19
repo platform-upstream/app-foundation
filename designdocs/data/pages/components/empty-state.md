@@ -108,6 +108,17 @@ export default function Example() {
 - Text: why, then what to do: "Fotografiere einen Beleg oder lade ein PDF hoch."
 - Action: a verb with its object: "Beleg scannen", "Erneut versuchen".
 
+## Anatomy and tokens
+
+Marked on the example Nothing here yet, with the first step. Values light / dark.
+
+| # | Part | Element | Tokens it reads |
+|---|---|---|---|
+| 1 | Container: Centred in the place of the content | `.ds-empty` | `padding`: `--ds-space-32`, `padding`: `--ds-space-24` |
+| 2 | Title: What is (not) here | `.ds-empty__title` | `margin`: `--ds-space-12`, `margin`: `--ds-space-0`, `font-weight`: `--ds-weight-semibold` |
+| 3 | Text: What appears here and how to get it | `.ds-empty__text` | `max-width`: `--ds-text-measure`, `margin`: `--ds-space-12`, `margin`: `--ds-space-0`, `margin`: `--ds-space-16`, `color`: `--ds-color-text-muted` |
+| 4 | Action: One action that fills the page, tinted | `.ds-btn` | `gap`: `--ds-space-8`, `min-height`: `--ds-button-height`, `padding`: `--ds-space-6`, `padding`: `--ds-space-20`, `border-radius`: `--ds-button-radius`, `font-size`: `--ds-type-16`, `font-weight`: `--ds-weight-semibold`, `letter-spacing`: `--ds-text-tracking`, `transform`: `--ds-press-scale`, `transition`: `--ds-duration-button`, `transition`: `--ds-ease-press`, `transition`: `--ds-ease-standard` |
+
 ## Props
 
 ### EmptyState

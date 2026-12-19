@@ -27,6 +27,7 @@ import { parseFrontMatter, loadPages, loadExamples, screensOf, rulesOf, pairsOf,
 import { widgetMarkdown } from './lib/widgets.mjs';
 import { agentsSnippet, llmsTxt } from './lib/agents.mjs';
 import { mcpClients } from './lib/mcp-clients.mjs';
+import { readRules, tokensOfClass } from './lib/anatomy.mjs';
 import { readChangelog, changelogMarkdown, changesOf, lastChanged, compareVersions } from './lib/changelog.mjs';
 
 export const SITE_URL = 'https://platform-upstream.github.io/app-foundation';
@@ -70,6 +71,13 @@ const statusList = YAML.parse(readFileSync(join(content, 'component-status.yaml'
 const releases = readChangelog(readFileSync(join(repo, 'MIGRATING.md'), 'utf8'));
 const latestRelease = releases[0]?.version ?? 'v0.0.0';
 for (const p of pages) if (p.body.includes('<!-- changelog -->')) p.body = p.body.replace('<!-- changelog -->', changelogMarkdown(releases));
+
+/** The prop playground per component page (content/playground.yaml). */
+const playground = YAML.parse(readFileSync(join(content, 'playground.yaml'), 'utf8')) ?? { types: {}, pages: {} };
+
+/** Anatomy and tokens per component page (content/anatomy.yaml), read against components.css. */
+const anatomyList = YAML.parse(readFileSync(join(content, 'anatomy.yaml'), 'utf8')) ?? {};
+const cssRules = readRules(readFileSync(join(design, 'components.css'), 'utf8'));
 
 /** Agent skills (content/skills/<name>/SKILL.md): published under /.well-known/agent-skills/. */
 const skills = existsSync(join(content, 'skills')) ? readdirSync(join(content, 'skills')).sort().map((name) => {
@@ -116,6 +124,34 @@ for (const [i, entry] of synonyms.entries()) {
 const HAND_ROLLED = [[/de-CH parser|own parser(?! )|inputMode="decimal"` (?:and|read)/i, 'NumberField']];
 for (const [where, text] of [['content/agents-core.md', coreRules], ...pages.flatMap((p) => rulesOf(p.body).map((r) => [`${rel(p.file)} rule ${r.id}`, r.text]))]) {
   for (const [re, component] of HAND_ROLLED) if (props[component] && re.test(text) && !text.includes(component)) problems.push(`${where}: asks for a hand-written parser; ${component} does it`);
+}
+for (const [slug, pg] of Object.entries(playground.pages ?? {})) {
+  const page = bySlug.get(slug);
+  if (!page) { problems.push(`content/playground.yaml: no page ${slug}`); continue; }
+  if (!(page.data.components ?? []).includes(pg.component)) { problems.push(`content/playground.yaml: ${pg.component} is not on ${slug}`); continue; }
+  const names = new Set(props[pg.component]?.props.map((x) => x.name));
+  // Native attributes (placeholder on a Field) may start a playground too; hidden and state props are own props
+  const native = props[pg.component]?.native.length > 0;
+  for (const k of Object.keys(pg.props ?? {})) if (!names.has(k) && !native) problems.push(`content/playground.yaml: ${pg.component} has no prop ${k}`);
+  for (const k of [...(pg.hide ?? []), ...(pg.state ? [pg.state] : [])]) if (!names.has(k)) problems.push(`content/playground.yaml: ${pg.component} has no prop ${k}`);
+}
+const tokenByName = new Map(tokens.index.map((t) => [t.name, t]));
+/** A page's anatomy: the example to mark, its parts with their tokens, the component tokens. */
+function anatomyOf(slug) {
+  const a = anatomyList[slug];
+  if (!a) return null;
+  const cut = (v) => (v && v.length > 40 ? `${v.slice(0, 39)}…` : v ?? null);
+  const val = (name) => { const t = tokenByName.get(name); return t ? { light: cut(t.light), dark: cut(t.dark) } : { light: null, dark: null }; };
+  const parts = (a.parts ?? []).map((p, i) => ({ n: i + 1, name: p.name, class: p.class, what: p.what ?? '', tokens: tokensOfClass(cssRules, p.class).map((x) => ({ ...x, ...val(x.token) })) }));
+  const own = tokens.index.filter((t) => (a.tokens ?? []).some((pre) => t.name.startsWith(pre))).map((t) => ({ token: t.name, description: t.description ?? '', light: cut(t.light), dark: cut(t.dark) }));
+  return { example: a.example, parts, tokens: own };
+}
+for (const [slug, a] of Object.entries(anatomyList)) {
+  const page = bySlug.get(slug);
+  if (!page) { problems.push(`content/anatomy.yaml: no page ${slug}`); continue; }
+  if (!examples[a.example] || !examplesOf(page.body).includes(a.example)) problems.push(`content/anatomy.yaml: ${slug}: example ${a.example} is not on the page`);
+  for (const p of a.parts ?? []) if (p.class !== 'ds-i' && !tokensOfClass(cssRules, p.class).length && !cssRules.some((r) => r.selectors.some((s) => s.includes(`.${p.class}`)))) problems.push(`content/anatomy.yaml: ${slug}: no rule for .${p.class} in components.css`);
+  for (const pre of a.tokens ?? []) if (!tokens.index.some((t) => t.name.startsWith(pre))) problems.push(`content/anatomy.yaml: ${slug}: no token starts with ${pre}`);
 }
 const STATUSES = ['stable', 'beta', 'deprecated'];
 for (const [c, v] of Object.entries(statusList)) {
@@ -298,6 +334,13 @@ function pageMarkdown(p) {
     head.push('```tsx', importLine(p.data.components), '```', '');
   }
   const tail = [];
+  const anat = anatomyOf(p.slug);
+  if (anat) {
+    tail.push('', '## Anatomy and tokens', '', `Marked on the example ${examples[anat.example]?.title ?? anat.example}. Values light / dark.`, '', '| # | Part | Element | Tokens it reads |', '|---|---|---|---|');
+    for (const part of anat.parts) tail.push(`| ${part.n} | ${part.name}: ${mdEscape(part.what)} | \`.${part.class}\` | ${part.tokens.map((t) => `\`${t.prop}\`: \`${t.token}\``).join(', ') || '–'} |`);
+    if (anat.tokens.length) tail.push('', 'Component tokens:', '', ...anat.tokens.map((t) => `- \`${t.token}\`${t.light ? ` = \`${mdEscape(t.light)}\`${t.dark && t.dark !== t.light ? ` / \`${mdEscape(t.dark)}\`` : ''}` : ''}${t.description ? `: ${t.description}` : ''}`));
+    tail.push('');
+  }
   if (p.section === 'components' && p.data.components?.length) tail.push('', '## Props', '', propsMarkdown(p.data.components));
   const changes = pageChanges(p);
   if (changes.length) tail.push('', '## Changes', '', ...changes.flatMap((r) => r.texts.map((t) => `- ${r.version}: ${t}`)), '', `All releases: ${SITE_URL}/getting-started/changelog.md`, '');
@@ -317,6 +360,7 @@ const ordered = [...pages].sort((a, b) =>
 const sitePages = ordered.map((p) => {
   const { html, toc, pairs } = pageHtml(p.body, p.slug);
   const comps = p.data.components ?? [];
+  if (anatomyList[p.slug]) toc.push({ id: 'anatomy', title: 'Anatomy and tokens' });
   if (comps.length) toc.push({ id: 'props', title: 'Props' });
   if (p.section === 'components' && comps.length && changesOf(releases, comps).length) toc.push({ id: 'changes', title: 'Changes' });
   return {
@@ -325,6 +369,8 @@ const sitePages = ordered.map((p) => {
     importCode: comps.length ? importLine(comps) : null, importHtml: comps.length ? highlight(importLine(comps), 'tsx') : null,
     html, toc, pairs, rules: rulesOf(p.body), status: pageStatus(p), aliases: p.data.aliases ?? [],
     source: rel(p.file),
+    anatomy: anatomyOf(p.slug),
+    playground: playground.pages?.[p.slug] ? { ...playground.pages[p.slug], types: playground.types ?? {} } : null,
     changes: pageChanges(p).map((r) => ({ version: r.version, html: r.texts.map((t) => new Marked().parseInline(t)) })),
     examples: [...examplesOf(p.body), ...screensOf(p.body), ...pairsOf(p.body).map((x) => x.example).filter(Boolean)],
   };

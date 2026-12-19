@@ -126,6 +126,14 @@ box and soft, `--brand-indicator` 3:1 on page and box (a light core sets a darke
 the box at least 3.5 L* lighter than the page (dark: 6 L*). The kit (`/_kit`) runs these checks
 on the app's palette.
 
+## Build a brand
+
+Type the keys, or the core alone and "Derive from core". The checks are the ones above; the
+phone shows the [Overview template](https://platform-upstream.github.io/app-foundation/templates/overview-page.md) in the brand, light or dark
+as this site. Copy or download the result as `src/brand.css`.
+
+An interactive brand builder on the site: type the brand keys as hex, see the contrast checks above (4.5:1 for text and on-core, 3:1 for the indicator, the box 3.5 L* over the page), watch the Overview template take the brand, and export src/brand.css.
+
 ## Dark keys
 
 The module derives dark tones. A brand whose colour needs a lighter tone in dark sets the

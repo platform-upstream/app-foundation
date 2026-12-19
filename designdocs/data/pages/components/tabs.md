@@ -143,6 +143,46 @@ export default function Example() {
 - The first tab is the whole ("Alle", "Übersicht").
 - `count` holds the bare number; no brackets.
 
+## Anatomy and tokens
+
+Marked on the example Tabs with a panel. Values light / dark.
+
+| # | Part | Element | Tokens it reads |
+|---|---|---|---|
+| 1 | Tab list: Text tabs on a line; scrolls sideways when they do not fit | `.ds-tabs` | `gap`: `--ds-tabs-gap`, `box-shadow`: `--ds-border-hair`, `box-shadow`: `--ds-color-line`, `padding-inline`: `--ds-space-0` |
+| 2 | Tab: One view; the chosen one underlined in the app colour | `.ds-tabs__tab` | `min-width`: `--ds-target`, `min-height`: `--ds-control-lg`, `border-radius`: `--ds-radius-control`, `color`: `--ds-color-text-muted`, `font-size`: `--ds-type-16`, `font-weight`: `--ds-weight-medium`, `outline-offset`: `--ds-border-2` |
+
+Component tokens:
+
+- `--ds-tabs-underline` = `2px`
+- `--ds-tabs-gap` = `20px`
+- `--ds-tab-ink` = `#1d1d1f` / `#f5f5f7`
+- `--ds-tab-ink-active` = `#081e54` / `#80a0e1`
+- `--ds-tab-label-active` = `#1d1d1f` / `#f5f5f7`
+- `--ds-tab-lens` = `#e0e9f9f0` / `#1f2d4df0`
+- `--ds-tab-lens-edge` = `inset 0 0 0 0.5px rgb(0 0 0 / 0.06)` / `inset 0 0 0 0.5px rgb(255 255 255 / 0.1)`
+- `--ds-tab-fill-active` = `0.32`
+- `--ds-tab-docked-ink` = `#555b65` / `#a7adb6`
+- `--ds-tab-docked-ink-active` = `#1f4fc1` / `#80a0e1`
+- `--ds-tab-docked-mark` = `#1f4fc1`
+- `--ds-tab-pad-inline` = `4px`
+- `--ds-tab-icon` = `24px`
+- `--ds-tab-label` = `11px`: not scaled with text size, as iOS keeps tab labels
+- `--ds-tab-label-weight` = `500`: tab labels; the chosen one bold, its width reserved (no shift)
+- `--ds-tab-label-weight-active` = `700`
+- `--ds-tab-accent-width` = `56px`
+- `--ds-tab-accent-height` = `32px`
+- `--ds-tab-docked-icon` = `26px`
+- `--ds-tab-docked-label` = `12px`
+- `--ds-tab-docked-label-few` = `13px`: four tabs or fewer
+- `--ds-tab-docked-pad-top` = `8px`: the icon sits this far under the hairline
+- `--ds-tab-docked-gap` = `2px`
+- `--ds-tab-docked-pad-inline` = `0px`: the label may use the whole tab: "Formular" at 11 px on a 320 phone
+- `--ds-tab-docked-mark-height` = `3px`
+- `--ds-tab-docked-accent-height` = `calc(26px + 4px)`: the accent pill: 4 over the icon line
+- `--ds-tab-docked-mark-width` = `calc(26px + 12px)`
+- `--ds-tab-docked-badge-overlap` = `calc(-1 * 2px)`: negative: a 2 px gap between the icon and the badge
+
 ## Props
 
 ### Tabs

@@ -149,6 +149,33 @@ export default function Example() {
 - The `label` is a noun for the choice: "Zeitraum", "Ansicht", "Zuständig".
 - Order by sequence (Woche, Monat, Jahr) or by use, the most used first.
 
+## Anatomy and tokens
+
+Marked on the example Segment. Values light / dark.
+
+| # | Part | Element | Tokens it reads |
+|---|---|---|---|
+| 1 | Track: The fill all options sit on | `.ds-segment` | `margin-top`: `--ds-group-gap`, `margin-top`: `--ds-space-12`, `min-height`: `--ds-control-lg`, `padding`: `--ds-segment-inset`, `border-radius`: `--ds-radius-segment`, `background`: `--ds-color-bg-fill`, `opacity`: `--ds-ratio-disabled`, `max-inline-size`: `--ds-segment-max`, `box-shadow`: `--ds-segment-track-ring` |
+| 2 | Thumb: The chosen option's plate; it slides to the next choice | `.ds-segment__thumb` | `top`: `--ds-segment-inset`, `bottom`: `--ds-segment-inset`, `left`: `--ds-segment-inset`, `width`: `--ds-seg-w`, `width`: `--ds-segment-inset`, `width`: `--ds-seg-n`, `transform`: `--ds-seg-x`, `transform`: `--ds-seg-i`, `border-radius`: `--ds-radius-segment`, `border-radius`: `--ds-segment-inset`, `background`: `--ds-segment-thumb`, `box-shadow`: `--ds-segment-ring`, `transition`: `--ds-duration-spatial`, `transition`: `--ds-ease-spatial` |
+| 3 | Option: One choice, 44 high as a target | `.ds-segment__option` | `z-index`: `--ds-z-raised`, `min-height`: `--ds-control-lg`, `min-height`: `--ds-segment-inset`, `padding`: `--ds-space-0`, `padding`: `--ds-space-12`, `border-radius`: `--ds-radius-segment`, `border-radius`: `--ds-segment-inset`, `font-size`: `--ds-type-14`, `font-weight`: `--ds-weight-medium`, `color`: `--ds-color-text-muted`, `inset`: `--ds-target`, `outline-offset`: `--ds-border-2`, `padding-inline`: `--ds-space-4`, `min-width`: `--ds-target`, `border-radius`: `--ds-radius-control` |
+
+Component tokens:
+
+- `--ds-segment-inset` = `2px`
+- `--ds-segment-max` = `480px`: from the tablet on the segment takes its content's width
+- `--ds-segment-thumb` = `#ffffff` / `#ffffff3d`
+- `--ds-segment-ring` = `0 1px 2px rgb(0 0 0 / 0.1), 0 0 0 0.5px…` / `0 1px 2px rgb(0 0 0 / 0.4), 0 0 0 0.5px…`
+- `--ds-segment-text` = `#121418` / `#f2f3f5`
+- `--ds-segment-divider` = `#555b654d` / `#a7adb64d`
+- `--ds-segment-track-ring` = `inset 0 0 0 1px #e3e5e9` / `inset 0 0 0 1px #31333a`
+- `--ds-segment-count` = `#555b65` / `#a7adb6`
+- `--ds-segment-float-track` = `#ffffff` / `#23252b`
+- `--ds-segment-float-shadow` = `0 4px 12px rgb(16 24 40 / 0.08), 0 1px …` / `0 4px 12px rgb(0 0 0 / 0.4), 0 1px 2px …`
+- `--ds-segment-float-thumb` = `#e9effb` / `#1e2940`
+- `--ds-segment-float-text` = `#555b65` / `#a7adb6`
+- `--ds-segment-float-text-active` = `#121418` / `#f2f3f5`
+- `--ds-segment-icon` = `20px`: stacked: the icon over its word
+
 ## Props
 
 ### Segment

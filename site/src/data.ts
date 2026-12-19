@@ -17,7 +17,13 @@ export interface PageData {
   pairs: { do: PairHalf | null; dont: PairHalf | null }[]; rules: Rule[]; examples: string[];
   exampleData: Record<string, ExampleData>; props: Record<string, ComponentProps>; widgets: string[];
   prev: { slug: string; title: string } | null; next: { slug: string; title: string } | null;
-  status: PageStatus | null; changes: { version: string; html: string[] }[]; source: string;
+  status: PageStatus | null; playground: PlaygroundData | null; anatomy: AnatomyData | null; changes: { version: string; html: string[] }[]; source: string;
+}
+export interface PlaygroundData { component: string; props: Record<string, string | number | boolean | null>; state?: string; hide?: string[]; types: Record<string, (string | number)[]> }
+export interface AnatomyData {
+  example: string;
+  parts: { n: number; name: string; class: string; what: string; tokens: { prop: string; token: string; light: string | null; dark: string | null }[] }[];
+  tokens: { token: string; description: string; light: string | null; dark: string | null }[];
 }
 export interface PageStatus { status: 'stable' | 'beta' | 'deprecated'; since: string; changed: string; replacement: string | null; new: boolean; a11y: { reviewed: string; scope: string } | null }
 export interface SiteVersion { release: string; describe: string; commit: string; short: string; date: string }
@@ -56,7 +62,7 @@ export async function loadIcons(): Promise<IconEntry[]> {
   return iconCache;
 }
 
-const TOKEN_WIDGETS = new Set(['tokens', 'colour-roles', 'brand-inputs', 'brand-palettes', 'type-scale', 'spacing-scale', 'radius-levels', 'elevation-levels', 'motion', 'breakpoints', 'z-layers', 'token-overview', 'contrast-checks', 'shape-preview', 'brand-preview']);
+const TOKEN_WIDGETS = new Set(['tokens', 'colour-roles', 'brand-inputs', 'brand-palettes', 'type-scale', 'spacing-scale', 'radius-levels', 'elevation-levels', 'motion', 'breakpoints', 'z-layers', 'token-overview', 'contrast-checks', 'shape-preview', 'brand-preview', 'brand-builder']);
 
 /** The page at `slug` ('' = home) with everything it renders. */
 export async function loadPage(slug: string): Promise<Loaded> {

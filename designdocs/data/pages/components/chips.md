@@ -155,6 +155,25 @@ export default function Example() {
 - A `menu` chip shows the property while nothing is chosen ("Art"), then the value.
 - `removeLabel`: "<Wort> entfernen".
 
+## Anatomy and tokens
+
+Marked on the example Filters, a menu chip and a removable word. Values light / dark.
+
+| # | Part | Element | Tokens it reads |
+|---|---|---|---|
+| 1 | Chip row: Scrolls sideways on a phone, wraps where it is asked to | `.ds-chips` | `gap`: `--ds-space-8`, `padding-inline`: `--ds-space-0` |
+| 2 | Chip: A filter: selected fills it in the app colour | `.ds-chip` | `min-height`: `--ds-target` |
+| 3 | Count: Optional: how many entries the filter leaves | `.ds-chip__count` | `opacity`: `--ds-ratio-count`, `font-family`: `--ds-font-numeric` |
+
+Component tokens:
+
+- `--ds-chip-height` = `36px`
+- `--ds-chip-bg` = `#ffffff` / `#1c1d22`
+- `--ds-chip-ring` = `#e3e5e9` / `#31333a`
+- `--ds-chip-radius` = `8px`
+- `--ds-chip-bg-selected` = `#1f4fc1`
+- `--ds-chip-text-selected` = `#ffffff`
+
 ## Props
 
 ### ChipRow

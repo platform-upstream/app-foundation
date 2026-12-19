@@ -1,0 +1,87 @@
+# "Anatomy and tokens" of a component page: numbered marks on a live example, one per part. Each
+# part names its element (a class of the module's CSS); the generator reads the tokens that
+# class's rules in components.css use (property and token, value from tokens-index.json), plus
+# the component tokens named in `tokens` (prefixes of --ds-* names).
+components/button:
+  example: button/sizes
+  parts:
+    - { class: ds-btn, name: Container, what: "The box: height from the control scale, the radius, the variant's fill and border" }
+    - { class: ds-btn__label, name: Label, what: "The text: one verb, never cut (it wraps at most to two lines)" }
+    - { class: ds-i, name: Icon, what: "Optional, before the label, 20 px in the label's colour" }
+  tokens: [--ds-button-]
+components/field:
+  example: field/states
+  parts:
+    - { class: ds-field__label, name: Label, what: "Always above the field, never a placeholder instead" }
+    - { class: ds-field__control, name: Input, what: "As high as a button; the border thickens on focus and turns red on error" }
+    - { class: ds-field__help, name: Help, what: "One short line under the field" }
+    - { class: ds-field__error, name: Error, what: "Replaces the help: what is wrong and what to do" }
+    - { class: ds-field__action, name: End button, what: "Optional compact button on the field's line" }
+  tokens: [--ds-field-]
+components/list:
+  example: list/basic
+  parts:
+    - { class: ds-group, name: Group, what: "The box around the rows (a list), its title above it" }
+    - { class: ds-row__lead, name: Lead, what: "Icon chip, avatar or date in the 44 column" }
+    - { class: ds-row__title, name: Title, what: "One line, cut with an ellipsis" }
+    - { class: ds-row__subtitle, name: Subtitle, what: "Muted second line" }
+    - { class: ds-row__value, name: Value, what: "The figure at the end: an amount, a date, a count" }
+    - { class: ds-row__chev, name: Chevron, what: "The row opens something" }
+  tokens: [--ds-row-, --ds-group-]
+components/chips:
+  example: chips/filters
+  parts:
+    - { class: ds-chips, name: Chip row, what: "Scrolls sideways on a phone, wraps where it is asked to" }
+    - { class: ds-chip, name: Chip, what: "A filter: selected fills it in the app colour" }
+    - { class: ds-chip__count, name: Count, what: "Optional: how many entries the filter leaves" }
+  tokens: [--ds-chip-]
+components/segment:
+  example: segment/basic
+  parts:
+    - { class: ds-segment, name: Track, what: "The fill all options sit on" }
+    - { class: ds-segment__thumb, name: Thumb, what: "The chosen option's plate; it slides to the next choice" }
+    - { class: ds-segment__option, name: Option, what: "One choice, 44 high as a target" }
+  tokens: [--ds-segment-]
+components/search:
+  example: search/basic
+  parts:
+    - { class: ds-search__box, name: Box, what: "The filled field with the magnifier" }
+    - { class: ds-search__field, name: Input, what: "The query; the placeholder says what is searched" }
+  tokens: [--ds-search-]
+components/banner:
+  example: banner/tones
+  parts:
+    - { class: ds-banner, name: Container, what: "The tinted box in the tone of the message" }
+    - { class: ds-banner__icon, name: Icon, what: "The tone's icon" }
+    - { class: ds-banner__text, name: Text, what: "What happened and what to do" }
+  tokens: []
+components/empty-state:
+  example: empty-state/first-use
+  parts:
+    - { class: ds-empty, name: Container, what: "Centred in the place of the content" }
+    - { class: ds-empty__title, name: Title, what: "What is (not) here" }
+    - { class: ds-empty__text, name: Text, what: "What appears here and how to get it" }
+    - { class: ds-btn, name: Action, what: "One action that fills the page, tinted" }
+  tokens: []
+components/tabs:
+  example: tabs/basic
+  parts:
+    - { class: ds-tabs, name: Tab list, what: "Text tabs on a line; scrolls sideways when they do not fit" }
+    - { class: ds-tabs__tab, name: Tab, what: "One view; the chosen one underlined in the app colour" }
+  tokens: [--ds-tabs-, --ds-tab-]
+components/stepper:
+  example: stepper/basic
+  parts:
+    - { class: ds-stepper, name: Stepper, what: "Less and more around the value" }
+    - { class: ds-stepper__value, name: Value, what: "The number, read out on change" }
+  tokens: []
+components/status:
+  example: status/basic
+  parts:
+    - { class: ds-status, name: Status, what: "A dot or icon and words in the tone's colour" }
+  tokens: [--ds-status-]
+components/icon-chip:
+  example: icon-chip/leads
+  parts:
+    - { class: ds-ichip, name: Icon chip, what: "The tinted square with a glyph; colour from the data palette" }
+  tokens: [--ds-ichip-]

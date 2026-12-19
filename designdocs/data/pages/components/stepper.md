@@ -115,6 +115,15 @@ export default function Example() {
 - `text`: the number and the unit, singular for one ("1 Portion", "3 Portionen").
 - `less` and `more`: "Eine Portion weniger", "Eine Portion mehr".
 
+## Anatomy and tokens
+
+Marked on the example Stepper with a unit. Values light / dark.
+
+| # | Part | Element | Tokens it reads |
+|---|---|---|---|
+| 1 | Stepper: Less and more around the value | `.ds-stepper` | `gap`: `--ds-space-8` |
+| 2 | Value: The number, read out on change | `.ds-stepper__value` | `min-width`: `--ds-target`, `font-family`: `--ds-font-numeric`, `font-size`: `--ds-type-16`, `font-weight`: `--ds-weight-semibold` |
+
 ## Props
 
 ### Stepper
