@@ -301,7 +301,7 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 @media (max-width: 599px) { .docs-hero h1 { font-size: var(--ds-type-28); line-height: var(--ds-leading-28); } .docs-showcase { padding: var(--ds-space-8); } .docs-showcase__screen { padding-inline: var(--ds-space-12); } }
 .docs-hero__actions { display: flex; flex-wrap: wrap; gap: var(--ds-space-8); margin-block-start: var(--ds-space-24); }
 .docs-showcase { position: relative; padding: var(--ds-space-16); border-radius: calc(var(--ds-radius-sheet) + var(--ds-space-8)); background: linear-gradient(150deg, var(--ds-color-accent-soft), color-mix(in srgb, var(--brand-partner-end, var(--ds-color-accent)) 22%, var(--ds-color-bg-page))); }
-.docs-showcase__screen { display: grid; gap: var(--ds-space-16); max-inline-size: 400px; margin-inline: auto; padding: var(--ds-space-20) var(--ds-space-16); border-radius: var(--ds-radius-sheet); background: var(--ds-color-bg-page); box-shadow: var(--ds-shadow-floating); }
+.docs-showcase__screen { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-space-16); max-inline-size: 400px; margin-inline: auto; padding: var(--ds-space-20) var(--ds-space-16); border-radius: var(--ds-radius-sheet); background: var(--ds-color-bg-page); box-shadow: var(--ds-shadow-floating); }
 .docs-showcase__screen .ds-section { margin: 0; }
 .docs-showcase__figure { display: grid; gap: var(--ds-space-8); padding: var(--ds-space-16); border-radius: var(--ds-radius-surface); background: var(--ds-color-bg-surface); box-shadow: var(--ds-shadow-box); }
 .docs-showcase__label { color: var(--ds-color-text-muted); font-size: var(--ds-type-14); }
