@@ -13,7 +13,7 @@
     "serve": "node scripts/serve.mjs",
     "test": "node --test scripts/",
     "browser-check": "node scripts/browser-check.mjs",
-    "check": "node scripts/gen.mjs --check && tsc --noEmit && node --test scripts/ && pnpm build && node scripts/verify-dist.mjs && node scripts/browser-check.mjs",
+    "check": "node scripts/gen.mjs --check && tsc --noEmit && node --test scripts/ && pnpm build && node scripts/verify-dist.mjs && node scripts/browser-check.mjs && LAYOUT_GATE=1 node scripts/layout-audit.mjs",
     "publish:pages": "bash scripts/publish-pages.sh",
     "layout-audit": "node scripts/layout-audit.mjs"
   },

@@ -35,7 +35,7 @@ const escapeHtml = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace
 export function codePieces(text) {
   if (text.length <= 28) return `<span class="docs-nw">${escapeHtml(text)}</span>`;
   return text.split(/( +)/).map((word) => (/^ +$/.test(word) || !word ? word
-    : word.split(/(?<=[/,|>])(?=[A-Za-z_<{@.])/).map((part) => `<span class="docs-nw">${escapeHtml(part)}</span>`).join('<wbr>'))).join('');
+    : word.split(word.length > 28 ? /(?<=[/,|>.])(?=[A-Za-z_<{@])/ : /(?<=[/,|>])(?=[A-Za-z_<{@.])/).map((part) => `<span class="docs-nw">${escapeHtml(part)}</span>`).join('<wbr>'))).join('');
 }
 
 

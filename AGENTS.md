@@ -46,6 +46,7 @@ block of an app's `AGENTS.md`, under 8 KB). After a change to `Design.tsx`, `Des
 `icons.ts`, the lint rules or `site/content/`: `pnpm gen` in `site/` and commit; `ci/check.sh` fails when stale.
 GitHub Pages hosts the site; `.github/workflows/pages.yml` (build and deploy on push to `main`) is the only
 GitHub Actions workflow of this repo, CI stays `ci/check.sh`. Site language English, UI examples German. In `site/content/` frontmatter, a value containing ": " goes in JSON double quotes (YAML breaks otherwise).
+Site `pnpm check` ends with the layout gate (`LAYOUT_GATE=1`, 390 light: clipped, torn or overlapping text, overflow fail it); before a visual change goes out, run `pnpm layout-audit` in `site/` (every width, dark, the other brands, about 15 min, capped like any heavy job) and look at the findings it only reports (insets, orphans, targets).
 
 Change: tests for changed behaviour; in WSL `go vet ./... && go test -race ./...` (Node runs the sw.js test);
 commit to `main` without attribution; CI green (go, minimum-go, scaffold). Release: SemVer (breaking = new

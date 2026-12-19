@@ -18,7 +18,8 @@
 //   page-scroll     the page scrolls sideways
 //   uneven-gap      siblings of one kind on one line (chips, buttons, tags) with gaps that differ
 //
-// `node scripts/layout-audit.mjs [slug …]`; LAYOUT_FULL=1 runs every brand at every width;
+// `node scripts/layout-audit.mjs [slug …]`; LAYOUT_GATE=1 (in `pnpm check`) runs 390 light only and fails only on
+// broken text or boxes (HARD), LAYOUT_FULL=1 runs every brand at every width;
 // LAYOUT_SHOTS=<dir> saves a full-page screenshot of each view; LAYOUT_JSON=<file> the findings.
 // Without a Chromium for Playwright it says so and passes, unless SITE_BROWSER=required.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -35,11 +36,15 @@ const only = process.argv.slice(2);
 const slugs = only.length ? only : ['', ...nav.pages.map((p) => p.slug)];
 const engines = (process.env.LAYOUT_ENGINES ?? 'chromium').split(',');
 const full = process.env.LAYOUT_FULL === '1';
+const gate = process.env.LAYOUT_GATE === '1';
+// What fails the gate: text or boxes that are visibly broken. The rest is reported for review.
+const HARD = new Set(['ds-overlap', 'page-overflow', 'page-scroll', 'wide-element', 'word-break', 'clipped', 'text-overflow', 'ds-segment-cut', 'ds-table-reach', 'escapes-box']);
 const shots = process.env.LAYOUT_SHOTS;
 const BRANDS = ['finance', 'paper', 'omni', 'acme'];
 
 // Elements that truncate on purpose (one line with an ellipsis, the full text elsewhere)
-const TRUNCATES = '.ds-row__title--clip, .docs-results__path, .ds-media__name, .ds-field__value--clip, [data-truncate]';
+const TRUNCATES = '.ds-row__title--clip, .docs-results__path, .ds-media__name, .ds-field__value--clip, [data-truncate], [data-kind="dont"] *';
+// (a don't may show the defect on purpose, as seven tabs cut their labels)
 // What the site's own checks leave out: read-out-only text, the colour specimens, code that scrolls
 const SKIP = '.docs-sr, .ds-sr, [aria-hidden="true"], .docs-swatch__chip, .docs-typescale__sample, script, style, template, dialog:not([open])';
 
@@ -47,6 +52,8 @@ const SKIP = '.docs-sr, .ds-sr, [aria-hidden="true"], .docs-swatch__chip, .docs-
 function views() {
   const out = [];
   const add = (width, theme, brand, list) => out.push({ width, theme, brand, slugs: list });
+  // The gate in `pnpm check`: the main phone width only, every page and state
+  if (gate) { add(390, 'light', 'finance', slugs); return out; }
   for (const w of [320, 390, 744, 1440]) add(w, 'light', 'finance', slugs);
   add(390, 'dark', 'finance', slugs);
   add(1440, 'dark', 'finance', slugs);
@@ -136,7 +143,9 @@ function siteRules({ skip, truncates }) {
     const min = round ? 8 : 6;
     if (Math.min(left, right) < min - 0.5) add('pill-inset', el, `text ${left.toFixed(1)}/${right.toFixed(1)} px from the sides (floor ${min})`);
     else if (Math.abs(left - right) > 2.5 && Math.max(left, right) < 28 && s.textAlign !== 'left' && s.textAlign !== 'start' && s.justifyContent !== 'flex-start' && s.justifyContent !== 'start' && s.justifyContent !== 'space-between') add('pill-inset', el, `uneven inline air ${left.toFixed(1)} left, ${right.toFixed(1)} right`);
-    if (lines(rects) === 1 && Math.abs(top - bottom) > 2.5) add('pill-inset', el, `uneven block air ${top.toFixed(1)} top, ${bottom.toFixed(1)} bottom`);
+    // Block air only where the text is the content: a tile with an icon above its label is laid out that way
+    const iconAbove = icons.some((i) => i.bottom <= t.top + 1);
+    if (lines(rects) === 1 && !iconAbove && Math.abs(top - bottom) > 2.5) add('pill-inset', el, `uneven block air ${top.toFixed(1)} top, ${bottom.toFixed(1)} bottom`);
   }
 
   // escapes-box: a filled or framed element that sticks out of the filled or framed box it sits in
@@ -205,7 +214,8 @@ function siteRules({ skip, truncates }) {
       if (last.length && lastWords.length === 1 && words.length > 3 && !el.matches('.ds-row')) add('orphan', el, `${n} lines, the last holds only "${lastWords[0]}"`, text);
     }
     const icon = [...el.querySelectorAll(':scope > svg, :scope > .ds-i, :scope > span > svg')].map((i) => i.getBoundingClientRect()).find((i) => i.width > 1);
-    if (icon && rects.some((x) => x.top >= icon.bottom - 1 && x.left < icon.right)) add('under-icon', el, 'the label wrapped below its icon', text);
+    // Only a label that started beside its icon and wrapped under it; a label set under its icon starts there
+    if (icon && rects[0].top < icon.bottom - 1 && rects.some((x) => x.top >= icon.bottom - 1 && x.left < icon.right)) add('under-icon', el, 'the label wrapped below its icon', text);
   }
 
   // word-break: a word torn across lines
@@ -265,7 +275,8 @@ function siteRules({ skip, truncates }) {
 
 // The module's audit, for a docs page: the site is no app shell (no tab bar, no .app-shell-main)
 const audit = designAudit({
-  ignore: '.docs-swatch__chip, .docs-sr, .docs-typescale__sample, .docs-skip',
+  // Inline code in running text is a text style, not a pill: its 6 px side air is checked by the site's own rule
+  ignore: '.docs-swatch__chip, .docs-sr, .docs-typescale__sample, .docs-skip, :is(.docs-prose, .docs-pair, .docs-agents, .docs-table, .docs-changes, .docs-example__desc, .docs-props, .docs-rule) code',
   scroller: 'html',
   axe: false,
   skip: ['axe', 'sideways-pan', 'covered-target', 'layout-shift', 'autofocus', 'nav-on-focus', 'ds-page-margin', 'ds-desktop-block', 'cls'],
@@ -363,6 +374,8 @@ for (const { f } of grouped.values()) counts[f.check] = (counts[f.check] ?? 0) +
 if (grouped.size) {
   const lines = [...grouped.entries()].map(([k, { f, views }]) => `${k}: ${f.detail} (${[...views].join(', ')})`);
   console.error(`layout-audit: ${grouped.size} problem(s) in ${loads} page loads (${Object.entries(counts).map(([c, n]) => `${c} ${n}`).join(', ')})\n  ${lines.slice(0, Number(process.env.SHOW ?? 120)).join('\n  ')}`);
+  const hard = [...grouped.values()].filter(({ f }) => HARD.has(f.check)).length;
+  if (gate && !hard) { console.log(`layout-audit gate: no broken text or boxes (${grouped.size} finding(s) to review)`); process.exit(0); }
   process.exit(1);
 }
 console.log(`layout-audit: ${loads} page loads (${engines.join(', ')}; 320/390/744/1440, light/dark, ${full ? 'every brand at every width' : 'each brand at 390'}) and ${STATES.length} open states: nothing found`);

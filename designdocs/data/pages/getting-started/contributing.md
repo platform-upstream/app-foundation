@@ -44,7 +44,7 @@ Examples are real components: a `.tsx` file with a default export, a `// title:`
 
 | Where | Run | Checks |
 |---|---|---|
-| `site/` | `pnpm check` | generated files fresh, types, the site's tests, the build, every page in Chromium (no error, no layout shift, no text under 14 px, axe) |
+| `site/` | `pnpm check` | generated files fresh, types, the site's tests, the build, every page in Chromium (no error, no layout shift, no text under 14 px, axe), the layout audit at 390 (no clipped, torn or overlapping text, nothing wider than the screen; `pnpm layout-audit` for every width and brand) |
 | repository | `go vet ./... && go test -race ./...` | the MCP server and its data |
 | repository | `ci/check.sh` | everything above, the registry, no platform or personal names |
 

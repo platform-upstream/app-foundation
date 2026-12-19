@@ -1,6 +1,6 @@
 // One documentation page: head (title, summary, copy as Markdown), the generated body with live
 // examples, widgets and do/don't pairs in place, the props of its components, related pages.
-import { Inline } from './Inline';
+import { Inline, breakable } from './Inline';
 import { Fragment, useEffect, useRef, useState, type ComponentType, type ReactNode, type RefObject } from 'react';
 import { scrollEdges } from '@ds/scroll-edges';
 import { Button, ContextMenu, HeadingLevel, Icon, IconButton, Segment, Status, TextAction } from '@ds/Design';
@@ -111,7 +111,7 @@ export function PropsTable({ comp }: { comp: ComponentProps }) {
                 <tr key={p.name}>
                   <th scope="row"><code>{p.name}</code>{p.required && <span className="docs-required" title="required">required</span>}</th>
                   <td data-label="Type"><code className="docs-type">{p.type}</code></td>
-                  <td data-label="Default" data-empty={p.default ? undefined : ''}>{p.default ? <code>{p.default}</code> : <span className="docs-muted">–</span>}</td>
+                  <td data-label="Default" data-empty={p.default ? undefined : ''}>{p.default ? <code>{breakable(p.default)}</code> : <span className="docs-muted">–</span>}</td>
                   <td data-label="Description" data-empty={p.description ? undefined : ''}>{p.description ? <Inline text={p.description} /> : <span className="docs-muted">–</span>}</td>
                 </tr>
               ))}
