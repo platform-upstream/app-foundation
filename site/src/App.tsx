@@ -79,6 +79,15 @@ export function App() {
     return () => cancelAnimationFrame(frame);
   }, [menu]);
 
+  // The sidebar shows the current page: scrolled (only the sidebar) so its entry sits in view
+  useEffect(() => {
+    const side = document.querySelector<HTMLElement>('.docs-side');
+    const item = side?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!side || !item) return;
+    const s = side.getBoundingClientRect(), r = item.getBoundingClientRect();
+    if (r.top < s.top || r.bottom > s.bottom) side.scrollTop += r.top - s.top - (s.height - r.height) / 2;
+  }, [route.slug]);
+
   const body = useMemo(() => {
     if (!route.slug) return <Home />;
     if (!loaded.page) return <NotFound />;

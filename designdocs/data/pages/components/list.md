@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/list/
 
-Status: Stable · since v1.23.0 · last changed v1.37.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.38.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Group, Row } from './foundation/Design.js';
@@ -335,6 +335,7 @@ Component tokens:
 - `--ds-row-title-weight-unread` = `600`
 - `--ds-row-subtitle-weight` = `400`
 - `--ds-row-subtitle-lines` = `3`: Row subtitleWrap: lines before it shortens
+- `--ds-row-subtitle-lines-narrow` = `5`: below 360: a hint beside a switch gets the lines it lost to the width
 - `--ds-row-meta-weight` = `400`
 - `--ds-row-dot-size` = `6px`: the unread dot in the 10 px air between the hover surface and the lead
 - `--ds-group-bg` = `#ffffff` / `#1c1d22`
@@ -410,7 +411,7 @@ German search terms: Zeile, Eintrag, Listeneintrag, Liste, Buchung, Element, Hä
 
 ## Changes
 
-- v1.37.0: `Row` below 360 px: the title hyphenates (set `lang` on the page) instead of tearing a word, and the subtitle wraps like `subtitleWrap` instead of cutting its parts with an ellipsis.
+- v1.38.0: `Row` below 360 px: the title hyphenates (set `lang` on the page) instead of tearing a word, and the subtitle wraps like `subtitleWrap` instead of cutting its parts with an ellipsis.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

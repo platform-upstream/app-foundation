@@ -14,8 +14,9 @@ in light and dark on every route.
 Text needs 4.5:1 against its actual background (WCAG 1.4.3); marks that carry meaning (a
 progress bar, a chosen tab's mark, a chart series, a field's border) need 3:1 (WCAG 1.4.11). The
 module's text tokens meet AA on the page and in the box, in light and dark, for every lab brand;
-a brand file must keep it (`/_kit` checks the palette). In the table, `-mark` and `-strong` tokens
-are marks and fills, measured against 3:1; on a `-strong` fill, white text keeps 4.5:1.
+a brand file must keep it (`/_kit` checks the palette). In the table, `-mark` tokens are marks,
+measured against 3:1. The `-strong` fills (badges, swipe actions) are not listed: their white
+text keeps 4.5:1 on them in both modes, and the words carry the meaning, not the fill's edge.
 
 <!-- widget: contrast-checks -->
 

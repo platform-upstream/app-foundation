@@ -12,6 +12,6 @@ export function Inline({ text }: { text: string }) {
 export function breakable(code: string) {
   if (code.length <= 28) return <span className="docs-nw">{code}</span>;
   return code.split(/( +)/).map((word, w) => (/^ +$/.test(word) || !word ? word : (
-    <Fragment key={w}>{word.split(word.length > 28 ? /(?<=[/,|>.=-])(?=[A-Za-z_<{@"'])/ : /(?<=[/,|>])(?=[A-Za-z_<{@."'])/).map((part, i) => <Fragment key={i}>{i ? <wbr /> : null}<span className="docs-nw">{part}</span></Fragment>)}</Fragment>
+    <Fragment key={w}>{word.split(word.length > 28 ? /(?<=[/,|>.=-])(?=[A-Za-z_<{@"'])|(?<=[a-z])(?=<[A-Z])/ : /(?<=[/,|>])(?=[A-Za-z_<{@."'])/).map((part, i) => <Fragment key={i}>{i ? <wbr /> : null}<span className="docs-nw">{part}</span></Fragment>)}</Fragment>
   )));
 }

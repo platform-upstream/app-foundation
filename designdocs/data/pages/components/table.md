@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/table/
 
-Status: Stable · since v1.23.0 · last changed v1.37.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.38.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Table } from './foundation/Design.js';
@@ -154,7 +154,7 @@ German search terms: Tabelle, Spalten, Zeilen, Daten, Liste.
 
 ## Changes
 
-- v1.37.0: `Table`: never narrower than its kept columns plus `--ds-col-title-min` for the title; a narrower box scrolls sideways (before, a phone tore the title into single letters).
+- v1.38.0: `Table`: never narrower than its kept columns plus `--ds-col-title-min` for the title; a narrower box scrolls sideways (before, a phone tore the title into single letters).
 - v1.33.0: `Search` names its `role="search"` landmark with the placeholder; a `Table` wider than its box is a Tab stop (tabindex 0) so a keyboard can scroll it.
 - v1.32.0: `Table onRow`: rows are Tab stops (focus ring), Enter or Space opens.
 

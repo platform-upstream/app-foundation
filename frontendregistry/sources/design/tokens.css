@@ -826,6 +826,7 @@
     --ds-look-ring-deep: var(--ds-box-line-night), var(--ds-shadow-deep);
     --ds-look-ring-floating: var(--ds-box-line-night), var(--ds-shadow-floating);
     --ds-row-subtitle-lines: 3;      /* Row subtitleWrap: lines before it shortens */
+    --ds-row-subtitle-lines-narrow: 5; /* below 360: a hint beside a switch gets the lines it lost to the width */
     --ds-row-meta-weight: var(--ds-weight-regular);
     /* The hover and selection surface: 6 from the box's sides (and, with the group's own padding, from
        its top and bottom), 4 above and below between rows; its radius is the box's minus 6 */
@@ -1139,7 +1140,7 @@
   /* A narrow phone: the end column of a row takes a third (its meta wraps) and a title gets three
      lines, so it wraps before it is cut */
   @media (width < 360px) {
-    :root { --ds-row-end-max: var(--ds-row-end-max-narrow); --ds-row-title-lines: var(--ds-row-title-lines-wrap); }
+    :root { --ds-row-end-max: var(--ds-row-end-max-narrow); --ds-row-title-lines: var(--ds-row-title-lines-wrap); --ds-row-subtitle-lines: var(--ds-row-subtitle-lines-narrow); }
   }
 
   /* Larger text (an app's text-size setting): type and line heights grow, spacing stays */

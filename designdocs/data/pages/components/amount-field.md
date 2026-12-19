@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/amount-field/
 
-Status: Stable · since v1.37.0 · last changed v1.37.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.39.0 · last changed v1.39.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { AmountField } from './foundation/Design.js';

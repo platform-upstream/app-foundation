@@ -23011,7 +23011,24 @@
       "description": "Row subtitleWrap: lines before it shortens",
       "raw": "3",
       "light": "3",
-      "dark": "3"
+      "dark": "3",
+      "presets": {
+        "media:narrow": "5"
+      }
+    },
+    {
+      "name": "--ds-row-subtitle-lines-narrow",
+      "path": [
+        "ds",
+        "row",
+        "subtitle-lines-narrow"
+      ],
+      "level": 3,
+      "type": "number",
+      "description": "below 360: a hint beside a switch gets the lines it lost to the width",
+      "raw": "5",
+      "light": "5",
+      "dark": "5"
     },
     {
       "name": "--ds-row-meta-weight",

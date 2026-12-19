@@ -35,7 +35,7 @@ const escapeHtml = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace
 export function codePieces(text) {
   if (text.length <= 28) return `<span class="docs-nw">${escapeHtml(text)}</span>`;
   return text.split(/( +)/).map((word) => (/^ +$/.test(word) || !word ? word
-    : word.split(word.length > 28 ? /(?<=[/,|>.=-])(?=[A-Za-z_<{@"'])/ : /(?<=[/,|>])(?=[A-Za-z_<{@."'])/).map((part) => `<span class="docs-nw">${escapeHtml(part)}</span>`).join('<wbr>'))).join('');
+    : word.split(word.length > 28 ? /(?<=[/,|>.=-])(?=[A-Za-z_<{@"'])|(?<=[a-z])(?=<[A-Z])/ : /(?<=[/,|>])(?=[A-Za-z_<{@."'])/).map((part) => `<span class="docs-nw">${escapeHtml(part)}</span>`).join('<wbr>'))).join('');
 }
 
 
@@ -215,6 +215,7 @@ function renderMarkdown(md) {
       // Inline code never breaks inside a name: each piece between spaces is kept whole, and long
       // pieces may wrap only after a slash, dot, comma, pipe or tag end
       codespan({ text }) { return `<code>${codePieces(text)}</code>`; },
+      // Code scrolls sideways (a wrapped command would break after its "-" flags), with shadows at the cut edge
       code({ text, lang }) { return `<div class="docs-code">${highlight(text, lang ?? '').replace('<pre', '<pre tabindex="0"')}</div>`; },
       heading({ tokens: t, depth }) {
         const html = this.parser.parseInline(t);

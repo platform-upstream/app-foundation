@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/amount/
 
-Status: Stable · since v1.23.0 · last changed v1.37.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.38.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Amount, Trend } from './foundation/Design.js';
@@ -186,7 +186,7 @@ German search terms: Trend, Veränderung, Prozent, Anstieg, Rückgang, Pfeil.
 
 ## Changes
 
-- v1.37.0: `Amount`: the unit sits 0.25em from the figure (was 0.2em, `--ds-ratio-unit-gap`).
+- v1.38.0: `Amount`: the unit sits 0.25em from the figure (was 0.2em, `--ds-ratio-unit-gap`).
 - v1.36.0: `Trend`: no longer stretches to the width of a flex column.
 - v1.33.0: A masked `Amount` (`data-masked`) shows its dots in `--ds-color-text-muted` instead of `-subtle`.
 

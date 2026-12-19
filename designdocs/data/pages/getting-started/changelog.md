@@ -12,6 +12,27 @@ changed it under "Changes"; its head shows since when it exists and when it last
 Releases follow SemVer: a minor release adds and fixes without breaking, a major one breaks and
 says how to move. Apps pin a release in `go.mod` and sync with `go tool frontend-registry sync`.
 
+## v1.39.0
+
+### Fit fixes from the design docs review (round 5)
+
+- Nothing to do in the apps.
+- `SettingRow` with a segment keeps every option in a narrow pane (the row's end is no longer capped at half the row). Below 360 px a wrapping subtitle gets up to 5 lines (`--ds-row-subtitle-lines-narrow`).
+- Field placeholders take the muted ink (`--ds-color-text-muted`) instead of the browser grey, which fell under 3:1 on a dark fill.
+- A wrapping subtitle breaks after its dot, so a line never starts with "·".
+
+## v1.38.0
+
+### Contrast and fit fixes from the design docs review
+
+- Nothing to do in the apps, except `lang` on `<html>` if it is missing (hyphenation on narrow phones).
+- `--brand-positive` (the mark green of trend arrows and pill grounds) is #409d44 (was #43a047): 3:1 on the page as well, not only on the box. A brand file that sets its own value keeps it.
+- `--ds-color-negative-strong` and `--ds-color-positive-strong` (swipe buttons, badges) are a step lighter in dark (new `--ds-hue-red-fill-night`, `--ds-hue-green-fill-night`): the fill now holds 3:1 against the dark box; white on it keeps 4.5:1.
+- `Table`: never narrower than its kept columns plus `--ds-col-title-min` for the title; a narrower box scrolls sideways (before, a phone tore the title into single letters). A clickable row is at least a finger high (`--ds-target`, 44 on touch).
+- `Row` below 360 px: the title hyphenates (set `lang` on the page) instead of tearing a word, and the subtitle wraps like `subtitleWrap` instead of cutting its parts with an ellipsis. The parts of a wrapping subtitle break before the dot, never inside a word.
+- `Segment` inline and small: the options take their words' width (a label lost 2 px to rounding).
+- `Amount`: the unit sits 0.25em from the figure (was 0.2em, `--ds-ratio-unit-gap`).
+
 ## v1.37.0
 
 - Controls review (2026-12-19): form controls on React Aria Components (behaviour, parsing and accessibility from the library, the look only from the module's tokens), a `Form` helper, and npm packages pinned by the registry. Registry modules `design` and `sheet`. Lab screen `?route=controls`, its tests `examples/design-lab/e2e/controls.spec.ts` (the ten cases of the prototype review), the parser's cases in `frontendregistry/testdata/design_test.mjs`.
@@ -40,16 +61,6 @@ says how to move. Apps pin a release in `go.mod` and sync with `go tool frontend
 - ESLint: new rule `design/no-date-field` (warn: `Field type="date"` → `DatePicker`/`DateField`); `no-raw-input` names `CheckboxField`, `RadioGroupField` and `DatePicker`, `no-number-input` names `AmountField`. Docs pages: Amount field, Date picker, Combo field, Checkbox and radio, Form.
 - Registry (Go): `Module.Packages`/`DevPackages` (`"packages"`, `"devPackages"` in registry.json); `Registry.Packages(modules…)`. Sync creates a `package.json` with `{"private": true}` when the target has none.
 - Not in this release (still open): a file picker, a month picker, a time field and a colour field.
-
-### Contrast and fit fixes from the design docs review
-
-- Nothing to do in the apps, except `lang` on `<html>` if it is missing (hyphenation on narrow phones).
-- `--brand-positive` (the mark green of trend arrows and pill grounds) is #409d44 (was #43a047): 3:1 on the page as well, not only on the box. A brand file that sets its own value keeps it.
-- `--ds-color-negative-strong` and `--ds-color-positive-strong` (swipe buttons, badges) are a step lighter in dark (new `--ds-hue-red-fill-night`, `--ds-hue-green-fill-night`): the fill now holds 3:1 against the dark box; white on it keeps 4.5:1.
-- `Table`: never narrower than its kept columns plus `--ds-col-title-min` for the title; a narrower box scrolls sideways (before, a phone tore the title into single letters). A clickable row is at least a finger high (`--ds-target`, 44 on touch).
-- `Row` below 360 px: the title hyphenates (set `lang` on the page) instead of tearing a word, and the subtitle wraps like `subtitleWrap` instead of cutting its parts with an ellipsis. The parts of a wrapping subtitle break before the dot, never inside a word.
-- `Segment` inline and small: the options take their words' width (a label lost 2 px to rounding).
-- `Amount`: the unit sits 0.25em from the figure (was 0.2em, `--ds-ratio-unit-gap`).
 
 ## v1.36.0
 
@@ -199,7 +210,7 @@ says how to move. Apps pin a release in `go.mod` and sync with `go tool frontend
 - Radii and shadow as a person's choice and app icons for app lists. Registry files change in `design` and `profile` (`public/profile-theme.js` too): after the pin bump `go tool frontend-registry sync`; an app whose Dockerfile copies registry files into a check stage copies `public/profile-theme.js` there as before. New Go package `appicon`. Both are on the kit page (section "Neu in v1.27: Rundung und Schatten wählbar, App-Icons") and have lab tests (`examples/design-lab/e2e/v127-look.spec.ts`).
 - **Breaking against v1.26.x** (an app that only bumps the pin meets these):
 - `/settings` (`ProfileSettings`): light and dark moved from "Allgemein" into a new group "Darstellung" (`profile.appearance`), together with "Rundung" and "Schatten". The row is now called "Erscheinungsbild" / "Mode" (`profile.theme`); a test that finds the segment by the name "Darstellung" asks for "Erscheinungsbild". "Allgemein" shows only the language and the app's `general` rows (none: no group). An app whose look is not the person's to change (kids' games) passes `look={false}`; light and dark stay with `themes`.
-- `--brand-shape` / `data-ds-shape` has five steps: `sharp` (Eckig, boxes 6), `medium` (Knapp, 10, the default, unchanged), `soft` (Weich, **18 instead of 14**; controls, fields, segment and leads 12, tags 8, hover 12), `round` (Rund, 24) and `rounder` (Sehr rund, 28). The hover surface is exactly concentric everywhere (box minus 6): `sharp` hover 0 (was 2), max radius 6 (was 8). omni (`soft`) gets rounder boxes; to keep 14 there is no step (open question to the owner).
+- `--brand-shape` / `data-ds-shape` has five steps: `sharp` (Eckig, boxes 6), `medium` (Knapp, 10, the default, unchanged), `soft` (Weich, **18 instead of 14**; controls, fields, segment and leads 12, tags 8, hover 12), `round` (Rund, 24) and `rounder` (Sehr rund, 28). The hover surface is exactly concentric everywhere (box minus 6): `sharp` hover 0 (was 2), max radius 6 (was 8). omni (`soft`) gets rounder boxes; to keep 14 there is no step.
 - `--brand-elevation` / `data-ds-elevation`: `flat` (Aus, default, unchanged), `raised` (Leise: a 0.5 px hairline at 6 % and a soft drop, **was** a 1-2 px shadow), `medium` (Mittel), `deep` (Tief), `floating` (Schwebend, no line, a cool grey). A step now draws **in a grouped list too** (`data-ds-list="grouped"` used to drop the whole ring, shadow included). finance sets `data-ds-elevation="raised"` with `grouped`: its boxes had no shadow so far and get Leise now. To keep today's look (owner 2026-12-08: the standard stays today's picture) remove `data-ds-elevation="raised"` from `index.html` and `--brand-elevation: raised` from `brand.css`.
 - The box ring is `--ds-group-ring: var(--ds-box-line), var(--ds-box-shadow)`; a grouped list empties `--ds-box-line-std` instead of setting the ring to `none`. App CSS that sets `--ds-group-ring` itself still wins (and then ignores the person's shadow: check, register F164 column "Übergänge"). In dark mode every step is the box line of today (no shadow).
 - `.ds-content` and the list column of `SplitView panes` end at least `--ds-box-reach` below the last box (0 at `flat`: unchanged; up to 52 at `floating`) so the shadow is not cut.

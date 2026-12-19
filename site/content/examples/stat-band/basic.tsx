@@ -8,7 +8,7 @@ export default function Example() {
       items={[
         { label: 'Einnahmen', value: <Amount value={7400} unit="CHF" decimals={0} />, tone: 'positive', context: 'Dezember' },
         { label: 'Ausgaben', value: <Amount value={-5120} unit="CHF" decimals={0} />, context: 'Dezember' },
-        { label: 'Sparquote', value: '31 %', delta: '+4 % ggü. November', deltaTone: 'positive' },
+        { label: 'Sparquote', value: '31 %', delta: '+4 % ggü. Vormonat', deltaTone: 'positive' },
       ]}
     />
   );

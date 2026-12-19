@@ -139,7 +139,7 @@ once. Each level reads only the levels before it; tests hold that rule.
 | ds.initials | 3 |
 | ds.headbtn | 1 |
 | ds.capsule | 2 |
-| ds.row | 24 |
+| ds.row | 25 |
 | ds.lead | 4 |
 | ds.choice | 6 |
 | ds.look | 20 |

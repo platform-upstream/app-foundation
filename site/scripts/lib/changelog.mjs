@@ -10,7 +10,7 @@ const SKIP_SECTION = /delete list|per app|übergänge/i;
 export function publicText(text) {
   return text
     .replace(/\(([^()]*)\)/g, (m, inner) => {
-      const parts = inner.split(/, /).filter((p) => !/^(F\d+(?:[-–]F?\d+)?(?: and F\d+)?|owner(?:'s)?(?: find)?(?: \d{4}-\d\d-\d\d)?|fundament register .*)$/i.test(p.trim()));
+      const parts = inner.split(/, /).filter((p) => !/^(F\d+(?:[-–]F?\d+)?(?: and F\d+)?|owner(?:'s)?(?: find)?(?: \d{4}-\d\d-\d\d)?|fundament register .*|open question to the owner)$/i.test(p.trim()));
       return parts.length === inner.split(/, /).length ? m : parts.length ? `(${parts.join(', ')})` : '';
     })
     .replace(/"Paket [A-Z]" of the controls review/g, 'Controls review')

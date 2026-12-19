@@ -29,7 +29,7 @@ export default function Example() {
         { label: 'Fällig', value: '4. Januar 2027' },
         { label: 'Betrag', value: <Amount value={142.3} unit="CHF" /> },
         { label: 'Notiz', value: 'Zählerstand vom 30. November', edit: true, onClick: () => toast('Notiz bearbeiten') },
-        { label: 'Verwendungszweck', value: 'Rechnung 2026-1204, Kundennummer 40 118 233, Projekt Nord', stack: true },
+        { label: 'Verwendungszweck', value: 'Rechnung 2026-1204, Kundennummer 40 118 233, Projekt Nord', stack: true },
       ]}
     />
   );

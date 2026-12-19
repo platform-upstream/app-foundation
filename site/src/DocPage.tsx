@@ -110,7 +110,7 @@ export function PropsTable({ comp }: { comp: ComponentProps }) {
               {comp.props.map((p) => (
                 <tr key={p.name}>
                   <th scope="row"><code>{p.name}</code>{p.required && <span className="docs-required" title="required">required</span>}</th>
-                  <td data-label="Type"><code className="docs-type">{p.type}</code></td>
+                  <td data-label="Type"><code className="docs-type">{breakable(p.type)}</code></td>
                   <td data-label="Default" data-empty={p.default ? undefined : ''}>{p.default ? <code>{breakable(p.default)}</code> : <span className="docs-muted">–</span>}</td>
                   <td data-label="Description" data-empty={p.description ? undefined : ''}>{p.description ? <Inline text={p.description} /> : <span className="docs-muted">–</span>}</td>
                 </tr>
@@ -207,7 +207,7 @@ function StatusLine({ status }: { status: PageStatus }) {
     <dl className="docs-status">
       <div><dt className="docs-sr">Status</dt><dd><Status tone={STATUS_TONE[status.status]} pill>{STATUS_LABEL[status.status]}{status.replacement ? ` · use ${status.replacement}` : ''}</Status></dd></div>
       <div><dt>Since</dt><dd><Link to="getting-started/changelog/">{release(status.since)}</Link></dd></div>
-      <div><dt>Changed</dt><dd>{status.changed !== status.since ? <a href="#changes">{release(status.changed)}</a> : release(status.changed)}</dd></div>
+      <div><dt>Changed</dt><dd>{status.changed !== status.since ? <a href="#changes">{release(status.changed)}</a> : <Link to="getting-started/changelog/">{release(status.changed)}</Link>}</dd></div>
       <div><dt>Accessibility</dt><dd><Link to="accessibility/">{status.a11y ? `reviewed ${status.a11y.reviewed}` : 'axe on every build'}</Link></dd></div>
     </dl>
   );

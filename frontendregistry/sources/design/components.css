@@ -84,6 +84,8 @@
   .ds-settings { max-inline-size: var(--ds-form-max); }
   .ds-settings__group + .ds-settings__group { margin-top: var(--ds-section-gap); }
   .ds-settings__foot { margin: var(--ds-space-8) var(--ds-row-pad) var(--ds-space-0); color: var(--ds-color-text-muted); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); }
+  /* The segment keeps all its options in a narrow pane too (the end column's half-row cap would cut it) */
+  .ds-row.ds-setting--segment { grid-auto-columns: auto; }
   /* On a phone the segment goes under its label (it never squeezes the label or loses an option) */
   @media (width < 744px) {
     .ds-row.ds-setting--segment { grid-auto-flow: row; row-gap: var(--ds-space-8); }
@@ -609,15 +611,15 @@
   /* subtitleWrap: a sentence that wraps (up to --ds-row-subtitle-lines), the parts inline with " · " */
   .ds-row__subtitle--wrap { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--ds-row-subtitle-lines); white-space: normal; overflow-wrap: break-word; }
   .ds-row__subtitle--wrap > span { display: inline; max-width: none; overflow: visible; }
-  /* A zero-width space before the dot: the parts wrap between them, never inside a word */
-  .ds-row__subtitle--wrap > span + span::before { content: '\200B·'; margin-left: var(--ds-space-6); }
+  /* A zero-width space after the dot: the parts wrap between them (the dot ends the line), never inside a word */
+  .ds-row__subtitle--wrap > span + span::before { content: '·\200B'; margin-left: var(--ds-space-6); }
   /* A narrow phone: a title hyphenates (in the page's language) instead of tearing a long word, and
      the subtitle wraps as with subtitleWrap instead of cutting its parts */
   @media (width < 360px) {
     .ds-row__title > span:last-child { hyphens: auto; -webkit-hyphens: auto; }
     .ds-row__subtitle { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--ds-row-subtitle-lines); white-space: normal; overflow-wrap: break-word; }
     .ds-row__subtitle > span { display: inline; max-width: none; overflow: visible; }
-    .ds-row__subtitle > span + span::before { content: '\200B·'; margin-left: var(--ds-space-6); }
+    .ds-row__subtitle > span + span::before { content: '·\200B'; margin-left: var(--ds-space-6); }
   }
   .ds-row__end { display: flex; flex-direction: column; align-items: flex-end; min-width: min-content; text-align: right; /* a cap never cuts a word or an amount */ }
   .ds-row__value { min-width: var(--ds-row-value-min); font-family: var(--ds-font-numeric); font-size: var(--ds-type-16); font-weight: var(--ds-weight-medium); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
@@ -810,7 +812,8 @@
   .ds-search__field:focus-within::before { box-shadow: 0 0 0 var(--ds-border-2) var(--ds-color-focus); }
   .ds-search__field .ds-i { width: var(--ds-icon-md); height: var(--ds-icon-md); color: var(--ds-color-text-muted); stroke-width: var(--ds-stroke-firm); }
   .ds-search input { flex: 1; align-self: stretch; min-width: 0; min-height: var(--ds-search-height); border: 0; outline: 0; background: transparent; color: inherit; font: inherit; font-size: var(--ds-type-16); letter-spacing: var(--ds-text-tracking); text-overflow: ellipsis; -webkit-appearance: none; appearance: none; }
-  .ds-search input::placeholder { color: var(--ds-color-text-muted); opacity: 1; }
+  /* Placeholders in the muted ink (the UA grey #757575 falls under 3:1 on a dark fill) */
+  .ds-search input::placeholder, .ds-field :is(input, textarea)::placeholder { color: var(--ds-color-text-muted); opacity: 1; }
   .ds-search input::-webkit-search-cancel-button { display: none; }
   .ds-search__clear { position: absolute; top: 50%; right: 0; display: grid; place-items: center; width: var(--ds-target); height: var(--ds-target); translate: 0 -50%; border-radius: var(--ds-radius-round); color: var(--ds-color-text-muted); }
   .ds-search__clear .ds-i { width: var(--ds-icon-md); height: var(--ds-icon-md); }

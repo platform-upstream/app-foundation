@@ -339,8 +339,8 @@ function TokenOverview({ data }: { data: TokenData }) {
 
 function ContrastChecks({ data }: { data: TokenData }) {
   const { brand } = useSituation();
-  // Soft grounds sit under text and carry no ratio of their own; their text is checked as its token
-  const list = data.index.filter((t) => t.type === 'color' && /^--ds-color-(text|positive|negative|warning|link)/.test(t.name) && !t.name.endsWith('-soft'));
+  // Soft grounds and strong fills sit under text: what counts is the text on them (its own token)
+  const list = data.index.filter((t) => t.type === 'color' && /^--ds-color-(text|positive|negative|warning|link)/.test(t.name) && !/-(soft|strong)$/.test(t.name));
   return (
     <TokenTable list={list} head={['Page (light)', 'Box (light)', 'Page (dark)', 'Box (dark)']} cells={(t) => {
       const l = contrastIn(t, brand, 'light');
@@ -348,7 +348,7 @@ function ContrastChecks({ data }: { data: TokenData }) {
       // A glyph colour on its own fill: one ratio per mode (page and box do not apply)
       if (l?.on != null || d?.on != null) return [<Ratio key="a" value={l?.on} />, <span key="b" className="docs-muted">on its fill</span>, <Ratio key="c" value={d?.on} />, <span key="d" className="docs-muted">on its fill</span>];
       // Marks and fills are non-text (3:1, WCAG 1.4.11), like subtle text that never carries meaning alone
-      const min = /-(subtle|mark|strong)$/.test(t.name) ? 3 : 4.5;
+      const min = /-(subtle|mark)$/.test(t.name) ? 3 : 4.5;
       return [<Ratio key="a" value={l?.page} min={min} />, <Ratio key="b" value={l?.surface} min={min} />, <Ratio key="c" value={d?.page} min={min} />, <Ratio key="d" value={d?.surface} min={min} />];
     }} />
   );

@@ -97,9 +97,9 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 /* prose */
 .docs-prose { font-size: var(--ds-type-16); line-height: 1.62; }
 .docs-prose > :first-child { margin-block-start: 0; }
-/* A heading right after a live block (widget, example, pair) keeps its full air above */
-:is(.docs-widget, .docs-example, .docs-pairs, .docs-screen, .docs-anatomy) + .docs-prose > h2:first-child { margin-block-start: var(--ds-space-40); }
-:is(.docs-widget, .docs-example, .docs-pairs, .docs-screen) + .docs-prose > h3:first-child { margin-block-start: var(--ds-space-32); }
+/* A heading after any block (a widget, an example, a list, another prose block) keeps the full air above */
+* + .docs-prose > h2:first-child { margin-block-start: var(--ds-space-48); }
+* + .docs-prose > h3:first-child { margin-block-start: var(--ds-space-32); }
 .docs-prose p, .docs-prose ul, .docs-prose ol { margin-block: 0 var(--ds-space-16); }
 .docs-prose ul, .docs-prose ol { padding-inline-start: var(--ds-space-24); }
 .docs-prose li + li { margin-block-start: var(--ds-space-4); }
@@ -107,7 +107,7 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 .docs-prose h3 { position: relative; margin: var(--ds-space-32) 0 var(--ds-space-8); font-size: var(--ds-type-17); line-height: var(--ds-leading-17); font-weight: var(--ds-weight-semibold); }
 .docs-anchor { position: absolute; inset-inline-start: -1em; padding-inline-end: 0.3em; color: var(--ds-color-text-muted); text-decoration: none; opacity: 0; }
 :is(h2, h3):hover > .docs-anchor { opacity: 1; }
-.docs-prose a, .docs-props a, .docs-related a, .docs-pair a { color: var(--ds-color-text-link); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+.docs-prose a, .docs-props a, .docs-related a, .docs-pair a, p.docs-muted a { color: var(--ds-color-text-link); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 .docs-prose code, .docs-props code, .docs-pair code, .docs-agents code, .docs-table code, .docs-changes code, .docs-example__desc code { padding: 0.1em var(--ds-space-6); border-radius: var(--ds-radius-tag); background: var(--ds-color-bg-fill); font-family: var(--ds-font-mono); font-size: max(var(--ds-type-14), 0.875em); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 /* Inline code moves to the next line whole (a token never splits at its hyphens); only one longer
    than the whole line breaks inside */
@@ -126,6 +126,16 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 /* code */
 .docs-code pre { margin: 0; padding: var(--ds-space-16); overflow-x: auto; font-family: var(--ds-font-mono); font-size: var(--ds-type-14); line-height: 1.6; tab-size: 2; background: transparent !important; }
 .docs-code code { background: none; padding: 0; font-size: inherit; }
+.docs-code pre {
+  /* Scroll shadows: a soft edge where the line runs on, gone once scrolled to that end */
+  --docs-shade: color-mix(in srgb, var(--ds-color-text) 16%, transparent);
+  background:
+    linear-gradient(to right, var(--docs-code-bg) 30%, transparent) left / 32px 100% no-repeat local,
+    linear-gradient(to left, var(--docs-code-bg) 30%, transparent) right / 32px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, var(--docs-shade), transparent) left / 12px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, var(--docs-shade), transparent) right / 12px 100% no-repeat scroll,
+    var(--docs-code-bg) !important;
+}
 .docs-prose > .docs-code, .docs-codeblock, .docs-example__code {
   border-radius: var(--ds-radius-surface); background: var(--docs-code-bg); border: var(--ds-border-hair) solid var(--ds-color-line);
 }
@@ -162,6 +172,8 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 .docs-cell-desc { display: block; margin-block-start: var(--ds-space-4); color: var(--ds-color-text-muted); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); max-inline-size: 36ch; }
 .docs-type { white-space: pre-wrap; }
 .docs-required { display: inline-block; margin-inline-start: var(--ds-space-6); padding: 0 var(--ds-space-8); white-space: nowrap; font-weight: var(--ds-weight-medium); border-radius: var(--ds-radius-tag); background: var(--ds-color-accent-soft); color: var(--ds-color-text-accent); font-size: var(--ds-type-14); }
+/* From the tablet on the token column holds a whole name on one line (a description wraps beside it) */
+@media (min-width: 600px) { .docs-table--tokens tbody th { min-inline-size: 16rem; } }
 @media (max-width: 599px) {
   /* Props tables as cards on a phone: the name, then label/value lines */
   /* Token tables: the name on its own line, then each value under its column's name */
@@ -243,7 +255,8 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 
 /* do / don't */
 .docs-pairs { display: grid; gap: var(--ds-space-12); margin: var(--ds-space-8) 0 var(--ds-space-24); }
-@media (min-width: 680px) { .docs-pairs { grid-template-columns: 1fr 1fr; } }
+/* Side by side the two stages share a height and the two captions start on one line (subgrid) */
+@media (min-width: 680px) { .docs-pairs { grid-template-columns: 1fr 1fr; } .docs-pairs > .docs-pair { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; } .docs-pairs > .docs-pair > .docs-pair__text:only-child { grid-row: 1 / -1; } }
 .docs-pair { margin: 0; display: flex; flex-direction: column; border-radius: var(--ds-radius-surface); overflow: hidden; background: var(--ds-color-bg-surface); border: var(--ds-border-hair) solid var(--ds-color-line); border-block-start: 4px solid var(--docs-pair); }
 .docs-pair[data-kind='do'] { --docs-pair: var(--ds-color-positive); }
 .docs-pair[data-kind='dont'] { --docs-pair: var(--ds-color-negative); }
@@ -532,7 +545,7 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 .docs-playground__item > * { max-inline-size: 100%; }
 .docs-playground__item > :is(.ds-field, .ds-slider, .ds-search, .ds-banner, .ds-empty, .ds-disclosure, .ds-stepper) { align-self: stretch; }
 .docs-playground__controls { display: flex; flex-direction: column; gap: var(--ds-space-16); padding: var(--ds-space-16); border-block-start: var(--ds-border-hair) solid var(--ds-color-line); }
-@media (min-width: 1100px) { .docs-playground__controls { border-block-start: 0; border-inline-start: var(--ds-border-hair) solid var(--ds-color-line); max-block-size: 520px; overflow-y: auto; } }
+@media (min-width: 1100px) { .docs-playground__controls { border-block-start: 0; border-inline-start: var(--ds-border-hair) solid var(--ds-color-line); } }
 /* One rhythm between controls: the flex gap, not the field's own margin; booleans as full-width rows */
 .docs-playground__controls > .ds-field + .ds-field { margin-block-start: 0; }
 .docs-playground__controls > .ds-switchbtn { align-self: stretch; justify-content: space-between; }
@@ -541,7 +554,7 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 .docs-playground__label { font-size: var(--ds-type-14); font-weight: var(--ds-weight-medium); color: var(--ds-color-text-muted); }
 .docs-playground__code { display: flex; align-items: flex-start; gap: var(--ds-space-12); padding: var(--ds-space-8) var(--ds-space-16); border-block-start: var(--ds-border-hair) solid var(--ds-color-line); }
 .docs-playground__code pre { flex: 1; min-inline-size: 0; margin: 0; padding-block: var(--ds-space-12); overflow-x: auto; }
-.docs-playground__code code { display: block; white-space: pre-wrap; overflow-wrap: break-word; font-family: var(--ds-font-mono); line-height: var(--ds-leading-14); font-size: var(--ds-type-14); }
+.docs-playground__code code { display: block; white-space: pre-wrap; overflow-wrap: normal; font-family: var(--ds-font-mono); line-height: var(--ds-leading-14); font-size: var(--ds-type-14); }
 /* Brand builder */
 .docs-brandbuilder { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-space-24); margin-block: var(--ds-space-16); }
 @media (min-width: 1100px) { .docs-brandbuilder { grid-template-columns: minmax(0, 1fr) 300px; } .docs-brandbuilder__checks { grid-column: 1 / -1; } }
