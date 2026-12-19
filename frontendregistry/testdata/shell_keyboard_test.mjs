@@ -3,11 +3,17 @@
 // shrinking by a keyboard's height. Started by TestShellKeyboard; exits non-zero on failure.
 import { registerHooks } from 'node:module';
 import assert from 'node:assert/strict';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import path from 'node:path';
+import { siblingSource } from './ts.mjs';
 
 registerHooks({
   resolve(specifier, context, next) {
     if (specifier === 'react') return { url: 'stub:react', shortCircuit: true };
+    if (specifier.startsWith('.') && specifier.endsWith('.js') && context.parentURL?.startsWith('file:')) {
+      const sibling = siblingSource(path.resolve(path.dirname(fileURLToPath(context.parentURL)), specifier));
+      if (sibling) return { url: pathToFileURL(sibling).href, shortCircuit: true };
+    }
     return next(specifier, context);
   },
   load(url, context, next) {

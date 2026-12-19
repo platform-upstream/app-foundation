@@ -6,6 +6,7 @@
 // showModal() puts the dialog in the top layer: it renders above everything wherever it sits in
 // the DOM (no portal; a transform or view-transition-name on the page frame cannot trap it), makes
 // the rest of the page inert, keeps Tab inside, and sends Escape only to the topmost modal.
+import { watchKeyboard } from './keyboard.js';
 
 const SCROLLER = '.app-shell-main';
 const NO_DRAG = 'button, a[href], input, select, textarea, label, [contenteditable]:not([contenteditable=false]), [data-sheet-no-drag]';
@@ -96,7 +97,8 @@ export function openSheets(): readonly HTMLDialogElement[] {
  * on a touch screen the dialog itself takes the focus unless an element inside has `autofocus`
  * (a focused field would bring up the keyboard and hide the nav); on a fine pointer
  * `initialFocus` or the first `[data-autofocus]` inside takes it. On close the focus returns to
- * the element that had it before, if it is still in the page.
+ * the element that had it before, if it is still in the page. While the soft keyboard is up the
+ * sheet sits on it and a focused field inside is scrolled into view (watchKeyboard).
  */
 export function showSheet(dialog: HTMLDialogElement, options: SheetOptions = {}): () => void {
   const existing = shown.get(dialog);
@@ -129,6 +131,9 @@ export function showSheet(dialog: HTMLDialogElement, options: SheetOptions = {})
   dialog.addEventListener('close', onClosed);
 
   const unlock = lockScroll(options.scroller);
+  // The soft keyboard: sheet.css sets the sheet on it (--keyboard-inset) and a focused field is
+  // scrolled above it inside the sheet (keyboard.ts).
+  const unwatch = watchKeyboard();
   stack.push(dialog);
   markOpen();
   dialog.setAttribute('data-sheet', '');
@@ -160,6 +165,7 @@ export function showSheet(dialog: HTMLDialogElement, options: SheetOptions = {})
     if (at >= 0) stack.splice(at, 1);
     markOpen();
     unlock();
+    unwatch();
     if (ownFocus && !hadTabIndex) dialog.removeAttribute('tabindex');
     if (opener && opener.isConnected) {
       // Opened by a finger: the focus goes back without a ring (Safari draws one around the whole

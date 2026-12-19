@@ -77,7 +77,7 @@ func TestTemplateIncludesRequiredPWAModule(t *testing.T) {
 	if err := registry.Install(target, "template"); err != nil {
 		t.Fatal(err)
 	}
-	for _, name := range []string{"package.json", "public/sw.js", "src/foundation/register-service-worker.ts", "src/foundation/shell.css", "src/foundation/AppShell.tsx", "src/foundation/viewport.ts", "src/foundation/touch.css", "src/foundation/motion.css", "src/foundation/motion.ts"} {
+	for _, name := range []string{"package.json", "public/sw.js", "src/foundation/register-service-worker.ts", "src/foundation/shell.css", "src/foundation/AppShell.tsx", "src/foundation/viewport.ts", "src/foundation/keyboard.ts", "src/foundation/touch.css", "src/foundation/motion.css", "src/foundation/motion.ts"} {
 		if _, err := os.Stat(filepath.Join(target, filepath.FromSlash(name))); err != nil {
 			t.Fatalf("required template file %q: %v", name, err)
 		}

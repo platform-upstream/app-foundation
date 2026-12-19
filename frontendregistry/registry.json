@@ -7,8 +7,12 @@
     "pwa": {
       "description": "Service-worker registration and update lifecycle (onUpdate); the service worker itself is installed by template (copy it on upgrade; app code goes in sw-app.js)."
     },
+    "keyboard": {
+      "description": "Soft keyboard without React: watchKeyboard (ref-counted) mirrors the visual viewport into CSS variables, marks html.keyboard-open, sets --keyboard-inset for sheets on the keyboard and scrolls the focused field with its label ([data-keyboard-reveal]) above the keyboard in every scroller around it."
+    },
     "pwa-shell": {
-      "description": "iOS-standalone-safe mobile shell: large-viewport height, keyboard handling, nav as the last flex child, published nav height, a nav badge slot (count or dot at the icon, 99+, no layout shift)."
+      "description": "iOS-standalone-safe mobile shell: large-viewport height, keyboard handling, nav as the last flex child, published nav height, a nav badge slot (count or dot at the icon, 99+, no layout shift).",
+      "requires": ["keyboard"]
     },
     "profile": {
       "description": "The signed-in person bottom left in the sidebar and in the phone's top bar (photo from directory) opening a slim menu (person, two quick switches, Settings, account), and ProfileSettings for the app's /settings page (person, language, appearance: light and dark, radii and shadow per app and device, the app's own groups, account); backend: Go package profile at /api/me; public/profile-theme.js sets the stored theme, radii and shadow before the first paint and keeps the theme-color meta in step.",
@@ -18,7 +22,8 @@
       "description": "usePullToRefresh on the shell's scroller: standalone touch only, from the top, sideways swipes ignored, damping, threshold, minimum spin, off while a dialog is open; indicator app-owned."
     },
     "sheet": {
-      "description": "Bottom-sheet behaviour on a native <dialog>: top layer, scroll lock on the shell's scroller, safe area, Escape for the topmost, focus back to the opener, drag down to close; look app-owned."
+      "description": "Bottom-sheet behaviour on a native <dialog>: top layer, scroll lock on the shell's scroller, safe area, on the soft keyboard, Escape for the topmost, focus back to the opener, drag down to close; look app-owned.",
+      "requires": ["keyboard"]
     },
     "toast": {
       "description": "Headless toast store (queue, durations, undo, pause, status/alert) and an unstyled ToastRegion in the top layer above the nav; look app-owned."
@@ -60,6 +65,7 @@
     { "module": "api", "source": "sources/api/api.ts", "target": "src/foundation/api.ts" },
     { "module": "api", "source": "sources/api/online.ts", "target": "src/foundation/online.ts" },
     { "module": "pwa", "source": "sources/pwa/register-service-worker.ts", "target": "src/foundation/register-service-worker.ts" },
+    { "module": "keyboard", "source": "sources/keyboard/keyboard.ts", "target": "src/foundation/keyboard.ts" },
     { "module": "pwa-shell", "source": "sources/pwa-shell/shell.css", "target": "src/foundation/shell.css" },
     { "module": "pwa-shell", "source": "sources/pwa-shell/viewport.ts", "target": "src/foundation/viewport.ts" },
     { "module": "pwa-shell", "source": "sources/pwa-shell/AppShell.tsx", "target": "src/foundation/AppShell.tsx" },

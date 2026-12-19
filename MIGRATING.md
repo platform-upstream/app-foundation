@@ -1,3 +1,27 @@
+# Migrating to v1.32.0
+
+- New registry module `keyboard` (soft keyboard, no React), required by `pwa-shell` and `sheet`:
+  `go tool frontend-registry sync` adds `src/foundation/keyboard.ts`; `check` reports it missing
+  until then. Owner's find on an iPhone (iOS 26): a tapped field often stayed under the keyboard and
+  its accessory bar. Cause: iOS shrinks only the visual viewport; the shell followed it, but nothing
+  scrolled the field inside `<main>` or a sheet's body, and sheets stayed on the layout bottom,
+  behind the keyboard.
+  - The focused field, with its label, help and error (`data-keyboard-reveal`, set by the design
+    module's fields; else a wrapping `<label>`), is scrolled into the visible part of every scroller
+    around it when the keyboard opens, when the focus moves on and when the visible height changes
+    (again after the keyboard's animation). A field already in view stays; a moved one goes to the
+    upper middle, 24 px clear of the edges. `scroll-padding` of a scroller is respected (sticky heads).
+  - Sheets sit on the keyboard: `dialog[data-sheet]` and `dialog.ds-sheet` read `--keyboard-inset`
+    (bottom) and `--keyboard-viewport-height` (max-height, the body scrolls); the centred dialog from
+    744 px also `--keyboard-viewport-top`. Set on `<html>` only while the keyboard is up.
+  - `pwa-shell`'s `viewport.ts` re-exports `takesTyping`, `keyboardIsOpen`, `documentNeedsReset` and
+    `KEYBOARD_MIN_HEIGHT` from `keyboard.ts`; imports keep working. An app's own position: fixed
+    bottom bar can use `bottom: var(--keyboard-inset, 0px)` the same way.
+  - A page without the shell and without a sheet calls `watchKeyboard()` once (it returns the stop
+    function); the document is then scrolled like any other scroller and kept when the keyboard closes.
+  Lab tests: `examples/design-lab/e2e/keyboard.spec.ts` (visualViewport stood in, WebKit and Chromium
+  at 390 px), `frontendregistry/testdata/keyboard_test.mjs`.
+
 # Migrating to v1.31.0
 
 Documentation and agent tools for the registry module `design`. No Go API change; no component,

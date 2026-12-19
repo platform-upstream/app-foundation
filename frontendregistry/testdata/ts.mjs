@@ -3,7 +3,7 @@
 // call the modules' plain functions, never a hook. The test is started with the sources directory
 // as its argument (TestFrontendModuleLogic); on a Node without type stripping it prints SKIP.
 import * as nodeModule from 'node:module';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 
@@ -15,6 +15,19 @@ const reactStub = 'data:text/javascript,' + encodeURIComponent(
     .map((name) => `export function ${name}() { throw new Error('hook ${name} called in a Node test'); }`).join('\n'),
 );
 
+/** `sources/<a>/x.js` imported from module a while x.ts belongs to module b: `sources/b/x.ts`. */
+export function siblingSource(js) {
+  if (existsSync(js)) return null;
+  const sources = path.dirname(path.dirname(js));
+  if (path.basename(sources) !== 'sources' || !existsSync(sources)) return null;
+  const name = path.basename(js).replace(/\.js$/, '.ts');
+  for (const dir of readdirSync(sources)) {
+    const candidate = path.join(sources, dir, name);
+    if (existsSync(candidate)) return candidate;
+  }
+  return null;
+}
+
 if (supported) {
   nodeModule.registerHooks({
     resolve(specifier, context, next) {
@@ -23,6 +36,9 @@ if (supported) {
         const js = path.resolve(path.dirname(fileURLToPath(context.parentURL)), specifier);
         const ts = js.replace(/\.js$/, '.ts');
         if (!existsSync(js) && existsSync(ts)) return { url: pathToFileURL(ts).href, shortCircuit: true };
+        // Another module's file: in an app all of them sit in src/foundation, here in sources/<module>.
+        const sibling = siblingSource(js);
+        if (sibling) return { url: pathToFileURL(sibling).href, shortCircuit: true };
       }
       return next(specifier, context);
     },

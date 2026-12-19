@@ -331,8 +331,8 @@
   /* ================= Sheet (opaque; glass with data-ds-sheet="glass"; on the sheet module's <dialog>) ================= */
   dialog.ds-sheet {
     --ds-color-text-muted: var(--ds-glass-ink-2); --ds-color-text-subtle: var(--ds-glass-ink-2);
-    inset: auto max(var(--ds-sheet-inset), env(safe-area-inset-right, 0px)) var(--ds-sheet-gap) max(var(--ds-sheet-inset), env(safe-area-inset-left, 0px));
-    width: auto; max-height: calc(100dvh - env(safe-area-inset-top, 0px) - var(--ds-sheet-gap) - var(--ds-space-8));
+    inset: auto max(var(--ds-sheet-inset), env(safe-area-inset-right, 0px)) calc(var(--ds-sheet-gap) + var(--keyboard-inset, 0px)) max(var(--ds-sheet-inset), env(safe-area-inset-left, 0px));
+    width: auto; max-height: calc(var(--keyboard-viewport-height, 100dvh) - env(safe-area-inset-top, 0px) - var(--ds-sheet-gap) - var(--ds-space-8));
     flex-direction: column; overflow: hidden; border-radius: var(--ds-sheet-radius) var(--ds-sheet-radius) var(--ds-sheet-radius-bottom) var(--ds-sheet-radius-bottom);
     background-color: var(--ds-glass-sheet); -webkit-backdrop-filter: var(--ds-glass-filter-sheet); backdrop-filter: var(--ds-glass-filter-sheet);
     box-shadow: var(--ds-glass-sheet-shadow); color: var(--ds-color-text); font-family: var(--ds-font);
@@ -368,6 +368,10 @@
   .ds-sheet__foot { display: grid; gap: var(--ds-space-8); flex: none; padding: var(--ds-space-8) var(--ds-space-16) max(var(--ds-space-16), env(safe-area-inset-bottom, 0px)); background: none; }
   .ds-sheet__foot .ds-btn { box-shadow: none; }
   .ds-sheet__foot > .ds-buttonrow { margin-top: var(--ds-space-0); }
+  /* On the soft keyboard (keyboard module: --keyboard-inset) the home indicator is covered: the
+     end of the sheet keeps only its own space */
+  html.keyboard-open .ds-sheet__foot { padding-bottom: var(--ds-space-16); }
+  html.keyboard-open .ds-sheet__body:last-child { padding-bottom: max(var(--ds-space-32), var(--ds-box-reach)); }
   .ds-sheet[data-more-start] .ds-sheet__head { box-shadow: 0 var(--ds-border-hair) 0 var(--ds-color-line); }
   .ds-sheet[data-more-end] .ds-sheet__foot { box-shadow: 0 calc(-1 * var(--ds-border-hair)) 0 var(--ds-color-line); }
   .ds-sheet__lead { display: grid; flex: none; }
@@ -1200,7 +1204,7 @@
     .ds-largetitle, .ds-topbar__bar, .ds-content, .ds-footcol { width: 100%; max-width: var(--ds-content-max); margin-inline: auto; }
     .ds-dock .ds-tabbar { width: 100%; max-width: var(--ds-capsule-max); margin-inline: auto; }
     /* Sheets open as a centred dialog */
-    dialog.ds-sheet { inset: 0; width: min(var(--ds-dialog-width), calc(100vw - 2 * var(--ds-space-24))); height: auto; max-height: var(--ds-dialog-max); margin: auto; border-radius: var(--ds-radius-max); }
+    dialog.ds-sheet { inset: var(--keyboard-viewport-top, 0px) 0 var(--keyboard-inset, 0px) 0; width: min(var(--ds-dialog-width), calc(100vw - 2 * var(--ds-space-24))); height: auto; max-height: min(var(--ds-dialog-max), calc(var(--keyboard-viewport-height, 100dvh) - 2 * var(--ds-space-24))); margin: auto; border-radius: var(--ds-radius-max); }
     dialog.ds-sheet .ds-sheet__grab { display: none; }
     dialog.ds-sheet .ds-sheet__head { padding-top: var(--ds-space-12); }
   }

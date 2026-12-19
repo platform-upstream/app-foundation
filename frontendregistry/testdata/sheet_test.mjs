@@ -1,5 +1,6 @@
 // The logic of the registry module `sheet` (argv[2]: sources/sheet/sheet.ts), run by TestSheetLogic.
 // Needs a Node that strips TypeScript types. The dialog, focus and drag run in a browser (docs).
+import './ts.mjs'; // resolves ./keyboard.js to sources/keyboard/keyboard.ts
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 

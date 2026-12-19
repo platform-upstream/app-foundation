@@ -26,7 +26,7 @@ copy (apps extend `sw-app.js`); everything else the scaffold writes belongs to t
 Also `push`, `palette`, `scroll-edges`: look-neutral mechanics only (handbook 0005), never colours,
 radii, shadows or fonts; their Node tests (`frontendregistry/testdata/*_test.mjs`) need Node 22.18+.
 `public/sw-push.js` and `public/profile-theme.js` are module files (checked), unlike `public/sw.js`.
-UI mechanics `sheet`, `toast`, `pull-refresh`, `busy` (handbook ADR 0005): behaviour only, cores without React, CSS in
+UI mechanics `keyboard` (soft keyboard: field above it, sheets on it; used by `pwa-shell` and `sheet`), `sheet`, `toast`, `pull-refresh`, `busy` (handbook ADR 0005): behaviour only, cores without React, CSS in
 `@layer foundation` with no look values (a test checks); TS logic tests need Node 22.18+, the browser run is
 `frontendregistry/testdata/mechanics_e2e.mjs`.
 Look-bearing module `design` (handbook 0006, docs/design-language.md): the shared design language; values only in

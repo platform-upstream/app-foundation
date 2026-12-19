@@ -395,7 +395,6 @@ test('soft keyboard (pwa-shell): focus alone keeps the nav; a keyboard hides it 
   // The keyboard: the visible height shrinks by an iPhone keyboard's height at the same width.
   const vp = info.project.use.viewport!;
   await page.setViewportSize({ width: vp.width, height: vp.height - 300 });
-  await field.scrollIntoViewIfNeeded();
   await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains('keyboard-open')), { message: 'html.keyboard-open while the keyboard is up' }).toBe(true);
   await expect(page.locator('.ds-dock'), 'the nav steps aside for the keyboard').toBeHidden();
   const box = await field.boundingBox();

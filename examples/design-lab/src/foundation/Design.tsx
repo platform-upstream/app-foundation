@@ -1196,9 +1196,11 @@ export function Search({ value, onChange, placeholder, clearLabel, cancelLabel, 
 
 interface FieldFrame { label: ReactNode; help?: ReactNode; error?: ReactNode; className?: string }
 
+// data-keyboard-reveal: with the soft keyboard up, the label, the field and its help or error are
+// scrolled above it together (keyboard module)
 function FieldShell({ id, label, help, error, className, children }: FieldFrame & { id: string; children: ReactNode }) {
   return (
-    <div className={cx('ds-field', className)}>
+    <div className={cx('ds-field', className)} data-keyboard-reveal="">
       <label className="ds-field__label" htmlFor={id}>{label}</label>
       {children}
       {help != null && !error && <p className="ds-field__help" id={`${id}-help`}>{help}</p>}

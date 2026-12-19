@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// The logic of the modules push, palette, scroll-edges, api (online), profile (pre-paint
+// The logic of the modules push, palette, scroll-edges, api (online), keyboard, profile (pre-paint
 // theme), busy (the gate) and design (core logic, design-check) runs in Node against the registry
 // sources: testdata/<name>_test.mjs imports the TypeScript directly (testdata/ts.mjs). Needs Node
 // 22.18 or later; skipped without Node, and a Node without type stripping prints SKIP.
@@ -17,7 +17,7 @@ func TestFrontendModuleLogic(t *testing.T) {
 	if err != nil {
 		t.Skip("node not on PATH")
 	}
-	for _, name := range []string{"push", "palette", "scroll_edges", "online", "profile_theme", "busy", "design", "design_check"} {
+	for _, name := range []string{"push", "palette", "scroll_edges", "online", "profile_theme", "busy", "design", "design_check", "keyboard"} {
 		t.Run(name, func(t *testing.T) {
 			out, err := exec.Command(node, filepath.Join("testdata", name+"_test.mjs"), "sources").CombinedOutput()
 			if err != nil {
