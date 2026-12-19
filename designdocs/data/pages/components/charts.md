@@ -180,12 +180,6 @@ German search terms: Fortschritt, Fortschrittsbalken, Anteil, Prozent, Budget, v
 | `text` | `ReactNode` |  |  |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
-## Changes
-
-- v1.25.0: `StatItem icon`, `aside` (`Spark`, new `Ticks`), `action`, `wide`, `loading`; `StatBand loading`.
-
-All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
-
 ## Related
 
 - [Stat band and figure](https://platform-upstream.github.io/app-foundation/components/stat-band.md)

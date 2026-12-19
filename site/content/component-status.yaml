@@ -1,7 +1,8 @@
 # Per component: the release that first exported it (since) and its status.
 # status: stable (the default), beta (new, its API may still change in a minor release) or
-# deprecated (with replacement: the component to use instead). A component missing here is new:
-# since is the release of the top heading of MIGRATING.md. Shown in the page head, the menu,
+# deprecated (with replacement: the component to use instead). A component missing here takes the
+# oldest release of MIGRATING.md that names it in backticks (a new one: the top heading, the next
+# release); list it here once that release is out. Shown in the page head, the menu,
 # components.json and the MCP server (get_component).
 
 Icon: {since: v1.23.0}
@@ -97,3 +98,15 @@ LookSwatch: {since: v1.27.0}
 LookPicker: {since: v1.27.0}
 NumberField: {since: v1.32.0, status: beta}
 HeadingLevel: {since: v1.33.0, status: beta}
+AmountField: {since: v1.37.0}
+CheckboxField: {since: v1.37.0}
+CheckboxGroupField: {since: v1.37.0}
+RadioGroupField: {since: v1.37.0}
+ComboField: {since: v1.37.0}
+DatePicker: {since: v1.37.0}
+DateField: {since: v1.37.0}
+DateRangePicker: {since: v1.37.0}
+Form: {since: v1.37.0}
+FieldShell: {since: v1.37.0}
+FieldMessage: {since: v1.37.0}
+FormTextProvider: {since: v1.37.0}

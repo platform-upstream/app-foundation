@@ -220,6 +220,7 @@ German search terms: Auswahl, Kategorie, Konto, Liste, wählen, auswählen, Ausw
 
 - v1.32.0: `SelectField`: a placeholder shows in the muted text colour.
 - v1.32.0: `SelectField options` (the list sheet's options): `value` is then the key and its label shows; `id`, `disabled`.
+- v1.23.0: `Select` (also `bare`) keeps its text clear of the chevron; `textarea.ds-input` is a text area (minimum height `--ds-field-area`, padding 12, resize) like `.ds-field textarea`.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

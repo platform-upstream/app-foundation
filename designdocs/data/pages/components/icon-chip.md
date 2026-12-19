@@ -290,6 +290,7 @@ German search terms: Logo, Bank, Geschäft, Firma, Händler.
 
 - v1.33.0: `Initials` with a `fill`: the fill is drawn 16 % darker (`--ds-initials-shade`), so the 14 px letters keep 4.5:1 on every data colour (orange was 4.2:1).
 - v1.29.0: `IconChip text` (also `LogoTile fallback={{ text }}`): the letters are generated content (`data-text` on `.ds-ichip`, drawn by `::before`), as `Avatar`'s initials, no longer a text node.
+- v1.27.0: `LogoTile` stands in the skeleton tone (`.ds-ichip--loading`) until its picture has loaded; with `fallback` it shows that chip when the picture fails.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

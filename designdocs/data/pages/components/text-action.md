@@ -164,10 +164,8 @@ Also takes the native <button> attributes.
 
 ## Changes
 
-- v1.24.0: `Segment options[].icon` (an icon over the word with `stacked`), `TextAction wrap`, `KeyValue dense`.
 - v1.23.0: `TextAction` takes a button's attributes and a ref (`disabled`, `type="submit"`, `form`, an anchor for a sheet); raw `<button class="ds-textaction">` can go.
 - v1.23.0: `TextAction` forwards its ref (`HTMLElement`: the button or the link).
-- v1.23.0: Section heads, nearness: everything in a head is centred on the title line, and a head is `--ds-section-head` high whatever it holds (a `TextAction` with an icon made it 41, a fold or a sum in a display face 39–44).
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

@@ -205,7 +205,7 @@ function tabsOf(page: PageData): { id: TabId; toc: { id: string; title: string }
   for (const t of page.toc) {
     if (t.id === 'anatomy') add('anatomy', t);
     else if (t.id === 'props') add('props', t);
-    else if (t.id === 'changes') add('changes', t);
+    else if (t.id === 'changes') { if (page.changes.length) add('changes', t); }
     else add(TAB_OF[t.id] ?? 'usage', t);
   }
   const order: TabId[] = ['usage', 'playground', 'accessibility', 'anatomy', 'props', 'changes'];
@@ -300,12 +300,12 @@ const STATUS_TONE = { stable: 'positive', beta: 'warning', deprecated: 'negative
 const STATUS_LABEL = { stable: 'Stable', beta: 'Beta', deprecated: 'Deprecated' } as const;
 
 /** Status, release and accessibility of a component page, one line under the summary. */
-function StatusLine({ status }: { status: PageStatus }) {
+function StatusLine({ status, changes }: { status: PageStatus; changes: PageData['changes'] }) {
   return (
     <dl className="docs-status">
       <div><dt className="docs-sr">Status</dt><dd><Status tone={STATUS_TONE[status.status]} pill>{STATUS_LABEL[status.status]}{status.replacement ? ` · use ${status.replacement}` : ''}</Status></dd></div>
       <div><dt>Since</dt><dd><Link to="getting-started/changelog/">{release(status.since)}</Link></dd></div>
-      <div><dt>Changed</dt><dd>{status.changed !== status.since ? <a href="#changes">{release(status.changed)}</a> : <Link to="getting-started/changelog/">{release(status.changed)}</Link>}</dd></div>
+      <div><dt>Changed</dt><dd>{status.changed !== status.since && changes.some((r) => r.version === status.changed) ? <a href="#changes">{release(status.changed)}</a> : <Link to="getting-started/changelog/">{release(status.changed)}</Link>}</dd></div>
       <div><dt>Accessibility</dt><dd><Link to="accessibility/">{status.a11y ? `reviewed ${status.a11y.reviewed}` : 'axe on every build'}</Link></dd></div>
     </dl>
   );
@@ -445,7 +445,12 @@ export function DocPage() {
         {page.changes.map((r) => (
           <li key={r.version} className="docs-changes__release">
             <h3>{r.version}</h3>
-            <ul>{r.html.map((h, i) => <li key={i} dangerouslySetInnerHTML={{ __html: h }} />)}</ul>
+            <ul>{r.items.map((it, i) => (
+              <li key={i}>
+                <span dangerouslySetInnerHTML={{ __html: it.html }} />
+                {it.children.length > 0 && <ul>{it.children.map((h, j) => <li key={j} dangerouslySetInnerHTML={{ __html: h }} />)}</ul>}
+              </li>
+            ))}</ul>
           </li>
         ))}
       </ol>
@@ -470,7 +475,7 @@ export function DocPage() {
             <div className="docs-page-actions"><AgentActions page={page} /></div>
           </div>
           <p className="docs-lead">{page.summary}</p>
-          {page.status && <StatusLine status={page.status} />}
+          {page.status && <StatusLine status={page.status} changes={page.changes} />}
         </header>
         {isComponent ? (
           <>

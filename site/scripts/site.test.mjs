@@ -151,7 +151,30 @@ test('changelog: releases, changes per component, last changed', async () => {
   assert.deepEqual(r.map((x) => x.version), ['v1.2.0', 'v1.1.0']);
   assert.equal(r[0].blocks.length, 2, 'the per-app section stays out');
   assert.equal(lastChanged(r, 'Button'), 'v1.2.0');
-  assert.deepEqual(changesOf(r, ['Button']).map((x) => x.texts.length), [1, 1], '`ButtonRow` is not `Button`');
+  assert.deepEqual(changesOf(r, ['Button']).map((x) => x.notes.length), [1, 1], '`ButtonRow` is not `Button`');
+});
+
+test('changelog: leads ending on a colon, nested items, numbered steps and code', async () => {
+  const { readChangelog, changelogMarkdown, changesOf } = await import('./lib/changelog.mjs');
+  const md = [
+    '# Migrating to v1.24.0', '', '## Kit', '', 'Steps in an app:', '', '1. Bump the pin.', '2. Allow the hash:', '', '   ```', "   style-src 'self'", '   ```', '',
+    '**Changed** (an app that only bumps the pin meets these):', '', '- `Sheet` is new:', '  - `Sheet lead`: a line.', '    More of it.', '    - `Sheet foot` stacks.', '- `Row` wraps.', '',
+    'Not in this release: a picker.', '', 'Delete list per app (remove after the bump):', '', '- `Row` in app x', '',
+  ].join('\n');
+  const [rel] = readChangelog(md);
+  assert.deepEqual(rel.blocks.map((b) => [b.sub, b.text]), [
+    ['Steps in an app', 'Bump the pin.'],
+    ['Steps in an app', "Allow the hash: `style-src 'self'`"],
+    ['**Changed** (an app that only bumps the pin meets these)', '`Sheet` is new:'],
+    ['**Changed** (an app that only bumps the pin meets these)', '`Row` wraps.'],
+    [null, 'Not in this release: a picker.'],
+  ], 'a lead is no note, a paragraph after its list leaves it, the per-app lead stays out');
+  assert.equal(rel.blocks[2].children[0].text, '`Sheet lead`: a line. More of it.');
+  assert.equal(rel.blocks[2].children[0].children[0].text, '`Sheet foot` stacks.');
+  const out = changelogMarkdown([{ ...rel, version: 'v1.24.0' }]);
+  assert.match(out, /\*\*Steps in an app:\*\*\n\n1\. Bump the pin\.\n2\. Allow/);
+  assert.match(out, /\n\*\*Changed\*\* \(an app that only bumps the pin meets these\):\n\n- `Sheet` is new:\n  - `Sheet lead`: a line\. More of it\.\n    - `Sheet foot` stacks\.\n- `Row` wraps\./);
+  assert.deepEqual(changesOf([rel], ['Sheet']).map((x) => x.notes.length), [1], 'an item under a note counts');
 });
 
 test('every rule line in the page sources renders as a rule card', async () => {

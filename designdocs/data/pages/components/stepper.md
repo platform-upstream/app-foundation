@@ -150,7 +150,6 @@ German search terms: Anzahl, Menge, plus, minus, erhöhen, verringern, zählen, 
 
 - v1.36.0: `Stepper`: the value never wraps.
 - v1.32.0: The `Stepper`'s and the slider stepper's −/+ at min/max are `aria-disabled` (still dimmed) and keep the focus; `disabled` only when the whole control is.
-- v1.24.0: `AddField` (a field with an add button, Enter adds, empties after), `Stepper` (minus, value, plus without a slider), `Field action`.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

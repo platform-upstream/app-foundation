@@ -155,8 +155,8 @@ German search terms: Tabelle, Spalten, Zeilen, Daten, Liste.
 ## Changes
 
 - v1.38.0: `Table`: never narrower than its kept columns plus `--ds-col-title-min` for the title; a narrower box scrolls sideways (before, a phone tore the title into single letters).
-- v1.33.0: `Search` names its `role="search"` landmark with the placeholder; a `Table` wider than its box is a Tab stop (tabindex 0) so a keyboard can scroll it.
 - v1.32.0: `Table onRow`: rows are Tab stops (focus ring), Enter or Space opens.
+- v1.23.0: Wide tables: a `Table` wider than its box scrolls sideways in it (thin bar, fading end; `data-wide` from `useTableReach`, also exported for an app's own `.ds-table-wrap`); a table that fits keeps its head sticky to the page as before.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

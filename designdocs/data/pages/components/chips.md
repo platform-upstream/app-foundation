@@ -203,6 +203,12 @@ German search terms: Filter, Tag, Schlagwort, Etikett, Auswahl, Kategorie, wähl
 | `removeLabel` | `string` |  |  |
 | `onClick` | `() => void` |  |  |
 
+## Changes
+
+- v1.23.0: `ChipRow wrap` (breaks into lines in its box, no fade, no bleed) and `ChipRow single` (radio group; `Chip selected` becomes `aria-checked`).
+
+All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
+
 ## Related
 
 - [Search](https://platform-upstream.github.io/app-foundation/components/search.md)

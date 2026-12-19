@@ -153,6 +153,12 @@ German search terms: schließen, Schließen-Knopf, Kreuz, beenden.
 | `onClick` (required) | `() => void` |  |  |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
+## Changes
+
+- v1.23.0: `IconButton` (44 target, 36 visible, `size="sm"` 32, `tone`, `pressed`, `filled`, `label` required) and `CloseButton` (filled ×); `Sheet` uses `CloseButton`.
+
+All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
+
 ## Related
 
 - [Button](https://platform-upstream.github.io/app-foundation/components/button.md)

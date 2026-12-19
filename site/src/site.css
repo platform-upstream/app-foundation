@@ -851,7 +851,7 @@ li[data-kind='cmd'] .docs-editor__prompt { color: var(--ds-color-text-accent); }
 /* Changes of a component (from MIGRATING.md) */
 .docs-changes { margin-block-start: var(--ds-space-48); }
 .docs-changes__release h3 { margin: var(--ds-space-24) 0 var(--ds-space-8); font-size: var(--ds-type-17); }
-.docs-changes__release ul { margin: 0; padding-inline-start: var(--ds-space-20); line-height: 1.55; }
+.docs-changes__release ul { margin: 0; padding-inline-start: var(--ds-space-20); line-height: 1.55; list-style: disc; }
 .docs-changes__release li + li { margin-block-start: var(--ds-space-8); }
 .docs-changes code { font-size: max(var(--ds-type-14), 0.875em); }
 .docs-example__desc code { font-size: var(--ds-type-14); }

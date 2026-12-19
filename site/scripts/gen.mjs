@@ -29,7 +29,7 @@ import { widgetMarkdown } from './lib/widgets.mjs';
 import { agentsSnippet, llmsTxt } from './lib/agents.mjs';
 import { mcpData } from './lib/mcp-clients.mjs';
 import { readRules, tokensOfClass } from './lib/anatomy.mjs';
-import { readChangelog, changelogMarkdown, changesOf, lastChanged, compareVersions } from './lib/changelog.mjs';
+import { readChangelog, changelogMarkdown, changesOf, lastChanged, firstNamed, compareVersions } from './lib/changelog.mjs';
 
 const escapeHtml = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 /** Inline code as unbreakable pieces (see the codespan renderer); the same as Inline.tsx on the client. */
@@ -183,7 +183,7 @@ if (undocumented.length) problems.push(`components without a page: ${undocumente
 /** { status, since, changed, replacement } of a component. */
 function statusOf(c) {
   const v = statusList[c] ?? {};
-  const since = v.since ?? latestRelease;
+  const since = v.since ?? firstNamed(releases, c) ?? latestRelease;
   const changed = lastChanged(releases, c);
   return { status: v.status ?? 'stable', since, changed: changed && compareVersions(changed, since) > 0 ? changed : since, replacement: v.replacement ?? null };
 }
@@ -338,27 +338,49 @@ function importLine(names) {
 }
 
 /** A release note cut to its first sentence, without the per-app steps folded into it. */
-function gist(text) {
+function gist(text, lead = false) {
   // The first whole sentence, without review ticket numbers or notes on who found it; none when the
-  // sentence only introduces a list (ends on a colon) or is too long to stand as a short note
+  // sentence only introduces a list (ends on a colon; allowed as the `lead` of items shown under it)
+  // or is too long to stand as a short note
   const clean = text.replace(/\(F\d+, /g, '(').replace(/\s*\((?:F\d+(?:, F\d+)*|owner[^)]*|[^)]*find[^)]*)\)/gi, '');
   const head = clean.split(/ - (?=\S)/)[0];
   const m = /^(.+?[.!?])(?=\s+[A-Z`(]|$)/.exec(head);
   const out = (m ? m[1] : head).trim();
-  if (/[:;,]$/.test(out) || out.length > 240) return null;
+  if (/[;,]$/.test(out) || (!lead && /:$/.test(out)) || out.length > 240) return null;
   if ((out.match(/`/g) ?? []).length % 2) return null;
   return out;
 }
 
-/** The last three releases that changed a component of the page, each with its notes in short
- *  (first sentences, at most four; per-app notes such as "chat: …" stay in the changelog). */
+/** Whether a note is about one of the components: the first name in backticks is one of them (or
+ *  its module, `sheet` for `Sheet`), or the note starts with one ("Sheets: …"). Notes on the docs or
+ *  the lint rules name components only as examples. */
+function aboutComponent(text, comps) {
+  if (/^(?:Docs|ESLint)\b/.test(text)) return false;
+  const code = /`([^`]+)`/.exec(text)?.[1] ?? '';
+  const first = /^<?([A-Za-z][\w-]*)/.exec(code)?.[1]?.toLowerCase();
+  return comps.some((c) => first === c.toLowerCase() || new RegExp(`^${c}s?\\b`).test(text));
+}
+
+/** The last three releases that changed a component of the page, each with at most four notes in
+ *  short (first sentences), items under a note nested. Only notes whose subject is one of the page's
+ *  components (an item counts on its own when its note is about something else); per-app notes such
+ *  as "chat: …" stay in the changelog. */
 function pageChanges(p) {
   const comps = p.data.components ?? [];
   if (p.section !== 'components' || !comps.length) return [];
-  return changesOf(releases, comps).slice(0, 3).map((r) => ({
-    version: r.version,
-    texts: r.texts.filter((t) => !/^[a-z][\w-]*: /.test(t)).map(gist).filter((t) => t && comps.some((c) => new RegExp(`\\b${c}\\b`).test(t))).slice(0, 4),
-  })).filter((r) => r.texts.length);
+  const names = (t) => comps.some((c) => new RegExp(`\\b${c}\\b`).test(t));
+  const pick = (b, out) => {
+    if (/^[a-z][\w-]*: /.test(b.text)) return;
+    if (!aboutComponent(b.text, comps)) { for (const c of b.children) pick(c, out); return; }
+    const children = b.children.map((c) => gist(c.text)).filter((t) => t && names(t)).slice(0, 3);
+    const text = gist(b.text, children.length > 0);
+    if (text && (names(text) || children.length)) out.push({ text, children });
+  };
+  return changesOf(releases, comps).map((r) => {
+    const items = [];
+    for (const b of r.notes) pick(b, items);
+    return { version: r.version, items: items.slice(0, 4) };
+  }).filter((r) => r.items.length).slice(0, 3);
 }
 
 function pageMarkdown(p) {
@@ -396,7 +418,7 @@ function pageMarkdown(p) {
   }
   if (p.section === 'components' && p.data.components?.length) tail.push('', '## Props', '', propsMarkdown(p.data.components));
   const changes = pageChanges(p);
-  if (changes.length) tail.push('', '## Changes', '', ...changes.flatMap((r) => r.texts.map((t) => `- ${r.version}: ${t}`)), '', `All releases: ${SITE_URL}/getting-started/changelog.md`, '');
+  if (changes.length) tail.push('', '## Changes', '', ...changes.flatMap((r) => r.items.flatMap((it) => [`- ${r.version}: ${it.text}`, ...it.children.map((c) => `  - ${c}`)])), '', `All releases: ${SITE_URL}/getting-started/changelog.md`, '');
   if (p.data.related?.length) tail.push('', '## Related', '', ...p.data.related.map((r) => `- [${bySlug.get(r)?.data.title ?? r}](${SITE_URL}/${r}.md)`), '');
   return `${head.join("\n")}\n${md.trim()}\n${tail.join('\n')}`.replace(/\n{3,}/g, '\n\n').trimEnd() + '\n';
 }
@@ -410,12 +432,14 @@ const ordered = [...pages].sort((a, b) =>
   || (a.data.order ?? 50) - (b.data.order ?? 50)
   || a.data.title.localeCompare(b.data.title));
 
+const noteHtml = (t) => new Marked().parseInline(t).replace(/<code>([^<]*)<\/code>/g, (_, c) => `<code>${codePieces(decode(c))}</code>`);
 const sitePages = ordered.map((p) => {
   const { html, toc, pairs } = pageHtml(p.body, p.slug);
   const comps = p.data.components ?? [];
   if (anatomyList[p.slug]) toc.push({ id: 'anatomy', title: 'Anatomy and tokens' });
   if (comps.length) toc.push({ id: 'props', title: 'Props' });
-  if (p.section === 'components' && comps.length && changesOf(releases, comps).length) toc.push({ id: 'changes', title: 'Changes' });
+  const changes = pageChanges(p);
+  if (changes.length) toc.push({ id: 'changes', title: 'Changes' });
   return {
     slug: p.slug, section: p.section, title: p.data.title, summary: p.data.summary, group: p.data.group ?? null,
     components: comps, classes: p.data.classes ?? [], related: (p.data.related ?? []).map((r) => ({ slug: r, title: bySlug.get(r)?.data.title ?? r })),
@@ -424,7 +448,7 @@ const sitePages = ordered.map((p) => {
     source: rel(p.file),
     anatomy: anatomyOf(p.slug),
     playground: playground.pages?.[p.slug] ? { ...playground.pages[p.slug], types: playground.types ?? {} } : null,
-    changes: pageChanges(p).map((r) => ({ version: r.version, html: r.texts.map((t) => new Marked().parseInline(t).replace(/<code>([^<]*)<\/code>/g, (_, c) => `<code>${codePieces(decode(c))}</code>`)) })),
+    changes: changes.map((r) => ({ version: r.version, items: r.items.map((it) => ({ html: noteHtml(it.text), children: it.children.map(noteHtml) })) })),
     examples: [...examplesOf(p.body), ...screensOf(p.body), ...pairsOf(p.body).map((x) => x.example).filter(Boolean)],
   };
 });

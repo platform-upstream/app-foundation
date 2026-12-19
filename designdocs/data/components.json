@@ -1989,8 +1989,8 @@
         "Fehlertext"
       ],
       "status": "stable",
-      "since": "v1.41.0",
-      "changed": "v1.41.0",
+      "since": "v1.37.0",
+      "changed": "v1.37.0",
       "import": "import { FieldShell } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -4766,7 +4766,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.24.0",
+      "changed": "v1.23.0",
       "import": "import { ListSheet } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -4865,8 +4865,8 @@
         "Beschriftungen"
       ],
       "status": "stable",
-      "since": "v1.41.0",
-      "changed": "v1.41.0",
+      "since": "v1.37.0",
+      "changed": "v1.40.0",
       "import": "import { FormTextProvider } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -4912,8 +4912,8 @@
         "absenden"
       ],
       "status": "stable",
-      "since": "v1.41.0",
-      "changed": "v1.41.0",
+      "since": "v1.37.0",
+      "changed": "v1.37.0",
       "import": "import { Form } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -4971,8 +4971,8 @@
         "Hinweis unter dem Feld"
       ],
       "status": "stable",
-      "since": "v1.41.0",
-      "changed": "v1.41.0",
+      "since": "v1.37.0",
+      "changed": "v1.37.0",
       "import": "import { FieldMessage } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -5030,8 +5030,8 @@
         "Minus"
       ],
       "status": "stable",
-      "since": "v1.41.0",
-      "changed": "v1.41.0",
+      "since": "v1.37.0",
+      "changed": "v1.37.0",
       "import": "import { AmountField } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -8132,8 +8132,8 @@
         "ja nein"
       ],
       "status": "stable",
-      "since": "v1.41.0",
-      "changed": "v1.41.0",
+      "since": "v1.37.0",
+      "changed": "v1.37.0",
       "import": "import { CheckboxField } from './foundation/DesignForm.js';",
       "source": "frontendregistry/sources/design/DesignForm.tsx",
       "props": [
@@ -8239,8 +8239,8 @@
         "Mehrfachauswahl"
       ],
       "status": "stable",
-      "since": "v1.41.0",
-      "changed": "v1.41.0",
+      "since": "v1.37.0",
+      "changed": "v1.37.0",
       "import": "import { CheckboxGroupField } from './foundation/DesignForm.js';",
       "source": "frontendregistry/sources/design/DesignForm.tsx",
       "props": [
@@ -8340,8 +8340,8 @@
         "Einzelauswahl"
       ],
       "status": "stable",
-      "since": "v1.41.0",
-      "changed": "v1.41.0",
+      "since": "v1.37.0",
+      "changed": "v1.37.0",
       "import": "import { RadioGroupField } from './foundation/DesignForm.js';",
       "source": "frontendregistry/sources/design/DesignForm.tsx",
       "props": [
@@ -8440,8 +8440,8 @@
         "Tag Monat Jahr"
       ],
       "status": "stable",
-      "since": "v1.41.0",
-      "changed": "v1.41.0",
+      "since": "v1.37.0",
+      "changed": "v1.37.0",
       "import": "import { DateField } from './foundation/DesignForm.js';",
       "source": "frontendregistry/sources/design/DesignForm.tsx",
       "props": [
@@ -8565,8 +8565,8 @@
         "Termin"
       ],
       "status": "stable",
-      "since": "v1.41.0",
-      "changed": "v1.41.0",
+      "since": "v1.37.0",
+      "changed": "v1.40.0",
       "import": "import { DatePicker } from './foundation/DesignForm.js';",
       "source": "frontendregistry/sources/design/DesignForm.tsx",
       "props": [
@@ -8698,8 +8698,8 @@
         "Datumsbereich"
       ],
       "status": "stable",
-      "since": "v1.41.0",
-      "changed": "v1.41.0",
+      "since": "v1.37.0",
+      "changed": "v1.37.0",
       "import": "import { DateRangePicker } from './foundation/DesignForm.js';",
       "source": "frontendregistry/sources/design/DesignForm.tsx",
       "props": [
@@ -8847,8 +8847,8 @@
         "Vorschläge"
       ],
       "status": "stable",
-      "since": "v1.41.0",
-      "changed": "v1.41.0",
+      "since": "v1.37.0",
+      "changed": "v1.37.0",
       "import": "import { ComboField } from './foundation/DesignForm.js';",
       "source": "frontendregistry/sources/design/DesignForm.tsx",
       "props": [

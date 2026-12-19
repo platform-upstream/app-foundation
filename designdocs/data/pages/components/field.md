@@ -276,9 +276,9 @@ German search terms: hinzufügen, Eintrag, Einkaufsliste, Tag, neu, eingeben.
 
 - v1.37.0: `NumberField grouping={false}`: no thousands mark once left (years, codes: "1985"); `formatNumberInput(…, { grouping })`.
 - v1.37.0: `NumberField` sets `setCustomValidity` while its text is no number: a plain `<form>` without `noValidate` now stops at it with the browser's bubble (use `Form`).
-- v1.37.0: Docs rules: `forms.date` now recommends `DatePicker`/`DateField` (v1.35.0 said `<Field type="date">`), `forms.decimal` names `AmountField` for money.
-- v1.37.0: ESLint: new rule `design/no-date-field` (warn: `Field type="date"` → `DatePicker`/`DateField`); `no-raw-input` names `CheckboxField`, `RadioGroupField` and `DatePicker`, `no-number-input` names `AmountField`.
-- v1.33.0: Docs: amounts and numbers take `NumberField` (rule `forms.decimal`), dates `<Field type="date">` (new rule `forms.date`); `components-index.json` and `synonyms.json` beside `components.json`.
+- v1.32.0: `Field type="number"` renders `type="text"` with `inputmode="decimal"` (the app's `inputMode` wins).
+- v1.25.0: `AddField`: a rejected `onAdd` no longer surfaces as an unhandled rejection; report the failure in the app (a toast) inside `onAdd` before throwing.
+- v1.25.0: `AddField value/onChange` (controlled) and `optimistic`.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

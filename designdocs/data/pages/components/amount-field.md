@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/amount-field/
 
-Status: Stable · since v1.41.0 · last changed v1.41.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.37.0 · last changed v1.37.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { AmountField } from './foundation/Design.js';
@@ -137,8 +137,6 @@ German search terms: Betrag, Betrag eingeben, eingeben, Geldbetrag, Preis, Währ
 ## Changes
 
 - v1.37.0: `AmountField` shows a stored value with more fraction digits than `decimals` as it is and without an error until the person edits it (never rounded).
-- v1.37.0: Docs rules: `forms.date` now recommends `DatePicker`/`DateField` (v1.35.0 said `<Field type="date">`), `forms.decimal` names `AmountField` for money.
-- v1.37.0: ESLint: new rule `design/no-date-field` (warn: `Field type="date"` → `DatePicker`/`DateField`); `no-raw-input` names `CheckboxField`, `RadioGroupField` and `DatePicker`, `no-number-input` names `AmountField`.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

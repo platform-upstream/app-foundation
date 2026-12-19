@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/date-picker/
 
-Status: Stable · since v1.41.0 · last changed v1.41.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.37.0 · last changed v1.40.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { DatePicker, DateField, DateRangePicker } from './foundation/DesignForm.js';
@@ -180,8 +180,6 @@ German search terms: Zeitraum, von bis, Periode, Ferien, Abrechnungszeitraum, Da
 ## Changes
 
 - v1.40.0: `DatePicker`: without `quick`, a field whose `min` is today or later offers Heute, Morgen and Monatsende instead of Heute and Gestern (no past pick for a due date).
-- v1.37.0: Docs rules: `forms.date` now recommends `DatePicker`/`DateField` (v1.35.0 said `<Field type="date">`), `forms.decimal` names `AmountField` for money.
-- v1.37.0: ESLint: new rule `design/no-date-field` (warn: `Field type="date"` → `DatePicker`/`DateField`); `no-raw-input` names `CheckboxField`, `RadioGroupField` and `DatePicker`, `no-number-input` names `AmountField`.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

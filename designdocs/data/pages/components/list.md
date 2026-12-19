@@ -412,6 +412,11 @@ German search terms: Zeile, Eintrag, Listeneintrag, Liste, Buchung, Element, Hä
 ## Changes
 
 - v1.38.0: `Row` below 360 px: the title hyphenates (set `lang` on the page) instead of tearing a word, and the subtitle wraps like `subtitleWrap` instead of cutting its parts with an ellipsis.
+- v1.27.0: `Row checkButton` with `swipe`: the check slides with the row (it stayed and covered the start actions).
+- v1.25.0: `Group long` draws its first 24 rows at once; `content-visibility` starts at the 25th.
+- v1.25.0: `Row middle` takes up to two lines (`--ds-row-middle-lines`) instead of one with an ellipsis.
+- v1.25.0: `Row metaLine={true}`: name and amount on the first line, the subtitle (the category) under both to the row's end on a phone; with `middle` (the purpose) from 744 the middle and the amount centred beside name and category.
+- v1.25.0: `Row option disabled` in a `Group choice`.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

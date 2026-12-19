@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/checkbox/
 
-Status: Stable · since v1.41.0 · last changed v1.41.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.37.0 · last changed v1.37.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { CheckboxField, CheckboxGroupField, RadioGroupField } from './foundation/DesignForm.js';
@@ -163,7 +163,6 @@ German search terms: Radio, eine wählen, Optionsfeld, Konto wählen, Einzelausw
 ## Changes
 
 - v1.37.0: `CheckboxField`, `CheckboxGroupField`, `RadioGroupField`: rows of 44 px or more, a 24 px box, label, help and error like a field.
-- v1.37.0: ESLint: new rule `design/no-date-field` (warn: `Field type="date"` → `DatePicker`/`DateField`); `no-raw-input` names `CheckboxField`, `RadioGroupField` and `DatePicker`, `no-number-input` names `AmountField`.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

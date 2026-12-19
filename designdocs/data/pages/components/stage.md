@@ -222,6 +222,7 @@ German search terms: Details, Eigenschaften, Seitenleiste, Auswahl, Bühne.
 - v1.27.0: `Inspector window` from 900: at most half the window (`--ds-inspector-max-window`, 50dvh) instead of up to the top bar; a long detail scrolls inside and no longer covers the stage's bar, chips and switches.
 - v1.27.0: `Inspector stops`: the grab button shows a pressed state (`--ds-color-bg-pressed`).
 - v1.27.0: `Inspector fit` (see above).
+- v1.25.0: `Inspector lead`, a fade out on closing, `Inspector window` (fixed at the window's edge, `<html data-ds-inspector>`, stage controls keep clear via `--ds-inspector-room`).
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

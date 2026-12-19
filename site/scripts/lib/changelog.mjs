@@ -19,34 +19,96 @@ export function publicText(text) {
     .replace(/ {2,}/g, ' ');
 }
 
-/** Releases newest first: [{ version, blocks: [{ section, text }] }]. */
+/** A list item or paragraph: its words, its number in an ordered list, the items indented under it. */
+const node = (indent, n = null) => ({ indent, n, lines: [], children: [] });
+const finish = (nd) => ({
+  text: publicText(nd.lines.join(' ').replace(/\s+/g, ' ').trim()),
+  ...(nd.n != null ? { n: nd.n } : {}),
+  children: nd.children.map(finish),
+});
+
+/** Releases newest first: [{ version, blocks: [{ section, sub, text, n?, children }] }]. `sub` is the
+ *  lead the note stands under ("Changed", "New (`Design.tsx`)", "directory (Start, Apps, Matrix)"):
+ *  a short paragraph that ends on a colon. Bullets and numbered steps indented under an item are
+ *  its `children` (same shape, nested). */
 export function readChangelog(md) {
   const releases = [];
   let rel = null;
   let section = null;
-  let skip = false;
-  let block = null;
-  let fence = false;
-  const flush = () => { if (block && rel && !skip) rel.blocks.push({ section, text: publicText(block.join(' ').replace(/\s+/g, ' ').trim()) }); block = null; };
+  let skip = false; // a section, ### subsection or lead about the apps, not the kit
+  let sub = null;
+  let subSkip = false;
+  let subList = false; // a list stood under the lead: a paragraph after it no longer belongs to it
+  let para = null; // lines of a paragraph
+  let stack = []; // open list items, outermost first
+  let fence = null; // lines of a code block
+  let blank = false;
+  const keep = () => rel && !skip && !subSkip;
+  const flushPara = () => {
+    if (!para) return;
+    const text = para.join(' ').replace(/\s+/g, ' ').trim();
+    para = null;
+    if (/:$/.test(text) && text.length <= 120) {
+      sub = publicText(text.replace(/:$/, ''));
+      subSkip = SKIP_SECTION.test(text);
+      subList = false;
+      return;
+    }
+    if (subList) { sub = null; subSkip = false; subList = false; }
+    if (keep()) rel.blocks.push({ section, sub, text: publicText(text), children: [] });
+  };
+  const endList = () => {
+    if (stack.length && keep()) rel.blocks.push({ section, sub, ...finish(stack[0]) });
+    stack = [];
+  };
+  const endAll = () => { flushPara(); endList(); };
   for (const line of md.split('\n')) {
-    if (line.startsWith('```')) { fence = !fence; flush(); continue; }
-    if (fence) continue;
-    let m;
-    if ((m = /^# Migrating to (v\d+\.\d+\.\d+)/.exec(line))) {
-      flush();
-      rel = { version: m[1], blocks: [] };
-      releases.push(rel);
-      section = null; skip = false;
+    const indent = /^ */.exec(line)[0].length;
+    if (/^\s*```/.test(line)) {
+      if (!fence) { fence = []; continue; }
+      // A code block inside a note: its text as inline code (the steps keep their hash or command)
+      const code = fence.map((l) => l.trim()).filter(Boolean).join(' ');
+      fence = null;
+      const tick = code.includes('`') ? '``' : '`';
+      const target = stack.length ? [...stack].reverse().find((s) => s.indent < indent) ?? stack[0] : null;
+      if (code && target) target.lines.push(`${tick}${tick === '``' ? ' ' : ''}${code}${tick === '``' ? ' ' : ''}${tick}`);
+      else if (code && para) para.push(`${tick}${code}${tick}`);
       continue;
     }
-    if ((m = /^## (.+)$/.exec(line))) { flush(); section = m[1].trim(); skip = SKIP_SECTION.test(section); continue; }
-    if (/^###+ /.test(line)) { flush(); skip = true; continue; }
-    if (!line.trim()) { flush(); continue; }
-    if (/^\s*[-*] /.test(line) && !/^\s{4,}/.test(line)) { flush(); block = [line.replace(/^\s*[-*] /, '')]; continue; }
-    if (/^\s*\|/.test(line)) { flush(); continue; }
-    (block ??= []).push(line.trim());
+    if (fence) { fence.push(line); continue; }
+    let m;
+    if ((m = /^# Migrating to (v\d+\.\d+\.\d+)/.exec(line))) {
+      endAll();
+      rel = { version: m[1], blocks: [] };
+      releases.push(rel);
+      section = null; skip = false; sub = null; subSkip = false; subList = false;
+      continue;
+    }
+    if ((m = /^## (.+)$/.exec(line))) { endAll(); section = m[1].trim(); skip = SKIP_SECTION.test(section); sub = null; subSkip = false; subList = false; continue; }
+    if (/^###+ /.test(line)) { endAll(); skip = true; continue; }
+    if (!line.trim()) { flushPara(); blank = true; continue; }
+    const wasBlank = blank;
+    blank = false;
+    if (/^\s*\|/.test(line)) { endAll(); continue; }
+    if ((m = /^(\s*)(?:[-*]|(\d+)\.) (.*)$/.exec(line))) {
+      flushPara();
+      const nd = node(indent, m[2] != null ? Number(m[2]) : null);
+      nd.lines.push(m[3]);
+      if (!stack.length || indent <= stack[0].indent) { endList(); stack = [nd]; subList = true; continue; }
+      while (stack.at(-1).indent >= indent) stack.pop();
+      stack.at(-1).children.push(nd);
+      stack.push(nd);
+      continue;
+    }
+    if (stack.length && (!wasBlank || indent > 0)) {
+      // The words go on the innermost item they are indented under
+      ([...stack].reverse().find((s) => s.indent < indent) ?? stack[0]).lines.push(line.trim());
+      continue;
+    }
+    endList();
+    (para ??= []).push(line.trim());
   }
-  flush();
+  endAll();
   return releases;
 }
 
@@ -55,20 +117,28 @@ const mentions = (text, name) => {
   if (!mentionRe.has(name)) mentionRe.set(name, new RegExp(`\`<?${name}(?=[\`\\s.(>/])`));
   return mentionRe.get(name).test(text);
 };
+const mentionsDeep = (b, name) => mentions(b.text, name) || b.children.some((c) => mentionsDeep(c, name));
 
-/** The releases whose notes name `component` in backticks, newest first: [{ version, texts }]. */
+/** The releases whose notes name one of `names` in backticks (in the note or an item under it),
+ *  newest first: [{ version, notes }] with the whole notes ({ text, n?, children }). */
 export function changesOf(releases, names) {
   const out = [];
   for (const r of releases) {
-    const texts = r.blocks.filter((b) => names.some((n) => mentions(b.text, n))).map((b) => b.text);
-    if (texts.length) out.push({ version: r.version, texts });
+    const notes = r.blocks.filter((b) => names.some((n) => mentionsDeep(b, n)));
+    if (notes.length) out.push({ version: r.version, notes });
   }
   return out;
 }
 
 /** The newest release naming the component, or null. */
 export function lastChanged(releases, name) {
-  return releases.find((r) => r.blocks.some((b) => mentions(b.text, name)))?.version ?? null;
+  return releases.find((r) => r.blocks.some((b) => mentionsDeep(b, name)))?.version ?? null;
+}
+
+/** The oldest release naming the component, or null: when it came, for a component that
+ *  content/component-status.yaml does not list. */
+export function firstNamed(releases, name) {
+  return releases.findLast((r) => r.blocks.some((b) => mentionsDeep(b, name)))?.version ?? null;
 }
 
 const cmp = (a, b) => {
@@ -79,25 +149,41 @@ const cmp = (a, b) => {
 };
 export const compareVersions = cmp;
 
-/** The changelog as Markdown (the body of the generated changelog page). */
+/** The changelog as Markdown (the body of the generated changelog page): a release per `##`, its
+ *  sections as `###`, a lead such as "Changed" as a bold line over its list, items nested. */
 export function changelogMarkdown(releases, { since = 'v1.23.0', perRelease = 40 } = {}) {
   const out = [];
   for (const r of releases) {
     if (cmp(r.version, since) < 0) continue;
     out.push(`## ${r.version}`, '');
+    const total = r.blocks.reduce((sum, b) => sum + count(b), 0);
     let section;
+    let sub = null;
     let n = 0;
+    const item = (b, pad) => {
+      if (n >= perRelease) return;
+      const marker = b.n != null ? `${b.n}.` : '-';
+      out.push(`${pad}${marker} ${b.text}`);
+      n++;
+      for (const c of b.children) item(c, pad + ' '.repeat(marker.length + 1));
+    };
     for (const b of r.blocks) {
       if (n >= perRelease) break;
       if (b.section !== section) {
         section = b.section;
+        sub = null;
         if (section) out.push('', `### ${section}`, '');
       }
-      out.push(`- ${b.text}`);
-      n++;
+      if (b.sub !== sub) {
+        sub = b.sub;
+        if (sub) out.push('', /^\*\*/.test(sub) ? `${sub}:` : `**${sub}:**`, '');
+      }
+      item(b, '');
     }
-    if (r.blocks.length > n) out.push(`- … ${r.blocks.length - n} more notes in MIGRATING.md.`);
+    if (total > n) out.push('', `… ${total - n} more notes in MIGRATING.md.`);
     out.push('');
   }
-  return out.join('\n');
+  return out.join('\n').replace(/\n{3,}/g, '\n\n');
 }
+
+const count = (b) => 1 + b.children.reduce((sum, c) => sum + count(c), 0);

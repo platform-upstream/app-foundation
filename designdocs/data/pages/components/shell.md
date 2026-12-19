@@ -408,8 +408,9 @@ German search terms: Profil, Konto, Person, Abmelden, Seitenleiste.
 
 ## Changes
 
-- v1.33.0: New `HeadingLevel level={2|3|4}`: `Hero` and `LargeTitle` inside render `<h2>`… instead of `<h1>` (a page shown inside another page); the look stays.
 - v1.29.0: `LargeTitle`: while the app loads (before the person's first pointer, key or history input) a head is fitted in its layout effect, before the first paint.
+- v1.26.0: `LargeTitle` fits its title in the frame's animation callbacks instead of the layout effect (still before the first paint, the frame's own layout); a head without logo and buttons reads no layout.
+- v1.25.0: `LargeTitle` fits its title before the first paint; a hidden head (width 0, under Suspense) keeps its fit.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

@@ -243,6 +243,8 @@ German search terms: Tag, Tagesüberschrift, Datum, heute, gestern.
 
 - v1.36.0: `MonthHead`: the title no longer breaks inside a word; the figures beside it move under it when both do not fit.
 - v1.24.0: `SectionHead icon`, `status` (in the title line, the head keeps its height) and `hint` (a muted line under the title).
+- v1.23.0: A sheet section and a repeatable group: `SectionHead` (with an `IconButton` "remove" as `action`) + `FieldRow` + `ButtonRow` with a `TextAction` "add"; sections in a sheet body separated by the section gap, no card in a card.
+- v1.23.0: A panel with a head: `SectionHead count action` + `Group`; a row with a figure: `Row value meta`.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

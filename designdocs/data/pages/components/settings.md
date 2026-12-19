@@ -249,6 +249,7 @@ German search terms: Aussehen, Darstellung, Muster, Vorschau, Stil.
 
 - v1.39.0: `SettingRow` with a segment keeps every option in a narrow pane (the row's end is no longer capped at half the row).
 - v1.26.0: `SettingRow`: `hint` wraps (`subtitleWrap`) instead of an ellipsis, as in the profile menu.
+- v1.24.0: `SettingsPage` marks `.app-shell` with `data-ds-page="form"` (as `.ds-page--form`): the head and content of a settings or form page are centred at the form width on wide screens (2560 no longer starts left).
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

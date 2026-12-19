@@ -291,9 +291,9 @@ German search terms: Text, Fließtext, Artikel, Lesetext, Absatz.
 
 ## Changes
 
-- v1.27.0: `.ds-content` and the list column of `SplitView panes` end at least `--ds-box-reach` below the last box (0 at `flat`: unchanged; up to 52 at `floating`) so the shadow is not cut.
 - v1.27.0: `SplitView panes`: the list pane keeps its scroll position per history entry like the shell's main and restores it when the page comes back (Back), also while its rows still load (every frame for up to 1 s).
 - v1.25.0: `SplitView panes` and `listRef`: from 1024 list and detail as two full-height columns with their own scrollers and a hairline between them.
+- v1.23.0: `Stacks` (new): columns of sections balanced by height.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

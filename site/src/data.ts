@@ -18,7 +18,7 @@ export interface PageData {
   pairs: { do: PairHalf | null; dont: PairHalf | null }[]; rules: Rule[]; examples: string[];
   exampleData: Record<string, ExampleData>; props: Record<string, ComponentProps>; widgets: string[];
   prev: { slug: string; title: string } | null; next: { slug: string; title: string } | null;
-  status: PageStatus | null; playground: PlaygroundData | null; anatomy: AnatomyData | null; changes: { version: string; html: string[] }[]; source: string;
+  status: PageStatus | null; playground: PlaygroundData | null; anatomy: AnatomyData | null; changes: { version: string; items: { html: string; children: string[] }[] }[]; source: string;
 }
 export interface PlaygroundData { component: string; props: Record<string, string | number | boolean | null>; state?: string; hide?: string[]; types: Record<string, (string | number)[]> }
 export interface AnatomyData {

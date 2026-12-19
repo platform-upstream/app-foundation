@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/form/
 
-Status: Stable · since v1.41.0 · last changed v1.41.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.37.0 · last changed v1.40.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Form, FieldShell, FieldMessage, FormTextProvider } from './foundation/Design.js';
@@ -157,7 +157,6 @@ German search terms: Texte, Sprache, Übersetzung, Wörter, Beschriftungen.
 
 - v1.37.0: Controls review (2026-12-19): form controls on React Aria Components (behaviour, parsing and accessibility from the library, the look only from the module's tokens), a `Form` helper, and npm packages pinned by the registry.
 - v1.37.0: `Form`: `validate()` returns errors by field `name` (`formErrors(issues)` turns zod issues into that; zod is not a module dependency), `errors` from a server, `onInvalid(count)` for the toast.
-- v1.37.0: `NumberField` sets `setCustomValidity` while its text is no number: a plain `<form>` without `noValidate` now stops at it with the browser's bubble (use `Form`).
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 
