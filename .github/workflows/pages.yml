@@ -24,6 +24,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # the tags: the site's version (git describe) in the header and llms.txt
+          fetch-depth: 0
       - uses: pnpm/action-setup@v6
         with:
           package_json_file: site/package.json
@@ -51,6 +54,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site/dist
+          # .well-known/agent-skills (skill discovery) and .nojekyll
+          include-hidden-files: true
   deploy:
     needs: build
     runs-on: ubuntu-latest

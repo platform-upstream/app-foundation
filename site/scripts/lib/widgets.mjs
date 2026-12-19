@@ -1,6 +1,7 @@
 // The Markdown form of the site's interactive blocks (`<!-- widget: id arg -->`): an agent reading
 // the .md twin gets the same facts as a table. The site renders the same ids as React widgets
 // (src/widgets.tsx); both read the generated token, icon and props data.
+import { mcpMarkdown } from './mcp-clients.mjs';
 
 const esc = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
 const value = (t, k) => {
@@ -82,6 +83,8 @@ export const WIDGETS = {
   'shape-preview'() { return 'Five shape steps: sharp, medium (default), soft, round, rounder; see the radius table.'; },
   'brand-preview'() { return 'The lab brands Finance (default on this site), Paper, Omni and Acme, light and dark.'; },
 };
+
+WIDGETS['mcp-setup'] = () => mcpMarkdown();
 
 export function widgetMarkdown(id, arg, data) {
   const w = WIDGETS[id];

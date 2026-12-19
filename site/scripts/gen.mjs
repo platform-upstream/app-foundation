@@ -23,9 +23,10 @@ import { installFoundation } from './lib/foundation.mjs';
 import { extractProps } from './lib/props.mjs';
 import { readTokens, buildIndex, buildDtcg, BRANDS } from './lib/tokens.mjs';
 import { readIcons } from './lib/icons.mjs';
-import { loadPages, loadExamples, rulesOf, pairsOf, examplesOf, widgetsOf, SECTIONS, COMPONENT_GROUPS } from './lib/content.mjs';
+import { parseFrontMatter, loadPages, loadExamples, rulesOf, pairsOf, examplesOf, widgetsOf, SECTIONS, COMPONENT_GROUPS } from './lib/content.mjs';
 import { widgetMarkdown } from './lib/widgets.mjs';
 import { agentsSnippet, llmsTxt } from './lib/agents.mjs';
+import { mcpClients } from './lib/mcp-clients.mjs';
 import { readChangelog, changelogMarkdown, changesOf, lastChanged, compareVersions } from './lib/changelog.mjs';
 
 export const SITE_URL = 'https://platform-upstream.github.io/app-foundation';
@@ -70,8 +71,19 @@ const releases = readChangelog(readFileSync(join(repo, 'MIGRATING.md'), 'utf8'))
 const latestRelease = releases[0]?.version ?? 'v0.0.0';
 for (const p of pages) if (p.body.includes('<!-- changelog -->')) p.body = p.body.replace('<!-- changelog -->', changelogMarkdown(releases));
 
+/** Agent skills (content/skills/<name>/SKILL.md): published under /.well-known/agent-skills/. */
+const skills = existsSync(join(content, 'skills')) ? readdirSync(join(content, 'skills')).sort().map((name) => {
+  const text = readFileSync(join(content, 'skills', name, 'SKILL.md'), 'utf8');
+  const { data } = parseFrontMatter(text, `content/skills/${name}/SKILL.md`);
+  return { name, text, data };
+}) : [];
+
 // ---------------------------------------------------------------- validation
 const problems = [];
+for (const sk of skills) {
+  if (sk.data.name !== sk.name || !/^[a-z0-9-]{1,64}$/.test(sk.name)) problems.push(`content/skills/${sk.name}: front matter name must be the folder name (a-z, 0-9, -)`);
+  if (!sk.data.description || sk.data.description.length > 1024) problems.push(`content/skills/${sk.name}: description missing or over 1024 characters`);
+}
 const bySlug = new Map(pages.map((p) => [p.slug, p]));
 const documented = new Map();
 const ruleIds = new Map();
@@ -369,7 +381,8 @@ put(`${dd}/tokens-index.json`, { $comment: 'Every token with resolved values (li
 put(`${dd}/icons.json`, { $comment: 'Valid icon names of Icon/IconLike (design-icons.ts, Lucide ISC); keywords in English and German.', icons: icons.map(({ svg, ...rest }) => ({ ...rest, svg })) });
 put(`${dd}/rules.json`, { $comment: 'Usage rules (MUST, SHOULD, NEVER) of the content pages and the lint rules that check them.', rules, lint: lintRules });
 for (const p of pages) put(`${dd}/pages/${p.slug}.md`, pageMarkdown(p));
-put(`${dd}/llms.txt`, llmsTxt({ SITE_URL, pages: ordered, sections: SECTIONS, components }));
+for (const sk of skills) put(`${dd}/skills/${sk.name}/SKILL.md`, sk.text);
+put(`${dd}/llms.txt`, llmsTxt({ SITE_URL, pages: ordered, sections: SECTIONS, components, skills: skills.map((sk) => ({ name: sk.name, description: sk.data.description })) }));
 put('frontendregistry/sources/design/AGENTS.design.md', agentsSnippet({ SITE_URL, pages: ordered, coreRules, icons }));
 
 if (problems.length) {
@@ -416,6 +429,7 @@ for (const p of sitePages) {
 writeJson('nav.json', { nav, sections: SECTIONS, groups: COMPONENT_GROUPS, pages: sitePages.map((p) => ({ slug: p.slug, title: p.title, summary: p.summary, section: p.section, group: p.group, components: p.components })) });
 writeJson('tokens.json', { ...tokens, brands: BRANDS });
 writeJson('icons.json', icons);
+writeJson('mcp.json', mcpClients());
 writeJson('search.json', { entries: search, synonyms });
 // The site's version: the release it was built after and the commit (git, at build time only; the
 // committed data stays free of it so gen --check does not depend on the clone)

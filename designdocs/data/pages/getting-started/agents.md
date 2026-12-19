@@ -49,20 +49,149 @@ The server runs over stdio and reads the same data, pinned to the app's release:
 go run github.com/platform-upstream/app-foundation/cmd/design-mcp@<version in the app's go.mod>
 ```
 
-Claude Code:
+How to add the server, per client (one-click links where the client has them):
+
+**Claude Code.**
+
+In the app's repository (`--scope project` writes `.mcp.json` for everyone; `--scope user` for all your projects):
 
 ```bash
-claude mcp add design -- go run github.com/platform-upstream/app-foundation/cmd/design-mcp@latest
+claude mcp add --transport stdio --scope project design -- go run github.com/platform-upstream/app-foundation/cmd/design-mcp@latest
 ```
 
-Any client that reads `.mcp.json`:
+**Claude Desktop.**
+
+Settings, Developer, Edit Config opens `claude_desktop_config.json` (macOS `~/Library/Application Support/Claude/`, Windows `%APPDATA%\Claude\`, Linux `~/.config/Claude/`). Add the server, then quit and reopen the app:
 
 ```json
 {
   "mcpServers": {
     "design": {
       "command": "go",
-      "args": ["run", "github.com/platform-upstream/app-foundation/cmd/design-mcp@latest"]
+      "args": [
+        "run",
+        "github.com/platform-upstream/app-foundation/cmd/design-mcp@latest"
+      ]
+    }
+  }
+}
+```
+
+**Cursor.** One click: [Add to Cursor](cursor://anysphere.cursor-deeplink/mcp/install?name=design&config=eyJjb21tYW5kIjoiZ28iLCJhcmdzIjpbInJ1biIsImdpdGh1Yi5jb20vcGxhdGZvcm0tdXBzdHJlYW0vYXBwLWZvdW5kYXRpb24vY21kL2Rlc2lnbi1tY3BAbGF0ZXN0Il19).
+
+Or by hand in `.cursor/mcp.json` (the project) or `~/.cursor/mcp.json` (all projects):
+
+```json
+{
+  "mcpServers": {
+    "design": {
+      "command": "go",
+      "args": [
+        "run",
+        "github.com/platform-upstream/app-foundation/cmd/design-mcp@latest"
+      ]
+    }
+  }
+}
+```
+
+**VS Code.** One click: [Install in VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522design%2522%252C%2522type%2522%253A%2522stdio%2522%252C%2522command%2522%253A%2522go%2522%252C%2522args%2522%253A%255B%2522run%2522%252C%2522github.com%252Fplatform-upstream%252Fapp-foundation%252Fcmd%252Fdesign-mcp%2540latest%2522%255D%257D).
+
+Or from a terminal:
+
+```bash
+code --add-mcp '{"name":"design","type":"stdio","command":"go","args":["run","github.com/platform-upstream/app-foundation/cmd/design-mcp@latest"]}'
+```
+
+Or in `.vscode/mcp.json` (GitHub Copilot agent mode):
+
+```json
+{
+  "servers": {
+    "design": {
+      "type": "stdio",
+      "command": "go",
+      "args": [
+        "run",
+        "github.com/platform-upstream/app-foundation/cmd/design-mcp@latest"
+      ]
+    }
+  }
+}
+```
+
+**Codex.**
+
+OpenAI Codex CLI:
+
+```bash
+codex mcp add design -- go run github.com/platform-upstream/app-foundation/cmd/design-mcp@latest
+```
+
+Or in `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.design]
+command = "go"
+args = ["run", "github.com/platform-upstream/app-foundation/cmd/design-mcp@latest"]
+```
+
+**Gemini CLI.**
+
+Gemini CLI (`-s project` for the repository only):
+
+```bash
+gemini mcp add -s user design go run github.com/platform-upstream/app-foundation/cmd/design-mcp@latest
+```
+
+Or in `.gemini/settings.json`:
+
+```json
+{
+  "mcpServers": {
+    "design": {
+      "command": "go",
+      "args": [
+        "run",
+        "github.com/platform-upstream/app-foundation/cmd/design-mcp@latest"
+      ]
+    }
+  }
+}
+```
+
+**Zed.**
+
+In Zed's `settings.json`:
+
+```json
+{
+  "context_servers": {
+    "design": {
+      "command": "go",
+      "args": [
+        "run",
+        "github.com/platform-upstream/app-foundation/cmd/design-mcp@latest"
+      ],
+      "env": {}
+    }
+  }
+}
+```
+
+**Other.**
+
+Windsurf, Devin and most other clients read the same `mcpServers` shape from their MCP config file:
+
+```json
+{
+  "mcpServers": {
+    "design": {
+      "command": "go",
+      "args": [
+        "run",
+        "github.com/platform-upstream/app-foundation/cmd/design-mcp@latest"
+      ]
     }
   }
 }
@@ -78,6 +207,20 @@ Replace `latest` with the app's pinned version, so the answers match the install
 | `find_icon` | icon names for a meaning ("bill", "upload") |
 | `get_guideline` | a foundations, patterns, content or accessibility page as Markdown |
 | `check_snippet` | runs the module's lint rules and design-check on a TSX or CSS snippet and lists findings with rule ids |
+
+## Skills
+
+Three agent skills carry the workflow into an agent that has no MCP server or reads skills
+first: `design-build-page` (find the parts, build, check), `design-check-ui` (lint, checks,
+screenshots, phone audit) and `design-upgrade` (move an app to a new release). They are published
+for skill discovery at `.well-known/agent-skills/index.json`:
+
+```bash
+npx skills add https://platform-upstream.github.io/app-foundation
+```
+
+`--skill design-check-ui` picks one, `-a claude-code` names the agent. Each skill is a single
+`SKILL.md`; read them on GitHub in `designdocs/data/skills`.
 
 ## Lint
 

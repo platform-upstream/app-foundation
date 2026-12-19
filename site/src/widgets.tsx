@@ -7,6 +7,7 @@ import { Chip, Icon, Search, Segment } from '@ds/Design';
 import type { TokenData, TokenEntry } from './data';
 import { useRouter } from './router';
 import { copyText } from './copy';
+import { McpSetup } from './McpSetup';
 
 /** The brand and theme on <html> (finance/light while prerendering). */
 function useSituation() {
@@ -329,6 +330,7 @@ export function Widget({ id, arg }: { id: string; arg: string | null }) {
   const { loaded } = useRouter();
   const data = loaded.tokens;
   if (id === 'icons') return <Icons />;
+  if (id === 'mcp-setup') return <McpSetup />;
   if (id === 'shape-preview') return <ShapePreview />;
   if (id === 'brand-preview') return <BrandPreview />;
   if (!data) return null;

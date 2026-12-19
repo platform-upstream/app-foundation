@@ -5,6 +5,8 @@
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, cpSync, existsSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createHash } from 'node:crypto';
+import YAML from 'yaml';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const site = resolve(here, '..');
@@ -51,6 +53,27 @@ for (const slug of slugs) {
 }
 writeFileSync(join(dist, 'llms-full.txt'), `${full.join('\n\n---\n\n')}\n`);
 cpSync(join(repo, 'frontendregistry', 'sources', 'design', 'AGENTS.design.md'), join(dist, 'AGENTS.md'));
+
+// Agent skills, discoverable at /.well-known/agent-skills/index.json (Agent Skills Discovery
+// v0.2.0, with a sha256 digest per file) and the older /.well-known/skills/index.json (v0.1.0)
+const skillDir = join(data, 'skills');
+const skillNames = existsSync(skillDir) ? readdirSync(skillDir).sort() : [];
+const agentSkills = [];
+const legacySkills = [];
+for (const name of skillNames) {
+  const text = readFileSync(join(skillDir, name, 'SKILL.md'));
+  const description = String(YAML.parse(/^---\n([\s\S]*?)\n---/.exec(text.toString())?.[1] ?? '')?.description ?? '');
+  for (const dir of ['agent-skills', 'skills']) {
+    mkdirSync(join(dist, '.well-known', dir, name), { recursive: true });
+    writeFileSync(join(dist, '.well-known', dir, name, 'SKILL.md'), text);
+  }
+  agentSkills.push({ name, type: 'skill-md', description, url: `${name}/SKILL.md`, digest: `sha256:${createHash('sha256').update(text).digest('hex')}` });
+  legacySkills.push({ name, description, files: ['SKILL.md'] });
+}
+if (skillNames.length) {
+  writeFileSync(join(dist, '.well-known', 'agent-skills', 'index.json'), `${JSON.stringify({ $schema: 'https://schemas.agentskills.io/discovery/0.2.0/schema.json', skills: agentSkills }, null, 2)}\n`);
+  writeFileSync(join(dist, '.well-known', 'skills', 'index.json'), `${JSON.stringify({ skills: legacySkills }, null, 2)}\n`);
+}
 
 const urls = ['', ...slugs.map((s) => `${s}/`)].map((p) => `  <url><loc>${meta.siteUrl}/${p}</loc></url>`);
 writeFileSync(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);

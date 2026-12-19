@@ -35,7 +35,7 @@ export function agentsSnippet({ SITE_URL, pages, coreRules, icons }) {
   return lines.join('\n');
 }
 
-export function llmsTxt({ SITE_URL, pages, sections, components }) {
+export function llmsTxt({ SITE_URL, pages, sections, components, skills = [] }) {
   const out = [
     '# Design system of the first-party apps',
     '',
@@ -57,6 +57,11 @@ export function llmsTxt({ SITE_URL, pages, sections, components }) {
     if (!list.length) continue;
     out.push(`## ${s.title}`, '');
     for (const p of list) out.push(`- [${p.data.title}](${SITE_URL}/${p.slug}.md): ${firstSentence(p.data.summary, 160)}`);
+    out.push('');
+  }
+  if (skills.length) {
+    out.push('## Skills', '', `Install with \`npx skills add ${SITE_URL}\` (index: ${SITE_URL}/.well-known/agent-skills/index.json).`, '');
+    for (const sk of skills) out.push(`- [${sk.name}](${SITE_URL}/.well-known/agent-skills/${sk.name}/SKILL.md): ${firstSentence(sk.description, 200)}`);
     out.push('');
   }
   out.push('## Data', '');

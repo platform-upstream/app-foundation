@@ -102,6 +102,14 @@ Common mistakes: a second filled button in a region; a full-width button on a de
 
 - [Accessibility](https://platform-upstream.github.io/app-foundation/accessibility.md): AA contrast in light and dark, 44 px touch targets, 16 px fields, a 14 px text floor, keyboard focus, labels, live regions and the system's motion, contrast an…
 
+## Skills
+
+Install with `npx skills add https://platform-upstream.github.io/app-foundation` (index: https://platform-upstream.github.io/app-foundation/.well-known/agent-skills/index.json).
+
+- [design-build-page](https://platform-upstream.github.io/app-foundation/.well-known/agent-skills/design-build-page/SKILL.md): Build or change a screen of a React app with the design system of app-foundation (registry module `design`)
+- [design-check-ui](https://platform-upstream.github.io/app-foundation/.well-known/agent-skills/design-check-ui/SKILL.md): Check a React app's UI against the design system of app-foundation (registry module `design`) before reporting UI work as done
+- [design-upgrade](https://platform-upstream.github.io/app-foundation/.well-known/agent-skills/design-upgrade/SKILL.md): Move a React app to a newer release of app-foundation's design system (registry module `design`)
+
 ## Data
 
 - [components-index.json](https://platform-upstream.github.io/app-foundation/components-index.json): start here to find a component: one line each (name, group, summary, German keywords, import, page .md); about 8k tokens

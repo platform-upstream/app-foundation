@@ -50,24 +50,7 @@ The server runs over stdio and reads the same data, pinned to the app's release:
 go run github.com/platform-upstream/app-foundation/cmd/design-mcp@<version in the app's go.mod>
 ```
 
-Claude Code:
-
-```bash
-claude mcp add design -- go run github.com/platform-upstream/app-foundation/cmd/design-mcp@latest
-```
-
-Any client that reads `.mcp.json`:
-
-```json
-{
-  "mcpServers": {
-    "design": {
-      "command": "go",
-      "args": ["run", "github.com/platform-upstream/app-foundation/cmd/design-mcp@latest"]
-    }
-  }
-}
-```
+<!-- widget: mcp-setup -->
 
 Replace `latest` with the app's pinned version, so the answers match the installed files.
 
@@ -79,6 +62,20 @@ Replace `latest` with the app's pinned version, so the answers match the install
 | `find_icon` | icon names for a meaning ("bill", "upload") |
 | `get_guideline` | a foundations, patterns, content or accessibility page as Markdown |
 | `check_snippet` | runs the module's lint rules and design-check on a TSX or CSS snippet and lists findings with rule ids |
+
+## Skills
+
+Three agent skills carry the workflow into an agent that has no MCP server or reads skills
+first: `design-build-page` (find the parts, build, check), `design-check-ui` (lint, checks,
+screenshots, phone audit) and `design-upgrade` (move an app to a new release). They are published
+for skill discovery at `.well-known/agent-skills/index.json`:
+
+```bash
+npx skills add https://platform-upstream.github.io/app-foundation
+```
+
+`--skill design-check-ui` picks one, `-a claude-code` names the agent. Each skill is a single
+`SKILL.md`; read them on GitHub in `designdocs/data/skills`.
 
 ## Lint
 

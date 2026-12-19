@@ -384,3 +384,8 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 .docs-nav__version a { color: inherit; }
 .docs-version { padding: 0 var(--ds-space-8); border-radius: var(--ds-radius-full); background: var(--ds-color-bg-fill); color: var(--ds-color-text-muted); font-size: var(--ds-type-14); text-decoration: none; line-height: 1.7; }
 @media (max-width: 599px) { .docs-version { display: none; } }
+/* MCP setup per client */
+.docs-mcp { margin-block: var(--ds-space-16); }
+.docs-mcp__panel { padding-block-start: var(--ds-space-8); }
+.docs-mcp__panel > p, .docs-mcp__panel > div > p { margin: var(--ds-space-12) 0 var(--ds-space-8); line-height: 1.55; }
+.docs-mcp__panel pre { white-space: pre-wrap; overflow-wrap: anywhere; }

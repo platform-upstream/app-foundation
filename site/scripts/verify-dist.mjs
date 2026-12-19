@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Checks the built site (dist/) before it is published: every page prerendered with its title,
 // every internal link and asset resolves, the agent files are there and sane.
+import { createHash } from 'node:crypto';
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -42,6 +43,17 @@ for (const file of html) {
 const llms = readFileSync(join(dist, 'llms.txt'), 'utf8');
 if (!llms.startsWith('# ')) errors.push('llms.txt: no title');
 for (const p of nav.pages) if (!llms.includes(`/${p.slug}.md`)) errors.push(`llms.txt: no link to ${p.slug}.md`);
+
+// Skill discovery: every entry's file exists and matches its digest
+const skillIndex = join(dist, '.well-known', 'agent-skills', 'index.json');
+if (!existsSync(skillIndex)) errors.push('.well-known/agent-skills/index.json missing');
+else {
+  for (const sk of JSON.parse(readFileSync(skillIndex, 'utf8')).skills) {
+    const f = join(dist, '.well-known', 'agent-skills', sk.url);
+    if (!existsSync(f)) { errors.push(`skill ${sk.name}: ${sk.url} missing`); continue; }
+    if (`sha256:${createHash('sha256').update(readFileSync(f)).digest('hex')}` !== sk.digest) errors.push(`skill ${sk.name}: digest does not match`);
+  }
+}
 
 const unique = [...new Set(errors)];
 if (unique.length) {
