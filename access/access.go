@@ -12,6 +12,8 @@ import (
 	"strings"
 
 	"github.com/coreos/go-oidc/v3/oidc"
+
+	"github.com/platform-upstream/app-foundation/demo"
 )
 
 const (
@@ -28,12 +30,17 @@ var (
 	ErrNonLoopbackPeer   = errors.New("local authentication request did not originate from loopback")
 )
 
-// Mode selects production Cloudflare verification or explicitly local development.
+// Mode selects production Cloudflare verification, explicitly local development, or the public
+// demo (package demo).
 type Mode string
 
 const (
 	ModeCloudflare Mode = "cloudflare"
 	ModeLocal      Mode = "local"
+	// ModeDemo answers every request as the made-up demo person and ignores identity headers. It
+	// needs APP_DEMO=1 and passes demo.CheckEnvironment (no Access settings, no service account
+	// token, no secret-looking variable); with APP_DEMO=1 New uses it whatever Mode says.
+	ModeDemo Mode = "demo"
 )
 
 // Config contains only authentication transport configuration. Applications retain authorization
@@ -55,6 +62,7 @@ type RejectFunc func(http.ResponseWriter, *http.Request, error)
 // Authenticator verifies requests at the application boundary.
 type Authenticator struct {
 	local         bool
+	demo          bool
 	verifier      *oidc.IDTokenVerifier
 	serviceTokens map[string]struct{}
 }
@@ -65,6 +73,9 @@ func New(cfg Config) (*Authenticator, error) {
 	mode := cfg.Mode
 	if mode == "" {
 		mode = ModeCloudflare
+	}
+	if demo.Active() || mode == ModeDemo {
+		return newDemo(cfg)
 	}
 	switch mode {
 	case ModeLocal:
@@ -91,6 +102,21 @@ func New(cfg Config) (*Authenticator, error) {
 	}
 }
 
+// newDemo is demo mode, fail-closed: APP_DEMO=1, no Access configuration in cfg or in the
+// environment, no service account token, no secret-looking variable.
+func newDemo(cfg Config) (*Authenticator, error) {
+	if !demo.Active() {
+		return nil, fmt.Errorf("access mode %q needs %s=1", ModeDemo, demo.EnvDemo)
+	}
+	if cfg.TeamDomain != "" || cfg.Audience != "" || len(cfg.ServiceTokenClientIDs) > 0 {
+		return nil, fmt.Errorf("%w: Cloudflare Access is configured", demo.ErrUnsafe)
+	}
+	if err := demo.CheckEnvironment(); err != nil {
+		return nil, err
+	}
+	return &Authenticator{demo: true}, nil
+}
+
 func newCloudflare(issuer, certsURL, audience string, client *http.Client) *Authenticator {
 	keys := newBoundedRemoteKeySet(certsURL, client)
 	verifier := oidc.NewVerifier(issuer, keys, &oidc.Config{
@@ -111,6 +137,9 @@ type Caller struct {
 	Email string
 	// ServiceToken is the accepted service token's client ID; empty for a person.
 	ServiceToken string
+	// Demo is set in demo mode: the made-up demo person (Subject and Email are demo's), whatever
+	// the request carried.
+	Demo bool
 }
 
 // Person reports whether a person signed in through Access, as opposed to a service token or a
@@ -139,8 +168,11 @@ func (a *Authenticator) Authenticate(r *http.Request) error {
 
 // Identify verifies one request and returns its caller.
 func (a *Authenticator) Identify(r *http.Request) (Caller, error) {
-	if a == nil || (!a.local && a.verifier == nil) {
+	if a == nil || (!a.local && !a.demo && a.verifier == nil) {
 		return Caller{}, ErrInvalidAssertion
+	}
+	if a.demo {
+		return Caller{Demo: true, Subject: demo.Subject, Email: demo.Email}, nil
 	}
 	if a.local {
 		if !loopbackPeer(r.RemoteAddr) {

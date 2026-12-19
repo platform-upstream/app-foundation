@@ -8,6 +8,8 @@ import (
 	"net"
 	"net/http"
 	"time"
+
+	"github.com/platform-upstream/app-foundation/demo"
 )
 
 const (
@@ -21,6 +23,10 @@ const (
 
 // New returns an HTTP server with the limits already used by the small Go applications.
 func New(address string, handler http.Handler) *http.Server {
+	if demo.Active() {
+		// Demo mode (APP_DEMO=1): per-client limits, capped bodies, no indexing, no identity headers.
+		handler = demo.Middleware(handler)
+	}
 	return &http.Server{
 		Addr:              address,
 		Handler:           handler,

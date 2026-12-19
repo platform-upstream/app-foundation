@@ -7,6 +7,8 @@ import (
 	"os"
 	"strings"
 	"time"
+
+	"github.com/platform-upstream/app-foundation/demo"
 )
 
 // Environment variables read by ConfigFromEnv.
@@ -21,7 +23,7 @@ const (
 const JWKSTimeout = 5 * time.Second
 
 // ConfigFromEnv reads the authentication configuration the way every app's chart sets it:
-// AUTH_MODE (cloudflare when unset, or local), CF_TEAM_DOMAIN (<team>.cloudflareaccess.com),
+// AUTH_MODE (cloudflare when unset, local, or demo; APP_DEMO=1 always means demo), CF_TEAM_DOMAIN (<team>.cloudflareaccess.com),
 // CF_ACCESS_AUD and CF_ACCESS_SERVICE_TOKENS (client IDs separated by commas or spaces). listener
 // is the address the server listens on; local mode accepts only 127.0.0.1. It fails closed: a
 // missing or malformed value is an error naming the variable, never a weaker mode. The Config
@@ -31,7 +33,13 @@ func ConfigFromEnv(listener string) (Config, error) {
 	if mode == "" {
 		mode = ModeCloudflare
 	}
+	if demo.Active() {
+		mode = ModeDemo
+	}
 	switch mode {
+	case ModeDemo:
+		// New checks the rest (APP_DEMO=1, no Access settings, no secrets).
+		return Config{Mode: ModeDemo, Listener: listener}, nil
 	case ModeLocal:
 		if !loopbackListener(listener) {
 			return Config{}, fmt.Errorf("%s=local requires the listener 127.0.0.1:<port>, not %q", EnvMode, listener)
@@ -39,7 +47,7 @@ func ConfigFromEnv(listener string) (Config, error) {
 		return Config{Mode: ModeLocal, Listener: listener}, nil
 	case ModeCloudflare:
 	default:
-		return Config{}, fmt.Errorf("%s=%q is not cloudflare or local", EnvMode, string(mode))
+		return Config{}, fmt.Errorf("%s=%q is not cloudflare, local or demo", EnvMode, string(mode))
 	}
 
 	cfg := Config{

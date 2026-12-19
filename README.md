@@ -11,6 +11,9 @@ The initial packages are:
 - `identity`: who a signed-in caller is: the directory person (id, name, photo, role in this app,
   the kid profiles they act for) from directory's in-cluster identity API, cached with
   stale-if-error, as `Middleware` after access that fails closed; `identitytest` fakes directory.
+- `demo`: demo mode for public previews without a sign-in (`APP_DEMO=1`): every request is one
+  made-up person, the process refuses to start next to Access settings, a service account token or
+  a secret-looking variable, and demo and real databases never open in the wrong mode.
 - `kids`: the kid profiles an app takes from directory: a `Roster` of the kids granted the app
   (families, admins, photo versions, which kids may take over an older kid by name), synced
   once a minute, and a family admin's changes from a signup app (create, rename, delete a kid,
@@ -91,6 +94,21 @@ listener and a loopback peer per request. Internal routes refuse anything that p
 tunnel or Access, so the public hostname never reaches them. Mutation origin checks accept a missing
 `Origin` unless `Sec-Fetch-Site` says `cross-site`, matching the proven Read and Cook behaviour.
 Authorization policy, the callers that exist, their NetworkPolicies and rejection copy stay in apps.
+
+**Demo mode.** A public preview of an app (a pull request, a showcase) runs with `APP_DEMO=1` and
+made-up data, without Access in front. Three locks keep it away from production, each enough on its
+own in the app: `access.New` switches to `ModeDemo` only after `demo.CheckEnvironment` (no
+`CF_*` Access setting, no mounted service account token, no variable whose name contains KEY,
+TOKEN, SECRET, PASSWORD, PASSWD, CREDENTIAL or PRIVATE with a value), whatever mode the app asked
+for; `sqlite.Open` lets demo mode open only an empty database, which it marks (`app_demo`), and lets
+normal mode open no marked one; `identity.Middleware` maps the demo caller to `DemoPerson` (owner,
+own space plus the family space `demo-family`) without asking directory, and only while
+`APP_DEMO=1`. Identity headers are never read in demo mode. `server.New` adds `demo.Middleware`:
+per-client request and write limits (client address from `Cf-Connecting-Ip`, else the peer), a
+global write limit, 5 MiB write bodies, `X-Robots-Tag` and a disallowing `/robots.txt`. The app
+seeds its own made-up data when it finds its database empty (`demo.Active()`), switches off what
+reaches outside (mail, push, language models, directory, other apps) and keeps writes possible:
+the platform runs the database on a volume that disappears when the preview sleeps.
 
 **Identity.** Tenancy is a person within a platform, and who a person is comes from directory,
 never from an app's own user list. `identity.Middleware` runs after access on the API: a person

@@ -17,6 +17,8 @@ import (
 	"time"
 
 	modernsqlite "modernc.org/sqlite"
+
+	"github.com/platform-upstream/app-foundation/demo"
 )
 
 const migrationTable = "app_schema_migrations"
@@ -123,6 +125,10 @@ func open(ctx context.Context, path string, options Options, readOnly bool) (*sq
 			}
 			return nil, errors.New("SQLite query-only mode is disabled")
 		}
+	} else if err := demo.CheckDatabase(ctx, db); err != nil {
+		// Demo data and real data never meet (package demo).
+		db.Close()
+		return nil, err
 	} else if err := startSnapshotsFromEnv(db, path); err != nil {
 		db.Close()
 		return nil, fmt.Errorf("SQLite snapshots: %w", err)

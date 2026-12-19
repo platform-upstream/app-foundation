@@ -16,6 +16,7 @@ import (
 	"slices"
 
 	"github.com/platform-upstream/app-foundation/access"
+	"github.com/platform-upstream/app-foundation/demo"
 )
 
 var (
@@ -99,6 +100,20 @@ func (p Person) CanActFor(id string) bool { return id != "" && slices.Contains(p
 type Resolver interface {
 	ByEmail(ctx context.Context, email string) (Person, error)
 	ByID(ctx context.Context, id string) (Person, error)
+}
+
+// DemoFamily is the family space of the demo person.
+const DemoFamily = "demo-family"
+
+// DemoPerson is who every request is in demo mode (access.ModeDemo, package demo): an owner of
+// the app with their own space and a made-up family space, so family features show. Directory is
+// never asked.
+func DemoPerson() Person {
+	return Person{
+		ID: demo.Subject, Name: demo.Name, Group: "owners", Emails: []string{demo.Email},
+		Role: "owner", ActsFor: []string{}, Via: "owner",
+		Spaces: []Space{{Kind: SpacePerson, ID: demo.Subject}, {Kind: SpaceFamily, ID: DemoFamily}},
+	}
 }
 
 type contextKey struct{}
@@ -188,6 +203,11 @@ func resolveCaller(r *http.Request, resolver Resolver, local *Person, tokens map
 	switch {
 	case !ok:
 		return Person{}, ErrNoCaller
+	case caller.Demo:
+		if !demo.Active() {
+			return Person{}, ErrNoCaller
+		}
+		return DemoPerson(), nil
 	case caller.Local:
 		if local == nil {
 			return Person{}, ErrNoCaller
