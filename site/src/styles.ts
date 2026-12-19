@@ -8,7 +8,6 @@ import './foundation/toast.css';
 import './foundation/scroll-edges.css';
 import './foundation/design-tokens.css';
 import './foundation/design.css';
-import './foundation/profile.css';
 import './fonts.css';
 import '../../examples/design-lab/src/brand.css';
 import './site.css';

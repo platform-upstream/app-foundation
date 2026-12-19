@@ -2,7 +2,7 @@
 // frontendregistry/sources into site/src/foundation (and scripts/) exactly as frontend-registry
 // installs them, so the site always shows the registry source of this commit. The copies are
 // build output (git-ignored), never edited.
-import { readFileSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, mkdirSync, writeFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 export function registryManifest(repo) {
@@ -35,5 +35,9 @@ export function installFoundation(repo, target, modules) {
     writeFileSync(out, data);
     written.push(f.target);
   }
+  // Files of modules the site no longer installs go, so a local build sees what CI sees
+  const dir = join(target, 'src', 'foundation');
+  const keep = new Set(written.filter((t) => t.startsWith('src/foundation/')).map((t) => t.slice('src/foundation/'.length)));
+  if (existsSync(dir)) for (const n of readdirSync(dir)) if (!keep.has(n)) rmSync(join(dir, n), { recursive: true, force: true });
   return written;
 }
