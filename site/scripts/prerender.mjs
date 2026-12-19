@@ -1,0 +1,51 @@
+#!/usr/bin/env node
+// Prerender every page into dist/ (after `vite build` and the SSR build) and add the agent files:
+// one .md per page next to its folder, llms.txt, llms-full.txt, the JSON indexes, AGENTS.md,
+// sitemap.xml, 404.html and .nojekyll (GitHub Pages serves files with a leading underscore).
+import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync, rmSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const site = resolve(here, '..');
+const repo = resolve(site, '..');
+const dist = join(site, 'dist');
+const data = join(repo, 'designdocs', 'data');
+const base = process.env.SITE_BASE ?? '/app-foundation/';
+
+const template = readFileSync(join(dist, 'index.html'), 'utf8');
+const server = await import(pathToFileURL(join(site, 'dist-ssr', 'entry-server.js')).href);
+const meta = JSON.parse(readFileSync(join(site, 'src', 'generated', 'meta.json'), 'utf8'));
+const slugs = server.allSlugs();
+
+const page = ({ html, head }) => template.replace('<!--head-->', head).replace('<!--app-->', html);
+let count = 0;
+for (const slug of ['', ...slugs]) {
+  const out = await server.render(`${base}${slug ? `${slug}/` : ''}`);
+  if (!out.found) throw new Error(`prerender: ${slug} not found`);
+  const file = join(dist, slug, 'index.html');
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, page(out));
+  count++;
+}
+const missing = await server.render(`${base}404/`);
+writeFileSync(join(dist, '404.html'), page(missing).replace('<head>', '<head>\n    <meta name="robots" content="noindex" />'));
+
+// Agent files
+for (const f of ['llms.txt', 'components.json', 'tokens.json', 'tokens-index.json', 'icons.json', 'rules.json', 'resolver.json']) cpSync(join(data, f), join(dist, f));
+cpSync(join(data, 'modes'), join(dist, 'modes'), { recursive: true });
+const full = [readFileSync(join(data, 'llms.txt'), 'utf8').trim()];
+for (const slug of slugs) {
+  const md = readFileSync(join(data, 'pages', `${slug}.md`), 'utf8');
+  writeFileSync(join(dist, `${slug}.md`), md);
+  full.push(md.trim());
+}
+writeFileSync(join(dist, 'llms-full.txt'), `${full.join('\n\n---\n\n')}\n`);
+cpSync(join(repo, 'frontendregistry', 'sources', 'design', 'AGENTS.design.md'), join(dist, 'AGENTS.md'));
+
+const urls = ['', ...slugs.map((s) => `${s}/`)].map((p) => `  <url><loc>${meta.siteUrl}/${p}</loc></url>`);
+writeFileSync(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
+writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${meta.siteUrl}/sitemap.xml\n`);
+writeFileSync(join(dist, '.nojekyll'), '');
+if (existsSync(join(site, 'dist-ssr'))) rmSync(join(site, 'dist-ssr'), { recursive: true, force: true });
+console.log(`prerender: ${count} pages, 404.html, ${slugs.length} .md files, llms.txt, llms-full.txt, JSON indexes`);

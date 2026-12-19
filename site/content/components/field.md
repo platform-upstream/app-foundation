@@ -1,0 +1,78 @@
+---
+title: Field
+group: Inputs
+summary: A text input with its label on top, help or error under it, an optional unit and an end button; FieldRow puts fields side by side, TextArea takes longer text, AddField adds entries to a list.
+components: [Field, FieldRow, TextArea, AddField]
+classes: [.ds-field, .ds-fieldrow, .ds-input]
+related: [components/select, components/stepper, components/slider, components/search, components/button, patterns/forms, content/numbers]
+---
+
+A `Field` is a native `<input>` in the field frame: the label above, the input as high as a button
+(`--ds-control-lg`), then a help text or an error. `unit` sits inside the field's end, `action`
+puts a compact button on the same line. `TextArea` is the same frame around a `<textarea>`.
+
+<!-- example: field/states -->
+
+## When to use
+
+- Short text a person types: a name, a mail address, an IBAN, a date, an amount.
+- Fields side by side (amount and date, first and last name): `FieldRow`. On a phone they stand one under the other; from `--ds-fieldrow-min` (220) a field they share a line and their top edge.
+- Longer text (a note, a description): `TextArea` with `rows`.
+- Adding entries to a list one by one (a shopping item, a tag): `AddField`. Enter or the button adds the trimmed text and empties the field.
+
+## When not to use
+
+- A choice from a fixed list: `Select` (short, native) or `SelectField` with a `ListSheet`.
+- A count changed in small steps (portions, people): `Stepper`.
+- A value on a range where the exact number matters less than the position: `Slider`.
+- Searching or filtering a list: `Search`.
+- An on/off answer: `Row toggle` or `SwitchButton`; one of a few answers: `Segment` or `Group choice`.
+
+<!-- example: field/amount -->
+
+## Rules
+
+- MUST `field.kit-only` Text inputs are `Field`, `TextArea`, `AddField`, `Search`, `Slider` or `Stepper`; never a raw `<input>` or `<textarea>` (ESLint `no-raw-input`, `no-raw-textarea`).
+- NEVER `field.no-number` No `type="number"`: it loses the decimal comma on a German iPhone. Amounts and quantities take `inputMode="decimal"` and a de-CH parser that reads comma, point and apostrophe (ESLint `no-number-input`).
+- MUST `field.label` Every field has a visible `label`; a placeholder only shows an example ("z. B. Stromrechnung"), never the label or an instruction.
+- MUST `field.error` A wrong value shows `error` under the field with what to do ("Die Prüfziffer stimmt nicht."); the field gets `aria-invalid` and the error replaces the help.
+- MUST `field.row` Fields side by side stand in a `FieldRow`, never in an own flex box or grid.
+- SHOULD `field.unit` A unit (CHF, %, kg) goes in `unit`, not in the label or the value.
+- SHOULD `field.keyboard` Give the right keyboard and autofill: `type="email"`, `type="date"`, `inputMode="numeric"` for digits, `autoComplete`, `enterKeyHint`.
+- SHOULD `field.add-optimistic` An `AddField` whose list saves in the background uses `optimistic`: it empties at once and takes the next entry while `onAdd` runs.
+
+## Do and don't
+
+::: do field/do-decimal
+`inputMode="decimal"` shows the number keypad with the comma; the app parses "1’240,50" and "1240.50" alike.
+:::
+
+::: dont field/dont-number
+`type="number"` with a Swiss amount: the browser drops the value, shows spin arrows, and the iPhone keypad has no usable comma.
+:::
+
+<!-- example: field/row -->
+
+<!-- example: field/add -->
+
+## Accessibility
+
+- The label is a `<label for>` tied to the input; `help` or `error` is linked with `aria-describedby`, so it is read after the label.
+- `error` sets `aria-invalid` and shows an alert icon with the words; never mark an error by colour alone.
+- `unit` is hidden from screen readers (`aria-hidden`); when the unit matters, name it in the label too ("Sollzins in %").
+- `AddField` turns its button off while the field is empty and shows `busy` while `onAdd` runs (not with `optimistic`); `hideLabel` keeps the label for screen readers only, where a heading above already names the list.
+- Every input attribute (`autoComplete`, `inputMode`, `enterKeyHint`, `required`) passes through to the `<input>`.
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Tab | Moves to the next field or the field's end button |
+| Enter | In an `AddField`: adds the entry; in a form: submits it when a `Button type="submit"` is there |
+
+## Content
+
+- Labels are nouns in sentence case without a colon: "Betrag", "Mail für die Quittung".
+- A help text says what the field needs in one short sentence: "Tag, Monat und Jahr, z. B. 06.12.2026".
+- An error says what is wrong and how to fix it, without blame: "Bitte eine Mailadresse mit @ angeben."
+- Amounts show in de-CH (`1’240.50`); accept comma, point and apostrophe as the person types them.

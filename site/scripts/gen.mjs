@@ -1,0 +1,333 @@
+#!/usr/bin/env node
+// The one generator of the design system's documentation. Reads the registry sources
+// (frontendregistry/sources/design: Design.tsx, DesignShell.tsx, tokens.css, icons.ts) and the
+// content pages (site/content), and writes:
+//
+//   site/src/foundation/**              the registry files the site uses (git-ignored)
+//   site/src/generated/*.json           the site's data (git-ignored)
+//   designdocs/data/**                  agent data, committed: components.json, tokens.json (DTCG),
+//                                       modes/*.json, resolver.json, tokens-index.json, icons.json,
+//                                       rules.json, llms.txt, pages/**/*.md (read by cmd/design-mcp)
+//   frontendregistry/sources/design/AGENTS.design.md   the always-loaded index for apps (< 8 KB)
+//
+// --check writes nothing for the committed outputs and fails when they differ from a fresh
+// generation (CI: ci/check.sh).
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { dirname, join, resolve, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Marked } from 'marked';
+import { createHighlighter, createCssVariablesTheme } from 'shiki';
+import { installFoundation } from './lib/foundation.mjs';
+import { extractProps } from './lib/props.mjs';
+import { readTokens, buildIndex, buildDtcg, BRANDS } from './lib/tokens.mjs';
+import { readIcons } from './lib/icons.mjs';
+import { loadPages, loadExamples, rulesOf, pairsOf, examplesOf, widgetsOf, SECTIONS, COMPONENT_GROUPS } from './lib/content.mjs';
+import { widgetMarkdown } from './lib/widgets.mjs';
+import { agentsSnippet, llmsTxt } from './lib/agents.mjs';
+
+export const SITE_URL = 'https://platform-upstream.github.io/app-foundation';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const site = resolve(here, '..');
+const repo = resolve(site, '..');
+const design = join(repo, 'frontendregistry', 'sources', 'design');
+const content = join(site, 'content');
+const check = process.argv.includes('--check');
+
+function rel(p) { return relative(repo, p).split(sep).join('/'); }
+
+// ---------------------------------------------------------------- sources
+installFoundation(repo, site, ['design', 'palette']);
+const props = extractProps(
+  [join(site, 'src/foundation/Design.tsx'), join(site, 'src/foundation/DesignShell.tsx')],
+  (f) => `frontendregistry/sources/design/${f.split('/').pop()}`,
+);
+const tokenRows = readTokens(readFileSync(join(design, 'tokens.css'), 'utf8'), readFileSync(join(repo, 'examples/design-lab/src/brand.css'), 'utf8'));
+const tokens = buildIndex(tokenRows);
+const dtcg = buildDtcg(tokenRows, tokens.index);
+const icons = readIcons(readFileSync(join(design, 'icons.ts'), 'utf8'), join(content, 'icon-keywords.yaml'));
+const pages = loadPages(content);
+const examples = loadExamples(content);
+const coreRules = readFileSync(join(content, 'agents-core.md'), 'utf8');
+
+// ---------------------------------------------------------------- validation
+const problems = [];
+const bySlug = new Map(pages.map((p) => [p.slug, p]));
+const documented = new Map();
+const ruleIds = new Map();
+for (const p of pages) {
+  for (const k of ['title', 'summary']) if (!p.data[k]) problems.push(`${rel(p.file)}: front matter "${k}" missing`);
+  if (p.section === 'components') {
+    if (!COMPONENT_GROUPS.includes(p.data.group)) problems.push(`${rel(p.file)}: group "${p.data.group}" is not one of ${COMPONENT_GROUPS.join(', ')}`);
+    for (const c of p.data.components ?? []) {
+      if (!props[c]) problems.push(`${rel(p.file)}: component ${c} is not exported by Design.tsx/DesignShell.tsx`);
+      if (documented.has(c)) problems.push(`${rel(p.file)}: ${c} is documented on ${documented.get(c)} too`);
+      documented.set(c, p.slug);
+    }
+  }
+  for (const e of examplesOf(p.body)) if (!examples[e]) problems.push(`${rel(p.file)}: example ${e} not found (content/examples/${e}.tsx)`);
+  for (const pair of pairsOf(p.body)) if (pair.example && !examples[pair.example]) problems.push(`${rel(p.file)}: example ${pair.example} not found`);
+  for (const r of rulesOf(p.body)) {
+    if (ruleIds.has(r.id)) problems.push(`${rel(p.file)}: rule id ${r.id} also on ${ruleIds.get(r.id)}`);
+    ruleIds.set(r.id, p.slug);
+  }
+  for (const link of p.data.related ?? []) if (!bySlug.has(link)) problems.push(`${rel(p.file)}: related page ${link} does not exist`);
+}
+const undocumented = Object.keys(props).filter((c) => !documented.has(c));
+if (undocumented.length) problems.push(`components without a page: ${undocumented.join(', ')}`);
+
+// ---------------------------------------------------------------- highlighting and Markdown
+const theme = createCssVariablesTheme({ name: 'ds', variablePrefix: '--shiki-', fontStyle: true });
+const highlighter = await createHighlighter({ themes: [theme], langs: ['tsx', 'ts', 'css', 'bash', 'json', 'html', 'md', 'go'] });
+const highlight = (code, lang) => {
+  const l = ['tsx', 'ts', 'css', 'bash', 'json', 'html', 'md', 'go'].includes(lang) ? lang : (lang === 'sh' || lang === 'shell' ? 'bash' : lang === 'jsx' || lang === 'js' || lang === 'mjs' ? 'tsx' : 'md');
+  return highlighter.codeToHtml(code.replace(/\n$/, ''), { lang: l, theme: 'ds' });
+};
+
+const slugify = (s) => s.toLowerCase().replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, '').replace(/[`'’"]/g, '').replace(/[^a-z0-9äöü]+/g, '-').replace(/^-|-$/g, '');
+
+function renderMarkdown(md) {
+  const toc = [];
+  const marked = new Marked({
+    gfm: true,
+    renderer: {
+      code({ text, lang }) { return `<div class="docs-code">${highlight(text, lang ?? '')}</div>`; },
+      heading({ tokens: t, depth }) {
+        const html = this.parser.parseInline(t);
+        const id = slugify(html);
+        if (depth === 2) toc.push({ id, title: html.replace(/<[^>]+>/g, '') });
+        return `<h${depth} id="${id}"><a class="docs-anchor" href="#${id}" aria-hidden="true" tabindex="-1">#</a>${html}</h${depth}>`;
+      },
+      table(token) {
+        const out = this.constructor.prototype.table.call(this, token);
+        return `<div class="docs-table-wrap" data-ds-scroll-x>${out.replace('<table>', '<table class="docs-table">')}</div>`;
+      },
+    },
+  });
+  let html = marked.parse(md);
+  html = html.replace(/<li>(MUST|SHOULD|NEVER) <code>([a-z0-9][a-z0-9.-]*)<\/code> ([\s\S]*?)<\/li>/g,
+    (_, level, id, text) => `<li class="docs-rule" id="rule-${id}" data-level="${level.toLowerCase()}"><span class="docs-rule__level">${level}</span><span class="docs-rule__text">${text}</span><code class="docs-rule__id">${id}</code></li>`);
+  html = html.replace(/<ul>\s*(<li class="docs-rule")/g, '<ul class="docs-rules">$1');
+  return { html, toc };
+}
+
+// Links between pages are written as slugs (`components/sheet`, `foundations/colour#roles`) or
+// relative (`../sheet/`). The site gets base paths, the Markdown twins absolute .md URLs.
+function linkTarget(href, from) {
+  if (/^([a-z]+:|#|\/\/)/i.test(href)) return null;
+  const [path, hash] = href.split('#');
+  const candidates = [path.replace(/^\/|\/$/g, '').replace(/\.md$/, '')];
+  try { candidates.push(new URL(path, `https://x/${from}/`).pathname.replace(/^\/|\/$/g, '').replace(/\.md$/, '')); } catch { /* not a path */ }
+  const slug = candidates.find((c) => bySlug.has(c));
+  if (slug == null) { problems.push(`${from}: link ${href} points to no page`); return null; }
+  return { slug, hash: hash ? `#${hash}` : '' };
+}
+const siteLinks = (html, from) => html.replace(/href="([^"]+)"/g, (m, href) => {
+  const t = linkTarget(href, from);
+  return t ? `href="%BASE%${t.slug}/${t.hash}"` : m;
+});
+const mdLinks = (md, from) => md.replace(/\]\(([^)\s]+)\)/g, (m, href) => {
+  const t = linkTarget(href, from);
+  return t ? `](${SITE_URL}/${t.slug}.md${t.hash})` : m;
+});
+
+/** The page body as HTML with placeholders for examples, widgets and do/don't pairs. */
+function pageHtml(body, from) {
+  const pairs = [];
+  let md = body;
+  // Pairs: a do block and the dont block after it make one pair
+  md = md.replace(/^::: (do|dont) ?([\w/-]*)\n([\s\S]*?)\n:::$/gm, (_, kind, example, text) => `<!--pair ${kind} ${example || '-'} ${Buffer.from(text.trim()).toString('base64')}-->`);
+  md = md.replace(/(<!--pair do [^>]*-->)\s*(<!--pair dont [^>]*-->)?/g, (_, a, b) => {
+    const parse = (s) => { if (!s) return null; const [, kind, ex, b64] = /<!--pair (\w+) (\S+) (\S+)-->/.exec(s); const text = Buffer.from(b64, 'base64').toString(); return { kind, example: ex === '-' ? null : ex, html: new Marked().parse(text) }; };
+    pairs.push({ do: parse(a), dont: parse(b) });
+    return `\n<div data-pair="${pairs.length - 1}"></div>\n`;
+  });
+  md = md.replace(/<!--pair dont (\S+) (\S+)-->/g, (_, ex, b64) => {
+    pairs.push({ do: null, dont: { kind: 'dont', example: ex === '-' ? null : ex, html: new Marked().parse(Buffer.from(b64, 'base64').toString()) } });
+    return `\n<div data-pair="${pairs.length - 1}"></div>\n`;
+  });
+  md = md.replace(/<!-- example: ([\w/-]+) -->/g, '\n<div data-example="$1"></div>\n');
+  md = md.replace(/<!-- widget: ([\w-]+)(?: ([^>]*?))? -->/g, (_, id, arg) => `\n<div data-widget="${id}"${arg ? ` data-arg="${arg}"` : ''}></div>\n`);
+  const { html, toc } = renderMarkdown(md);
+  for (const pair of pairs) for (const half of [pair.do, pair.dont]) if (half) half.html = siteLinks(half.html, from);
+  return { html: siteLinks(html, from), toc, pairs };
+}
+
+// ---------------------------------------------------------------- Markdown twins (agents)
+const nativeTag = { Button: '<button>', Anchor: '<a>', Input: '<input>', TextArea: '<textarea>', Textarea: '<textarea>', Select: '<select>', HTML: 'HTML element', Img: '<img>' };
+export function nativeText(native) {
+  const specific = native.filter((n) => n !== 'HTMLAttributes');
+  const list = (specific.length ? specific : native).map((n) => nativeTag[n] ?? n);
+  return list.length ? `native ${list.join(', ')} attributes` : '';
+}
+const mdEscape = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
+
+function propsMarkdown(names) {
+  const out = [];
+  for (const n of names) {
+    const c = props[n];
+    out.push(`### ${n}`, '');
+    if (c.description) out.push(c.description, '');
+    if (!c.props.length) out.push('No props of its own.', '');
+    else {
+      out.push('| Prop | Type | Default | Description |', '|---|---|---|---|');
+      for (const p of c.props) out.push(`| \`${p.name}\`${p.required ? ' (required)' : ''} | \`${mdEscape(p.type)}\` | ${p.default ? `\`${mdEscape(p.default)}\`` : ''} | ${mdEscape(p.description)} |`);
+      out.push('');
+    }
+    const nat = nativeText(c.native);
+    if (nat) out.push(`Also takes the ${nat}.`, '');
+  }
+  return out.join('\n');
+}
+
+function importLine(names) {
+  const shell = names.filter((n) => props[n]?.source.endsWith('DesignShell.tsx'));
+  const main = names.filter((n) => !shell.includes(n));
+  const lines = [];
+  if (main.length) lines.push(`import { ${main.join(', ')} } from './foundation/Design.js';`);
+  if (shell.length) lines.push(`import { ${shell.join(', ')} } from './foundation/DesignShell.js';`);
+  return lines.join('\n');
+}
+
+function pageMarkdown(p) {
+  const ex = (id) => examples[id];
+  let md = mdLinks(p.body, p.slug);
+  md = md.replace(/^::: (do|dont) ?([\w/-]*)\n([\s\S]*?)\n:::$/gm, (_, kind, example, text) => {
+    const head = `**${kind === 'do' ? 'Do' : "Don't"}:** ${text.trim()}`;
+    return example && ex(example) ? `${head}\n\n\`\`\`tsx\n${ex(example).code}\`\`\`` : head;
+  });
+  md = md.replace(/<!-- example: ([\w/-]+) -->/g, (_, id) => {
+    const e = ex(id);
+    if (!e) return '';
+    return `**Example: ${e.title}.**${e.description ? ` ${e.description}` : ''}\n\n\`\`\`tsx\n${e.code}\`\`\``;
+  });
+  md = md.replace(/<!-- widget: ([\w-]+)(?: ([^>]*?))? -->/g, (_, id, arg) => widgetMarkdown(id, arg ?? null, { tokens, icons, props }));
+  const head = [`# ${p.data.title}`, '', `> ${p.data.summary}`, ''];
+  head.push(`Source: ${SITE_URL}/${p.slug}/`, '');
+  if (p.section === 'components' && p.data.components?.length) {
+    head.push('```tsx', importLine(p.data.components), '```', '');
+  }
+  const tail = [];
+  if (p.section === 'components' && p.data.components?.length) tail.push('', '## Props', '', propsMarkdown(p.data.components));
+  if (p.data.related?.length) tail.push('', '## Related', '', ...p.data.related.map((r) => `- [${bySlug.get(r)?.data.title ?? r}](${SITE_URL}/${r}.md)`), '');
+  return `${head.join('\n')}${md.trim()}\n${tail.join('\n')}`.replace(/\n{3,}/g, '\n\n').trimEnd() + '\n';
+}
+
+// ---------------------------------------------------------------- site data
+const sectionOrder = new Map(SECTIONS.map((s, i) => [s.id, i]));
+const groupOrder = new Map(COMPONENT_GROUPS.map((g, i) => [g, i]));
+const ordered = [...pages].sort((a, b) =>
+  (sectionOrder.get(a.section) ?? 99) - (sectionOrder.get(b.section) ?? 99)
+  || (a.section === 'components' ? (groupOrder.get(a.data.group) ?? 99) - (groupOrder.get(b.data.group) ?? 99) : 0)
+  || (a.data.order ?? 50) - (b.data.order ?? 50)
+  || a.data.title.localeCompare(b.data.title));
+
+const sitePages = ordered.map((p) => {
+  const { html, toc, pairs } = pageHtml(p.body, p.slug);
+  const comps = p.data.components ?? [];
+  if (comps.length) toc.push({ id: 'props', title: 'Props' });
+  return {
+    slug: p.slug, section: p.section, title: p.data.title, summary: p.data.summary, group: p.data.group ?? null,
+    components: comps, classes: p.data.classes ?? [], related: (p.data.related ?? []).map((r) => ({ slug: r, title: bySlug.get(r)?.data.title ?? r })),
+    importCode: comps.length ? importLine(comps) : null, importHtml: comps.length ? highlight(importLine(comps), 'tsx') : null,
+    html, toc, pairs, rules: rulesOf(p.body), status: p.data.status ?? null, aliases: p.data.aliases ?? [],
+    examples: [...examplesOf(p.body), ...pairsOf(p.body).map((x) => x.example).filter(Boolean)],
+  };
+});
+
+const nav = SECTIONS.map((s) => ({
+  id: s.id, title: s.title,
+  pages: sitePages.filter((p) => p.section === s.id).map((p) => ({ slug: p.slug, title: p.title, group: p.group })),
+}));
+
+const exampleData = Object.fromEntries(Object.values(examples).map((e) => [e.id, { ...e, html: highlight(e.code, 'tsx') }]));
+const propsData = Object.fromEntries(Object.entries(props).map(([k, v]) => [k, { ...v, nativeText: nativeText(v.native) }]));
+
+const search = [
+  ...sitePages.map((p) => ({ id: `page:${p.slug}`, kind: 'page', label: p.title, detail: p.section === 'components' ? `Component · ${p.group}` : SECTIONS.find((s) => s.id === p.section)?.title, href: `${p.slug}/`, aliases: [...p.components, ...p.aliases] })),
+  ...sitePages.flatMap((p) => p.toc.filter((t) => t.id !== 'props').map((t) => ({ id: `head:${p.slug}#${t.id}`, kind: 'heading', label: t.title, detail: p.title, href: `${p.slug}/#${t.id}` }))),
+  ...Object.keys(props).map((c) => ({ id: `comp:${c}`, kind: 'component', label: c, detail: `Component · ${bySlug.get(documented.get(c))?.data.title ?? ''}`, href: `${documented.get(c)}/#${c.toLowerCase()}` })).filter((x) => documented.has(x.label)),
+  ...tokens.index.filter((t) => t.level >= 2 || t.level === 0).map((t) => ({ id: `token:${t.name}`, kind: 'token', label: t.name, detail: `Token · ${t.type ?? 'value'}`, href: `foundations/tokens/?q=${encodeURIComponent(t.name)}` })),
+  ...icons.map((i) => ({ id: `icon:${i.name}`, kind: 'icon', label: i.name, detail: 'Icon', href: `foundations/icons/?q=${i.name}`, aliases: i.keywords })),
+];
+
+// ---------------------------------------------------------------- agent data
+const components = Object.keys(props).filter((c) => documented.has(c)).map((c) => {
+  const page = bySlug.get(documented.get(c));
+  return {
+    name: c, page: page.slug, url: `${SITE_URL}/${page.slug}/`, markdown: `${SITE_URL}/${page.slug}.md`, group: page.data.group,
+    summary: props[c].description || page.data.summary,
+    import: importLine([c]), source: props[c].source,
+    props: props[c].props, native: nativeText(props[c].native) || null,
+    rules: rulesOf(page.body).map((r) => r.id),
+    examples: examplesOf(page.body).filter((e) => examples[e]?.code.includes(`<${c}`)),
+  };
+});
+const rules = pages.flatMap((p) => rulesOf(p.body).map((r) => ({ ...r, page: p.slug, url: `${SITE_URL}/${p.slug}/#rule-${r.id}` })));
+const lintRules = [];
+for (const [tool, file] of [['eslint', 'eslint-design.mjs'], ['stylelint', 'stylelint-design.mjs']]) {
+  const mod = await import(join(design, file));
+  for (const [id, r] of Object.entries(mod.RULES)) lintRules.push({ id: `design/${id}`, tool, level: r.level, message: r.message, fix: r.fix, rules: r.rules ?? [] });
+}
+
+const committed = new Map();
+const put = (path, data) => committed.set(path, typeof data === 'string' ? data : `${JSON.stringify(data, null, 2)}\n`);
+const dd = 'designdocs/data';
+put(`${dd}/components.json`, { $comment: 'Generated by site/scripts/gen.mjs from Design.tsx, DesignShell.tsx and site/content.', components });
+put(`${dd}/tokens.json`, { $schema: 'https://www.designtokens.org/schemas/2025.10/format.json', ...dtcg.tree });
+for (const [ctx, set] of Object.entries(dtcg.sets)) put(`${dd}/modes/${ctx}.json`, set);
+put(`${dd}/resolver.json`, dtcg.resolver);
+put(`${dd}/tokens-index.json`, { $comment: 'Every token with resolved values (light, dark, per lab brand, per preset) and WCAG contrast of colours against the page and the box.', situations: tokens.situations, presets: tokens.presets, media: tokens.media, tokens: tokens.index });
+put(`${dd}/icons.json`, { $comment: 'Valid icon names of Icon/IconLike (design-icons.ts, Lucide ISC); keywords in English and German.', icons: icons.map(({ svg, ...rest }) => ({ ...rest, svg })) });
+put(`${dd}/rules.json`, { $comment: 'Usage rules (MUST, SHOULD, NEVER) of the content pages and the lint rules that check them.', rules, lint: lintRules });
+for (const p of pages) put(`${dd}/pages/${p.slug}.md`, pageMarkdown(p));
+put(`${dd}/llms.txt`, llmsTxt({ SITE_URL, pages: ordered, sections: SECTIONS, components }));
+put('frontendregistry/sources/design/AGENTS.design.md', agentsSnippet({ SITE_URL, pages: ordered, coreRules, icons }));
+
+if (problems.length) {
+  console.error(`gen: ${problems.length} problem(s) in the content:\n  ${problems.join('\n  ')}`);
+  if (check || process.env.GEN_STRICT) process.exit(1);
+}
+
+if (check) {
+  const stale = [];
+  for (const [path, data] of committed) {
+    const abs = join(repo, path);
+    if (!existsSync(abs) || readFileSync(abs, 'utf8') !== data) stale.push(path);
+  }
+  // Files in designdocs/data that the generator no longer writes
+  const walk = (d, out = []) => { if (!existsSync(d)) return out; for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) walk(p, out); else out.push(p); } return out; };
+  for (const f of walk(join(repo, dd))) if (!committed.has(rel(f))) stale.push(`${rel(f)} (no longer generated)`);
+  if (stale.length) {
+    console.error(`gen --check: generated output is stale; run \`pnpm gen\` in site/ and commit:\n  ${stale.join('\n  ')}`);
+    process.exit(1);
+  }
+  console.log(`gen --check: ${committed.size} generated files up to date`);
+} else {
+  rmSync(join(repo, dd), { recursive: true, force: true });
+  for (const [path, data] of committed) {
+    const abs = join(repo, path);
+    mkdirSync(dirname(abs), { recursive: true });
+    writeFileSync(abs, data);
+  }
+}
+
+// Site data (always written: the site's build reads it)
+const gen = join(site, 'src', 'generated');
+const writeJson = (name, data) => writeFileSync(join(gen, name), JSON.stringify(data));
+rmSync(gen, { recursive: true, force: true });
+mkdirSync(join(gen, 'pages'), { recursive: true });
+for (const p of sitePages) {
+  const ex = Object.fromEntries(p.examples.filter((id) => exampleData[id]).map((id) => [id, exampleData[id]]));
+  const pp = Object.fromEntries(p.components.map((c) => [c, propsData[c]]));
+  const widgets = [...new Set([...p.html.matchAll(/data-widget="([\w-]+)"/g)].map((m) => m[1]))];
+  const i = sitePages.indexOf(p);
+  const neighbours = { prev: sitePages[i - 1] ? { slug: sitePages[i - 1].slug, title: sitePages[i - 1].title } : null, next: sitePages[i + 1] ? { slug: sitePages[i + 1].slug, title: sitePages[i + 1].title } : null };
+  writeFileSync(join(gen, 'pages', `${p.slug.replace(/\//g, '__')}.json`), JSON.stringify({ ...p, exampleData: ex, props: pp, widgets, ...neighbours }));
+}
+writeJson('nav.json', { nav, sections: SECTIONS, groups: COMPONENT_GROUPS, pages: sitePages.map((p) => ({ slug: p.slug, title: p.title, summary: p.summary, section: p.section, group: p.group, components: p.components })) });
+writeJson('tokens.json', { ...tokens, brands: BRANDS });
+writeJson('icons.json', icons);
+writeJson('search.json', search);
+writeJson('meta.json', { siteUrl: SITE_URL, components: components.length, tokens: tokens.index.length, icons: icons.length, rules: rules.length, lint: lintRules.length });
+console.log(`gen: ${pages.length} pages, ${Object.keys(examples).length} examples, ${components.length}/${Object.keys(props).length} components, ${tokens.index.length} tokens, ${icons.length} icons, ${rules.length} rules${problems.length ? `, ${problems.length} content problem(s)` : ''}`);

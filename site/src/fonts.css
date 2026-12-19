@@ -1,0 +1,6 @@
+/* Self-hosted fonts (SIL Open Font License 1.1, bundled as woff2): Inter stands in for the system
+   font on Linux; Manrope and Bricolage Grotesque are the faces of one lab brand. Nothing loads
+   from a third-party host. */
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/manrope/wght.css';
+@import '@fontsource-variable/bricolage-grotesque/opsz.css';

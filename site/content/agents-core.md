@@ -1,0 +1,14 @@
+- MUST build UI from the module's components (`./foundation/Design.js`, shell `./foundation/DesignShell.js`); look up a component before writing markup of your own.
+- MUST read look values as tokens: `var(--ds-color-*)`, `--ds-space-*`, `--ds-type-*`, `--ds-radius-*`, `--ds-size-*`, `--ds-duration-*`, `--ds-ease-*`, `--ds-z-*`, `--ds-shadow-*`. Raw colours and font names only in `src/brand.css`.
+- MUST keep `node scripts/design-check.mjs` green; a real exception carries `design-allow: <reason>`.
+- MUST use only icon names of `design-icons.ts` (`icon="plus"`); an own glyph goes in with `registerIcons`.
+- MUST write UI text in the app's language (German): concrete, short, no filler, numbers de-CH (`81’446.20`, `CHF 84.60`, real minus).
+- MUST give every icon-only control a `label`; every field a visible `label`.
+- MUST keep one filled main action per region (`Button variant="primary"`), the rest secondary, quiet or text.
+- MUST design for a 390 px phone first (44 px targets, 20 px page margin, no sideways scroll), then check the desktop at 1440.
+- NEVER use `type="number"`: amounts and quantities take `inputMode="decimal"` and a de-CH parser (comma, point, apostrophe).
+- NEVER use raw `<input>`, `<select>`, `<textarea>` where `Field`, `Select`/`SelectField`, `TextArea`, `Search`, `Slider`, `Stepper` or a `Row check/toggle` fits; fields side by side go in `FieldRow`.
+- NEVER build your own sheet, dialog, toast, tabs or segment: `Sheet`, `ListSheet`, `toast()` + `Toasts`, `Tabs`, `Segment`, `ViewSwitch`.
+- NEVER add `position: fixed` layers, glass (`backdrop-filter`), gradients or dark sections in app code.
+- SHOULD show every wait: `busy` on the button, `Skeleton` at the final size, keep the old content until the new one is there.
+- SHOULD keep the scroll position when marking, filtering or completing items; nothing above them may change height.

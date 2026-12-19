@@ -12,6 +12,11 @@ echo "== tests (race; includes the scaffolded app's own vet and tests)"; go test
 # WebKit, Chromium and Firefox and stays a step by hand before a release of `design`.
 echo "== design lab (examples/design-lab: pnpm check)"
 (cd examples/design-lab && CI=1 pnpm install --frozen-lockfile --reporter=silent && pnpm check)
+# The docs site of `design` (site/): generated agent data and AGENTS block up to date with the
+# sources, typecheck, tests (lint rules, data), prerendered build and its link check. GitHub
+# Pages publishes the same build (.github/workflows/pages.yml).
+echo "== docs site (site: pnpm check)"
+(cd site && CI=1 pnpm install --frozen-lockfile --reporter=silent && pnpm check)
 echo "== govulncheck"; go run golang.org/x/vuln/cmd/govulncheck@latest ./...
 echo "== no platform or personal names (ci/nameguard.go: the words only as hashes)"
 go run ci/nameguard.go -- . ':!frontendregistry/sources/template/pnpm-lock.yaml' ':!MIGRATING.md' \

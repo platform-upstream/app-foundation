@@ -1,0 +1,53 @@
+# The documentation site of the design module (site/) on GitHub Pages:
+# https://platform-upstream.github.io/app-foundation/
+# The only GitHub Actions workflow of this repository (AGENTS.md): it publishes, it does not gate.
+# CI is ci/check.sh, which builds and checks the same site.
+name: pages
+
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'designdocs/**', 'frontendregistry/sources/design/**', 'examples/design-lab/src/brand.css', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: site/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: site/pnpm-lock.yaml
+      - name: Build
+        working-directory: site
+        run: |
+          pnpm install --frozen-lockfile
+          node scripts/gen.mjs --check
+          pnpm build
+          node scripts/verify-dist.mjs
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

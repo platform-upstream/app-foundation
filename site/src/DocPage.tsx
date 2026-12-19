@@ -1,0 +1,204 @@
+// One documentation page: head (title, summary, copy as Markdown), the generated body with live
+// examples, widgets and do/don't pairs in place, the props of its components, related pages.
+import { useRef, useState, type ComponentType, type ReactNode } from 'react';
+import { Button, ButtonLink, Icon, IconButton, TextAction } from '@ds/Design';
+import { copyText } from './copy';
+import { BASE, meta, type ComponentProps, type ExampleData, type PageData, type PairHalf } from './data';
+import { Link, useLinkCapture, useRouter } from './router';
+import { Widget } from './widgets';
+
+const SECTION_TITLE: Record<string, string> = { 'getting-started': 'Getting started', foundations: 'Foundations', components: 'Components', patterns: 'Patterns', content: 'Content', accessibility: 'Accessibility' };
+
+function Html({ html, className }: { html: string; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLinkCapture(ref);
+  return <div ref={ref} className={className} dangerouslySetInnerHTML={{ __html: html.replaceAll('%BASE%', BASE) }} />;
+}
+
+export function Code({ html, code, label = 'Code' }: { html: string; code: string; label?: string }) {
+  return (
+    <div className="docs-codeblock">
+      <div className="docs-code" dangerouslySetInnerHTML={{ __html: html }} />
+      <IconButton icon="clip" label={`Copy ${label.toLowerCase()}`} size="sm" className="docs-copy" onClick={() => void copyText(code, label)} />
+    </div>
+  );
+}
+
+export function Example({ data, Component, compact }: { data: ExampleData; Component: ComponentType | undefined; compact?: boolean }) {
+  const [code, setCode] = useState(false);
+  return (
+    <figure className="docs-example" data-layout={data.layout} id={`example-${data.id.replace(/\//g, '-')}`}>
+      {!compact && (
+        <figcaption className="docs-example__head">
+          <span className="docs-example__title">{data.title}</span>
+          {data.description && <span className="docs-example__desc">{data.description}</span>}
+        </figcaption>
+      )}
+      <div className="docs-preview">
+        <div className="docs-preview__inner">{Component ? <Component /> : <p className="docs-muted">Example missing.</p>}</div>
+      </div>
+      <div className="docs-example__bar">
+        <TextAction icon={code ? 'chevD' : 'chevR'} onClick={() => setCode((c) => !c)} aria-expanded={code} muted>{code ? 'Hide code' : 'Show code'}</TextAction>
+        <TextAction icon="clip" onClick={() => void copyText(data.code, 'Code')} muted>Copy</TextAction>
+      </div>
+      {code && <div className="docs-example__code"><div className="docs-code" dangerouslySetInnerHTML={{ __html: data.html }} /></div>}
+    </figure>
+  );
+}
+
+function PairCard({ half, Component, data }: { half: PairHalf; Component?: ComponentType; data?: ExampleData }) {
+  const ok = half.kind === 'do';
+  return (
+    <figure className="docs-pair" data-kind={half.kind}>
+      {data && (
+        <div className="docs-preview docs-preview--pair"><div className="docs-preview__inner">{Component ? <Component /> : null}</div></div>
+      )}
+      <figcaption className="docs-pair__text">
+        <span className="docs-pair__label"><Icon name={ok ? 'checkCircle' : 'xCircle'} />{ok ? 'Do' : "Don't"}</span>
+        <Html html={half.html} />
+      </figcaption>
+    </figure>
+  );
+}
+
+export function PropsTable({ comp }: { comp: ComponentProps }) {
+  return (
+    <section className="docs-props" aria-labelledby={`props-${comp.name}`}>
+      <h3 id={comp.name.toLowerCase()}><span id={`props-${comp.name}`}>{comp.name}</span></h3>
+      {comp.description && <p className="docs-props__desc">{comp.description}</p>}
+      {comp.props.length === 0 ? <p className="docs-muted">No props of its own.</p> : (
+        <div className="docs-table-wrap" data-ds-scroll-x="">
+          <table className="docs-table docs-proptable">
+            <thead><tr><th scope="col">Prop</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+            <tbody>
+              {comp.props.map((p) => (
+                <tr key={p.name}>
+                  <th scope="row"><code>{p.name}</code>{p.required && <span className="docs-required" title="required">required</span>}</th>
+                  <td data-label="Type"><code className="docs-type">{p.type}</code></td>
+                  <td data-label="Default">{p.default ? <code>{p.default}</code> : <span className="docs-muted">–</span>}</td>
+                  <td data-label="Description">{p.description || <span className="docs-muted">–</span>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {comp.nativeText && <p className="docs-props__native">Also takes the {comp.nativeText}.</p>}
+      <p className="docs-props__source"><a href={`https://github.com/platform-upstream/app-foundation/blob/main/${comp.source}#L${comp.line}`}>{comp.source.split('/').pop()}:{comp.line}</a></p>
+    </section>
+  );
+}
+
+const PLACEHOLDER = /<div data-(example|widget|pair)="([^"]+)"(?: data-arg="([^"]*)")?><\/div>/g;
+
+function Body({ page }: { page: PageData }) {
+  const { loaded } = useRouter();
+  const parts: ReactNode[] = [];
+  let last = 0;
+  let m: RegExpExecArray | null;
+  let i = 0;
+  PLACEHOLDER.lastIndex = 0;
+  while ((m = PLACEHOLDER.exec(page.html))) {
+    const before = page.html.slice(last, m.index);
+    if (before.trim()) parts.push(<Html key={`h${i++}`} html={before} className="docs-prose" />);
+    const [, kind, id, arg] = m;
+    if (kind === 'example' && id) {
+      const data = page.exampleData[id];
+      if (data) parts.push(<Example key={`e${i++}`} data={data} Component={loaded.examples[id]} />);
+    } else if (kind === 'widget' && id) {
+      parts.push(<Widget key={`w${i++}`} id={id} arg={arg ?? null} />);
+    } else if (kind === 'pair' && id) {
+      const pair = page.pairs[Number(id)];
+      if (pair) {
+        parts.push(
+          <div key={`p${i++}`} className="docs-pairs">
+            {[pair.do, pair.dont].map((half, k) => half && (
+              <PairCard key={k} half={half} Component={half.example ? loaded.examples[half.example] : undefined} data={half.example ? page.exampleData[half.example] : undefined} />
+            ))}
+          </div>,
+        );
+      }
+    }
+    last = m.index + m[0].length;
+  }
+  const rest = page.html.slice(last);
+  if (rest.trim()) parts.push(<Html key={`h${i++}`} html={rest} className="docs-prose" />);
+  return <>{parts}</>;
+}
+
+function Toc({ page }: { page: PageData }) {
+  if (page.toc.length < 2) return null;
+  return (
+    <nav className="docs-toc" aria-label="On this page">
+      <h2 className="docs-toc__title">On this page</h2>
+      <ul>{page.toc.map((t) => <li key={t.id}><a href={`#${t.id}`}>{t.title}</a></li>)}</ul>
+      <div className="docs-toc__agents">
+        <a href={`${BASE}${page.slug}.md`}><Icon name="file" />Markdown</a>
+        <a href={`${BASE}llms.txt`}><Icon name="zap" />llms.txt</a>
+      </div>
+    </nav>
+  );
+}
+
+export function DocPage() {
+  const { loaded } = useRouter();
+  const page = loaded.page as PageData;
+  const mdUrl = `${BASE}${page.slug}.md`;
+  const copyMarkdown = async () => {
+    const res = await fetch(mdUrl);
+    await copyText(await res.text(), 'Page as Markdown');
+  };
+  return (
+    <div className="docs-page">
+      <article className="docs-article">
+        <header className="docs-page-head">
+          <p className="docs-eyebrow">{SECTION_TITLE[page.section] ?? page.section}{page.group ? ` · ${page.group}` : ''}</p>
+          <h1 tabIndex={-1}>{page.title}</h1>
+          <p className="docs-lead">{page.summary}</p>
+          <div className="docs-page-actions">
+            <Button size="compact" icon="clip" onClick={() => void copyMarkdown()}>Copy for agents</Button>
+            <ButtonLink variant="quiet" size="compact" icon="file" href={mdUrl}>View .md</ButtonLink>
+          </div>
+          {page.importHtml && page.importCode && <Code html={page.importHtml} code={page.importCode} label="Import" />}
+        </header>
+        <Body page={page} />
+        {page.components.length > 0 && (
+          <section className="docs-props-all">
+            <h2 id="props"><a className="docs-anchor" href="#props" aria-hidden="true" tabIndex={-1}>#</a>Props</h2>
+            <p className="docs-muted">Generated from the TypeScript source; {meta.components} components in total.</p>
+            {page.components.map((c) => page.props[c] && <PropsTable key={c} comp={page.props[c]} />)}
+          </section>
+        )}
+        {page.related.length > 0 && (
+          <section className="docs-related">
+            <h2 id="related">Related</h2>
+            <ul className="docs-related__list">
+              {page.related.map((r) => <li key={r.slug}><Link to={`${r.slug}/`}><Icon name="arrowRight" />{r.title}</Link></li>)}
+            </ul>
+          </section>
+        )}
+        <nav className="docs-pager" aria-label="Previous and next page">
+          {page.prev ? <Link to={`${page.prev.slug}/`} className="docs-pager__prev"><span>Previous</span>{page.prev.title}</Link> : <span />}
+          {page.next ? <Link to={`${page.next.slug}/`} className="docs-pager__next"><span>Next</span>{page.next.title}</Link> : <span />}
+        </nav>
+      </article>
+      <Toc page={page} />
+    </div>
+  );
+}
+
+export function NotFound() {
+  return (
+    <div className="docs-page">
+      <article className="docs-article">
+        <header className="docs-page-head">
+          <p className="docs-eyebrow">404</p>
+          <h1 tabIndex={-1}>Page not found</h1>
+          <p className="docs-lead">This address has no page. Search or start from the overview.</p>
+          <div className="docs-page-actions"><Link to="" className="ds-btn ds-btn--primary">Overview</Link></div>
+        </header>
+      </article>
+    </div>
+  );
+}
+

@@ -1,0 +1,76 @@
+---
+title: Colour
+summary: Light pages with white boxes, one brand colour for actions and marks, data colours by meaning, AA contrast in light and dark.
+order: 1
+related: [foundations/brands, foundations/tokens, accessibility, components/status, components/charts]
+---
+
+The look is light and calm: a tinted page, white boxes with a hairline, ink for text. Colour
+sits in icons, marks and data, not in containers. Each app keeps its own brand colour at the
+balanced level: on the active tab, the primary action, marks (indicator, progress, dots),
+counts and links; surfaces and ink stay neutral.
+
+Every colour is a semantic token, `light-dark(light, dark)`, so one value covers both modes. App
+code reads `var(--ds-color-*)` only; raw colours live in the brand file.
+
+## Surfaces
+
+<!-- widget: colour-roles --ds-color-bg -->
+
+- `--ds-color-bg-page` is the tinted page, `--ds-color-bg-surface` the white box on it. The box
+  is at least 3.5 L* lighter than the page (dark: 6 L*); the kit and the matrix check the step.
+- A box in a box (a group in a panel, a table in a split detail) takes `--ds-color-bg-nested`,
+  the page tone with the box line: the same step, never a third tone.
+- A quiet fill inside a box is `--ds-color-bg-fill`. `--ds-color-bg-raised` is the floating layer
+  only: toast, popover, menu.
+- Hover is a neutral 4 % surface (dark 6 %), only with a mouse; the chosen entry is
+  `--ds-color-bg-selected`, a soft brand tone without a ring.
+- A tinted tile (an AI suggestion) is an accent inside a box, never a ground of its own.
+
+## Text and lines
+
+<!-- widget: colour-roles --ds-color-text -->
+
+- `--ds-color-text` for titles and body, `-muted` for the second line and labels, `-subtle` for
+  the least important. Section heads are ink; only their count takes the accent.
+- `--ds-color-text-accent` and `-link` carry the brand as text (4.5:1 on page, box and soft).
+- `--ds-color-text-positive`, `-negative`, `-warning` are status text, each with AA on page and box
+  in both modes.
+- Lines: `--ds-color-line` (separators), `--ds-color-line-box` (the box edge), `--ds-color-line-input`
+  (field borders).
+
+## Brand and status
+
+<!-- widget: colour-roles --ds-color-accent -->
+
+`--ds-color-accent` is the brand core (filled buttons, chips, the accent tab), `--ds-color-indicator`
+the core as a mark (dot, progress, tab mark, slider, chart series) with at least 3:1 on page and
+box. A light core (Omni's amber) sets a darker indicator and dark text on the core.
+`--ds-color-positive`, `-negative`, `-warning` mark states; a `Status pill` is a tint of the state
+with text mixed into the ink, so it keeps AA in every brand.
+
+## Data
+
+<!-- widget: colour-roles --ds-color-data -->
+
+Data colours carry meaning, not slot order: money in is `--ds-color-data-positive` (green), money
+out `-negative` (warm, not the alarm red), a stock or net `-neutral` (blue), a rest or debt
+`-muted` (grey), each with a `-text` variant for labels. Series without a meaning take
+`--ds-color-data-1` … `-8`. Canvas charts read them through `useChartPalette()`; no app keeps hex
+copies. A brand moves a series that sits too close to its own colour with `--brand-data-N`.
+
+## Dark mode
+
+Dark is opt-in per app (`data-theme` on `<html>`). It inverts the grounds, keeps the box line
+instead of a shadow, and uses lighter tones for text and marks (`--brand-*-dark`). Check every
+screen in both modes; the contrast numbers above are measured for both.
+
+## Rules
+
+- MUST `colour.tokens` Read colours as `var(--ds-color-*)`; raw colours only in `src/brand.css`.
+- MUST `colour.two-surfaces` At most two surface tones on a screen: the page tone and the white box; a box in a box takes `--ds-color-bg-nested`.
+- MUST `colour.data-meaning` Colour data by meaning (`--ds-color-data-positive|negative|neutral|muted`), never by slot number.
+- MUST `colour.not-alone` Never say something by colour alone: a sign, a word, an icon or a legend says it too.
+- SHOULD `colour.in-marks` Put colour in icons, marks, counts and data; keep containers white or in the page tone.
+- NEVER `colour.no-dark-sections` No dark sections, gradients, glass or tinted cards with coloured borders in a light page.
+- NEVER `colour.no-alarm-red` No alarm red for ordinary spending; red is for errors and destructive actions.

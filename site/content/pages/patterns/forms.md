@@ -1,0 +1,79 @@
+---
+title: Forms
+summary: Labels on top, help and errors at the field, one control height, decimal amounts without type=number, save in the page head on a desktop and in the action bar on a phone.
+order: 1
+related: [components/field, components/select, components/stepper, components/button, patterns/sheets, content/numbers]
+---
+
+A form is a column of labelled fields, the module's controls and one main action. Everything a
+person types or picks goes through `Field`, `TextArea`, `Select`/`SelectField`, `Stepper`,
+`Slider`, `Segment`, `ChoiceCards` or a `Row check/toggle`; no raw inputs.
+
+<!-- example: patterns-forms/form -->
+
+## Layout
+
+- Labels sit above their field, help under it, both left-aligned. Placeholders show an example
+  ("z. B. Stromrechnung"), never the label.
+- `FieldRow` puts fields side by side: columns from `--ds-fieldrow-min` (220), one under the
+  other below that. Label, field and help each sit on their own grid line, so the fields of a
+  row share their top edge and a help text under one of them moves nothing beside it.
+- Every field on a page has the same height (`--ds-control-lg`: 44 on touch, 36 with a mouse):
+  text, amount, date and select. Segment, search and buttons share it.
+- On a desktop the form stands in `.ds-form-col` (760 from the content edge); a form never
+  stretches across a 1440 screen.
+- Long forms are sections: a `SectionHead` per group, at most a sentence of help behind an
+  `InfoTip`.
+
+## Amounts, counts and dates
+
+- Amounts and quantities take `inputMode="decimal"` and a de-CH parser that accepts a comma, a
+  point and the apostrophe (`1’240.50`, `1240,50`). `type="number"` loses the decimal comma on
+  a German iPhone and accepts `e`.
+- The unit sits inside the field's end (`unit="CHF"`, `unit="%"`).
+- Small whole counts with a unit (months, portions, people) take a `Stepper` that writes the value
+  with its unit ("12 Mt.", "3 Portionen").
+- Dates the person types use `inputMode="numeric"` and say the format in the help ("Tag, Monat
+  und Jahr").
+
+<!-- example: patterns-forms/stepper -->
+
+## Errors
+
+Validate when the person leaves a field or presses Save, not on every keystroke. The error
+stands under its field as a sentence that says what to do ("Bitte einen Betrag eingeben."); the
+field gets `aria-invalid` and the message is linked to it. A failed save also reports with a
+toast ("Bitte die markierten Felder prüfen."). Server errors become a sentence in the app's
+language with the way out, never the raw text.
+
+::: do patterns-forms/do-error-at-field
+The error stands under the field it belongs to and says what to enter.
+:::
+
+::: dont patterns-forms/dont-error-banner
+A banner above the form says something is wrong but not where; the person searches.
+:::
+
+## Actions
+
+- One filled main action per form. A form's actions stand in a `ButtonRow`: on a phone they share
+  the width, from the tablet on they are as wide as their words, at the end.
+- Desktop: Save sits in the page head (or the form's `ButtonRow` at its end).
+- Phone: Save sits in an `ActionBar phoneOnly`, rendered by the page into the shell's footer slot
+  (`<PageFooter><ActionBar phoneOnly>…</ActionBar></PageFooter>`), above the tab bar and clear of
+  the keyboard. The handlers stay in the page.
+- While saving, the button shows `busy`; afterwards a toast confirms ("Gespeichert", with undo
+  where it makes sense) and the page stays where it was.
+- A form in a sheet follows the sheet rules: the × cancels, so no second "Abbrechen" on a phone.
+
+## Rules
+
+- MUST `forms.labels-on-top` Give every field a visible label above it; a placeholder is an example, never the label.
+- MUST `forms.error-at-field` Show an error under its field as a sentence with the way out (`error` prop), not only in a banner or toast.
+- MUST `forms.one-height` Keep every field, select, segment and button of a page at one control height (`--ds-control-lg`).
+- MUST `forms.decimal` Take amounts with `inputMode="decimal"` and a de-CH parser (comma, point, apostrophe).
+- MUST `forms.save-place` Put Save in the page head on a desktop and in an `ActionBar phoneOnly` on a phone.
+- SHOULD `forms.field-row` Put related short fields side by side in a `FieldRow`, not in an own grid.
+- SHOULD `forms.stepper` Use a `Stepper` for small whole counts with a unit (months, portions, people).
+- SHOULD `forms.form-col` Keep a desktop form in `.ds-form-col`.
+- NEVER `forms.no-number` No `type="number"` inputs.

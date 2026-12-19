@@ -1,0 +1,91 @@
+// Tests of the generated agent data and of the module's lint rules (node --test scripts/).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const repo = resolve(here, '..', '..');
+const design = join(repo, 'frontendregistry', 'sources', 'design');
+const data = join(repo, 'designdocs', 'data');
+const json = (f) => JSON.parse(readFileSync(join(data, f), 'utf8'));
+
+test('the always-loaded AGENTS snippet stays under 8 KB and names the ways in', () => {
+  const snippet = readFileSync(join(design, 'AGENTS.design.md'), 'utf8');
+  assert.ok(Buffer.byteLength(snippet) < 8192, `AGENTS.design.md is ${Buffer.byteLength(snippet)} bytes`);
+  for (const s of ['llms.txt', 'cmd/design-mcp', 'check_snippet', 'eslint-design.mjs', 'stylelint-design.mjs']) assert.ok(snippet.includes(s), `snippet names ${s}`);
+  assert.ok(!/frontend-registry:(begin|end)/.test(snippet), 'the markers come from the registry, not the source');
+});
+
+test('components.json covers every component with props, a page and an import', () => {
+  const { components } = json('components.json');
+  assert.ok(components.length >= 90, `${components.length} components`);
+  for (const c of components) {
+    assert.ok(c.page && c.url && c.markdown && c.import.includes(c.name), c.name);
+    assert.ok(existsSync(join(data, 'pages', `${c.page}.md`)), `${c.name}: page ${c.page}.md`);
+  }
+});
+
+test('tokens.json is DTCG with modes; the index has contrast for colours', () => {
+  const tokens = json('tokens.json');
+  assert.match(tokens.$schema, /designtokens\.org/);
+  const resolver = json('resolver.json');
+  assert.ok(resolver, 'resolver.json');
+  for (const mode of ['dark', 'finance-light', 'finance-dark']) assert.ok(existsSync(join(data, 'modes', `${mode}.json`)), `modes/${mode}.json`);
+  const { tokens: index } = json('tokens-index.json');
+  const text = index.find((t) => t.name === '--ds-color-text');
+  assert.ok(text?.contrast?.light?.page >= 4.5 && text.contrast.dark.page >= 4.5, 'text contrast AA in light and dark');
+});
+
+test('every lint rule points at usage rules that exist', () => {
+  const { rules, lint } = json('rules.json');
+  const ids = new Set(rules.map((r) => r.id));
+  assert.equal(ids.size, rules.length, 'rule ids are unique');
+  for (const l of lint) for (const r of l.rules) assert.ok(ids.has(r), `${l.id} → ${r}`);
+});
+
+test('icons.json keywords in English and German', () => {
+  const { icons } = json('icons.json');
+  const trash = icons.find((i) => i.name === 'trash');
+  assert.ok(trash.en.length && trash.de.includes('Löschen'));
+});
+
+// ESLint rules (RuleTester with the TypeScript parser)
+const { RuleTester } = await import('eslint');
+const tsParser = (await import('@typescript-eslint/parser')).default;
+const plugin = (await import(join(design, 'eslint-design.mjs'))).default;
+const tester = new RuleTester({ languageOptions: { parser: tsParser, parserOptions: { ecmaFeatures: { jsx: true } } } });
+const cases = {
+  'no-raw-input': { valid: ['<Field label="Betrag" inputMode="decimal" />', '<input type="hidden" name="x" />'], invalid: ['<input type="checkbox" />', '<input />'] },
+  'no-raw-select': { valid: ['<Select label="Konto" options={[]} />'], invalid: ['<select><option>a</option></select>'] },
+  'no-raw-textarea': { valid: ['<TextArea label="Notiz" />'], invalid: ['<textarea />'] },
+  'no-number-input': { valid: ['<Field inputMode="decimal" />'], invalid: ['<input type="number" />', '<Field type="number" />'] },
+  'no-raw-button': { valid: ['<Button>Speichern</Button>'], invalid: ['<button>Speichern</button>'] },
+  'no-raw-dialog': { valid: ['<Sheet open title="x" />'], invalid: ['<dialog open />'] },
+  'no-raw-table': { valid: ['<Table columns={[]} rows={[]} />'], invalid: ['<table />'] },
+  'icon-name': { valid: ['<Icon name="trash" />', '<Button icon="plus">Neu</Button>'], invalid: ['<Icon name="delete" />', '<Button icon="sparkle">KI</Button>'] },
+  'one-primary': { valid: ['<ButtonRow><Button variant="primary">A</Button><Button>B</Button></ButtonRow>'], invalid: ['<ButtonRow><Button variant="primary">A</Button><Button variant="primary">B</Button></ButtonRow>'] },
+  'no-alert': { valid: ['toast("Gespeichert")'], invalid: ['alert("x")', 'window.confirm("x")'] },
+};
+for (const [id, c] of Object.entries(cases)) {
+  test(`eslint design/${id}`, () => {
+    tester.run(id, plugin.rules[id], {
+      valid: c.valid.map((code) => ({ code: `${code};`, filename: 'src/x.tsx' })),
+      invalid: c.invalid.map((code) => ({ code: `${code};`, filename: 'src/x.tsx', errors: 1 })),
+    });
+  });
+}
+
+// Stylelint needs Node 22.22+ (the CI image has Node 20): skipped there, run on the Pages build
+const [major, minor] = process.versions.node.split('.').map(Number);
+const stylelintOk = major > 22 || (major === 22 && minor >= 22);
+test('stylelint design rules', { skip: !stylelintOk && 'Node < 22.22' }, async () => {
+  const stylelint = (await import('stylelint')).default;
+  const designCss = (await import(join(design, 'stylelint-design.mjs'))).default;
+  const lint = async (code) => (await stylelint.lint({ code, config: { plugins: designCss(stylelint), rules: { ...designCss.recommended, 'design/undefined-token': [true, { tokens: join(design, 'tokens.css') }] } } })).results[0].warnings.map((w) => w.rule);
+  assert.deepEqual(await lint('.a { padding: var(--ds-space-8); color: var(--ds-color-text); }'), []);
+  assert.ok((await lint('.a { color: #ff0000; }')).includes('design/tokens-only'));
+  assert.ok((await lint('.a { color: var(--ds-color-txt); }')).includes('design/undefined-token'));
+  assert.ok((await lint('.a { position: fixed; }')).includes('design/no-fixed-layer'));
+});

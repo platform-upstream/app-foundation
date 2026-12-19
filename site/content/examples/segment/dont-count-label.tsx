@@ -1,0 +1,8 @@
+// title: Number in the label
+import { useState } from 'react';
+import { Segment } from '@ds/Design';
+
+export default function Example() {
+  const [hints, setHints] = useState('alle');
+  return <Segment label="Hinweise" value={hints} onChange={setHints} options={[{ value: 'alle', label: 'Alle (2)' }, { value: 'achtung', label: 'Achtung (1)' }, { value: 'gut', label: 'Gut zu wissen (1)' }]} />;
+}

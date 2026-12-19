@@ -1,0 +1,99 @@
+# Search words per icon (English and German), read by the generator. Only names of design-icons.ts.
+rocket: { en: [launch, start, release], de: [Start, Rakete, Veröffentlichen] }
+cake: { en: [birthday, party], de: [Geburtstag, Kuchen, Feier] }
+scale: { en: [balance, law, compare], de: [Waage, Recht, Vergleich] }
+database: { en: [data, storage, import], de: [Daten, Speicher, Datenbank] }
+bike: { en: [bicycle, cycling, sport], de: [Velo, Fahrrad, Sport] }
+plane: { en: [flight, travel, holiday], de: [Flug, Reise, Ferien] }
+mail: { en: [email, message, letter], de: [E-Mail, Post, Nachricht] }
+bookmark: { en: [save, later, mark], de: [Merken, Lesezeichen, Später] }
+newspaper: { en: [news, article, read], de: [Zeitung, Artikel, Nachrichten] }
+chefHat: { en: [cook, kitchen, recipe], de: [Kochen, Küche, Rezept] }
+flame: { en: [fire, hot, streak, energy], de: [Feuer, Heizung, Serie] }
+users: { en: [people, group, family, team], de: [Personen, Gruppe, Familie] }
+basket: { en: [shopping, groceries, buy], de: [Einkauf, Korb, Lebensmittel] }
+rss: { en: [feed, subscribe, source], de: [Feed, Quelle, Abo] }
+listChecks: { en: [tasks, todo, checklist], de: [Aufgaben, Liste, Erledigt] }
+reply: { en: [answer, respond, back], de: [Antworten, Zurück] }
+archive: { en: [store, box, done], de: [Archiv, Ablage, Archivieren] }
+folder: { en: [directory, files, collection], de: [Ordner, Mappe, Ablage] }
+scan: { en: [camera, document, capture], de: [Scannen, Erfassen, Dokument] }
+sun: { en: [light, day, weather, bright], de: [Hell, Sonne, Tag, Wetter] }
+leaf: { en: [nature, green, plant], de: [Natur, Pflanze, Garten] }
+soup: { en: [food, meal, bowl], de: [Essen, Suppe, Mahlzeit] }
+pause: { en: [hold, stop, paused], de: [Pause, Anhalten, Pausiert] }
+timer: { en: [stopwatch, countdown, time], de: [Stoppuhr, Zeit, Dauer] }
+cpu: { en: [processor, chip, compute, server], de: [Prozessor, Rechner, Server] }
+building: { en: [company, office, sender], de: [Firma, Gebäude, Absender] }
+flask: { en: [lab, experiment, test], de: [Labor, Versuch, Test] }
+ellipsis: { en: [more, menu, options, dots], de: [Mehr, Menü, Optionen] }
+info: { en: [information, about, hint], de: [Information, Hinweis] }
+alert: { en: [warning, error, attention], de: [Warnung, Fehler, Achtung] }
+wheat: { en: [grain, farm, bread], de: [Getreide, Brot, Landwirtschaft] }
+house: { en: [home, start, overview], de: [Haus, Start, Übersicht, Zuhause] }
+arrows: { en: [transfer, swap, exchange], de: [Umbuchung, Tauschen, Übertrag] }
+file: { en: [document, page, paper], de: [Dokument, Datei, Beleg] }
+target: { en: [goal, focus, aim], de: [Ziel, Fokus] }
+grid: { en: [apps, overview, tiles, dashboard], de: [Kacheln, Übersicht, Raster] }
+search: { en: [find, look up, magnifier], de: [Suche, Suchen, Finden] }
+chevR: { en: [next, forward, right, disclosure], de: [Weiter, Rechts, Pfeil] }
+chevL: { en: [back, previous, left], de: [Zurück, Links, Pfeil] }
+chevD: { en: [down, expand, open], de: [Aufklappen, Unten] }
+x: { en: [close, cancel, remove, clear], de: [Schliessen, Abbrechen, Entfernen] }
+xCircle: { en: [clear, remove, error], de: [Leeren, Entfernen, Fehler] }
+check: { en: [done, ok, confirm, tick], de: [Erledigt, Bestätigen, Haken] }
+checkCircle: { en: [success, done, paid], de: [Erfolg, Bezahlt, Erledigt] }
+cart: { en: [shopping, buy, order], de: [Warenkorb, Einkaufen, Bestellung] }
+fuel: { en: [petrol, car, gas station], de: [Tanken, Benzin, Auto] }
+zap: { en: [lightning, energy, ai, fast, power], de: [Blitz, Energie, Strom, KI] }
+heart: { en: [favourite, like, health], de: [Favorit, Gesundheit, Herz] }
+ticket: { en: [event, admission, coupon], de: [Ticket, Eintritt, Gutschein] }
+utensils: { en: [restaurant, food, dining], de: [Restaurant, Essen, Besteck] }
+briefcase: { en: [work, job, business], de: [Arbeit, Beruf, Geschäft] }
+wallet: { en: [money, account, payment], de: [Geld, Konto, Portemonnaie] }
+landmark: { en: [bank, institution, tax, government], de: [Bank, Amt, Steuern] }
+piggy: { en: [savings, save money], de: [Sparen, Sparschwein, Erspartes] }
+card: { en: [credit card, payment, debit], de: [Karte, Kreditkarte, Zahlung] }
+trending: { en: [growth, chart, up, investment], de: [Entwicklung, Wachstum, Anlage] }
+clock: { en: [time, later, schedule, due], de: [Uhr, Zeit, Später, Fällig] }
+calendar: { en: [date, event, day, month], de: [Kalender, Datum, Termin] }
+tag: { en: [label, category, price], de: [Kategorie, Etikett, Preis] }
+clip: { en: [attachment, attach, paperclip], de: [Anhang, Anhängen, Büroklammer] }
+sliders: { en: [settings, filter, adjust, controls], de: [Filter, Einstellen, Regler] }
+fileCheck: { en: [contract, approved, document done], de: [Vertrag, Geprüft, Erledigt] }
+receipt: { en: [invoice, bill, payment], de: [Rechnung, Quittung, Beleg] }
+chart: { en: [statistics, report, bars, analysis], de: [Diagramm, Auswertung, Statistik] }
+upload: { en: [import, send, share out], de: [Hochladen, Import] }
+help: { en: [question, support, faq], de: [Hilfe, Frage, Support] }
+settings: { en: [preferences, gear, options, configuration], de: [Einstellungen, Zahnrad, Optionen] }
+user: { en: [person, profile, account, me], de: [Person, Profil, Konto, Ich] }
+plus: { en: [add, new, create], de: [Neu, Hinzufügen, Erstellen] }
+minus: { en: [remove, less, subtract], de: [Weniger, Entfernen] }
+trash: { en: [delete, remove, bin], de: [Löschen, Papierkorb, Entfernen] }
+inbox: { en: [incoming, new, empty, tray], de: [Eingang, Posteingang, Leer] }
+refresh: { en: [reload, sync, update, retry], de: [Aktualisieren, Neu laden, Synchronisieren] }
+repeat: { en: [recurring, again, loop, subscription], de: [Wiederholen, Wiederkehrend, Abo] }
+shield: { en: [security, privacy, protection, insurance], de: [Sicherheit, Schutz, Versicherung] }
+bell: { en: [notification, reminder, alert], de: [Benachrichtigung, Erinnerung, Glocke] }
+pencil: { en: [edit, rename, write, change], de: [Bearbeiten, Umbenennen, Ändern] }
+tv: { en: [television, watch, video, series], de: [Fernsehen, Serie, Video] }
+eyeOff: { en: [hide, private, mask, invisible], de: [Ausblenden, Verbergen, Privat] }
+share: { en: [export, send, share out], de: [Teilen, Senden, Export] }
+arrowUpRight: { en: [external, open, outgoing], de: [Extern, Öffnen, Ausgang] }
+arrowDownLeft: { en: [incoming, received], de: [Eingang, Erhalten] }
+book: { en: [read, guide, docs, library], de: [Buch, Lesen, Anleitung] }
+gift: { en: [present, reward, bonus], de: [Geschenk, Bonus] }
+logout: { en: [sign out, exit, leave], de: [Abmelden, Verlassen] }
+loader: { en: [loading, spinner, busy, progress], de: [Laden, Lädt, Beschäftigt] }
+send: { en: [submit, message, paper plane], de: [Senden, Abschicken, Nachricht] }
+calendarPlus: { en: [add event, schedule, new date], de: [Termin hinzufügen, Planen] }
+arrowRight: { en: [next, continue, forward], de: [Weiter, Nächster] }
+undo: { en: [revert, back, restore], de: [Rückgängig, Zurücknehmen] }
+textSize: { en: [font size, typography, larger text], de: [Schriftgrösse, Text, Grösser] }
+contrast: { en: [theme, dark mode, appearance], de: [Kontrast, Darstellung, Dunkel] }
+mailOpen: { en: [read mail, opened, letter], de: [Gelesen, Geöffnet, Brief] }
+mapPin: { en: [location, place, address, map], de: [Ort, Adresse, Standort, Karte] }
+sunrise: { en: [morning, day start, early], de: [Morgen, Sonnenaufgang, Früh] }
+stamp: { en: [approve, seal, official], de: [Stempel, Genehmigen, Amtlich] }
+maximize: { en: [fullscreen, expand, enlarge], de: [Vollbild, Vergrössern] }
+euro: { en: [currency, money, eur], de: [Euro, Währung, Geld] }
