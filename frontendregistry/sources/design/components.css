@@ -13,6 +13,10 @@
    band, sheet), every movement under prefers-reduced-motion: no-preference. */
 @layer design.components {
   /* ================= Base ================= */
+  /* React Aria's press rule (usePress would add it as a <style>, which a strict CSP refuses;
+     DesignForm.tsx marks it as present). Not touch-action: manipulation, which stops
+     pointercancel on scroll in Safari. */
+  [data-react-aria-pressable] { touch-action: pan-x pan-y pinch-zoom; }
   :where(html) {
     background: var(--ds-color-bg-page);
     color: var(--ds-color-text);
@@ -917,7 +921,7 @@
   :is(.ds-field select, select.ds-input):not([multiple], [size]) { height: var(--ds-field-height); }
   :is(.ds-field textarea, textarea.ds-input):not([hidden]) { min-height: var(--ds-field-area); padding: var(--ds-space-12); line-height: var(--ds-leading-16); resize: vertical; font-variant-numeric: normal; }
   :is(.ds-field :is(input, textarea, select, .ds-field__select), .ds-input):focus-visible { border-color: var(--ds-color-focus); outline: none; box-shadow: 0 0 0 var(--ds-border-1) var(--ds-color-focus); }
-  :is(.ds-field, .ds-select-bare) [aria-invalid='true'], .ds-input[aria-invalid='true'] { border-color: var(--ds-color-negative); box-shadow: 0 0 0 var(--ds-border-1) var(--ds-color-negative); }
+  :is(.ds-field, .ds-select-bare) :is(input, textarea, select, .ds-field__select)[aria-invalid='true'], .ds-input[aria-invalid='true'] { border-color: var(--ds-color-negative); box-shadow: 0 0 0 var(--ds-border-1) var(--ds-color-negative); }
   /* Number with unit: the unit sits inside the field's end */
   .ds-field__unit { position: absolute; right: var(--ds-space-12); color: var(--ds-color-text-muted); pointer-events: none; }
   .ds-field__control:has(.ds-field__unit) input { padding-right: var(--ds-space-48); text-align: right; }
@@ -2009,4 +2013,177 @@
   .ds-actiontile__numbers { font-family: var(--ds-font-numeric); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); color: var(--ds-color-text-muted); font-variant-numeric: tabular-nums; }
   .ds-actiontile:active { background: var(--ds-color-bg-pressed); }
   .ds-actiontile:disabled { opacity: var(--ds-ratio-disabled); }
+}
+
+/* ============ Form controls (Paket B): AmountField, DateField/DatePicker, ComboField, checkbox and
+   radio rows. Behaviour and states from React Aria Components (data-focus-visible, data-selected,
+   data-invalid …), the look from tokens only. */
+@layer design.components {
+  /* ---- AmountField: one frame round sign, number and currency; 44 on touch, border inside */
+  .ds-amountfield__control { gap: var(--ds-space-0); min-height: var(--ds-field-height); border: var(--ds-border-1) solid var(--ds-color-line-input); border-radius: var(--ds-radius-field); background: var(--ds-color-bg-surface); }
+  .ds-field .ds-amountfield__control > input.ds-amountfield__input { flex: 1; min-width: 0; min-height: var(--ds-field-height); margin-block: calc(-1 * var(--ds-border-1)); border: 0; border-radius: var(--ds-radius-field); box-shadow: none; background: transparent; text-align: right; padding-inline: var(--ds-space-12) var(--ds-space-4); font-family: var(--ds-font-numeric); font-weight: var(--ds-weight-semibold); }
+  .ds-field .ds-amountfield__control > input.ds-amountfield__input:focus-visible { box-shadow: none; }
+  .ds-amountfield__control:has(> input:focus-visible) { border-color: var(--ds-color-focus); box-shadow: 0 0 0 var(--ds-border-1) var(--ds-color-focus); }
+  .ds-amountfield__control[data-invalid] { border-color: var(--ds-color-negative); box-shadow: 0 0 0 var(--ds-border-1) var(--ds-color-negative); }
+  .ds-field .ds-amountfield__control > input.ds-amountfield__input[aria-invalid='true'] { box-shadow: none; }
+  .ds-amountfield__control[data-negative] > input { color: var(--ds-color-text-negative); }
+  .ds-amountfield__sign { display: grid; place-items: center; flex: none; width: var(--ds-target); align-self: stretch; border: 0; border-right: var(--ds-border-hair) solid var(--ds-color-line); border-radius: var(--ds-radius-field) var(--ds-radius-0) var(--ds-radius-0) var(--ds-radius-field); background: transparent; color: var(--ds-color-text-positive); font: inherit; font-size: var(--ds-type-22); font-weight: var(--ds-weight-semibold); line-height: var(--ds-leading-none); cursor: pointer; }
+  .ds-amountfield__control[data-negative] > .ds-amountfield__sign { color: var(--ds-color-text-negative); }
+  .ds-amountfield__sign:active { background: var(--ds-color-bg-pressed); }
+  .ds-amountfield__unit { display: inline-flex; align-items: center; gap: var(--ds-space-2); flex: none; align-self: stretch; min-width: var(--ds-target); padding: var(--ds-space-0) var(--ds-space-12) var(--ds-space-0) var(--ds-space-4); border: 0; border-radius: var(--ds-radius-0) var(--ds-radius-field) var(--ds-radius-field) var(--ds-radius-0); background: transparent; color: var(--ds-color-text-muted); font: inherit; font-size: var(--ds-type-16); font-weight: var(--ds-weight-medium); cursor: pointer; }
+  .ds-amountfield__unit .ds-i { width: var(--ds-icon-sm); height: var(--ds-icon-sm); }
+  .ds-amountfield__unit--static { cursor: default; }
+  /* The ring inside the frame: never glued to the red error edge */
+  .ds-amountfield__sign:focus-visible, .ds-amountfield__unit:focus-visible { outline: var(--ds-border-2) solid var(--ds-color-focus); outline-offset: calc(-2 * var(--ds-border-2)); }
+  .ds-amountfield :is(.ds-amountfield__sign, .ds-amountfield__unit):disabled { cursor: default; opacity: var(--ds-ratio-disabled); }
+  /* Large: the amount first, centred, the currency right at the number (Finanzguru's entry) */
+  .ds-amountfield--large > .ds-field__label { text-align: center; }
+  .ds-amountfield--large .ds-amountfield__control { justify-content: center; min-height: var(--ds-size-72); border-radius: var(--ds-radius-surface); }
+  .ds-field .ds-amountfield--large .ds-amountfield__control > input.ds-amountfield__input, .ds-amountfield--large .ds-amountfield__control > input.ds-amountfield__input { flex: 0 1 auto; field-sizing: content; min-width: var(--ds-size-72); max-width: 100%; padding-inline: var(--ds-space-4); text-align: center; font-family: var(--ds-font-display); font-size: var(--ds-type-34); font-weight: var(--ds-weight-bold); letter-spacing: var(--ds-tracking-tight); }
+  .ds-amountfield--large .ds-amountfield__sign { position: absolute; inset-block: var(--ds-space-0); left: var(--ds-space-0); border-right: 0; font-size: var(--ds-type-28); }
+  .ds-amountfield--large .ds-amountfield__unit { align-self: center; padding-inline: var(--ds-space-0); font-size: var(--ds-type-22); }
+  .ds-amountfield--large .ds-amountfield__unit:not(.ds-amountfield__unit--static) { position: absolute; inset-block: var(--ds-space-0); right: var(--ds-space-0); padding-inline: var(--ds-space-8) var(--ds-space-12); }
+  .ds-amountfield--large :is(.ds-field__help, .ds-field__error) { justify-content: center; text-align: center; }
+
+  /* ---- DateField / DatePicker: segments in the field frame, the calendar button at the end */
+  .ds-datefield__group { display: flex; align-items: center; width: 100%; min-height: var(--ds-field-height); padding-left: var(--ds-space-8); border: var(--ds-border-1) solid var(--ds-color-line-input); border-radius: var(--ds-radius-field); background: var(--ds-color-bg-surface); color: var(--ds-color-text); font-size: var(--ds-type-16); font-variant-numeric: tabular-nums; }
+  .ds-datefield__group[data-focus-within] { border-color: var(--ds-color-focus); box-shadow: 0 0 0 var(--ds-border-1) var(--ds-color-focus); }
+  .ds-datefield[data-invalid] .ds-datefield__group { border-color: var(--ds-color-negative); box-shadow: 0 0 0 var(--ds-border-1) var(--ds-color-negative); }
+  .ds-datefield[data-disabled] .ds-datefield__group { opacity: var(--ds-ratio-disabled); }
+  .ds-datefield__input { display: flex; align-items: center; min-width: 0; white-space: nowrap; }
+  .ds-datefield--range .ds-datefield__input { flex: none; }
+  .ds-datefield:not(.ds-datefield--range) .ds-datefield__input { flex: 1; }
+  .ds-datefield__seg { padding: var(--ds-space-4) var(--ds-space-2); border-radius: var(--ds-radius-tag); outline: none; caret-color: transparent; text-align: end; }
+  .ds-datefield__seg[data-type='literal'] { padding-inline: var(--ds-space-0); color: var(--ds-color-text-muted); }
+  .ds-datefield__seg[data-placeholder] { color: var(--ds-color-text-muted); }
+  .ds-datefield__seg[data-focused] { background: var(--ds-color-accent); color: var(--ds-color-text-on-accent); }
+  /* An invalid date: the frame turns red (above), the digits too; no frame round each segment */
+  .ds-datefield[data-invalid] .ds-datefield__seg:not([data-type='literal'], [data-placeholder], [data-focused]) { color: var(--ds-color-text-negative); }
+  .ds-datefield__dash { flex: none; padding-inline: var(--ds-space-4); color: var(--ds-color-text-muted); }
+  .ds-datefield__btn { display: grid; place-items: center; flex: none; width: var(--ds-target); align-self: stretch; margin-left: auto; border: 0; border-left: var(--ds-border-hair) solid var(--ds-color-line); border-radius: var(--ds-radius-0) var(--ds-radius-field) var(--ds-radius-field) var(--ds-radius-0); background: transparent; color: var(--ds-color-text-accent); cursor: pointer; }
+  .ds-datefield__btn .ds-i { width: var(--ds-icon); height: var(--ds-icon); }
+  .ds-datefield__btn[data-focus-visible] { outline: var(--ds-border-2) solid var(--ds-color-focus); outline-offset: calc(-2 * var(--ds-border-2)); }
+  .ds-datefield__btn[data-pressed] { background: var(--ds-color-bg-pressed); }
+  .ds-datefield__btn[data-disabled] { cursor: default; }
+
+  /* ---- Calendar (in the Sheet on a phone, in a popover from 744) */
+  .ds-calpanel { display: grid; gap: var(--ds-space-12); }
+  .ds-calendar { --ds-cal-cell: var(--ds-target); display: grid; gap: var(--ds-space-8); align-content: start; }
+  /* Six week rows always (a month with five keeps its height: nothing jumps on paging) */
+  .ds-calendar, .ds-calendar--loading { min-block-size: calc(var(--ds-target) + var(--ds-space-8) + var(--ds-size-32) + 6 * var(--ds-cal-cell)); }
+  .ds-calendar--loading { --ds-cal-cell: var(--ds-target); }
+  .ds-calendar__head { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-space-8); padding-left: var(--ds-space-4); }
+  .ds-calendar__title { margin: var(--ds-space-0); font-size: var(--ds-type-17); font-weight: var(--ds-weight-semibold); }
+  .ds-calendar__nav { display: flex; }
+  .ds-calendar__step { display: grid; place-items: center; width: var(--ds-target); height: var(--ds-target); border: 0; border-radius: var(--ds-radius-round); background: transparent; color: var(--ds-color-text-accent); cursor: pointer; }
+  .ds-calendar__step .ds-i { width: var(--ds-icon); height: var(--ds-icon); stroke-width: var(--ds-stroke-bold); }
+  .ds-calendar__step[data-pressed] { background: var(--ds-color-bg-pressed); }
+  .ds-calendar__step[data-focus-visible] { outline: var(--ds-border-2) solid var(--ds-color-focus); }
+  .ds-calendar__grid { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .ds-calendar__wd { padding-block: var(--ds-space-4) var(--ds-space-8); color: var(--ds-color-text-muted); font-size: var(--ds-type-14); font-weight: var(--ds-weight-semibold); text-align: center; }
+  .ds-calendar__grid td { padding: var(--ds-space-0); text-align: center; }
+  .ds-calendar__cell { display: grid; place-items: center; width: var(--ds-cal-cell); height: var(--ds-cal-cell); margin-inline: auto; border-radius: var(--ds-radius-round); outline: none; color: var(--ds-color-text); font-size: var(--ds-type-17); font-variant-numeric: tabular-nums; cursor: pointer; }
+  .ds-calendar__cell[data-outside-month] { display: none; }
+  .ds-calendar__cell[data-today] { color: var(--ds-color-text-accent); font-weight: var(--ds-weight-semibold); }
+  .ds-calendar__cell[data-pressed] { background: var(--ds-color-bg-pressed); }
+  .ds-calendar__cell[data-selected] { background: var(--ds-color-accent); color: var(--ds-color-text-on-accent); font-weight: var(--ds-weight-semibold); }
+  .ds-calendar__cell[data-focus-visible] { box-shadow: 0 0 0 var(--ds-border-2) var(--ds-color-bg-surface), 0 0 0 calc(2 * var(--ds-border-2)) var(--ds-color-focus); }
+  /* Days outside min and max and a step that cannot go on: clearly off, the same in sheet and popover */
+  .ds-calendar__cell:is([data-disabled], [data-unavailable]), .ds-calendar__step[data-disabled] { color: var(--ds-color-text-subtle); opacity: var(--ds-ratio-disabled); cursor: default; }
+  @media (hover: hover) and (pointer: fine) { .ds-calendar__cell:not([data-selected], [data-disabled]):hover, .ds-calendar__step:not([data-disabled]):hover { background: var(--ds-color-bg-hover); } }
+  /* Range: a soft band between the ends, the ends filled */
+  .ds-calendar--range .ds-calendar__cell[data-selected] { width: 100%; border-radius: var(--ds-radius-0); background: var(--ds-color-accent-soft); color: var(--ds-color-text-accent); }
+  .ds-calendar--range .ds-calendar__cell:is([data-selection-start], [data-selection-end]) { background: var(--ds-color-accent); color: var(--ds-color-text-on-accent); }
+  .ds-calendar--range .ds-calendar__cell[data-selection-start] { border-start-start-radius: var(--ds-radius-round); border-end-start-radius: var(--ds-radius-round); }
+  .ds-calendar--range .ds-calendar__cell[data-selection-end] { border-start-end-radius: var(--ds-radius-round); border-end-end-radius: var(--ds-radius-round); }
+  /* Quick picks: one line, scrolls sideways when narrow (no lone chip in a second row) */
+  .ds-calendar__quick { display: flex; gap: var(--ds-space-8); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .ds-calendar__quick::-webkit-scrollbar { display: none; }
+  .ds-calendar__chip { flex: none; min-height: var(--ds-target); padding: var(--ds-space-0) var(--ds-space-16); border: 0; border-radius: var(--ds-radius-full); background: var(--ds-color-bg-fill); color: var(--ds-color-text); font: inherit; font-size: var(--ds-type-15); font-weight: var(--ds-weight-medium); white-space: nowrap; cursor: pointer; }
+  .ds-calendar__chip:active { background: var(--ds-color-bg-pressed); }
+  .ds-calendar__chip:focus-visible { outline: var(--ds-border-2) solid var(--ds-color-focus); outline-offset: var(--ds-border-2); }
+  /* The popover (from 744): opaque and raised, as the module's menus */
+  .ds-calpop, .ds-combopop { z-index: var(--ds-z-overlay); border-radius: var(--ds-radius-max); background: var(--ds-color-bg-raised); color: var(--ds-color-text); box-shadow: var(--ds-shadow-md), 0 0 0 var(--ds-border-hair) var(--ds-color-line); font-family: var(--ds-font); outline: none; }
+  .ds-calpop { --ds-cal-cell: var(--ds-size-40); width: var(--ds-size-320); padding: var(--ds-space-12) var(--ds-space-12) var(--ds-space-16); }
+  .ds-calpop .ds-calendar, .ds-calpop .ds-calendar--loading { --ds-cal-cell: var(--ds-size-40); }
+  .ds-calpop__dialog { outline: none; }
+  .ds-calpop .ds-calendar__cell { font-size: var(--ds-type-15); }
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.ds-calpop, .ds-combopop)[data-entering] { animation: ds-pop-in var(--ds-duration-fast) var(--ds-ease-standard); }
+    :is(.ds-calpop, .ds-combopop)[data-exiting] { animation: ds-pop-in var(--ds-duration-fast) var(--ds-ease-standard) reverse; }
+  }
+  @keyframes ds-pop-in { from { opacity: 0; transform: translateY(calc(-1 * var(--ds-space-4))); } }
+  .ds-calsheet .ds-sheet__body { padding-bottom: var(--ds-space-16); }
+
+  /* ---- ComboField */
+  .ds-combofield__control { border-radius: var(--ds-radius-field); }
+  .ds-field .ds-combofield__control > input.ds-combofield__input { padding-right: var(--ds-target); }
+  .ds-field .ds-combofield__control > input.ds-combofield__input[data-lead] { padding-left: calc(var(--ds-space-12) + var(--ds-ichip-size-sm) + var(--ds-space-8)); }
+  .ds-combofield[data-invalid] .ds-combofield__input { border-color: var(--ds-color-negative); box-shadow: 0 0 0 var(--ds-border-1) var(--ds-color-negative); }
+  .ds-combofield__lead { position: absolute; left: var(--ds-space-12); display: flex; pointer-events: none; }
+  .ds-combofield__chev { position: absolute; right: var(--ds-space-0); display: grid; place-items: center; width: var(--ds-target); height: 100%; border: 0; border-radius: var(--ds-radius-field); background: transparent; color: var(--ds-color-text-muted); cursor: pointer; }
+  .ds-combofield__chev .ds-i { width: var(--ds-icon-sm); height: var(--ds-icon-sm); }
+  .ds-combofield__chev[data-focus-visible] { outline: var(--ds-border-2) solid var(--ds-color-focus); outline-offset: calc(-2 * var(--ds-border-2)); }
+  .ds-combofield__value { display: inline-flex; align-items: center; gap: var(--ds-space-8); min-width: 0; }
+  .ds-field__select > .ds-combofield__value[data-placeholder] { color: var(--ds-color-text-muted); }
+  .ds-combopop { width: var(--trigger-width); max-height: var(--ds-size-420); overflow: auto; padding: var(--ds-space-4); }
+  .ds-combofield__list { outline: none; }
+  .ds-combofield__section + .ds-combofield__section { margin-top: var(--ds-space-8); }
+  .ds-combofield__header { padding: var(--ds-space-8) var(--ds-space-12) var(--ds-space-4); color: var(--ds-color-text-muted); font-size: var(--ds-type-14); font-weight: var(--ds-weight-semibold); }
+  .ds-combofield__option { display: flex; align-items: center; gap: var(--ds-space-12); min-height: var(--ds-target); padding: var(--ds-space-6) var(--ds-space-12); border-radius: var(--ds-radius-hover); outline: none; cursor: pointer; font-size: var(--ds-type-16); }
+  .ds-combofield__option:is([data-focused], [data-hovered]) { background: var(--ds-color-bg-hover); }
+  .ds-combofield__option[data-focus-visible] { box-shadow: inset 0 0 0 var(--ds-border-2) var(--ds-color-focus); }
+  .ds-combofield__option[data-pressed] { background: var(--ds-color-bg-pressed); }
+  .ds-combofield__text { display: grid; flex: 1; min-width: 0; }
+  .ds-combofield__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ds-combofield__hint { color: var(--ds-color-text-muted); font-size: var(--ds-type-14); }
+  .ds-combofield__check { flex: none; width: var(--ds-icon); height: var(--ds-icon); color: var(--ds-color-text-accent); stroke-width: var(--ds-stroke-heavy); visibility: hidden; }
+  .ds-combofield__option[data-selected] .ds-combofield__check { visibility: visible; }
+  .ds-combofield__option[data-selected] .ds-combofield__label { font-weight: var(--ds-weight-semibold); }
+  .ds-combofield__empty { margin: var(--ds-space-0); padding: var(--ds-space-24) var(--ds-space-12); color: var(--ds-color-text-muted); font-size: var(--ds-type-15); text-align: center; }
+  /* In the sheet: the search sticks at the top, the list as inset grouped boxes (iOS) */
+  .ds-combosheet .ds-sheet__body { padding-top: var(--ds-space-0); }
+  .ds-combofield__search { position: sticky; top: var(--ds-space-0); z-index: var(--ds-z-raised); display: flex; align-items: center; gap: var(--ds-space-8); min-height: var(--ds-target); margin-bottom: var(--ds-space-12); padding: var(--ds-space-0) var(--ds-space-4) var(--ds-space-0) var(--ds-space-12); border-radius: var(--ds-radius-field); background: var(--ds-color-bg-fill); box-shadow: 0 calc(-1 * var(--ds-space-8)) 0 var(--ds-space-8) var(--ds-glass-sheet); }
+  .ds-combofield__search > .ds-i { flex: none; width: var(--ds-icon-sm); height: var(--ds-icon-sm); color: var(--ds-color-text-muted); }
+  .ds-combosheet .ds-combofield__search input, .ds-combosheet .ds-combofield__search input:focus-visible { flex: 1; min-width: 0; min-height: var(--ds-target); padding: var(--ds-space-0); border: 0; border-radius: var(--ds-radius-0); outline: none; box-shadow: none; background: transparent; color: var(--ds-color-text); font: inherit; font-size: var(--ds-type-16); }
+  .ds-combofield__search input::-webkit-search-cancel-button { display: none; }
+  .ds-combofield__search[data-focus-within] { box-shadow: 0 calc(-1 * var(--ds-space-8)) 0 var(--ds-space-8) var(--ds-glass-sheet), inset 0 0 0 var(--ds-border-2) var(--ds-color-focus); }
+  .ds-combofield__clear { display: grid; place-items: center; width: var(--ds-target); height: var(--ds-target); border: 0; background: transparent; color: var(--ds-color-text-subtle); cursor: pointer; }
+  .ds-combofield__clear .ds-i { width: var(--ds-icon-sm); height: var(--ds-icon-sm); }
+  .ds-combofield__search[data-empty] .ds-combofield__clear { visibility: hidden; }
+  .ds-combosheet .ds-combofield__section { overflow: hidden; padding: var(--ds-space-4); border-radius: var(--ds-group-radius); background: var(--ds-group-bg); box-shadow: var(--ds-group-ring); }
+  .ds-combosheet .ds-combofield__section + .ds-combofield__section { margin-top: var(--ds-space-8); }
+  .ds-combosheet .ds-combofield__option { min-height: var(--ds-row-height); }
+
+  /* ---- Checkbox and radio rows (iOS settings): the whole row is the target, 24 box */
+  .ds-choicelist { overflow: hidden; border-radius: var(--ds-group-radius); background: var(--ds-group-bg); box-shadow: var(--ds-group-ring); }
+  .ds-choicerow { position: relative; display: flex; align-items: center; gap: var(--ds-space-12); min-height: max(var(--ds-row-height), var(--ds-target)); padding: var(--ds-space-8) var(--ds-row-pad); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .ds-choicerow + .ds-choicerow::before { content: ''; position: absolute; top: var(--ds-space-0); right: var(--ds-space-0); left: var(--ds-row-pad); border-top: var(--ds-border-hair) solid var(--ds-color-line); }
+  .ds-checkfield__row + .ds-checkfield__row::before { left: calc(var(--ds-row-pad) + var(--ds-size-24) + var(--ds-space-12)); }
+  .ds-radiofield__row[data-lead] + .ds-radiofield__row::before { left: calc(var(--ds-row-pad) + var(--ds-ichip-size-sm) + var(--ds-space-12)); }
+  .ds-choicerow[data-pressed] { background: var(--ds-color-bg-pressed); }
+  @media (hover: hover) and (pointer: fine) { .ds-choicerow[data-hovered]:not([data-pressed], [data-disabled]) { background: var(--ds-color-bg-hover); } }
+  .ds-choicerow[data-focus-visible] { box-shadow: inset 0 0 0 var(--ds-border-2) var(--ds-color-focus); }
+  .ds-choicerow[data-disabled] { cursor: default; opacity: var(--ds-ratio-disabled); }
+  .ds-choicerow__text { display: grid; flex: 1; min-width: 0; gap: var(--ds-space-2); }
+  .ds-choicerow__title { color: var(--ds-color-text); font-size: var(--ds-type-16); }
+  .ds-choicerow__sub { color: var(--ds-color-text-muted); font-size: var(--ds-type-14); }
+  .ds-choicerow__end { flex: none; color: var(--ds-color-text-muted); font-size: var(--ds-type-15); font-variant-numeric: tabular-nums; }
+  /* The checkbox: a rounded square (not the round task check, never struck through) */
+  .ds-checkfield__box { display: grid; place-items: center; flex: none; width: var(--ds-size-24); height: var(--ds-size-24); border-radius: var(--ds-radius-tag); background: var(--ds-color-bg-surface); box-shadow: inset 0 0 0 var(--ds-border-mark) var(--ds-color-line-input); }
+  .ds-checkfield__box svg { width: var(--ds-size-18); height: var(--ds-size-18); fill: none; stroke: var(--ds-color-text-on-accent); stroke-width: var(--ds-stroke-bold); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: var(--ds-size-18); stroke-dashoffset: var(--ds-size-18); }
+  @media (prefers-reduced-motion: no-preference) {
+    .ds-checkfield__box { transition: background-color var(--ds-duration-fast) var(--ds-ease-standard), box-shadow var(--ds-duration-fast) var(--ds-ease-standard); }
+    .ds-checkfield__box svg { transition: stroke-dashoffset var(--ds-duration-fast) var(--ds-ease-standard); }
+  }
+  .ds-checkfield__row[data-selected] .ds-checkfield__box { background: var(--ds-color-accent); box-shadow: none; }
+  .ds-checkfield__row[data-selected] .ds-checkfield__box svg { stroke-dashoffset: var(--ds-space-0); }
+  .ds-checkfield__row[data-invalid]:not([data-selected]) .ds-checkfield__box { box-shadow: inset 0 0 0 var(--ds-border-mark) var(--ds-color-negative); }
+  :is(.ds-checkfield, .ds-radiofield)[data-invalid] > .ds-choicelist { box-shadow: 0 0 0 var(--ds-border-1) var(--ds-color-negative); }
+  /* The radio: the check at the end of the chosen row (iOS list) */
+  .ds-radiofield__check { flex: none; width: var(--ds-icon-md); height: var(--ds-icon-md); color: var(--ds-color-text-accent); stroke-width: var(--ds-stroke-heavy); visibility: hidden; }
+  .ds-radiofield__row[data-selected] .ds-radiofield__check { visibility: visible; }
+  .ds-radiofield__row[data-selected] .ds-choicerow__title { font-weight: var(--ds-weight-semibold); }
+  :is(.ds-checkfield, .ds-radiofield) > .ds-field__label { margin-bottom: var(--ds-space-8); }
+  :is(.ds-checkfield, .ds-radiofield) > :is(.ds-field__help, .ds-field__error) { margin-top: var(--ds-space-8); }
 }

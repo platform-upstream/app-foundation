@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/field/
 
-Status: Stable · since v1.23.0 · last changed v1.34.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.37.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Field, NumberField, FieldRow, TextArea, AddField } from './foundation/Design.js';
@@ -38,8 +38,8 @@ export default function Example() {
 
 ## When to use
 
-- Short text a person types: a name, a mail address, an IBAN, a date.
-- An amount or a number (CHF, %, kg): `NumberField` with `value: number | null` and `decimals`.
+- Short text a person types: a name, a mail address, an IBAN. A date is a [`DatePicker`](https://platform-upstream.github.io/app-foundation/components/date-picker.md).
+- Money: [`AmountField`](https://platform-upstream.github.io/app-foundation/components/amount-field.md) (sign, currency). Another number (%, kg, a count): `NumberField` with `value: number | null` and `decimals`.
 - Fields side by side (amount and date, first and last name): `FieldRow`. On a phone they stand one under the other; from `--ds-fieldrow-min` (220) a field they share a line and their top edge.
 - Longer text (a note, a description): `TextArea` with `rows`.
 - Adding entries to a list one by one (a shopping item, a tag): `AddField`. Enter or the button adds the trimmed text and empties the field.
@@ -76,12 +76,12 @@ export default function Example() {
 ## Rules
 
 - MUST `field.kit-only` Text inputs are `Field`, `TextArea`, `AddField`, `Search`, `Slider` or `Stepper`; never a raw `<input>` or `<textarea>` (ESLint `no-raw-input`, `no-raw-textarea`).
-- NEVER `field.no-number` No `type="number"`: it loses the decimal comma on a German iPhone. Amounts and quantities take `NumberField` (`parseNumber` only where no field takes the text) from `design-core` (ESLint `no-number-input`). A `Field type="number"` already renders as such a text field.
+- NEVER `field.no-number` No `type="number"`: it loses the decimal comma on a German iPhone. Amounts take `AmountField`, other numbers `NumberField` (`parseNumber` from `design-core` only where no field takes the text) (ESLint `no-number-input`). A `Field type="number"` already renders as such a text field.
 - MUST `field.label` Every field has a visible `label`; a placeholder only shows an example ("z. B. Stromrechnung"), never the label or an instruction.
 - MUST `field.error` A wrong value shows `error` under the field with what to do ("Die Prüfziffer stimmt nicht."); the field gets `aria-invalid` and the error replaces the help.
 - MUST `field.row` Fields side by side stand in a `FieldRow`, never in an own flex box or grid.
 - SHOULD `field.unit` A unit (CHF, %, kg) goes in `unit`, not in the label or the value.
-- SHOULD `field.keyboard` Give the right keyboard and autofill: `type="email"`, `type="date"`, `inputMode="numeric"` for digits, `autoComplete`, `enterKeyHint`.
+- SHOULD `field.keyboard` Give the right keyboard and autofill: `type="email"`, `type="tel"`, `inputMode="numeric"` for digits, `autoComplete`, `enterKeyHint`.
 - SHOULD `field.add-optimistic` An `AddField` whose list saves in the background uses `optimistic`: it empties at once and takes the next entry while `onAdd` runs.
 
 ## Do and don't
@@ -192,7 +192,7 @@ Component tokens:
 
 ### Field
 
-German search terms: Eingabe, Eingabefeld, Textfeld, Formularfeld, Datum, Datum wählen, Datumsfeld, Uhrzeit, Name, E-Mail, eingeben, eintippen, ausfüllen, Formular.
+German search terms: Eingabe, Eingabefeld, Textfeld, Formularfeld, Uhrzeit, Name, E-Mail, eingeben, eintippen, ausfüllen, Formular.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -210,7 +210,7 @@ Also takes the native <input> attributes.
 
 A number or amount field: a text input with the decimal keypad, never the native number input. It reads de-CH and de-DE input alike, shows the number grouped once the field is left ("12’500.50") and keeps what is typed while it is typed. A number in, a number out.
 
-German search terms: Betrag, Zahl, Zahlenfeld, Dezimalzahl, Komma, Menge, Preis, Betrag eingeben, Zahl eingeben, eingeben.
+German search terms: Zahl, Zahlenfeld, Dezimalzahl, Komma, Menge, Prozent, Zahl eingeben, eingeben.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -225,6 +225,7 @@ German search terms: Betrag, Zahl, Zahlenfeld, Dezimalzahl, Komma, Menge, Preis,
 | `decimals` | `number` | `0` | Fraction digits shown at least once the field is left (2 for an amount: "12’500.50"). Typed digits beyond them stay: the field never rounds. |
 | `locale` | `string` | `'de-CH'` | The locale the text is read and written in (default de-CH, "1’234.50"). Every keyboard's decimal mark is read: "1234,50", "1.234,50", "1'234.50" (`parseNumber`). |
 | `integer` | `boolean` |  | Whole numbers only: the digit keypad, a decimal is no number. |
+| `grouping` | `boolean` | `true` | Group the thousands once the field is left (default true); false for years and codes ("1985", not "1’985"). |
 | `invalidText` | `ReactNode` |  | The error under the field while the text is no number ("Bitte eine Zahl eingeben."). |
 
 Also takes the native <input> attributes.
@@ -273,13 +274,19 @@ German search terms: hinzufügen, Eintrag, Einkaufsliste, Tag, neu, eingeben.
 
 ## Changes
 
+- v1.37.0: `NumberField grouping={false}`: no thousands mark once left (years, codes: "1985"); `formatNumberInput(…, { grouping })`.
+- v1.37.0: `NumberField` sets `setCustomValidity` while its text is no number: a plain `<form>` without `noValidate` now stops at it with the browser's bubble (use `Form`).
+- v1.37.0: Docs rules: `forms.date` now recommends `DatePicker`/`DateField` (v1.35.0 said `<Field type="date">`), `forms.decimal` names `AmountField` for money.
+- v1.37.0: ESLint: new rule `design/no-date-field` (warn: `Field type="date"` → `DatePicker`/`DateField`); `no-raw-input` names `CheckboxField`, `RadioGroupField` and `DatePicker`, `no-number-input` names `AmountField`.
 - v1.33.0: Docs: amounts and numbers take `NumberField` (rule `forms.decimal`), dates `<Field type="date">` (new rule `forms.date`); `components-index.json` and `synonyms.json` beside `components.json`.
-- v1.32.0: `Field type="number"` renders `type="text"` with `inputmode="decimal"` (the app's `inputMode` wins).
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 
 ## Related
 
+- [Amount field](https://platform-upstream.github.io/app-foundation/components/amount-field.md)
+- [Date picker](https://platform-upstream.github.io/app-foundation/components/date-picker.md)
+- [Form](https://platform-upstream.github.io/app-foundation/components/form.md)
 - [Select](https://platform-upstream.github.io/app-foundation/components/select.md)
 - [Stepper](https://platform-upstream.github.io/app-foundation/components/stepper.md)
 - [Slider](https://platform-upstream.github.io/app-foundation/components/slider.md)

@@ -470,20 +470,24 @@ const GROUPS_OF_3 = /^\d{1,3}(?:x\d{3})+$/;
 /**
  * A number typed by a person, whatever their keyboard: "1’234.50", "1'234.50", "1234,50",
  * "1.234,50", "1,234.50", "−84.60", "12.–", "CHF 120", "15 %". Never drops a mark silently:
- * - apostrophes and spaces group thousands; a currency (CHF, EUR, USD, Fr., €, $) or % around it
+ * - apostrophes and spaces group thousands, by threes ("1’23’4" is no number); a currency (CHF, EUR, USD, Fr., €, $) or % around it
  *   is left out; a leading minus (also U+2212 or a dash) or plus is the sign;
  * - with both '.' and ',' the last one is the decimal mark and the other must group by threes;
  * - one mark that repeats groups thousands ("1.234.567"), by threes or the text is no number;
  * - one mark once is the decimal mark, except the locale's own group mark before exactly three
  *   digits: de-DE reads "1.234" as 1234, de-CH (group ’) reads "1,234" and "1.234" as 1.234.
  *   An iPhone with region Germany types ',' as its decimal: "12,5" is 12.5 in every locale.
+ * - letters between digits ("12 EUR 50"), an exponent ("1e3"), brackets ("(12.00)") and more than
+ *   15 significant digits (a float would round them) are no number.
  * Returns undefined for an empty text and for anything else that is no number (the caller shows
  * its error; an input keeps what was typed).
  */
 export function parseNumber(text: string, locale = 'de-CH'): number | undefined {
-  let t = String(text ?? '').trim()
-    .replace(/^(?:CHF|EUR|USD|Fr\.|€|\$)\s*|\s*(?:CHF|EUR|USD|Fr\.|€|\$|%)$/gi, '')
-    .replace(/[\s  '’‘]/g, '');
+  const marked = String(text ?? '').trim()
+    .replace(/^(?:CHF|EUR|USD|Fr\.|€|\$)\s*|\s*(?:CHF|EUR|USD|Fr\.|€|\$|%)$/gi, '');
+  // An apostrophe or a space groups by threes: "1’234", never "1’23’4" or "1234 567"
+  if (/(?:^|\D)\d{4,}[\s  '’‘]|[\s  '’‘](?:\d{0,2}|\d{4,})(?!\d)/.test(marked)) return undefined;
+  let t = marked.replace(/[\s  '’‘]/g, '');
   if (!t) return undefined;
   let sign = '';
   if (/^[-−–+]/.test(t)) { sign = t[0] === '+' ? '' : '-'; t = t.slice(1); }
@@ -512,19 +516,51 @@ export function parseNumber(text: string, locale = 'de-CH'): number | undefined 
     else splitAt(at);
   }
   if (!/^\d*$/.test(int) || !/^\d*$/.test(frac) || (int === '' && frac === '')) return undefined;
+  // More than 15 significant digits do not survive a float: never round silently
+  if (`${int}${frac}`.replace(/^0+/, '').replace(/0+$/, '').length > 15) return undefined;
   const n = Number(`${sign}${int || '0'}.${frac || '0'}`);
   return Number.isFinite(n) ? n : undefined;
+}
+
+/** What an amount field reads in its text (AmountField): empty, a number, no number, more fraction
+ *  digits than allowed (never rounded), or a single mark before exactly three digits where at most
+ *  `decimals` are allowed ("1.234" with 2: 1’234 meant, or a typo; the field asks). */
+export type AmountReading =
+  | { state: 'empty' }
+  | { state: 'ok'; value: number }
+  | { state: 'invalid' }
+  | { state: 'decimals'; value: number }
+  | { state: 'ambiguous'; whole: number };
+
+/** Reads an amount as `parseNumber` does and checks its fraction digits against `decimals`. */
+export function readAmount(text: string, { locale = 'de-CH', decimals = 2 }: { locale?: string; decimals?: number } = {}): AmountReading {
+  if (!String(text ?? '').trim()) return { state: 'empty' };
+  const value = parseNumber(text, locale);
+  if (value === undefined) return { state: 'invalid' };
+  if (fractionDigits(value) <= decimals) return { state: 'ok', value };
+  const bare = String(text).trim().replace(/^(?:CHF|EUR|USD|Fr\.|€|\$)\s*|\s*(?:CHF|EUR|USD|Fr\.|€|\$)$/gi, '').replace(/^[-−–+]/, '');
+  if (decimals < 3 && /^\d{1,3}[.,]\d{3}$/.test(bare)) return { state: 'ambiguous', whole: Math.round(value * 1000) };
+  return { state: 'decimals', value };
+}
+
+/** The fraction digits a number really has (0.1 + 0.2 counts as 1; noise past ten digits goes). */
+export function fractionDigits(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  const s = String(Number(Math.abs(value).toFixed(10)));
+  if (/e/i.test(s)) return 10;
+  const d = s.indexOf('.');
+  return d < 0 ? 0 : s.length - d - 1;
 }
 
 /** A number as a person reads it in a field (after blur): grouped as the locale groups ('’' in
  *  de-CH), at least `decimals` fraction digits and never fewer than the value has, so nothing is
  *  rounded away (12500.5 stays 12’500.50 with decimals 2, 12.345 stays 12.345; float noise past
  *  ten digits goes). A plain '-', so the text parses back. */
-export function formatNumberInput(value: number, { locale = 'de-CH', decimals = 0 }: { locale?: string; decimals?: number } = {}): string {
+export function formatNumberInput(value: number, { locale = 'de-CH', decimals = 0, grouping = true }: { locale?: string; decimals?: number; grouping?: boolean } = {}): string {
   if (!Number.isFinite(value)) return '';
   const own = (() => { const s = String(Math.abs(value)); if (/e/i.test(s)) return 10; const d = s.indexOf('.'); return d < 0 ? 0 : s.length - d - 1; })();
   const max = Math.min(10, Math.max(decimals, own));
-  return new Intl.NumberFormat(locale, { minimumFractionDigits: Math.min(decimals, max), maximumFractionDigits: max }).format(value)
+  return new Intl.NumberFormat(locale, { minimumFractionDigits: Math.min(decimals, max), maximumFractionDigits: max, useGrouping: grouping }).format(value)
     .replace(/'/g, '’').replace(/−/g, '-');
 }
 

@@ -5,6 +5,7 @@
 import {
   Children,
   createContext,
+  useSyncExternalStore,
   useContext,
   Fragment,
   forwardRef,
@@ -15,11 +16,12 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  useSyncExternalStore,
   type AnchorHTMLAttributes,
   type ButtonHTMLAttributes,
   type HTMLAttributes,
   type CSSProperties,
+  type FormEvent,
+  type FormHTMLAttributes,
   type InputHTMLAttributes,
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEventHandler,
@@ -43,6 +45,7 @@ import {
   formatAmount,
   formatNumberInput,
   parseNumber,
+  readAmount,
   placeAt,
   readToggle,
   resolveLength,
@@ -1210,7 +1213,7 @@ export function Search({ value, onChange, placeholder, clearLabel, cancelLabel, 
 
 // ================================================================ Fields
 
-interface FieldFrame {
+export interface FieldFrame {
   /** The visible label above the field (also its accessible name); never only a placeholder. */
   label: ReactNode;
   /** A sentence under the field that helps to fill it ("Komma oder Punkt, beides geht."). */
@@ -1222,9 +1225,12 @@ interface FieldFrame {
   className?: string;
 }
 
-// data-keyboard-reveal: with the soft keyboard up, the label, the field and its help or error are
-// scrolled above it together (keyboard module)
-function FieldShell({ id, label, help, error, className, children }: FieldFrame & { id: string; children: ReactNode }) {
+/** The field frame of every input: the label on top (`<label for={id}>`, id `${id}-label`), the
+ *  control, then the help (`${id}-help`) or the error (`${id}-error`, with an icon). For an app's
+ *  own control in the module's look: give the control `id`, `aria-describedby` and
+ *  `aria-invalid` by those ids. data-keyboard-reveal: with the soft keyboard up, the label, the
+ *  field and its help or error are scrolled above it together (keyboard module). */
+export function FieldShell({ id, label, help, error, className, children }: FieldFrame & { id: string; children: ReactNode }) {
   return (
     <div className={cx('ds-field', className)} data-keyboard-reveal="">
       <label className="ds-field__label" htmlFor={id} id={`${id}-label`}>{label}</label>
@@ -1291,9 +1297,10 @@ function DecimalInput({ locale, value, onChange, onBlur, onInput, inputMode, typ
   );
 }
 
-export function Field({ label, help, error, unit, action, className, id, locale, ...input }: FieldProps) {
+export function Field({ label, help, error: ownError, unit, action, className, id, locale, ...input }: FieldProps) {
   const auto = useId();
   const fid = id ?? auto;
+  const error = useFieldError(input.name, ownError);
   const described = joinIds(error ? `${fid}-error` : help ? `${fid}-help` : undefined, unit != null && `${fid}-unit`, input['aria-describedby']);
   const own = { id: fid, 'aria-invalid': error ? true : undefined, ...input, 'aria-describedby': described };
   const control = (
@@ -1327,6 +1334,9 @@ export type NumberFieldProps = FieldFrame & Omit<InputHTMLAttributes<HTMLInputEl
   locale?: string;
   /** Whole numbers only: the digit keypad, a decimal is no number. */
   integer?: boolean;
+  /** Group the thousands once the field is left (default true); false for years and codes
+   *  ("1985", not "1’985"). */
+  grouping?: boolean;
   /** The error under the field while the text is no number ("Bitte eine Zahl eingeben."). */
   invalidText?: ReactNode;
 };
@@ -1334,8 +1344,10 @@ export type NumberFieldProps = FieldFrame & Omit<InputHTMLAttributes<HTMLInputEl
 /** A number or amount field (Paket A, 2026-12): a text input with the decimal keypad, never the
  *  native number input. It reads de-CH and de-DE input alike, shows the number grouped once the
  *  field is left ("12’500.50") and keeps what is typed while it is typed. A number in, a number out. */
-export function NumberField({ value, onChange, decimals = 0, locale = 'de-CH', integer, invalidText, error, onBlur, onFocus, ...rest }: NumberFieldProps) {
-  const fmt = (v: number | null) => (v == null ? '' : formatNumberInput(v, { locale, decimals }));
+export function NumberField({ value, onChange, decimals = 0, locale = 'de-CH', integer, grouping = true, invalidText, error, onBlur, onFocus, id, ...rest }: NumberFieldProps) {
+  const auto = useId();
+  const fid = id ?? auto;
+  const fmt = (v: number | null) => (v == null ? '' : formatNumberInput(v, { locale, decimals, grouping }));
   const [text, setText] = useState(() => fmt(value));
   const [bad, setBad] = useState(false);
   const read = (t: string): number | null | undefined => {
@@ -1350,8 +1362,13 @@ export function NumberField({ value, onChange, decimals = 0, locale = 'de-CH', i
     const typed = read(text);
     if (typed !== value) { setText(fmt(value)); setBad(false); }
   }
+  // Text that is no number blocks a Form's (or a native form's) submit
+  useLayoutEffect(() => {
+    const el = document.getElementById(fid);
+    if (el instanceof HTMLInputElement) el.setCustomValidity(bad ? (typeof invalidText === 'string' ? invalidText : 'invalid') : '');
+  }, [fid, bad, invalidText]);
   return (
-    <Field {...rest} type="text" inputMode={integer ? 'numeric' : 'decimal'} autoComplete={rest.autoComplete ?? 'off'} value={text}
+    <Field {...rest} id={fid} type="text" inputMode={integer ? 'numeric' : 'decimal'} autoComplete={rest.autoComplete ?? 'off'} value={text}
       error={error ?? (bad ? invalidText : undefined)} aria-invalid={error || bad ? true : undefined}
       onFocus={onFocus}
       onChange={(e) => {
@@ -1414,9 +1431,10 @@ export function Stepper({ value, min = -Infinity, max = Infinity, step = 1, onCh
   );
 }
 
-export function TextArea({ label, help, error, className, id, ...area }: FieldFrame & TextareaHTMLAttributes<HTMLTextAreaElement>) {
+export function TextArea({ label, help, error: ownError, className, id, ...area }: FieldFrame & TextareaHTMLAttributes<HTMLTextAreaElement>) {
   const auto = useId();
   const fid = id ?? auto;
+  const error = useFieldError(area.name, ownError);
   return (
     <FieldShell id={fid} label={label} help={help} error={error} className={className}>
       <textarea id={fid} aria-invalid={error ? true : undefined} aria-describedby={error ? `${fid}-error` : help ? `${fid}-help` : undefined} {...area} />
@@ -1435,9 +1453,10 @@ export type SelectProps = FieldFrame & SelectHTMLAttributes<HTMLSelectElement> &
 /** The native select in the field frame: as high as a `Field`, the module's chevron, the system
  *  picker (the wheel on iOS). Options as children (`<option>`, `<optgroup>`). For many or rich
  *  options use `SelectField` with a `ListSheet`. */
-export function Select({ label, help, error, hideLabel, bare, className, id, children, ...select }: SelectProps) {
+export function Select({ label, help, error: ownError, hideLabel, bare, className, id, children, ...select }: SelectProps) {
   const auto = useId();
   const fid = id ?? auto;
+  const error = useFieldError(select.name, ownError);
   const control = (
     <div className="ds-field__control ds-field__control--select">
       <select id={fid} className="ds-input" aria-label={bare && typeof label === 'string' ? label : undefined} aria-invalid={error ? true : undefined} aria-describedby={!bare && error ? `${fid}-error` : !bare && help ? `${fid}-help` : undefined} {...select}>{children}</select>
@@ -2505,12 +2524,15 @@ export interface SheetProps {
   id?: string;
   /** The title's id (the sheet's content may name itself by it: a list box, a form). */
   titleId?: string;
+  /** Where the focus goes on close (default: what had it when the sheet opened). A field whose
+   *  button opens the sheet passes the button: pressed by a finger it never took the focus. */
+  returnFocus?: RefObject<HTMLElement | null>;
   className?: string;
 }
 
 /** The sheet on the sheet module's <dialog> (focus, scroll lock, Escape, drag to close); opaque,
  *  glass with data-ds-sheet="glass". */
-export function Sheet({ open, onClose, title, closeLabel, tall, children, foot, lead, subtitle, keepMounted, id, titleId: titleIdProp, className }: SheetProps) {
+export function Sheet({ open, onClose, title, closeLabel, tall, children, foot, lead, subtitle, keepMounted, id, titleId: titleIdProp, returnFocus, className }: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
   // The content lives while the sheet is open and until the <dialog> has closed
   const [shown, setShown] = useState(open);
@@ -2550,7 +2572,7 @@ export function Sheet({ open, onClose, title, closeLabel, tall, children, foot, 
   // Drag to close where the sheet sits at the bottom (below the tablet breakpoint; above it the
   // sheet is a centred dialog).
   const [below] = useState(() => (typeof document === 'undefined' ? undefined : resolveLength('--ds-bp-tablet') || BREAKPOINTS.tablet));
-  useSheet(ref, open, onClose);
+  useSheet(ref, open, onClose, { returnFocus: returnFocus?.current ?? null });
   useSheetDrag(ref, { onClose, below });
   return (
     <dialog ref={ref} id={id} className={cx('ds-sheet', tall && 'ds-sheet--tall', className)} data-sheet="" aria-labelledby={titleId}>
@@ -2596,6 +2618,410 @@ export function ListSheet({ open, onClose, title, closeLabel, options, value, on
         ))}
       </div>
     </Sheet>
+  );
+}
+
+// ================================================================ Form controls (Paket B)
+//
+// Behaviour from React Aria Components (RAC: keyboard, segments, calendar grid, list box, screen
+// reader texts, built-in date checks), the look from the module's tokens (components.css). Apps
+// import them from here, never RAC directly. Every field takes `error` (from the app or a `Form`
+// by its `name`), carries data-keyboard-reveal, and a text that is no value keeps what was typed,
+// shows why and blocks the form's submit (setCustomValidity).
+
+/** The controls' own words: errors of a typed amount or date, the sign and currency buttons, the
+ *  calendar's quick picks, the search of a ComboField. German by default (RAC's built-in texts
+ *  follow the locale too); an app in another language or with other words passes its own with
+ *  `FormTextProvider`, or a part of them per field (`text`). */
+export interface FormText {
+  /** The text is no amount or number. */
+  notANumber: string;
+  /** More fraction digits than allowed (never rounded). */
+  tooManyDecimals: (max: number) => string;
+  /** "1.234" where at most two decimals are allowed: 1’234 meant? */
+  ambiguous: (whole: string) => string;
+  /** The sign button of a signed AmountField: an expense (negative) or an income. */
+  negative: string;
+  positive: string;
+  /** The sign button's action ("zu Einnahme wechseln"). */
+  switchTo: (other: string) => string;
+  /** The currency button ("Währung CHF, wechseln"). */
+  currency: (code: string) => string;
+  close: string;
+  calendar: string;
+  quickPicks: string;
+  today: string;
+  yesterday: string;
+  monthStart: string;
+  monthEnd: string;
+  thisMonth: string;
+  lastMonth: string;
+  thisYear: string;
+  rangeHint: string;
+  /** The two ends of a DateRangePicker, read with its label ("Zeitraum Anfang"). */
+  rangeStart: string;
+  rangeEnd: string;
+  /** A typed date before `min`, after `max`, end before start. */
+  dateMin: (date: string) => string;
+  dateMax: (date: string) => string;
+  dateOrder: string;
+  dateUnavailable: string;
+  search: (label: string) => string;
+  searchPlaceholder: string;
+  clearSearch: string;
+  noMatch: (query: string) => string;
+}
+
+export const FORM_TEXT_DE: FormText = {
+  notANumber: 'Das ist kein Betrag. Beispiel: 1’234.50',
+  tooManyDecimals: (max) => (max === 0 ? 'Bitte ohne Nachkommastellen.' : max === 1 ? 'Höchstens eine Nachkommastelle.' : max === 2 ? 'Höchstens zwei Nachkommastellen.' : `Höchstens ${max} Nachkommastellen.`),
+  ambiguous: (whole) => `Meinst du ${whole}? Dann ohne Punkt schreiben, sonst mit zwei Nachkommastellen.`,
+  negative: 'Ausgabe',
+  positive: 'Einnahme',
+  switchTo: (other) => `zu ${other} wechseln`,
+  currency: (code) => `Währung ${code}, wechseln`,
+  close: 'Schliessen',
+  calendar: 'Kalender öffnen',
+  quickPicks: 'Schnellwahl',
+  today: 'Heute',
+  yesterday: 'Gestern',
+  monthStart: 'Monatsanfang',
+  monthEnd: 'Monatsende',
+  thisMonth: 'Dieser Monat',
+  lastMonth: 'Letzter Monat',
+  thisYear: 'Dieses Jahr',
+  rangeHint: 'Erst den Anfang, dann das Ende tippen',
+  rangeStart: 'Anfang',
+  rangeEnd: 'Ende',
+  dateMin: (date) => `Frühestens am ${date}.`,
+  dateMax: (date) => `Spätestens am ${date}.`,
+  dateOrder: 'Das Ende liegt vor dem Anfang.',
+  dateUnavailable: 'Dieses Datum ist nicht möglich.',
+  search: (label) => `${label} suchen`,
+  searchPlaceholder: 'Suchen',
+  clearSearch: 'Suche leeren',
+  noMatch: (query) => (query ? `Nichts gefunden für «${query}»` : 'Nichts gefunden'),
+};
+
+const FormTextContext = createContext<FormText>(FORM_TEXT_DE);
+
+/** Words for every control inside (merged over the German default). */
+export function FormTextProvider({ text, children }: { text: Partial<FormText>; children: ReactNode }) {
+  const parent = useContext(FormTextContext);
+  return <FormTextContext.Provider value={{ ...parent, ...text }}>{children}</FormTextContext.Provider>;
+}
+
+/** The controls' words: the FormTextProvider's, a field's own `text` over them. */
+export function useFormText(own?: Partial<FormText>): FormText {
+  const ctx = useContext(FormTextContext);
+  return own ? { ...ctx, ...own } : ctx;
+}
+
+/** Errors of a form by field name (Form's `validate`, `errors`); a field with that `name` shows its
+ *  error unless it gets its own `error`. */
+export type FormErrors = Partial<Record<string, ReactNode>>;
+const FormErrorsContext = createContext<FormErrors | null>(null);
+
+/** The error a field shows: its own, else the surrounding Form's for its name. */
+export function useFieldError(name: string | undefined, own: ReactNode): ReactNode {
+  const errors = useContext(FormErrorsContext);
+  if (own != null && own !== false && own !== '') return own;
+  return name && errors ? errors[name] : undefined;
+}
+
+/** zod-like issues (`safeParse(...).error.issues`: path and message) as Form errors: the first
+ *  message per top-level field. zod stays the app's dependency. */
+export function formErrors(issues: ReadonlyArray<{ path: ReadonlyArray<PropertyKey>; message: string }> | undefined | null): FormErrors {
+  const out: FormErrors = {};
+  for (const issue of issues ?? []) {
+    const key = issue.path.length ? String(issue.path[0]) : '';
+    if (key && out[key] == null) out[key] = issue.message;
+  }
+  return out;
+}
+
+/** Elements a Form counts as invalid: a field's own check (setCustomValidity), a required native
+ *  input left empty, and aria-invalid (an error shown, RAC's built-in date checks). One per field. */
+function invalidFields(form: HTMLFormElement): HTMLElement[] {
+  const seen = new Set<Element>();
+  const out: HTMLElement[] = [];
+  for (const el of form.querySelectorAll<HTMLElement>(':invalid, [aria-invalid="true"], [data-invalid]')) {
+    // RAC's hidden autofill input (aria-hidden) and disabled parts count through their field only
+    if (el.matches('form, fieldset') || el.closest('[disabled], [inert], [aria-hidden="true"], [hidden]:not(input)')) continue;
+    const field = el.closest('[data-keyboard-reveal]') ?? el;
+    if (seen.has(field)) continue;
+    seen.add(field);
+    out.push(field as HTMLElement);
+  }
+  return out;
+}
+
+/** The element in a field that takes the focus (an input, the first date segment, a button). */
+function focusTarget(field: HTMLElement): HTMLElement | null {
+  if (field.matches('input:not([type="hidden"]), textarea, select, button, [tabindex="0"]')) return field;
+  // The faulty part first (the amount's input, not its sign button before it)
+  const faulty = field.querySelector<HTMLElement>(':is(input:not([type="hidden"]), textarea, select, [role="spinbutton"], button):is([aria-invalid="true"], :invalid)');
+  if (faulty && !faulty.closest('[aria-hidden="true"]')) return faulty;
+  return field.querySelector<HTMLElement>('input:not([type="hidden"]):not([aria-hidden="true"] input):not([tabindex="-1"]), textarea, select, [role="spinbutton"], button:not([tabindex="-1"]), [role="radio"], [tabindex="0"]');
+}
+
+export interface FormProps extends Omit<FormHTMLAttributes<HTMLFormElement>, 'onSubmit' | 'onInvalid'> {
+  /** Called only when nothing is invalid: no error from `validate`, none in a field. */
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  /** The form's check (a zod schema through `formErrors`, or plain code): errors by field name. It
+   *  runs on submit and, after a submit with errors, on every render: an error goes as soon as it is
+   *  fixed. */
+  validate?: () => FormErrors | null | undefined;
+  /** Errors from elsewhere (the server), shown at once. */
+  errors?: FormErrors;
+  /** A submit found `count` invalid fields (the app reports it: a toast says how many). The first
+   *  one has the focus on a desktop; on a touch screen it is scrolled into view without the
+   *  keyboard coming up. */
+  onInvalid?: (count: number) => void;
+}
+
+/**
+ * A form whose fields show their errors under them: by `name` from `validate` or `errors`, and a
+ * field's own check (an amount that is no number, a date after `max`) blocks the submit too. Enter
+ * in a field submits (a `Button type="submit"` in the form). Native browser bubbles are off
+ * (`noValidate`).
+ */
+export function Form({ onSubmit, validate, errors, onInvalid, children, className, ...rest }: FormProps) {
+  const ref = useRef<HTMLFormElement>(null);
+  const [attempted, setAttempted] = useState(false);
+  const [report, setReport] = useState(0);
+  const checked = attempted ? validate?.() ?? {} : {};
+  const merged: FormErrors = { ...errors, ...checked };
+  const invalid = useRef(onInvalid);
+  invalid.current = onInvalid;
+  useLayoutEffect(() => {
+    const form = ref.current;
+    if (!report || !form) return;
+    const bad = invalidFields(form);
+    if (!bad.length) return;
+    const first = bad[0]!;
+    const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+    if (touch) first.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    else focusTarget(first)?.focus();
+    invalid.current?.(bad.length);
+  }, [report]);
+  return (
+    <FormErrorsContext.Provider value={merged}>
+      <form ref={ref} noValidate className={cx('ds-form', className)} {...rest}
+        // A reset button (type="reset") starts over: no errors until the next submit; the fields
+        // drop text they kept (useFormReset)
+        onReset={(e) => { setAttempted(false); rest.onReset?.(e); }}
+        onSubmit={(e) => {
+          e.preventDefault();
+          const found = validate?.() ?? {};
+          const named = Object.values({ ...errors, ...found }).some((v) => v != null && v !== false && v !== '');
+          setAttempted(true);
+          if (named || invalidFields(e.currentTarget).length) { setReport((n) => n + 1); return; }
+          onSubmit(e);
+        }}>
+        {children}
+      </form>
+    </FormErrorsContext.Provider>
+  );
+}
+
+// ---------------------------------------------------------------- phone or not
+
+// Below the tablet breakpoint, and a phone held sideways (short and coarse): the pickers open in
+// the module's Sheet; else in a popover at the field
+const PHONE_SIDEWAYS_HEIGHT = 500;
+const PHONE_QUERY = `(max-width: ${BREAKPOINTS.tablet - 1}px), (pointer: coarse) and (max-height: ${PHONE_SIDEWAYS_HEIGHT}px)`;
+function subscribePhone(cb: () => void) {
+  const mq = matchMedia(PHONE_QUERY);
+  mq.addEventListener('change', cb);
+  return () => mq.removeEventListener('change', cb);
+}
+/** Runs `reset` after the form around `el` was reset (a `type="reset"` button), once the app's
+ *  own reset (its click handler) has set the values: a field drops the text it kept (an
+ *  unreadable amount, a half-typed period) and shows the value again. */
+export function useFormReset(el: RefObject<HTMLElement | null>, reset: () => void): void {
+  const run = useRef(reset);
+  run.current = reset;
+  useEffect(() => {
+    const form = el.current?.closest('form');
+    if (!form) return;
+    let timer = 0;
+    const on = () => { window.clearTimeout(timer); timer = window.setTimeout(() => run.current()); };
+    form.addEventListener('reset', on);
+    return () => { form.removeEventListener('reset', on); window.clearTimeout(timer); };
+  }, [el]);
+}
+
+/** True where a picker opens as a bottom sheet (phone, also sideways), false where a popover. */
+export function usePhonePicker(): boolean {
+  return useSyncExternalStore(subscribePhone, () => matchMedia(PHONE_QUERY).matches, () => false);
+}
+
+/** The gap between a field and its popover: the module's --ds-space-6. */
+export function popoverGap(): number {
+  return typeof document === 'undefined' ? 0 : resolveLength('--ds-space-6');
+}
+
+/** The help or error line under a control (ids `${id}-help`, `${id}-error`), as FieldShell draws
+ *  it: for a control whose label the behaviour library renders. */
+export function FieldMessage({ id, help, error }: { id: string; help?: ReactNode; error?: ReactNode }) {
+  return (
+    <>
+      {help != null && !error && <p className="ds-field__help" id={`${id}-help`}>{help}</p>}
+      {error != null && error !== false && error !== '' && <p className="ds-field__error" id={`${id}-error`}><Icon name="alert" />{error}</p>}
+    </>
+  );
+}
+
+/** True when an error is to be shown (not null, false or ''). */
+export const shown = (error: ReactNode): boolean => error != null && error !== false && error !== '';
+
+/** setCustomValidity on the element while `message` is set: a Form (or a native form) will not submit. */
+function useValidity(ref: RefObject<HTMLInputElement | null>, message: string | null) {
+  useLayoutEffect(() => { ref.current?.setCustomValidity(message ?? ''); }, [ref, message]);
+}
+
+// ---------------------------------------------------------------- AmountField
+
+export type AmountFieldProps = FieldFrame & {
+  /** The amount, null while the field is empty. With `signed` an expense is negative. */
+  value: number | null;
+  /** Every typed text that is an amount (at once, not on blur: Enter saves what is shown), null
+   *  when emptied. Text that is no amount is not passed on; the field shows why and blocks the form. */
+  onChange: (value: number | null) => void;
+  /** The currency or unit shown at the number ("CHF", "€", "%"). */
+  currency?: string;
+  /** Several currencies: the unit becomes a button that switches to the next one. */
+  currencies?: readonly string[];
+  onCurrencyChange?: (code: string) => void;
+  /** A −/+ button before the number: an expense or an income. A typed minus (also − or –) sets it,
+   *  a typed plus too; the sign follows the value (a reset shows the reset's sign). */
+  signed?: boolean;
+  /** Large and centred, the currency right at the number (the top of a booking sheet). */
+  large?: boolean;
+  /** Fraction digits allowed and shown (default 2); more is an error, never rounded. */
+  decimals?: number;
+  locale?: string;
+  name?: string;
+  id?: string;
+  placeholder?: string;
+  disabled?: boolean;
+  required?: boolean;
+  autoFocus?: boolean;
+  onBlur?: () => void;
+  /** The field's own error while its text is no amount (null when it is again). */
+  onValidityChange?: (error: string | null) => void;
+  text?: Partial<FormText>;
+};
+
+/**
+ * An amount: the decimal keypad, every keyboard's mark ("1234,50", "1.234,50", "1'234.50", pasted
+ * "CHF 1'234.50"), shown as 1’234.50 once left. Consistent with NumberField: a number in, a number
+ * out, the typed text kept while it is no amount.
+ */
+export function AmountField({ label, help, error: ownError, className, value, onChange, currency, currencies, onCurrencyChange, signed, large, decimals = 2, locale = 'de-CH', name, id, placeholder, disabled, required, autoFocus, onBlur, onValidityChange, text: words }: AmountFieldProps) {
+  const t = useFormText(words);
+  const auto = useId();
+  const fid = id ?? auto;
+  const input = useRef<HTMLInputElement>(null);
+  const fmt = (v: number) => formatNumberInput(signed ? Math.abs(v) : v, { locale, decimals });
+  const [draft, setDraft] = useState(() => (value == null ? '' : fmt(value)));
+  const [ownSign, setOwnSign] = useState<1 | -1>(value != null && value < 0 ? -1 : 1);
+  // The sign follows the value; only an empty field (or 0) keeps the button's own
+  const sign: 1 | -1 = signed && value != null && value !== 0 ? (value < 0 ? -1 : 1) : ownSign;
+  const readOf = (s: string) => readAmount(s, { locale, decimals });
+  const messageOf = (s: string): string | null => {
+    const r = readOf(s);
+    if (r.state === 'invalid') return t.notANumber;
+    if (r.state === 'decimals') return t.tooManyDecimals(decimals);
+    if (r.state === 'ambiguous') return t.ambiguous(formatAmount(r.whole, { locale, decimals: 0 }));
+    return null;
+  };
+  const valueOf = (s: string, sg: 1 | -1): number | null | undefined => {
+    const r = readOf(s);
+    if (r.state === 'empty') return null;
+    if (r.state !== 'ok') return undefined;
+    return signed ? sg * Math.abs(r.value) : r.value;
+  };
+  // A value from outside (a reset, a loaded entry) replaces the text unless the text says it already
+  const last = useRef(value);
+  // A stored value with more fraction digits than `decimals` (an older entry) is shown as it is and
+  // is no error until the person edits it: the field never rounds, and never blames a value it got
+  const [edited, setEdited] = useState(false);
+  if (last.current !== value) {
+    last.current = value;
+    if (valueOf(draft, sign) !== value) { setDraft(value == null ? '' : fmt(value)); setEdited(false); }
+  }
+  const valueNow = useRef(value);
+  valueNow.current = value;
+  useFormReset(input, () => {
+    const v = valueNow.current;
+    setDraft(v == null ? '' : fmt(v));
+    setEdited(false);
+    setOwnSign(v != null && v < 0 ? -1 : 1);
+  });
+  const bad = !edited && readOf(draft).state === 'decimals' ? null : messageOf(draft);
+  useValidity(input, bad);
+  const reported = useRef<string | null>(null);
+  const validity = useRef(onValidityChange);
+  validity.current = onValidityChange;
+  useEffect(() => {
+    if (reported.current === bad) return;
+    reported.current = bad;
+    validity.current?.(bad);
+  }, [bad]);
+  const formError = useFieldError(name, ownError);
+  const error = bad ?? formError;
+  const push = (v: number | null) => { last.current = v; if (v !== value) onChange(v); };
+  const typed = (raw: string) => {
+    let s = raw;
+    let sg = sign;
+    if (signed) {
+      // A typed sign sets the button and leaves the text: never dropped, never a silent +
+      const m = /^\s*([-−–+])\s*/.exec(s);
+      if (m) { sg = m[1] === '+' ? 1 : -1; setOwnSign(sg); s = s.slice(m[0].length); }
+    }
+    setDraft(s);
+    setEdited(true);
+    const v = valueOf(s, sg);
+    if (v !== undefined) push(v);
+  };
+  const flip = () => {
+    const sg: 1 | -1 = sign < 0 ? 1 : -1;
+    setOwnSign(sg);
+    const v = valueOf(draft, sg);
+    if (v != null) push(v);
+  };
+  const tidy = () => { const v = valueOf(draft, sign); if (v != null) setDraft(fmt(v)); };
+  const multi = currencies && currencies.length > 1 && onCurrencyChange;
+  const unit = currency ?? currencies?.[0];
+  const signText = sign < 0 ? t.negative : t.positive;
+  return (
+    <FieldShell id={fid} label={label} help={help} error={error} className={cx('ds-amountfield', large && 'ds-amountfield--large', className)}>
+      <div className="ds-field__control ds-amountfield__control" data-negative={signed && sign < 0 ? '' : undefined} data-invalid={shown(error) ? '' : undefined}>
+        {signed && (
+          <button type="button" className="ds-amountfield__sign" disabled={disabled} aria-label={`${signText}, ${t.switchTo(sign < 0 ? t.positive : t.negative)}`}
+            onMouseDown={(e) => e.preventDefault()} onClick={flip}>
+            {sign < 0 ? '−' : '+'}
+          </button>
+        )}
+        <input ref={input} id={fid} name={name} className="ds-amountfield__input" type="text" inputMode="decimal" autoComplete="off" enterKeyHint="done" spellCheck={false}
+          placeholder={placeholder ?? formatNumberInput(0, { locale, decimals })} value={draft} disabled={disabled} required={required} autoFocus={autoFocus}
+          aria-invalid={shown(error) ? true : undefined}
+          aria-describedby={joinIds(shown(error) ? `${fid}-error` : help != null ? `${fid}-help` : undefined, unit != null && `${fid}-unit`, signed && `${fid}-sign`)}
+          onChange={(e) => typed(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) tidy(); }}
+          onBlur={() => { tidy(); onBlur?.(); }} />
+        {signed && <span className="ds-sr" id={`${fid}-sign`}>{signText}</span>}
+        {unit != null && (multi ? (
+          <button type="button" className="ds-amountfield__unit" id={`${fid}-unit`} disabled={disabled} aria-label={t.currency(unit)}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => { const list = currencies!; onCurrencyChange!(list[(list.indexOf(unit) + 1) % list.length] ?? unit); }}>
+            {unit}<Icon name="chevD" />
+          </button>
+        ) : <span className="ds-amountfield__unit ds-amountfield__unit--static" id={`${fid}-unit`}>{unit}</span>)}
+      </div>
+    </FieldShell>
   );
 }
 

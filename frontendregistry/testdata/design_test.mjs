@@ -58,22 +58,46 @@ const { formatAmount, amountTone, MASKED_AMOUNT, sanitizeBrand, applyBrand, BRAN
     ['12,5', 12.5], ['12500,50', 12500.5], ['1.234', 1.234], ['1,234', 1.234], ['1.234.567', 1234567],
     ['−84.60', -84.6], ['-3', -3], ['+3', 3], ['12.–', 12], ['CHF 120', 120], ['15 %', 15], ['.5', 0.5], ['5.', 5],
     ['1 234,5', 1234.5],
+    // the controls review of the prototype (review-proto.md, finding 7)
+    ['–20,00', -20], ['−12,50', -12.5], ['-12,50', -12.5], ['  84.60  ', 84.6], ['1,5', 1.5], [',5', 0.5],
+    ["1'000'000", 1000000], ['1’000’000', 1000000], ['EUR 12,00', 12], ["CHF 1'234.50", 1234.5], ['12,00 €', 12],
+    ['1.234,5', 1234.5], ['1,234.5', 1234.5], ['1 234,50', 1234.5], ['999999999999999', 999999999999999],
+    ['0.000001', 0.000001],
   ];
   for (const [text, want] of cases) assert.equal(parseNumber(text), want, `de-CH ${text}`);
   assert.equal(parseNumber('1.234', 'de-DE'), 1234, 'de-DE: a point before three digits groups');
   assert.equal(parseNumber('12.5', 'de-DE'), 12.5, 'de-DE: a point before other digits is the decimal');
   assert.equal(parseNumber('1,234', 'en-US'), 1234);
   assert.equal(parseNumber('12,5', 'en-US'), 12.5, 'a German iPhone keyboard in an English app');
-  for (const bad of ['', '  ', 'abc', '1.23.4', '1,2,3', '1.234,567.8', '1e5', '12a', '-', '.', '1,23,4.5'])
+  for (const bad of ['', '  ', 'abc', '1.23.4', '1,2,3', '1.234,567.8', '1e5', '12a', '-', '.', '1,23,4.5',
+    '1..2', '1,23,4', '1.2.3,4', '12 EUR 50', '1e3', '10000000000000000.01', '1234567890123456', '(12.00)', "1'23'4", '1234 567', '1’2345'])
     assert.equal(parseNumber(bad), undefined, `no number: ${JSON.stringify(bad)}`);
   assert.equal(formatNumberInput(12500.5, { decimals: 2 }), '12’500.50');
   assert.equal(formatNumberInput(12.345, { decimals: 2 }), '12.345', 'never rounds away a typed digit');
+  assert.equal(formatNumberInput(1985, { grouping: false }), '1985', 'a year without a thousands mark');
+  assert.equal(formatNumberInput(1985), '1’985');
   assert.equal(formatNumberInput(-1234.5), '-1’234.5');
   assert.equal(formatNumberInput(1234.5, { locale: 'de-DE', decimals: 2 }), '1.234,50');
   assert.equal(formatNumberInput(0.1 + 0.2), '0.3');
   for (const v of [12500.5, -84.6, 1234567.25, 0.05]) assert.equal(parseNumber(formatNumberInput(v, { decimals: 2 })), v, `round trip ${v}`);
   assert.equal(parseNumber(formatNumberInput(1234.5, { locale: 'de-DE' }), 'de-DE'), 1234.5);
   assert.deepEqual(numberMarks('de-CH'), { decimal: '.', group: '’' });
+  // AmountField: two decimals at most, never rounded; "1.234" asks whether 1’234 was meant
+  const { readAmount } = core;
+  assert.deepEqual(readAmount(''), { state: 'empty' });
+  assert.deepEqual(readAmount('  '), { state: 'empty' });
+  assert.deepEqual(readAmount('1234,50'), { state: 'ok', value: 1234.5 });
+  assert.deepEqual(readAmount('−84.60'), { state: 'ok', value: -84.6 });
+  assert.deepEqual(readAmount('0.1'), { state: 'ok', value: 0.1 });
+  assert.deepEqual(readAmount('12,345'), { state: 'ambiguous', whole: 12345 });
+  assert.deepEqual(readAmount('1.234'), { state: 'ambiguous', whole: 1234 });
+  assert.deepEqual(readAmount('-1.234'), { state: 'ambiguous', whole: -1234 });
+  assert.deepEqual(readAmount('12.3456'), { state: 'decimals', value: 12.3456 });
+  assert.deepEqual(readAmount('1’234.567'), { state: 'decimals', value: 1234.567 });
+  assert.deepEqual(readAmount('abc'), { state: 'invalid' });
+  assert.deepEqual(readAmount('12 EUR 50'), { state: 'invalid' });
+  assert.deepEqual(readAmount('1.234', { decimals: 3 }), { state: 'ok', value: 1.234 });
+  assert.deepEqual(readAmount('1,5', { decimals: 0 }), { state: 'decimals', value: 1.5 });
   assert.deepEqual(numberMarks('de-DE'), { decimal: ',', group: '.' });
 }
 

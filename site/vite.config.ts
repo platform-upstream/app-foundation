@@ -1,5 +1,6 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import optimizeLocales from '@react-aria/optimize-locales-plugin';
 import { fileURLToPath } from 'node:url';
 
 // The site is served from GitHub Pages under /app-foundation/ (SITE_BASE overrides it, e.g. '/'
@@ -18,7 +19,8 @@ const fontDisplayOptional: Plugin = {
 
 export default defineConfig({
   base: process.env.SITE_BASE ?? '/app-foundation/',
-  plugins: [fontDisplayOptional, react()],
+  // React Aria's strings for German only (the design module's DesignForm controls)
+  plugins: [fontDisplayOptional, react(), { ...optimizeLocales.vite({ locales: ['de-CH', 'de-DE'] }), enforce: 'pre' }],
   resolve: {
     alias: { '@ds': fileURLToPath(new URL('./src/foundation', import.meta.url)) },
     dedupe: ['react', 'react-dom'],

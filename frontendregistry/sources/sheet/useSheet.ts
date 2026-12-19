@@ -30,10 +30,12 @@ export function useSheet(
   // Read when the sheet opens: an inline element or selector need not be stable.
   const initialFocus = useRef(options.initialFocus);
   initialFocus.current = options.initialFocus;
+  const returnFocus = useRef(options.returnFocus);
+  returnFocus.current = options.returnFocus;
   useEffect(() => {
     const dialog = ref.current;
     if (!open || !dialog) return;
-    return showSheet(dialog, { scroller, backdropClose, initialFocus: initialFocus.current, onClose: () => close.current() });
+    return showSheet(dialog, { scroller, backdropClose, initialFocus: initialFocus.current, returnFocus: returnFocus.current, onClose: () => close.current() });
   }, [open, ref, scroller, backdropClose]);
 }
 

@@ -18,6 +18,8 @@ let kitModule: typeof import('./foundation/DesignKit.js') | undefined;
 /** The kit's loader; main.tsx awaits it before the first render when the URL opens the kit. */
 export const loadKit = Object.assign(() => import('./foundation/DesignKit.js').then((m) => (kitModule = m)), { loaded: () => kitModule });
 const DesignKit = lazyPage(loadKit, 'DesignKit');
+// The controls page is its own chunk too: React Aria comes with it, not in the first bundle
+const ControlsScreen = lazyPage(() => import('./screens/controls.js'), 'ControlsScreen');
 
 const SCREENS: Record<BrandId, { home: (p: { open: () => void }) => ReactNode; list: (p: { open: () => void }) => ReactNode; detail: (p: { titleRef: HeroRef; actions?: ReactNode }) => ReactNode }> = {
   paper: { home: PaperHome, list: PaperList, detail: PaperDetail },
@@ -77,7 +79,7 @@ export function App() {
   const open = useCallback(() => go('detail', 'push'), [go]);
   const title = routeTitle(brand, route);
   const isDetail = route === 'detail';
-  const isForm = route === 'form';
+  const isForm = route === 'form' || route === 'controls';
   const current = isDetail ? 'list' : route;
   // "Zustände" renders its own head inside .ds-content (PageHead), as apps whose route components
   // draw their title do; the shell's bar learns title and collapse from it (PageHeadProvider).
@@ -121,6 +123,7 @@ export function App() {
   // Desktop: the page's actions at the title block in the standard height (Hero), not at the window edge
   else if (route === 'detail') body = <Detail titleRef={heroRef} actions={desk ? detailActions : undefined} />;
   else if (route === 'form') body = <FormScreen />;
+  else if (route === 'controls') body = <ControlsScreen />;
   else if (route === 'sheets') body = <SheetsScreen />;
   else if (route === 'states') body = <StatesScreen />;
   else if (route === 'settings') body = <SettingsScreen onSettings={() => go('settings')} />;

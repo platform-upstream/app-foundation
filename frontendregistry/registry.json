@@ -57,8 +57,10 @@
       "description": "Playwright phone audit at 375x667 and 390x844 (touch; ACCEPTANCE_VIEWPORTS adds iPad 820/1180 and desktops 1440/1920/2560 with a mouse): sideways pan, text and number overflow, 44px targets, 16px fields, 14px text, axe, autofocus, refetch layout shift, reduced motion, platform rules; perf-audit.ts: ways at 4x CPU against a budget (first paint, long tasks, full style recalculations, DOM size)."
     },
     "design": {
-      "description": "The shared design language (look-bearing, handbook 0006): tokens in four levels (brand, base, semantic, component; light and dark), components in @layer design.components, React building blocks and shell (large title, glass tab capsule, more sheet, sidebar), a kit page, design-check for app CI and phone-audit rules.",
-      "requires": ["pwa-shell", "sheet", "toast", "motion", "touch", "scroll-edges", "phone-audit"]
+      "description": "The shared design language (look-bearing, handbook 0006): tokens in four levels (brand, base, semantic, component; light and dark), components in @layer design.components, React building blocks and shell (large title, glass tab capsule, more sheet, sidebar), form controls on React Aria Components (DesignForm.tsx: date pickers, combo field, checkboxes; the calendar lazy; packages pinned here), a kit page, design-check for app CI and phone-audit rules.",
+      "requires": ["pwa-shell", "sheet", "toast", "motion", "touch", "scroll-edges", "phone-audit"],
+      "packages": { "react-aria-components": "1.23.0", "@internationalized/date": "3.12.4" },
+      "devPackages": { "@react-aria/optimize-locales-plugin": "2.1.1" }
     }
   },
   "files": [
@@ -117,6 +119,8 @@
     { "module": "design", "source": "sources/design/icons.ts", "target": "src/foundation/design-icons.ts" },
     { "module": "design", "source": "sources/design/icons.LICENSE.txt", "target": "src/foundation/design-icons.LICENSE.txt" },
     { "module": "design", "source": "sources/design/Design.tsx", "target": "src/foundation/Design.tsx" },
+    { "module": "design", "source": "sources/design/DesignForm.tsx", "target": "src/foundation/DesignForm.tsx" },
+    { "module": "design", "source": "sources/design/DesignCalendar.tsx", "target": "src/foundation/DesignCalendar.tsx" },
     { "module": "design", "source": "sources/design/DesignShell.tsx", "target": "src/foundation/DesignShell.tsx" },
     { "module": "design", "source": "sources/design/DesignKit.tsx", "target": "src/foundation/DesignKit.tsx" },
     { "module": "design", "source": "sources/design/design-check.mjs", "target": "scripts/design-check.mjs" },

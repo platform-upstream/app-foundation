@@ -4,7 +4,7 @@ group: Inputs
 summary: A text input with its label on top, help or error under it, an optional unit and an end button; NumberField takes amounts and numbers, FieldRow puts fields side by side, TextArea takes longer text, AddField adds entries to a list.
 components: [Field, NumberField, FieldRow, TextArea, AddField]
 classes: [.ds-field, .ds-fieldrow, .ds-input]
-related: [components/select, components/stepper, components/slider, components/search, components/button, patterns/forms, content/numbers]
+related: [components/amount-field, components/date-picker, components/form, components/select, components/stepper, components/slider, components/search, components/button, patterns/forms, content/numbers]
 ---
 
 A `Field` is a native `<input>` in the field frame: the label above, the input as high as a button
@@ -18,8 +18,8 @@ de-CH on blur with at least `decimals` places; text it cannot read stays with `i
 
 ## When to use
 
-- Short text a person types: a name, a mail address, an IBAN, a date.
-- An amount or a number (CHF, %, kg): `NumberField` with `value: number | null` and `decimals`.
+- Short text a person types: a name, a mail address, an IBAN. A date is a [`DatePicker`](../date-picker/).
+- Money: [`AmountField`](../amount-field/) (sign, currency). Another number (%, kg, a count): `NumberField` with `value: number | null` and `decimals`.
 - Fields side by side (amount and date, first and last name): `FieldRow`. On a phone they stand one under the other; from `--ds-fieldrow-min` (220) a field they share a line and their top edge.
 - Longer text (a note, a description): `TextArea` with `rows`.
 - Adding entries to a list one by one (a shopping item, a tag): `AddField`. Enter or the button adds the trimmed text and empties the field.
@@ -37,12 +37,12 @@ de-CH on blur with at least `decimals` places; text it cannot read stays with `i
 ## Rules
 
 - MUST `field.kit-only` Text inputs are `Field`, `TextArea`, `AddField`, `Search`, `Slider` or `Stepper`; never a raw `<input>` or `<textarea>` (ESLint `no-raw-input`, `no-raw-textarea`).
-- NEVER `field.no-number` No `type="number"`: it loses the decimal comma on a German iPhone. Amounts and quantities take `NumberField` (`parseNumber` only where no field takes the text) from `design-core` (ESLint `no-number-input`). A `Field type="number"` already renders as such a text field.
+- NEVER `field.no-number` No `type="number"`: it loses the decimal comma on a German iPhone. Amounts take `AmountField`, other numbers `NumberField` (`parseNumber` from `design-core` only where no field takes the text) (ESLint `no-number-input`). A `Field type="number"` already renders as such a text field.
 - MUST `field.label` Every field has a visible `label`; a placeholder only shows an example ("z. B. Stromrechnung"), never the label or an instruction.
 - MUST `field.error` A wrong value shows `error` under the field with what to do ("Die Prüfziffer stimmt nicht."); the field gets `aria-invalid` and the error replaces the help.
 - MUST `field.row` Fields side by side stand in a `FieldRow`, never in an own flex box or grid.
 - SHOULD `field.unit` A unit (CHF, %, kg) goes in `unit`, not in the label or the value.
-- SHOULD `field.keyboard` Give the right keyboard and autofill: `type="email"`, `type="date"`, `inputMode="numeric"` for digits, `autoComplete`, `enterKeyHint`.
+- SHOULD `field.keyboard` Give the right keyboard and autofill: `type="email"`, `type="tel"`, `inputMode="numeric"` for digits, `autoComplete`, `enterKeyHint`.
 - SHOULD `field.add-optimistic` An `AddField` whose list saves in the background uses `optimistic`: it empties at once and takes the next entry while `onAdd` runs.
 
 ## Do and don't

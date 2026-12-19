@@ -26,6 +26,7 @@ the chosen value and opens a [`ListSheet`](../sheet/) (documented on the Sheet p
 - Filters over a list: `ChipRow` (a `Chip menu` opens a list sheet for one filter with many values).
 - A setting on the settings page: `SettingRow kind="choice"` (it brings its own list sheet).
 - Free text: `Field`.
+- A long list that people search, with icons, hints or groups (a category, a merchant): [`ComboField`](../combo-field/).
 
 <!-- example: select/sheet -->
 

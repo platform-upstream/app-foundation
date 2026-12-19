@@ -64,6 +64,11 @@ export interface SheetOptions {
    *  reaches a dialog opened later), else the browser's choice. On a touch screen the dialog
    *  itself takes the focus unless an element has `autofocus`. */
   initialFocus?: HTMLElement | string | null;
+  /** Where the focus goes when the sheet closes (default: the element that had it when the sheet
+   *  opened). For an opener that takes no focus from a finger (a button pressed on a touch screen
+   *  leaves the focus on the page): the field's button, so VoiceOver and an iPad keyboard stay
+   *  where they were. */
+  returnFocus?: HTMLElement | null;
 }
 
 const stack: HTMLDialogElement[] = [];
@@ -105,7 +110,7 @@ export function showSheet(dialog: HTMLDialogElement, options: SheetOptions = {})
   if (existing) return existing;
 
   const active = document.activeElement;
-  const opener = active instanceof HTMLElement && active !== document.body ? active : null;
+  const opener = options.returnFocus ?? (active instanceof HTMLElement && active !== document.body ? active : null);
   const requestClose = () => (options.onClose ? options.onClose() : hide());
   let hiding = false;
 

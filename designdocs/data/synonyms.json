@@ -13,6 +13,7 @@
         "todo"
       ],
       "means": [
+        "CheckboxField",
         "Row",
         "Group",
         "SwitchButton"
@@ -30,6 +31,7 @@
         "einfachauswahl"
       ],
       "means": [
+        "RadioGroupField",
         "Group",
         "Segment",
         "ChoiceCards",
@@ -68,6 +70,7 @@
       "means": [
         "Select",
         "SelectField",
+        "ComboField",
         "ContextMenu"
       ]
     },
@@ -302,10 +305,6 @@
     },
     {
       "words": [
-        "zahlen",
-        "zahl",
-        "number",
-        "numbers",
         "betrag",
         "beträge",
         "geld",
@@ -314,12 +313,29 @@
         "money",
         "amount",
         "amounts",
+        "preis",
+        "price"
+      ],
+      "means": [
+        "AmountField",
+        "Amount",
+        "NumberField",
+        "Numbers"
+      ]
+    },
+    {
+      "words": [
+        "zahlen",
+        "zahl",
+        "number",
+        "numbers",
         "dezimal",
-        "decimal"
+        "decimal",
+        "prozent",
+        "percent"
       ],
       "means": [
         "NumberField",
-        "Amount",
         "Numbers"
       ]
     },
@@ -334,7 +350,9 @@
         "termin"
       ],
       "means": [
-        "Field",
+        "DatePicker",
+        "DateField",
+        "DateRangePicker",
         "CalendarLead",
         "DayHead",
         "Numbers"
@@ -354,6 +372,7 @@
       ],
       "means": [
         "Forms",
+        "Form",
         "Field",
         "NumberField",
         "FieldRow"

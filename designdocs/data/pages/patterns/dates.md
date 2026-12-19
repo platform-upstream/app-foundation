@@ -47,31 +47,24 @@ export default function Example() {
 
 ## Entering dates
 
-**Example: A period of its own.** Two date fields side by side with the phone's picker; values as YYYY-MM-DD, checked when the second is left.
+**Example: A period of its own.** A DateRangePicker: start and end typed in one frame or picked in one calendar; values as YYYY-MM-DD, an end before the start is an error at once.
 
 ```tsx
 import { useState } from 'react';
-import { Field, FieldRow } from './foundation/Design.js';
+import { DateRangePicker, type DateRangeValue } from './foundation/DesignForm.js';
 
 export default function Example() {
-  const [from, setFrom] = useState('2026-12-01');
-  const [to, setTo] = useState('2026-12-31');
-  const [left, setLeft] = useState(false);
-  const wrong = left && from && to && to < from;
-  return (
-    <FieldRow>
-      <Field label="Von" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
-      <Field label="Bis" type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} onBlur={() => setLeft(true)}
-        error={wrong ? 'Das Ende liegt vor dem Anfang. Bitte ein späteres Datum wählen.' : undefined} />
-    </FieldRow>
-  );
+  const [range, setRange] = useState<DateRangeValue | null>({ start: '2026-12-01', end: '2026-12-31' });
+  return <DateRangePicker label="Zeitraum" value={range} onChange={setRange} startName="von" endName="bis" />;
 }
 ```
 
-- A date is `<Field type="date">`: the phone's own picker, the value as `YYYY-MM-DD`, shown in the
-  device's format. No typed date with a format hint, no own calendar.
-- A range is two date fields in a `FieldRow` ("Von", "Bis"); `min` on the second keeps the picker
-  after the first, and the check runs when the second is left (Patterns, Validation).
+- A date is a `DatePicker`: day, month and year typed in segments, the calendar in a sheet on a
+  phone and a popover from 744, quick picks (Heute, Gestern); the value as `YYYY-MM-DD`. A date
+  people know by heart (a birthday) is a `DateField` without calendar. No typed date with a format
+  hint, no own calendar, no `<Field type="date">` (no German message for `min`/`max`).
+- A range is a `DateRangePicker` ("Zeitraum"): start and end in one frame and one calendar; an end
+  before the start is an error at once.
 - A date that is almost always today or the due date is prefilled.
 
 ## Writing dates
@@ -112,7 +105,7 @@ export default function Example() {
 
 ## Rules
 
-- MUST `dates.native-picker` Take a date with `<Field type="date">` (value `YYYY-MM-DD`) and a range with two of them in a `FieldRow`; no typed dates, no own calendar.
+- MUST `dates.native-picker` Take a date with `DatePicker` or `DateField` (value `YYYY-MM-DD`) and a range with `DateRangePicker`; no own calendar, no `<Field type="date">` (ESLint `no-date-field`).
 - MUST `dates.de-ch` Write dates in de-CH words ("4. Jan. 2027", "Montag, 1. Dezember"), times in 24 h; never `04.01.2027` or ISO dates in the UI.
 - SHOULD `dates.period-segment` Pick a period with a `Segment` over the list and name it with a `MonthHead` (count, sum); the chosen period lives in the address.
 - SHOULD `dates.relative-recent` Write the last hours and yesterday relative; everything older and every due date absolute.

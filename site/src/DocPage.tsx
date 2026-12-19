@@ -103,7 +103,7 @@ export function PropsTable({ comp }: { comp: ComponentProps }) {
       <h3 id={comp.name.toLowerCase()}><span id={`props-${comp.name}`}>{comp.name}</span></h3>
       {comp.description && <p className="docs-props__desc"><Inline text={comp.description} /></p>}
       {comp.props.length === 0 ? <p className="docs-muted">No props of its own.</p> : (
-        <div className="docs-table-wrap edge-fade" data-ds-scroll-x="">
+        <div className="docs-table-wrap edge-fade" data-ds-scroll-x="" tabIndex={0} role="group" aria-label="Table, scrolls sideways">
           <table className="docs-table docs-proptable">
             <thead><tr><th scope="col">Prop</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
             <tbody>

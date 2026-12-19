@@ -683,7 +683,7 @@
     {
       "id": "dates.native-picker",
       "level": "MUST",
-      "text": "Take a date with `<Field type=\"date\">` (value `YYYY-MM-DD`) and a range with two of them in a `FieldRow`; no typed dates, no own calendar.",
+      "text": "Take a date with `DatePicker` or `DateField` (value `YYYY-MM-DD`) and a range with `DateRangePicker`; no own calendar, no `<Field type=\"date\">` (ESLint `no-date-field`).",
       "page": "patterns/dates",
       "url": "https://platform-upstream.github.io/app-foundation/patterns/dates/#rule-dates.native-picker"
     },
@@ -816,14 +816,14 @@
     {
       "id": "forms.decimal",
       "level": "MUST",
-      "text": "Take amounts and numbers with `NumberField` (`value: number | null`, `decimals`); never an own parser.",
+      "text": "Take money with [`AmountField`](../../components/amount-field/) and other numbers with `NumberField` (`value: number | null`, `decimals`); never an own parser.",
       "page": "patterns/forms",
       "url": "https://platform-upstream.github.io/app-foundation/patterns/forms/#rule-forms.decimal"
     },
     {
       "id": "forms.date",
       "level": "SHOULD",
-      "text": "Take a date with `<Field type=\"date\">` (the native picker, value `YYYY-MM-DD`), not a typed text with a format hint.",
+      "text": "Take a date with [`DatePicker`](../../components/date-picker/) (or `DateField` without calendar, `DateRangePicker` for a period; value `YYYY-MM-DD`), not `<Field type=\"date\">` and not a typed text with a format hint.",
       "page": "patterns/forms",
       "url": "https://platform-upstream.github.io/app-foundation/patterns/forms/#rule-forms.date"
     },
@@ -1019,7 +1019,7 @@
     {
       "id": "money.input",
       "level": "MUST",
-      "text": "Take amounts with `NumberField` (`decimals={2}`, the currency as `unit`); the direction by a choice, not a typed minus.",
+      "text": "Take amounts with `AmountField` (the currency as `currency`); the direction by the context or `signed`, never lost.",
       "page": "patterns/money",
       "url": "https://platform-upstream.github.io/app-foundation/patterns/money/#rule-money.input"
     },
@@ -1346,6 +1346,41 @@
       "url": "https://platform-upstream.github.io/app-foundation/components/ai/#rule-ai.sparkle-words"
     },
     {
+      "id": "amount.field",
+      "level": "MUST",
+      "text": "Money is typed in `AmountField` (or `NumberField` for other numbers); never `type=\"number\"`, never an own parser (ESLint `no-number-input`).",
+      "page": "components/amount-field",
+      "url": "https://platform-upstream.github.io/app-foundation/components/amount-field/#rule-amount.field"
+    },
+    {
+      "id": "amount.no-silent-change",
+      "level": "MUST",
+      "text": "Text that is no amount stays as typed with its error and blocks the form; the field never rounds, never drops a separator and never falls back to the old value.",
+      "page": "components/amount-field",
+      "url": "https://platform-upstream.github.io/app-foundation/components/amount-field/#rule-amount.no-silent-change"
+    },
+    {
+      "id": "amount.sign",
+      "level": "MUST",
+      "text": "With `signed`, an expense is a negative `value`; the sign follows the value (a reset shows the reset's sign), never a separate flag.",
+      "page": "components/amount-field",
+      "url": "https://platform-upstream.github.io/app-foundation/components/amount-field/#rule-amount.sign"
+    },
+    {
+      "id": "amount.ask-back",
+      "level": "SHOULD",
+      "text": "\"1.234\" or \"12,345\" (one mark and three digits) asks back (\"Meinst du 1’234?\") instead of guessing.",
+      "page": "components/amount-field",
+      "url": "https://platform-upstream.github.io/app-foundation/components/amount-field/#rule-amount.ask-back"
+    },
+    {
+      "id": "amount.large-once",
+      "level": "SHOULD",
+      "text": "At most one `large` amount per screen, at its top.",
+      "page": "components/amount-field",
+      "url": "https://platform-upstream.github.io/app-foundation/components/amount-field/#rule-amount.large-once"
+    },
+    {
       "id": "amount.component",
       "level": "MUST",
       "text": "Every amount on screen goes through `Amount` (or `formatAmount` from design-core for text), never `toFixed` or a hand-written string.",
@@ -1549,6 +1584,27 @@
       "url": "https://platform-upstream.github.io/app-foundation/components/charts/#rule-charts.own-colours"
     },
     {
+      "id": "choice.kit-only",
+      "level": "MUST",
+      "text": "Checkboxes and radios are these fields or `Row check`/`Group choice`; never a raw `<input type=\"checkbox\">` (ESLint `no-raw-input`).",
+      "page": "components/checkbox",
+      "url": "https://platform-upstream.github.io/app-foundation/components/checkbox/#rule-choice.kit-only"
+    },
+    {
+      "id": "choice.row-target",
+      "level": "MUST",
+      "text": "The whole row toggles; rows are at least 44 px high.",
+      "page": "components/checkbox",
+      "url": "https://platform-upstream.github.io/app-foundation/components/checkbox/#rule-choice.row-target"
+    },
+    {
+      "id": "choice.toggle-vs-check",
+      "level": "SHOULD",
+      "text": "A switch acts at once, a checkbox is saved with the form; never mix them up.",
+      "page": "components/checkbox",
+      "url": "https://platform-upstream.github.io/app-foundation/components/checkbox/#rule-choice.toggle-vs-check"
+    },
+    {
       "id": "chips.label",
       "level": "MUST",
       "text": "Every `ChipRow` has a `label` (\"Filter\", \"Grösse\"); it names the group or radiogroup.",
@@ -1647,6 +1703,34 @@
       "url": "https://platform-upstream.github.io/app-foundation/components/choice-cards/#rule-choice-cards.own-grid"
     },
     {
+      "id": "combo.many",
+      "level": "SHOULD",
+      "text": "Use `ComboField` instead of `Select` when the list is long or has icons and hints; keep `Select` for short lists of words.",
+      "page": "components/combo-field",
+      "url": "https://platform-upstream.github.io/app-foundation/components/combo-field/#rule-combo.many"
+    },
+    {
+      "id": "combo.value-shown",
+      "level": "MUST",
+      "text": "The field always shows the chosen value (with its icon); before a choice the `placeholder` says what to do (\"Kategorie wählen\").",
+      "page": "components/combo-field",
+      "url": "https://platform-upstream.github.io/app-foundation/components/combo-field/#rule-combo.value-shown"
+    },
+    {
+      "id": "combo.pick-closes",
+      "level": "MUST",
+      "text": "A tap on an option picks it and closes the sheet, also when another value was chosen before.",
+      "page": "components/combo-field",
+      "url": "https://platform-upstream.github.io/app-foundation/components/combo-field/#rule-combo.pick-closes"
+    },
+    {
+      "id": "combo.groups",
+      "level": "SHOULD",
+      "text": "Group options under short headings when there are more than about 15.",
+      "page": "components/combo-field",
+      "url": "https://platform-upstream.github.io/app-foundation/components/combo-field/#rule-combo.groups"
+    },
+    {
       "id": "context-menu.label",
       "level": "MUST",
       "text": "`label` names the menu and its object (\"Aktionen für Projekt Nord\"); it is the button's and the menu's accessible name.",
@@ -1694,6 +1778,41 @@
       "text": "No submenus; a second level is a `Sheet` or a page.",
       "page": "components/context-menu",
       "url": "https://platform-upstream.github.io/app-foundation/components/context-menu/#rule-context-menu.nested"
+    },
+    {
+      "id": "date.picker",
+      "level": "MUST",
+      "text": "Dates are `DatePicker`, `DateField` or `DateRangePicker`; not `Field type=\"date\"` (ESLint `no-date-field`: no German message for `min`/`max`, no quick picks, the iOS wheel).",
+      "page": "components/date-picker",
+      "url": "https://platform-upstream.github.io/app-foundation/components/date-picker/#rule-date.picker"
+    },
+    {
+      "id": "date.bounds",
+      "level": "MUST",
+      "text": "Give `min` and `max` when a date outside makes no sense (a booking in the future): a typed date outside is an error at once, the calendar greys those days.",
+      "page": "components/date-picker",
+      "url": "https://platform-upstream.github.io/app-foundation/components/date-picker/#rule-date.bounds"
+    },
+    {
+      "id": "date.name",
+      "level": "MUST",
+      "text": "A form field name goes on the module's own hidden input (`name`, `startName`, `endName`); never a second input with the same name.",
+      "page": "components/date-picker",
+      "url": "https://platform-upstream.github.io/app-foundation/components/date-picker/#rule-date.name"
+    },
+    {
+      "id": "date.quick",
+      "level": "SHOULD",
+      "text": "Offer the quick picks people use most (Heute, Gestern); the module drops those outside `min`/`max`.",
+      "page": "components/date-picker",
+      "url": "https://platform-upstream.github.io/app-foundation/components/date-picker/#rule-date.quick"
+    },
+    {
+      "id": "date.range-null",
+      "level": "SHOULD",
+      "text": "A `DateRangePicker` gives `null` while the period is incomplete or the end lies before the start; the field says why.",
+      "page": "components/date-picker",
+      "url": "https://platform-upstream.github.io/app-foundation/components/date-picker/#rule-date.range-null"
     },
     {
       "id": "disclosure.summary",
@@ -1789,7 +1908,7 @@
     {
       "id": "field.no-number",
       "level": "NEVER",
-      "text": "No `type=\"number\"`: it loses the decimal comma on a German iPhone. Amounts and quantities take `NumberField` (`parseNumber` only where no field takes the text) from `design-core` (ESLint `no-number-input`). A `Field type=\"number\"` already renders as such a text field.",
+      "text": "No `type=\"number\"`: it loses the decimal comma on a German iPhone. Amounts take `AmountField`, other numbers `NumberField` (`parseNumber` from `design-core` only where no field takes the text) (ESLint `no-number-input`). A `Field type=\"number\"` already renders as such a text field.",
       "page": "components/field",
       "url": "https://platform-upstream.github.io/app-foundation/components/field/#rule-field.no-number"
     },
@@ -1824,7 +1943,7 @@
     {
       "id": "field.keyboard",
       "level": "SHOULD",
-      "text": "Give the right keyboard and autofill: `type=\"email\"`, `type=\"date\"`, `inputMode=\"numeric\"` for digits, `autoComplete`, `enterKeyHint`.",
+      "text": "Give the right keyboard and autofill: `type=\"email\"`, `type=\"tel\"`, `inputMode=\"numeric\"` for digits, `autoComplete`, `enterKeyHint`.",
       "page": "components/field",
       "url": "https://platform-upstream.github.io/app-foundation/components/field/#rule-field.keyboard"
     },
@@ -1834,6 +1953,41 @@
       "text": "An `AddField` whose list saves in the background uses `optimistic`: it empties at once and takes the next entry while `onAdd` runs.",
       "page": "components/field",
       "url": "https://platform-upstream.github.io/app-foundation/components/field/#rule-field.add-optimistic"
+    },
+    {
+      "id": "form.errors-at-field",
+      "level": "MUST",
+      "text": "Errors stand under their field, by `name`; a toast only says how many (\"2 Felder brauchen noch eine Angabe.\").",
+      "page": "components/form",
+      "url": "https://platform-upstream.github.io/app-foundation/components/form/#rule-form.errors-at-field"
+    },
+    {
+      "id": "form.first-error",
+      "level": "MUST",
+      "text": "A submit with errors focuses the first invalid field on a desktop and scrolls it into view on a phone, without raising the keyboard.",
+      "page": "components/form",
+      "url": "https://platform-upstream.github.io/app-foundation/components/form/#rule-form.first-error"
+    },
+    {
+      "id": "form.toast-clear",
+      "level": "MUST",
+      "text": "The error toast never covers the submit button on a phone.",
+      "page": "components/form",
+      "url": "https://platform-upstream.github.io/app-foundation/components/form/#rule-form.toast-clear"
+    },
+    {
+      "id": "form.zod-optional",
+      "level": "SHOULD",
+      "text": "A schema may be zod (through `formErrors`) or plain code; the module never requires a validation library.",
+      "page": "components/form",
+      "url": "https://platform-upstream.github.io/app-foundation/components/form/#rule-form.zod-optional"
+    },
+    {
+      "id": "form.enter",
+      "level": "SHOULD",
+      "text": "Enter in a field submits; the submit button is `Button type=\"submit\"` inside the form.",
+      "page": "components/form",
+      "url": "https://platform-upstream.github.io/app-foundation/components/form/#rule-form.enter"
     },
     {
       "id": "hero.one-per-page",
@@ -3179,7 +3333,7 @@
       "tool": "eslint",
       "level": "error",
       "message": "Raw <input type=\"{{type}}\">: use {{use}}.",
-      "fix": "Field (text, email, date …), Search, Slider, Row check/toggle, SwitchButton or Group choice from ./foundation/Design.js",
+      "fix": "Field (text, email …), AmountField, Search, Slider, Row check/toggle, SwitchButton or Group choice from ./foundation/Design.js; CheckboxField, RadioGroupField, DatePicker from ./foundation/DesignForm.js",
       "rules": [
         "field.kit-only"
       ]
@@ -3208,10 +3362,20 @@
       "id": "design/no-number-input",
       "tool": "eslint",
       "level": "error",
-      "message": "type=\"number\" loses the decimal comma on a German iPhone: use NumberField, or inputMode=\"decimal\" read with parseNumber (de-CH: comma, point, apostrophe).",
-      "fix": "NumberField (or inputMode=\"decimal\" with parseNumber)",
+      "message": "type=\"number\" loses the decimal comma on a German iPhone: use AmountField (money) or NumberField, or inputMode=\"decimal\" read with parseNumber (de-CH: comma, point, apostrophe).",
+      "fix": "AmountField or NumberField (or inputMode=\"decimal\" with parseNumber)",
       "rules": [
         "field.no-number"
+      ]
+    },
+    {
+      "id": "design/no-date-field",
+      "tool": "eslint",
+      "level": "warn",
+      "message": "Field type=\"{{type}}\" is the browser's own date input (no German error for min/max, no quick picks, a wheel on the iPhone): use DatePicker, or DateField without a calendar.",
+      "fix": "DatePicker / DateField / DateRangePicker from ./foundation/DesignForm.js",
+      "rules": [
+        "date.picker"
       ]
     },
     {

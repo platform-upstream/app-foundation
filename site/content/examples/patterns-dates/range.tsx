@@ -1,18 +1,9 @@
 // title: A period of its own
-// description: Two date fields side by side with the phone's picker; values as YYYY-MM-DD, checked when the second is left.
+// description: A DateRangePicker: start and end typed in one frame or picked in one calendar; values as YYYY-MM-DD, an end before the start is an error at once.
 import { useState } from 'react';
-import { Field, FieldRow } from '@ds/Design';
+import { DateRangePicker, type DateRangeValue } from '@ds/DesignForm';
 
 export default function Example() {
-  const [from, setFrom] = useState('2026-12-01');
-  const [to, setTo] = useState('2026-12-31');
-  const [left, setLeft] = useState(false);
-  const wrong = left && from && to && to < from;
-  return (
-    <FieldRow>
-      <Field label="Von" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
-      <Field label="Bis" type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} onBlur={() => setLeft(true)}
-        error={wrong ? 'Das Ende liegt vor dem Anfang. Bitte ein späteres Datum wählen.' : undefined} />
-    </FieldRow>
-  );
+  const [range, setRange] = useState<DateRangeValue | null>({ start: '2026-12-01', end: '2026-12-31' });
+  return <DateRangePicker label="Zeitraum" value={range} onChange={setRange} startName="von" endName="bis" />;
 }

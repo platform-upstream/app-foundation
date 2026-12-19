@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/sheet/
 
-Status: Stable · since v1.23.0 · last changed v1.24.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.37.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Sheet, ListSheet } from './foundation/Design.js';
@@ -230,6 +230,7 @@ German search terms: Blatt, Dialog, Fenster, Formular, bearbeiten, bestätigen, 
 | `keepMounted` | `boolean` |  | Keep the body and foot rendered while closed (a form that keeps its input between openings). By default they render only while the sheet is open (and until its <dialog> has closed). |
 | `id` | `string` |  | The <dialog>'s id (tests, aria-controls). |
 | `titleId` | `string` |  | The title's id (the sheet's content may name itself by it: a list box, a form). |
+| `returnFocus` | `RefObject<HTMLElement \| null>` |  | Where the focus goes on close (default: what had it when the sheet opened). A field whose button opens the sheet passes the button: pressed by a finger it never took the focus. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### ListSheet
@@ -252,6 +253,8 @@ German search terms: Blatt, Auswahl, Liste, wählen, auswählen, mehrere.
 
 ## Changes
 
+- v1.37.0: `ComboField`: phone: a field that opens a `Sheet` with search and a grouped list (a tap picks every time; Escape on an empty search closes); from 744 a combo box.
+- v1.37.0: `sheet`: `showSheet(…, { returnFocus })` and `useSheet`/`Sheet` `returnFocus` (an element or a ref): where the focus goes on close.
 - v1.23.0: `profile` now requires `design` (tokens, `Sheet`, `SettingsPage`): sync with `design` in the module list, or the module does not compile.
 - v1.23.0: `Sheet` renders its body only while open; a sheet that keeps its input takes `keepMounted`.
 - v1.23.0: Sheets: `Sheet` takes `lead` and `subtitle`; the foot has no band, no line until the body scrolls, one bottom space.

@@ -29,6 +29,11 @@ type manifest struct {
 type Module struct {
 	Description string   `json:"description"`
 	Requires    []string `json:"requires,omitempty"`
+	// Packages are npm packages the module's source imports, at exact versions: Sync and Install
+	// put them into the app's package.json dependencies, Check reports a missing or other version.
+	Packages map[string]string `json:"packages,omitempty"`
+	// DevPackages are build tools the module needs (devDependencies), pinned the same way.
+	DevPackages map[string]string `json:"devPackages,omitempty"`
 }
 
 // File maps one embedded registry source to its consumer-relative target. With Block set, the
@@ -117,6 +122,11 @@ func (registry *Registry) Check(target string, modules ...string) ([]Difference,
 		for _, file := range files {
 			differences = append(differences, Difference{Target: file.Target, Reason: "missing"})
 		}
+		if packages, err := registry.Packages(modules...); err != nil {
+			return nil, err
+		} else if more, _ := packageDifferences(nil, false, packages); len(more) > 0 {
+			differences = append(differences, more...)
+		}
 		return differences, nil
 	} else if err != nil {
 		return nil, fmt.Errorf("inspect frontend registry target: %w", err)
@@ -127,10 +137,20 @@ func (registry *Registry) Check(target string, modules ...string) ([]Difference,
 	}
 	defer tree.Close()
 	var differences []Difference
+	packages, err := registry.Packages(modules...)
+	if err != nil {
+		return nil, err
+	}
 	for _, file := range files {
 		expected, err := fs.ReadFile(content, file.Source)
 		if err != nil {
 			return nil, fmt.Errorf("read registry source %q: %w", file.Source, err)
+		}
+		if file.Target == PackageJSON && file.Block == "" && len(packages) > 0 {
+			// A registry-owned package.json (the template's) carries the modules' packages too.
+			if expected, _, err = applyPackages(expected, true, packages, true); err != nil {
+				return nil, err
+			}
 		}
 		actual, err := tree.ReadFile(file.Target)
 		switch {
@@ -149,6 +169,18 @@ func (registry *Registry) Check(target string, modules ...string) ([]Difference,
 		case string(actual) != string(expected):
 			differences = append(differences, Difference{Target: file.Target, Reason: "changed"})
 		}
+	}
+	if len(packages) > 0 {
+		data, err := tree.ReadFile(PackageJSON)
+		if err != nil && !errors.Is(err, os.ErrNotExist) {
+			return nil, fmt.Errorf("read target %q: %w", PackageJSON, err)
+		}
+		found := err == nil
+		more, err := packageDifferences(data, found, packages)
+		if err != nil {
+			return nil, err
+		}
+		differences = append(differences, more...)
 	}
 	return differences, nil
 }
@@ -222,6 +254,45 @@ func (registry *Registry) write(target string, overwrite bool, modules ...string
 		}
 		pending = append(pending, pendingFile{file: file, data: data})
 	}
+	packages, err := registry.Packages(modules...)
+	if err != nil {
+		return err
+	}
+	if len(packages) > 0 {
+		// package.json may come from this very run (the template module) or be the app's own.
+		index := -1
+		for i, item := range pending {
+			if item.file.Target == PackageJSON && item.file.Block == "" {
+				index = i
+			}
+		}
+		var current []byte
+		found := index >= 0
+		if found {
+			current = pending[index].data
+		} else {
+			if err := tree.CheckParents(PackageJSON); err != nil {
+				return fmt.Errorf("inspect target %q: %w", PackageJSON, err)
+			}
+			actual, readErr := tree.ReadFile(PackageJSON)
+			switch {
+			case readErr == nil:
+				current, found = actual, true
+			case !errors.Is(readErr, os.ErrNotExist):
+				return fmt.Errorf("read target %q: %w", PackageJSON, readErr)
+			}
+		}
+		next, changed, err := applyPackages(current, found, packages, overwrite)
+		if err != nil {
+			return err
+		}
+		switch {
+		case index >= 0:
+			pending[index].data = next
+		case changed:
+			pending = append(pending, pendingFile{file: File{Target: PackageJSON}, data: next})
+		}
+	}
 	for _, item := range pending {
 		if err := tree.AtomicWrite(item.file.Target, item.data); err != nil {
 			return fmt.Errorf("write target %q: %w", item.file.Target, err)
@@ -277,6 +348,9 @@ func validateManifest(value manifest) error {
 				return fmt.Errorf("frontend registry module %q requires unknown module %q", name, dependency)
 			}
 		}
+	}
+	if err := validatePackages(value); err != nil {
+		return err
 	}
 	seen := make(map[string]bool, len(value.Files))
 	blockTargets := map[string]bool{}

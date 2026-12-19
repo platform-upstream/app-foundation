@@ -210,7 +210,7 @@ func TestDesignVariablesDefined(t *testing.T) {
 // The React files render the classes and read tokens; they never carry a look value of their own.
 func TestDesignReactHasNoLookValues(t *testing.T) {
 	look := regexp.MustCompile(`['"\x60]#[0-9a-fA-F]{3,8}['"\x60]|\d+px\b|\brgba?\(\s*\d|backdropFilter`)
-	for _, file := range []string{"Design.tsx", "DesignShell.tsx", "DesignKit.tsx"} {
+	for _, file := range []string{"Design.tsx", "DesignForm.tsx", "DesignCalendar.tsx", "DesignShell.tsx", "DesignKit.tsx"} {
 		source := readSource(t, "sources/design/"+file)
 		for i, line := range strings.Split(source, "\n") {
 			code := line

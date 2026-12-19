@@ -189,9 +189,9 @@ func TestSearch(t *testing.T) {
 	}
 	// German needs find the component by its keywords (the apps' UI is German)
 	german := map[string][]string{
-		"betrag eingeben":  {"NumberField"},
-		"datum wählen":     {"Field"},
-		"datum waehlen":    {"Field"},
+		"betrag eingeben":  {"AmountField"},
+		"datum wählen":     {"DatePicker"},
+		"datum waehlen":    {"DatePicker"},
 		"Zeitraum":         {"Segment", "MonthHead"},
 		"Kategorie wählen": {"Select", "SelectField", "Chip"},
 		"Schalter":         {"SwitchButton"},
@@ -262,6 +262,7 @@ export function Actions() {
 		{"hidden input passes", `<form><input type="hidden" name="a" value="1" /></form>`, nil},
 		{"number input", `<Field label="Betrag" type="number" />`, []string{"design/no-number-input"}},
 		{"raw number input", `<input type={'number'} />`, []string{"design/no-number-input"}},
+		{"date field", `<Field label="Datum" type="date" />`, []string{"design/no-date-field"}},
 		{"select", `const a = <select><option>1</option></select>;`, []string{"design/no-raw-select"}},
 		{"textarea", `const a = <textarea />;`, []string{"design/no-raw-textarea"}},
 		{"button", `const a = <button onClick={go}>Go</button>;`, []string{"design/no-raw-button"}},
@@ -310,7 +311,7 @@ func TestCheckMessagesFromRules(t *testing.T) {
 		t.Fatalf("%+v %v", r, err)
 	}
 	f := r.Findings[0]
-	if r.Kind != "tsx" || f.Line != 3 || f.Level != "error" || f.Message != `Raw <input type="checkbox">: use Row check, Row toggle, Row select or SwitchButton.` ||
+	if r.Kind != "tsx" || f.Line != 3 || f.Level != "error" || f.Message != `Raw <input type="checkbox">: use CheckboxField, Row check, Row toggle or SwitchButton.` ||
 		!strings.HasPrefix(f.Fix, "Field (text") || !contains(f.Usage, "field.kit-only") {
 		t.Errorf("finding %+v", f)
 	}
@@ -366,10 +367,10 @@ func TestCheckDesignCheck(t *testing.T) {
 // the shared synonym table and several words scored as a sum (any word may miss).
 func TestSearchGolden(t *testing.T) {
 	components := map[string]string{
-		"checkbox": "Row", "häkchen": "Row", "radio buttons": "Group", "dropdown": "Select", "modal": "Sheet",
+		"checkbox": "CheckboxField", "häkchen": "Row", "radio buttons": "RadioGroupField", "dropdown": "Select", "modal": "Sheet",
 		"modal dialog": "Sheet", "bottom sheet": "Sheet", "spinner": "Skeleton", "loading spinner": "Skeleton",
 		"toggle": "SwitchButton", "schalter": "SwitchButton", "tooltip": "InfoTip", "fehlermeldung": "Field",
-		"betrag eingeben": "NumberField", "zahl eingeben": "NumberField", "date field": "Field", "datum wählen": "Field",
+		"betrag eingeben": "AmountField", "zahl eingeben": "NumberField", "date field": "DatePicker", "datum wählen": "DatePicker",
 		"icon button": "IconButton", "knopf": "Button", "leerer zustand": "EmptyState", "tabelle": "Table",
 		"akkordeon": "Disclosure", "snackbar": "Toasts", "Fehler": "Banner",
 	}

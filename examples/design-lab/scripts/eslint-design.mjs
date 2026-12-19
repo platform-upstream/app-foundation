@@ -21,10 +21,11 @@ import { checkTs } from './design-check.mjs';
 
 /** id → { level, message, fix, rules: ids of the usage rules it checks }. */
 export const RULES = {
-  'no-raw-input': { level: 'error', message: 'Raw <input type="{{type}}">: use {{use}}.', fix: 'Field (text, email, date …), Search, Slider, Row check/toggle, SwitchButton or Group choice from ./foundation/Design.js', rules: ['field.kit-only'] },
+  'no-raw-input': { level: 'error', message: 'Raw <input type="{{type}}">: use {{use}}.', fix: 'Field (text, email …), AmountField, Search, Slider, Row check/toggle, SwitchButton or Group choice from ./foundation/Design.js; CheckboxField, RadioGroupField, DatePicker from ./foundation/DesignForm.js', rules: ['field.kit-only'] },
   'no-raw-select': { level: 'error', message: 'Raw <select>: use Select (native, short lists) or SelectField with a ListSheet.', fix: 'Select or SelectField + ListSheet', rules: ['select.kit-only'] },
   'no-raw-textarea': { level: 'error', message: 'Raw <textarea>: use TextArea (label, help, error).', fix: 'TextArea', rules: ['field.kit-only'] },
-  'no-number-input': { level: 'error', message: 'type="number" loses the decimal comma on a German iPhone: use NumberField, or inputMode="decimal" read with parseNumber (de-CH: comma, point, apostrophe).', fix: 'NumberField (or inputMode="decimal" with parseNumber)', rules: ['field.no-number'] },
+  'no-number-input': { level: 'error', message: 'type="number" loses the decimal comma on a German iPhone: use AmountField (money) or NumberField, or inputMode="decimal" read with parseNumber (de-CH: comma, point, apostrophe).', fix: 'AmountField or NumberField (or inputMode="decimal" with parseNumber)', rules: ['field.no-number'] },
+  'no-date-field': { level: 'warn', message: 'Field type="{{type}}" is the browser\'s own date input (no German error for min/max, no quick picks, a wheel on the iPhone): use DatePicker, or DateField without a calendar.', fix: 'DatePicker / DateField / DateRangePicker from ./foundation/DesignForm.js', rules: ['date.picker'] },
   'no-raw-button': { level: 'warn', message: 'Raw <button>: use Button, IconButton, TextAction or SwitchButton.', fix: 'Button / IconButton / TextAction', rules: ['button.words'] },
   'no-raw-dialog': { level: 'warn', message: 'Own <dialog>: use Sheet, ListSheet or Lightbox (focus, scroll lock, Escape, drag to close).', fix: 'Sheet / ListSheet / Lightbox', rules: ['sheet.module-only'] },
   'no-raw-table': { level: 'warn', message: 'Raw <table>: use Table (fixed columns, sticky head, row hover, reach on small widths).', fix: 'Table', rules: ['table.module-only'] },
@@ -35,8 +36,8 @@ export const RULES = {
 };
 
 const INPUT_USE = {
-  checkbox: 'Row check, Row toggle, Row select or SwitchButton', radio: 'Group choice with Row option, Segment or ChoiceCards',
-  range: 'Slider', search: 'Search', number: 'NumberField', hidden: null, file: null, submit: 'Button type="submit"', button: 'Button',
+  checkbox: 'CheckboxField, Row check, Row toggle or SwitchButton', radio: 'RadioGroupField, Group choice with Row option, Segment or ChoiceCards',
+  range: 'Slider', search: 'Search', number: 'AmountField or NumberField', date: 'DatePicker or DateField', hidden: null, file: null, submit: 'Button type="submit"', button: 'Button',
 };
 
 function loadIconNames() {
@@ -85,6 +86,14 @@ const rules = {
     JSXOpeningElement(node) {
       const t = attr(node, 'type');
       if (literal(t)?.toLowerCase() === 'number') ctx.report({ node: t, messageId: 'm' });
+    },
+  })),
+  'no-date-field': rule('no-date-field', (ctx) => ({
+    JSXOpeningElement(node) {
+      if (nameOf(node) !== 'Field') return;
+      const t = attr(node, 'type');
+      const type = literal(t)?.toLowerCase();
+      if (type === 'date' || type === 'datetime-local') ctx.report({ node: t, messageId: 'm', data: { type } });
     },
   })),
   'no-raw-button': rule('no-raw-button', (ctx) => ({ JSXOpeningElement(node) { if (nameOf(node) === 'button') ctx.report({ node, messageId: 'm' }); } })),

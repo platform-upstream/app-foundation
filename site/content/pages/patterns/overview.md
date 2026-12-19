@@ -10,8 +10,8 @@ live examples and the rules an app must follow.
 
 ## Ask people for …
 
-- [An amount](patterns/money#entering-amounts): `NumberField` with the currency in the field, the direction as a choice.
-- [A date or a period](patterns/dates): the phone's date picker, a range as two fields, periods with a `Segment`.
+- [An amount](patterns/money#entering-amounts): `AmountField` with the currency in the field, the sign as a button or the context.
+- [A date or a period](patterns/dates): `DatePicker`, a range as `DateRangePicker`, periods with a `Segment`.
 - [A text or a number](patterns/forms): labelled fields in a form column, `FieldRow`, a `Stepper` for small counts.
 - [A choice](patterns/sheets#which-overlay): a `SelectField` with a `ListSheet`, a `Segment` for two to seven, `ChoiceCards` by picture.
 - [Correct input](patterns/validation): check on leave and on save, the error under its field.

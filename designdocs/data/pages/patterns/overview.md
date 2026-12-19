@@ -9,8 +9,8 @@ live examples and the rules an app must follow.
 
 ## Ask people for …
 
-- [An amount](https://platform-upstream.github.io/app-foundation/patterns/money.md#entering-amounts): `NumberField` with the currency in the field, the direction as a choice.
-- [A date or a period](https://platform-upstream.github.io/app-foundation/patterns/dates.md): the phone's date picker, a range as two fields, periods with a `Segment`.
+- [An amount](https://platform-upstream.github.io/app-foundation/patterns/money.md#entering-amounts): `AmountField` with the currency in the field, the sign as a button or the context.
+- [A date or a period](https://platform-upstream.github.io/app-foundation/patterns/dates.md): `DatePicker`, a range as `DateRangePicker`, periods with a `Segment`.
 - [A text or a number](https://platform-upstream.github.io/app-foundation/patterns/forms.md): labelled fields in a form column, `FieldRow`, a `Stepper` for small counts.
 - [A choice](https://platform-upstream.github.io/app-foundation/patterns/sheets.md#which-overlay): a `SelectField` with a `ListSheet`, a `Segment` for two to seven, `ChoiceCards` by picture.
 - [Correct input](https://platform-upstream.github.io/app-foundation/patterns/validation.md): check on leave and on save, the error under its field.

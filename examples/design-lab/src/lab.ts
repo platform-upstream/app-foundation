@@ -6,7 +6,7 @@ import { applyPresets } from './foundation/design-core.js';
 import { viewTransition, type TransitionKind } from './foundation/motion.js';
 
 export const BRANDS = ['paper', 'finance', 'omni', 'acme'] as const;
-export const ROUTES = ['home', 'list', 'detail', 'form', 'sheets', 'states', 'settings', 'kit'] as const;
+export const ROUTES = ['home', 'list', 'detail', 'form', 'controls', 'sheets', 'states', 'settings', 'kit'] as const;
 export const THEMES = ['light', 'dark', 'system'] as const;
 /** The tab bar: as the brand sets it (--brand-tabbar-style), or forced to one variant. */
 export const BARS = ['brand', 'capsule', 'docked'] as const;
@@ -64,8 +64,9 @@ export const SCREEN_NAMES: Record<BrandId, Record<'home' | 'list' | 'detail', { 
   omni: { home: { title: 'Heute', icon: 'sun' }, list: { title: 'Mail', icon: 'mail' }, detail: { title: 'Steuererklärung abgeben', icon: 'listChecks', short: 'Steuererklärung' } },
   acme: { home: { title: 'Projekte', icon: 'briefcase' }, list: { title: 'Aufgaben', icon: 'inbox' }, detail: { title: 'Website-Relaunch', icon: 'rocket' } },
 };
-export const SITUATIONS: Record<'form' | 'sheets' | 'states' | 'settings' | 'kit', { title: string; icon: string }> = {
+export const SITUATIONS: Record<'form' | 'controls' | 'sheets' | 'states' | 'settings' | 'kit', { title: string; icon: string }> = {
   form: { title: 'Formular', icon: 'pencil' },
+  controls: { title: 'Eingaben', icon: 'receipt' },
   sheets: { title: 'Sheets', icon: 'maximize' },
   states: { title: 'Zustände', icon: 'refresh' },
   settings: { title: 'Einstellungen', icon: 'settings' },

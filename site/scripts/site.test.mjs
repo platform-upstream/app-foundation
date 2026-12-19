@@ -62,7 +62,7 @@ test('German search terms: every component has some, and the site search finds b
   const { entries, synonyms } = JSON.parse(readFileSync(searchFile, 'utf8'));
   const table = synonymTable(synonyms);
   const top = (q) => searchRank(entries.filter((e) => e.kind === 'component' || e.kind === 'page'), q, table, score)[0]?.label;
-  for (const [q, want] of [['betrag eingeben', ['NumberField']], ['datum wählen', ['Field', 'Fields']], ['Schalter', ['SwitchButton', 'Switch button']], ['Hinweis', ['Banner', 'InfoTip', 'Info tip']], ['Knopf', ['Button']], ['Zeitraum', ['Segment', 'Figure', 'MonthHead']]]) {
+  for (const [q, want] of [['betrag eingeben', ['AmountField', 'Amount field']], ['datum wählen', ['DatePicker', 'Date picker']], ['Schalter', ['SwitchButton', 'Switch button']], ['Hinweis', ['Banner', 'InfoTip', 'Info tip']], ['Knopf', ['Button']], ['Zeitraum', ['Segment', 'Figure', 'MonthHead', 'DateRangePicker']]]) {
     assert.ok(want.includes(top(q)), `site search "${q}" → ${top(q)}`);
   }
 });
@@ -77,6 +77,7 @@ const cases = {
   'no-raw-select': { valid: ['<Select label="Konto" options={[]} />'], invalid: ['<select><option>a</option></select>'] },
   'no-raw-textarea': { valid: ['<TextArea label="Notiz" />'], invalid: ['<textarea />'] },
   'no-number-input': { valid: ['<Field inputMode="decimal" />'], invalid: ['<input type="number" />', '<Field type="number" />'] },
+  'no-date-field': { valid: ['<DatePicker label="Datum" value={null} onChange={f} />', '<Field type="email" />'], invalid: ['<Field label="Datum" type="date" />'] },
   'no-raw-button': { valid: ['<Button>Speichern</Button>'], invalid: ['<button>Speichern</button>'] },
   'no-raw-dialog': { valid: ['<Sheet open title="x" />'], invalid: ['<dialog open />'] },
   'no-raw-table': { valid: ['<Table columns={[]} rows={[]} />'], invalid: ['<table />'] },
@@ -114,10 +115,10 @@ test('site search: everyday words in English and German find the right page or c
   const data = JSON.parse(readFileSync(join(here, '..', 'src', 'generated', 'search.json'), 'utf8'));
   const table = synonymTable(data.synonyms);
   const golden = {
-    checkbox: 'Row', häkchen: 'Row', 'radio buttons': 'Group', dropdown: 'Select', modal: 'Sheet', 'modal dialog': 'Sheet',
+    checkbox: 'CheckboxField', häkchen: 'CheckboxField', 'radio buttons': 'RadioGroupField', dropdown: 'Select', modal: 'Sheet', 'modal dialog': 'Sheet',
     'bottom sheet': 'Sheet', spinner: 'Skeleton', 'loading spinner': 'Skeleton', toggle: 'SwitchButton', schalter: 'SwitchButton',
-    tooltip: 'InfoTip', fehlermeldung: 'Field', 'betrag eingeben': 'NumberField', 'zahl eingeben': 'NumberField', zahlen: 'NumberField',
-    'date field': 'Field', 'datum wählen': 'Field', abstand: 'Spacing', formulare: 'Forms', writing: 'Language', sprache: 'Language',
+    tooltip: 'InfoTip', fehlermeldung: 'Field', 'betrag eingeben': 'AmountField', 'zahl eingeben': 'NumberField', zahlen: 'NumberField',
+    'date field': 'DatePicker', 'datum wählen': 'DatePicker', abstand: 'Spacing', formulare: 'Forms', writing: 'Language', sprache: 'Language',
     'dark mode': 'Colour', button: 'Button', 'icon button': 'Icon button', knopf: 'Button', 'leerer zustand': 'EmptyState',
     tabelle: 'Table', suche: 'Search', schatten: 'Elevation', akkordeon: 'Disclosure', snackbar: 'Toasts',
   };

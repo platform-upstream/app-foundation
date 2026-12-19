@@ -324,6 +324,21 @@
       "markdown": "https://platform-upstream.github.io/app-foundation/components/search.md"
     },
     {
+      "name": "FieldShell",
+      "group": "Inputs",
+      "summary": "The field frame of every input: the label on top (`<label for={id}>`, id `${id}-label`), the control, then the help (`${id}-help`) or the error (`${id}-error`, with an icon). For an app's own control in the module's look: give the control `id`, `aria-describedby` and `aria-invalid` by those ids. data-keyboard-reveal: with the soft keyboard up, the label, the field and its help or error are scrolled above it together (keyboard module).",
+      "keywords": [
+        "Feldrahmen",
+        "eigenes Feld",
+        "Beschriftung",
+        "Hilfe",
+        "Fehlertext"
+      ],
+      "import": "import { FieldShell } from './foundation/Design.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/form/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/form.md"
+    },
+    {
       "name": "Field",
       "group": "Inputs",
       "summary": "A text input with its label on top, help or error under it, an optional unit and an end button; NumberField takes amounts and numbers, FieldRow puts fields side by side, TextArea takes longer text, AddField adds entries to a list.",
@@ -332,9 +347,6 @@
         "Eingabefeld",
         "Textfeld",
         "Formularfeld",
-        "Datum",
-        "Datum wählen",
-        "Datumsfeld",
         "Uhrzeit",
         "Name",
         "E-Mail",
@@ -352,14 +364,12 @@
       "group": "Inputs",
       "summary": "A number or amount field: a text input with the decimal keypad, never the native number input. It reads de-CH and de-DE input alike, shows the number grouped once the field is left (\"12’500.50\") and keeps what is typed while it is typed. A number in, a number out.",
       "keywords": [
-        "Betrag",
         "Zahl",
         "Zahlenfeld",
         "Dezimalzahl",
         "Komma",
         "Menge",
-        "Preis",
-        "Betrag eingeben",
+        "Prozent",
         "Zahl eingeben",
         "eingeben"
       ],
@@ -902,6 +912,73 @@
       "import": "import { ListSheet } from './foundation/Design.js';",
       "url": "https://platform-upstream.github.io/app-foundation/components/sheet/",
       "markdown": "https://platform-upstream.github.io/app-foundation/components/sheet.md"
+    },
+    {
+      "name": "FormTextProvider",
+      "group": "Inputs",
+      "summary": "Words for every control inside (merged over the German default).",
+      "keywords": [
+        "Texte",
+        "Sprache",
+        "Übersetzung",
+        "Wörter",
+        "Beschriftungen"
+      ],
+      "import": "import { FormTextProvider } from './foundation/Design.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/form/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/form.md"
+    },
+    {
+      "name": "Form",
+      "group": "Inputs",
+      "summary": "A form whose fields show their errors under them: by `name` from `validate` or `errors`, and a field's own check (an amount that is no number, a date after `max`) blocks the submit too. Enter in a field submits (a `Button type=\"submit\"` in the form). Native browser bubbles are off (`noValidate`).",
+      "keywords": [
+        "Formular",
+        "speichern",
+        "prüfen",
+        "Validierung",
+        "Fehler",
+        "Pflichtfeld",
+        "absenden"
+      ],
+      "import": "import { Form } from './foundation/Design.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/form/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/form.md"
+    },
+    {
+      "name": "FieldMessage",
+      "group": "Inputs",
+      "summary": "The help or error line under a control (ids `${id}-help`, `${id}-error`), as FieldShell draws it: for a control whose label the behaviour library renders.",
+      "keywords": [
+        "Hilfetext",
+        "Fehlermeldung",
+        "Hinweis unter dem Feld"
+      ],
+      "import": "import { FieldMessage } from './foundation/Design.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/form/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/form.md"
+    },
+    {
+      "name": "AmountField",
+      "group": "Inputs",
+      "summary": "An amount: the decimal keypad, every keyboard's mark (\"1234,50\", \"1.234,50\", \"1'234.50\", pasted \"CHF 1'234.50\"), shown as 1’234.50 once left. Consistent with NumberField: a number in, a number out, the typed text kept while it is no amount.",
+      "keywords": [
+        "Betrag",
+        "Betrag eingeben",
+        "eingeben",
+        "Geldbetrag",
+        "Preis",
+        "Währung",
+        "Franken",
+        "Euro",
+        "Ausgabe",
+        "Einnahme",
+        "Vorzeichen",
+        "Minus"
+      ],
+      "import": "import { AmountField } from './foundation/Design.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/amount-field/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/amount-field.md"
     },
     {
       "name": "KiPlace",
@@ -1474,6 +1551,118 @@
       "import": "import { LargeTitle } from './foundation/DesignShell.js';",
       "url": "https://platform-upstream.github.io/app-foundation/components/shell/",
       "markdown": "https://platform-upstream.github.io/app-foundation/components/shell.md"
+    },
+    {
+      "name": "CheckboxField",
+      "group": "Selection",
+      "summary": "One checkbox as an iOS row (a confirmation, one option): the whole row is the target, the 24 px box at the start, never struck through (that is a done task: `Row check`).",
+      "keywords": [
+        "Häkchen",
+        "Checkbox",
+        "Kontrollkästchen",
+        "bestätigen",
+        "akzeptieren",
+        "ja nein"
+      ],
+      "import": "import { CheckboxField } from './foundation/DesignForm.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/checkbox/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/checkbox.md"
+    },
+    {
+      "name": "CheckboxGroupField",
+      "group": "Selection",
+      "summary": "Several on/off options of one question as rows in one box; `value` is the checked ones in the options' order. Space toggles, Tab moves on.",
+      "keywords": [
+        "Optionen",
+        "mehrere wählen",
+        "Checkboxen",
+        "Mehrfachauswahl"
+      ],
+      "import": "import { CheckboxGroupField } from './foundation/DesignForm.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/checkbox/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/checkbox.md"
+    },
+    {
+      "name": "RadioGroupField",
+      "group": "Selection",
+      "summary": "One of a few options as an iOS list: rows, the check at the end of the chosen one; arrow keys move and choose, Tab leaves the group. For two or three short words a `Segment`, for many a `ComboField`.",
+      "keywords": [
+        "Radio",
+        "eine wählen",
+        "Optionsfeld",
+        "Konto wählen",
+        "Einzelauswahl"
+      ],
+      "import": "import { RadioGroupField } from './foundation/DesignForm.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/checkbox/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/checkbox.md"
+    },
+    {
+      "name": "DateField",
+      "group": "Inputs",
+      "summary": "A date typed in segments (TT.MM.JJJJ, the digit keypad per segment; ↑/↓ step), no calendar: a birthday, a date far back. RAC checks `min`/`max` as it is typed.",
+      "keywords": [
+        "Datum",
+        "Geburtstag",
+        "Datum eingeben",
+        "Tag Monat Jahr"
+      ],
+      "import": "import { DateField } from './foundation/DesignForm.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/date-picker/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/date-picker.md"
+    },
+    {
+      "name": "DatePicker",
+      "group": "Inputs",
+      "summary": "A date typed in segments or picked: on a phone the calendar opens in the module's Sheet, from 744 in a popover at the field; the focus returns to the calendar button on close. The calendar loads lazily (not in the first bundle; it is fetched when the field is focused or pointed at).",
+      "keywords": [
+        "Datum",
+        "Datum wählen",
+        "Kalender",
+        "Tag",
+        "heute",
+        "gestern",
+        "Fälligkeit",
+        "Termin"
+      ],
+      "import": "import { DatePicker } from './foundation/DesignForm.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/date-picker/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/date-picker.md"
+    },
+    {
+      "name": "DateRangePicker",
+      "group": "Inputs",
+      "summary": "A period from–to, typed (two date fields in one frame) or picked in one calendar (tap the start, then the end). Before `min`, after `max` and an end before the start are errors at once.",
+      "keywords": [
+        "Zeitraum",
+        "von bis",
+        "Periode",
+        "Ferien",
+        "Abrechnungszeitraum",
+        "Datumsbereich"
+      ],
+      "import": "import { DateRangePicker } from './foundation/DesignForm.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/date-picker/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/date-picker.md"
+    },
+    {
+      "name": "ComboField",
+      "group": "Selection",
+      "summary": "A searchable choice from many options (a category, an account, a merchant). Phone: a field that opens the module's Sheet with a search on top and the list (tap picks and closes, every time; Escape on an empty search closes). From 744: a combo box (type to filter, ↓ or the chevron opens the list; Tab never opens it).",
+      "keywords": [
+        "Auswahl",
+        "suchen",
+        "Kategorie",
+        "Konto",
+        "Händler",
+        "Liste",
+        "Combobox",
+        "Dropdown",
+        "Vorschläge"
+      ],
+      "import": "import { ComboField } from './foundation/DesignForm.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/combo-field/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/combo-field.md"
     }
   ]
 }

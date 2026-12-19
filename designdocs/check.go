@@ -55,7 +55,7 @@ const (
 // mirror eslint-design.mjs and stylelint-design.mjs.
 var Implemented = map[string][]string{
 	"eslint": {"design/no-raw-input", "design/no-raw-select", "design/no-raw-textarea", "design/no-number-input",
-		"design/no-raw-button", "design/no-raw-dialog", "design/no-raw-table", "design/icon-name", "design/one-primary",
+		"design/no-date-field", "design/no-raw-button", "design/no-raw-dialog", "design/no-raw-table", "design/icon-name", "design/one-primary",
 		"design/no-alert", "design/tokens-only"},
 	"stylelint": {"design/tokens-only", "design/undefined-token", "design/no-fixed-layer"},
 }
@@ -144,8 +144,8 @@ func fill(message string, data map[string]string) string {
 
 // INPUT_USE of eslint-design.mjs: what to use instead of <input type=…>; "" reports nothing.
 var inputUse = map[string]string{
-	"checkbox": "Row check, Row toggle, Row select or SwitchButton", "radio": "Group choice with Row option, Segment or ChoiceCards",
-	"range": "Slider", "search": "Search", "number": "Field with inputMode=\"decimal\"", "hidden": "", "file": "", "submit": "Button type=\"submit\"", "button": "Button",
+	"checkbox": "CheckboxField, Row check, Row toggle or SwitchButton", "radio": "RadioGroupField, Group choice with Row option, Segment or ChoiceCards",
+	"range": "Slider", "search": "Search", "number": "AmountField or NumberField", "date": "DatePicker or DateField", "hidden": "", "file": "", "submit": "Button type=\"submit\"", "button": "Button",
 }
 
 var rawElements = map[string]string{
@@ -190,6 +190,11 @@ func checkTSX(code string) ([]rawFinding, error) {
 		}
 		if a := el.attr("type"); a != nil && a.literal != nil && strings.ToLower(*a.literal) == "number" {
 			add(a.off, "design/no-number-input", nil)
+		}
+		if a := el.attr("type"); n == "Field" && a != nil && a.literal != nil {
+			if t := strings.ToLower(*a.literal); t == "date" || t == "datetime-local" {
+				add(a.off, "design/no-date-field", map[string]string{"type": t})
+			}
 		}
 		checkIcon := func(a *attribute) {
 			if a != nil && a.literal != nil && !known[*a.literal] {

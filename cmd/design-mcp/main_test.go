@@ -224,7 +224,7 @@ func TestCheckSnippet(t *testing.T) {
 	if isErr || out.Kind != "tsx" || len(out.Findings) != 1 || out.Findings[0].Rule != "design/no-number-input" || out.Findings[0].Line != 1 {
 		t.Fatalf("%v %+v", isErr, out)
 	}
-	if !strings.Contains(text, "line 1 `design/no-number-input` (error): type=\"number\" loses the decimal comma") || !strings.Contains(text, "Fix: NumberField") {
+	if !strings.Contains(text, "line 1 `design/no-number-input` (error): type=\"number\" loses the decimal comma") || !strings.Contains(text, "Fix: AmountField or NumberField") {
 		t.Errorf("text:\n%s", text)
 	}
 	text, _ = call(t, s, "check_snippet", map[string]any{"code": `<Button variant="primary" icon="plus">Neu</Button>`}, &out)

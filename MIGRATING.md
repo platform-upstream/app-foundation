@@ -1,3 +1,99 @@
+# Migrating to v1.37.0
+
+"Paket B" of the controls review (2026-12-19): form controls on React Aria Components (behaviour,
+parsing and accessibility from the library, the look only from the module's tokens), a `Form`
+helper, and npm packages pinned by the registry. Registry modules `design` and `sheet`. Lab
+screen `?route=controls`, its tests `examples/design-lab/e2e/controls.spec.ts` (the ten cases of
+the prototype review), the parser's cases in `frontendregistry/testdata/design_test.mjs`.
+
+Steps in an app:
+
+1. Bump the pin, then `go tool frontend-registry sync -target web -modules …` as usual.
+2. `pnpm install`: sync now writes the module's npm packages into `package.json` at the registry's
+   versions (`react-aria-components` 1.23.0, `@internationalized/date` 3.12.4, dev
+   `@react-aria/optimize-locales-plugin` 2.1.1). `check` reports a missing or different version
+   ("dependencies X is a, the registry pins b"); fix it with sync, not by hand.
+3. Add the locale plugin to `vite.config.ts` (else React Aria ships the strings of 30+ languages):
+   `import optimizeLocales from '@react-aria/optimize-locales-plugin';` and
+   `plugins: [react(), { ...optimizeLocales.vite({ locales: ['de-CH', 'de-DE'] }), enforce: 'pre' }]`.
+4. Import the React Aria controls from `./foundation/DesignForm.js`, not from `Design.js`: that
+   file (and the calendar in `DesignCalendar.tsx`, loaded with `React.lazy`) comes only with the
+   pages that use them. Keep those pages lazy (`lazyPage`) so React Aria stays out of the first
+   bundle (lab: first load +4 KB gzip; the controls page 114 KB, the calendar 8 KB, on demand).
+5. A strict Content Security Policy (`style-src 'self'`): React Aria's press rule comes from
+   `components.css` now (`DesignForm.tsx` marks it as present, so React Aria adds no `<style>`).
+   One `<style>` is left: on iOS a modal popover (the date picker's calendar from 744, iPad) locks
+   the page's scroll with `@layer { * { overscroll-behavior: contain; } }`. Allow exactly that
+   text with its hash, else Safari logs a CSP error and drops the rule (the lock still works):
+   `style-src 'self' 'sha256-gYiS/BvZvRcK27JIXTuwhZ3hs2+VJ1X+2gUlE+farlg='` (react-aria-components
+   1.23.0; a React Aria update that changes the text changes the hash).
+
+New (`Design.tsx`):
+
+- `AmountField`: money with `value: number | null`; `onChange` on every keystroke that is an
+  amount (Enter saves what is shown); text that is no amount stays with its error, sets
+  `setCustomValidity` and blocks a `Form`; `signed` (−/+ button; a typed `-`, `−` or `–` sets it;
+  the sign follows the value, also after a reset), `currency`/`currencies`/`onCurrencyChange`,
+  `large`, `decimals` (more is an error, never rounded), `onValidityChange`. "1.234" or "12,345"
+  asks back ("Meinst du 1’234?").
+- `Form`: `validate()` returns errors by field `name` (`formErrors(issues)` turns zod issues into
+  that; zod is not a module dependency), `errors` from a server, `onInvalid(count)` for the toast.
+  Errors stand under the fields; a submit with errors focuses the first invalid field on a desktop
+  and scrolls it into view on a touch screen. `Field`, `TextArea`, `Select`, `NumberField` and the
+  new controls read their error from the surrounding `Form` by `name` (their own `error` wins).
+- `FieldShell` (exported): the field frame for an app's own control; `FieldMessage` the help or
+  error line alone; `FormTextProvider`/`useFormText` and `FORM_TEXT_DE`: the controls' words.
+  **Deviation from "copy is the app's"**: the controls bring German defaults (error messages,
+  "Kalender öffnen", quick picks), because React Aria's own are de-DE and partly wrong for us; an
+  app in another language wraps its tree in `FormTextProvider`.
+- `NumberField grouping={false}`: no thousands mark once left (years, codes: "1985");
+  `formatNumberInput(…, { grouping })`.
+- `AmountField` shows a stored value with more fraction digits than `decimals` as it is and
+  without an error until the person edits it (never rounded).
+- `readAmount(text, { locale, decimals })` and `fractionDigits(value)` in `design-core`.
+- `usePhonePicker()`: true below 744 or on a coarse pointer up to 500 px high (where a picker is a
+  sheet).
+
+New (`DesignForm.tsx`):
+
+- `DatePicker` (segments typed, calendar in the `Sheet` on a phone, a popover from 744, quick
+  picks Heute/Gestern/Monatsanfang/Monatsende only inside `min`/`max`, Alt+↓ opens, the focus
+  returns to the calendar button), `DateField` (no calendar), `DateRangePicker` (`startName`,
+  `endName`; `null` while incomplete or reversed). Values are ISO strings. A date outside
+  `min`/`max` and an end before the start are errors at once, in German. `name` goes on the
+  module's own hidden input; React Aria's autofill input gets none (no duplicate name in the form).
+- `ComboField`: phone: a field that opens a `Sheet` with search and a grouped list (a tap picks
+  every time; Escape on an empty search closes); from 744 a combo box. React Aria's own words follow `locale`
+  (default de-CH), not the browser's, so the locale plugin may drop the others.
+- `CheckboxField`, `CheckboxGroupField`, `RadioGroupField`: rows of 44 px or more, a 24 px box,
+  label, help and error like a field.
+- Every new control carries `data-keyboard-reveal` (keyboard module).
+
+**Changed** (an app that only bumps the pin meets these):
+
+- `parseNumber` is stricter: apostrophe and space groups must be groups of three (`1'2` and
+  `12 EUR 50` are no number), letters between digits, `1e3`, `1..2`, `1,23,4` are no number, and
+  more than 15 significant digits are rejected instead of rounded by the float.
+- `NumberField` sets `setCustomValidity` while its text is no number: a plain `<form>` without
+  `noValidate` now stops at it with the browser's bubble (use `Form`).
+- The red frame of an invalid field: `.ds-field [aria-invalid]` became
+  `:is(.ds-field, .ds-select-bare) :is(input, textarea, select, .ds-field__select)[aria-invalid='true']`
+  and `.ds-input[aria-invalid='true']`; an app rule that relied on any element with
+  `aria-invalid` inside a field getting the red border sets it itself.
+- `sheet`: `showSheet(…, { returnFocus })` and `useSheet`/`Sheet` `returnFocus` (an element or a
+  ref): where the focus goes on close. On touch the opener is often `<body>` (a tapped button
+  takes no focus in Safari); pickers pass their button.
+- Docs rules: `forms.date` now recommends `DatePicker`/`DateField` (v1.35.0 said `<Field type="date">`), `forms.decimal` names `AmountField` for money.
+- ESLint: new rule `design/no-date-field` (warn: `Field type="date"` → `DatePicker`/`DateField`);
+  `no-raw-input` names `CheckboxField`, `RadioGroupField` and `DatePicker`, `no-number-input`
+  names `AmountField`. Docs pages: Amount field, Date picker, Combo field, Checkbox and radio,
+  Form.
+- Registry (Go): `Module.Packages`/`DevPackages` (`"packages"`, `"devPackages"` in
+  registry.json); `Registry.Packages(modules…)`. Sync creates a `package.json` with
+  `{"private": true}` when the target has none.
+
+Not in this release (still open): a file picker, a month picker, a time field and a colour field.
+
 # Migrating to v1.36.0
 
 ## Fit and wrapping fixes in the design module, design-mcp version

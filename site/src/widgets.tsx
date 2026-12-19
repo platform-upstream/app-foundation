@@ -102,7 +102,7 @@ function ColourRoles({ data, prefix }: { data: TokenData; prefix: string }) {
 
 function TokenTable({ list, head, cells }: { list: TokenEntry[]; head: string[]; cells: (t: TokenEntry) => ReactNode[] }) {
   return (
-    <div className="docs-table-wrap edge-fade" data-ds-scroll-x="">
+    <div className="docs-table-wrap edge-fade" data-ds-scroll-x="" tabIndex={0} role="group" aria-label="Table, scrolls sideways">
       <table className="docs-table docs-table--tokens">
         <thead><tr><th scope="col">Token</th>{head.map((h) => <th scope="col" key={h}>{h}</th>)}</tr></thead>
         <tbody>

@@ -20,7 +20,7 @@ export function agentsSnippet({ SITE_URL, pages, coreRules, icons }) {
     '',
     coreRules.trim(),
     '',
-    '### Components (`./foundation/Design.js`; shell parts from `./foundation/DesignShell.js`)',
+    '### Components (`./foundation/Design.js`; shell parts from `./foundation/DesignShell.js`; React Aria controls from `./foundation/DesignForm.js`)',
     '',
   ];
   for (const g of groups) {
