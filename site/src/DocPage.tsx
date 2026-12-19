@@ -1,13 +1,14 @@
 // One documentation page: head (title, summary, copy as Markdown), the generated body with live
 // examples, widgets and do/don't pairs in place, the props of its components, related pages.
 import { Fragment, useRef, useState, type ComponentType, type ReactNode } from 'react';
-import { Button, ContextMenu, HeadingLevel, Icon, IconButton, Status, TextAction } from '@ds/Design';
+import { Button, ContextMenu, HeadingLevel, Icon, IconButton, Segment, Status, TextAction } from '@ds/Design';
+import { DEVICES, DeviceFrame, type Device } from './DeviceFrame';
 import { copyText } from './copy';
 import { BASE, meta, type ComponentProps, type ExampleData, type PageData, type PageStatus, type PairHalf } from './data';
 import { Link, useLinkCapture, useRouter } from './router';
 import { Widget } from './widgets';
 
-const SECTION_TITLE: Record<string, string> = { 'getting-started': 'Getting started', foundations: 'Foundations', components: 'Components', patterns: 'Patterns', content: 'Content', accessibility: 'Accessibility' };
+const SECTION_TITLE: Record<string, string> = { 'getting-started': 'Getting started', foundations: 'Foundations', components: 'Components', patterns: 'Patterns', templates: 'Templates', content: 'Content', accessibility: 'Accessibility' };
 
 function Html({ html, className }: { html: string; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -24,8 +25,12 @@ export function Code({ html, code, label = 'Code' }: { html: string; code: strin
   );
 }
 
+type View = 'fit' | Device;
+const VIEWS: { value: View; label: string }[] = [{ value: 'fit', label: 'Fit' }, ...(Object.keys(DEVICES) as Device[]).map((d) => ({ value: d, label: DEVICES[d].label }))];
+
 export function Example({ data, Component, compact }: { data: ExampleData; Component: ComponentType | undefined; compact?: boolean }) {
   const [code, setCode] = useState(false);
+  const [view, setView] = useState<View>('fit');
   return (
     <figure className="docs-example" data-layout={data.layout} id={`example-${data.id.replace(/\//g, '-')}`}>
       {!compact && (
@@ -34,13 +39,39 @@ export function Example({ data, Component, compact }: { data: ExampleData; Compo
           {data.description && <span className="docs-example__desc">{data.description}</span>}
         </figcaption>
       )}
-      <div className="docs-preview">
-        {/* A page shown inside the docs page: its title is an h3 (one h1 per document) */}
-        <div className="docs-preview__inner"><HeadingLevel level={3}>{Component ? <Component /> : <p className="docs-muted">Example missing.</p>}</HeadingLevel></div>
+      <div className="docs-preview" data-view={view}>
+        {view === 'fit'
+          // A page shown inside the docs page: its title is an h3 (one h1 per document)
+          ? <div className="docs-preview__inner"><HeadingLevel level={3}>{Component ? <Component /> : <p className="docs-muted">Example missing.</p>}</HeadingLevel></div>
+          : <DeviceFrame example={data.id} device={view} title={data.title} />}
+      </div>
+      <div className="docs-example__bar">
+        <Segment small inline label={`Width of ${data.title}`} value={view} onChange={setView} options={VIEWS} className="docs-example__views" />
+        <TextAction icon={code ? 'chevD' : 'chevR'} onClick={() => setCode((c) => !c)} aria-expanded={code} muted>{code ? 'Hide code' : 'Show code'}</TextAction>
+        <TextAction icon="clip" onClick={() => void copyText(data.code, 'Code')} muted>Copy</TextAction>
+      </div>
+      {code && <div className="docs-example__code"><div className="docs-code" dangerouslySetInnerHTML={{ __html: data.html }} /></div>}
+    </figure>
+  );
+}
+
+/** A whole screen (a template) at phone and desktop width, live in frames, with its code. */
+function Screen({ data }: { data: ExampleData }) {
+  const [code, setCode] = useState(false);
+  return (
+    <figure className="docs-screen" id={`screen-${data.id.replace(/\//g, '-')}`}>
+      <figcaption className="docs-example__head">
+        <span className="docs-example__title">{data.title}</span>
+        {data.description && <span className="docs-example__desc">{data.description}</span>}
+      </figcaption>
+      <div className="docs-screen__frames">
+        <DeviceFrame example={data.id} device="phone" title={data.title} />
+        <DeviceFrame example={data.id} device="desktop" title={data.title} />
       </div>
       <div className="docs-example__bar">
         <TextAction icon={code ? 'chevD' : 'chevR'} onClick={() => setCode((c) => !c)} aria-expanded={code} muted>{code ? 'Hide code' : 'Show code'}</TextAction>
         <TextAction icon="clip" onClick={() => void copyText(data.code, 'Code')} muted>Copy</TextAction>
+        <a className="docs-screen__open" href={`${BASE}frame/?ex=${encodeURIComponent(data.id)}`} target="_blank" rel="noopener">Open alone<Icon name="arrowUpRight" /></a>
       </div>
       {code && <div className="docs-example__code"><div className="docs-code" dangerouslySetInnerHTML={{ __html: data.html }} /></div>}
     </figure>
@@ -90,7 +121,7 @@ export function PropsTable({ comp }: { comp: ComponentProps }) {
   );
 }
 
-const PLACEHOLDER = /<div data-(example|widget|pair)="([^"]+)"(?: data-arg="([^"]*)")?><\/div>/g;
+const PLACEHOLDER = /<div data-(example|widget|pair|screen)="([^"]+)"(?: data-arg="([^"]*)")?><\/div>/g;
 
 function Body({ page, importBlock }: { page: PageData; importBlock: ReactNode }) {
   const { loaded } = useRouter();
@@ -119,6 +150,9 @@ function Body({ page, importBlock }: { page: PageData; importBlock: ReactNode })
     if (kind === 'example' && id) {
       const data = page.exampleData[id];
       if (data) parts.push(<Example key={`e${i++}`} data={data} Component={loaded.examples[id]} />);
+    } else if (kind === 'screen' && id) {
+      const data = page.exampleData[id];
+      if (data) parts.push(<Screen key={`s${i++}`} data={data} />);
     } else if (kind === 'widget' && id) {
       parts.push(<Widget key={`w${i++}`} id={id} arg={arg ?? null} />);
     } else if (kind === 'pair' && id) {

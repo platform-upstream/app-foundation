@@ -18,6 +18,7 @@ export const SECTIONS = [
   { id: 'foundations', title: 'Foundations' },
   { id: 'components', title: 'Components' },
   { id: 'patterns', title: 'Patterns' },
+  { id: 'templates', title: 'Templates' },
   { id: 'content', title: 'Content' },
   { id: 'accessibility', title: 'Accessibility' },
 ];
@@ -62,6 +63,11 @@ export function pairsOf(body) {
 
 export function examplesOf(body) {
   return [...body.matchAll(/<!-- example: ([\w/-]+) -->/g)].map((m) => m[1]);
+}
+
+/** Whole screens (`<!-- screen: templates/list -->`): an example shown in phone and desktop frames. */
+export function screensOf(body) {
+  return [...body.matchAll(/<!-- screen: ([\w/-]+) -->/g)].map((m) => m[1]);
 }
 
 export function widgetsOf(body) {

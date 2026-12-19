@@ -73,7 +73,7 @@ func TestToolsListed(t *testing.T) {
 			t.Errorf("tool %s: description, schemas and read-only hint", tool.Name)
 		}
 	}
-	if got := strings.Join(names, ","); got != "check_snippet,find_icon,get_component,get_guideline,get_tokens,search_components" {
+	if got := strings.Join(names, ","); got != "check_snippet,find_icon,get_component,get_guideline,get_template,get_tokens,search_components" {
 		t.Errorf("tools %s", got)
 	}
 	if !strings.Contains(s.InitializeResult().Instructions, "check_snippet") || s.InitializeResult().ServerInfo.Name != "design" {
@@ -199,6 +199,24 @@ func TestGetGuideline(t *testing.T) {
 	}
 }
 
+func TestGetTemplate(t *testing.T) {
+	s := connect(t)
+	var out GetTemplateOut
+	text, isErr := call(t, s, "get_template", map[string]any{}, &out)
+	if isErr || len(out.Templates) < 6 || !strings.Contains(text, "`list-detail`") || !strings.Contains(text, "`overview`") {
+		t.Fatalf("list: %v %+v\n%s", isErr, out, text)
+	}
+	for _, name := range []string{"form", "overview", "List and detail"} {
+		text, isErr = call(t, s, "get_template", map[string]any{"name": name}, &out)
+		if isErr || out.Slug == "" || !strings.Contains(text, "```tsx") || !strings.Contains(text, "AppShell") {
+			t.Errorf("%s: %v %s\n%.400s", name, isErr, out.Slug, text)
+		}
+	}
+	if out.Slug != "templates/list-detail" {
+		t.Errorf("title match: %s", out.Slug)
+	}
+}
+
 func TestCheckSnippet(t *testing.T) {
 	s := connect(t)
 	var out designdocs.Report
@@ -267,7 +285,7 @@ func TestStdioBinary(t *testing.T) {
 	}
 	defer session.Close()
 	tools, err := session.ListTools(ctx, nil)
-	if err != nil || len(tools.Tools) != 6 {
+	if err != nil || len(tools.Tools) != 7 {
 		t.Fatalf("tools/list: %v", err)
 	}
 	result, err := session.CallTool(ctx, &mcp.CallToolParams{Name: "get_component", Arguments: map[string]any{"name": "Button"}})

@@ -25,7 +25,7 @@ import (
 
 // Instructions tell the agent the workflow.
 const Instructions = `Design system of the apps (React, import from './foundation/Design.js'). Before writing UI:
-1. Look up: search_components for what to use, get_component for its import, props and rules; get_tokens for look values (only var(--ds-*), never raw colours or lengths); find_icon for icon names (icon="name"); get_guideline for foundations, patterns, content (German UI text, de-CH numbers), accessibility.
+1. Look up: get_template for a whole screen to start from (list, form, settings …), search_components for what to use, get_component for its import, props and rules; get_tokens for look values (only var(--ds-*), never raw colours or lengths); find_icon for icon names (icon="name"); get_guideline for foundations, patterns, content (German UI text, de-CH numbers), accessibility.
 2. Build with the components and tokens only: no raw <input>, <select>, <button>, <dialog>, <table>, no type="number", one filled (primary) button per region.
 3. Check: run check_snippet on what you wrote and fix every finding before you finish. Findings carry the ESLint/Stylelint rule ids of the module.`
 
@@ -58,6 +58,8 @@ func newServer() (*mcp.Server, error) {
 		Description: "Icon names for a meaning, in English or German (\"delete\", \"löschen\"); use them as icon=\"name\"."}, findIcon)
 	mcp.AddTool(server, &mcp.Tool{Name: "get_guideline", Annotations: readOnly,
 		Description: "A docs page as Markdown by slug (\"foundations/colour\") or title or topic in English or German (\"colour\", \"writing\", \"Formulare\", \"dark mode\"): foundations, patterns, content, accessibility, getting started, components. Without a match it lists the pages."}, getGuideline)
+	mcp.AddTool(server, &mcp.Tool{Name: "get_template", Annotations: readOnly,
+		Description: "A whole screen to start from (overview, list, list and detail, form, settings, first start): the app shell, the page head and the content as TSX built only from the kit, with what it shows and how to adapt it. Without a name it lists the templates."}, getTemplate)
 	mcp.AddTool(server, &mcp.Tool{Name: "check_snippet", Annotations: readOnly,
 		Description: "Check a TSX or CSS snippet against the design system: the module's ESLint/Stylelint rules (raw controls, type=\"number\", unknown icons, two primary buttons, alert), unknown components and props, and design-check's raw look values. Returns findings with line, rule id, message and fix."}, checkSnippet)
 	if err := addResources(server); err != nil {
@@ -492,6 +494,61 @@ func getGuideline(_ context.Context, _ *mcp.CallToolRequest, in GetGuidelineIn) 
 		text = bound(page, maxText-400) + "\n\nOther matches: " + strings.Join(related, ", ")
 	}
 	return answer(text, out)
+}
+
+// get_template
+
+type GetTemplateIn struct {
+	Name string `json:"name,omitempty" jsonschema:"the template: overview, list, list-detail, form, settings, first-start (or words of its title); empty lists them"`
+}
+
+type GetTemplateOut struct {
+	Slug      string                `json:"slug,omitempty"`
+	Title     string                `json:"title,omitempty"`
+	Markdown  string                `json:"markdown,omitempty"`
+	Templates []designdocs.PageInfo `json:"templates,omitempty"`
+}
+
+// templatePrefix is the docs section of the templates; templates/overview is its index page.
+const templatePrefix = "templates/"
+
+func getTemplate(_ context.Context, _ *mcp.CallToolRequest, in GetTemplateIn) (*mcp.CallToolResult, GetTemplateOut, error) {
+	pages, err := designdocs.Pages()
+	if err != nil {
+		return nil, GetTemplateOut{}, err
+	}
+	var list []designdocs.PageInfo
+	for _, p := range pages {
+		if strings.HasPrefix(p.Slug, templatePrefix) && p.Slug != templatePrefix+"overview" {
+			list = append(list, p)
+		}
+	}
+	name := designdocs.Fold(strings.TrimSpace(in.Name))
+	var hit *designdocs.PageInfo
+	for i, p := range list {
+		short := strings.TrimPrefix(p.Slug, templatePrefix)
+		// The overview template's page is templates/overview-page (templates/overview is the index)
+		if name != "" && (designdocs.Fold(short) == name || designdocs.Fold(strings.TrimSuffix(short, "-page")) == name || designdocs.Fold(p.Title) == name || designdocs.Fold(p.Slug) == name) {
+			hit = &list[i]
+			break
+		}
+	}
+	if hit == nil {
+		var b strings.Builder
+		if name != "" {
+			fmt.Fprintf(&b, "No template %q. ", in.Name)
+		}
+		b.WriteString("The templates (get_template with a name):\n\n")
+		for _, p := range list {
+			fmt.Fprintf(&b, "- `%s`: %s\n", strings.TrimSuffix(strings.TrimPrefix(p.Slug, templatePrefix), "-page"), p.Lead)
+		}
+		return answer(b.String(), GetTemplateOut{Templates: list})
+	}
+	page, err := designdocs.Page(hit.Slug)
+	if err != nil {
+		return nil, GetTemplateOut{}, err
+	}
+	return answer(bound(page, maxText), GetTemplateOut{Slug: hit.Slug, Title: hit.Title, Markdown: bound(page, maxText)})
 }
 
 // check_snippet

@@ -23,7 +23,7 @@ import { installFoundation } from './lib/foundation.mjs';
 import { extractProps } from './lib/props.mjs';
 import { readTokens, buildIndex, buildDtcg, BRANDS } from './lib/tokens.mjs';
 import { readIcons } from './lib/icons.mjs';
-import { parseFrontMatter, loadPages, loadExamples, rulesOf, pairsOf, examplesOf, widgetsOf, SECTIONS, COMPONENT_GROUPS } from './lib/content.mjs';
+import { parseFrontMatter, loadPages, loadExamples, screensOf, rulesOf, pairsOf, examplesOf, widgetsOf, SECTIONS, COMPONENT_GROUPS } from './lib/content.mjs';
 import { widgetMarkdown } from './lib/widgets.mjs';
 import { agentsSnippet, llmsTxt } from './lib/agents.mjs';
 import { mcpClients } from './lib/mcp-clients.mjs';
@@ -97,7 +97,7 @@ for (const p of pages) {
       documented.set(c, p.slug);
     }
   }
-  for (const e of examplesOf(p.body)) if (!examples[e]) problems.push(`${rel(p.file)}: example ${e} not found (content/examples/${e}.tsx)`);
+  for (const e of [...examplesOf(p.body), ...screensOf(p.body)]) if (!examples[e]) problems.push(`${rel(p.file)}: example ${e} not found (content/examples/${e}.tsx)`);
   for (const pair of pairsOf(p.body)) if (pair.example && !examples[pair.example]) problems.push(`${rel(p.file)}: example ${pair.example} not found`);
   for (const r of rulesOf(p.body)) {
     if (ruleIds.has(r.id)) problems.push(`${rel(p.file)}: rule id ${r.id} also on ${ruleIds.get(r.id)}`);
@@ -222,6 +222,7 @@ function pageHtml(body, from) {
     return `\n<div data-pair="${pairs.length - 1}"></div>\n`;
   });
   md = md.replace(/<!-- example: ([\w/-]+) -->/g, '\n<div data-example="$1"></div>\n');
+  md = md.replace(/<!-- screen: ([\w/-]+) -->/g, '\n<div data-screen="$1"></div>\n');
   md = md.replace(/<!-- widget: ([\w-]+)(?: ([^>]*?))? -->/g, (_, id, arg) => `\n<div data-widget="${id}"${arg ? ` data-arg="${arg}"` : ''}></div>\n`);
   const { html, toc } = renderMarkdown(md);
   for (const pair of pairs) for (const half of [pair.do, pair.dont]) if (half) half.html = siteLinks(half.html, from);
@@ -283,6 +284,11 @@ function pageMarkdown(p) {
     if (!e) return '';
     return `**Example: ${e.title}.**${e.description ? ` ${e.description}` : ''}\n\n\`\`\`tsx\n${e.code}\`\`\``;
   });
+  md = md.replace(/<!-- screen: ([\w/-]+) -->/g, (_, id) => {
+    const e = ex(id);
+    if (!e) return '';
+    return `**Screen: ${e.title}.**${e.description ? ` ${e.description}` : ''} Live at phone width: ${SITE_URL}/frame/?ex=${id}\n\n\`\`\`tsx\n${e.code}\`\`\``;
+  });
   md = md.replace(/<!-- widget: ([\w-]+)(?: ([^>]*?))? -->/g, (_, id, arg) => widgetMarkdown(id, arg ?? null, { tokens, icons, props }));
   const head = [`# ${p.data.title}`, '', `> ${p.data.summary}`, ''];
   head.push(`Source: ${SITE_URL}/${p.slug}/`, '');
@@ -320,7 +326,7 @@ const sitePages = ordered.map((p) => {
     html, toc, pairs, rules: rulesOf(p.body), status: pageStatus(p), aliases: p.data.aliases ?? [],
     source: rel(p.file),
     changes: pageChanges(p).map((r) => ({ version: r.version, html: r.texts.map((t) => new Marked().parseInline(t)) })),
-    examples: [...examplesOf(p.body), ...pairsOf(p.body).map((x) => x.example).filter(Boolean)],
+    examples: [...examplesOf(p.body), ...screensOf(p.body), ...pairsOf(p.body).map((x) => x.example).filter(Boolean)],
   };
 });
 

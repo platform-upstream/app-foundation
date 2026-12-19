@@ -2,7 +2,7 @@
 ## Design system (registry module `design`)
 
 Docs https://platform-upstream.github.io/app-foundation/ (every page also as `.md`, index https://platform-upstream.github.io/app-foundation/llms.txt, full text https://platform-upstream.github.io/app-foundation/llms-full.txt). Look up components, props, tokens and icons before writing UI:
-MCP server `go run github.com/platform-upstream/app-foundation/cmd/design-mcp@latest` (stdio; tools search_components, get_component, get_tokens, find_icon, get_guideline, check_snippet; pin the version of the app's go.mod).
+MCP server `go run github.com/platform-upstream/app-foundation/cmd/design-mcp@latest` (stdio; tools search_components, get_component, get_template, get_tokens, find_icon, get_guideline, check_snippet; pin the version of the app's go.mod).
 
 ### Rules
 

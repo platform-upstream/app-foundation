@@ -14,7 +14,7 @@ export function agentsSnippet({ SITE_URL, pages, coreRules, icons }) {
     '## Design system (registry module `design`)',
     '',
     `Docs ${SITE_URL}/ (every page also as \`.md\`, index ${SITE_URL}/llms.txt, full text ${SITE_URL}/llms-full.txt). Look up components, props, tokens and icons before writing UI:`,
-    'MCP server `go run github.com/platform-upstream/app-foundation/cmd/design-mcp@latest` (stdio; tools search_components, get_component, get_tokens, find_icon, get_guideline, check_snippet; pin the version of the app\'s go.mod).',
+    'MCP server `go run github.com/platform-upstream/app-foundation/cmd/design-mcp@latest` (stdio; tools search_components, get_component, get_template, get_tokens, find_icon, get_guideline, check_snippet; pin the version of the app\'s go.mod).',
     '',
     '### Rules',
     '',

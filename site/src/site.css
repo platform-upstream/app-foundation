@@ -186,7 +186,7 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 .docs-example[data-layout='center'] .docs-preview__inner { display: grid; place-items: center; min-block-size: 120px; }
 .docs-example[data-layout='full'] .docs-preview__inner { padding: 0; }
 .docs-example[data-layout='phone'] .docs-preview__inner { max-inline-size: 430px; margin-inline: auto; }
-.docs-example__bar { display: flex; gap: var(--ds-space-8); padding: var(--ds-space-4) var(--ds-space-8); border-block-start: var(--ds-border-hair) solid var(--ds-color-line); }
+.docs-example__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-8); padding: var(--ds-space-4) var(--ds-space-8); border-block-start: var(--ds-border-hair) solid var(--ds-color-line); }
 .docs-example__code { border: 0; border-radius: 0; border-block-start: var(--ds-border-hair) solid var(--ds-color-line); }
 
 /* do / don't */
@@ -389,3 +389,18 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 .docs-mcp__panel { padding-block-start: var(--ds-space-8); }
 .docs-mcp__panel > p, .docs-mcp__panel > div > p { margin: var(--ds-space-12) 0 var(--ds-space-8); line-height: 1.55; }
 .docs-mcp__panel pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* The example frame (/frame/): one example in its own document */
+.docs-frame { min-block-size: 100dvh; padding: var(--ds-space-24) var(--ds-space-16); background: var(--ds-color-bg-page); }
+/* Viewport switch: the example in a device-wide frame, scaled to the column */
+.docs-preview[data-view]:not([data-view='fit']) { padding: var(--ds-space-16); }
+.docs-device { position: relative; inline-size: 100%; max-inline-size: var(--docs-device-w); margin-inline: auto; overflow: hidden; border: var(--ds-border-hair) solid var(--ds-color-line-box); border-radius: var(--ds-radius-surface); background: var(--ds-color-bg-page); }
+.docs-device[data-device='phone'] { max-inline-size: min(var(--docs-device-w), 100%); border-width: var(--ds-space-4); border-color: var(--ds-color-line-input); border-radius: var(--ds-radius-sheet); }
+.docs-device iframe { position: absolute; inset: 0 auto auto 0; border: 0; transform-origin: 0 0; display: block; }
+.docs-example__bar .docs-example__views { margin-inline-end: auto; }
+/* Templates: a whole screen at phone and desktop width */
+.docs-screen { margin: var(--ds-space-24) 0; border: var(--ds-border-hair) solid var(--ds-color-line-box); border-radius: var(--ds-radius-surface); background: var(--ds-color-bg-surface); overflow: hidden; }
+.docs-screen__frames { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-space-16); align-items: start; padding: var(--ds-space-16); background: var(--ds-color-bg-page); }
+@media (min-width: 1100px) { .docs-screen__frames { grid-template-columns: 220px minmax(0, 1fr); } }
+.docs-screen .docs-device[data-device='phone'] { max-inline-size: 300px; }
+.docs-screen__open { display: inline-flex; align-items: center; gap: var(--ds-space-4); margin-inline-start: auto; min-block-size: 44px; color: var(--ds-color-text-muted); font-size: var(--ds-type-14); text-decoration: none; }
+.docs-screen__open:hover { color: var(--ds-color-text); }

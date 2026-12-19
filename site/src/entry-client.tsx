@@ -1,4 +1,5 @@
-// The browser entry: load the data of the prerendered page, then hydrate it.
+// The browser entry: load the data of the prerendered page, then hydrate it. The example frame
+// (/frame/) is not prerendered: it renders one example on its own.
 import { StrictMode } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { loadPage } from './data';
@@ -11,12 +12,16 @@ import './styles';
 applyPresets(document.documentElement);
 
 const route = routeOf(location.pathname, location.search, location.hash.slice(1));
-const loaded = await loadPage(route.slug);
-hydrateRoot(
-  document.getElementById('root')!,
-  <StrictMode>
-    <RouterProvider initial={route} loaded={loaded}>
-      <App />
-    </RouterProvider>
-  </StrictMode>,
-);
+if (route.slug === 'frame') {
+  (await import('./Frame')).mountFrame();
+} else {
+  const loaded = await loadPage(route.slug);
+  hydrateRoot(
+    document.getElementById('root')!,
+    <StrictMode>
+      <RouterProvider initial={route} loaded={loaded}>
+        <App />
+      </RouterProvider>
+    </StrictMode>,
+  );
+}

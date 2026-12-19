@@ -20,6 +20,9 @@ says how to move. Apps pin a release in `go.mod` and sync with `go tool frontend
 - Every component has a status (`stable`, `beta`, `deprecated`), the release it came in (`since`) and the newest release whose notes name it (`changed`): in the page head, as a badge in the menu, in `components.json` and in the MCP tool `get_component` (Go: `designdocs.Component` gains the fields Status, Replacement, Since and Changed). `NumberField` and `HeadingLevel` are `beta`. New components without an entry in `site/content/component-status.yaml` count as new in the next release.
 - New pages `getting-started/changelog` (built from this file) and `getting-started/contributing`; component pages list the last releases that changed them under "Changes".
 - The page head's "Copy for agents" has a menu: view or link the Markdown, open the page in Claude or ChatGPT, set up the MCP server. Every page links "Edit this page" and "Report a problem".
+- Templates: six whole screens (overview, list, list and detail, form, settings, first start) in the shell, live at phone and desktop width, as `.md` and through the new MCP tool `get_template` (without a name it lists them). The MCP server now has seven tools; the AGENTS.md block names it (`go tool frontend-registry sync` updates the block).
+- Examples have a width switch (Fit, Phone, Tablet, Desktop): the example in a frame of that width.
+- The Agents page sets up the MCP server per client (one-click for Cursor and VS Code); three agent skills (`design-build-page`, `design-check-ui`, `design-upgrade`) are published at `.well-known/agent-skills/index.json` for `npx skills add <site>`.
 
 ## v1.33.0
 

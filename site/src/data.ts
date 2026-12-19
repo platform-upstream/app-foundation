@@ -36,7 +36,7 @@ export const nav = navData as unknown as { nav: { id: string; title: string; pag
 export const meta = metaData as { version: SiteVersion; latestRelease: string; siteUrl: string; components: number; tokens: number; icons: number; rules: number; lint: number };
 
 const pageModules = import.meta.glob<{ default: PageData }>('./generated/pages/*.json');
-const exampleModules = import.meta.glob<{ default: ComponentType }>('../content/examples/**/*.tsx');
+export const exampleModules = import.meta.glob<{ default: ComponentType }>('../content/examples/**/*.tsx');
 
 export interface Loaded {
   page: PageData | null;

@@ -58,6 +58,7 @@ Replace `latest` with the app's pinned version, so the answers match the install
 |---|---|
 | `search_components` | components and pages for a query ("list with amounts", "confirm delete") |
 | `get_component` | one component: props, examples as code, rules, accessibility notes |
+| `get_template` | a whole screen to start from (overview, list, list and detail, form, settings, first start) as TSX, or the list of them |
 | `get_tokens` | tokens by prefix or name with resolved values per mode and brand |
 | `find_icon` | icon names for a meaning ("bill", "upload") |
 | `get_guideline` | a foundations, patterns, content or accessibility page as Markdown |

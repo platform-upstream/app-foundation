@@ -35,6 +35,9 @@ for (const slug of ['', ...slugs]) {
   writeFileSync(file, page(out));
   count++;
 }
+// The example frame: an empty page the client fills with one example (src/Frame.tsx)
+mkdirSync(join(dist, 'frame'), { recursive: true });
+writeFileSync(join(dist, 'frame', 'index.html'), template.replace('<!--head-->', '<title>Example · Design system</title>\n    <meta name="robots" content="noindex" />').replace('<!--app-->', ''));
 const missing = await server.render(`${base}404/`);
 writeFileSync(join(dist, '404.html'), page(missing).replace('<head>', '<head>\n    <meta name="robots" content="noindex" />'));
 
