@@ -3,6 +3,7 @@
 > All settings on one page of groups and rows; every change takes effect and is saved at once, without Save; a destructive action stands alone at the end and asks first.
 
 Source: https://platform-upstream.github.io/app-foundation/patterns/settings/
+
 Settings are the one page where a person changes how the app behaves. It reads like iOS
 settings: groups of rows under section heads, one column at the form width, built from
 `SettingsPage`, `SettingsGroup` and `SettingRow` (Components, Settings).

@@ -3,6 +3,7 @@
 > A list whose entries open a detail; on a phone the detail is pushed in place of the list with Back, from 1024 it stands beside the list in a SplitView and the shown row is selected.
 
 Source: https://platform-upstream.github.io/app-foundation/patterns/list-detail/
+
 Bills, documents, mails, tasks: a list of entries, each with a detail. The same page serves both
 sizes; only the arrangement changes, never the content.
 

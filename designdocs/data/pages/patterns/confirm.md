@@ -3,6 +3,7 @@
 > Act at once and offer undo in the toast where a step can be undone; ask once in a sheet only for what cannot, naming what goes, with a danger button that repeats the verb and the object.
 
 Source: https://platform-upstream.github.io/app-foundation/patterns/confirm/
+
 Most questions before an action are noise: the person learns to confirm without reading. So the
 app acts at once and offers the way back; it asks only when there is none.
 

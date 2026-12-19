@@ -3,6 +3,7 @@
 > Amounts as Amount in de-CH, with a real minus or a plus beside the colour, the currency once where it is the app's own, totals on the amount edge, and input in a NumberField with the currency in the field.
 
 Source: https://platform-upstream.github.io/app-foundation/patterns/money/
+
 Money is read, compared and added up. It is written one way everywhere: `Amount` for display,
 `NumberField` for input, de-CH numbers (Content, Numbers).
 

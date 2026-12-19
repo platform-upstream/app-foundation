@@ -3,6 +3,7 @@
 > Every pattern by the task at hand, what to ask people for and what to help them do, each with the page that shows how.
 
 Source: https://platform-upstream.github.io/app-foundation/patterns/overview/
+
 Patterns combine components for one task. Find the task below; the page shows the pattern with
 live examples and the rules an app must follow.
 

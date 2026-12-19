@@ -3,6 +3,7 @@
 > Dates entered with the phone's picker, periods chosen with a Segment and named by MonthHead, recent times relative and everything else written out in de-CH.
 
 Source: https://platform-upstream.github.io/app-foundation/patterns/dates/
+
 Dates appear as input (a due date, a period of one's own), as the frame of a list (a month, a
 year) and in rows (when something happened or is due). Each has its form.
 

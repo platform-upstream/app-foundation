@@ -3,6 +3,7 @@
 > Check a field when it is left and the form when it is saved; the error stands under its field as a sentence, a failed save reports with a toast and moves to the first error, optional fields say so.
 
 Source: https://platform-upstream.github.io/app-foundation/patterns/validation/
+
 A form checks what it can before it sends, and says what to change in words, at the field. The
 person never searches for the problem and never loses what they typed.
 

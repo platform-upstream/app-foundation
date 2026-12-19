@@ -3,6 +3,7 @@
 > A new person sees the real page, empty, with one sentence and the one action that fills it; no tours, no welcome slides; permissions are asked when a feature needs them.
 
 Source: https://platform-upstream.github.io/app-foundation/patterns/onboarding/
+
 The first start is an empty page, not a separate flow. The person sees where things will go and
 starts with the one action that brings the first entry. What the app can do, it shows when the
 person gets there.

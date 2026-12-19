@@ -3,6 +3,7 @@
 > A Search over the list and chips under it filter in place while the person types, the head counts the hits, nothing found names the query and resets it, and the query survives Back and a reload.
 
 Source: https://platform-upstream.github.io/app-foundation/patterns/search-filter/
+
 Search and filters narrow the list that is already on the page. They start no page transition,
 open no results page and keep everything else where it was.
 
