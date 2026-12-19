@@ -1,4 +1,8 @@
-# Migrating to v1.34.0
+# Migrating to v1.32.0
+
+Three changes released together as v1.32.0: German search terms for the docs, controls review package A, and the new `keyboard` module.
+
+## German search terms
 
 German search terms for the design docs; nothing to do in the apps.
 
@@ -8,7 +12,7 @@ German search terms for the design docs; nothing to do in the apps.
   "betrag eingeben" (NumberField) or "datum wählen" (Field), and when no component matches every
   word of a query it returns those matching some. Go: `designdocs.Component.Keywords`.
 
-# Migrating to v1.33.0
+## Controls review package A
 
 "Paket A" of the controls review (2026-12-19): the fixes that do not wait for a library choice.
 Registry modules `design` and `toast`: after the pin bump `go tool frontend-registry sync`. No Go
@@ -76,7 +80,7 @@ App side (no module change needed, only when you use them): forms whose options 
 (struck through when checked, it is a task) use `Row select` or `toggle`; an app with
 `<input type="number">` of its own moves to `NumberField` or reads with `parseNumber`.
 
-# Migrating to v1.32.0
+## Keyboard module
 
 - New registry module `keyboard` (soft keyboard, no React), required by `pwa-shell` and `sheet`:
   `go tool frontend-registry sync` adds `src/foundation/keyboard.ts`; `check` reports it missing
