@@ -79,8 +79,8 @@ export async function loadPage(slug: string): Promise<Loaded> {
     const m = exampleModules[`../content/examples/${id}.tsx`];
     if (m) out.examples[id] = (await m()).default;
   }));
-  if (page.widgets.some((w) => TOKEN_WIDGETS.has(w))) out.tokens = await loadTokens();
-  if (page.widgets.includes('icons')) out.icons = await loadIcons();
+  if (page.widgets.some((w) => TOKEN_WIDGETS.has(w) || w.startsWith('v-'))) out.tokens = await loadTokens();
+  if (page.widgets.some((w) => w === 'icons' || w.startsWith('v-icon'))) out.icons = await loadIcons();
   return out;
 }
 

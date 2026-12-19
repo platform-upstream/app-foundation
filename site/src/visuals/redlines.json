@@ -1,0 +1,207 @@
+{
+ "row": {
+  "label": "List row",
+  "take": "A row is 16 from the box edge on both sides, its text column starts after a 44 lead column plus 12, and it is at least one touch target high. Rows of every list line up because these are the same tokens.",
+  "specs": [
+   {
+    "kind": "dist",
+    "a": ".ds-row@0",
+    "ae": "left",
+    "b": ".ds-row__lead@0",
+    "be": "left",
+    "token": "--ds-lead-inset",
+    "what": "box edge to the lead",
+    "at": 0.5
+   },
+   {
+    "kind": "dist",
+    "a": ".ds-row__lead@0",
+    "ae": "right",
+    "b": ".ds-row__body@0",
+    "be": "left",
+    "token": "--ds-row-gap",
+    "what": "lead column to the text",
+    "at": 1,
+    "dy": 14
+   },
+   {
+    "kind": "dist",
+    "a": ".ds-row__end@0",
+    "ae": "right",
+    "b": ".ds-row@0",
+    "be": "right",
+    "token": "--ds-row-pad",
+    "what": "value to the box edge",
+    "at": 1,
+    "dy": 14
+   },
+   {
+    "kind": "dist",
+    "a": ".ds-row@1",
+    "ae": "top",
+    "b": ".ds-row__body@1",
+    "be": "top",
+    "token": "--ds-lead-block",
+    "what": "row edge to the first line",
+    "at": 0.55
+   },
+   {
+    "kind": "size",
+    "el": ".ds-row__lead@1",
+    "axis": "x",
+    "token": "--ds-row-lead",
+    "what": "the lead column, as wide as a target"
+   },
+   {
+    "kind": "size",
+    "el": ".ds-row@2",
+    "axis": "y",
+    "token": "--ds-row-height",
+    "what": "a row at least (two lines grow it)"
+   }
+  ]
+ },
+ "section": {
+  "label": "Sections",
+  "take": "Nearness says what belongs together: 8 from a head to its own box, 24 from a box to the next head. A phone keeps 20 from the screen edge.",
+  "specs": [
+   {
+    "kind": "dist",
+    "a": ".ds-section@0 h2~content",
+    "ae": "bottom",
+    "b": ".ds-group@0",
+    "be": "top",
+    "token": "--ds-section-to-group",
+    "what": "a head to its own box (near)",
+    "at": 0.2
+   },
+   {
+    "kind": "dist",
+    "a": ".ds-group@0",
+    "ae": "bottom",
+    "b": ".ds-section@1",
+    "be": "top",
+    "token": "--ds-group-gap",
+    "what": "a box to the next head (far)",
+    "at": 0.2
+   },
+   {
+    "kind": "size",
+    "el": ".ds-section@1",
+    "axis": "y",
+    "token": "--ds-section-head",
+    "what": "a head is as high as its compact action"
+   },
+   {
+    "kind": "dist",
+    "a": ".docs-vred__page",
+    "ae": "left",
+    "b": ".ds-group@1",
+    "be": "left",
+    "token": "--ds-page-margin",
+    "what": "screen edge to the content on a phone",
+    "at": 0.5
+   }
+  ]
+ },
+ "field": {
+  "label": "Field",
+  "take": "A label sits 6 over its field, the field is 44 high (a touch target), the next field follows 16 below and an end button keeps 8 to the field.",
+  "specs": [
+   {
+    "kind": "dist",
+    "a": ".ds-field__label@0",
+    "ae": "bottom",
+    "b": ".ds-field__control@0",
+    "be": "top",
+    "token": "--ds-space-6",
+    "what": "label to its field",
+    "at": 0.8
+   },
+   {
+    "kind": "size",
+    "el": ".ds-field__control@0",
+    "axis": "y",
+    "token": "--ds-field-height",
+    "what": "a field, one target high"
+   },
+   {
+    "kind": "dist",
+    "a": ".ds-field@0",
+    "ae": "bottom",
+    "b": ".ds-field@1",
+    "be": "top",
+    "token": "--ds-space-16",
+    "what": "field to the next field",
+    "at": 0.8
+   },
+   {
+    "kind": "dist",
+    "a": ".ds-field@1 input",
+    "ae": "right",
+    "b": ".ds-field@1 .ds-btn",
+    "be": "left",
+    "token": "--ds-action-gap",
+    "what": "field to its end button",
+    "at": 0.5
+   }
+  ]
+ },
+ "head": {
+  "label": "Page header",
+  "take": "The large title starts on the page margin, and each head button keeps a full 44 target although its circle is 36, so two buttons side by side need no gap.",
+  "specs": [
+   {
+    "kind": "dist",
+    "a": ".ds-largetitle",
+    "ae": "left",
+    "b": ".ds-largetitle h1",
+    "be": "left",
+    "token": "--ds-page-margin",
+    "what": "screen edge to the title (a phone's page margin)",
+    "at": 0,
+    "dy": -14
+   },
+   {
+    "kind": "box",
+    "el": ".ds-headbtn@0",
+    "token": "--ds-target",
+    "what": "a head button: a 44 target round a 36 circle"
+   },
+   {
+    "kind": "dist",
+    "a": ".ds-headbtn@0",
+    "ae": "right",
+    "b": ".ds-headbtn@1",
+    "be": "left",
+    "token": "--ds-space-0",
+    "what": "head buttons touch: their targets meet",
+    "at": 0.5
+   }
+  ]
+ },
+ "targets": {
+  "label": "Targets",
+  "take": "What you tap is never smaller than 44 × 44 on touch (Apple HIG 44 pt, WCAG 2.5.8 asks 24). The visible shape may be smaller; the target is not. With a mouse, controls tighten to 36.",
+  "specs": [
+   {
+    "kind": "box",
+    "el": ".ds-iconbtn@0",
+    "token": "--ds-target",
+    "what": "icon button: 44 square, the glyph 18"
+   },
+   {
+    "kind": "box",
+    "el": ".ds-chip@0",
+    "token": "--ds-target",
+    "what": "a chip: the pill is smaller, its target 44 high"
+   },
+   {
+    "kind": "box",
+    "el": ".ds-btn--switch@0",
+    "token": "--ds-target",
+    "what": "a switch: the whole line is the target"
+   }
+  ]
+ }
+}

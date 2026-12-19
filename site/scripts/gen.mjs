@@ -23,6 +23,7 @@ import { installFoundation } from './lib/foundation.mjs';
 import { extractProps } from './lib/props.mjs';
 import { readTokens, buildIndex, buildDtcg, BRANDS } from './lib/tokens.mjs';
 import { readIcons } from './lib/icons.mjs';
+import { buildVisuals } from './lib/visuals.mjs';
 import { parseFrontMatter, loadPages, loadExamples, screensOf, rulesOf, pairsOf, examplesOf, widgetsOf, SECTIONS, COMPONENT_GROUPS } from './lib/content.mjs';
 import { widgetMarkdown } from './lib/widgets.mjs';
 import { agentsSnippet, llmsTxt } from './lib/agents.mjs';
@@ -66,6 +67,8 @@ for (const c of Object.values(props)) for (const p of c.props) if (!p.descriptio
 const tokenRows = readTokens(readFileSync(join(design, 'tokens.css'), 'utf8'), readFileSync(join(repo, 'examples/design-lab/src/brand.css'), 'utf8'));
 const tokens = buildIndex(tokenRows);
 const dtcg = buildDtcg(tokenRows, tokens.index);
+/** The measured facts behind the foundation charts (lib/visuals.mjs). */
+const visuals = buildVisuals(tokens.index, tokenRows, BRANDS);
 const icons = readIcons(readFileSync(join(design, 'icons.ts'), 'utf8'), join(content, 'icon-keywords.yaml'));
 const pages = loadPages(content);
 const examples = loadExamples(content);
@@ -375,7 +378,7 @@ function pageMarkdown(p) {
     if (!e) return '';
     return `**Screen: ${e.title}.**${e.description ? ` ${e.description}` : ''} Live at phone width: ${SITE_URL}/frame/?ex=${id}\n\n\`\`\`tsx\n${e.code}\`\`\``;
   });
-  md = md.replace(/<!-- widget: ([\w-]+)(?: ([^>]*?))? -->/g, (_, id, arg) => widgetMarkdown(id, arg ?? null, { tokens, icons, props }));
+  md = md.replace(/<!-- widget: ([\w-]+)(?: ([^>]*?))? -->/g, (_, id, arg) => widgetMarkdown(id, arg ?? null, { tokens, icons, props, visuals }));
   const head = [`# ${p.data.title}`, '', `> ${p.data.summary}`, ''];
   head.push(`Source: ${SITE_URL}/${p.slug}/`, '');
   const st = pageStatus(p);
@@ -529,7 +532,7 @@ for (const p of sitePages) {
   writeFileSync(join(gen, 'pages', `${p.slug.replace(/\//g, '__')}.json`), scrub(JSON.stringify({ ...p, exampleData: ex, props: pp, widgets, ...neighbours })));
 }
 writeJson('nav.json', { nav, sections: SECTIONS, groups: COMPONENT_GROUPS, pages: sitePages.map((p) => ({ slug: p.slug, title: p.title, summary: p.summary, section: p.section, group: p.group, components: p.components })) });
-writeJson('tokens.json', { ...tokens, brands: BRANDS });
+writeJson('tokens.json', { ...tokens, brands: BRANDS, visuals });
 writeJson('icons.json', icons);
 writeJson('mcp.json', mcpData());
 writeJson('search.json', { entries: search, synonyms });

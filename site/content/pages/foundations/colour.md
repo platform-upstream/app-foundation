@@ -13,6 +13,58 @@ counts and links; surfaces and ink stay neutral.
 Every colour is a semantic token, `light-dark(light, dark)`, so one value covers both modes. App
 code reads `var(--ds-color-*)` only; raw colours live in the brand file.
 
+## How the palette is built
+
+The palette is measured in OKLCH, a colour space where equal steps in lightness (L) look equal
+and a mix keeps its hue. Three decisions follow from it:
+
+- **Neutrals are one lightness ladder.** Page, box, fill, lines and the three inks are greys at
+  set lightness, each step a visible jump from the one before. Words stand only past the line
+  where a grey reaches 4.5:1 on the page; icons and field borders past 3:1.
+- **A brand is one hue.** Its keys (`core`, `text`, `indicator`, `soft`) sit on one hue at
+  different lightness. What a brand leaves out, the module mixes with `color-mix(in oklab, …)`:
+  the soft tone is 13 % of the core in white, the chosen row 70 % of the soft tone in the box.
+- **Every pair is checked.** The generator resolves each token per brand and mode and measures
+  the WCAG ratio of every text colour on every ground; the kit and the device matrix check the
+  same numbers in a browser.
+
+<!-- widget: v-colour-ladder -->
+
+## Brand keys and what follows from them
+
+<!-- widget: v-brand-derivation -->
+
+<!-- widget: v-brand-plane -->
+
+## Light and dark, per brand
+
+<!-- widget: v-brand-sheets -->
+
+## Why these contrast thresholds
+
+- **4.5:1 for words** (WCAG 1.4.3, AA): the ratio a reader with 20/40 vision needs, the acuity
+  of an average 80-year-old. Every text colour, the second line and status text included.
+- **7:1** (AAA) is what body text reaches here (ink on the box: 18:1 light, 15:1 dark); it is
+  not required for secondary text.
+- **3:1 for marks** (WCAG 1.4.11): icons, a field's border, the indicator, a chart series. The
+  subtle ink lives here, so it never carries words.
+- **Box over page: 3.5 L\* light, 6 L\* dark.** Under that a white box melts into the tint
+  without its line. Dark mode takes the larger step: a dark box has no shadow, only its lightness
+  lifts it off the page.
+
+<!-- widget: v-contrast-scale -->
+
+<!-- widget: v-contrast-matrix -->
+
+## Colour vision and money
+
+About one man in twelve sees red and green poorly. The data colours are picked to stay apart for
+most of them, but money must read without colour too: a plus or a minus, a word, a legend.
+
+<!-- widget: v-colour-vision -->
+
+<!-- widget: v-money-colours -->
+
 ## Surfaces
 
 <!-- widget: colour-roles --ds-color-bg -->

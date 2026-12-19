@@ -1,0 +1,231 @@
+// Foundations › Spacing: the scale and its use, and redlines measured on real components. A
+// redline scene renders the module's own components, measures them in the browser after the
+// first paint (so it shows what this device and pointer get) and draws the distances over them;
+// the legend under it names each token with its value from tokens.css.
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Amount, Button, Chip, Field, Group, IconButton, IconChip, Row, SectionHead, SwitchButton, TextAction } from '@ds/Design';
+import { HeadButton, LargeTitle } from '@ds/DesignShell';
+import type { TokenData, TokenEntry } from '../data';
+import redlines from './redlines.json';
+import { Fig, TokenName, pxOf, tokenOf, useSituation } from './shared';
+
+type Edge = 'top' | 'bottom' | 'left' | 'right';
+export type Spec =
+  | { kind: 'dist'; a: string; ae: Edge; b: string; be: Edge; token: string; what: string; at?: number; dx?: number; dy?: number }
+  | { kind: 'size'; el: string; axis: 'x' | 'y'; token: string; what: string; at?: number }
+  | { kind: 'box'; el: string; token: string; what: string };
+interface Drawn { i: number; x: number; y: number; w: number; h: number; value: number; kind: Spec['kind']; axis: 'x' | 'y'; px: number; py: number }
+
+/** `sel` or `sel@n` (the n-th match). */
+function pick(root: Element, sel: string): Element | null {
+  try {
+    const m = /^([^@]*)@(\d+)(?: (.*))?$/.exec(sel);
+    if (!m) return root.querySelector(sel);
+    const hit = root.querySelectorAll(m[1]!)[+m[2]!] ?? null;
+    return hit && m[3] ? hit.querySelector(m[3]) : hit;
+  } catch { return null; }
+}
+
+function measure(canvas: HTMLElement, specs: Spec[]): Drawn[] {
+  const base = canvas.getBoundingClientRect();
+  // `sel~content`: the element's content box (its padding left out), as a heading's text line
+  const rect = (spec: string) => {
+    const [sel, box] = spec.split('~');
+    const e = pick(canvas, sel!);
+    if (!e) return null;
+    const r = e.getBoundingClientRect();
+    const cs = getComputedStyle(e);
+    const p = box === 'content' ? { t: parseFloat(cs.paddingTop), b: parseFloat(cs.paddingBottom), l: parseFloat(cs.paddingLeft), r: parseFloat(cs.paddingRight) } : { t: 0, b: 0, l: 0, r: 0 };
+    return { left: r.left - base.left + p.l, right: r.right - base.left - p.r, top: r.top - base.top + p.t, bottom: r.bottom - base.top - p.b };
+  };
+  const out: Drawn[] = [];
+  specs.forEach((s, i) => {
+    const at = 'at' in s && s.at != null ? s.at : 0.5;
+    if (s.kind === 'dist') {
+      const a = rect(s.a), b = rect(s.b);
+      if (!a || !b) return;
+      const ea = a[s.ae], eb = b[s.be];
+      if (s.ae === 'left' || s.ae === 'right') {
+        const top = Math.max(a.top, b.top), bottom = Math.min(a.bottom, b.bottom);
+        const [y0, y1] = bottom > top ? [top, bottom] : [b.top, b.bottom];
+        const x = Math.min(ea, eb), w = Math.abs(eb - ea);
+        out.push({ i, x, y: y0, w, h: y1 - y0, value: w, kind: s.kind, axis: 'x', px: x + w / 2 + (s.dx ?? 0), py: y0 + (y1 - y0) * at + (s.dy ?? 0) });
+      } else {
+        const left = Math.max(a.left, b.left), right = Math.min(a.right, b.right);
+        const [x0, x1] = right > left ? [left, right] : [b.left, b.right];
+        const y = Math.min(ea, eb), h = Math.abs(eb - ea);
+        out.push({ i, x: x0, y, w: x1 - x0, h, value: h, kind: s.kind, axis: 'y', px: x0 + (x1 - x0) * at + (s.dx ?? 0), py: y + h / 2 + (s.dy ?? 0) });
+      }
+    } else if (s.kind === 'size') {
+      const r = rect(s.el);
+      if (!r) return;
+      if (s.axis === 'y') out.push({ i, x: r.left - 14, y: r.top, w: 0, h: r.bottom - r.top, value: r.bottom - r.top, kind: s.kind, axis: 'y', px: r.left - 14, py: r.top + (r.bottom - r.top) * at });
+      else out.push({ i, x: r.left, y: r.top - 14, w: r.right - r.left, h: 0, value: r.right - r.left, kind: s.kind, axis: 'x', px: r.left + (r.right - r.left) * at, py: r.top - 14 });
+    } else {
+      const r = rect(s.el);
+      if (!r) return;
+      out.push({ i, x: r.left, y: r.top, w: r.right - r.left, h: r.bottom - r.top, value: r.bottom - r.top, kind: s.kind, axis: 'y', px: r.left + (r.right - r.left) / 2, py: r.bottom + 12 });
+    }
+  });
+  return out;
+}
+
+const fmt = (n: number) => (Math.abs(n - Math.round(n)) < 0.05 ? String(Math.round(n)) : n.toFixed(1));
+
+/** A token's value here and, where a mouse changes it, there. */
+function tokenValue(t: TokenEntry | undefined) {
+  if (!t) return { touch: null as number | null, mouse: null as number | null };
+  const touch = pxOf(t.light);
+  const fine = t.presets?.['media:pointer-fine'];
+  return { touch, mouse: fine != null ? pxOf(fine) : null };
+}
+
+export function Redline({ data, specs, children, label, wide }: { data: TokenData; specs: Spec[]; children: ReactNode; label: string; wide?: boolean }) {
+  const canvas = useRef<HTMLDivElement>(null);
+  const [drawn, setDrawn] = useState<Drawn[]>([]);
+  const { brand, theme } = useSituation();
+  useLayoutEffect(() => {
+    const el = canvas.current;
+    if (!el) return;
+    let frame = 0;
+    const run = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => setDrawn(measure(el, specs))); };
+    run();
+    const ro = new ResizeObserver(run);
+    ro.observe(el);
+    void document.fonts?.ready.then(run);
+    return () => { ro.disconnect(); cancelAnimationFrame(frame); };
+  }, [specs, brand, theme]);
+  return (
+    <div className="docs-vred" data-wide={wide ? '' : undefined}>
+      <div className="docs-vred__canvas" ref={canvas}>
+        <div className="docs-vred__stage" inert>{children}</div>
+        <div className="docs-vred__ov" aria-hidden="true">
+          {drawn.map((d) => (
+            d.kind === 'box'
+              ? <span key={d.i} className="docs-vred__box" style={{ left: d.x, top: d.y, width: d.w, height: d.h }} />
+              : d.kind === 'size'
+              ? <span key={d.i} className="docs-vred__size" data-axis={d.axis} style={{ left: d.x, top: d.y, width: d.w, height: d.h }} />
+              : <span key={d.i} className="docs-vred__band" data-axis={d.axis} style={{ left: d.x, top: d.y, width: d.w, height: d.h }} />
+          ))}
+          {drawn.map((d) => <span key={`p${d.i}`} className="docs-vred__pill" data-kind={d.kind} style={{ left: d.px, top: d.py }}>{d.kind === 'box' ? `${Math.round(d.w)}×${Math.round(d.h)}` : fmt(d.value)}</span>)}
+        </div>
+      </div>
+      <ul className="docs-vred__legend" aria-label={`${label}: measures`}>
+        {specs.map((s, i) => {
+          const t = tokenOf(data, s.token);
+          const v = tokenValue(t);
+          const m = drawn.find((d) => d.i === i);
+          return (
+            <li key={i}>
+              <span className="docs-vred__key" data-kind={s.kind}>{m ? (s.kind === 'box' ? `${Math.round(m.w)}×${Math.round(m.h)}` : fmt(m.value)) : v.touch ?? '–'}</span>
+              <span className="docs-vred__what">{s.what}</span>
+              <span className="docs-vred__tok"><TokenName name={s.token} />{v.touch != null && <span className="docs-muted"> {v.touch}{v.mouse != null && v.mouse !== v.touch ? ` · mouse ${v.mouse}` : ''}</span>}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ the scenes
+
+
+function RowScene() {
+  return (
+    <Group label="Buchungen">
+      <Row lead={<IconChip icon="wallet" color="accent" />} title="Lohn" subtitle="Acme AG" value={<Amount value={6200} tone="positive" signed />} />
+      <Row lead={<IconChip icon="house" color={1} />} title="Miete" subtitle="Anna Muster" value={<Amount value={-2100} />} />
+      <Row lead={<IconChip icon="zap" color={3} />} title="Strom" value={<Amount value={-142.3} />} />
+    </Group>
+  );
+}
+
+
+function SectionScene() {
+  return (
+    <div className="docs-vred__page">
+      <SectionHead title="Bald fällig" count={2} action={<TextAction>Alle</TextAction>} />
+      <Group label="Bald fällig">
+        <Row lead={<IconChip icon="zap" color={3} />} title="Stromrechnung" subtitle="31. Dez." value={<Amount value={-142.3} />} />
+        <Row lead={<IconChip icon="tv" color={6} />} title="Internet" subtitle="12. Jan." value={<Amount value={-59.9} />} />
+      </Group>
+      <SectionHead title="Konten" action={<TextAction>Alle</TextAction>} />
+      <Group label="Konten">
+        <Row lead={<IconChip icon="landmark" color={5} />} title="Privatkonto" value={<Amount value={8420.75} />} />
+      </Group>
+    </div>
+  );
+}
+
+
+function FieldScene() {
+  return (
+    <div>
+      <Field label="Betreff" defaultValue="Stromrechnung Dezember" />
+      <Field label="Gutschein" placeholder="Code" action={<Button size="compact">Prüfen</Button>} />
+    </div>
+  );
+}
+
+
+function HeadScene() {
+  return (
+    <LargeTitle title="Eingang" count={12}
+      actions={<><HeadButton label="Suchen" icon="search" /><HeadButton label="Hinzufügen" icon="plus" /></>} />
+  );
+}
+
+
+function TargetScene() {
+  return (
+    <div className="docs-vred__targets">
+      <IconButton icon="pencil" label="Bearbeiten" />
+      <Chip selected>Monat</Chip>
+      <SwitchButton checked onChange={() => undefined}>Erinnern</SwitchButton>
+    </div>
+  );
+}
+
+
+const NODES: Record<string, () => ReactNode> = { row: RowScene, section: SectionScene, field: FieldScene, head: HeadScene, targets: TargetScene };
+/** The measures of each scene (src/visuals/redlines.json, also read by the Markdown twins). */
+const SCENES = redlines as unknown as Record<string, { specs: Spec[]; label: string; take: string; wide?: boolean }>;
+
+export function RedlineScene({ data, scene }: { data: TokenData; scene: string }) {
+  const s = SCENES[scene];
+  if (!s) return <p className="docs-muted">No scene {scene}.</p>;
+  const Node = NODES[scene]!;
+  return <Fig take={s.take}><Redline data={data} specs={s.specs} label={s.label} wide={s.wide}><Node /></Redline></Fig>;
+}
+
+// ------------------------------------------------------------------ the scale
+
+const STEPS = [0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48];
+
+export function SpaceScale({ data }: { data: TokenData }) {
+  // Who reads each step: tokens whose value is var(--ds-space-N)
+  const users = (n: number) => data.index.filter((t) => t.level >= 2 && !t.name.startsWith('--ds-space-') && new RegExp(`var\\(--ds-space-${n}\\)(?![\\d_])`).test(t.raw)).map((t) => t.name);
+  return (
+    <Fig take="A 4 px grid with two half steps (2 and 6) for icon-to-text gaps. Up to 24 the steps grow by 4, then by 8: each step is a visible change (at least 1.2 times the one before), and the named roles sit on it.">
+      <ol className="docs-vspace">
+        {STEPS.map((n, i) => {
+          const prev = STEPS[i - 1];
+          const ratio = prev ? n / prev : null;
+          const list = users(n);
+          return (
+            <li key={n} data-half={n === 2 || n === 6 ? '' : undefined}>
+              <span className="docs-vspace__n">{n}</span>
+              <span className="docs-vspace__sq-wrap"><span className="docs-vspace__sq" style={{ inlineSize: n, blockSize: n }} /></span>
+              <span className="docs-vspace__ratio">{ratio ? `×${ratio.toFixed(2).replace(/\.?0+$/, '')}` : ''}</span>
+              <span className="docs-vspace__users">
+                {list.slice(0, 4).map((u) => <code key={u}>{u.replace('--ds-', '')}</code>)}
+                {list.length > 4 && <span className="docs-muted">+{list.length - 4}</span>}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </Fig>
+  );
+}

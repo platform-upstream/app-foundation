@@ -11,3 +11,4 @@ import './foundation/design.css';
 import './fonts.css';
 import '../../examples/design-lab/src/brand.css';
 import './site.css';
+import './visuals.css';

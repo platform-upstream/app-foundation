@@ -2,6 +2,7 @@
 // the .md twin gets the same facts as a table. The site renders the same ids as React widgets
 // (src/widgets.tsx); both read the generated token, icon and props data.
 import { mcpMarkdown } from './mcp-clients.mjs';
+import { visualMarkdown } from './visuals-md.mjs';
 
 const esc = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
 const value = (t, k) => {
@@ -88,6 +89,7 @@ WIDGETS['mcp-setup'] = () => mcpMarkdown();
 WIDGETS['brand-builder'] = () => 'An interactive brand builder on the site: type the brand keys as hex, see the contrast checks above (4.5:1 for text and on-core, 3:1 for the indicator, the box 3.5 L* over the page), watch the Overview template take the brand, and export src/brand.css.';
 
 export function widgetMarkdown(id, arg, data) {
+  if (id.startsWith('v-')) return visualMarkdown(id, arg, data);
   const w = WIDGETS[id];
   if (!w) throw new Error(`widget ${id} has no Markdown form (scripts/lib/widgets.mjs)`);
   return w(arg, data);

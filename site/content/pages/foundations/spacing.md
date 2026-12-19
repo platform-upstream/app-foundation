@@ -10,6 +10,39 @@ work). Sizes of things (an icon, a tile, a chart) read the length scale `--ds-si
 every whole px from 0 to 64 and every 4 px up to 128. A value that is not on a scale is a sign
 to take the next step, not a `calc()`.
 
+## How the scale is built
+
+- **Base unit 4.** Every space is a multiple of 4 px, so two components that each follow the grid
+  line up with each other. On a 2× or 3× screen 4 px is a whole number of device pixels.
+- **Steps that can be told apart.** Up to 24 the steps grow by 4, from there by 8; each step is at
+  least 1.2 times the one before, about the smallest change the eye reads as "more space" without
+  a ruler. Two half steps, 2 and 6, only space an icon from its text.
+- **Few roles, many components.** Components read named roles (`--ds-row-pad`,
+  `--ds-group-gap`), the roles read the steps. Change a role and every list moves together.
+- **The 44 target.** Apple's 44 pt is the smallest touch target here (`--ds-target`); row
+  heights, fields and buttons start from it, and a mouse tightens controls to 36.
+
+<!-- widget: v-space-scale -->
+
+## Measured on real components
+
+Each picture below is the module's own component, measured in your browser; pink is space,
+blue a size. On a device with a mouse some sizes are smaller (the legend says which).
+
+<!-- widget: v-redline row -->
+
+<!-- widget: v-redline section -->
+
+<!-- widget: v-redline field -->
+
+<!-- widget: v-redline head -->
+
+## Touch targets
+
+<!-- widget: v-redline targets -->
+
+## Every step
+
 <!-- widget: spacing-scale -->
 
 ## Spacing the module already gives

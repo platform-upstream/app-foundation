@@ -26,7 +26,7 @@ export function parseColor(input) {
 const toLinear = (c) => { const v = c / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
 const fromLinear = (v) => { const c = v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055; return Math.max(0, Math.min(255, c * 255)); };
 
-function toOklab({ r, g, b }) {
+export function toOklab({ r, g, b }) {
   const lr = toLinear(r), lg = toLinear(g), lb = toLinear(b);
   const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
   const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
@@ -86,4 +86,33 @@ export function contrast(fg, bg) {
 export function toHex({ r, g, b, a }) {
   const h = (v) => Math.round(v).toString(16).padStart(2, '0');
   return `#${h(r)}${h(g)}${h(b)}${a < 1 ? h(a * 255) : ''}`;
+}
+
+/** OKLCH of a colour (L 0–1, C, H in degrees; H is 0 for a grey). */
+export function oklch(c) {
+  const [L, A, B] = toOklab(c);
+  const C = Math.hypot(A, B);
+  const H = C < 0.002 ? 0 : (Math.atan2(B, A) * 180 / Math.PI + 360) % 360;
+  return { l: L, c: C, h: H };
+}
+
+/** Distance of two colours in OKLab, × 100 (about 2 is the smallest step an eye sees side by side). */
+export function deltaE(c1, c2) {
+  const a = toOklab(c1), b = toOklab(c2);
+  return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) * 100;
+}
+
+// Colour vision deficiency (Machado, Oliveira and Fernandes 2009, severity 1), on linear RGB; the
+// achromatic view keeps only the luminance. The same matrices drive the site's SVG filters.
+export const CVD = {
+  protan: [0.152286, 1.052583, -0.204868, 0.114503, 0.786281, 0.099216, -0.003882, -0.048116, 1.051998],
+  deutan: [0.367322, 0.860646, -0.227968, 0.280085, 0.672501, 0.047413, -0.01182, 0.04294, 0.968881],
+  tritan: [1.255528, -0.076749, -0.178779, -0.078411, 0.930809, 0.147602, 0.004733, 0.691367, 0.3039],
+  achroma: [0.2126, 0.7152, 0.0722, 0.2126, 0.7152, 0.0722, 0.2126, 0.7152, 0.0722],
+};
+export function simulate(c, kind) {
+  const m = CVD[kind];
+  const lin = [toLinear(c.r), toLinear(c.g), toLinear(c.b)];
+  const out = [0, 1, 2].map((i) => Math.max(0, Math.min(1, m[i * 3] * lin[0] + m[i * 3 + 1] * lin[1] + m[i * 3 + 2] * lin[2])));
+  return { r: fromLinear(out[0]), g: fromLinear(out[1]), b: fromLinear(out[2]), a: c.a };
 }

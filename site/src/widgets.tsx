@@ -10,6 +10,7 @@ import { copyText } from './copy';
 import { breakable } from './Inline';
 import { McpSetup } from './McpSetup';
 import { BrandBuilder } from './BrandBuilder';
+import { VisualWidget } from './visuals';
 
 /** The brand and theme on <html> (finance/light while prerendering). */
 function useSituation() {
@@ -389,6 +390,8 @@ function Icons() {
 export function Widget({ id, arg }: { id: string; arg: string | null }) {
   const { loaded } = useRouter();
   const data = loaded.tokens;
+  // The foundation visuals (src/visuals): charts and redlines from the measured tokens
+  if (id.startsWith('v-')) return <VisualWidget id={id} arg={arg} />;
   if (id === 'icons') return <Icons />;
   if (id === 'mcp-setup') return <McpSetup />;
   if (id === 'shape-preview') return <ShapePreview />;
