@@ -74,12 +74,22 @@ Common mistakes: a second filled button in a region; a full-width button on a de
 
 ## Patterns
 
+- [Overview](https://platform-upstream.github.io/app-foundation/patterns/overview.md): Every pattern by the task at hand, what to ask people for and what to help them do, each with the page that shows how
 - [Forms](https://platform-upstream.github.io/app-foundation/patterns/forms.md): Labels on top, help and errors at the field, one control height, amounts in a NumberField, dates with the native picker, save in the page head on a desktop and…
 - [Lists](https://platform-upstream.github.io/app-foundation/patterns/lists.md): Section heads with their box of rows, one text edge and one amount edge, tasks and options as rows, and lists that keep their place while people act on them
 - [Sheets](https://platform-upstream.github.io/app-foundation/patterns/sheets.md): Short tasks and choices open in a sheet over the page
 - [Empty states](https://platform-upstream.github.io/app-foundation/patterns/empty-states.md): An empty place says what will appear there and offers the one action that fills it
 - [Loading](https://platform-upstream.github.io/app-foundation/patterns/loading.md): Every wait is visible with a busy button, skeletons at the final size, the old content kept until the new one is there, status text for long jobs, no layout sh…
 - [Navigation](https://platform-upstream.github.io/app-foundation/patterns/navigation.md): A docked tab bar of up to four or five destinations plus More on phones, a sidebar from 900, a page head with title and actions, and Back that restores the pla…
+- [Validation](https://platform-upstream.github.io/app-foundation/patterns/validation.md): Check a field when it is left and the form when it is saved
+- [Errors](https://platform-upstream.github.io/app-foundation/patterns/errors.md): When something fails outside a form, say what in a sentence and offer the way out in place
+- [List and detail](https://platform-upstream.github.io/app-foundation/patterns/list-detail.md): A list whose entries open a detail
+- [Settings page](https://platform-upstream.github.io/app-foundation/patterns/settings.md): All settings on one page of groups and rows
+- [First start](https://platform-upstream.github.io/app-foundation/patterns/onboarding.md): A new person sees the real page, empty, with one sentence and the one action that fills it
+- [Confirming](https://platform-upstream.github.io/app-foundation/patterns/confirm.md): Act at once and offer undo in the toast where a step can be undone
+- [Search and filter](https://platform-upstream.github.io/app-foundation/patterns/search-filter.md): A Search over the list and chips under it filter in place while the person types, the head counts the hits, nothing found names the query and resets it, and th…
+- [Money](https://platform-upstream.github.io/app-foundation/patterns/money.md): Amounts as Amount in de-CH, with a real minus or a plus beside the colour, the currency once where it is the app's own, totals on the amount edge, and input in…
+- [Dates and periods](https://platform-upstream.github.io/app-foundation/patterns/dates.md): Dates entered with the phone's picker, periods chosen with a Segment and named by MonthHead, recent times relative and everything else written out in de-CH
 
 ## Content
 

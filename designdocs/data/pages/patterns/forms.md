@@ -158,4 +158,5 @@ export default function Example() {
 - [Stepper](https://platform-upstream.github.io/app-foundation/components/stepper.md)
 - [Button](https://platform-upstream.github.io/app-foundation/components/button.md)
 - [Sheets](https://platform-upstream.github.io/app-foundation/patterns/sheets.md)
+- [Validation](https://platform-upstream.github.io/app-foundation/patterns/validation.md)
 - [Numbers](https://platform-upstream.github.io/app-foundation/content/numbers.md)

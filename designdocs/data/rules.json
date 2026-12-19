@@ -646,6 +646,76 @@
       "url": "https://platform-upstream.github.io/app-foundation/getting-started/apps/#rule-apps.edit-foundation"
     },
     {
+      "id": "confirm.undo-first",
+      "level": "MUST",
+      "text": "Run a reversible action at once and offer undo in its toast, naming the object; no question before it.",
+      "page": "patterns/confirm",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/confirm/#rule-confirm.undo-first"
+    },
+    {
+      "id": "confirm.irreversible-sheet",
+      "level": "MUST",
+      "text": "Ask once in a `Sheet` before an irreversible action: the title names the object, one sentence says what goes with it.",
+      "page": "patterns/confirm",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/confirm/#rule-confirm.irreversible-sheet"
+    },
+    {
+      "id": "confirm.danger-words",
+      "level": "MUST",
+      "text": "Label the confirming button `danger` with the verb and the object (\"Projekt löschen\"), never \"OK\" or \"Ja\".",
+      "page": "patterns/confirm",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/confirm/#rule-confirm.danger-words"
+    },
+    {
+      "id": "confirm.quiet-trigger",
+      "level": "SHOULD",
+      "text": "Open a destructive action from a `danger-quiet` button, never from the region's primary.",
+      "page": "patterns/confirm",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/confirm/#rule-confirm.quiet-trigger"
+    },
+    {
+      "id": "confirm.no-double",
+      "level": "NEVER",
+      "text": "No second confirmation, typed name or \"I understand\" checkbox.",
+      "page": "patterns/confirm",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/confirm/#rule-confirm.no-double"
+    },
+    {
+      "id": "dates.native-picker",
+      "level": "MUST",
+      "text": "Take a date with `<Field type=\"date\">` (value `YYYY-MM-DD`) and a range with two of them in a `FieldRow`; no typed dates, no own calendar.",
+      "page": "patterns/dates",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/dates/#rule-dates.native-picker"
+    },
+    {
+      "id": "dates.de-ch",
+      "level": "MUST",
+      "text": "Write dates in de-CH words (\"4. Jan. 2027\", \"Montag, 1. Dezember\"), times in 24 h; never `04.01.2027` or ISO dates in the UI.",
+      "page": "patterns/dates",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/dates/#rule-dates.de-ch"
+    },
+    {
+      "id": "dates.period-segment",
+      "level": "SHOULD",
+      "text": "Pick a period with a `Segment` over the list and name it with a `MonthHead` (count, sum); the chosen period lives in the address.",
+      "page": "patterns/dates",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/dates/#rule-dates.period-segment"
+    },
+    {
+      "id": "dates.relative-recent",
+      "level": "SHOULD",
+      "text": "Write the last hours and yesterday relative; everything older and every due date absolute.",
+      "page": "patterns/dates",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/dates/#rule-dates.relative-recent"
+    },
+    {
+      "id": "dates.no-relative-alone",
+      "level": "NEVER",
+      "text": "Never show a due date only as a relative count; the absolute date stands beside it.",
+      "page": "patterns/dates",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/dates/#rule-dates.no-relative-alone"
+    },
+    {
       "id": "empty-states.say-what",
       "level": "MUST",
       "text": "Say in one sentence what will appear in the empty place, or what the search or filter was.",
@@ -679,6 +749,48 @@
       "text": "No slogans, jokes or exclamation marks in an empty state.",
       "page": "patterns/empty-states",
       "url": "https://platform-upstream.github.io/app-foundation/patterns/empty-states/#rule-empty-states.no-slogan"
+    },
+    {
+      "id": "errors.in-place",
+      "level": "MUST",
+      "text": "Show a load failure in the place of what is missing (an `EmptyState` with `icon=\"alert\"`), with Erneut versuchen; keep what did load.",
+      "page": "patterns/errors",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/errors/#rule-errors.in-place"
+    },
+    {
+      "id": "errors.kind",
+      "level": "MUST",
+      "text": "Use a `Banner` for a state that lasts (offline, stale, broken connection), `toast()` with `tone: 'error'` for a failed action, an `EmptyState` for a place with nothing to show.",
+      "page": "patterns/errors",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/errors/#rule-errors.kind"
+    },
+    {
+      "id": "errors.sentence",
+      "level": "MUST",
+      "text": "Say what failed as a sentence in the app's language; never a status code, stack trace or raw server text.",
+      "page": "patterns/errors",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/errors/#rule-errors.sentence"
+    },
+    {
+      "id": "errors.partial",
+      "level": "SHOULD",
+      "text": "Show what loaded when part of a load fails; count the rest in one Banner and mark the failed rows.",
+      "page": "patterns/errors",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/errors/#rule-errors.partial"
+    },
+    {
+      "id": "errors.stale-time",
+      "level": "SHOULD",
+      "text": "Name the time of the data shown while offline or stale.",
+      "page": "patterns/errors",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/errors/#rule-errors.stale-time"
+    },
+    {
+      "id": "errors.no-blank",
+      "level": "NEVER",
+      "text": "Never replace a whole page with an error when only one box failed.",
+      "page": "patterns/errors",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/errors/#rule-errors.no-blank"
     },
     {
       "id": "forms.labels-on-top",
@@ -749,6 +861,48 @@
       "text": "No `type=\"number\"` inputs.",
       "page": "patterns/forms",
       "url": "https://platform-upstream.github.io/app-foundation/patterns/forms/#rule-forms.no-number"
+    },
+    {
+      "id": "list-detail.two-layouts",
+      "level": "MUST",
+      "text": "Push the detail in place of the list below 1024 and show it beside the list in a `SplitView` from 1024; one page, the same content.",
+      "page": "patterns/list-detail",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/list-detail/#rule-list-detail.two-layouts"
+    },
+    {
+      "id": "list-detail.selected",
+      "level": "MUST",
+      "text": "From 1024 mark the shown entry's row with `selected`; never leave the detail column empty.",
+      "page": "patterns/list-detail",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/list-detail/#rule-list-detail.selected"
+    },
+    {
+      "id": "list-detail.back",
+      "level": "MUST",
+      "text": "Name Back after the list and restore its scroll position; the detail's address carries the entry's id.",
+      "page": "patterns/list-detail",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/list-detail/#rule-list-detail.back"
+    },
+    {
+      "id": "list-detail.focus",
+      "level": "SHOULD",
+      "text": "Move the focus to the detail's title after a push and back to the opened row after Back.",
+      "page": "patterns/list-detail",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/list-detail/#rule-list-detail.focus"
+    },
+    {
+      "id": "list-detail.hero",
+      "level": "SHOULD",
+      "text": "Start a detail with a `Hero` (kind, title, sub-line, state) and its facts in a `KeyValue`.",
+      "page": "patterns/list-detail",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/list-detail/#rule-list-detail.hero"
+    },
+    {
+      "id": "list-detail.no-modal",
+      "level": "NEVER",
+      "text": "No sheet or dialog for a detail that has its own address or more than a screen of content.",
+      "page": "patterns/list-detail",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/list-detail/#rule-list-detail.no-modal"
     },
     {
       "id": "lists.head-and-box",
@@ -849,6 +1003,48 @@
       "url": "https://platform-upstream.github.io/app-foundation/patterns/loading/#rule-loading.no-blank"
     },
     {
+      "id": "money.amount",
+      "level": "MUST",
+      "text": "Show every amount with `Amount` or `formatAmount`: de-CH grouping, real minus, two decimals for money.",
+      "page": "patterns/money",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/money/#rule-money.amount"
+    },
+    {
+      "id": "money.sign-and-colour",
+      "level": "MUST",
+      "text": "Mark income and spending by sign as well as colour: a real minus for spending, `signed` with `tone=\"positive\"` for income.",
+      "page": "patterns/money",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/money/#rule-money.sign-and-colour"
+    },
+    {
+      "id": "money.input",
+      "level": "MUST",
+      "text": "Take amounts with `NumberField` (`decimals={2}`, the currency as `unit`); the direction by a choice, not a typed minus.",
+      "page": "patterns/money",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/money/#rule-money.input"
+    },
+    {
+      "id": "money.currency-once",
+      "level": "SHOULD",
+      "text": "Show the app's currency once (head or total), not on every row; a foreign amount shows the converted value and the original as `alt`.",
+      "page": "patterns/money",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/money/#rule-money.currency-once"
+    },
+    {
+      "id": "money.totals",
+      "level": "SHOULD",
+      "text": "Put totals in the section head (`total`), a `MonthHead`/`DayHead` or a `StatBand`, summing exactly what is shown.",
+      "page": "patterns/money",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/money/#rule-money.totals"
+    },
+    {
+      "id": "money.no-colour-only",
+      "level": "NEVER",
+      "text": "Never show an amount in red or green without a sign.",
+      "page": "patterns/money",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/money/#rule-money.no-colour-only"
+    },
+    {
       "id": "navigation.tab-count",
       "level": "MUST",
       "text": "Put at most five destinations in the tab bar (four plus More, or five without); the rest goes into More.",
@@ -898,6 +1094,118 @@
       "url": "https://platform-upstream.github.io/app-foundation/patterns/navigation/#rule-navigation.no-hamburger"
     },
     {
+      "id": "onboarding.real-page",
+      "level": "MUST",
+      "text": "Start new people on the real, empty page with an `EmptyState` and one action; no separate welcome flow.",
+      "page": "patterns/onboarding",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/onboarding/#rule-onboarding.real-page"
+    },
+    {
+      "id": "onboarding.ask-in-context",
+      "level": "MUST",
+      "text": "Ask for a permission when the person turns on the feature that needs it, never at the first start.",
+      "page": "patterns/onboarding",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/onboarding/#rule-onboarding.ask-in-context"
+    },
+    {
+      "id": "onboarding.refused",
+      "level": "SHOULD",
+      "text": "After a refused permission, keep the feature off and say in a `Banner` at the feature where to allow it.",
+      "page": "patterns/onboarding",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/onboarding/#rule-onboarding.refused"
+    },
+    {
+      "id": "onboarding.no-tour",
+      "level": "NEVER",
+      "text": "No tours, welcome slides or coach marks.",
+      "page": "patterns/onboarding",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/onboarding/#rule-onboarding.no-tour"
+    },
+    {
+      "id": "onboarding.no-fake-data",
+      "level": "NEVER",
+      "text": "No sample entries that look like the person's own data.",
+      "page": "patterns/onboarding",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/onboarding/#rule-onboarding.no-fake-data"
+    },
+    {
+      "id": "search-filter.in-place",
+      "level": "MUST",
+      "text": "Filter the list in place as the person types; no search button, no results page, no page transition.",
+      "page": "patterns/search-filter",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/search-filter/#rule-search-filter.in-place"
+    },
+    {
+      "id": "search-filter.count",
+      "level": "MUST",
+      "text": "Count the hits in the section head while a search or filter is active.",
+      "page": "patterns/search-filter",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/search-filter/#rule-search-filter.count"
+    },
+    {
+      "id": "search-filter.no-results",
+      "level": "MUST",
+      "text": "With nothing found keep the search and chips and show an `EmptyState` that names the query and offers to clear it.",
+      "page": "patterns/search-filter",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/search-filter/#rule-search-filter.no-results"
+    },
+    {
+      "id": "search-filter.keep-query",
+      "level": "MUST",
+      "text": "Keep the query and filters in the address, so Back, a reload and a shared link show the same hits.",
+      "page": "patterns/search-filter",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/search-filter/#rule-search-filter.keep-query"
+    },
+    {
+      "id": "search-filter.chips",
+      "level": "SHOULD",
+      "text": "Put filters as chips under the search; a choice of many values as a menu chip with a `ListSheet`.",
+      "page": "patterns/search-filter",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/search-filter/#rule-search-filter.chips"
+    },
+    {
+      "id": "search-filter.no-blank-while-searching",
+      "level": "NEVER",
+      "text": "Never empty the list while a server search runs; keep the old hits until the new ones are there.",
+      "page": "patterns/search-filter",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/search-filter/#rule-search-filter.no-blank-while-searching"
+    },
+    {
+      "id": "settings-page.at-once",
+      "level": "MUST",
+      "text": "Apply and save every change on the tap; no Save, Cancel or discard on the settings page.",
+      "page": "patterns/settings",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/settings/#rule-settings-page.at-once"
+    },
+    {
+      "id": "settings-page.roll-back",
+      "level": "MUST",
+      "text": "Turn a setting back and report with an error toast when its save fails.",
+      "page": "patterns/settings",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/settings/#rule-settings-page.roll-back"
+    },
+    {
+      "id": "settings-page.destructive-last",
+      "level": "MUST",
+      "text": "Put a destructive action alone at the end of the page as a `danger-quiet` button that confirms in a sheet.",
+      "page": "patterns/settings",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/settings/#rule-settings-page.destructive-last"
+    },
+    {
+      "id": "settings-page.dependent-below",
+      "level": "SHOULD",
+      "text": "Show a dependent setting only while its parent is on, directly under it.",
+      "page": "patterns/settings",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/settings/#rule-settings-page.dependent-below"
+    },
+    {
+      "id": "settings-page.no-danger-row",
+      "level": "NEVER",
+      "text": "No destructive action as a row among ordinary settings.",
+      "page": "patterns/settings",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/settings/#rule-settings-page.no-danger-row"
+    },
+    {
       "id": "sheets.module",
       "level": "MUST",
       "text": "Build overlays with `Sheet`, `ListSheet`, `ContextMenu`, `InfoTip` or `Lightbox`, never an own dialog.",
@@ -938,6 +1246,55 @@
       "text": "No sheet opened from a sheet for a long task; move the task to a page.",
       "page": "patterns/sheets",
       "url": "https://platform-upstream.github.io/app-foundation/patterns/sheets/#rule-sheets.no-nesting"
+    },
+    {
+      "id": "validation.on-leave",
+      "level": "MUST",
+      "text": "Check a field when it is left and every field on Save; never on the first keystrokes.",
+      "page": "patterns/validation",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/validation/#rule-validation.on-leave"
+    },
+    {
+      "id": "validation.clear-on-fix",
+      "level": "MUST",
+      "text": "Remove an error as soon as the input is right, without another Save.",
+      "page": "patterns/validation",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/validation/#rule-validation.clear-on-fix"
+    },
+    {
+      "id": "validation.failed-save",
+      "level": "MUST",
+      "text": "On a failed Save show every error at its field, report with an error toast that counts them, and move the focus to the first.",
+      "page": "patterns/validation",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/validation/#rule-validation.failed-save"
+    },
+    {
+      "id": "validation.server-sentence",
+      "level": "MUST",
+      "text": "Turn a server error into the app's own sentence at its field, or an error toast with Erneut versuchen when no field fits; keep the input.",
+      "page": "patterns/validation",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/validation/#rule-validation.server-sentence"
+    },
+    {
+      "id": "validation.optional",
+      "level": "SHOULD",
+      "text": "Mark the few optional fields with \"(optional)\" in the label; no stars on required ones.",
+      "page": "patterns/validation",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/validation/#rule-validation.optional"
+    },
+    {
+      "id": "validation.save-enabled",
+      "level": "SHOULD",
+      "text": "Keep Save pressable and let the errors say what is missing, instead of a disabled button.",
+      "page": "patterns/validation",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/validation/#rule-validation.save-enabled"
+    },
+    {
+      "id": "validation.no-code",
+      "level": "NEVER",
+      "text": "No error codes, raw server text or \"ungültig\" alone in an error message.",
+      "page": "patterns/validation",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/validation/#rule-validation.no-code"
     },
     {
       "id": "ai.busy-real",

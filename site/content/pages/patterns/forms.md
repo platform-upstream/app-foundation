@@ -2,7 +2,7 @@
 title: Forms
 summary: Labels on top, help and errors at the field, one control height, amounts in a NumberField, dates with the native picker, save in the page head on a desktop and in the action bar on a phone.
 order: 1
-related: [components/field, components/select, components/stepper, components/button, patterns/sheets, content/numbers]
+related: [components/field, components/select, components/stepper, components/button, patterns/sheets, patterns/validation, content/numbers]
 ---
 
 A form is a column of labelled fields, the module's controls and one main action. Everything a
