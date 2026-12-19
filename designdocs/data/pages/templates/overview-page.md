@@ -39,16 +39,16 @@ export default function Template() {
         <StatBand items={[
           { label: 'Offen', icon: 'receipt', value: <Amount value={2052.2} unit="CHF" />, context: '3 Rechnungen', onClick: () => setCurrent('rechnungen') },
           { label: 'Diesen Monat bezahlt', icon: 'checkCircle', value: <Amount value={5012.2} unit="CHF" />, context: '9 Rechnungen', aside: <Spark values={[3800, 4200, 3900, 4700, 5012]} /> },
-          { label: 'Nächste Fälligkeit', icon: 'calendar', value: '31. Dez.', context: 'Stromrechnung' },
+          { label: 'Nächste Fälligkeit', icon: 'calendar', value: '31. Dez.', context: 'Stromrechnung' },
         ]} />
         <PageLayout
           main={(
             <section>
               <SectionHead title="Bald fällig" action={<Button variant="quiet" size="compact" onClick={() => setCurrent('rechnungen')}>Alle</Button>} />
               <Group label="Bald fällig">
-                <Row lead={<IconChip icon="zap" color={3} />} title="Stromrechnung" subtitle="Fällig am 31. Dez." value={<Amount value={-142.3} unit="CHF" />} onClick={() => toast('Stromrechnung')} />
-                <Row lead={<IconChip icon="tv" color={6} />} title="Internet und Telefon" subtitle="Fällig am 12. Jan." value={<Amount value={-59.9} unit="CHF" />} onClick={() => toast('Internet und Telefon')} />
-                <Row lead={<IconChip icon="house" color={1} />} title="Miete Januar" subtitle="Fällig am 1. Jan." value={<Amount value={-1850} unit="CHF" />} onClick={() => toast('Miete')} />
+                <Row lead={<IconChip icon="zap" color={3} />} title="Stromrechnung" subtitle="Fällig am 31. Dez." value={<Amount value={-142.3} unit="CHF" />} onClick={() => toast('Stromrechnung')} />
+                <Row lead={<IconChip icon="tv" color={6} />} title="Internet und Telefon" subtitle="Fällig am 12. Jan." value={<Amount value={-59.9} unit="CHF" />} onClick={() => toast('Internet und Telefon')} />
+                <Row lead={<IconChip icon="house" color={1} />} title="Miete Januar" subtitle="Fällig am 1. Jan." value={<Amount value={-1850} unit="CHF" />} onClick={() => toast('Miete')} />
               </Group>
             </section>
           )}

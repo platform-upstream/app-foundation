@@ -97,6 +97,24 @@ New (`DesignForm.tsx`):
 
 Not in this release (still open): a file picker, a month picker, a time field and a colour field.
 
+## Contrast and fit fixes from the design docs review
+
+Nothing to do in the apps, except `lang` on `<html>` if it is missing (hyphenation on narrow phones).
+
+- `--brand-positive` (the mark green of trend arrows and pill grounds) is #409d44 (was #43a047):
+  3:1 on the page as well, not only on the box. A brand file that sets its own value keeps it.
+- `--ds-color-negative-strong` and `--ds-color-positive-strong` (swipe buttons, badges) are a step
+  lighter in dark (new `--ds-hue-red-fill-night`, `--ds-hue-green-fill-night`): the fill now holds
+  3:1 against the dark box; white on it keeps 4.5:1.
+- `Table`: never narrower than its kept columns plus `--ds-col-title-min` for the title; a narrower
+  box scrolls sideways (before, a phone tore the title into single letters).
+  A clickable row is at least a finger high (`--ds-target`, 44 on touch).
+- `Row` below 360 px: the title hyphenates (set `lang` on the page) instead of tearing a word, and
+  the subtitle wraps like `subtitleWrap` instead of cutting its parts with an ellipsis. The parts
+  of a wrapping subtitle break before the dot, never inside a word.
+- `Segment` inline and small: the options take their words' width (a label lost 2 px to rounding).
+- `Amount`: the unit sits 0.25em from the figure (was 0.2em, `--ds-ratio-unit-gap`).
+
 # Migrating to v1.36.0
 
 ## Fit and wrapping fixes in the design module, design-mcp version

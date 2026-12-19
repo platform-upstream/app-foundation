@@ -192,7 +192,7 @@ after every brand change; the matrix and the design audit judge the same values.
 6. Dark mode last, once the app's own visuals work in dark.
 
 The full steps per release are in
-MIGRATING.md: https://github.com/platform-upstream/app-foundation/blob/main/MIGRATING.md
+[MIGRATING.md](https://github.com/platform-upstream/app-foundation/blob/main/MIGRATING.md).
 
 ## Rules
 

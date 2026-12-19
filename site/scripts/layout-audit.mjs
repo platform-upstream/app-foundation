@@ -14,7 +14,7 @@
 //   orphan          a short label (button, chip, tab, nav entry, table head, heading) whose last
 //                   line holds one word
 //   under-icon      a label that wrapped below its own icon
-//   word-break      a word torn across two lines (no hyphen), in prose and code too
+//   word-break      a word torn across two lines (no hyphen; auto hyphenation in German counts as one), in prose and code too
 //   page-scroll     the page scrolls sideways
 //   uneven-gap      siblings of one kind on one line (chips, buttons, tags) with gaps that differ
 //
@@ -150,7 +150,7 @@ function siteRules({ skip, truncates }) {
     if (Math.min(left, right) < min - 0.5) add('pill-inset', el, `text ${left.toFixed(1)}/${right.toFixed(1)} px from the sides (floor ${min})`);
     else if (Math.abs(left - right) > 2.5 && Math.max(left, right) < 28 && s.textAlign !== 'left' && s.textAlign !== 'start' && s.justifyContent !== 'flex-start' && s.justifyContent !== 'start' && s.justifyContent !== 'space-between') add('pill-inset', el, `uneven inline air ${left.toFixed(1)} left, ${right.toFixed(1)} right`);
     // Block air only where the text is the content: a tile with an icon above its label is laid out that way
-    const iconAbove = icons.some((i) => i.bottom <= t.top + 1);
+    const iconAbove = [...el.querySelectorAll('svg, img')].map((i) => i.getBoundingClientRect()).some((i) => i.width > 1 && i.bottom <= t.top + 1);
     if (lines(rects) === 1 && !iconAbove && Math.abs(top - bottom) > 2.5) add('pill-inset', el, `uneven block air ${top.toFixed(1)} top, ${bottom.toFixed(1)} bottom`);
   }
 
@@ -247,6 +247,9 @@ function siteRules({ skip, truncates }) {
           if (top === null) top = r.top; else if (r.top > top + 2) { at = i; break; }
         }
         if (at < 1 || !/[\p{L}\p{N}]/u.test(m[0][at - 1]) || !/[\p{L}\p{N}]/u.test(m[0][at])) continue;
+        // Hyphenation in a language the browser knows draws a hyphen at the break (lang="de": "Strom-rechnung")
+        const hy = getComputedStyle(el);
+        if ((hy.hyphens === 'auto' || hy.webkitHyphens === 'auto') && el.closest('[lang]')?.getAttribute('lang') !== 'en') continue;
         seen.add(el);
         add('word-break', el, `"${m[0].slice(0, 30)}" torn across lines`, m[0]);
         break;
@@ -282,7 +285,7 @@ function siteRules({ skip, truncates }) {
 // The module's audit, for a docs page: the site is no app shell (no tab bar, no .app-shell-main)
 const audit = designAudit({
   // Inline code in running text is a text style, not a pill: its 6 px side air is checked by the site's own rule
-  ignore: '.docs-swatch__chip, .docs-sr, .docs-typescale__sample, .docs-skip, :is(.docs-prose, .docs-pair, .docs-agents, .docs-table, .docs-changes, .docs-example__desc, .docs-props, .docs-rule) code',
+  ignore: '.docs-swatch__chip, .docs-sr, .docs-typescale__sample, .docs-skip, [data-kind="dont"] *, :is(.docs-prose, .docs-pair, .docs-agents, .docs-table, .docs-changes, .docs-example__desc, .docs-props, .docs-rule) code',
   scroller: 'html',
   axe: false,
   skip: ['axe', 'sideways-pan', 'covered-target', 'layout-shift', 'autofocus', 'nav-on-focus', 'ds-page-margin', 'ds-desktop-block', 'cls'],

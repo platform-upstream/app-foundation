@@ -11,7 +11,7 @@ export default function Example() {
     <div className="ds-stack">
       <Group label="Aufgaben">
         <Row title="Beleg hochladen" subtitle="Stromrechnung Dezember" check={{ checked: done.beleg, onChange: (c) => setDone((d) => ({ ...d, beleg: c })) }} />
-        <Row title="Frist eintragen" subtitle="bis 31. März" check={{ checked: done.frist, onChange: (c) => setDone((d) => ({ ...d, frist: c })) }} />
+        <Row title="Frist eintragen" subtitle="bis 31. März" check={{ checked: done.frist, onChange: (c) => setDone((d) => ({ ...d, frist: c })) }} />
       </Group>
       <Group label="Optionen">
         <Row title="Vor Fälligkeit erinnern" subtitle="3 Tage vorher" toggle={{ checked: remind, onChange: setRemind }} />

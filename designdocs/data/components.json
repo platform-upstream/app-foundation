@@ -87,7 +87,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.33.0",
+      "changed": "v1.37.0",
       "import": "import { Amount } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -967,7 +967,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.32.0",
+      "changed": "v1.37.0",
       "import": "import { Row } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -1778,7 +1778,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.36.0",
+      "changed": "v1.37.0",
       "import": "import { Segment } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -6041,7 +6041,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.33.0",
+      "changed": "v1.37.0",
       "import": "import { Table } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [

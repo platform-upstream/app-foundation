@@ -3301,15 +3301,21 @@ export function useTableReach(ref: RefObject<HTMLElement | null>): void {
   }, [ref]);
 }
 
+const TABLE_COL = { date: 'var(--ds-col-date)', amount: 'var(--ds-col-amount)', short: 'var(--ds-col-short)', medium: 'var(--ds-col-medium)', title: 'var(--ds-col-title-min)' } as const;
+
 /** A table in a box (wide screens; a phone shows the same data as rows). The head stays in view
  *  while the page scrolls; a wide table scrolls sideways in its box (useTableReach). With `onRow`
  *  every row is a stop of the Tab order: Enter or Space opens it as a click does. */
 export function Table<R>({ columns, rows, rowKey, label, onRow, className }: { columns: TableColumn<R>[]; rows: R[]; rowKey: (row: R) => string; label: string; onRow?: (row: R) => void; className?: string }) {
   const wrap = useRef<HTMLDivElement>(null);
   useTableReach(wrap);
+  // The narrowest the table gets: the kept columns' widths and --ds-col-title-min for each column
+  // without one (the dropped ones are gone by then); a narrower box scrolls sideways instead of
+  // tearing the title into letters
+  const min = columns.filter((c) => !c.drop).map((c) => TABLE_COL[c.width ?? 'title']).join(' + ');
   return (
     <div ref={wrap} className={cx('ds-table-wrap', 'edge-fade', className)}>
-      <table className="ds-table" aria-label={label}>
+      <table className="ds-table" aria-label={label} style={{ '--ds-table-min': `calc(${min})` } as Vars}>
         <colgroup>{columns.map((c) => <col key={c.id} data-width={c.width} data-drop={c.drop} />)}</colgroup>
         <thead>
           <tr>{columns.map((c) => <th key={c.id} scope="col" data-num={c.num ? '' : undefined} data-drop={c.drop}>{c.head}</th>)}</tr>

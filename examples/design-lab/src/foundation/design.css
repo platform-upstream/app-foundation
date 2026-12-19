@@ -609,7 +609,16 @@
   /* subtitleWrap: a sentence that wraps (up to --ds-row-subtitle-lines), the parts inline with " · " */
   .ds-row__subtitle--wrap { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--ds-row-subtitle-lines); white-space: normal; overflow-wrap: break-word; }
   .ds-row__subtitle--wrap > span { display: inline; max-width: none; overflow: visible; }
-  .ds-row__subtitle--wrap > span + span::before { margin-left: var(--ds-space-6); }
+  /* A zero-width space before the dot: the parts wrap between them, never inside a word */
+  .ds-row__subtitle--wrap > span + span::before { content: '\200B·'; margin-left: var(--ds-space-6); }
+  /* A narrow phone: a title hyphenates (in the page's language) instead of tearing a long word, and
+     the subtitle wraps as with subtitleWrap instead of cutting its parts */
+  @media (width < 360px) {
+    .ds-row__title > span:last-child { hyphens: auto; -webkit-hyphens: auto; }
+    .ds-row__subtitle { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--ds-row-subtitle-lines); white-space: normal; overflow-wrap: break-word; }
+    .ds-row__subtitle > span { display: inline; max-width: none; overflow: visible; }
+    .ds-row__subtitle > span + span::before { content: '\200B·'; margin-left: var(--ds-space-6); }
+  }
   .ds-row__end { display: flex; flex-direction: column; align-items: flex-end; min-width: min-content; text-align: right; /* a cap never cuts a word or an amount */ }
   .ds-row__value { min-width: var(--ds-row-value-min); font-family: var(--ds-font-numeric); font-size: var(--ds-type-16); font-weight: var(--ds-weight-medium); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
   .ds-row__value[data-tone='positive'] { color: var(--ds-color-text-positive); }
@@ -880,6 +889,8 @@
      on the phone too; it wraps under the label instead of filling. */
   .ds-segment--inline, .ds-segment--sm { display: inline-grid; justify-self: start; min-height: var(--ds-control-sm); inline-size: fit-content; }
   .ds-segment--inline .ds-segment__option, .ds-segment--sm .ds-segment__option { min-height: calc(var(--ds-control-sm) - 2 * var(--ds-segment-inset)); padding: var(--ds-space-0) var(--ds-space-8); }
+  /* Their words set the width: the equal columns round a fraction below the widest label otherwise */
+  .ds-segment--inline .ds-segment__label, .ds-segment--sm .ds-segment__label { min-width: max-content; }
   @media (width >= 744px) { .ds-segment { inline-size: fit-content; max-inline-size: var(--ds-segment-max); } }
   /* Where options size by their words (inline, small, or any from 744), a short label ("1M",
      "30 T") still gives a finger's width: 44 on touch, 36 with a mouse. A phone's full-width
@@ -1162,7 +1173,7 @@
   .ds-table-wrap { --edge-fade-end: var(--ds-space-32); container: ds-table / inline-size; overflow-x: auto; border-radius: var(--ds-group-radius); background: var(--ds-group-bg); box-shadow: var(--ds-group-ring); }
   /* Fixed layout: columns take the widths of their <col> (TableColumn width, tokens), so two tables
      of the same kind (December, October) line up; a column without a width shares the rest */
-  .ds-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: var(--ds-type-14); font-variant-numeric: tabular-nums; }
+  .ds-table { width: 100%; min-inline-size: var(--ds-table-min, auto); table-layout: fixed; border-collapse: collapse; font-size: var(--ds-type-14); font-variant-numeric: tabular-nums; }
   .ds-table :is(th, td) { overflow: hidden; text-overflow: ellipsis; }
   .ds-table col[data-width='date'] { width: var(--ds-col-date); }
   .ds-table col[data-width='amount'] { width: var(--ds-col-amount); }
@@ -1182,7 +1193,7 @@
   .ds-table [data-num] { font-family: var(--ds-font-numeric); text-align: right; }
   /* Hover and pressed of a clickable row: one surface inset like a row's (2 above and below, 4 at
      the box's sides, the hover radius), drawn per cell so every engine positions it */
-  .ds-table tr[data-clickable] > td { position: relative; isolation: isolate; }
+  .ds-table tr[data-clickable] > td { position: relative; isolation: isolate; height: max(var(--ds-table-row), var(--ds-target)); }
   .ds-table tr[data-clickable] > td::after { content: ''; position: absolute; inset: var(--ds-hover-inset-block) 0; z-index: var(--ds-z-behind); pointer-events: none; }
   .ds-table tr[data-clickable] > td:first-child::after { left: var(--ds-hover-inset); border-radius: var(--ds-radius-hover) 0 0 var(--ds-radius-hover); }
   .ds-table tr[data-clickable] > td:last-child::after { right: var(--ds-hover-inset); border-radius: 0 var(--ds-radius-hover) var(--ds-radius-hover) 0; }

@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/list/
 
-Status: Stable · since v1.23.0 · last changed v1.32.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.37.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Group, Row } from './foundation/Design.js';
@@ -25,7 +25,7 @@ export default function Example() {
     <Group label="Rechnungen">
       <Row
         title="Stromrechnung Dezember"
-        subtitle={['EW Nord', '4. Jan.']}
+        subtitle={['EW Nord', '4. Jan.']}
         lead={<IconChip icon="zap" color={3} />}
         value={<Amount value={-142.3} unit="CHF" />}
         meta="in 3 Tagen"
@@ -37,7 +37,7 @@ export default function Example() {
         subtitle={['Acme', 'monatlich']}
         lead={<IconChip icon="tv" color={5} />}
         value={<Amount value={-59.9} unit="CHF" />}
-        meta="12. Jan."
+        meta="12. Jan."
         onClick={() => toast('Internet')}
       />
       <Row
@@ -85,7 +85,7 @@ export default function Example() {
     <div className="ds-stack">
       <Group label="Aufgaben">
         <Row title="Beleg hochladen" subtitle="Stromrechnung Dezember" check={{ checked: done.beleg, onChange: (c) => setDone((d) => ({ ...d, beleg: c })) }} />
-        <Row title="Frist eintragen" subtitle="bis 31. März" check={{ checked: done.frist, onChange: (c) => setDone((d) => ({ ...d, frist: c })) }} />
+        <Row title="Frist eintragen" subtitle="bis 31. März" check={{ checked: done.frist, onChange: (c) => setDone((d) => ({ ...d, frist: c })) }} />
       </Group>
       <Group label="Optionen">
         <Row title="Vor Fälligkeit erinnern" subtitle="3 Tage vorher" toggle={{ checked: remind, onChange: setRemind }} />
@@ -189,7 +189,7 @@ export default function Example() {
       />
       <Row
         title="Steuererklärung abgeben"
-        subtitle="bis 31. März"
+        subtitle="bis 31. März"
         checkButton={{ done, onToggle: setDone, label: 'Steuererklärung erledigt', ring: 'warning' }}
         tags={<Stamp tone="warning">Frist</Stamp>}
         onClick={() => toast('Aufgabe')}
@@ -307,7 +307,7 @@ Marked on the example Rows in a group. Values light / dark.
 | 1 | Group: The box around the rows (a list), its title above it | `.ds-group` | `border-radius`: `--ds-group-radius`, `background`: `--ds-group-bg`, `box-shadow`: `--ds-group-ring`, `padding-block`: `--ds-hover-inset`, `padding-block`: `--ds-hover-inset-block` |
 | 2 | Lead: Icon chip, avatar or date in the 44 column | `.ds-row__lead` | `align-self`: `--ds-lead-align` |
 | 3 | Title: One line, cut with an ellipsis | `.ds-row__title` | `gap`: `--ds-space-6`, `font-size`: `--ds-type-16`, `line-height`: `--ds-leading-17`, `font-weight`: `--ds-row-title-weight` |
-| 4 | Subtitle: Muted second line | `.ds-row__subtitle` | `gap`: `--ds-space-6`, `margin-top`: `--ds-size-1`, `font-size`: `--ds-type-14`, `line-height`: `--ds-leading-14`, `font-weight`: `--ds-row-subtitle-weight`, `color`: `--ds-color-text-muted` |
+| 4 | Subtitle: Muted second line | `.ds-row__subtitle` | `gap`: `--ds-space-6`, `margin-top`: `--ds-size-1`, `font-size`: `--ds-type-14`, `line-height`: `--ds-leading-14`, `font-weight`: `--ds-row-subtitle-weight`, `color`: `--ds-color-text-muted`, `-webkit-line-clamp`: `--ds-row-subtitle-lines` |
 | 5 | Value: The figure at the end: an amount, a date, a count | `.ds-row__value` | `min-width`: `--ds-row-value-min`, `font-family`: `--ds-font-numeric`, `font-size`: `--ds-type-16`, `font-weight`: `--ds-weight-medium`, `color`: `--ds-color-text-positive`, `color`: `--ds-color-text-negative`, `color`: `--ds-color-text-warning`, `color`: `--ds-color-text-muted` |
 | 6 | Chevron: The row opens something | `.ds-row__chev` | `width`: `--ds-row-chevron`, `height`: `--ds-row-chevron`, `margin-right`: `--ds-space-4`, `color`: `--ds-color-text-subtle`, `stroke-width`: `--ds-stroke-bold` |
 
@@ -410,8 +410,7 @@ German search terms: Zeile, Eintrag, Listeneintrag, Liste, Buchung, Element, Hä
 
 ## Changes
 
-- v1.27.0: `useSwipe` / `Row swipe`: the mouse swipes too (main button, a drag on a desktop or a trackpad click-drag); the click that ends a mouse swipe does not open the row, the text under it is not selected and its link not dragged.
-- v1.27.0: `Row checkButton` with `swipe`: the check slides with the row (it stayed and covered the start actions).
+- v1.37.0: `Row` below 360 px: the title hyphenates (set `lang` on the page) instead of tearing a word, and the subtitle wraps like `subtitleWrap` instead of cutting its parts with an ellipsis.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

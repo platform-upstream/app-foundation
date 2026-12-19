@@ -4,9 +4,9 @@ import { useState } from 'react';
 import { Amount, Group, Hero, KeyValue, Row, SplitView, Status, TextAction, useBreakpoint } from '@ds/Design';
 
 const BILLS = [
-  { id: 'strom', title: 'Stromrechnung', from: 'Acme Energie', due: '31. Dez. 2026', amount: 1240.5, open: true },
-  { id: 'nebenkosten', title: 'Nebenkosten', from: 'Anna Muster', due: '15. Jan. 2027', amount: 480, open: true },
-  { id: 'tv', title: 'Radio und TV', from: 'Acme Medien', due: '30. Nov. 2026', amount: 195.9, open: false },
+  { id: 'strom', title: 'Stromrechnung', from: 'Acme Energie', due: '31. Dez. 2026', amount: 1240.5, open: true },
+  { id: 'nebenkosten', title: 'Nebenkosten', from: 'Anna Muster', due: '15. Jan. 2027', amount: 480, open: true },
+  { id: 'tv', title: 'Radio und TV', from: 'Acme Medien', due: '30. Nov. 2026', amount: 195.9, open: false },
 ];
 
 export default function Example() {

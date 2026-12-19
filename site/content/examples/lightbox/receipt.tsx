@@ -11,9 +11,9 @@ export default function Example() {
   return (
     <>
       <TileGrid label="Fotos">
-        <MediaTile art={<img src={PICTURE} alt="" />} ratio={640 / 420} title="Baustelle Nord" subtitle="12. März" onClick={() => setOpen(true)} />
+        <MediaTile art={<img src={PICTURE} alt="" />} ratio={640 / 420} title="Baustelle Nord" subtitle="12. März" onClick={() => setOpen(true)} />
       </TileGrid>
-      <Lightbox open={open} onClose={() => setOpen(false)} src={PICTURE} alt="Baustelle Nord, Blick nach Osten" caption="Baustelle Nord, 12. März" closeLabel="Schliessen" />
+      <Lightbox open={open} onClose={() => setOpen(false)} src={PICTURE} alt="Baustelle Nord, Blick nach Osten" caption="Baustelle Nord, 12. März" closeLabel="Schliessen" />
     </>
   );
 }

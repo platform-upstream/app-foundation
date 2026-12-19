@@ -15,7 +15,7 @@ export default function Example() {
         <Group>
           <Row title="Privatkonto" subtitle="Beispielbank" value={<Amount value={8240.1} unit="CHF" />} />
           <Row title="Sparkonto" subtitle="Beispielbank" value={<Amount value={21500} unit="CHF" />} />
-          <Row title="Kreditkarte" subtitle={fixed ? 'Beispielbank' : <Status tone="warning">Stand 2. Dez.</Status>} value={<Amount value={-640.35} unit="CHF" />} />
+          <Row title="Kreditkarte" subtitle={fixed ? 'Beispielbank' : <Status tone="warning">Stand 2. Dez.</Status>} value={<Amount value={-640.35} unit="CHF" />} />
         </Group>
       </div>
     </div>

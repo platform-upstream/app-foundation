@@ -13,7 +13,8 @@ in light and dark on every route.
 Text needs 4.5:1 against its actual background (WCAG 1.4.3); marks that carry meaning (a
 progress bar, a chosen tab's mark, a chart series, a field's border) need 3:1 (WCAG 1.4.11). The
 module's text tokens meet AA on the page and in the box, in light and dark, for every lab brand;
-a brand file must keep it (`/_kit` checks the palette).
+a brand file must keep it (`/_kit` checks the palette). In the table, `-mark` and `-strong` tokens
+are marks and fills, measured against 3:1; on a `-strong` fill, white text keeps 4.5:1.
 
 | Text token | On page (light) | On box (light) | On page (dark) | On box (dark) |
 |---|---|---|---|---|
@@ -30,14 +31,14 @@ a brand file must keep it (`/_kit` checks the palette).
 | `--ds-color-text-on-color` |  |  |  |  |
 | `--ds-color-text-on-white` |  |  |  |  |
 | `--ds-color-positive` | 5.33 | 5.92 | 9.02 | 7.76 |
-| `--ds-color-positive-mark` | 2.98 | 3.3 | 9.02 | 7.76 |
+| `--ds-color-positive-mark` | 3.09 | 3.43 | 9.02 | 7.76 |
 | `--ds-color-positive-soft` |  |  |  |  |
 | `--ds-color-negative-mark` | 5.3 | 5.88 | 6.93 | 5.96 |
 | `--ds-color-negative` | 5.3 | 5.88 | 6.93 | 5.96 |
 | `--ds-color-negative-soft` |  |  |  |  |
 | `--ds-color-warning` | 5.24 | 5.81 | 10.52 | 9.05 |
-| `--ds-color-negative-strong` | 5.3 | 5.88 | 3.32 | 2.86 |
-| `--ds-color-positive-strong` | 5.33 | 5.92 | 3.31 | 2.84 |
+| `--ds-color-negative-strong` | 5.3 | 5.88 | 3.61 | 3.11 |
+| `--ds-color-positive-strong` | 5.33 | 5.92 | 3.63 | 3.12 |
 | `--ds-color-text-on-primary` |  |  |  |  |
 
 - Status pills mix their text into the ink so they keep 4.5:1 on their tint.

@@ -47,7 +47,7 @@ An app sets its brand once, on `:root`, in `src/brand.css`. The four keys most b
 | `--brand-logo-ink` | #ffffff | the logo's glyph on its tile |
 | `--brand-soft` | #e0e9f9 | optional: container tone (lens, tinted) |
 | `--brand-negative` | #c8102e | optional: an app whose core is red sets a darker red |
-| `--brand-positive` | #43a047 | optional: the fresh green of marks (trend arrow, pill ground tint) |
+| `--brand-positive` | #409d44 | optional: the fresh green of marks (trend arrow, pill ground tint) |
 | `--brand-positive-text` | #17733a | optional: green text and numbers, at least 4.5:1 on the box and the pill |
 | `--brand-surface` | #ffffff | optional: boxes (groups, fields, dialogs) and the sidebar: white with a hairline |
 | `--brand-page` | #f2f3f6 | optional: the page, a light tint (L* 96); boxes at least 3.5 L* lighter |

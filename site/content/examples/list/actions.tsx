@@ -24,7 +24,7 @@ export default function Example() {
       />
       <Row
         title="Steuererklärung abgeben"
-        subtitle="bis 31. März"
+        subtitle="bis 31. März"
         checkButton={{ done, onToggle: setDone, label: 'Steuererklärung erledigt', ring: 'warning' }}
         tags={<Stamp tone="warning">Frist</Stamp>}
         onClick={() => toast('Aufgabe')}

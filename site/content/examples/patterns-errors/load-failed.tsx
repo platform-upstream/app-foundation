@@ -14,8 +14,8 @@ export default function Example() {
       <SectionHead title="Offene Rechnungen" />
       {state === 'ok' ? (
         <Group>
-          <Row title="Stromrechnung" subtitle="Fällig am 31. Dez." value={<Amount value={1240.5} unit="CHF" />} />
-          <Row title="Nebenkosten" subtitle="Fällig am 15. Jan." value={<Amount value={480} unit="CHF" />} />
+          <Row title="Stromrechnung" subtitle="Fällig am 31. Dez." value={<Amount value={1240.5} unit="CHF" />} />
+          <Row title="Nebenkosten" subtitle="Fällig am 15. Jan." value={<Amount value={480} unit="CHF" />} />
         </Group>
       ) : (
         <EmptyState icon="alert" title="Konnte nicht laden" text="Die Rechnungen sind gerade nicht erreichbar. Deine Daten sind nicht verloren."

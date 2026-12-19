@@ -95,7 +95,7 @@ once. Each level reads only the levels before it; tests hold that rule.
 | ds.size | 111 |
 | ds.gray | 13 |
 | ds.night | 12 |
-| ds.hue | 23 |
+| ds.hue | 25 |
 | ds.alpha | 23 |
 | ds.ms | 14 |
 | ds.curve | 6 |

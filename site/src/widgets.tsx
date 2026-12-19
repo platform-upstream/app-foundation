@@ -7,6 +7,7 @@ import { Chip, Icon, Search, Segment } from '@ds/Design';
 import type { TokenData, TokenEntry } from './data';
 import { useRouter } from './router';
 import { copyText } from './copy';
+import { breakable } from './Inline';
 import { McpSetup } from './McpSetup';
 import { BrandBuilder } from './BrandBuilder';
 
@@ -121,7 +122,7 @@ function TokenTable({ list, head, cells }: { list: TokenEntry[]; head: string[];
 function Tokens({ data, prefix }: { data: TokenData; prefix: string }) {
   const { brand, theme } = useSituation();
   const list = data.index.filter((t) => t.name.startsWith(prefix));
-  return <TokenTable list={list} head={['Value']} cells={(t) => [<code key="v">{full(valueIn(t, brand, theme))}</code>]} />;
+  return <TokenTable list={list} head={['Value']} cells={(t) => [<code key="v">{breakable(full(valueIn(t, brand, theme)))}</code>]} />;
 }
 
 function BrandInputs({ data }: { data: TokenData }) {
@@ -130,7 +131,7 @@ function BrandInputs({ data }: { data: TokenData }) {
   return (
     <TokenTable list={list} head={['This brand']} cells={(t) => {
       const v = valueIn(t, brand, theme);
-      return [<span key="v" className="docs-inline-value">{t.type === 'color' && <span className="docs-dot" style={{ background: `var(${t.name})` }} />}<code>{full(v)}</code></span>];
+      return [<span key="v" className="docs-inline-value">{t.type === 'color' && <span className="docs-dot" style={{ background: `var(${t.name})` }} />}<code>{breakable(full(v))}</code></span>];
     }} />
   );
 }
@@ -327,7 +328,7 @@ function TokenOverview({ data }: { data: TokenData }) {
         {query && <p className="docs-muted" aria-live="polite">{hits.length} of {data.index.length} tokens{hits.length > 80 ? ', the first 80 shown' : ''}</p>}
         {hits.length > 0 && (
           <TokenTable list={hits.slice(0, 80)} head={['Value here', 'Type']} cells={(t) => [
-            <span key="v" className="docs-inline-value">{t.type === 'color' && <span className="docs-dot" style={{ background: `var(${t.name})` }} />}<code>{full(valueIn(t, brand, theme))}</code></span>,
+            <span key="v" className="docs-inline-value">{t.type === 'color' && <span className="docs-dot" style={{ background: `var(${t.name})` }} />}<code>{breakable(full(valueIn(t, brand, theme)))}</code></span>,
             <span key="t" className="docs-muted">{t.type ?? '–'}</span>,
           ]} />
         )}
@@ -338,14 +339,16 @@ function TokenOverview({ data }: { data: TokenData }) {
 
 function ContrastChecks({ data }: { data: TokenData }) {
   const { brand } = useSituation();
-  const list = data.index.filter((t) => t.type === 'color' && /^--ds-color-(text|positive|negative|warning|link)/.test(t.name));
+  // Soft grounds sit under text and carry no ratio of their own; their text is checked as its token
+  const list = data.index.filter((t) => t.type === 'color' && /^--ds-color-(text|positive|negative|warning|link)/.test(t.name) && !t.name.endsWith('-soft'));
   return (
     <TokenTable list={list} head={['Page (light)', 'Box (light)', 'Page (dark)', 'Box (dark)']} cells={(t) => {
       const l = contrastIn(t, brand, 'light');
       const d = contrastIn(t, brand, 'dark');
       // A glyph colour on its own fill: one ratio per mode (page and box do not apply)
       if (l?.on != null || d?.on != null) return [<Ratio key="a" value={l?.on} />, <span key="b" className="docs-muted">on its fill</span>, <Ratio key="c" value={d?.on} />, <span key="d" className="docs-muted">on its fill</span>];
-      const min = t.name.endsWith('-subtle') ? 3 : 4.5;
+      // Marks and fills are non-text (3:1, WCAG 1.4.11), like subtle text that never carries meaning alone
+      const min = /-(subtle|mark|strong)$/.test(t.name) ? 3 : 4.5;
       return [<Ratio key="a" value={l?.page} min={min} />, <Ratio key="b" value={l?.surface} min={min} />, <Ratio key="c" value={d?.page} min={min} />, <Ratio key="d" value={d?.surface} min={min} />];
     }} />
   );

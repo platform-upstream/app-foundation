@@ -9,7 +9,7 @@ export default function Example() {
         <section>
           <SectionHead title="Offen" count={3} />
           <Group>
-            <Row title="Stromrechnung März" subtitle="Fällig am 31. März" value="CHF 1’240.50" />
+            <Row title="Stromrechnung März" subtitle="Fällig am 31. März" value="CHF 1’240.50" />
             <Row title="Offerte Acme" subtitle="Fällig am 4. April" value="CHF 380.00" />
             <Row title="Miete Projekt Nord" subtitle="Fällig am 1. April" value="CHF 2’100.00" />
           </Group>

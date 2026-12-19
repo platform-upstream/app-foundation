@@ -20,7 +20,7 @@ function Showcase() {
   const [remind, setRemind] = useState(true);
   return (
     <div className="docs-showcase" aria-label="Example screen built from the components">
-      <div className="docs-showcase__screen">
+      <div className="docs-showcase__screen" lang="de">
         <SectionHead title="Übersicht" large status={<Status tone="positive" pill>Aktuell</Status>} />
         <Segment label="Zeitraum" value={range} onChange={setRange} options={[{ value: 'woche', label: 'Woche' }, { value: 'monat', label: 'Monat' }, { value: 'jahr', label: 'Jahr' }]} />
         <div className="docs-showcase__figure">

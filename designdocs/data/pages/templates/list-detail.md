@@ -21,9 +21,9 @@ const NAV = [
 ];
 
 const BILLS = [
-  { id: 'strom', title: 'Stromrechnung', from: 'Acme Energie', due: '31. Dez. 2026', amount: 142.3, open: true },
-  { id: 'internet', title: 'Internet und Telefon', from: 'Acme Telecom', due: '12. Jan. 2027', amount: 59.9, open: true },
-  { id: 'kasse', title: 'Krankenkasse', from: 'Beispiel Versicherung', due: '30. Nov. 2026', amount: 386.45, open: false },
+  { id: 'strom', title: 'Stromrechnung', from: 'Acme Energie', due: '31. Dez. 2026', amount: 142.3, open: true },
+  { id: 'internet', title: 'Internet und Telefon', from: 'Acme Telecom', due: '12. Jan. 2027', amount: 59.9, open: true },
+  { id: 'kasse', title: 'Krankenkasse', from: 'Beispiel Versicherung', due: '30. Nov. 2026', amount: 386.45, open: false },
 ];
 
 export default function Template() {

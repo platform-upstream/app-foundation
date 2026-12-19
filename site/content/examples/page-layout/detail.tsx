@@ -14,8 +14,8 @@ export default function Example() {
           </Prose>
         </>
       )}
-      aside={<KeyValue label="Eckdaten" items={[{ label: 'Betrag', value: 'CHF 480.00' }, { label: 'Takt', value: 'jährlich' }, { label: 'Nächste Zahlung', value: '1. Mai' }]} />}
-      extra={<KeyValue label="Verlauf" dense items={[{ label: '1. Mai 2025', value: 'bezahlt' }, { label: '1. Mai 2024', value: 'bezahlt' }]} />}
+      aside={<KeyValue label="Eckdaten" items={[{ label: 'Betrag', value: 'CHF 480.00' }, { label: 'Takt', value: 'jährlich' }, { label: 'Nächste Zahlung', value: '1. Mai' }]} />}
+      extra={<KeyValue label="Verlauf" dense items={[{ label: '1. Mai 2025', value: 'bezahlt' }, { label: '1. Mai 2024', value: 'bezahlt' }]} />}
     />
   );
 }

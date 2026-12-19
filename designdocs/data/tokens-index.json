@@ -772,67 +772,67 @@
       "level": 0,
       "type": "color",
       "description": "optional: the fresh green of marks (trend arrow, pill ground tint)",
-      "raw": "#43a047",
-      "light": "#43a047",
-      "dark": "#43a047",
+      "raw": "#409d44",
+      "light": "#409d44",
+      "dark": "#409d44",
       "brands": {
         "finance": {
-          "light": "#43a047",
-          "dark": "#43a047"
+          "light": "#409d44",
+          "dark": "#409d44"
         },
         "paper": {
-          "light": "#43a047",
-          "dark": "#43a047"
+          "light": "#409d44",
+          "dark": "#409d44"
         },
         "omni": {
-          "light": "#43a047",
-          "dark": "#43a047"
+          "light": "#409d44",
+          "dark": "#409d44"
         },
         "acme": {
-          "light": "#43a047",
-          "dark": "#43a047"
+          "light": "#409d44",
+          "dark": "#409d44"
         }
       },
       "contrast": {
         "light": {
-          "page": 2.98,
-          "surface": 3.3
+          "page": 3.09,
+          "surface": 3.43
         },
         "dark": {
-          "page": 5.92,
-          "surface": 5.09
+          "page": 5.7,
+          "surface": 4.91
         },
         "finance:light": {
-          "page": 2.98,
-          "surface": 3.3
+          "page": 3.09,
+          "surface": 3.43
         },
         "finance:dark": {
-          "page": 5.92,
-          "surface": 5.09
+          "page": 5.7,
+          "surface": 4.91
         },
         "paper:light": {
-          "page": 2.92,
-          "surface": 3.3
+          "page": 3.03,
+          "surface": 3.43
         },
         "paper:dark": {
-          "page": 5.92,
-          "surface": 5.09
+          "page": 5.7,
+          "surface": 4.91
         },
         "omni:light": {
-          "page": 2.88,
-          "surface": 3.3
+          "page": 2.99,
+          "surface": 3.43
         },
         "omni:dark": {
-          "page": 4.77,
-          "surface": 3.95
+          "page": 4.59,
+          "surface": 3.8
         },
         "acme:light": {
-          "page": 2.98,
-          "surface": 3.3
+          "page": 3.09,
+          "surface": 3.43
         },
         "acme:dark": {
-          "page": 5.92,
-          "surface": 5.09
+          "page": 5.7,
+          "surface": 4.91
         }
       }
     },
@@ -8617,6 +8617,134 @@
       }
     },
     {
+      "name": "--ds-hue-red-fill-night",
+      "path": [
+        "ds",
+        "hue",
+        "red-fill-night"
+      ],
+      "level": 1,
+      "type": "color",
+      "description": "",
+      "raw": "#d01a33",
+      "light": "#d01a33",
+      "dark": "#d01a33",
+      "brands": {
+        "finance": {
+          "light": "#d01a33",
+          "dark": "#d01a33"
+        },
+        "paper": {
+          "light": "#d01a33",
+          "dark": "#d01a33"
+        },
+        "omni": {
+          "light": "#d01a33",
+          "dark": "#d01a33"
+        },
+        "acme": {
+          "light": "#d01a33",
+          "dark": "#d01a33"
+        }
+      },
+      "contrast": {
+        "light": {
+          "text": 3.4
+        },
+        "dark": {
+          "text": 4.88
+        },
+        "finance:light": {
+          "text": 3.4
+        },
+        "finance:dark": {
+          "text": 4.88
+        },
+        "paper:light": {
+          "text": 3.4
+        },
+        "paper:dark": {
+          "text": 4.88
+        },
+        "omni:light": {
+          "text": 3.22
+        },
+        "omni:dark": {
+          "text": 4.54
+        },
+        "acme:light": {
+          "text": 3.4
+        },
+        "acme:dark": {
+          "text": 4.88
+        }
+      }
+    },
+    {
+      "name": "--ds-hue-green-fill-night",
+      "path": [
+        "ds",
+        "hue",
+        "green-fill-night"
+      ],
+      "level": 1,
+      "type": "color",
+      "description": "",
+      "raw": "#1a7a3e",
+      "light": "#1a7a3e",
+      "dark": "#1a7a3e",
+      "brands": {
+        "finance": {
+          "light": "#1a7a3e",
+          "dark": "#1a7a3e"
+        },
+        "paper": {
+          "light": "#1a7a3e",
+          "dark": "#1a7a3e"
+        },
+        "omni": {
+          "light": "#1a7a3e",
+          "dark": "#1a7a3e"
+        },
+        "acme": {
+          "light": "#1a7a3e",
+          "dark": "#1a7a3e"
+        }
+      },
+      "contrast": {
+        "light": {
+          "text": 3.42
+        },
+        "dark": {
+          "text": 4.85
+        },
+        "finance:light": {
+          "text": 3.42
+        },
+        "finance:dark": {
+          "text": 4.85
+        },
+        "paper:light": {
+          "text": 3.42
+        },
+        "paper:dark": {
+          "text": 4.85
+        },
+        "omni:light": {
+          "text": 3.23
+        },
+        "omni:dark": {
+          "text": 4.51
+        },
+        "acme:light": {
+          "text": 3.42
+        },
+        "acme:dark": {
+          "text": 4.85
+        }
+      }
+    },
+    {
       "name": "--ds-hue-amber",
       "path": [
         "ds",
@@ -10742,9 +10870,9 @@
       "level": 1,
       "type": null,
       "description": "",
-      "raw": "0.2em",
-      "light": "0.2em",
-      "dark": "0.2em"
+      "raw": "0.25em",
+      "light": "0.25em",
+      "dark": "0.25em"
     },
     {
       "name": "--ds-ratio-sweep",
@@ -15020,62 +15148,62 @@
       "type": "color",
       "description": "",
       "raw": "light-dark(var(--brand-positive), var(--brand-positive-dark))",
-      "light": "#43a047",
+      "light": "#409d44",
       "dark": "#4cc76b",
       "brands": {
         "finance": {
-          "light": "#43a047",
+          "light": "#409d44",
           "dark": "#4cc76b"
         },
         "paper": {
-          "light": "#43a047",
+          "light": "#409d44",
           "dark": "#4cc76b"
         },
         "omni": {
-          "light": "#43a047",
+          "light": "#409d44",
           "dark": "#60d27e"
         },
         "acme": {
-          "light": "#43a047",
+          "light": "#409d44",
           "dark": "#4cc76b"
         }
       },
       "contrast": {
         "light": {
-          "page": 2.98,
-          "surface": 3.3
+          "page": 3.09,
+          "surface": 3.43
         },
         "dark": {
           "page": 9.02,
           "surface": 7.76
         },
         "finance:light": {
-          "page": 2.98,
-          "surface": 3.3
+          "page": 3.09,
+          "surface": 3.43
         },
         "finance:dark": {
           "page": 9.02,
           "surface": 7.76
         },
         "paper:light": {
-          "page": 2.92,
-          "surface": 3.3
+          "page": 3.03,
+          "surface": 3.43
         },
         "paper:dark": {
           "page": 9.02,
           "surface": 7.76
         },
         "omni:light": {
-          "page": 2.88,
-          "surface": 3.3
+          "page": 2.99,
+          "surface": 3.43
         },
         "omni:dark": {
           "page": 8.26,
           "surface": 6.84
         },
         "acme:light": {
-          "page": 2.98,
-          "surface": 3.3
+          "page": 3.09,
+          "surface": 3.43
         },
         "acme:dark": {
           "page": 9.02,
@@ -15094,53 +15222,53 @@
       "type": "color",
       "description": "",
       "raw": "color-mix(in srgb, var(--ds-color-positive-mark) var(--ds-alpha-12), transparent)",
-      "light": "#43a0471f",
+      "light": "#409d441f",
       "dark": "#4cc76b1f",
       "brands": {
         "finance": {
-          "light": "#43a0471f",
+          "light": "#409d441f",
           "dark": "#4cc76b1f"
         },
         "paper": {
-          "light": "#43a0471f",
+          "light": "#409d441f",
           "dark": "#4cc76b1f"
         },
         "omni": {
-          "light": "#43a0471f",
+          "light": "#409d441f",
           "dark": "#60d27e1f"
         },
         "acme": {
-          "light": "#43a0471f",
+          "light": "#409d441f",
           "dark": "#4cc76b1f"
         }
       },
       "contrast": {
         "light": {
-          "text": 14.77
+          "text": 14.72
         },
         "dark": {
           "text": 14.82
         },
         "finance:light": {
-          "text": 14.77
+          "text": 14.72
         },
         "finance:dark": {
           "text": 14.82
         },
         "paper:light": {
-          "text": 14.52
+          "text": 14.47
         },
         "paper:dark": {
           "text": 14.82
         },
         "omni:light": {
-          "text": 13.54
+          "text": 13.49
         },
         "omni:dark": {
           "text": 10.34
         },
         "acme:light": {
-          "text": 14.77
+          "text": 14.72
         },
         "acme:dark": {
           "text": 14.82
@@ -15443,25 +15571,25 @@
       "level": 2,
       "type": "color",
       "description": "",
-      "raw": "var(--ds-hue-red)",
+      "raw": "light-dark(var(--ds-hue-red), var(--ds-hue-red-fill-night))",
       "light": "#c8102e",
-      "dark": "#c8102e",
+      "dark": "#d01a33",
       "brands": {
         "finance": {
           "light": "#c8102e",
-          "dark": "#c8102e"
+          "dark": "#d01a33"
         },
         "paper": {
           "light": "#c8102e",
-          "dark": "#c8102e"
+          "dark": "#d01a33"
         },
         "omni": {
           "light": "#c8102e",
-          "dark": "#c8102e"
+          "dark": "#d01a33"
         },
         "acme": {
           "light": "#c8102e",
-          "dark": "#c8102e"
+          "dark": "#d01a33"
         }
       },
       "contrast": {
@@ -15470,40 +15598,40 @@
           "surface": 5.88
         },
         "dark": {
-          "page": 3.32,
-          "surface": 2.86
+          "page": 3.61,
+          "surface": 3.11
         },
         "finance:light": {
           "page": 5.3,
           "surface": 5.88
         },
         "finance:dark": {
-          "page": 3.32,
-          "surface": 2.86
+          "page": 3.61,
+          "surface": 3.11
         },
         "paper:light": {
           "page": 5.21,
           "surface": 5.88
         },
         "paper:dark": {
-          "page": 3.32,
-          "surface": 2.86
+          "page": 3.61,
+          "surface": 3.11
         },
         "omni:light": {
           "page": 5.13,
           "surface": 5.88
         },
         "omni:dark": {
-          "page": 2.68,
-          "surface": 2.22
+          "page": 2.91,
+          "surface": 2.41
         },
         "acme:light": {
           "page": 5.3,
           "surface": 5.88
         },
         "acme:dark": {
-          "page": 3.32,
-          "surface": 2.86
+          "page": 3.61,
+          "surface": 3.11
         }
       }
     },
@@ -15517,25 +15645,25 @@
       "level": 2,
       "type": "color",
       "description": "",
-      "raw": "var(--ds-hue-green)",
+      "raw": "light-dark(var(--ds-hue-green), var(--ds-hue-green-fill-night))",
       "light": "#17733a",
-      "dark": "#17733a",
+      "dark": "#1a7a3e",
       "brands": {
         "finance": {
           "light": "#17733a",
-          "dark": "#17733a"
+          "dark": "#1a7a3e"
         },
         "paper": {
           "light": "#17733a",
-          "dark": "#17733a"
+          "dark": "#1a7a3e"
         },
         "omni": {
           "light": "#17733a",
-          "dark": "#17733a"
+          "dark": "#1a7a3e"
         },
         "acme": {
           "light": "#17733a",
-          "dark": "#17733a"
+          "dark": "#1a7a3e"
         }
       },
       "contrast": {
@@ -15544,40 +15672,40 @@
           "surface": 5.92
         },
         "dark": {
-          "page": 3.31,
-          "surface": 2.84
+          "page": 3.63,
+          "surface": 3.12
         },
         "finance:light": {
           "page": 5.33,
           "surface": 5.92
         },
         "finance:dark": {
-          "page": 3.31,
-          "surface": 2.84
+          "page": 3.63,
+          "surface": 3.12
         },
         "paper:light": {
           "page": 5.23,
           "surface": 5.92
         },
         "paper:dark": {
-          "page": 3.31,
-          "surface": 2.84
+          "page": 3.63,
+          "surface": 3.12
         },
         "omni:light": {
           "page": 5.16,
           "surface": 5.92
         },
         "omni:dark": {
-          "page": 2.66,
-          "surface": 2.2
+          "page": 2.92,
+          "surface": 2.42
         },
         "acme:light": {
           "page": 5.33,
           "surface": 5.92
         },
         "acme:dark": {
-          "page": 3.31,
-          "surface": 2.84
+          "page": 3.63,
+          "surface": 3.12
         }
       }
     },
@@ -15593,23 +15721,23 @@
       "description": "",
       "raw": "var(--ds-color-negative-strong)",
       "light": "#c8102e",
-      "dark": "#c8102e",
+      "dark": "#d01a33",
       "brands": {
         "finance": {
           "light": "#c8102e",
-          "dark": "#c8102e"
+          "dark": "#d01a33"
         },
         "paper": {
           "light": "#c8102e",
-          "dark": "#c8102e"
+          "dark": "#d01a33"
         },
         "omni": {
           "light": "#c8102e",
-          "dark": "#c8102e"
+          "dark": "#d01a33"
         },
         "acme": {
           "light": "#c8102e",
-          "dark": "#c8102e"
+          "dark": "#d01a33"
         }
       },
       "contrast": {
@@ -15618,40 +15746,40 @@
           "surface": 5.88
         },
         "dark": {
-          "page": 3.32,
-          "surface": 2.86
+          "page": 3.61,
+          "surface": 3.11
         },
         "finance:light": {
           "page": 5.3,
           "surface": 5.88
         },
         "finance:dark": {
-          "page": 3.32,
-          "surface": 2.86
+          "page": 3.61,
+          "surface": 3.11
         },
         "paper:light": {
           "page": 5.21,
           "surface": 5.88
         },
         "paper:dark": {
-          "page": 3.32,
-          "surface": 2.86
+          "page": 3.61,
+          "surface": 3.11
         },
         "omni:light": {
           "page": 5.13,
           "surface": 5.88
         },
         "omni:dark": {
-          "page": 2.68,
-          "surface": 2.22
+          "page": 2.91,
+          "surface": 2.41
         },
         "acme:light": {
           "page": 5.3,
           "surface": 5.88
         },
         "acme:dark": {
-          "page": 3.32,
-          "surface": 2.86
+          "page": 3.61,
+          "surface": 3.11
         }
       }
     },
@@ -23759,23 +23887,23 @@
       "description": "the count pill at an icon: red like iOS; a brand with a light core may take its accent",
       "raw": "var(--ds-color-badge)",
       "light": "#c8102e",
-      "dark": "#c8102e",
+      "dark": "#d01a33",
       "brands": {
         "finance": {
           "light": "#c8102e",
-          "dark": "#c8102e"
+          "dark": "#d01a33"
         },
         "paper": {
           "light": "#c8102e",
-          "dark": "#c8102e"
+          "dark": "#d01a33"
         },
         "omni": {
           "light": "#c8102e",
-          "dark": "#c8102e"
+          "dark": "#d01a33"
         },
         "acme": {
           "light": "#c8102e",
-          "dark": "#c8102e"
+          "dark": "#d01a33"
         }
       },
       "contrast": {
@@ -23783,31 +23911,31 @@
           "text": 3.13
         },
         "dark": {
-          "text": 5.3
+          "text": 4.88
         },
         "finance:light": {
           "text": 3.13
         },
         "finance:dark": {
-          "text": 5.3
+          "text": 4.88
         },
         "paper:light": {
           "text": 3.13
         },
         "paper:dark": {
-          "text": 5.3
+          "text": 4.88
         },
         "omni:light": {
           "text": 2.96
         },
         "omni:dark": {
-          "text": 4.93
+          "text": 4.54
         },
         "acme:light": {
           "text": 3.13
         },
         "acme:dark": {
-          "text": 5.3
+          "text": 4.88
         }
       }
     },

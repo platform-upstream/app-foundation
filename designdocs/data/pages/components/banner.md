@@ -22,7 +22,7 @@ import { Banner } from './foundation/Design.js';
 export default function Example() {
   return (
     <div className="ds-stack">
-      <Banner>Die Daten stammen vom 12. März, 08:14.</Banner>
+      <Banner>Die Daten stammen vom 12. März, 08:14.</Banner>
       <Banner tone="accent">Neue Kategorien für Energie sind da.</Banner>
       <Banner tone="positive">Alle Belege für Projekt Nord sind abgelegt.</Banner>
       <Banner tone="warning">Offline. Änderungen werden gesendet, sobald die Verbindung zurück ist.</Banner>
@@ -56,7 +56,7 @@ export default function Example() {
   const [linked, setLinked] = useState(false);
   return linked
     ? <Banner tone="positive">Das Konto Acme ist wieder verbunden.</Banner>
-    : <Banner tone="negative" action={<TextAction onClick={() => setLinked(true)}>Verbinden</TextAction>}>Das Konto Acme ist nicht mehr verbunden. Buchungen ab 3. März fehlen.</Banner>;
+    : <Banner tone="negative" action={<TextAction onClick={() => setLinked(true)}>Verbinden</TextAction>}>Das Konto Acme ist nicht mehr verbunden. Buchungen ab 3. März fehlen.</Banner>;
 }
 ```
 

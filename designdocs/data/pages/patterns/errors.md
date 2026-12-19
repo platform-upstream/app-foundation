@@ -24,8 +24,8 @@ export default function Example() {
       <SectionHead title="Offene Rechnungen" />
       {state === 'ok' ? (
         <Group>
-          <Row title="Stromrechnung" subtitle="Fällig am 31. Dez." value={<Amount value={1240.5} unit="CHF" />} />
-          <Row title="Nebenkosten" subtitle="Fällig am 15. Jan." value={<Amount value={480} unit="CHF" />} />
+          <Row title="Stromrechnung" subtitle="Fällig am 31. Dez." value={<Amount value={1240.5} unit="CHF" />} />
+          <Row title="Nebenkosten" subtitle="Fällig am 15. Jan." value={<Amount value={480} unit="CHF" />} />
         </Group>
       ) : (
         <EmptyState icon="alert" title="Konnte nicht laden" text="Die Rechnungen sind gerade nicht erreichbar. Deine Daten sind nicht verloren."
@@ -98,7 +98,7 @@ export default function Example() {
         <Group>
           <Row title="Privatkonto" subtitle="Beispielbank" value={<Amount value={8240.1} unit="CHF" />} />
           <Row title="Sparkonto" subtitle="Beispielbank" value={<Amount value={21500} unit="CHF" />} />
-          <Row title="Kreditkarte" subtitle={fixed ? 'Beispielbank' : <Status tone="warning">Stand 2. Dez.</Status>} value={<Amount value={-640.35} unit="CHF" />} />
+          <Row title="Kreditkarte" subtitle={fixed ? 'Beispielbank' : <Status tone="warning">Stand 2. Dez.</Status>} value={<Amount value={-640.35} unit="CHF" />} />
         </Group>
       </div>
     </div>

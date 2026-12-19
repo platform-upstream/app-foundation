@@ -35,7 +35,7 @@ const escapeHtml = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace
 export function codePieces(text) {
   if (text.length <= 28) return `<span class="docs-nw">${escapeHtml(text)}</span>`;
   return text.split(/( +)/).map((word) => (/^ +$/.test(word) || !word ? word
-    : word.split(word.length > 28 ? /(?<=[/,|>.])(?=[A-Za-z_<{@])/ : /(?<=[/,|>])(?=[A-Za-z_<{@.])/).map((part) => `<span class="docs-nw">${escapeHtml(part)}</span>`).join('<wbr>'))).join('');
+    : word.split(word.length > 28 ? /(?<=[/,|>.=-])(?=[A-Za-z_<{@"'])/ : /(?<=[/,|>])(?=[A-Za-z_<{@."'])/).map((part) => `<span class="docs-nw">${escapeHtml(part)}</span>`).join('<wbr>'))).join('');
 }
 
 
@@ -243,6 +243,7 @@ function renderMarkdown(md) {
   // Running text keeps a number with its unit, "1440 × 900" and "de-CH" together (code untouched)
   html = html.split(/(<code[\s\S]*?<\/code>|<pre[\s\S]*?<\/pre>|<[^>]+>)/).map((part, i) => (i % 2 ? part : part
     .replace(/\bde-CH\b/g, 'de\u2011CH')
+    .replace(/(\d)-(?=\d)/g, '$1\u2011')
     .replace(/(&quot;|")\(/g, '$1\u2060(')
     .replace(/(?<![\w-])--[a-z][\w-]+/g, '<span class="docs-nw">$&</span>')
     .replace(/(\d) (px|%|ms|s|pt|em|ch|CHF|KB|MB)(?![\w-])/g, '$1\u00a0$2')

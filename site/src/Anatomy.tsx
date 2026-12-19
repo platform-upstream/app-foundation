@@ -36,7 +36,7 @@ export function Anatomy({ data, Component, title }: { data: AnatomyData; Compone
       <h2 id="anatomy"><a className="docs-anchor" href="#anatomy" aria-hidden="true" tabIndex={-1}>#</a>Anatomy and tokens</h2>
       <p className="docs-muted">The parts of {title} marked on a live example, the element of each and the tokens its CSS reads. Click a token to copy it.</p>
       <div className="docs-anatomy__stage docs-preview" ref={stage} inert>
-        <div className="docs-preview__inner"><HeadingLevel level={3}>{Component ? <Component /> : null}</HeadingLevel></div>
+        <div className="docs-preview__inner" lang="de"><HeadingLevel level={3}>{Component ? <Component /> : null}</HeadingLevel></div>
         {marks.map((m) => <span key={m.n} className="docs-anatomy__mark" aria-hidden="true" style={{ insetBlockStart: m.y, insetInlineStart: m.x }}>{m.n}</span>)}
       </div>
       <ol className="docs-anatomy__parts">

@@ -70,7 +70,7 @@
     --brand-logo-ink: var(--brand-on-core);  /* the logo's glyph on its tile */
     --brand-soft: color-mix(in oklab, var(--brand-core) 13%, #ffffff); /* optional: container tone (lens, tinted) */
     --brand-negative: #c8102e;        /* optional: an app whose core is red sets a darker red */
-    --brand-positive: #43a047;        /* optional: the fresh green of marks (trend arrow, pill ground tint) */
+    --brand-positive: #409d44;        /* optional: the fresh green of marks (trend arrow, pill ground tint) */
     --brand-positive-text: #17733a;   /* optional: green text and numbers, at least 4.5:1 on the box and the pill */
     --brand-surface: #ffffff;         /* optional: boxes (groups, fields, dialogs) and the sidebar: white with a hairline */
     --brand-page: #f2f3f6;            /* optional: the page, a light tint (L* 96); boxes at least 3.5 L* lighter */
@@ -298,6 +298,10 @@
     --ds-hue-green: #17733a;
     --ds-hue-green-night: #4cc76b;
     --ds-hue-green-mark: #1a7f37;
+    /* Fills under white text in dark: a step lighter than the day fill, so the fill still holds 3:1
+       against the dark box while white on it keeps 4.5:1 */
+    --ds-hue-red-fill-night: #d01a33;
+    --ds-hue-green-fill-night: #1a7a3e;
     --ds-hue-amber: #8a5c00;
     --ds-hue-amber-night: #f0b43c;
     /* Opacity steps for tints */
@@ -373,7 +377,7 @@
     --ds-ratio-look: 0.6;         /* a look step's picture: a real box at 60 % (F164) */
     --ds-ratio-initials: 0.38;
     --ds-ratio-unit: 0.65;
-    --ds-ratio-unit-gap: 0.2em;
+    --ds-ratio-unit-gap: 0.25em;
     --ds-ratio-sweep: 1.5;
     --ds-ratio-text: 1;
     --ds-ratio-text-large: 1.1875; /* text size +2 steps: 19 instead of 16 */
@@ -561,9 +565,10 @@
     --ds-color-negative: light-dark(var(--brand-negative), var(--brand-negative-dark));
     --ds-color-negative-soft: color-mix(in srgb, var(--ds-color-negative) var(--ds-alpha-10), transparent);
     --ds-color-warning: var(--ds-color-text-warning);
-    /* Fills under white text keep one value in both modes: the light night hues fail 4.5:1 there */
-    --ds-color-negative-strong: var(--ds-hue-red);
-    --ds-color-positive-strong: var(--ds-hue-green);
+    /* Fills under white text: white holds 4.5:1 on them in both modes (the light night hues would
+       fail), and the fill holds 3:1 against the box in both modes */
+    --ds-color-negative-strong: light-dark(var(--ds-hue-red), var(--ds-hue-red-fill-night));
+    --ds-color-positive-strong: light-dark(var(--ds-hue-green), var(--ds-hue-green-fill-night));
     --ds-color-badge: var(--ds-color-negative-strong);
     --ds-color-strong: var(--ds-color-text);   /* money confirmations: ink, never the app colour */
     --ds-color-focus: var(--ds-color-text-accent);

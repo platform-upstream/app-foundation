@@ -11,6 +11,7 @@ import { exampleModules } from './data';
 /** The stored brand, theme and presets onto <html> (as index.html's inline script does). */
 function applyStored() {
   const d = document.documentElement;
+  d.lang = 'de'; // the examples speak German (hyphenation, screen readers)
   try {
     const b = localStorage.getItem('docs.brand');
     if (b) d.dataset.brand = b;

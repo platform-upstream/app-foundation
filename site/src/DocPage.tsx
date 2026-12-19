@@ -46,7 +46,7 @@ export function Example({ data, Component, compact }: { data: ExampleData; Compo
       <div className="docs-preview" data-view={view}>
         {view === 'fit'
           // A page shown inside the docs page: its title is an h3 (one h1 per document)
-          ? <div className="docs-preview__inner"><HeadingLevel level={3}>{Component ? <Component /> : <p className="docs-muted">Example missing.</p>}</HeadingLevel></div>
+          ? <div className="docs-preview__inner" lang="de"><HeadingLevel level={3}>{Component ? <Component /> : <p className="docs-muted">Example missing.</p>}</HeadingLevel></div>
           : <DeviceFrame example={data.id} device={view} title={data.title} />}
       </div>
       <div className="docs-example__bar">
@@ -87,7 +87,7 @@ function PairCard({ half, Component, data }: { half: PairHalf; Component?: Compo
   return (
     <figure className="docs-pair" data-kind={half.kind}>
       {data && (
-        <div className="docs-preview docs-preview--pair" data-layout={data.layout}><div className="docs-preview__inner"><HeadingLevel level={3}>{Component ? <Component /> : null}</HeadingLevel></div></div>
+        <div className="docs-preview docs-preview--pair" data-layout={data.layout}><div className="docs-preview__inner" lang="de"><HeadingLevel level={3}>{Component ? <Component /> : null}</HeadingLevel></div></div>
       )}
       <figcaption className="docs-pair__text">
         <span className="docs-pair__label"><Icon name={ok ? 'checkCircle' : 'xCircle'} />{ok ? 'Do' : "Don't"}</span>
