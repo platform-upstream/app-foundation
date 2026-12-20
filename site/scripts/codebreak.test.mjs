@@ -2,7 +2,8 @@
 // only after a "/" that follows a name (or a ".", "," or "|" of a long word); the pieces add no text.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { codeParts, codeBreaks, codePiecesHtml, inlineParts, indentOf } from '../src/codeBreak.ts';
+import { importTs } from './lib/import-ts.mjs';
+const { codeParts, codeBreaks, codePiecesHtml, inlineParts, indentOf } = await importTs(new URL('../src/codeBreak.ts', import.meta.url));
 
 const text = (html) => html.replace(/<[^>]+>/g, '');
 // The pieces a line may break between: spaces and <wbr>; everything in one .docs-nw stays whole

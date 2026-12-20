@@ -29,7 +29,8 @@ import { widgetMarkdown } from './lib/widgets.mjs';
 import { agentsSnippet, llmsTxt } from './lib/agents.mjs';
 import { mcpData } from './lib/mcp-clients.mjs';
 import { readRules, tokensOfClass } from './lib/anatomy.mjs';
-import { codeBreaks, codeParts, joinPieces, inlineParts, shortCode } from '../src/codeBreak.ts';
+import { importTs } from './lib/import-ts.mjs';
+const { codeBreaks, codeParts, joinPieces, inlineParts, shortCode } = await importTs(new URL('../src/codeBreak.ts', import.meta.url));
 import { renderExamples, visibleHtml, classesOf } from './lib/render.mjs';
 import { readChangelog, changelogMarkdown, changesOf, lastChanged, firstNamed, compareVersions } from './lib/changelog.mjs';
 
