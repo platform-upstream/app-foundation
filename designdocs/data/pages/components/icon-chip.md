@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/icon-chip/
 
-Status: Stable · since v1.23.0 · last changed v1.41.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.44.2 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { IconChip, LogoTile, Initials, Avatar, CalendarLead, PageLead, LogoLead } from './foundation/Design.js';
@@ -293,9 +293,9 @@ German search terms: Logo, Bank, Geschäft, Firma, Händler.
 
 ## Changes
 
+- v1.44.2: Filled `Initials` with dark letters (`on`) on a light tint (a directory face) are shaded towards white instead of black, so the letters keep 4.5:1 (they fell to 4.0–4.2:1 in light mode since v1.33).
 - v1.33.0: `Initials` with a `fill`: the fill is drawn 16 % darker (`--ds-initials-shade`), so the 14 px letters keep 4.5:1 on every data colour (orange was 4.2:1).
 - v1.29.0: `IconChip text` (also `LogoTile fallback={{ text }}`): the letters are generated content (`data-text` on `.ds-ichip`, drawn by `::before`), as `Avatar`'s initials, no longer a text node.
-- v1.27.0: `LogoTile` stands in the skeleton tone (`.ds-ichip--loading`) until its picture has loaded; with `fallback` it shows that chip when the picture fails.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

@@ -46,7 +46,8 @@ func TestDesignComponentsUseTokensOnly(t *testing.T) {
 		{"length or duration", regexp.MustCompile(`(?:^|[^\w.-])(\d*\.?\d+)(px|rem|em|vw|vh|dvh|svh|lvh|cqi|ms|s|deg)\b`), map[string]bool{"100vw": true, "100dvh": true, "1em": true, "0px": true, "0s": true}},
 		{"decimal", regexp.MustCompile(`(?:^|[^\w.#-])(\d*\.\d+)(?:[^\w%]|$)`), nil},
 		{"hex colour", regexp.MustCompile(`#[0-9a-fA-F]{3,8}\b`), nil},
-		{"colour function", regexp.MustCompile(`(?:^|[^\w-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(`), nil},
+		// (a relative colour derived from a variable, oklch(from var(…) …), is no literal)
+		{"colour function", regexp.MustCompile(`(?:^|[^\w-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\((?:from var\()?`), map[string]bool{"oklch(from var(": true}},
 		{"z-index", regexp.MustCompile(`z-index\s*:\s*-?\d`), nil},
 		{"font-weight", regexp.MustCompile(`font-weight\s*:\s*\d`), nil},
 	}

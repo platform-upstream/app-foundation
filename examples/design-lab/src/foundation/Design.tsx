@@ -1433,6 +1433,11 @@ function DecimalInput({ locale, value, onChange, onBlur, onInput, inputMode, typ
   );
 }
 
+/** A native input in the field frame: label, input, help or error, `unit`, `action`. With
+ *  `type="number"` it is a text input with the decimal keypad (since v1.32): `min`, `max` and
+ *  `step` are dropped, so nothing checks or clamps the range. An app with bounds checks them
+ *  itself (an `error` while out of range, clamp or refuse on save), or takes `Stepper` (stops at
+ *  `min`/`max`) or `Slider`. Prefer `NumberField` for numbers. */
 export function Field({ label, help, error: ownError, unit, action, className, id, locale, ...input }: FieldProps) {
   const auto = useId();
   const fid = id ?? auto;
@@ -1479,7 +1484,8 @@ export type NumberFieldProps = FieldFrame & Omit<InputHTMLAttributes<HTMLInputEl
 
 /** A number or amount field (Paket A, 2026-12): a text input with the decimal keypad, never the
  *  native number input. It reads de-CH and de-DE input alike, shows the number grouped once the
- *  field is left ("12’500.50") and keeps what is typed while it is typed. A number in, a number out. */
+ *  field is left ("12’500.50") and keeps what is typed while it is typed. A number in, a number out.
+ *  It takes no `min`/`max`/`step` and never clamps: the app checks a range (an `error`) itself. */
 export function NumberField({ value, onChange, decimals = 0, locale = 'de-CH', integer, grouping = true, invalidText, error, onBlur, onFocus, id, ...rest }: NumberFieldProps) {
   const auto = useId();
   const fid = id ?? auto;

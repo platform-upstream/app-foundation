@@ -953,6 +953,31 @@ test.describe('layout', () => {
     }
   });
 
+  test('a full-width segment with short labels (1×, 2×, 3×, 5×) keeps a finger\'s width from 744 on', async ({ page }, info) => {
+    test.skip(width(info) < 744, 'from the tablet on; a phone shares the row');
+    await open(page, 'brand=finance&route=kit&theme=light');
+    const r = await page.evaluate(() => {
+      const target = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ds-target')) || 0;
+      const seg = document.createElement('div');
+      seg.className = 'ds-segment';
+      seg.setAttribute('role', 'radiogroup');
+      seg.setAttribute('aria-label', 'Tempo');
+      seg.innerHTML = ['1×', '2×', '3×', '5×'].map((t, i) => `<button type="button" role="radio" aria-checked="${i === 0}" class="ds-segment__option"><span class="ds-segment__label">${t}</span></button>`).join('');
+      document.querySelector('.app-shell-main')!.prepend(seg);
+      const w = [...seg.querySelectorAll('.ds-segment__option')].map((o) => o.getBoundingClientRect().width);
+      // A long label beside them still keeps its words (min-content stays the floor)
+      const label = seg.querySelector<HTMLElement>('.ds-segment__label')!;
+      label.textContent = 'Gut zu wissen';
+      const cut = label.scrollWidth - label.clientWidth;
+      seg.remove();
+      return { target, w, cut };
+    });
+    expect(r.target, 'the target token').toBeGreaterThanOrEqual(36);
+    expect(r.w).toHaveLength(4);
+    for (const w of r.w) expect(w, 'option width').toBeGreaterThanOrEqual(r.target - 0.5);
+    expect(r.cut, 'a long label is not cut').toBeLessThanOrEqual(0);
+  });
+
   test('320: figures stay on one line, nothing sideways', async ({ page }, info) => {
     test.skip(width(info) > 360, 'narrow phone');
     for (const brand of BRANDS) {

@@ -341,7 +341,7 @@
     {
       "name": "Field",
       "group": "Inputs",
-      "summary": "A labelled text input with help or error text, an optional unit and an end button.",
+      "summary": "A native input in the field frame: label, input, help or error, `unit`, `action`. With `type=\"number\"` it is a text input with the decimal keypad (since v1.32): `min`, `max` and `step` are dropped, so nothing checks or clamps the range. An app with bounds checks them itself (an `error` while out of range, clamp or refuse on save), or takes `Stepper` (stops at `min`/`max`) or `Slider`. Prefer `NumberField` for numbers.",
       "keywords": [
         "Eingabe",
         "Eingabefeld",
@@ -362,7 +362,7 @@
     {
       "name": "NumberField",
       "group": "Inputs",
-      "summary": "A number or amount field: a text input with the decimal keypad, never the native number input. It reads de-CH and de-DE input alike, shows the number grouped once the field is left (\"12’500.50\") and keeps what is typed while it is typed. A number in, a number out.",
+      "summary": "A number or amount field: a text input with the decimal keypad, never the native number input. It reads de-CH and de-DE input alike, shows the number grouped once the field is left (\"12’500.50\") and keeps what is typed while it is typed. A number in, a number out. It takes no `min`/`max`/`step` and never clamps: the app checks a range (an `error`) itself.",
       "keywords": [
         "Zahl",
         "Zahlenfeld",

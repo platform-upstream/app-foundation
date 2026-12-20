@@ -22702,6 +22702,34 @@
       }
     },
     {
+      "name": "--ds-initials-ink-split",
+      "path": [
+        "ds",
+        "initials",
+        "ink-split"
+      ],
+      "level": 3,
+      "type": "number",
+      "description": "",
+      "raw": "0.6",
+      "light": "0.6",
+      "dark": "0.6"
+    },
+    {
+      "name": "--ds-initials-ink-gain",
+      "path": [
+        "ds",
+        "initials",
+        "ink-gain"
+      ],
+      "level": 3,
+      "type": "number",
+      "description": "",
+      "raw": "1000",
+      "light": "1000",
+      "dark": "1000"
+    },
+    {
       "name": "--ds-headbtn-size",
       "path": [
         "ds",

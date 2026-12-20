@@ -1934,6 +1934,13 @@
       "url": "https://platform-upstream.github.io/app-foundation/components/field/#rule-field.row"
     },
     {
+      "id": "field.range",
+      "level": "MUST",
+      "text": "A number with bounds (1 to 14 days, at most 100 %) is checked by the app: `error` under the field while it is out of range (\"Höchstens 14 Tage.\"), and the save clamps or refuses it. `min`, `max` and `step` on `Field type=\"number\"` do nothing (no browser check, no spinner, no clamping); a small count in steps takes `Stepper`, which stops at `min` and `max`.",
+      "page": "components/field",
+      "url": "https://platform-upstream.github.io/app-foundation/components/field/#rule-field.range"
+    },
+    {
       "id": "field.unit",
       "level": "SHOULD",
       "text": "A unit (CHF, %, kg) goes in `unit`, not in the label or the value.",

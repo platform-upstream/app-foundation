@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/segment/
 
-Status: Stable · since v1.23.0 · last changed v1.38.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.44.2 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Segment, ViewSwitch } from './foundation/Design.js';
@@ -213,9 +213,9 @@ German search terms: Ansicht, Ansichten, wechseln, Reiter, Umschalter.
 
 ## Changes
 
+- v1.44.2: A full-width `Segment` with short labels ("1×", "2×", "3×", "5×") gives each option at least `--ds-target` (44 on touch, 36 with a mouse) from 744 px on.
 - v1.38.0: `Segment` inline and small: the options take their words' width (a label lost 2 px to rounding).
 - v1.36.0: `Segment`: options keep their words at every width (before only under 744 px).
-- v1.32.0: On a phone (below 744) a full-width `Segment`'s options are equally wide where their words fit (iOS); a longer one keeps its words and the others share the rest.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

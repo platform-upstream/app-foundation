@@ -813,13 +813,38 @@ export function designRules(ignore?: string): PlatformRule[] {
         if (opts.length === 0) continue;
         const text = seg.getAttribute('aria-label') ?? opts.map((o) => o.textContent?.trim()).join('/');
         if (r.right > vw + 0.5 || r.left < -0.5) { out.push({ check: name, selector: '.ds-segment', text, detail: `the segment runs past the window (${Math.round(r.left)}–${Math.round(r.right)} of ${vw})` }); continue; }
+        // A wider scroll box alone is no cut: read-out-only text (.ds-sr, an app's own sr class:
+        // absolute, 1 px, clipped) and a hit area drawn past the button (::after with a negative
+        // inset) widen it without showing. Only shown text past the box, or a shown box that clips
+        // its own text, is.
+        const srOnly = (e: Element) => {
+          if (e.matches('.ds-sr, .pf-sr')) return true;
+          const s = getComputedStyle(e);
+          const eb = e.getBoundingClientRect();
+          return s.position === 'absolute' && eb.width <= 1 && eb.height <= 1 && (s.overflow === 'hidden' || s.clipPath !== 'none' || s.clip !== 'auto');
+        };
+        const hiddenIn = (e: Element | null, box: Element) => { for (let a = e; a && a !== box.parentElement; a = a.parentElement) if (srOnly(a)) return true; return false; };
+        const shownBeyond = (box: HTMLElement) => {
+          const bb = box.getBoundingClientRect();
+          const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+          for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+            if (!n.textContent?.trim() || hiddenIn(n.parentElement, box)) continue;
+            const range = document.createRange();
+            range.selectNodeContents(n);
+            const t = range.getBoundingClientRect();
+            if (t.width > 0 && (t.right > bb.right + 1 || t.left < bb.left - 1)) return true;
+          }
+          return [...box.querySelectorAll<HTMLElement>('*')].some((c) => getComputedStyle(c).overflowX !== 'visible' && c.scrollWidth > c.clientWidth + 1 && !hiddenIn(c, box));
+        };
         const cut = opts.find((o) => {
           const b = o.getBoundingClientRect();
+          if (b.right > r.right + 0.5 || b.left < r.left - 0.5) return true;
           const lab = o.querySelector<HTMLElement>('.ds-segment__label') ?? o;
-          return b.right > r.right + 0.5 || b.left < r.left - 0.5 || lab.scrollWidth > lab.clientWidth + 1;
+          if (hiddenIn(lab, o)) return false;
+          return lab.scrollWidth > lab.clientWidth + 1 && (lab !== o || shownBeyond(o));
         });
         if (cut) out.push({ check: name, selector: '.ds-segment', text, detail: `option "${cut.textContent?.trim()}" is cut (outside the track or its label clipped)` });
-        else if (seg.scrollWidth > seg.clientWidth + 1) out.push({ check: name, selector: '.ds-segment', text, detail: 'the track scrolls: an option is hidden' });
+        else if (seg.scrollWidth > seg.clientWidth + 1 && shownBeyond(seg)) out.push({ check: name, selector: '.ds-segment', text, detail: 'the track scrolls: an option is hidden' });
       }
       return out;
     }),

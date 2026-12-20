@@ -784,6 +784,10 @@
     --ds-fill-text-shade-ink: var(--ds-gray-1000);
     --ds-initials-shade: var(--ds-fill-text-shade);
     --ds-initials-shade-ink: var(--ds-fill-text-shade-ink);
+    /* Dark letters (an Initials `on` below this OKLCH lightness) shade the fill towards white
+       instead; the gain makes the switch a step (ink black or white, nothing between) */
+    --ds-initials-ink-split: 0.6;
+    --ds-initials-ink-gain: 1000;
     --ds-headbtn-size: var(--ds-target);
     --ds-capsule-height: var(--ds-size-36);
     /* Rows: at least 48 single, 56 double, 64 media, 72 tall; a lead keeps 10 above and below

@@ -14,6 +14,8 @@ puts a compact button on the same line. `TextArea` is the same frame around a `<
 `NumberField` is a `Field` for amounts and numbers: text with `inputMode="decimal"`, read with
 `parseNumber` (de-CH: comma, point, apostrophe; never a separator dropped in silence), shown in
 de-CH on blur with at least `decimals` places; text it cannot read stays with `invalidText`.
+Neither checks a range: `Field type="number"` is a text input too (since v1.32) and drops `min`,
+`max` and `step`, and `NumberField` takes none. Nothing clamps the value; the app checks its bounds.
 
 <!-- example: field/states -->
 
@@ -42,6 +44,7 @@ de-CH on blur with at least `decimals` places; text it cannot read stays with `i
 - MUST `field.label` Every field has a visible `label`; a placeholder only shows an example ("z. B. Stromrechnung"), never the label or an instruction.
 - MUST `field.error` A wrong value shows `error` under the field with what to do ("Die Prüfziffer stimmt nicht."); the field gets `aria-invalid` and the error replaces the help.
 - MUST `field.row` Fields side by side stand in a `FieldRow`, never in an own flex box or grid.
+- MUST `field.range` A number with bounds (1 to 14 days, at most 100 %) is checked by the app: `error` under the field while it is out of range ("Höchstens 14 Tage."), and the save clamps or refuses it. `min`, `max` and `step` on `Field type="number"` do nothing (no browser check, no spinner, no clamping); a small count in steps takes `Stepper`, which stops at `min` and `max`.
 - SHOULD `field.unit` A unit (CHF, %, kg) goes in `unit`, not in the label or the value.
 - SHOULD `field.keyboard` Give the right keyboard and autofill: `type="email"`, `type="tel"`, `inputMode="numeric"` for digits, `autoComplete`, `enterKeyHint`.
 - SHOULD `field.add-optimistic` An `AddField` whose list saves in the background uses `optimistic`: it empties at once and takes the next entry while `onAdd` runs.
@@ -64,7 +67,7 @@ de-CH on blur with at least `decimals` places; text it cannot read stays with `i
 
 - The label is a `<label for>` tied to the input; `help` or `error` is linked with `aria-describedby`, so it is read after the label.
 - `error` sets `aria-invalid` and shows an alert icon with the words; never mark an error by colour alone.
-- `unit` is hidden from screen readers (`aria-hidden`); when the unit matters, name it in the label too ("Sollzins in %").
+- `unit` is read after the label (`aria-describedby`); when the unit matters, name it in the label too ("Sollzins in %").
 - `AddField` turns its button off while the field is empty and shows `busy` while `onAdd` runs (not with `optimistic`); `hideLabel` keeps the label for screen readers only, where a heading above already names the list.
 - Every input attribute (`autoComplete`, `inputMode`, `enterKeyHint`, `required`) passes through to the `<input>`.
 

@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/stepper/
 
-Status: Stable · since v1.24.0 · last changed v1.36.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.24.0 · last changed v1.44.2 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Stepper } from './foundation/Design.js';

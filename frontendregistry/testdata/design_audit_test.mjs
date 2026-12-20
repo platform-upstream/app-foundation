@@ -115,6 +115,18 @@ for (const [shape, elevation] of [['rounder', 'floating'], ['sharp', 'deep'], ['
   assert.ok(glued.some((f) => f.check === 'ds-glued-text' && (f.text ?? '').includes('2 offen|Besorgungen')), `visible text glued: expected ds-glued-text\n${audit.formatFindings(glued)}`);
 }
 
+// A radiogroup of dots named by read-out-only text (an app's own sr class: absolute, 1 px, clipped)
+// with a hit area past the button (::after, inset -6px) is no cut segment; the same option with
+// its name shown and wider than the button is
+{
+  const sr = 'position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap';
+  const dots = (name) => `<style>.dot::after { content: ''; position: absolute; inset: -6px; }</style><div role="radiogroup" aria-label="Marke" style="display: flex; gap: 12px; padding: 8px">${['Finance', 'Paper', 'Omni'].map((b, i) => `<button type="button" role="radio" class="dot" aria-checked="${i === 0}" style="position: relative; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; overflow: hidden; white-space: nowrap"><span aria-hidden="true" style="width: 16px; height: 16px; border-radius: 50%; background: var(--ds-color-accent)"></span><span style="${name === 'sr' ? sr : ''}">${b} Beispiele</span></button>`).join('')}</div>`;
+  const hidden = (await run(page('light', dots('sr')), audit.PHONE_VIEWPORTS[1])).filter((f) => f.check === 'ds-segment-cut');
+  assert.deepEqual(hidden, [], `read-out-only names: no ds-segment-cut\n${audit.formatFindings(hidden)}`);
+  const shown = await run(page('light', dots('shown')), audit.PHONE_VIEWPORTS[1]);
+  assert.ok(shown.some((f) => f.check === 'ds-segment-cut' && (f.text ?? '').includes('Marke')), `shown names wider than the button: expected ds-segment-cut\n${audit.formatFindings(shown)}`);
+}
+
 // F181: a text scrolled out of a scroller (below its end) is not glued to the text beside the
 // scroller on the same line (a sheet's last row under the body's end beside the foot's button);
 // the same text inside the scroller's view is
@@ -209,6 +221,70 @@ assert.ok(!ignoredRun.some((f) => f.check === 'ds-small-text' && (f.text ?? '').
   await p.keyboard.press('Tab');
   assert.equal(await p.evaluate(() => document.activeElement?.id), 'copy', 'collapsed, the band copy takes the focus');
   await context.close();
+}
+
+// The toast region without toasts (only its two live regions) has no box that moves: a footer
+// that grows above the tab bar (a hint line) shifts nothing; a toast shown
+// there moves with it (the test sees a shift)
+{
+  const toastCss = readFileSync(join(sources, 'toast', 'toast.css'), 'utf8');
+  const shell = (toast) => page('light', `<p>Inhalt</p>`).replace('</style>', `${toastCss}</style>`).replace('</main>', `</main>
+<div class="toast-region ds-toasts" popover="manual"><div class="toast-live" role="status" aria-atomic="true"></div><div class="toast-live" role="alert" aria-atomic="true"></div>${toast ? '<div class="ds-toast" data-tone="info"><span>Gespeichert</span></div>' : ''}</div>
+<script>document.querySelector('.toast-region').showPopover();</script>`);
+  const grow = (p) => p.evaluate(() => document.documentElement.style.setProperty('--shell-footer-height', '60px'));
+  const shifts = async (html) => {
+    const context = await browser.newContext({ ...audit.phoneContextOptions(audit.PHONE_VIEWPORTS[0]), baseURL: ORIGIN });
+    await context.route(ORIGIN + '/**', (route) => route.fulfill({ contentType: 'text/html', body: html }));
+    const p = await context.newPage();
+    await audit.installLayoutShiftObserver(p);
+    await audit.openRoute(p, '/');
+    const box = await p.evaluate(() => { const r = document.querySelector('.toast-region').getBoundingClientRect(); return r.width * r.height; });
+    const f = (await audit.auditPage(p, { axe: false, refetch: grow, refetchWindowMs: 500 })).filter((x) => x.check === 'layout-shift');
+    await context.close();
+    return { box, f };
+  };
+  const empty = await shifts(shell(false));
+  assert.deepEqual(empty.f, [], `a footer that grows over an empty toast region: no layout shift\n${audit.formatFindings(empty.f)}`);
+  assert.equal(empty.box, 0, 'an empty toast region has no area');
+  const shown = await shifts(shell(true));
+  assert.ok(shown.f.length > 0, 'a shown toast moves with the footer (the test can see a shift)');
+}
+
+// Filled Initials keep 4.5:1 in every lab brand, light and dark: the module's own pair (a data
+// colour with its -on letters, shaded darker) and a light tint with dark letters (a directory
+// face, shaded lighter, not darker)
+{
+  const brandCss = readFileSync(resolve(sources, '..', '..', 'examples', 'design-lab', 'src', 'brand.css'), 'utf8');
+  const faces = [];
+  for (let n = 0; n <= 8; n++) {
+    faces.push(`<span class="ds-initials ds-initials--filled" data-case="data-${n}" style="--ds-initials-bg: var(--ds-color-data-${n}); --ds-initials-fg: var(--ds-color-data-${n}-on)">AB</span>`);
+    faces.push(`<span class="ds-initials ds-initials--filled" data-case="tint-${n}" style="--ds-initials-bg: color-mix(in srgb, var(--ds-color-data-${n}) var(--ds-alpha-12), var(--ds-color-bg-surface)); --ds-initials-fg: color-mix(in srgb, var(--ds-color-data-${n}-text) var(--ds-alpha-72), var(--ds-color-text))">AB</span>`);
+  }
+  const context = await browser.newContext({ ...audit.phoneContextOptions(audit.PHONE_VIEWPORTS[1]), baseURL: ORIGIN });
+  const low = [];
+  for (const brand of ['paper', 'finance', 'omni', 'acme']) {
+    for (const theme of ['light', 'dark']) {
+      const html = page(theme, faces.join('')).replace('</style>', `${brandCss}</style>`).replace('<html lang="de"', `<html lang="de" data-brand="${brand}"`);
+      await context.route(ORIGIN + '/**', (route) => route.fulfill({ contentType: 'text/html', body: html }));
+      const p = await context.newPage();
+      await p.goto(ORIGIN + '/');
+      const ratios = await p.evaluate(() => {
+        const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+        const rgb = (c) => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = '#000'; ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1); return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+        const lum = (c) => { const [r, g, b] = rgb(c).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+        return [...document.querySelectorAll('[data-case]')].map((e) => {
+          const s = getComputedStyle(e);
+          const [a, b] = [lum(s.color), lum(s.backgroundColor)].sort((x, y) => y - x);
+          return [e.dataset.case, (a + 0.05) / (b + 0.05)];
+        });
+      });
+      await p.close();
+      await context.unroute(ORIGIN + '/**');
+      for (const [name, ratio] of ratios) if (ratio < 4.5) low.push(`${brand} ${theme} ${name}: ${ratio.toFixed(2)}:1`);
+    }
+  }
+  await context.close();
+  assert.deepEqual(low, [], `filled Initials below 4.5:1:\n${low.join('\n')}`);
 }
 
 await browser.close();

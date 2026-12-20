@@ -214,6 +214,13 @@
   .ds-initials { display: grid; place-items: center; flex: none; width: var(--ds-initials-size); height: var(--ds-initials-size); border-radius: var(--ds-radius-round); background: var(--ds-initials-bg, var(--ds-color-bg-fill)); color: var(--ds-initials-fg, var(--ds-color-text-muted)); font-size: var(--ds-type-14); font-weight: var(--ds-weight-semibold); letter-spacing: var(--ds-tracking-none); }
   /* A filled person (fill prop): the fill a shade darker, so the 14 px letters keep 4.5:1 on any data colour */
   .ds-initials--filled { background: color-mix(in oklab, var(--ds-initials-bg), var(--ds-initials-shade-ink) var(--ds-initials-shade)); }
+  /* Dark letters (`on`) on a light tint (a directory face): the shade goes the other way, toward
+     white, so it adds contrast instead of taking it; light letters (or none given) keep the
+     darker shade. The ink is white below --ds-initials-ink-split (OKLCH lightness of the letters),
+     black above: a relative colour, derived from the letters, no literal value. */
+  @supports (color: color(from red srgb r g b)) {
+    .ds-initials--filled { background: color-mix(in oklab, var(--ds-initials-bg), oklch(from var(--ds-initials-fg, var(--ds-color-text-on-color)) clamp(0, (var(--ds-initials-ink-split) - l) * var(--ds-initials-ink-gain), 1) 0 0) var(--ds-initials-shade)); }
+  }
 
   /* One header action as a tinted capsule (never filled) */
   .ds-capsule { display: flex; align-items: center; justify-content: center; flex: none; min-width: var(--ds-target); min-height: var(--ds-target); padding: var(--ds-space-0) var(--ds-space-4) var(--ds-space-0) var(--ds-space-0); border-radius: var(--ds-radius-control); }
@@ -919,6 +926,12 @@
      segment shares the row and keeps min-width 0 (seven options fit at 320). */
   .ds-segment--inline .ds-segment__option, .ds-segment--sm .ds-segment__option { min-width: var(--ds-target); }
   @media (width >= 744px) { .ds-segment__option { min-width: var(--ds-target); } }
+  /* A full-width segment keeps min-content as its options' floor (its words stay whole); from 744
+     its option's column starts at the target less the side padding, so "1×" still gets 44 */
+  @media (width >= 744px) {
+    .ds-segment:not(.ds-segment--inline, .ds-segment--sm) > .ds-segment__option { grid-template-columns: minmax(calc(var(--ds-target) - 2 * var(--ds-space-12)), auto); }
+    .ds-segment--wide:not(.ds-segment--inline, .ds-segment--sm) > .ds-segment__option { grid-template-columns: minmax(calc(var(--ds-target) - 2 * var(--ds-space-2)), auto); }
+  }
   @media (prefers-reduced-motion: no-preference) {
     .ds-segment__thumb { transition: transform var(--ds-duration-spatial) var(--ds-ease-spatial); }
     .ds-chip__pill { transition: background-color var(--ds-duration-effects) var(--ds-ease-effects), color var(--ds-duration-effects) var(--ds-ease-effects), transform var(--ds-duration-fast) var(--ds-ease-effects); }
@@ -1093,6 +1106,8 @@
   .ds-note .ds-i { width: var(--ds-icon-md); height: var(--ds-icon-md); margin-top: var(--ds-size-1); }
 
   .ds-toasts { gap: var(--ds-space-8); padding: var(--ds-space-0) max(var(--ds-space-16), env(safe-area-inset-left, 0px)) var(--ds-space-12); }
+  /* Without a toast (only the two live regions) the region has no box: nothing to shift when the footer grows */
+  .ds-toasts:not(:has(> :not(.toast-live))) { padding: var(--ds-space-0); }
   .ds-toast { display: flex; align-items: center; gap: var(--ds-space-12); width: 100%; max-width: var(--ds-toast-width); min-height: var(--ds-toast-height); padding: var(--ds-space-4) var(--ds-space-4) var(--ds-space-4) var(--ds-space-16); border-radius: var(--ds-radius-surface); background: var(--ds-color-bg-raised); color: var(--ds-color-text); box-shadow: var(--ds-shadow-md), 0 0 0 var(--ds-border-hair) var(--ds-color-line); font-size: var(--ds-type-14); font-weight: var(--ds-weight-medium); }
   .ds-toast > span { flex: 1; min-width: 0; }
   /* A detail line under the text (ToastRegion renders it as <small>), the action beside both */

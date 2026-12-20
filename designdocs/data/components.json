@@ -569,7 +569,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.41.0",
+      "changed": "v1.44.2",
       "import": "import { Initials } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -1779,7 +1779,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.38.0",
+      "changed": "v1.44.2",
       "import": "import { Segment } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -2056,7 +2056,7 @@
       "url": "https://platform-upstream.github.io/app-foundation/components/field/",
       "markdown": "https://platform-upstream.github.io/app-foundation/components/field.md",
       "group": "Inputs",
-      "summary": "A labelled text input with help or error text, an optional unit and an end button.",
+      "summary": "A native input in the field frame: label, input, help or error, `unit`, `action`. With `type=\"number\"` it is a text input with the decimal keypad (since v1.32): `min`, `max` and `step` are dropped, so nothing checks or clamps the range. An app with bounds checks them itself (an `error` while out of range, clamp or refuse on save), or takes `Stepper` (stops at `min`/`max`) or `Slider`. Prefer `NumberField` for numbers.",
       "keywords": [
         "Eingabe",
         "Eingabefeld",
@@ -2072,7 +2072,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.42.0",
+      "changed": "v1.44.2",
       "import": "import { Field } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -2133,6 +2133,7 @@
         "field.label",
         "field.error",
         "field.row",
+        "field.range",
         "field.unit",
         "field.keyboard",
         "field.add-optimistic"
@@ -2148,7 +2149,7 @@
       "url": "https://platform-upstream.github.io/app-foundation/components/field/",
       "markdown": "https://platform-upstream.github.io/app-foundation/components/field.md",
       "group": "Inputs",
-      "summary": "A number or amount field: a text input with the decimal keypad, never the native number input. It reads de-CH and de-DE input alike, shows the number grouped once the field is left (\"12’500.50\") and keeps what is typed while it is typed. A number in, a number out.",
+      "summary": "A number or amount field: a text input with the decimal keypad, never the native number input. It reads de-CH and de-DE input alike, shows the number grouped once the field is left (\"12’500.50\") and keeps what is typed while it is typed. A number in, a number out. It takes no `min`/`max`/`step` and never clamps: the app checks a range (an `error`) itself.",
       "keywords": [
         "Zahl",
         "Zahlenfeld",
@@ -2161,7 +2162,7 @@
       ],
       "status": "beta",
       "since": "v1.32.0",
-      "changed": "v1.37.0",
+      "changed": "v1.44.2",
       "import": "import { NumberField } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -2264,6 +2265,7 @@
         "field.label",
         "field.error",
         "field.row",
+        "field.range",
         "field.unit",
         "field.keyboard",
         "field.add-optimistic"
@@ -2365,6 +2367,7 @@
         "field.label",
         "field.error",
         "field.row",
+        "field.range",
         "field.unit",
         "field.keyboard",
         "field.add-optimistic"
@@ -2392,7 +2395,7 @@
       ],
       "status": "stable",
       "since": "v1.24.0",
-      "changed": "v1.36.0",
+      "changed": "v1.44.2",
       "import": "import { Stepper } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -2546,6 +2549,7 @@
         "field.label",
         "field.error",
         "field.row",
+        "field.range",
         "field.unit",
         "field.keyboard",
         "field.add-optimistic"
@@ -2865,7 +2869,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.23.0",
+      "changed": "v1.44.2",
       "import": "import { Slider } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -3386,6 +3390,7 @@
         "field.label",
         "field.error",
         "field.row",
+        "field.range",
         "field.unit",
         "field.keyboard",
         "field.add-optimistic"

@@ -11,6 +11,17 @@ page lists the releases that changed it under "Changes".
 Releases follow SemVer: a minor release adds and fixes without breaking, a major one breaks and
 says how to move. Apps pin a release in `go.mod` and sync with `go tool frontend-registry sync`.
 
+## v1.44.2
+
+### Short segment options on a tablet, number field ranges, quiet toast region, initials shade, segment audit
+
+- Nothing to do in most apps; run `go tool frontend-registry sync` after the pin bump. Check your `Field type="number"` fields that pass `min`/`max` (see the second point).
+- A full-width `Segment` with short labels ("1×", "2×", "3×", "5×") gives each option at least `--ds-target` (44 on touch, 36 with a mouse) from 744 px on. Its options kept `min-width: min-content`, which beat the tablet rule's `min-width: var(--ds-target)`, so they measured 40 px on an iPad and the phone audit failed at 820×1180 and 1180×820. The option's own column now starts at the target less its side padding; a long label still keeps its words. Phones (below 744) are unchanged.
+- `Field type="number"` does not check or clamp `min`, `max` or `step`, and has not since v1.32 (it became a text input with the decimal keypad; that entry said the attributes are no longer on the element). This is intended, not a regression: a native number input never clamped either, it only blocked a form's submit and bounded the spinner. `NumberField` takes no `min`/`max` either. An app with bounds checks them itself: an `error` under the field while the value is out of range ("Höchstens 14 Tage."), and the save clamps or refuses it (rule `field.range`). A small count in steps takes `Stepper`, which stops at `min` and `max`; a position on a range takes `Slider`. The Field docs and the JSDoc of `Field` and `NumberField` now say so.
+- The toast region without a toast has no box: `.ds-toasts` drops its padding while it holds only its two live regions, and the live regions (`.toast-live`, still visually hidden and read) are `position: fixed` at the window's corner. Since v1.32 the empty region kept 12 px of padding and moved with the footer, so a footer that grows above the tab bar (a hint line) was a `layout-shift` finding of the phone audit on `div.toast-region.ds-toasts`. A shown toast moves with the footer as before.
+- Filled `Initials` with dark letters (`on`) on a light tint (a directory face) are shaded towards white instead of black, so the letters keep 4.5:1 (they fell to 4.0–4.2:1 in light mode since v1.33). The shade's direction follows the letters' OKLCH lightness (new component tokens `--ds-initials-ink-split`, `--ds-initials-ink-gain`; a relative colour, where the browser supports it); light letters, or none given, keep the darker shade. An app that set `--ds-initials-shade: 0%` for such faces (directory) can drop that override.
+- Phone audit, `ds-segment-cut`: an option's scroll width alone no longer counts as a cut label. Read-out-only text (`.ds-sr` or an app's own sr class: absolute, 1 px, clipped) and a hit area drawn past the button (`::after` with a negative inset) widened it without showing, so a radiogroup of dots named by read-out-only text (the docs site's brand switch) was reported as cut. Only shown text past the option or track, or a shown box that clips its text, counts now.
+
 ## v1.44.1
 
 ### Trend beside an amount stays flush right, date segments easier to tap
@@ -28,6 +39,12 @@ says how to move. Apps pin a release in `go.mod` and sync with `go tool frontend
 - New component tokens: `--ds-badge-dot` (`--ds-color-indicator`), `--ds-badge-accent-bg` (`--ds-color-accent`), `--ds-badge-accent-ink` (`--ds-color-text-on-accent`). The accent dot measured 3.64:1 (Omni light) to 8.12:1 against the docked bar, the capsule and the sheet in every lab brand, light and dark.
 - In the docked bar a dot sits beside the icon's top end like a count (2 px clear of the icon), no longer on its corner.
 - `MoreSheet` tile labels never break inside a word (no `hyphens: auto`, no `break-word`; `text-wrap: balance`, whole words on up to two lines). When a word is wider than its tile, every label of the grid takes `--ds-tile-label-fit` (12 px, new token with `--ds-tile-label-fit-leading`); if it still does not fit, the grid drops a column, down to two (`data-fit`, `data-fit-columns` on `.ds-tiles`, set by `MoreSheet`; over a `columns` prop too). Short labels keep four columns at 14 px. Keep tile labels short ("Einstellungen", "Mitteilungen"): "Benachrichtigungen" costs a column on a phone. The phone audit accepts the 12 px labels (`ds-small-text`) and now judges tile labels by `ds-label-break`.
+
+## v1.43.0
+
+### Optional demo mode
+
+- Nothing to do; optional demo mode for public previews, see the access package docs.
 
 ## v1.42.0
 

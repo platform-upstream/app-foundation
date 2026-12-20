@@ -44,9 +44,13 @@
   }
 
   /* ToastRegion's two live regions (polite, assertive): read, not seen; they stay mounted while
-     toasts come and go, so a new toast's words are a change a screen reader hears. */
+     toasts come and go, so a new toast's words are a change a screen reader hears. Fixed at the
+     window's corner: they do not move when the region does (a footer that grows), so an empty
+     region shifts nothing. */
   .toast-live {
-    position: absolute;
+    position: fixed;
+    top: 0;
+    left: 0;
     width: 1px;
     height: 1px;
     overflow: hidden;
