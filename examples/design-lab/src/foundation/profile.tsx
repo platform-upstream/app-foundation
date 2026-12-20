@@ -22,6 +22,9 @@ export interface Profile {
   actor?: { id: string; name: string; role: string };
   spaces: Space[];
   settings: Settings;
+  /** When the session's Access assertion expires (RFC 3339), when the server knows it (AppInfo
+   *  shows it as "Gültig bis"). */
+  sessionExpires?: string;
 }
 
 export interface Settings {
@@ -606,6 +609,9 @@ export interface ProfileMenuProps {
   apps?: boolean;
   /** Opens with the menu shown (tests, the lab). */
   defaultOpen?: boolean;
+  /** At the menu's end, under the account: the app's versions line (`<AppInfo name="…" />` from
+   *  the design module). */
+  foot?: ReactNode;
 }
 
 const LOGOUT_GLYPH = <><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" /><path d="M10 16l-4-4 4-4M6 12h10" /></>;
@@ -622,7 +628,7 @@ function withLogout(own: MenuItem[], logoutHref: string | false | undefined, onL
  *  account); a second click closes it. Under 700px the menu is a bottom sheet, above it 360 wide
  *  beside the card. Sign out is always there (`logoutHref`), so the card opens the menu; only
  *  with `logoutHref={false}` and no other entries does it link to the settings page directly. It shows the directory photo, the initials only without one. */
-export function ProfileMenu({ settings = '/settings', onSettings, quick = [], account: own = [], logoutHref = '/cdn-cgi/access/logout', onLogout, compact = false, defaultOpen = false, ...rest }: ProfileMenuProps) {
+export function ProfileMenu({ settings = '/settings', onSettings, quick = [], account: own = [], logoutHref = '/cdn-cgi/access/logout', onLogout, compact = false, defaultOpen = false, foot, ...rest }: ProfileMenuProps) {
   const c = useCtx();
   const account = withLogout(own, logoutHref, onLogout, c.t('profile.logout'));
   const legacy = (rest as { sections?: unknown[] }).sections;
@@ -746,6 +752,7 @@ export function ProfileMenu({ settings = '/settings', onSettings, quick = [], ac
               {account.map((it, j) => <Item key={j} item={it} extra={extra} save={save} close={close} />)}
             </div>
             {err && <div className="pf-error" role="alert">{err}</div>}
+            {foot != null && <div className="pf-foot">{foot}</div>}
           </dialog>
         </>,
         document.body,

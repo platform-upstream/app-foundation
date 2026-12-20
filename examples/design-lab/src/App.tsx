@@ -5,6 +5,7 @@ import { AppShell } from './foundation/AppShell.js';
 import { toast } from './foundation/toast.js';
 import { TopBar, LargeTitle, Logo, HeadButton, TabBar, MoreSheet, Sidebar, SidebarProfile, useLargeTitle, PageProvider, PageHead, PageTopBar, type TabItem, type MoreTile } from './foundation/DesignShell.js';
 import { lazyPage } from './foundation/lazyPage.js';
+import { AppInfo } from './foundation/DesignAppInfo.js';
 import { Group, Row, SectionHead, Button, Initials, Icon, Segment, Avatar, ActionBar, Toasts, useBreakpoint } from './foundation/Design.js';
 import { BRAND_NAMES, BRAND_LOGOS, ROUTES, SCREEN_NAMES, routeTitle, routeIcon, useLab, type BrandId, type Route } from './lab.js';
 import { PaperHome, PaperList, PaperDetail, FinanceHome, FinanceList, FinanceDetail, OmniHome, OmniList, OmniDetail, AcmeHome, AcmeList, AcmeDetail, type HeroRef } from './screens/brands.js';
@@ -52,6 +53,9 @@ const LONG_TILES = [
 /** A More place's badge on its tile: its count (red), or its dot (accent, a warning in red). */
 const placeBadge = (p: (typeof MORE_PLACES)[number]): MoreTile['badge'] => ('count' in p ? { count: p.count, label: p.countLabel }
   : 'dot' in p ? { count: 1, label: p.dot.label, dot: true, tone: p.dot.tone === 'warning' ? 'danger' : 'accent' } : undefined);
+
+/** The lab's signed-in person for AppInfo: the session ends eight hours after the page loaded. */
+const LAB_SESSION = { name: 'Sam Lee', email: 'sam@example.org', expires: new Date(Date.now() + 8 * 3_600_000) };
 
 /** True once the scroller is past `px` (the detail bar shows its title then). */
 function useScrolledPast(px: number, key: unknown) {
@@ -206,7 +210,10 @@ export function App() {
             <LabVariants value={lab.v} onChange={lab.setVariant} />
           </div>
         )}
-        extra={<><SectionHead title="Personen" /><Group><Row title="Sam Lee" lead={<Initials name="Sam Lee" />} value="3" /><Row title="Kim Muster" lead={<Initials name="Kim Muster" />} value="4" /><Row title="Alex Beispiel" lead={<Initials name="Alex Beispiel" />} value="4" /></Group></>} />
+        extra={<><SectionHead title="Personen" /><Group><Row title="Sam Lee" lead={<Initials name="Sam Lee" />} value="3" /><Row title="Kim Muster" lead={<Initials name="Kim Muster" />} value="4" /><Row title="Alex Beispiel" lead={<Initials name="Alex Beispiel" />} value="4" /></Group>
+          {/* Last in the More sheet: the app's versions (AppInfo, /version; here public/version.json) */}
+          <AppInfo name={BRAND_NAMES[brand]} endpoint="version.json" base="./" session={LAB_SESSION} push
+            links={[{ label: 'Was ist neu', icon: 'gift', badge: { count: 1, label: 'Neues seit dem letzten Besuch', dot: true }, onSelect: () => toast('Was ist neu') }]} /></>} />
       <Toasts label="Meldungen" />
     </>)}</PageProvider>
   );

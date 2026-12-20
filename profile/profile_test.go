@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/platform-upstream/app-foundation/access"
 	"github.com/platform-upstream/app-foundation/identity"
@@ -139,10 +140,11 @@ func TestLookupByAccessEmail(t *testing.T) {
 		return rec
 	}
 	var m Me
-	_ = json.Unmarshal(get(&access.Caller{Subject: "s", Email: "Alice@Example.org"}).Body.Bytes(), &m)
-	if m.ID != "alice" || m.Photo == "" {
+	_ = json.Unmarshal(get(&access.Caller{Subject: "s", Email: "Alice@Example.org", Expires: time.Date(2026, 12, 24, 8, 0, 0, 0, time.UTC)}).Body.Bytes(), &m)
+	if m.ID != "alice" || m.Photo == "" || m.SessionExpires != "2026-12-24T08:00:00Z" {
 		t.Fatalf("alice %+v", m)
 	}
+	m = Me{}
 	_ = json.Unmarshal(get(&access.Caller{Subject: "s", Email: "bob@example.org"}).Body.Bytes(), &m)
 	if m.ID != "bob@example.org" || m.Name != "bob" || m.Photo != "" {
 		t.Fatalf("bob %+v", m)

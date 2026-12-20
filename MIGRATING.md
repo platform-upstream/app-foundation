@@ -1,3 +1,45 @@
+# Migrating to v1.46.0
+
+## AppInfo: the versions line and "Über diese App", more on /version
+
+Nothing breaks; run `go tool frontend-registry sync` after the pin bump. Every app adds the line:
+
+- Design module: `AppInfo` (`./foundation/DesignAppInfo.js`, new with `app-info.ts`) goes last in
+  the More sheet's `extra` (or the new `ProfileMenu foot`): one quiet line "Paper 1.58.0 ·
+  Fundament v1.46.0" that opens the sheet "Über diese App" (versions, commit link, built and live
+  since, platform, "Neue Version bereit" with "Neu laden", session, push, the app's facts, device
+  storage with "Cache leeren", "Kopieren" for a bug report).
+
+  ```tsx
+  import { AppInfo } from './foundation/DesignAppInfo.js';
+  const { profile } = useProfile();          // profile module, if the app has it
+  const push = usePush();                    // push module, if the app has it
+  <MoreSheet … extra={<>…<AppInfo name="Paper"
+    session={{ name: profile?.name, email: profile?.email, expires: profile?.sessionExpires }}
+    push={push.state === 'on'} links={[{ label: 'Was ist neu', icon: 'gift', onSelect: openWhatsNew }]} /></>} />
+  ```
+
+  German by default; `text={APP_INFO_TEXT_EN}` for English. `links` takes the app's rows (with a
+  `ShellBadge`, toned like a More tile). Docs: components/app-info.
+- `server.Version` (`/version`) adds, all optional and left out when empty: `built` (vcs.time or
+  `APP_BUILT`), `started` (process start), `platform` (`APP_PLATFORM`, else `PLATFORM_BRAND`),
+  `repo` (`APP_REPO`, else a github.com main module path), `whatsNew` (`server.VersionWhatsNew`
+  or `APP_WHATS_NEW`) and `facts`. The four old fields stay as they were.
+- Optional app facts on `/version` (public: no person, host, path or secret):
+
+  ```go
+  server.VersionFacts(sqlite.SchemaFact(db.DB, "Schema")) // highest applied migration
+  server.VersionFacts(func(ctx context.Context) []server.Fact {
+      return []server.Fact{{Label: "Letzter Abruf", Value: last.Format(time.RFC3339), Kind: server.FactTime}}
+  })
+  ```
+
+  Register them once at start-up (not in a handler constructor that tests call again).
+  `sqlite.SchemaVersion(ctx, db)` returns the number alone.
+- `access.Caller.Expires` is the Access assertion's expiry; `profile` reports it on `/api/me` as
+  `sessionExpires` (the frontend `Profile` type has it).
+- Apps from the scaffold: `main.go` registers the schema fact (`store.Schema`); copy those lines.
+
 # Migrating to v1.45.0
 
 ## New module whats-new: what's new in an app (dot, More sheet row, history page)

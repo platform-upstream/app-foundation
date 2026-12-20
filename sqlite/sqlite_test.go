@@ -394,3 +394,28 @@ func TestSnapshotWithoutHardLinks(t *testing.T) {
 		t.Fatal("Snapshot overwrote an existing destination")
 	}
 }
+
+func TestSchemaVersion(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	if v, err := SchemaVersion(ctx, db); err != nil || v != 0 {
+		t.Fatalf("before migrations: %d, %v", v, err)
+	}
+	migrations := fstest.MapFS{
+		"m/001_first.sql": {Data: []byte(`CREATE TABLE a (x TEXT);`)},
+		"m/007_later.sql": {Data: []byte(`CREATE TABLE b (x TEXT);`)},
+	}
+	if err := Migrate(ctx, db, migrations, "m"); err != nil {
+		t.Fatal(err)
+	}
+	if v, err := SchemaVersion(ctx, db); err != nil || v != 7 {
+		t.Fatalf("after migrations: %d, %v", v, err)
+	}
+	facts := SchemaFact(db, "Schema")(ctx)
+	if len(facts) != 1 || facts[0].Label != "Schema" || facts[0].Value != "7" || facts[0].Kind != "number" {
+		t.Fatalf("facts = %+v", facts)
+	}
+	if _, err := SchemaVersion(ctx, nil); err == nil {
+		t.Fatal("nil database accepted")
+	}
+}

@@ -1479,6 +1479,41 @@
       "url": "https://platform-upstream.github.io/app-foundation/components/amount/#rule-amount.locale-mix"
     },
     {
+      "id": "appinfo.last",
+      "level": "MUST",
+      "text": "Every app shows `AppInfo` at the end of its More sheet (`extra`) or profile menu (`ProfileMenu foot`); nothing comes after it.",
+      "page": "components/app-info",
+      "url": "https://platform-upstream.github.io/app-foundation/components/app-info/#rule-appinfo.last"
+    },
+    {
+      "id": "appinfo.facts-public",
+      "level": "MUST",
+      "text": "Facts added with `server.VersionFacts` name no person, host, path, secret or setting: `/version` is public, in front of authentication.",
+      "page": "components/app-info",
+      "url": "https://platform-upstream.github.io/app-foundation/components/app-info/#rule-appinfo.facts-public"
+    },
+    {
+      "id": "appinfo.session",
+      "level": "SHOULD",
+      "text": "Pass `session` from the profile module (name, `sessionExpires`) and `push` from the push module where the app has them.",
+      "page": "components/app-info",
+      "url": "https://platform-upstream.github.io/app-foundation/components/app-info/#rule-appinfo.session"
+    },
+    {
+      "id": "appinfo.whats-new",
+      "level": "SHOULD",
+      "text": "\"Was ist neu\" and other ways on go in `links` (with a dot while something is unread), never as a second line beside AppInfo.",
+      "page": "components/app-info",
+      "url": "https://platform-upstream.github.io/app-foundation/components/app-info/#rule-appinfo.whats-new"
+    },
+    {
+      "id": "appinfo.own-version",
+      "level": "NEVER",
+      "text": "No version text of the app's own (a footer, a settings row with the build): AppInfo is the one place.",
+      "page": "components/app-info",
+      "url": "https://platform-upstream.github.io/app-foundation/components/app-info/#rule-appinfo.own-version"
+    },
+    {
       "id": "banner.lasting",
       "level": "MUST",
       "text": "A banner shows a state that lasts; it goes when the state ends, not after a time.",

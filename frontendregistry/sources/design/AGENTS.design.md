@@ -7,19 +7,20 @@ MCP server `go run github.com/platform-upstream/app-foundation/cmd/design-mcp@la
 ### Rules
 
 - MUST build UI from the module's components (`./foundation/Design.js`, shell `./foundation/DesignShell.js`); look up a component before writing markup of your own.
-- MUST read look values as tokens: `var(--ds-color-*)`, `--ds-space-*`, `--ds-type-*`, `--ds-radius-*`, `--ds-size-*`, `--ds-duration-*`, `--ds-ease-*`, `--ds-z-*`, `--ds-shadow-*`. Raw colours and font names only in `src/brand.css`.
+- MUST read look values as tokens (`var(--ds-color-*)`, `--ds-space-*`, `--ds-type-*`, …); raw colours and font names only in `src/brand.css`.
 - MUST keep `node scripts/design-check.mjs` green; a real exception carries `design-allow: <reason>`.
 - MUST use only icon names of `design-icons.ts` (`icon="plus"`); an own glyph goes in with `registerIcons`.
 - MUST write UI text in the app's language (German): concrete, short, no filler, numbers de-CH (`81’446.20`, `CHF 84.60`, real minus).
 - MUST give every icon-only control a `label`; every field a visible `label`.
-- MUST keep one filled main action per region (`Button variant="primary"`), the rest secondary, quiet or text.
+- MUST keep one filled main action per region (`Button variant="primary"`); the rest secondary or quieter.
+- MUST end the More sheet or profile menu with `AppInfo` (`DesignAppInfo.js`).
 - MUST design for a 390 px phone first (44 px targets, 20 px page margin, no sideways scroll), then check the desktop at 1440.
 - NEVER use `type="number"` or an own parser: amounts and numbers take `NumberField` (`value: number | null`, `decimals={2}` for money); dates take `DatePicker` (or `DateField` without a calendar), never `<Field type="date">`.
 - NEVER use raw `<input>`, `<select>`, `<textarea>` where `Field`, `Select`/`SelectField`, `TextArea`, `Search`, `Slider`, `Stepper` or a `Row check/toggle` fits; fields side by side go in `FieldRow`.
 - NEVER build your own sheet, dialog, toast, tabs or segment: `Sheet`, `ListSheet`, `toast()` + `Toasts`, `Tabs`, `Segment`, `ViewSwitch`.
-- NEVER add `position: fixed` layers, glass (`backdrop-filter`), gradients or dark sections in app code.
+- NEVER add `position: fixed` layers, glass, gradients or dark sections in app code.
 - SHOULD show every wait: `busy` on the button, `Skeleton` at the final size, keep the old content until the new one is there.
-- SHOULD keep the scroll position when marking, filtering or completing items; nothing above them may change height.
+- SHOULD keep the scroll position when items change; nothing above them may change height.
 
 ### Components (`./foundation/Design.js`; shell parts from `./foundation/DesignShell.js`; React Aria controls from `./foundation/DesignForm.js`)
 
@@ -32,7 +33,7 @@ MCP server `go run github.com/platform-upstream/app-foundation/cmd/design-mcp@la
 - Overlays: ContextMenu: A menu of actions for one entry, opened from a ⋯ button, long press o…; InfoTip: A small i button that opens a short explanation in a popover, instead…; Lightbox: Shows one picture large over the page in a modal dialog, with a capti…; Sheet (+ListSheet): A modal layer for a short task, choice or explanation, docked at the …; Toasts: A short report at the bottom of the screen after an action, with an o….
 - Feedback: KiPlace (+SuggestCard): Shows where the AI works and what it found, and offers one suggestion…; Banner: A standing notice in the page about a state that lasts, with an icon …; EmptyState: Fills a list or page that has nothing to show, says why and offers th…; Skeleton (+SkeletonGroup): Grey shapes at the final size while content loads, so nothing moves w….
 - Layout: PageLayout (+SplitView, Stacks, Prose): The page's columns; Stage (+StageControls, Inspector): A picture, map, plan or canvas that fills its box, with floating cont….
-- Shell: TopBar (+PageTopBar, LargeTitle, PageHead, PageProvider, PageFooter, Logo, HeadButton, TabBar, MoreSheet, Sidebar, SidebarProfile): The frame around every page; SettingsPage (+SettingsGroup, SettingRow, LookPicker, LookSwatch): The app's settings on one page.
+- Shell: AppInfo (+AppInfoSheet): The versions line that ends the More sheet, and its sheet; TopBar (+PageTopBar, LargeTitle, PageHead, PageProvider, PageFooter, Logo, HeadButton, TabBar, MoreSheet, Sidebar, SidebarProfile): The frame around every page; SettingsPage (+SettingsGroup, SettingRow, LookPicker, LookSwatch): The app's settings on one page.
 
 ### Icons
 

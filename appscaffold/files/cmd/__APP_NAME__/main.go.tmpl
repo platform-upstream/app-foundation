@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"syscall"
 
 	"github.com/platform-upstream/app-foundation/access"
@@ -57,6 +58,15 @@ func run() error {
 			slog.Error("close database", "error", err)
 		}
 	}()
+	// /version reports the database's schema next to the release (AppInfo's sheet shows it); add
+	// the app's own facts here (last fetch, sizes), none that name a person or a secret.
+	server.VersionFacts(func(ctx context.Context) []server.Fact {
+		schema, err := st.Schema(ctx)
+		if err != nil {
+			return nil
+		}
+		return []server.Fact{{Label: "Schema", Value: strconv.Itoa(schema), Kind: server.FactNumber}}
+	})
 	handler, err := newHandler(st, auth, people, os.Getenv("APP_ORIGIN"))
 	if err != nil {
 		return err

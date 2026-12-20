@@ -31,11 +31,14 @@ func TestCloudflareGate(t *testing.T) {
 	defer jwks.Close()
 
 	auth := newCloudflare(issuer, jwks.URL, aud, jwks.Client())
-	token := mint(t, key, kid, issuer, aud, "owner", time.Now())
+	issued := time.Now()
+	token := mint(t, key, kid, issuer, aud, "owner", issued)
 	req := httptest.NewRequest(http.MethodGet, "/api/items", nil)
 	req.Header.Set(AssertionHeader, token)
 	if caller, err := auth.Identify(req); err != nil || !caller.Person() || caller.Subject != "owner" || caller.Local {
 		t.Fatalf("Identify = %+v, %v", caller, err)
+	} else if caller.Expires.Unix() != issued.Add(5*time.Minute).Unix() {
+		t.Fatalf("Expires = %v, want the assertion's exp", caller.Expires)
 	}
 
 	wrongAudience := mint(t, key, kid, issuer, "wrong", "owner", time.Now())

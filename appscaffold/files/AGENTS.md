@@ -36,6 +36,10 @@ owner `local`.
 - Frontend in `web/src`: `features/<x>/`, `lib/`, `components/` for shared primitives; imports point
   downward only. `web/src/foundation/` is registry-owned (`go tool frontend-registry check`); do
   not edit it, `sync` after an app-foundation bump and review the diff.
+- Every app shows `AppInfo` (design module, `./foundation/DesignAppInfo.js`) last in its More sheet
+  or profile menu: versions from `/version`, session, push, storage, "Kopieren" for bug reports.
+  The app's own facts go on `/version` through `server.VersionFacts` in `main.go` (the schema is
+  there already).
 - General UI rules (shell, page titles, look, numbers): shared memory `ui`
   (`~/.agents/memory/ui.md`). App look here: palette, fonts, language.
 

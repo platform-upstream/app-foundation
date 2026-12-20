@@ -54,6 +54,9 @@ type Me struct {
 	// Spaces says where this person's data lives in this app.
 	Spaces   []identity.Space `json:"spaces"`
 	Settings Settings         `json:"settings"`
+	// SessionExpires is when the signed-in session's Access assertion expires (RFC 3339), when
+	// known (access.Caller.Expires); left out otherwise.
+	SessionExpires string `json:"sessionExpires,omitempty"`
 }
 
 // Settings is one person's settings in this app: the language, plus app keys in Extra.
@@ -255,6 +258,9 @@ func (h *Handler) me(w http.ResponseWriter, r *http.Request, person identity.Per
 		a.Photo = ""
 		a.Spaces = nil
 		m.Actor = &a
+	}
+	if c, ok := access.CallerFrom(r.Context()); ok && !c.Expires.IsZero() {
+		m.SessionExpires = c.Expires.UTC().Format(time.RFC3339)
 	}
 	w.Header().Set("Cache-Control", "no-store")
 	_ = httpx.WriteJSON(w, http.StatusOK, m)

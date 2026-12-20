@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"regexp"
 	"strings"
+	"time"
 
 	"github.com/coreos/go-oidc/v3/oidc"
 
@@ -140,6 +141,9 @@ type Caller struct {
 	// Demo is set in demo mode: the made-up demo person (Subject and Email are demo's), whatever
 	// the request carried.
 	Demo bool
+	// Expires is when the Access assertion of a person's request expires (the session's end as
+	// far as this app can see); zero in local and demo mode and for a service token.
+	Expires time.Time
 }
 
 // Person reports whether a person signed in through Access, as opposed to a service token or a
@@ -209,7 +213,7 @@ func (a *Authenticator) Identify(r *http.Request) (Caller, error) {
 		}
 		return Caller{ServiceToken: claims.CommonName}, nil
 	}
-	return Caller{Subject: token.Subject, Email: claims.Email}, nil
+	return Caller{Subject: token.Subject, Email: claims.Email, Expires: token.Expiry.UTC()}, nil
 }
 
 // Middleware gates requests and puts the verified Caller into the request context (CallerFrom).

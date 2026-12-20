@@ -1663,6 +1663,46 @@
       "import": "import { ComboField } from './foundation/DesignForm.js';",
       "url": "https://platform-upstream.github.io/app-foundation/components/combo-field/",
       "markdown": "https://platform-upstream.github.io/app-foundation/components/combo-field.md"
+    },
+    {
+      "name": "AppInfo",
+      "group": "Shell",
+      "summary": "The quiet line \"<App> 1.58.0 · Fundament v1.44.1\" that opens the sheet \"Über diese App\". Put it last in the More sheet (`extra`) or the profile menu (`foot`). It keeps its height while the version loads (a skeleton in the line), so nothing under or above it moves.",
+      "keywords": [
+        "Version",
+        "Versionsnummer",
+        "Über diese App",
+        "App-Info",
+        "Build",
+        "Commit",
+        "Fundament",
+        "Fehlerbericht",
+        "Cache leeren",
+        "Update",
+        "neu laden"
+      ],
+      "import": "import { AppInfo } from './foundation/DesignAppInfo.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/app-info/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/app-info.md"
+    },
+    {
+      "name": "AppInfoSheet",
+      "group": "Shell",
+      "summary": "The sheet \"Über diese App\" on its own, for an app that opens it from a row of its own (a settings page). AppInfo renders it with its line.",
+      "keywords": [
+        "Über diese App",
+        "Version",
+        "Build",
+        "Commit",
+        "Sitzung",
+        "Speicher",
+        "Cache",
+        "kopieren",
+        "Fehlerbericht"
+      ],
+      "import": "import { AppInfoSheet } from './foundation/DesignAppInfo.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/app-info/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/app-info.md"
     }
   ]
 }

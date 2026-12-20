@@ -2254,3 +2254,27 @@
   :is(.ds-checkfield, .ds-radiofield) > .ds-field__label { margin-bottom: var(--ds-space-8); }
   :is(.ds-checkfield, .ds-radiofield) > :is(.ds-field__help, .ds-field__error) { margin-top: var(--ds-space-8); }
 }
+
+@layer design.components {
+  /* ================= v1.45: AppInfo (DesignAppInfo.tsx) ================= */
+  /* The quiet line at the end of the More sheet or the profile menu: one line, a target high, the
+     same height while the version loads (a skeleton in the line) */
+  .ds-appinfo { display: flex; align-items: center; justify-content: center; gap: var(--ds-space-8); width: 100%; min-width: var(--ds-size-0); min-height: var(--ds-target); margin: var(--ds-space-16) var(--ds-space-0) var(--ds-space-0); padding: var(--ds-space-0) var(--ds-space-16); border: none; border-radius: var(--ds-radius-control); background: none; color: var(--ds-color-text-muted); font: inherit; font-size: var(--ds-type-14); line-height: var(--ds-leading-14); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .ds-appinfo:focus-visible { outline: var(--ds-border-2) solid var(--ds-color-focus); outline-offset: calc(-1 * var(--ds-border-2)); }
+  @media (hover: hover) and (pointer: fine) { .ds-appinfo:hover { color: var(--ds-color-text); } }
+  .ds-appinfo:active { background: var(--ds-color-bg-pressed); }
+  .ds-appinfo__text { min-width: var(--ds-size-0); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ds-appinfo__name { flex: none; }
+  .ds-appinfo > .ds-skel { flex: none; }
+  /* The sheet: banner and links a gap apart, the first section head at the top; the commit link
+     as high as its row's text (its target reaches over the row's padding) */
+  .ds-appinfo__body > :is(.ds-banner, .ds-group) + :is(.ds-banner, .ds-group) { margin-top: var(--ds-space-16); }
+  .ds-appinfo__body > section:first-child > .ds-section { margin-top: var(--ds-space-0); }
+  .ds-appinfo-sheet .ds-kv__value > .ds-textaction { min-height: var(--ds-target); margin-block: calc((var(--ds-leading-14) - var(--ds-target)) / 2); padding-block: var(--ds-space-0); }
+  /* A link's badge at the row's end, in the tone a More tile gives it */
+  .ds-appinfo__end { display: inline-flex; align-items: center; }
+  .ds-appinfo__badge.nav-badge { position: static; display: inline-flex; align-items: center; justify-content: center; min-width: var(--ds-badge-size); height: var(--ds-badge-size); padding: var(--ds-space-0) var(--ds-size-5); border-radius: var(--ds-radius-full); background: var(--ds-badge-bg); color: var(--ds-badge-ink); font-family: var(--ds-font-numeric); font-size: var(--ds-type-12); font-weight: var(--ds-weight-semibold); line-height: var(--ds-leading-none); font-variant-numeric: tabular-nums; }
+  .ds-appinfo__badge.nav-badge[data-dot] { width: var(--ds-size-10); min-width: var(--ds-size-10); height: var(--ds-size-10); padding: var(--ds-space-0); }
+  .ds-appinfo__badge.nav-badge[data-tone='accent'] { background: var(--ds-badge-accent-bg); color: var(--ds-badge-accent-ink); }
+  .ds-appinfo__badge.nav-badge[data-tone='accent'][data-dot] { background: var(--ds-badge-dot); }
+}

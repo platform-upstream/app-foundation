@@ -61,7 +61,7 @@
       "requires": ["design"]
     },
     "design": {
-      "description": "The shared design language (look-bearing, handbook 0006): tokens in four levels (brand, base, semantic, component; light and dark), components in @layer design.components, React building blocks and shell (large title, glass tab capsule, more sheet, sidebar), form controls on React Aria Components (DesignForm.tsx: date pickers, combo field, checkboxes; the calendar lazy; packages pinned here), a kit page, design-check for app CI and phone-audit rules.",
+      "description": "The shared design language (look-bearing, handbook 0006): tokens in four levels (brand, base, semantic, component; light and dark), components in @layer design.components, React building blocks and shell (large title, glass tab capsule, more sheet, sidebar, AppInfo: the versions line and sheet \"Über diese App\" from /version), form controls on React Aria Components (DesignForm.tsx: date pickers, combo field, checkboxes; the calendar lazy; packages pinned here), a kit page, design-check for app CI and phone-audit rules.",
       "requires": ["pwa-shell", "sheet", "toast", "motion", "touch", "scroll-edges", "phone-audit"],
       "packages": { "react-aria-components": "1.23.0", "@internationalized/date": "3.12.4" },
       "devPackages": { "@react-aria/optimize-locales-plugin": "2.1.1" }
@@ -130,6 +130,8 @@
     { "module": "design", "source": "sources/design/DesignCalendar.tsx", "target": "src/foundation/DesignCalendar.tsx" },
     { "module": "design", "source": "sources/design/DesignShell.tsx", "target": "src/foundation/DesignShell.tsx" },
     { "module": "design", "source": "sources/design/DesignKit.tsx", "target": "src/foundation/DesignKit.tsx" },
+    { "module": "design", "source": "sources/design/app-info.ts", "target": "src/foundation/app-info.ts" },
+    { "module": "design", "source": "sources/design/DesignAppInfo.tsx", "target": "src/foundation/DesignAppInfo.tsx" },
     { "module": "design", "source": "sources/design/design-check.mjs", "target": "scripts/design-check.mjs" },
     { "module": "design", "source": "sources/design/design-codemod.mjs", "target": "scripts/design-codemod.mjs" },
     { "module": "design", "source": "sources/design/design-audit.ts", "target": "e2e/foundation/design-audit.ts" },

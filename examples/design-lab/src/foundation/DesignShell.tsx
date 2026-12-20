@@ -540,7 +540,7 @@ export interface ShellBadge {
 }
 
 /** The tone a badge is drawn in: its own, else accent for a dot and danger for a count. */
-function shellBadgeTone(badge: Pick<ShellBadge, 'dot' | 'tone'>): 'accent' | 'danger' {
+export function shellBadgeTone(badge: Pick<ShellBadge, 'dot' | 'tone'>): 'accent' | 'danger' {
   return badge.tone ?? (badge.dot ? 'accent' : 'danger');
 }
 
