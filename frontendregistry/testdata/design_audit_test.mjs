@@ -3,7 +3,7 @@
 // Playwright library (PHONE_AUDIT_PLAYWRIGHT) and a Chromium (CHROME, or Playwright's own).
 // Started by TestDesignAudit with the sources directory as argument.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -254,7 +254,10 @@ assert.ok(!ignoredRun.some((f) => f.check === 'ds-small-text' && (f.text ?? '').
 // colour with its -on letters, shaded darker) and a light tint with dark letters (a directory
 // face, shaded lighter, not darker)
 {
-  const brandCss = readFileSync(resolve(sources, '..', '..', 'examples', 'design-lab', 'src', 'brand.css'), 'utf8');
+  // The lab's brands where the checkout has them (the CI's browser stage copies only the module
+  // sources: there the module's own defaults)
+  const brandFile = resolve(sources, '..', '..', 'examples', 'design-lab', 'src', 'brand.css');
+  const brandCss = existsSync(brandFile) ? readFileSync(brandFile, 'utf8') : '';
   const faces = [];
   for (let n = 0; n <= 8; n++) {
     faces.push(`<span class="ds-initials ds-initials--filled" data-case="data-${n}" style="--ds-initials-bg: var(--ds-color-data-${n}); --ds-initials-fg: var(--ds-color-data-${n}-on)">AB</span>`);
@@ -262,7 +265,7 @@ assert.ok(!ignoredRun.some((f) => f.check === 'ds-small-text' && (f.text ?? '').
   }
   const context = await browser.newContext({ ...audit.phoneContextOptions(audit.PHONE_VIEWPORTS[1]), baseURL: ORIGIN });
   const low = [];
-  for (const brand of ['paper', 'finance', 'omni', 'acme']) {
+  for (const brand of brandCss ? ['paper', 'finance', 'omni', 'acme'] : ['default']) {
     for (const theme of ['light', 'dark']) {
       const html = page(theme, faces.join('')).replace('</style>', `${brandCss}</style>`).replace('<html lang="de"', `<html lang="de" data-brand="${brand}"`);
       await context.route(ORIGIN + '/**', (route) => route.fulfill({ contentType: 'text/html', body: html }));
