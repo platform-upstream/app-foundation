@@ -1297,6 +1297,48 @@
       "url": "https://platform-upstream.github.io/app-foundation/patterns/validation/#rule-validation.no-code"
     },
     {
+      "id": "whats-new.no-popup",
+      "level": "MUST",
+      "text": "Nothing opens by itself after an update: the dot and the row are the only signs.",
+      "page": "patterns/whats-new",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/whats-new/#rule-whats-new.no-popup"
+    },
+    {
+      "id": "whats-new.dot-accent",
+      "level": "MUST",
+      "text": "The dot is accent (new, nothing wrong), never the red count; fix-only updates light no dot.",
+      "page": "patterns/whats-new",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/whats-new/#rule-whats-new.dot-accent"
+    },
+    {
+      "id": "whats-new.true",
+      "level": "MUST",
+      "text": "Every line says what the person sees or can do now, in the app's own words; no invented numbers, no filler, no exclamation marks.",
+      "page": "patterns/whats-new",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/whats-new/#rule-whats-new.true"
+    },
+    {
+      "id": "whats-new.four",
+      "level": "SHOULD",
+      "text": "At most four features per update, the most noticeable first; small things go to the fixes or nowhere.",
+      "page": "patterns/whats-new",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/whats-new/#rule-whats-new.four"
+    },
+    {
+      "id": "whats-new.first-visit",
+      "level": "SHOULD",
+      "text": "A device's first visit marks updates older than 14 days as seen: a new person is not greeted by the whole history.",
+      "page": "patterns/whats-new",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/whats-new/#rule-whats-new.first-visit"
+    },
+    {
+      "id": "whats-new.internal",
+      "level": "NEVER",
+      "text": "No tests, refactors, dependency updates or agent notes in the text.",
+      "page": "patterns/whats-new",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/whats-new/#rule-whats-new.internal"
+    },
+    {
       "id": "ai.busy-real",
       "level": "MUST",
       "text": "`KiPlace busy` follows the app's real state (a running job, an open run); never a timer that only looks busy.",

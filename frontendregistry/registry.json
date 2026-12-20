@@ -56,6 +56,10 @@
     "phone-audit": {
       "description": "Playwright phone audit at 375x667 and 390x844 (touch; ACCEPTANCE_VIEWPORTS adds iPad 820/1180 and desktops 1440/1920/2560 with a mouse): sideways pan, text and number overflow, 44px targets, 16px fields, 14px text, axe, autofocus, refetch layout shift, reduced motion, platform rules; perf-audit.ts: ways at 4x CPU against a budget (first paint, long tasks, full style recalculations, DOM size)."
     },
+    "whats-new": {
+      "description": "What's new in an app (variant B, no popup): useWhatsNew loads /whats-new.json (written by the platform CI from commits), knows per device in localStorage what is unseen and gives an accent dot for TabBar more, a MoreTile, a sidebar entry or AppInfo links; WhatsNewRow for the top of the More sheet; WhatsNewPage, the history (label, date, title, up to four features with icon chip and one sentence, fixes folded; de/en copy).",
+      "requires": ["design"]
+    },
     "design": {
       "description": "The shared design language (look-bearing, handbook 0006): tokens in four levels (brand, base, semantic, component; light and dark), components in @layer design.components, React building blocks and shell (large title, glass tab capsule, more sheet, sidebar), form controls on React Aria Components (DesignForm.tsx: date pickers, combo field, checkboxes; the calendar lazy; packages pinned here), a kit page, design-check for app CI and phone-audit rules.",
       "requires": ["pwa-shell", "sheet", "toast", "motion", "touch", "scroll-edges", "phone-audit"],
@@ -113,6 +117,9 @@
     { "module": "phone-audit", "source": "sources/phone-audit/phone-audit.ts", "target": "e2e/foundation/phone-audit.ts" },
     { "module": "phone-audit", "source": "sources/phone-audit/phone-audit-tests.ts", "target": "e2e/foundation/phone-audit-tests.ts" },
     { "module": "phone-audit", "source": "sources/phone-audit/perf-audit.ts", "target": "e2e/foundation/perf-audit.ts" },
+    { "module": "whats-new", "source": "sources/whats-new/whats-new.ts", "target": "src/foundation/whats-new.ts" },
+    { "module": "whats-new", "source": "sources/whats-new/WhatsNew.tsx", "target": "src/foundation/WhatsNew.tsx" },
+    { "module": "whats-new", "source": "sources/whats-new/whats-new.css", "target": "src/foundation/whats-new.css" },
     { "module": "design", "source": "sources/design/tokens.css", "target": "src/foundation/design-tokens.css" },
     { "module": "design", "source": "sources/design/components.css", "target": "src/foundation/design.css" },
     { "module": "design", "source": "sources/design/design-core.ts", "target": "src/foundation/design-core.ts" },

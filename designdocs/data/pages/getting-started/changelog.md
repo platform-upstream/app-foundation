@@ -11,6 +11,17 @@ page lists the releases that changed it under "Changes".
 Releases follow SemVer: a minor release adds and fixes without breaking, a major one breaks and
 says how to move. Apps pin a release in `go.mod` and sync with `go tool frontend-registry sync`.
 
+## v1.45.0
+
+### New module whats-new: what's new in an app (dot, More sheet row, history page)
+
+**Nothing to do for an app that does not want it. To show what is new (variant B: no popup):**
+
+1. Add `whats-new` to the `-modules` list of `go tool frontend-registry sync` and `check` (the Dockerfile's check too; it requires `design`) and import `./foundation/whats-new.css` in `main.tsx`.
+2. Call `useWhatsNew({ app, name })` once in the shell; pass `badge` to the TabBar's `more` (or a MoreTile), `dot` to the sidebar entry, `<WhatsNewRow state onOpen />` to the MoreSheet's `top`, and render `<WhatsNewPage state />` on a page titled `state.text.title` ("Neuigkeiten").
+3. Let the CI write the file: an app that delivers every push adds `whatsNew` (`file: web/public/whats-new.json`, `name`, `language`, `mode: weekly`, `about`) to `.ci/pipeline.yaml`; the delivery then writes the week's entry before the image build and commits it back with `[skip ci]`. Without the file the page shows "Noch keine Neuigkeiten" and no dot.
+- Details: docs/frontend-registry.md, "What's new: `whats-new`".
+
 ## v1.44.3
 
 ### Calendar days and date segments a target wide, read-only field values centred

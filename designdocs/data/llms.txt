@@ -94,6 +94,7 @@ Common mistakes: a second filled button in a region; a full-width button on a de
 - [Settings page](https://platform-upstream.github.io/app-foundation/patterns/settings.md): All settings on one page of groups and rows
 - [First start](https://platform-upstream.github.io/app-foundation/patterns/onboarding.md): A new person sees the real page, empty, with one sentence and the one action that fills it
 - [Confirming](https://platform-upstream.github.io/app-foundation/patterns/confirm.md): Act at once and offer undo in the toast where a step can be undone
+- [What's new](https://platform-upstream.github.io/app-foundation/patterns/whats-new.md): After an update nothing pops up
 - [Search and filter](https://platform-upstream.github.io/app-foundation/patterns/search-filter.md): A Search over the list and chips under it filter in place while the person types, the head counts the hits, nothing found names the query and resets it, and th…
 - [Money](https://platform-upstream.github.io/app-foundation/patterns/money.md): Amounts as Amount in de-CH, with a real minus or a plus beside the colour, the currency once where it is the app's own, totals on the amount edge, and input in…
 - [Dates and periods](https://platform-upstream.github.io/app-foundation/patterns/dates.md): Dates entered with the phone's picker, periods chosen with a Segment and named by MonthHead, recent times relative and everything else written out in de-CH

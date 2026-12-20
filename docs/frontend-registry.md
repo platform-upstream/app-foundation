@@ -540,3 +540,43 @@ and in TS/TSX hex and rgb strings, inline style values in `style={{ … }}` and 
 and look-scale classes. Media and container query widths, shadows built from tokens, fragment
 links such as `href="#feed"` and geometry outside a style object pass. The rules are tested in
 `frontendregistry/testdata/design_check_test.mjs`.
+
+## What's new: `whats-new`
+
+What changed in an app, without a popup (owner's variant B, 2026-12-20): an accent dot on the More
+tab, a row "Neu in <App>" at the top of the More sheet and a history page. Built from the design
+module (it requires `design`); the text comes from the platform CI, which writes `whats-new.json`
+from the app's commits (the platform's CI step: filtered, summarised by a model,
+checked, one entry per week or per release) and ships it in the image, served as `/whats-new.json`
+(`web.Handler` gives it `no-store`; a missing file is a 404 and reads as no entries).
+
+```tsx
+import { useWhatsNew, WhatsNewPage, WhatsNewRow, WHATS_NEW_ICON } from './foundation/WhatsNew.js';
+import './foundation/whats-new.css';
+
+const wn = useWhatsNew({ app: 'touren', name: 'Touren' });   // once in the shell
+<TabBar … more={{ label: 'Mehr', icon: 'grid', onClick: openMore, badge: wn.badge }} />
+<MoreSheet … top={<WhatsNewRow state={wn} onOpen={() => { closeMore(); go('neu'); }} />} />
+<Sidebar … sections={[{ id: 'main', items: [ …, { id: 'neu', label: wn.text.title, icon: WHATS_NEW_ICON, dot: wn.dot, … } ] }]} />
+// the page, under the app's large title wn.text.title ("Neuigkeiten")
+<WhatsNewPage state={wn} />
+// AppInfo (when it is there): links={[wn.link(() => go('neu'))]}
+```
+
+- The file: `{ version: 1, language, cursor, entries: [{ id, date, version?, rev, title, features:
+  [{ icon, title, text, from }], fixes: [{ text, from }], edited?, commits }] }`, newest first.
+  `parseWhatsNew` drops a broken entry or line, never the whole file. `icon` is a name of the
+  design module's icon set.
+- Seen: per device in localStorage (`whats-new:<app>`, entry id → rev). A week that grows gets a
+  higher `rev` from the CI and counts as new again. Only entries with features light the dot; a
+  device's first visit counts entries older than 14 days as seen. Opening `WhatsNewPage` marks
+  everything seen; entries that were new keep a "Neu" pill while the page stays open.
+- `useWhatsNew` fetches once per page load and shares one store per app between the tab bar, the
+  sheet and the page. `status` is `loading` until the file came (skeletons in the page, a skeleton
+  subtitle in the row, so nothing moves), `error` only when nothing came (an empty state with
+  "Erneut versuchen").
+- The page: one section per entry (label "Woche 51" or "Version 1.4" and the de-CH date, a 22 px
+  title, the features as rows with an accent icon chip and one sentence, the fixes in a closed
+  disclosure, open when there are only fixes), a timeline rail from 744 px. Colour only in the
+  chips, the dot and the pill. Copy in de and en (`language`, default the file's; `text` overrides
+  single strings).
