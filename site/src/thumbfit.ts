@@ -1,10 +1,13 @@
 // Fits the live previews (`.docs-thumb` in a clipped stage) to their content. A preview is laid
 // out at the stage's width less a 16 px inset per side (at least a small phone's width), at a
 // scale of at least --fit-min (0.75), so its text stays readable: small content is scaled up and
-// centred, content that does not fit is cropped rather than shrunk (it starts at the inset and
-// fades out at the stage's edge). Only the preview's own box and transform change, so nothing
-// shifts the page; with scripts on, a preview shows once it is fitted (data-fit), so its content
-// does not jump from the prerendered size to the fitted one.
+// centred. A preview is never cut at its top or its sides: content wider than the stage is scaled
+// down to its width (only a row that scrolls sideways, a shelf or a tab strip, is cropped at the
+// right on purpose); content taller than the stage starts at the top inset and fades out at the
+// bottom, scaled down further if that keeps the state it is about (an error, the destructive
+// action) above the fade. Only the preview's own box and transform change, so nothing shifts the
+// page; with scripts on, a preview shows once it is fitted (data-fit), so its content does not
+// jump from the prerendered size to the fitted one.
 import { useEffect, type RefObject } from 'react';
 
 /** The free edge around a preview, in stage pixels. */
@@ -17,6 +20,10 @@ const KEY = '.ds-field__error, .ds-btn--danger';
 const ART = '.docs-card__art, .docs-tile__art > .docs-tile__term';
 /** The narrowest layout, a small phone's content width: narrower, components would be squeezed. */
 const MIN_LAYOUT = 300;
+/** The smallest scale for content that is wider than the stage (it is shown whole, not cut). */
+const WIDE_MIN = 0.55;
+/** The smallest scale that brings a tall preview's key state above the fade, its top intact. */
+const KEY_MIN = 0.55;
 
 /**
  * Whether the element draws a box of its own (a card, a field, a button), or clips a picture laid
@@ -54,6 +61,9 @@ function extent(page: Element, t: DOMRect) {
       if (x.width < 1 || x.height < 1) continue;
       if (cs.position === 'fixed' || cs.position === 'absolute') continue;
       const clips = cs.overflowX !== 'visible';
+      // A block that bleeds past both edges (a month head reaching to the page's edges) counts as
+      // wide as the page
+      if (x.left < t.left - 1 && x.right > t.right + 1) { add(new DOMRect(t.left, x.top, t.width, x.height), clip); continue; }
       // A row that scrolls, or runs past the preview's edge, is cropped there
       if ((clips && c.scrollWidth > c.clientWidth + 1) || x.right > t.right + 1) box.cut = true;
       if (x.width < wide || depth > 5 || ownBox(c)) { add(x, clip); continue; }
@@ -98,24 +108,32 @@ function fit(thumb: HTMLElement) {
     s = next;
     m = measure(s);
   }
-  const wide = m.cut || m.cw * s > room.w + 1;
-  let tall = m.ch * s > room.h + 1, top = false;
-  const dx = wide ? INSET - m.l * s : W / 2 - (m.l + m.cw / 2) * s;
-  let dy = tall ? INSET - m.top * s : H / 2 - (m.top + m.ch / 2) * s;
-  if (tall) {
-    // The state the example is about (an error, the destructive action) stays in view: the
-    // preview moves up until it ends above the bottom fade, or the content's end sits at the inset
-    const keys = [...thumb.querySelectorAll(KEY)].map((k) => k.getBoundingClientRect()).filter((k) => k.height > 0);
-    const keyEnd = keys.length ? Math.max(...keys.map((k) => k.bottom)) - m.t.top : 0;
-    if (keyEnd && dy + keyEnd * s > H - FADE) {
-      const end = H - INSET - (m.top + m.ch) * s;
-      dy = Math.max(end, H - FADE - keyEnd * s);
-      top = true;
-      if (dy <= end + 1) tall = false;
-    }
+  // Wider than the stage (and not a row that scrolls): scaled down to the stage's width, under the
+  // floor if need be. A smaller scale lays out wider, so the content may wrap less: measure again
+  for (let i = 0; i < 3 && !m.cut && m.cw * s > room.w + 1 && s > WIDE_MIN + 0.005; i++) {
+    s = Math.max(WIDE_MIN, Math.min(s, room.w / m.cw));
+    m = measure(s);
   }
+  // Taller than the stage: the state the example is about (an error, the destructive action) is
+  // brought above the bottom fade by a smaller scale, never by moving the top out of view
+  const keyEnd = () => {
+    const keys = [...thumb.querySelectorAll(KEY)].map((k) => k.getBoundingClientRect()).filter((k) => k.height > 0);
+    return keys.length ? Math.max(...keys.map((k) => k.bottom)) - m.t.top - m.top : 0;
+  };
+  for (let i = 0; i < 3 && m.ch * s > room.h + 1; i++) {
+    const end = keyEnd();
+    if (!end || INSET + end * s <= H - FADE) break;
+    const next = Math.max(KEY_MIN, (H - FADE - INSET) / end);
+    if (next >= s - 0.005) break;
+    s = next;
+    m = measure(s);
+  }
+  const wide = m.cut || m.cw * s > room.w + 1;
+  const tall = m.ch * s > room.h + 1;
+  const dx = wide ? INSET - m.l * s : W / 2 - (m.l + m.cw / 2) * s;
+  const dy = tall ? INSET - m.top * s : H / 2 - (m.top + m.ch / 2) * s;
   // Placed from the stage's top-left corner (the CSS centring is undone by origin 0 0)
-  thumb.dataset.fit = [tall ? 'tall' : '', wide ? 'wide' : '', top ? 'top' : ''].join(' ').trim();
+  thumb.dataset.fit = [tall ? 'tall' : '', wide ? 'wide' : ''].join(' ').trim();
   void thumb.offsetWidth;
   thumb.style.transition = '';
   thumb.style.transformOrigin = '0 0';

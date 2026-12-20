@@ -41,6 +41,13 @@ export function codePieces(text) {
 }
 
 
+// A wrapped code line (article code wraps at spaces) never tears a hyphenated name such as
+// app-foundation: those stay whole, and a long path may break after its slashes instead
+export function codeBreaks(html) {
+  return html.replace(/>([^<]+)</g, (_, t) => `>${t.replace(/\/(?=[A-Za-z])/g, '/<wbr>')
+    .replace(/[\w.@$]+(?:-[\w.@$]+)+/g, (w) => `<span class="docs-nw">${w}</span>`)}<`);
+}
+
 export const SITE_URL = 'https://platform-upstream.github.io/app-foundation';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -252,7 +259,7 @@ function renderMarkdown(md) {
       // Code scrolls sideways (a wrapped command would break after its "-" flags), with shadows at the cut edge
       // Every block gets a copy button (DocPage's Html copies the block's text)
       code({ text, lang }) {
-        const block = `<div class="docs-code">${highlight(text, lang ?? '').replace('<pre', '<pre tabindex="0"')}</div>`;
+        const block = `<div class="docs-code">${codeBreaks(highlight(text, lang ?? '')).replace('<pre', '<pre tabindex="0"')}</div>`;
         return `<div class="docs-codeblock">${block}<button type="button" class="ds-iconbtn ds-iconbtn--sm docs-copy" data-copy="" aria-label="Copy code" title="Copy code">${COPY_SVG}</button></div>`;
       },
       heading({ tokens: t, depth }) {

@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/date-picker/
 
-Status: Stable · since v1.37.0 · last changed v1.42.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.37.0 · last changed v1.44.1 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { DatePicker, DateField, DateRangePicker } from './foundation/DesignForm.js';
@@ -213,6 +213,7 @@ German search terms: Zeitraum, von bis, Periode, Ferien, Abrechnungszeitraum, Da
 
 ## Changes
 
+- v1.44.1: A `DateField`/`DatePicker` segment (day, month, year) takes a tap over the field's full height (44 px on a phone) instead of its 30 px text box; nothing changes visually.
 - v1.40.0: `DatePicker`: without `quick`, a field whose `min` is today or later offers Heute, Morgen and Monatsende instead of Heute and Gestern (no past pick for a due date).
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md

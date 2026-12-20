@@ -1651,6 +1651,8 @@
   .ds-trend[data-good='down'][data-tone='down'] .ds-trend__arrow { background: var(--ds-color-positive-mark); }
   /* The pill and its muted context ("ggü. 2025") as Figure's delta line; the context wraps under it */
   .ds-trendline { display: inline-flex; flex-wrap: wrap; align-items: center; column-gap: var(--ds-space-6); row-gap: var(--ds-space-2); min-width: 0; }
+  /* At a row's end the pill and its context sit flush with the amount above, also when the context wraps */
+  .ds-row__end .ds-trendline { justify-content: flex-end; }
   .ds-trendline__context { min-width: 0; color: var(--ds-color-text-muted); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); }
 
   /* Logo lead: a fixed frame; wide, tall and square logos take the same optical area
@@ -2089,6 +2091,9 @@
   .ds-datefield--range .ds-datefield__input { flex: none; }
   .ds-datefield:not(.ds-datefield--range) .ds-datefield__input { flex: 1; }
   .ds-datefield__seg { padding: var(--ds-space-4) var(--ds-space-2); border-radius: var(--ds-radius-tag); outline: none; caret-color: transparent; text-align: end; }
+  /* A segment is a tap target too: its hit area spans the field's full height */
+  .ds-datefield__seg:not([data-type='literal']) { position: relative; }
+  .ds-datefield__seg:not([data-type='literal'])::after { content: ''; position: absolute; inset: calc((100% - var(--ds-field-height)) / 2) var(--ds-space-0); }
   .ds-datefield__seg[data-type='literal'] { padding-inline: var(--ds-space-0); color: var(--ds-color-text-muted); }
   .ds-datefield__seg[data-placeholder] { color: var(--ds-color-text-muted); }
   .ds-datefield__seg[data-focused] { background: var(--ds-color-accent); color: var(--ds-color-text-on-accent); }

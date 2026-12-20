@@ -1519,11 +1519,6 @@ html.docs-frame-doc::-webkit-scrollbar { display: none; }
 /* A drawing scaled to a narrow card (thumbfit.ts fitArt) is measured with its terminal as wide
    as its longest command: the command never runs past the panel */
 :is(.docs-card__art, .docs-tile__art) .docs-tile__term { min-inline-size: min-content; }
-/* A preview moved up to show its key state fades at the top as well */
-:is(.docs-mcard__stage, .docs-card__stage, .docs-tile__thumb):has(> .docs-thumb[data-fit~='top']) { -webkit-mask-image: linear-gradient(transparent 4px, #000 32px); mask-image: linear-gradient(transparent 4px, #000 32px); }
-:is(.docs-mcard__stage, .docs-card__stage, .docs-tile__thumb):has(> .docs-thumb[data-fit~='top'][data-fit~='tall']) { -webkit-mask-image: linear-gradient(transparent 4px, #000 32px, #000 calc(100% - 40px), transparent calc(100% - 4px)); mask-image: linear-gradient(transparent 4px, #000 32px, #000 calc(100% - 40px), transparent calc(100% - 4px)); }
-:is(.docs-mcard__stage, .docs-card__stage, .docs-tile__thumb):has(> .docs-thumb[data-fit~='top'][data-fit~='wide']) { -webkit-mask-image: linear-gradient(transparent 4px, #000 32px), linear-gradient(90deg, #000 calc(100% - 48px), transparent calc(100% - 4px)); -webkit-mask-composite: source-in; mask-image: linear-gradient(transparent 4px, #000 32px), linear-gradient(90deg, #000 calc(100% - 48px), transparent calc(100% - 4px)); mask-composite: intersect; }
-:is(.docs-mcard__stage, .docs-card__stage, .docs-tile__thumb):has(> .docs-thumb[data-fit~='top'][data-fit~='tall'][data-fit~='wide']) { -webkit-mask-image: linear-gradient(transparent 4px, #000 32px, #000 calc(100% - 40px), transparent calc(100% - 4px)), linear-gradient(90deg, #000 calc(100% - 48px), transparent calc(100% - 4px)); -webkit-mask-composite: source-in; mask-image: linear-gradient(transparent 4px, #000 32px, #000 calc(100% - 40px), transparent calc(100% - 4px)), linear-gradient(90deg, #000 calc(100% - 48px), transparent calc(100% - 4px)); mask-composite: intersect; }
 
 /* 44 px targets in the header and the group chips at every width, the look unchanged: the
    search field, the version tag and the chips reach out with an invisible margin; the header's
@@ -1746,3 +1741,69 @@ html.docs-frame-doc[data-phone] .ds-dock[data-style='docked'] { padding-block-en
 .docs-required.docs-deprecated { background: var(--ds-color-bg-fill); color: var(--ds-color-text-muted); }
 /* A release's date beside its version in the changelog */
 .docs-release-date { margin-inline-start: var(--ds-space-8); color: var(--ds-color-text-muted); font-family: var(--ds-font); font-size: var(--ds-type-15); font-weight: var(--ds-weight-regular); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+
+/* ---- review round 5: nav, devices */
+/* The search sheet's one column never grows past the sheet (the field's min-content width at 320
+   pushed its border and clear button out) */
+.docs-search { grid-template-columns: minmax(0, 1fr); }
+.docs-search > * { min-inline-size: 0; }
+/* As a dialog (from 744 px) the search is as tall as its results, up to its cap (Search.tsx sets
+   the height from them); it eases from one height to the next while typing */
+@media (min-width: 744px) {
+  /* Its top stays where the tallest one's is (the field never moves while the height follows) */
+  dialog.ds-sheet.docs-search-sheet[data-fit] { block-size: var(--docs-search-h); margin-block: max(0px, calc((var(--keyboard-viewport-height, 100dvh) - min(var(--ds-dialog-max), var(--keyboard-viewport-height, 100dvh) - 2 * var(--ds-space-24))) / 2)) auto; }
+}
+@media (min-width: 744px) and (prefers-reduced-motion: no-preference) {
+  dialog.ds-sheet.docs-search-sheet[data-fit='ease'] { transition: block-size var(--ds-duration-fast, 160ms) var(--ds-ease-standard, ease-out); }
+}
+/* The menu's section chips: a cut chip fades out completely before the edge (the first 12 px are
+   empty) over a long, eased run, so it reads as more rather than sliced */
+.docs-menu-sections.edge-fade { --docs-fade-s: transparent 12px, rgb(0 0 0 / 0.3) 44px, #000 84px; --docs-fade-e: #000 calc(100% - 84px), rgb(0 0 0 / 0.3) calc(100% - 44px), transparent calc(100% - 12px); }
+.docs-menu-sections.edge-fade[data-more-start] { -webkit-mask-image: linear-gradient(to right, var(--docs-fade-s)); mask-image: linear-gradient(to right, var(--docs-fade-s)); }
+.docs-menu-sections.edge-fade[data-more-end] { -webkit-mask-image: linear-gradient(to right, var(--docs-fade-e)); mask-image: linear-gradient(to right, var(--docs-fade-e)); }
+.docs-menu-sections.edge-fade[data-more-start][data-more-end] { -webkit-mask-image: linear-gradient(to right, var(--docs-fade-s), var(--docs-fade-e)); mask-image: linear-gradient(to right, var(--docs-fade-s), var(--docs-fade-e)); }
+/* Short links in the page head (a breadcrumb "Lists", a release) are 44 px wide to a finger too */
+@media (pointer: coarse) {
+  .docs-crumbs a::after { inset: -12px min(-4px, calc((100% - 44px) / 2)); }
+  .docs-status a::before { inset: -14px min(-4px, calc((100% - 44px) / 2)); }
+}
+/* ---- review round 5: landing, overviews */
+/* Beside the phone (from 1280 px the hero's columns have a fixed width) the lead ends at least
+   40 px before the amount card in every brand and engine (Safari wraps it into two wide lines) */
+@media (min-width: 1280px) { .docs-hero .docs-lead { max-inline-size: 28em; } }
+/* The brand band's label has a column of its own width, so the cards keep their place and size
+   in every brand's face (a switch never moves the card under the pointer) */
+@media (min-width: 900px) { .docs-brandband { grid-template-columns: 17.5rem minmax(0, 1fr); } }
+/* Section heights are the same in every brand: titles reserve the lines the widest face needs
+   (two on a phone; two for the long ones beside each other from 900 px), the agent's lines are
+   set without the brand's tracking and fit the 390 px panel */
+@media (max-width: 599px) { .docs-home__h2, .docs-final h2 { min-block-size: 2lh; } }
+@media (min-width: 900px) { :is(.docs-explore, .docs-agentsx, .docs-iconwall) .docs-home__h2 { min-block-size: 2lh; } }
+.docs-editor__lines, .docs-editor__title, .docs-cmd code, .docs-agentsx__links a { letter-spacing: 0; }
+@media (max-width: 599px) { .docs-editor__lines { padding-inline: var(--ds-space-16); } }
+/* Under the phone (below 1280 px) "Bezahlt" is pinned to the amount card's top right corner and
+   bobs with it; the card is wide enough that the pill clears its label. The pause button stays
+   in the right column at the card's foot */
+@media (max-width: 1279px) {
+  .docs-floats { --card: min(220px, 100% - 60px); }
+  .docs-float--amount { --w: var(--card); }
+  .docs-floats .docs-float--status { inset-block-start: calc(var(--pt) + var(--ph) + 4px); inset-inline: auto calc(100% - var(--card) - 12px); }
+}
+/* Sidebar rows under a finger (an iPad's sidebar): 44 px pages and section toggles */
+@media (pointer: coarse) {
+  .docs-side .docs-nav a, .docs-side .docs-nav__toggle { box-sizing: border-box; min-block-size: 44px; }
+  .docs-side .docs-nav__toggle { min-inline-size: 44px; justify-content: center; }
+}
+/* Dark brand cards on hover: the same ring and lift as the other cards in dark */
+:root[data-theme='dark'] .docs-brandcard:not([aria-checked='true']):hover { background-color: var(--ds-color-bg-raised); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-color-line-input), var(--ds-color-text) 25%), 0 0 0 1px color-mix(in srgb, var(--ds-color-text) 8%, transparent), 0 16px 32px -16px #000; }
+:root[data-theme='dark'] .docs-brandcard[aria-checked='true']:hover { box-shadow: inset 0 0 0 2px var(--swatch), 0 0 0 1px color-mix(in srgb, var(--ds-color-text) 8%, transparent), 0 16px 32px -16px #000; }
+/* ---- review round 5: leftovers */
+/* The changelog's release notes wrap greedily: Safari's text-wrap: pretty evens whole lists into a
+   ragged block */
+.docs-article:has(.docs-release-date) li { text-wrap: wrap; }
+/* The open calendar shown in place from 360 to 744 px is the phone's: 44 px days, as in the sheet */
+@media (min-width: 360px) and (max-width: 743.98px) {
+  .docs-example[data-layout='calendar'] .docs-preview__inner > .ds-calpop { --ds-cal-cell: var(--ds-target); inline-size: min(100%, calc(7 * var(--ds-target) + 2 * var(--ds-space-12))); }
+  .docs-example[data-layout='calendar'] .ds-calpop .ds-calendar { --ds-cal-cell: var(--ds-target); }
+  .docs-example[data-layout='calendar'] .ds-calpop .ds-calendar__cell { font-size: var(--ds-type-17); }
+}

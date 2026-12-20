@@ -86,6 +86,30 @@ export function SearchSheet({ open, onClose, initialQuery = '', returnFocus }: {
   const results = useMemo(() => groups.flatMap((g) => g.items), [groups]);
   useEffect(() => setActive(0), [query]);
   useEffect(() => { list.current?.querySelector('[data-active]')?.scrollIntoView({ block: 'nearest' }); }, [active]);
+  // As a dialog (from 744 px): as tall as the results, up to the dialog's cap; the first height at
+  // once, later ones eased (CSS)
+  useEffect(() => {
+    if (!open || typeof ResizeObserver === 'undefined') return;
+    const content = list.current?.closest<HTMLElement>('.docs-search');
+    const dialog = content?.closest<HTMLElement>('dialog');
+    const body = content?.parentElement;
+    if (!content || !dialog || !body) return;
+    const mq = matchMedia('(min-width: 744px)');
+    let frame = 0, later = 0;
+    const fit = () => {
+      if (!mq.matches) { dialog.removeAttribute('data-fit'); return; }
+      const bs = getComputedStyle(body);
+      const chrome = dialog.offsetHeight - body.clientHeight;
+      const want = Math.ceil(chrome + content.offsetHeight + parseFloat(bs.paddingTop) + parseFloat(bs.paddingBottom));
+      dialog.style.setProperty('--docs-search-h', `${want}px`);
+      if (!dialog.hasAttribute('data-fit')) { dialog.setAttribute('data-fit', ''); frame = requestAnimationFrame(() => dialog.setAttribute('data-fit', 'ease')); }
+    };
+    // A frame later, never inside the observer's own delivery (WebKit reports a loop otherwise)
+    const ro = new ResizeObserver(() => { cancelAnimationFrame(later); later = requestAnimationFrame(fit); });
+    ro.observe(content);
+    mq.addEventListener('change', fit);
+    return () => { ro.disconnect(); mq.removeEventListener('change', fit); cancelAnimationFrame(frame); cancelAnimationFrame(later); dialog.removeAttribute('data-fit'); dialog.style.removeProperty('--docs-search-h'); };
+  }, [open]);
   const go = (e: Entry | undefined) => {
     if (!e) return;
     onClose();

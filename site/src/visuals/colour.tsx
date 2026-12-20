@@ -295,9 +295,9 @@ function MiniScreen({ p, brand, mode }: { p: Record<string, string | null>; bran
         <span className="docs-vmini__title">{BRAND_NAMES[brand]}</span>
       </div>
       <div className="docs-vmini__box" style={{ background: c('--ds-color-bg-surface') }}>
-        <span className="docs-vmini__row"><span>Lohn</span><span style={{ color: c('--ds-color-text-positive') }}>+6’200.00</span></span>
+        <span className="docs-vmini__row"><span>Lohn</span><span style={{ color: c('--ds-color-text-positive') }}>+6’200</span></span>
         <span className="docs-vmini__sep" style={{ background: c('--ds-color-line') }} />
-        <span className="docs-vmini__row" style={{ background: c('--ds-color-bg-selected') }}><span>Miete</span><span>−2’100.00</span></span>
+        <span className="docs-vmini__row" style={{ background: c('--ds-color-bg-selected') }}><span>Miete</span><span>−2’100</span></span>
         <span className="docs-vmini__sep" style={{ background: c('--ds-color-line') }} />
         <span className="docs-vmini__row"><span style={{ color: c('--ds-color-text-muted') }}>Budget</span><span className="docs-vmini__bar" style={{ background: c('--ds-color-bg-fill') }}><span style={{ background: c('--ds-color-indicator') }} /></span></span>
       </div>

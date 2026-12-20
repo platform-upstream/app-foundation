@@ -309,3 +309,17 @@ test('sheet: the calendar and the combo box open above a Sheet and take a click 
   await expect(box).toHaveValue('Miete');
   await expect(sheet).toBeVisible();
 });
+
+test('a date segment takes a tap over the field\'s full height, not only its text box', async ({ page }, info) => {
+  only(info);
+  await open(page);
+  const datum = page.locator('.ds-datefield').filter({ has: page.getByText('Datum', { exact: true }) });
+  const group = (await datum.locator('.ds-datefield__group').boundingBox())!;
+  for (const seg of await datum.getByRole('spinbutton').all()) {
+    const hit = await seg.evaluate((el, g) => {
+      const r = el.getBoundingClientRect(); const x = r.left + r.width / 2;
+      return [document.elementFromPoint(x, g.y + 3) === el, document.elementFromPoint(x, g.y + g.height - 3) === el, r.height, g.height];
+    }, group);
+    expect(hit[0] && hit[1], `a ${hit[2]} px segment takes taps over the ${hit[3]} px field`).toBe(true);
+  }
+});

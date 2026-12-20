@@ -5,8 +5,11 @@
 //   - no text under 14 px outside the module's own 12 px places (DESIGN_SMALL_TEXT_OK)
 //   - axe (WCAG 2.x A/AA and best practice): every page at 390 light, a few representative pages
 //     also in dark and at 1440
-//   - the home page's hero has the same geometry in every brand at 390 and 1440 (title, lead,
-//     buttons, phone): a brand switch moves nothing
+//   - the home page's hero has the same geometry in every brand at 390, 1024 and 1440 (title, lead,
+//     buttons, phone), and so have the brand cards: a brand switch moves nothing, not even the
+//     card under the pointer
+//   - a device switch (Button's hero to the iPhone) in Chromium and WebKit at 390, 744 and 1440:
+//     the device's top ends in view, under the sticky header
 // Without a Chromium for Playwright it says so and passes, unless SITE_BROWSER=required (the Pages
 // workflow sets it). `node scripts/browser-check.mjs [slug …]` checks only those pages.
 import { readFileSync } from 'node:fs';
@@ -126,8 +129,8 @@ try {
     }
     await context.close();
   }
-  // The hero in each brand (stored before the load, as a switch stores it): the same rects
-  for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+  // The hero and the brand cards in each brand (stored before the load, as a switch stores it): the same rects
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1024, height: 768 }, { width: 1440, height: 900 }]) {
     const rects = {};
     for (const b of ['finance', 'paper', 'omni', 'acme']) {
       const context = await browser.newContext({ viewport, deviceScaleFactor: 1, reducedMotion: 'reduce' });
@@ -135,17 +138,54 @@ try {
       const page = await context.newPage();
       await page.goto(urlOf(''), { waitUntil: 'networkidle' });
       await page.evaluate(() => document.fonts.ready);
-      rects[b] = await page.evaluate(() => ['.docs-hero h1', '.docs-hero .docs-lead', '.docs-hero__cta', '.docs-phone'].map((sel) => {
-        const r = document.querySelector(sel)?.getBoundingClientRect();
-        // A button is as wide as its label in the brand's face; its place and height are the hero's
-        const box = r ? (sel === '.docs-hero__cta' ? [r.left, r.top, r.height] : [r.left, r.top, r.width, r.height]) : null;
-        return `${sel} ${box ? box.map(Math.round).join(',') : 'missing'}`;
-      }));
+      rects[b] = await page.evaluate(() => {
+        const hero = ['.docs-hero h1', '.docs-hero .docs-lead', '.docs-hero__cta', '.docs-phone'].map((sel) => {
+          const r = document.querySelector(sel)?.getBoundingClientRect();
+          // A button is as wide as its label in the brand's face; its place and height are the hero's
+          const box = r ? (sel === '.docs-hero__cta' ? [r.left, r.top, r.height] : [r.left, r.top, r.width, r.height]) : null;
+          return `${sel} ${box ? box.map(Math.round).join(',') : 'missing'}`;
+        });
+        // Brand cards to a tenth of a pixel: a switch must not move the card under the pointer
+        const cards = [...document.querySelectorAll('.docs-brandcard')].map((e) => {
+          const r = e.getBoundingClientRect();
+          return `brand card ${e.dataset.brandCard} ${[r.left, r.top, r.width, r.height].map((v) => v.toFixed(1)).join(',')}`;
+        });
+        return [...hero, ...(cards.length ? cards : ['brand cards missing'])];
+      });
       visits++;
       await context.close();
     }
-    for (const [b, list] of Object.entries(rects)) list.forEach((r, i) => { if (r !== rects.finance[i]) problems.push(`${viewport.width} /: hero in ${b} differs from finance: ${r} vs ${rects.finance[i].split(' ').pop()}`); });
+    for (const [b, list] of Object.entries(rects)) list.forEach((r, i) => { if (r !== rects.finance[i]) problems.push(`${viewport.width} /: ${r.startsWith('brand card') ? 'brand card' : 'hero'} in ${b} differs from finance: ${r} vs ${rects.finance[i]?.split(' ').pop()}`); });
   }
+  // A switch to a device: the device grows up from the switch, then the page brings its top out
+  // from under the header (16 px below it)
+  const engines = [['chromium', browser]];
+  try { engines.push(['webkit', await (await import('playwright')).webkit.launch()]); } catch (err) {
+    const msg = `no WebKit for Playwright (${String(err.message ?? err).split('\n')[0]})`;
+    if (process.env.SITE_BROWSER === 'required') problems.push(`device switch: ${msg}`); else console.log(`browser-check: ${msg}; device switch checked in Chromium only`);
+  }
+  if (!only.length || only.includes('components/button')) for (const [engine, b] of engines) {
+    for (const viewport of [{ width: 390, height: 844 }, { width: 744, height: 1133 }, { width: 1440, height: 900 }]) {
+      const touch = viewport.width < 1000;
+      const context = await b.newContext({ viewport, deviceScaleFactor: 1, hasTouch: touch, ...(engine === 'chromium' ? { isMobile: touch } : {}) });
+      const page = await context.newPage();
+      await page.goto(urlOf('components/button'), { waitUntil: 'networkidle' });
+      const fig = page.locator('#example-button-variants');
+      await fig.locator('.docs-example__bar').scrollIntoViewIfNeeded();
+      await page.waitForTimeout(200);
+      await fig.locator('.ds-segment__option[data-value="phone"]').click();
+      await page.waitForFunction(() => !document.querySelector('#example-button-variants .docs-preview[data-morph]'), null, { timeout: 5000 });
+      await page.waitForTimeout(900);
+      const { dev, header } = await page.evaluate(() => ({
+        dev: document.querySelector('#example-button-variants .docs-preview > [data-layer]:not([data-leaving]) .docs-dev')?.getBoundingClientRect().top ?? null,
+        header: document.querySelector('.docs-header')?.getBoundingClientRect().bottom ?? 0,
+      }));
+      visits++;
+      if (dev == null || dev < header) problems.push(`${engine} ${viewport.width} /components/button: after the switch to the iPhone the device's top is at ${dev == null ? 'missing' : Math.round(dev)}, under the header (${Math.round(header)})`);
+      await context.close();
+    }
+  }
+  for (const [engine, b] of engines) if (engine !== 'chromium') await b.close();
 } finally {
   await browser.close();
   server.close();
@@ -156,4 +196,4 @@ if (unique.length) {
   console.error(`browser-check: ${unique.length} problem(s)\n  ${unique.slice(0, Number(process.env.SHOW ?? 80)).join('\n  ')}`);
   process.exit(1);
 }
-console.log(`browser-check: ${visits} page loads in Chromium (390/1440, light/dark), axe on every page (390 light) and ${AXE_PAGES.length} pages in dark and at 1440: no errors, no shift, no text under 14 px, the hero alike in every brand`);
+console.log(`browser-check: ${visits} page loads in Chromium (390/1440, light/dark), axe on every page (390 light) and ${AXE_PAGES.length} pages in dark and at 1440: no errors, no shift, no text under 14 px, the hero and the brand cards alike in every brand, a device switch keeps the device in view`);

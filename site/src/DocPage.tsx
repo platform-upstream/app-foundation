@@ -84,19 +84,44 @@ function useWideExample(fig: RefObject<HTMLElement | null>, view: View): { start
 }
 
 /** A preview taller than its cap (the hero on a phone, CSS): marked, so it fades out and the bar
- *  under it offers "Show all" (on the bar's one line: nothing moves when the mark comes). */
-function useCapped(ref: RefObject<HTMLDivElement | null>, on: boolean) {
+ *  under it offers "Show all" (on the bar's one line: nothing moves when the mark comes). Measured
+ *  on the view in place (never while a switch morphs: the old view and the morph's own heights
+ *  would count), again when a switch ends. */
+function useCapped(ref: RefObject<HTMLDivElement | null>, on: boolean, morphing: boolean) {
   const [over, setOver] = useState(false);
   useEffect(() => {
     const el = ref.current;
-    if (!on || !el || typeof ResizeObserver === 'undefined') return;
+    if (!on || morphing || !el || typeof ResizeObserver === 'undefined') return;
     const measure = () => setOver(el.scrollHeight > el.clientHeight + 1);
     const ro = new ResizeObserver(measure);
     ro.observe(el);
-    if (el.firstElementChild) ro.observe(el.firstElementChild);
+    const layer = el.querySelector(':scope > [data-layer]:not([data-leaving])');
+    if (layer) ro.observe(layer);
+    measure();
     return () => ro.disconnect();
-  }, [ref, on]);
+  }, [ref, on, morphing]);
   return over;
+}
+
+/** The bottom of what sticks over the page's top (the header, a stuck tab bar). */
+function stuckBottom(): number {
+  let b = document.querySelector('.docs-header')?.getBoundingClientRect().bottom ?? 0;
+  for (const el of document.querySelectorAll<HTMLElement>('.docs-stick[data-stuck], .docs-tabs')) {
+    if (getComputedStyle(el).position !== 'sticky') continue;
+    const r = el.getBoundingClientRect();
+    if (r.height && r.top <= b + 1) b = Math.max(b, r.bottom);
+  }
+  return b;
+}
+
+/** After a switch: a device that grew up under the header comes into view, its top 16 px under it
+ *  (smoothly; at once with reduced motion). A view whose top is in sight stays where it is. */
+function revealSubject(layer: Element) {
+  const top = stuckBottom();
+  const r = subjectOf(layer).getBoundingClientRect();
+  if (r.top >= top + 8) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  scrollTo({ top: scrollY + r.top - top - 16, behavior: reduce ? 'instant' : 'smooth' });
 }
 
 /** The timing of the morph: the tokens' slow duration with the spatial curve (a linear() spring
@@ -183,7 +208,7 @@ function useViewMorph(fig: RefObject<HTMLElement | null>, preview: RefObject<HTM
     const s0 = views.getBoundingClientRect().top - (newH - oldH) - f.anchor;
     const d = newH - oldH;
     const top0 = f.s0 + s0;
-    if (!old) { from.current = null; scrollTo({ top: top0 + d, behavior: 'instant' }); return; }
+    if (!old) { from.current = null; scrollTo({ top: top0 + d, behavior: 'instant' }); revealSubject(cur); return; }
     // The old view in its old place, in the preview's coordinates; the subjects' boxes
     const left = f.layer.left - pr.left;
     const oldTop = f.layer.top - f.preview.top;
@@ -205,6 +230,7 @@ function useViewMorph(fig: RefObject<HTMLElement | null>, preview: RefObject<HTM
       pv.style.removeProperty('block-size'); pv.style.removeProperty('max-block-size');
       from.current = null;
       setLeaving(null);
+      revealSubject(cur);
     };
     let step: (now: number) => void;
     if (oldDev && curDev && outline) {
@@ -224,7 +250,8 @@ function useViewMorph(fig: RefObject<HTMLElement | null>, preview: RefObject<HTM
         const fit = (L: Lid) => `translate(${b.x - L.x}px, ${b.y - L.y}px) scale(${b.w / L.w}, ${b.h / L.h})`;
         old.style.transform = fit(oL);
         cur.style.transform = fit(nL);
-        const a = 1 - clamp(t / 0.3), c = clamp((t - 0.38) / 0.4);
+        // The new screen starts as the old one is gone: the drawn bezel (opaque) carries the moment between
+        const a = 1 - clamp(t / 0.3), c = clamp((t - 0.3) / 0.4);
         old.style.opacity = String(a);
         cur.style.opacity = String(c);
         const s = mix(oL.s, nL.s, p);
@@ -244,10 +271,11 @@ function useViewMorph(fig: RefObject<HTMLElement | null>, preview: RefObject<HTM
         finish();
       };
     } else {
-      // To and from Fit the two layers differ in shape: they zoom a little and hand over, the old
-      // one gone (30 %) before the new one starts (35 %)
+      // To and from Fit the two layers differ in shape: they zoom a little and hand over, the new
+      // one coming in about 30 ms before the old is gone (never an empty stage; one of the two is no device)
       const n: Box = { x: sr.left - pr.left + sr.width / 2, y: sr.top - pr.top, w: sr.width };
       const zoom = 0.97;
+      const lead = Math.max(0, 0.3 - 30 / ms);
       old.style.transformOrigin = `${o.x - left}px ${o.y - oldTop}px`;
       cur.style.transformOrigin = `${n.x - curLeft}px ${n.y - curTop}px`;
       step = (now: number) => {
@@ -256,7 +284,7 @@ function useViewMorph(fig: RefObject<HTMLElement | null>, preview: RefObject<HTM
         old.style.transform = `scale(${1 + (zoom - 1) * t})`;
         old.style.opacity = String(1 - clamp(t / 0.3));
         cur.style.transform = `scale(${zoom + (1 - zoom) * p})`;
-        cur.style.opacity = String(clamp((t - 0.35) / 0.45));
+        cur.style.opacity = String(clamp((t - lead) / 0.45));
         pv.style.maxBlockSize = 'none';
         pv.style.blockSize = `${mix(oldH, newH, p)}px`;
         scrollTo({ top: top0 + d * p, behavior: 'instant' });
@@ -279,10 +307,10 @@ export function Example({ data, Component, compact, cap }: { data: ExampleData; 
   const preview = useRef<HTMLDivElement>(null);
   const fig = useRef<HTMLElement>(null);
   const capped = cap && data.cap !== 'none' && !all && view === 'fit';
-  const over = useCapped(preview, !!capped);
   const wide = useWideExample(fig, view);
   const [pans, setPans] = useState(false);
   const { leaving, pick } = useViewMorph(fig, preview, view, setView, [wide]);
+  const over = useCapped(preview, !!capped, leaving !== null);
   const wideStyle = wide ? ({ marginInlineStart: -wide.start, marginInlineEnd: -wide.end } as CSSProperties) : undefined;
   return (
     <figure className="docs-example" data-layout={data.layout} data-wide={wide ? '' : undefined} style={wideStyle} ref={fig} id={`example-${data.id.replace(/\//g, '-')}`} aria-label={compact ? data.title : undefined}>

@@ -968,7 +968,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.42.0",
+      "changed": "v1.44.1",
       "import": "import { Row } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -5790,7 +5790,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.36.0",
+      "changed": "v1.44.1",
       "import": "import { Trend } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -8475,7 +8475,7 @@
       ],
       "status": "stable",
       "since": "v1.37.0",
-      "changed": "v1.42.0",
+      "changed": "v1.44.1",
       "import": "import { DateField } from './foundation/DesignForm.js';",
       "source": "frontendregistry/sources/design/DesignForm.tsx",
       "props": [
@@ -8600,7 +8600,7 @@
       ],
       "status": "stable",
       "since": "v1.37.0",
-      "changed": "v1.42.0",
+      "changed": "v1.44.1",
       "import": "import { DatePicker } from './foundation/DesignForm.js';",
       "source": "frontendregistry/sources/design/DesignForm.tsx",
       "props": [

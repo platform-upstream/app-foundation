@@ -11,6 +11,14 @@ page lists the releases that changed it under "Changes".
 Releases follow SemVer: a minor release adds and fixes without breaking, a major one breaks and
 says how to move. Apps pin a release in `go.mod` and sync with `go tool frontend-registry sync`.
 
+## v1.44.1
+
+### Trend beside an amount stays flush right, date segments easier to tap
+
+- Nothing to do; run `go tool frontend-registry sync` after the pin bump.
+- A `Trend` with `context` at a row's end (`Row` `value`/`meta`) now ends flush with the amount above it, also when the context wraps under the pill on a phone. It used to start at the left of the end column, so pill and context sat ragged against the right-aligned amount.
+- A `DateField`/`DatePicker` segment (day, month, year) takes a tap over the field's full height (44 px on a phone) instead of its 30 px text box; nothing changes visually.
+
 ## v1.44.0
 
 ### Badge tone, More tile labels whole

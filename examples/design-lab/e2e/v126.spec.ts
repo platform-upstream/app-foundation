@@ -198,3 +198,24 @@ test('shell heights: a page that drops the footer writes 0 before its first pain
   }));
   expect(first).toBe('0px');
 });
+
+test('trend at a row end: every line of the pill and its context ends flush with the row end', async ({ page }) => {
+  await kit(page);
+  const lines = section(page).locator('.ds-row__end .ds-trendline');
+  await expect(lines).toHaveCount(2);
+  for (const box of await lines.all()) {
+    const gaps = await box.evaluate((el) => {
+      const end = el.closest('.ds-row__end')!.getBoundingClientRect().right;
+      // Items on one line overlap vertically (the pill is taller than its context); a wrapped one starts below
+      const lines: { bottom: number; right: number }[] = [];
+      for (const c of el.children) {
+        const r = c.getBoundingClientRect();
+        if (getComputedStyle(c).position === 'absolute' || r.width <= 1) continue;
+        const line = lines.find((l) => r.top < l.bottom - 2);
+        if (line) { line.right = Math.max(line.right, r.right); line.bottom = Math.max(line.bottom, r.bottom); } else lines.push({ bottom: r.bottom, right: r.right });
+      }
+      return lines.map((l) => Math.abs(end - l.right));
+    });
+    for (const g of gaps) expect(g).toBeLessThanOrEqual(1);
+  }
+});

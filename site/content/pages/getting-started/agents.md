@@ -45,10 +45,12 @@ can open the rule behind an error.
 
 ## MCP server
 
-The server runs over stdio and reads the same data, pinned to the app's release:
+The server runs over stdio and reads the same data. Started in the app's directory, this runs
+the release its `go.mod` pins:
 
 ```bash
-go run github.com/platform-upstream/app-foundation/cmd/design-mcp@<version in the app's go.mod>
+m=github.com/platform-upstream/app-foundation
+go run $m/cmd/design-mcp@$(go list -m -f '{{.Version}}' $m)
 ```
 
 <!-- widget: mcp-setup -->
