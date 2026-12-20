@@ -721,7 +721,8 @@
           "type": "boolean",
           "required": false,
           "default": null,
-          "description": "No longer changes anything: every lead sits in the one 44 column (kept for old call sites)."
+          "description": "No longer changes anything: every lead sits in the one 44 column (kept for old call sites).",
+          "deprecated": true
         },
         {
           "name": "tall",
@@ -4955,6 +4956,7 @@
         "form.enter"
       ],
       "examples": [
+        "form/errors",
         "form/booking"
       ]
     },
@@ -5868,6 +5870,7 @@
         "amount.locale-mix"
       ],
       "examples": [
+        "amount/basic",
         "amount/trend"
       ]
     },
@@ -7250,7 +7253,9 @@
         "shell.logo-link",
         "shell.both-kinds"
       ],
-      "examples": []
+      "examples": [
+        "shell/frame"
+      ]
     },
     {
       "name": "PageProvider",
@@ -7687,6 +7692,7 @@
         "shell.both-kinds"
       ],
       "examples": [
+        "shell/frame",
         "shell/large-title"
       ]
     },
@@ -7783,6 +7789,7 @@
         "shell.both-kinds"
       ],
       "examples": [
+        "shell/frame",
         "shell/tab-bar"
       ]
     },
@@ -8705,6 +8712,7 @@
         "date.range-null"
       ],
       "examples": [
+        "date-picker/open",
         "date-picker/single",
         "date-picker/due"
       ]

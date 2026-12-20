@@ -14,10 +14,11 @@ A `Banner` says something about the page that stays true while the person is on 
 account no longer connected, data from an earlier time. It is a quiet surface with a hairline, an
 icon, the text and an optional action at the end. It stays until the state changes.
 
-**Example: Tones.** neutral and accent inform, warning and positive report a state, negative is an alert (role alert). The icon follows the tone unless icon is given.
+**Example: Tones.** neutral and accent inform, warning and positive report a state, negative is an alert (role alert). The icon follows the tone unless icon is given; action puts one TextAction at the end.
 
 ```tsx
-import { Banner } from './foundation/Design.js';
+import { Banner, TextAction } from './foundation/Design.js';
+import { toast } from './foundation/toast.js';
 
 export default function Example() {
   return (
@@ -26,7 +27,7 @@ export default function Example() {
       <Banner tone="accent">Neue Kategorien für Energie sind da.</Banner>
       <Banner tone="positive">Alle Belege für Projekt Nord sind abgelegt.</Banner>
       <Banner tone="warning">Offline. Änderungen werden gesendet, sobald die Verbindung zurück ist.</Banner>
-      <Banner tone="negative">Das Konto Acme ist nicht mehr verbunden.</Banner>
+      <Banner tone="negative" action={<TextAction onClick={() => toast('Verbinden')}>Verbinden</TextAction>}>Das Konto Acme ist nicht mehr verbunden.</Banner>
     </div>
   );
 }

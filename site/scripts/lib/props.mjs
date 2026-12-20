@@ -137,6 +137,8 @@ export function extractProps(files, sourceOf = (f) => basename(f)) {
             required: !optional,
             default: defaults[prop.name] ?? null,
             description: docOf(checker, prop),
+            // A prop the module retired: a @deprecated tag, or a comment that says it no longer does anything
+            ...(prop.getJsDocTags(checker).some((t) => t.name === 'deprecated') || /^No longer (changes|does) anything\b/.test(docOf(checker, prop)) ? { deprecated: true } : {}),
           });
         }
       }

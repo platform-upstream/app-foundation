@@ -6,7 +6,7 @@ import type { ComponentType } from 'react';
 import navData from './generated/nav.json';
 import metaData from './generated/meta.json';
 
-export interface PropRow { name: string; type: string; required: boolean; default: string | null; description: string }
+export interface PropRow { name: string; type: string; required: boolean; default: string | null; description: string; deprecated?: boolean }
 export interface ComponentProps { name: string; source: string; line: number; description: string; props: PropRow[]; native: string[]; nativeText: string }
 export interface ExampleData { id: string; file: string; code: string; title: string; description: string; layout: string; view?: 'fit' | 'phone' | 'tablet' | 'desktop'; cap?: 'none'; html: string }
 export interface PairHalf { kind: 'do' | 'dont'; example: string | null; html: string }

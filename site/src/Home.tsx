@@ -34,6 +34,7 @@ function Phone() {
       <div className="docs-phone__screen">
         <span className="docs-phone__status"><span>9:41</span><span className="docs-phone__bars" /></span>
         {SCREENS.map((s, i) => <div key={s} className="docs-phone__slide" style={{ '--i': i } as CSSProperties}><Shot name={s} kind="phone" brand={brand} eager={i === 0} /></div>)}
+        <i className="docs-phone__home" />
       </div>
       <div className="docs-phone__island" />
     </div>
@@ -192,7 +193,8 @@ export function Home() {
         <div className="docs-hero__bg" aria-hidden="true"><div className="docs-hero__glow" /></div>
         <div className="docs-hero__text">
           <Link to="getting-started/changelog/" className="docs-hero__badge"><span className="docs-hero__badge-tag">{meta.version.release}</span>What’s new<Icon name="arrowRight" /></Link>
-          <h1 id="home-title" tabIndex={-1}>One design language. <span className="docs-hero__accent">Every app its own.</span></h1>
+          {/* Explicit lines (site.css "review round 4: landing"): the title breaks at the same places in every brand */}
+          <h1 id="home-title" tabIndex={-1}>One design<br className="docs-hero__br" /> language. <span className="docs-hero__accent">Every app<br className="docs-hero__br" /> its own.</span></h1>
           <p className="docs-lead">React components, tokens and the rules for small, German‑language apps on the phone. Each app keeps its brand.</p>
           <div className="docs-hero__actions">
             <Link to="components/" className="ds-btn ds-btn--primary docs-hero__cta"><Icon name="grid" /><span><span className="docs-hero__more">Browse </span>components</span></Link>

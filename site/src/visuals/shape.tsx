@@ -3,7 +3,7 @@
 import type { CSSProperties } from 'react';
 import { Amount, Button, Chip, Group, IconChip, Row } from '@ds/Design';
 import type { TokenData } from '../data';
-import { Fig, TokenName } from './shared';
+import { Fig, TokenName, spaced } from './shared';
 
 /** Inline custom properties that apply a preset to a subtree: the preset's own tokens, and every
  *  token that reads them re-declared with its expression, so it resolves again on the subtree. */
@@ -30,8 +30,8 @@ function Mini() {
   return (
     <div className="docs-vshape__mini">
       <Group label="Konten">
-        <Row lead={<IconChip icon="landmark" color={5} />} title="Privatkonto" value={<Amount value={8420.75} />} />
-        <Row lead={<IconChip icon="piggy" color={2} />} title="Sparkonto" value={<Amount value={24000} />} />
+        <Row lead={<IconChip icon="landmark" color={5} />} title="Privatkonto" value={<Amount value={842.75} />} />
+        <Row lead={<IconChip icon="piggy" color={2} />} title="Sparkonto" value={<Amount value={2400} />} />
       </Group>
       <div className="docs-vshape__line">
         <Button variant="primary" size="compact">Erfassen</Button>
@@ -50,7 +50,7 @@ export function ShapePresets({ data }: { data: TokenData }) {
         {SHAPES.map((s) => (
           <figure key={s} className="docs-vshape__cell" style={presetStyle(data, `shape:${s}`)}>
             <Mini />
-            <figcaption><strong>{s[0]!.toUpperCase() + s.slice(1)}</strong>{s === 'medium' ? ' (default)' : ''}<span className="docs-muted"> · box {box?.presets?.[`shape:${s}`]} · control {ctl?.presets?.[`shape:${s}`]}</span></figcaption>
+            <figcaption><strong>{s[0]!.toUpperCase() + s.slice(1)}</strong>{s === 'medium' ? ' (default)' : ''}<span className="docs-muted"> · box {spaced(box?.presets?.[`shape:${s}`])} · control {spaced(ctl?.presets?.[`shape:${s}`])}</span></figcaption>
           </figure>
         ))}
       </div>
@@ -115,7 +115,7 @@ function Curve({ name, value, duration }: { name: string; value: string; duratio
       <span className="docs-vease__body">
         <TokenName name={name} />
         <span className="docs-vease__track" aria-hidden="true"><span className="docs-vease__ball" /></span>
-        <span className="docs-muted docs-vease__val">{duration}</span>
+        <span className="docs-muted docs-vease__val">{spaced(duration)}</span>
       </span>
     </li>
   );

@@ -30,6 +30,8 @@ const px = (v: string | null | undefined) => {
   const m = /^calc\(([\d.]+)px \* ([\d.]+)\)$/.exec(String(v ?? ''));
   return m ? `${+m[1]! * +m[2]!}px` : (v ?? '');
 };
+/** A value as the prose writes it: a space (no break) between number and unit ("6 px"). */
+const spaced = (v: string) => v.replace(/(\d)(px|ms|s)\b/g, '$1\u00a0$2');
 const short = (v: string | null | undefined, n = 48) => { const s = px(v); return s.length > n ? `${s.slice(0, n - 1)}…` : s; };
 const full = (v: string | null | undefined) => px(v);
 
@@ -172,7 +174,7 @@ function TypeScale({ data }: { data: TokenData }) {
     <ul className="docs-typescale">
       {list.map((t) => (
         <li key={t.name}>
-          <span className="docs-typescale__meta"><TokenName name={t.name} /><span>{px(t.light)} / <code>{t.name.replace('type', 'leading')}</code></span></span>
+          <span className="docs-typescale__meta"><TokenName name={t.name} /><span>{spaced(px(t.light))} / <code>{t.name.replace('type', 'leading')}</code></span></span>
           <span className="docs-typescale__sample" style={{ fontSize: `var(${t.name})`, lineHeight: `var(${t.name.replace('type', 'leading')})` }}>Kontoauszug Dezember</span>
         </li>
       ))}
@@ -187,7 +189,7 @@ function SpacingScale({ data }: { data: TokenData }) {
       {list.map((t) => (
         <li key={t.name}>
           <TokenName name={t.name} />
-          <span className="docs-scale__value">{px(t.light)}</span>
+          <span className="docs-scale__value">{spaced(px(t.light))}</span>
           <span className="docs-scale__bar" style={{ inlineSize: `var(${t.name})` }} />
         </li>
       ))}

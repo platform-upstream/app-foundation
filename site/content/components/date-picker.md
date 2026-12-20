@@ -14,6 +14,8 @@ the module's [`Sheet`](../sheet/), from 744 in a popover at the field; it is loa
 field is focused or pointed at, so it is not part of the first bundle. Quick picks (Heute, Gestern,
 Monatsende) sit under it, only those between `min` and `max`. The value is an ISO date string.
 
+<!-- example: date-picker/open -->
+
 <!-- example: date-picker/single -->
 
 <!-- example: date-picker/due -->

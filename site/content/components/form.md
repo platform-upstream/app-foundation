@@ -14,6 +14,8 @@ shape (the module itself has no zod). A field's own finding (an amount that is n
 after `max`) blocks the submit too. After the first submit the check runs on every change, so an
 error goes as soon as it is fixed.
 
+<!-- example: form/errors -->
+
 <!-- example: form/booking -->
 
 ## When to use

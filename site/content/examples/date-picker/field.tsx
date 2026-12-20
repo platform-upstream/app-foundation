@@ -5,5 +5,5 @@ import { DateField } from '@ds/DesignForm';
 
 export default function Example() {
   const [date, setDate] = useState<string | null>(null);
-  return <DateField label="Geburtstag" value={date} onChange={setDate} max="2026-12-19" />;
+  return <DateField label="Geburtstag" value={date} onChange={setDate} />;
 }

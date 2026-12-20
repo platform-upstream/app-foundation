@@ -13,6 +13,8 @@ the slots of the `pwa-shell` module's `AppShell`: a `TopBar` (`topBar`), a `TabB
 phone and tablet), a `Sidebar` (`sidebar`, from 900) and a `MoreSheet` for destinations without a
 tab. Each page brings its own `LargeTitle` (or `PageHead`).
 
+<!-- example: shell/frame -->
+
 <!-- example: shell/tab-bar -->
 
 ## When to use

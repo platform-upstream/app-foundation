@@ -78,6 +78,8 @@ function Frame({ id, shell }: { id: string; shell: boolean }) {
       apply();
     };
     const onStorage = () => { applyStored(); apply(); };
+    // The page around calls it at once when its look changes (prefs.ts syncFrames)
+    (window as Window & { docsSync?: () => void }).docsSync = onStorage;
     addEventListener('message', onMessage);
     addEventListener('storage', onStorage);
     return () => { removeEventListener('message', onMessage); removeEventListener('storage', onStorage); };

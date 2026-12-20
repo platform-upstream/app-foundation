@@ -38,7 +38,7 @@ export default function Template() {
       <div className="ds-content">
         <StatBand items={[
           { label: 'Offen', icon: 'receipt', value: <Amount value={2052.2} unit="CHF" />, context: '3 Rechnungen', onClick: () => setCurrent('rechnungen') },
-          { label: 'Diesen Monat bezahlt', icon: 'checkCircle', value: <Amount value={5012.2} unit="CHF" />, context: '9 Rechnungen', aside: <Spark values={[3800, 4200, 3900, 4700, 5012]} /> },
+          { label: 'Bezahlt', icon: 'checkCircle', value: <Amount value={5012.2} unit="CHF" />, context: '9 Rechnungen', onClick: () => setCurrent('rechnungen'), aside: <Spark values={[3800, 4200, 3900, 4700, 5012]} /> },
           { label: 'Nächste Fälligkeit', icon: 'calendar', value: '31. Dez.', context: 'Stromrechnung' },
         ]} />
         <PageLayout

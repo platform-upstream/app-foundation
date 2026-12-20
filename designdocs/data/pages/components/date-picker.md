@@ -16,7 +16,41 @@ the module's [`Sheet`](https://platform-upstream.github.io/app-foundation/compon
 field is focused or pointed at, so it is not part of the first bundle. Quick picks (Heute, Gestern,
 Monatsende) sit under it, only those between `min` and `max`. The value is an ISO date string.
 
-**Example: A date, typed or picked.** Day, month and year are typed in segments (the digit keypad); the button opens the calendar (a sheet on a phone, a popover from 744) with quick picks. A date after max is an error at once.
+**Example: A date with its calendar open.** The field and the calendar its button opens (a sheet on a phone, a popover from 744), shown open in place. Days after today (max) are greyed; Heute and Gestern pick at once.
+
+```tsx
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { I18nProvider } from 'react-aria-components';
+import { getLocalTimeZone, parseDate, today, type CalendarDate } from '@internationalized/date';
+import { DatePicker } from './foundation/DesignForm.js';
+import CalendarPanel from './foundation/DesignCalendar.js';
+
+const never = () => () => {};
+const iso = (back = 0) => today(getLocalTimeZone()).subtract({ days: back }).toString();
+
+export default function Example() {
+  const [date, setDate] = useState<string | null>('2026-12-06');
+  // Today only in the browser (a prerendered page can be from another day): no max until then
+  const max = useSyncExternalStore(never, () => iso(), () => undefined);
+  // The panel takes the focus as it opens; shown in place it stays inert for that first moment
+  const [live, setLive] = useState(false);
+  useEffect(() => { if (max) setLive(true); }, [max]);
+  return (
+    <>
+      <DatePicker label="Datum" value={date} onChange={setDate} max={max} quick={['today', 'yesterday']} help="Wann die Buchung belastet wurde" />
+      <I18nProvider locale="de-CH">
+        <div className="ds-calpop" inert={!live}>
+          <CalendarPanel key={max ?? 'later'} value={date ? parseDate(date) : null} onChange={(d) => setDate((d as CalendarDate).toString())}
+            maxValue={max ? parseDate(max) : null} quickLabel="Schnellwahl"
+            quick={[{ label: 'Heute', onPick: () => setDate(iso()) }, { label: 'Gestern', onPick: () => setDate(iso(1)) }]} />
+        </div>
+      </I18nProvider>
+    </>
+  );
+}
+```
+
+**Example: A date, typed or picked.** Day, month and year are typed in segments (the digit keypad); the button opens the calendar (a sheet on a phone, a popover from 744) with quick picks.
 
 ```tsx
 import { useState } from 'react';
@@ -24,7 +58,7 @@ import { DatePicker } from './foundation/DesignForm.js';
 
 export default function Example() {
   const [date, setDate] = useState<string | null>('2026-12-06');
-  return <DatePicker label="Datum" value={date} onChange={setDate} max="2026-12-19" quick={['today', 'yesterday']} help="Wann die Buchung belastet wurde" />;
+  return <DatePicker label="Datum" value={date} onChange={setDate} quick={['today', 'yesterday']} help="Wann die Buchung belastet wurde" />;
 }
 ```
 

@@ -352,7 +352,7 @@ function propsMarkdown(names) {
     if (!c.props.length) out.push('No props of its own.', '');
     else {
       out.push('| Prop | Type | Default | Description |', '|---|---|---|---|');
-      for (const p of c.props) out.push(`| \`${p.name}\`${p.required ? ' (required)' : ''} | \`${mdEscape(p.type)}\` | ${p.default ? `\`${mdEscape(p.default)}\`` : ''} | ${mdEscape(p.description)} |`);
+      for (const p of c.props) out.push(`| \`${p.name}\`${p.required ? ' (required)' : ''}${p.deprecated ? ' (deprecated)' : ''} | \`${mdEscape(p.type)}\` | ${p.default ? `\`${mdEscape(p.default)}\`` : ''} | ${mdEscape(p.description)} |`);
       out.push('');
     }
     const nat = nativeText(c.native);
@@ -587,6 +587,14 @@ if (check) {
 // Site data (always written: the site's build reads it)
 const gen = join(site, 'src', 'generated');
 const writeJson = (name, data) => writeFileSync(join(gen, name), scrub(JSON.stringify(data)));
+// A release's date beside its heading on the site (the tag's date; git at build time only, like the
+// version below: the committed data stays free of it). An untagged release shows none.
+const tagDates = new Map();
+try {
+  const out = execFileSync('git', ['for-each-ref', '--format=%(refname:short) %(creatordate:short)', 'refs/tags/v*'], { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  for (const line of out.split('\n')) { const [tag, date] = line.split(' '); if (tag && date) tagDates.set(tag, date); }
+} catch { /* no git: no dates */ }
+const dated = (html) => html.replace(/(<h2 id="v[\d-]+">.*?>#<\/a>)(v\d+\.\d+\.\d+)<\/h2>/g, (m, head, v) => (tagDates.has(v) ? `${head}${v} <time class="docs-release-date" datetime="${tagDates.get(v)}">${tagDates.get(v)}</time></h2>` : m));
 rmSync(gen, { recursive: true, force: true });
 mkdirSync(join(gen, 'pages'), { recursive: true });
 for (const p of sitePages) {
@@ -595,7 +603,7 @@ for (const p of sitePages) {
   const widgets = [...new Set([...p.html.matchAll(/data-widget="([\w-]+)"/g)].map((m) => m[1]))];
   const i = sitePages.indexOf(p);
   const neighbours = { prev: sitePages[i - 1] ? { slug: sitePages[i - 1].slug, title: sitePages[i - 1].title } : null, next: sitePages[i + 1] ? { slug: sitePages[i + 1].slug, title: sitePages[i + 1].title } : null };
-  writeFileSync(join(gen, 'pages', `${p.slug.replace(/\//g, '__')}.json`), scrub(JSON.stringify({ ...p, exampleData: ex, props: pp, widgets, ...neighbours })));
+  writeFileSync(join(gen, 'pages', `${p.slug.replace(/\//g, '__')}.json`), scrub(JSON.stringify({ ...p, html: dated(p.html), exampleData: ex, props: pp, widgets, ...neighbours })));
 }
 writeJson('nav.json', { nav, sections: SECTIONS, groups: COMPONENT_GROUPS, pages: sitePages.map((p) => ({ slug: p.slug, title: p.title, summary: p.summary, blurb: p.blurb, section: p.section, group: p.group, components: p.components })) });
 writeJson('tokens.json', { ...tokens, brands: BRANDS, visuals });

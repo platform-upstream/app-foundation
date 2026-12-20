@@ -228,8 +228,8 @@
       "height": 1688,
       "cssWidth": 390,
       "cssHeight": 844,
-      "avif": 30635,
-      "webp": 56248
+      "avif": 29314,
+      "webp": 55574
     },
     {
       "template": "overview",
@@ -240,8 +240,8 @@
       "height": 1688,
       "cssWidth": 390,
       "cssHeight": 844,
-      "avif": 30053,
-      "webp": 53884
+      "avif": 28947,
+      "webp": 53178
     },
     {
       "template": "overview",
@@ -252,8 +252,8 @@
       "height": 1200,
       "cssWidth": 1440,
       "cssHeight": 900,
-      "avif": 29262,
-      "webp": 44454
+      "avif": 28694,
+      "webp": 43964
     },
     {
       "template": "overview",
@@ -264,8 +264,8 @@
       "height": 1200,
       "cssWidth": 1440,
       "cssHeight": 900,
-      "avif": 28877,
-      "webp": 42712
+      "avif": 28371,
+      "webp": 42328
     },
     {
       "template": "settings",

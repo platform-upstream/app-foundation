@@ -287,7 +287,7 @@ in the brand colour (`--ds-badge-bg`, `--ds-badge-ink`), a chart series away fro
 
 ## Token traps
 
-- `--ds-size-full` is the pill radius (999px), not 100 %.
+- `--ds-size-full` is the pill radius (999 px), not 100 %.
 - `--ds-leading-N` is the line height for type size N, not a ratio.
 - `--ds-stroke-*` are unitless SVG stroke widths.
 - `--ds-duration-instant` is 1 ms; a press state also needs `transition: none`.

@@ -65,8 +65,9 @@ function useWideExample(fig: RefObject<HTMLElement | null>, view: View): { start
       if (!col || !matchMedia('(min-width: 900px)').matches) { setWide(null); return; }
       const c = col.getBoundingClientRect();
       const main = el.closest('.docs-main')?.getBoundingClientRect() ?? c;
-      const edge = 24;
-      const stagePad = 2 * 24 + 2 * 8 + 2; // the stage's sides, the panel's mat and border
+      const edge = 16;
+      // the stage's sides (slim for the MacBook, CSS), the panel's mat and border
+      const stagePad = 2 * (view === 'desktop' ? 8 : 24) + 2 * 8 + 2;
       const need = DEVICES[view].body[0] * 0.75 + stagePad - c.width;
       if (need <= 0) { setWide(null); return; }
       // Within the page's main area only (the navigation stays visible): first to the right, over
@@ -114,14 +115,29 @@ type Box = { x: number; y: number; w: number };
 /** The thing a view shows: the device, or the whole example. */
 const subjectOf = (layer: Element) => layer.querySelector('.docs-dev') ?? layer;
 
+/** A device's lid (the bezel around the screen) inside its box, from the box alone (the drawing's
+ *  own scale may not be set yet when the morph measures): place, size, corner radii, the screen's
+ *  insets and corner radius, all in page px. The MacBook's base hangs under the lid. */
+type Lid = { x: number; y: number; w: number; h: number; rt: number; rb: number; pt: number; px: number; pb: number; sr: number; s: number };
+const LID: Record<Device, { w: number; base: number; rt: number; rb: number; pt: number; px: number; pb: number; sr: number }> = {
+  phone: { w: 418, base: 0, rt: 66, rb: 66, pt: 14, px: 14, pb: 14, sr: 52 },
+  tablet: { w: 868, base: 0, rt: 46, rb: 46, pt: 24, px: 24, pb: 24, sr: 22 },
+  desktop: { w: 1484, base: 30, rt: 28, rb: 12, pt: 30, px: 22, pb: 24, sr: 6 },
+};
+function lidOf(box: { x: number; y: number; w: number; h: number }, device: Device): Lid {
+  const l = LID[device];
+  const s = box.w / DEVICES[device].body[0];
+  const w = l.w * s;
+  return { x: box.x + (box.w - w) / 2, y: box.y, w, h: box.h - l.base * s, rt: l.rt * s, rb: l.rb * s, pt: l.pt * s, px: l.px * s, pb: l.pb * s, sr: l.sr * s, s };
+}
+const mix = (a: number, b: number, p: number) => a + (b - a) * p;
+
 /**
  * The switch between Fit, iPhone, iPad and MacBook morphs: the view switched from stays over the
- * new one for the morph (`leaving`), both zoom and move so their devices share one outline (Fit
- * only zooms a little), the new one fades in over the old one, and the stage's height follows.
- * The page scrolls along: the switch stays under the pointer, unless the new device's top would
- * end under the header; then that top comes to rest 16 px under it. Reduced motion: the switch
- * and the scroll at once. `deps`: later layout changes of the same switch (the wider margins, the
- * pan cue), which measure again.
+ * new one for the morph (`leaving`); between devices one drawn bezel changes shape and the screens
+ * fade through it (Fit only zooms a little and hands over); the stage's height follows. The page
+ * scrolls along so the switch stays where it was tapped. Reduced motion: the switch and the scroll
+ * at once. `deps`: later layout changes of the same switch (the wider margins), which measure again.
  */
 function useViewMorph(fig: RefObject<HTMLElement | null>, preview: RefObject<HTMLDivElement | null>, view: View, setView: (v: View) => void, deps: unknown[]) {
   const [leaving, setLeaving] = useState<View | null>(null);
@@ -132,7 +148,8 @@ function useViewMorph(fig: RefObject<HTMLElement | null>, preview: RefObject<HTM
     const pv = preview.current;
     if (!pv) return;
     pv.style.removeProperty('block-size'); pv.style.removeProperty('max-block-size');
-    for (const l of pv.querySelectorAll<HTMLElement>(':scope > [data-layer]')) for (const k of ['transform', 'transform-origin', 'opacity', 'inset-inline-start', 'inset-block-start', 'inline-size']) l.style.removeProperty(k);
+    for (const l of pv.querySelectorAll<HTMLElement>(':scope > [data-layer]')) for (const k of ['transform', 'transform-origin', 'opacity', 'visibility', 'inset-inline-start', 'inset-block-start', 'inline-size']) l.style.removeProperty(k);
+    pv.querySelector<HTMLElement>(':scope > .docs-morph')?.removeAttribute('style');
   };
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
   const pick = (v: View) => {
@@ -161,46 +178,92 @@ function useViewMorph(fig: RefObject<HTMLElement | null>, preview: RefObject<HTM
     const sr = subjectOf(cur).getBoundingClientRect();
     const oldH = old ? f.preview.height : pr.height;
     const newH = pr.height;
-    const header = document.querySelector('.docs-header')?.getBoundingClientRect().bottom ?? 0;
     // Now: the switch where it was (the stage still at its old height); at the end: the switch
-    // still there, unless the device's top would be under the header
+    // still there, under the thumb that tapped it (the page scrolls by the stage's change)
     const s0 = views.getBoundingClientRect().top - (newH - oldH) - f.anchor;
-    let d = newH - oldH;
-    if (sr.top - s0 - d < header + 16) d = sr.top - s0 - header - 16;
+    const d = newH - oldH;
     const top0 = f.s0 + s0;
     if (!old) { from.current = null; scrollTo({ top: top0 + d, behavior: 'instant' }); return; }
     // The old view in its old place, in the preview's coordinates; the subjects' boxes
     const left = f.layer.left - pr.left;
-    Object.assign(old.style, { insetInlineStart: `${left}px`, insetBlockStart: `${f.layer.top - f.preview.top}px`, inlineSize: `${f.layer.width}px` });
+    const oldTop = f.layer.top - f.preview.top;
+    Object.assign(old.style, { insetInlineStart: `${left}px`, insetBlockStart: `${oldTop}px`, inlineSize: `${f.layer.width}px` });
     const o: Box = { x: f.subject.left - f.layer.left + left + f.subject.width / 2, y: f.subject.top - f.preview.top, w: f.subject.width };
-    const n: Box = { x: sr.left - pr.left + sr.width / 2, y: sr.top - pr.top, w: sr.width };
-    // Two devices share one outline; to and from Fit the views only zoom a little
-    const devices = old.classList.contains('docs-dev-stage') && cur.classList.contains('docs-dev-stage');
-    const r = devices ? n.w / o.w : 1;
-    const zoom = devices ? 1 : 0.97;
-    old.style.transformOrigin = `${o.x - left}px ${o.y - (f.layer.top - f.preview.top)}px`;
-    cur.style.transformOrigin = `${n.x - (cr.left - pr.left)}px ${n.y - (cr.top - pr.top)}px`;
+    const curLeft = cr.left - pr.left, curTop = cr.top - pr.top;
+    const oldDev = old.querySelector('.docs-dev')?.getAttribute('data-device') as Device | null;
+    const curDev = cur.querySelector('.docs-dev')?.getAttribute('data-device') as Device | null;
     const { ms, ease } = morphTiming();
     if (!f.start) f.start = performance.now();
-    const step = (now: number) => {
-      const t = Math.min(1, (now - f.start) / ms);
-      const p = ease(t);
-      const dx = devices ? n.x - o.x : 0, dy = devices ? n.y - o.y : 0;
-      old.style.transform = `translate(${dx * p}px, ${dy * p}px) scale(${devices ? 1 + (r - 1) * p : 1 + (zoom - 1) * t})`;
-      // Device to device: a cross-fade under one outline. To and from Fit the two layers differ in
-      // shape, so they hand over: the old one is gone by 35 % before the new one passes 0.25
-      const clamp = (x: number) => Math.min(1, Math.max(0, x));
-      old.style.opacity = String(devices ? 1 - clamp((t - 0.25) / 0.45) : 1 - clamp(t / 0.35));
-      cur.style.transform = `translate(${-dx * (1 - p)}px, ${-dy * (1 - p)}px) scale(${devices ? 1 / r + (1 - 1 / r) * p : zoom + (1 - zoom) * p})`;
-      cur.style.opacity = String(devices ? Math.min(1, t / 0.5) : clamp((t - 0.2) / 0.5));
-      pv.style.maxBlockSize = 'none';
-      pv.style.blockSize = `${oldH + (newH - oldH) * p}px`;
-      scrollTo({ top: top0 + d * p, behavior: 'instant' });
-      if (t < 1) { frame.current = requestAnimationFrame(step); return; }
-      clear();
+    const clamp = (x: number) => Math.min(1, Math.max(0, x));
+    const outline = pv.querySelector<HTMLElement>(':scope > .docs-morph');
+    // The end: the new view as laid out; the old one and the outline stay hidden until React
+    // removes them (a frame may be painted before that: never with the old view back in full)
+    const finish = () => {
+      old.style.visibility = 'hidden';
+      if (outline) outline.style.display = 'none';
+      for (const k of ['transform', 'transform-origin', 'opacity']) cur.style.removeProperty(k);
+      pv.style.removeProperty('block-size'); pv.style.removeProperty('max-block-size');
       from.current = null;
       setLeaving(null);
     };
+    let step: (now: number) => void;
+    if (oldDev && curDev && outline) {
+      // Device to device: one bezel. A drawn outline (bezel, ring, blank screen) runs from the old
+      // lid to the new one in size, place and radii; each device is fitted onto it frame by frame.
+      // The old screen fades into the outline's blank one, then the new one fades in over it: the
+      // two never show at once (no double bezel, no trailing edge)
+      const oL = lidOf({ x: o.x - o.w / 2, y: o.y, w: o.w, h: f.subject.height }, oldDev);
+      const nL = lidOf({ x: sr.left - pr.left, y: sr.top - pr.top, w: sr.width, h: sr.height }, curDev);
+      old.style.transformOrigin = `${oL.x - left}px ${oL.y - oldTop}px`;
+      cur.style.transformOrigin = `${nL.x - curLeft}px ${nL.y - curTop}px`;
+      outline.style.display = 'block';
+      step = (now: number) => {
+        const t = Math.min(1, (now - f.start) / ms);
+        const p = ease(t);
+        const b = { x: mix(oL.x, nL.x, p), y: mix(oL.y, nL.y, p), w: mix(oL.w, nL.w, p), h: mix(oL.h, nL.h, p) };
+        const fit = (L: Lid) => `translate(${b.x - L.x}px, ${b.y - L.y}px) scale(${b.w / L.w}, ${b.h / L.h})`;
+        old.style.transform = fit(oL);
+        cur.style.transform = fit(nL);
+        const a = 1 - clamp(t / 0.3), c = clamp((t - 0.38) / 0.4);
+        old.style.opacity = String(a);
+        cur.style.opacity = String(c);
+        const s = mix(oL.s, nL.s, p);
+        Object.assign(outline.style, {
+          transform: `translate(${b.x}px, ${b.y}px)`, inlineSize: `${b.w}px`, blockSize: `${b.h}px`,
+          borderRadius: `${mix(oL.rt, nL.rt, p)}px ${mix(oL.rt, nL.rt, p)}px ${mix(oL.rb, nL.rb, p)}px ${mix(oL.rb, nL.rb, p)}px`,
+          padding: `${mix(oL.pt, nL.pt, p)}px ${mix(oL.px, nL.px, p)}px ${mix(oL.pb, nL.pb, p)}px`,
+        });
+        outline.style.setProperty('--ring', `${3 * s}px`);
+        outline.style.setProperty('--sr', `${mix(oL.sr, nL.sr, p)}px`);
+        // Its drop shadow only while neither device shows its own
+        outline.style.setProperty('--shadow', String(1 - Math.max(a, c)));
+        pv.style.maxBlockSize = 'none';
+        pv.style.blockSize = `${mix(oldH, newH, p)}px`;
+        scrollTo({ top: top0 + d * p, behavior: 'instant' });
+        if (t < 1) { frame.current = requestAnimationFrame(step); return; }
+        finish();
+      };
+    } else {
+      // To and from Fit the two layers differ in shape: they zoom a little and hand over, the old
+      // one gone (30 %) before the new one starts (35 %)
+      const n: Box = { x: sr.left - pr.left + sr.width / 2, y: sr.top - pr.top, w: sr.width };
+      const zoom = 0.97;
+      old.style.transformOrigin = `${o.x - left}px ${o.y - oldTop}px`;
+      cur.style.transformOrigin = `${n.x - curLeft}px ${n.y - curTop}px`;
+      step = (now: number) => {
+        const t = Math.min(1, (now - f.start) / ms);
+        const p = ease(t);
+        old.style.transform = `scale(${1 + (zoom - 1) * t})`;
+        old.style.opacity = String(1 - clamp(t / 0.3));
+        cur.style.transform = `scale(${zoom + (1 - zoom) * p})`;
+        cur.style.opacity = String(clamp((t - 0.35) / 0.45));
+        pv.style.maxBlockSize = 'none';
+        pv.style.blockSize = `${mix(oldH, newH, p)}px`;
+        scrollTo({ top: top0 + d * p, behavior: 'instant' });
+        if (t < 1) { frame.current = requestAnimationFrame(step); return; }
+        finish();
+      };
+    }
     step(performance.now());
   }, [view, ...deps]);
   return { leaving, pick };
@@ -219,7 +282,7 @@ export function Example({ data, Component, compact, cap }: { data: ExampleData; 
   const over = useCapped(preview, !!capped);
   const wide = useWideExample(fig, view);
   const [pans, setPans] = useState(false);
-  const { leaving, pick } = useViewMorph(fig, preview, view, setView, [wide, pans]);
+  const { leaving, pick } = useViewMorph(fig, preview, view, setView, [wide]);
   const wideStyle = wide ? ({ marginInlineStart: -wide.start, marginInlineEnd: -wide.end } as CSSProperties) : undefined;
   return (
     <figure className="docs-example" data-layout={data.layout} data-wide={wide ? '' : undefined} style={wideStyle} ref={fig} id={`example-${data.id.replace(/\//g, '-')}`} aria-label={compact ? data.title : undefined}>
@@ -230,7 +293,9 @@ export function Example({ data, Component, compact, cap }: { data: ExampleData; 
         </figcaption>
       )}
       <div className="docs-preview" data-view={view} data-morph={leaving ? '' : undefined} data-cap={capped ? '' : undefined} data-over={capped && over ? '' : undefined} ref={preview}>
-        {/* The view switched from stays a moment over the new one (useViewMorph), hidden from all but the eye */}
+        {/* The view switched from stays a moment over the new one (useViewMorph), hidden from all but the eye;
+            between two devices a drawn bezel under both carries the change of outline */}
+        {leaving && <div className="docs-morph" aria-hidden="true"><div /></div>}
         {(leaving && leaving !== view ? [leaving, view] : [view]).map((v) => {
           const live = v === view;
           const gone = live ? {} : { 'data-leaving': '', 'aria-hidden': true, inert: true };
@@ -239,7 +304,7 @@ export function Example({ data, Component, compact, cap }: { data: ExampleData; 
             ? <div key="fit" className="docs-preview__inner" lang="de" data-layer="" {...gone}><HeadingLevel level={3}>{Component ? <Component /> : <p className="docs-muted">Example missing.</p>}</HeadingLevel></div>
             : <div key={v} className="docs-dev-stage" data-layer="" {...gone} {...(live && pans ? { tabIndex: 0, role: 'region', 'aria-label': `${data.title} on the ${DEVICES[v].label}, scrolls sideways` } : {})}><DeviceFrame example={data.id} device={v} title={data.title} size="readable" shell={!/^(templates|shell)\//.test(data.id)} onPan={live ? setPans : undefined} /></div>;
         })}
-        {view !== 'fit' && pans && <p className="docs-dev-hint"><Icon name="chevL" />Swipe to see the whole {DEVICES[view].label}<Icon name="chevR" /></p>}
+        {view !== 'fit' && pans && !leaving && <p className="docs-dev-hint"><Icon name="chevL" />Swipe to see the whole {DEVICES[view].label}<Icon name="chevR" /></p>}
       </div>
       <div className="docs-example__bar">
         <Segment small inline label={`Width of ${data.title}`} value={view} onChange={pick} options={VIEWS} className="docs-example__views" />
@@ -304,7 +369,7 @@ export function PropsTable({ comp }: { comp: ComponentProps }) {
             <tbody>
               {comp.props.map((p) => (
                 <tr key={p.name}>
-                  <th scope="row"><code>{p.name}</code>{p.required && <span className="docs-required" title="required">required</span>}</th>
+                  <th scope="row"><code>{p.name}</code>{p.required && <span className="docs-required" title="required">required</span>}{p.deprecated && <span className="docs-required docs-deprecated">deprecated</span>}</th>
                   <td data-label="Type"><code className="docs-type">{breakable(p.type)}</code></td>
                   <td data-label="Default" data-empty={p.default ? undefined : ''}>{p.default ? <code>{breakable(p.default)}</code> : <span className="docs-muted">–</span>}</td>
                   {described && <td data-label="Description" data-empty={p.description ? undefined : ''}>{p.description ? <Inline text={p.description} /> : <span className="docs-muted">–</span>}</td>}
@@ -636,6 +701,22 @@ export function DocPage() {
   // The tab strip (inside Tabs) fades at the edge where more tabs are (a phone cuts the row)
   const tabStrip = useMemo(() => ({ get current() { return tabsRef.current?.querySelector<HTMLElement>('.ds-tabs') ?? null; } }), []);
   useScrollEdges(tabStrip as RefObject<HTMLElement | null>);
+  // The tab bar marked while it sticks under the header (a hairline under it then, CSS)
+  useEffect(() => {
+    const bar = tabsRef.current?.parentElement;
+    if (!bar) return;
+    let frame = 0;
+    const mark = () => {
+      frame = 0;
+      const header = document.querySelector('.docs-header')?.getBoundingClientRect().bottom ?? 0;
+      bar.toggleAttribute('data-stuck', scrollY > 0 && bar.getBoundingClientRect().top <= header + 0.5);
+    };
+    const on = () => { if (!frame) frame = requestAnimationFrame(mark); };
+    mark();
+    addEventListener('scroll', on, { passive: true });
+    addEventListener('resize', on);
+    return () => { removeEventListener('scroll', on); removeEventListener('resize', on); cancelAnimationFrame(frame); };
+  }, [page.slug]);
   const choose = (id: string) => {
     setTab(id as TabId);
     if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
@@ -649,7 +730,7 @@ export function DocPage() {
   const propsBlock = page.components.length > 0 && (
     <section className="docs-props-all">
       <h2 id="props"><a className="docs-anchor" href="#props" aria-hidden="true" tabIndex={-1}>#</a>Props</h2>
-      <p className="docs-muted">Generated from the TypeScript source; {meta.components} components in total.</p>
+      <p className="docs-muted">Generated from the TypeScript source: the {page.components.length === 1 ? 'component' : `${page.components.length} components`} of this page, of {meta.components} in the module.</p>
       {page.components.map((c) => page.props[c] && <PropsTable key={c} comp={page.props[c]} />)}
     </section>
   );

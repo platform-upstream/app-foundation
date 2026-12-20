@@ -215,7 +215,14 @@ export function App() {
       const strip = document.querySelector<HTMLElement>('.docs-menu-sections');
       const chip = strip?.querySelector<HTMLElement>('[aria-pressed="true"]');
       if (strip && chip) strip.scrollLeft = chip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2;
-      document.querySelector('.docs-menu-sheet .docs-nav [aria-current="page"]')?.scrollIntoView({ block: 'center' });
+      // The current page's row comes into view only when the list hides it (a page near the top
+      // of the list leaves the sheet at its top, the search field in full view)
+      const body = document.querySelector<HTMLElement>('.docs-menu-sheet .ds-sheet__body');
+      const row = body?.querySelector<HTMLElement>('.docs-nav [aria-current="page"]');
+      if (body && row) {
+        const b = body.getBoundingClientRect(), r = row.getBoundingClientRect();
+        if (r.top < b.top || r.bottom > b.bottom) body.scrollTop += r.top - b.top - (b.height - r.height) / 2;
+      }
     });
     return () => cancelAnimationFrame(frame);
   }, [menu]);

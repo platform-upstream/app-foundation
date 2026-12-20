@@ -15,6 +15,38 @@ the slots of the `pwa-shell` module's `AppShell`: a `TopBar` (`topBar`), a `TabB
 phone and tablet), a `Sidebar` (`sidebar`, from 900) and a `MoreSheet` for destinations without a
 tab. Each page brings its own `LargeTitle` (or `PageHead`).
 
+**Example: The shell around a page.** The parts on a phone: the TopBar with Back and a head button, the page between them, the TabBar docked at the bottom. In an app AppShell holds them (the page scrolls between the bars); from 900 the Sidebar replaces the TabBar.
+
+```tsx
+import { useState } from 'react';
+import { Group, IconChip, Row } from './foundation/Design.js';
+import { HeadButton, TabBar, TopBar, type TabItem } from './foundation/DesignShell.js';
+import { toast } from './foundation/toast.js';
+
+export default function Example() {
+  const [current, setCurrent] = useState('mappen');
+  const tab = (id: string, label: string, icon: string, extra: Partial<TabItem> = {}): TabItem => ({ id, label, icon, onClick: () => setCurrent(id), ...extra });
+  return (
+    <div>
+      <TopBar mode="bar" title="Projekt Nord" back={{ label: 'Mappen', onClick: () => setCurrent('mappen') }}
+        actions={<HeadButton label="Suchen" icon="search" onClick={() => toast('Suchen')} />} />
+      <div className="ds-content">
+        <Group label="Dokumente">
+          <Row title="Stromrechnung" subtitle={['EW Nord', 'Dezember']} lead={<IconChip icon="zap" color={3} />} onClick={() => toast('Stromrechnung')} />
+          <Row title="Mietvertrag" subtitle="Anna Muster" lead={<IconChip icon="house" color={1} />} onClick={() => toast('Mietvertrag')} />
+        </Group>
+      </div>
+      <TabBar label="Bereiche" variant="docked" current={current} items={[
+        tab('heute', 'Heute', 'house'),
+        tab('eingang', 'Eingang', 'inbox', { badge: { count: 3, label: '3 neu' } }),
+        tab('mappen', 'Mappen', 'folder'),
+        tab('suche', 'Suche', 'search'),
+      ]} />
+    </div>
+  );
+}
+```
+
 **Example: TabBar with a More tab.** The docked bar: a mark slides over the chosen tab, its label turns bold without moving a neighbour. A badge counts new items, a dot in the app colour marks something new; More opens the MoreSheet.
 
 ```tsx

@@ -355,7 +355,7 @@ German search terms: Liste, Gruppe, Box, Kasten, Einträge, Zeilen.
 |---|---|---|---|
 | `children` (required) | `ReactNode` |  | The rows (`Row`), and nothing else: a block of other content is a box of its own. |
 | `flush` | `boolean` |  | Separators from the row edge (rows without a lead). |
-| `lead40` | `boolean` |  | No longer changes anything: every lead sits in the one 44 column (kept for old call sites). |
+| `lead40` (deprecated) | `boolean` |  | No longer changes anything: every lead sits in the one 44 column (kept for old call sites). |
 | `tall` | `boolean` |  | Rows at least 60 high. |
 | `foot` | `ReactNode` |  | The block's actions in a foot under the rows (from the text edge), for an action that does not fit into the section head: e.g. a primary and a quiet button. |
 | `long` | `boolean \| 'media'` |  | Hundreds of rows: from the 25th row on a row off screen is skipped until it comes near (content-visibility), its height taken from --ds-row-estimate ('media': --ds-row-estimate-media) until it was drawn. Only for long lists (50 rows and more); a short list gains nothing. |

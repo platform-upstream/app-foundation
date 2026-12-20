@@ -41,12 +41,14 @@ export function usePrefs() {
       localStorage.setItem('docs.brand', b);
       localStorage.setItem('docs.presets', JSON.stringify({ brand: b, attrs }));
     } catch { /* private mode */ }
+    syncFrames();
   }, []);
   const setTheme = useCallback((t: Theme) => {
     setThemeState(t);
     document.documentElement.dataset.theme = t;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(document.body).backgroundColor);
     try { localStorage.setItem('docs.theme', t); } catch { /* private mode */ }
+    syncFrames();
   }, []);
   return { brand, theme, setBrand, setTheme };
 }
@@ -104,4 +106,12 @@ export function preloadBrandFonts() {
   const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
   if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 4000 });
   else setTimeout(run, 1000);
+}
+
+/** The example frames (same origin) take the new look in the same frame as the page, before a
+ *  view transition captures it (their storage event comes a frame or two later). */
+function syncFrames() {
+  for (const f of document.querySelectorAll('iframe')) {
+    try { (f.contentWindow as (Window & { docsSync?: () => void }) | null)?.docsSync?.(); } catch { /* another origin */ }
+  }
 }

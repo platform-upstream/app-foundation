@@ -17,6 +17,19 @@ function spread<T extends { y: number }>(items: T[], gap: number): (T & { at: nu
   return sorted.map((it) => ({ ...it, at: it.at + shift }));
 }
 
+/** Labels (baselines `at`, 14 px text) moved off a rule at `rule`: one the rule would strike goes
+ *  just above it or just below, whichever side its own spot is on; the next ones keep `gap`. */
+function clearOf<T extends { y: number; at: number }>(items: T[], rule: number, gap: number): T[] {
+  const struck = (at: number) => rule > at - 13 && rule < at + 5;
+  const out = items.map((it) => (struck(it.at) ? { ...it, at: it.y - 5 < rule - 3 ? rule - 6 : rule + 16 } : it)).sort((a, b) => a.at - b.at);
+  for (let i = 1; i < out.length; i++) {
+    let at = Math.max(out[i]!.at, out[i - 1]!.at + gap);
+    if (struck(at)) at = rule + 16;
+    out[i] = { ...out[i]!, at };
+  }
+  return out;
+}
+
 // ------------------------------------------------------------------ lightness ladder
 
 function LadderChart({ steps, limits, mode }: { steps: LadderStep[]; limits: Record<string, number>; mode: Mode }) {
@@ -34,7 +47,7 @@ function LadderChart({ steps, limits, mode }: { steps: LadderStep[]; limits: Rec
           <text x={L - 6} y={y(g) + 5} textAnchor="end" className="docs-vchart__tick">{g * 100}</text>
         </g>
       ))}
-      {spread((['3', '4.5', '7'] as const).map((k) => ({ k, y: y(limits[k]!) })), 17).map(({ k, y: ly, at: ty }) => (
+      {spread((['3', '4.5', '7'] as const).map((k) => ({ k, y: y(limits[k]!) })), 19).map(({ k, y: ly, at: ty }) => (
         <g key={k}>
           <line x1={L} x2={W - R} y1={ly} y2={ly} className="docs-vchart__limit" data-k={k} />
           <text x={W - R + 6} y={ty + 5} className="docs-vchart__limit-label">{k}:1</text>
@@ -256,7 +269,7 @@ function Plane({ v, brand }: { v: Visuals; brand: string }) {
         <text x={W - R} y={H - 6} textAnchor="end" className="docs-vchart__tick">more chroma →</text>
         {pts.filter((p) => p.mode === 'dark').map((p) => <g key={`d${p.token}`}><circle cx={x(p.s.c)} cy={y(p.s.l)} r={7.5} className="docs-vplane__halo" /><circle cx={x(p.s.c)} cy={y(p.s.l)} r={5.5} fill="none" stroke={p.s.hex} className="docs-vplane__ring" /></g>)}
         {pts.filter((p) => p.mode === 'light').map((p) => <circle key={`l${p.token}`} cx={x(p.s.c)} cy={y(p.s.l)} r={7} fill={p.s.hex} className="docs-vchart__dot" />)}
-        {spread(labels.map((g) => ({ ...g, y: y(g.l) + 5 })), 16).map((g) => <text key={g.text} x={x(g.c) + 12} y={g.at} className="docs-vchart__label">{g.text}</text>)}
+        {clearOf(spread(labels.map((g) => ({ ...g, y: y(g.l) + 5 })), 16), y(limit), 16).map((g) => <text key={g.text} x={x(g.c) + 12} y={g.at} className="docs-vchart__label">{g.text}</text>)}
       </svg>
       <figcaption><span className="docs-vplane__logo" style={{ background: v.palettes[`${brand}:light`]!['--ds-logo-field'] ?? undefined, color: v.palettes[`${brand}:light`]!['--ds-logo-ink'] ?? undefined }}><Icon name={BRAND_GLYPHS[brand] ?? 'grid'} /></span>{BRAND_NAMES[brand]} <span className="docs-muted">hue {hue}°</span></figcaption>
     </figure>

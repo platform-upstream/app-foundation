@@ -5,6 +5,8 @@
 //   - no text under 14 px outside the module's own 12 px places (DESIGN_SMALL_TEXT_OK)
 //   - axe (WCAG 2.x A/AA and best practice): every page at 390 light, a few representative pages
 //     also in dark and at 1440
+//   - the home page's hero has the same geometry in every brand at 390 and 1440 (title, lead,
+//     buttons, phone): a brand switch moves nothing
 // Without a Chromium for Playwright it says so and passes, unless SITE_BROWSER=required (the Pages
 // workflow sets it). `node scripts/browser-check.mjs [slug …]` checks only those pages.
 import { readFileSync } from 'node:fs';
@@ -124,6 +126,26 @@ try {
     }
     await context.close();
   }
+  // The hero in each brand (stored before the load, as a switch stores it): the same rects
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    const rects = {};
+    for (const b of ['finance', 'paper', 'omni', 'acme']) {
+      const context = await browser.newContext({ viewport, deviceScaleFactor: 1, reducedMotion: 'reduce' });
+      await context.addInitScript((id) => localStorage.setItem('docs.brand', id), b);
+      const page = await context.newPage();
+      await page.goto(urlOf(''), { waitUntil: 'networkidle' });
+      await page.evaluate(() => document.fonts.ready);
+      rects[b] = await page.evaluate(() => ['.docs-hero h1', '.docs-hero .docs-lead', '.docs-hero__cta', '.docs-phone'].map((sel) => {
+        const r = document.querySelector(sel)?.getBoundingClientRect();
+        // A button is as wide as its label in the brand's face; its place and height are the hero's
+        const box = r ? (sel === '.docs-hero__cta' ? [r.left, r.top, r.height] : [r.left, r.top, r.width, r.height]) : null;
+        return `${sel} ${box ? box.map(Math.round).join(',') : 'missing'}`;
+      }));
+      visits++;
+      await context.close();
+    }
+    for (const [b, list] of Object.entries(rects)) list.forEach((r, i) => { if (r !== rects.finance[i]) problems.push(`${viewport.width} /: hero in ${b} differs from finance: ${r} vs ${rects.finance[i].split(' ').pop()}`); });
+  }
 } finally {
   await browser.close();
   server.close();
@@ -134,4 +156,4 @@ if (unique.length) {
   console.error(`browser-check: ${unique.length} problem(s)\n  ${unique.slice(0, Number(process.env.SHOW ?? 80)).join('\n  ')}`);
   process.exit(1);
 }
-console.log(`browser-check: ${visits} page loads in Chromium (390/1440, light/dark), axe on every page (390 light) and ${AXE_PAGES.length} pages in dark and at 1440: no errors, no shift, no text under 14 px`);
+console.log(`browser-check: ${visits} page loads in Chromium (390/1440, light/dark), axe on every page (390 light) and ${AXE_PAGES.length} pages in dark and at 1440: no errors, no shift, no text under 14 px, the hero alike in every brand`);

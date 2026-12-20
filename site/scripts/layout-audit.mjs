@@ -188,6 +188,8 @@ function siteRules({ skip, truncates }) {
     if (s.overflowX === 'auto' || s.overflowX === 'scroll') continue;
     const r = shown(el);
     if (!r || !el.textContent.trim()) continue;
+    // Visually hidden on purpose (a screen reader's text, as RAC's calendar heading): clipped by design
+    if (el.clientWidth <= 1 && el.clientHeight <= 1) continue;
     const over = el.scrollWidth > el.clientWidth + 1 || (clamp && el.scrollHeight > el.clientHeight + 1);
     if (!over) continue;
     if (!textRects(el).length) continue;

@@ -1595,3 +1595,154 @@ html.docs-frame-doc[data-phone] .ds-dock[data-style='docked'] { padding-block-en
    their own (every swatch of that width alike), never one ratio under the other */
 .docs-swatch__body { container-type: inline-size; }
 @container (max-width: 319px) { .docs-swatch__contrast { grid-column: 1 / -1; justify-content: flex-start; } }
+
+/* ---- review round 4: nav, devices, targets */
+/* The header is exactly as tall as the sticky offset (its hairline inside its 56 px): the sidebar
+   and the tab bar stick right under it instead of a pixel beneath its edge */
+.docs-header { box-sizing: border-box; }
+/* The tab bar, while it sticks, ends with a hairline (on a tablet and phone "On this page" under it
+   has its own) */
+.docs-stick[data-stuck]:not(:has(.docs-onpage)) { box-shadow: 0 var(--ds-border-hair) 0 var(--ds-color-line); }
+@media (min-width: 1240px) { .docs-stick[data-stuck] { box-shadow: 0 var(--ds-border-hair) 0 var(--ds-color-line); } }
+
+/* The swipe cue lies over the stage's foot (inside its padding): the stage keeps its height when
+   the cue comes, so the bar under it does not move */
+.docs-preview:has(> .docs-dev-hint) > .docs-dev-stage { padding-block-end: var(--ds-space-32); }
+/* The morph between two devices: one drawn bezel (ring, blank screen) that changes shape under the
+   fading devices (DocPage useViewMorph sets its box, radii and insets per frame) */
+.docs-morph { --docs-morph-bezel: #0b0b0d; --docs-morph-ring: #c9cad0; display: none; position: absolute; inset: 0 auto auto 0; box-sizing: border-box; border-radius: 0; background: var(--docs-morph-bezel); box-shadow: 0 0 0 var(--ring, 2px) var(--docs-morph-ring); transform-origin: 0 0; pointer-events: none; will-change: transform; }
+:root[data-theme='dark'] .docs-morph { --docs-morph-bezel: #1c1d22; --docs-morph-ring: #4b4c54; }
+.docs-morph > div { block-size: 100%; border-radius: var(--sr, 0); background: var(--ds-color-bg-page); }
+.docs-morph::before { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 30px 60px -20px color-mix(in srgb, #000 35%, transparent), 0 12px 24px -12px color-mix(in srgb, #000 25%, transparent); opacity: var(--shadow, 0); }
+/* The view switched from keeps its width while it lies over the stage (its inline size is set from
+   its border box: without this its padding came on top and a centred device slid sideways) */
+.docs-preview > [data-leaving] { box-sizing: border-box; }
+/* A tablet-wide window that is tall enough shows the devices larger (the height cap of a desktop) */
+@media (min-width: 600px) and (max-width: 899px) {
+  .docs-dev[data-size='readable'] { --dev-maxh: min(720px, 100svh - var(--docs-header, 57px) - 160px); }
+}
+/* The MacBook in an example reaching out over the table of contents: a slim stage edge, so the
+   device is drawn as large as the main area allows */
+@media (min-width: 900px) { .docs-dev-stage:has(> .docs-dev[data-device='desktop']) { padding-inline: var(--ds-space-8); } }
+
+/* 44 px targets with a mouse as well (the module's 36 there), the look unchanged: invisible hit
+   areas reach out where nothing else is */
+.docs-example__views .ds-segment__option::before { inset: min(0px, calc((100% - 44px) / 2)) 0; }
+.docs-tabs { display: flow-root; }
+.docs-tabs .ds-tabs { padding-block-start: 8px; margin-block-start: -8px; }
+.docs-tabs .ds-tabs__tab::after { content: ''; position: absolute; inset: min(0px, calc(100% - 44px)) 0 0; }
+:is(.docs-example__bar, .docs-codeblock, .docs-page-head) :is(.ds-textaction, .ds-btn, .ds-headbtn)::before { inset: min(0px, calc((100% - 44px) / 2)); }
+:is(.docs-menu-sheet, .docs-search-sheet) .ds-closebtn::after { content: ''; position: absolute; inset: min(0px, calc((100% - 44px) / 2)); }
+.docs-onpage .ds-menu__item { min-block-size: 44px; }
+.docs-status a::before { inset: -14px -4px; }
+.docs-status { row-gap: 22px; }
+/* A phone: the switch has its own line over the code actions; its options reach up into the
+   stage's foot rather than down onto them */
+@media (max-width: 599px) { .docs-example__views .ds-segment__option::before { inset: -14px 0 -6px; } }
+.docs-header__brand .docs-brands { gap: 12px; }
+.docs-header__brand .docs-brands:not([data-large]) .docs-brands__item::after { inset: -6px; }
+.docs-section__tools .ds-search__field::after { content: ''; position: absolute; inset: min(0px, calc((100% - 44px) / 2)) 0; }
+.docs-skip { display: inline-flex; align-items: center; box-sizing: border-box; min-block-size: 44px; }
+
+/* The menu's section chips fade at an edge with more, over the chips (past the strip's padding) */
+.docs-menu-sections { --edge-fade-start: 44px; --edge-fade-end: 56px; }
+/* On a phone the tab strip runs to the screen's edge and fades there, so a cut tab reads as more */
+@media (max-width: 899px) {
+  .docs-tabs { padding-inline: 0; }
+  .docs-tabs .ds-tabs { padding-inline: var(--ds-page-margin); scroll-padding-inline: var(--ds-page-margin); }
+  .docs-tabs .ds-tabs[data-more-end] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); }
+  .docs-tabs .ds-tabs[data-more-start] { -webkit-mask-image: linear-gradient(to right, transparent, #000 44px); mask-image: linear-gradient(to right, transparent, #000 44px); }
+  .docs-tabs .ds-tabs[data-more-start][data-more-end] { -webkit-mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 56px), transparent); }
+  /* The page behind a sheet clearly dimmed in light as well (dark keeps its own) */
+  :root:not([data-theme='dark']) dialog.ds-sheet:is(.docs-menu-sheet, .docs-search-sheet)::backdrop { background: color-mix(in srgb, #000 40%, transparent); }
+}
+/* The device switch's words: the muted text colour sits on the switch's tinted track, a little
+   firmer, so it passes AA in every brand and theme (Omni dark: 4.41 before) */
+.docs-example__views .ds-segment__option:not([aria-pressed='true']) { color: color-mix(in srgb, var(--ds-color-text-muted) 70%, var(--ds-color-text)); }
+/* The import line on a component's Props tab wraps (as on the guides) instead of running under
+   its copy button */
+.docs-panel > .docs-codeblock pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* ---- review round 4: landing */
+/* The hero's geometry is the same in every brand (a brand switch moves nothing): the title breaks
+   at fixed places (four lines where the column is narrow, two where it is wide, every part on one
+   line), the lead reserves the most lines any brand's face needs at that width */
+.docs-hero h1 { text-wrap: wrap; white-space: nowrap; }
+.docs-hero__br { display: none; }
+@media (max-width: 599px), (min-width: 720px) and (max-width: 999px) { .docs-hero__br { display: inline; } }
+/* The widest face ("One design language." is 9.84 em in Finance) fits the column at 66 px */
+@media (min-width: 1100px) { .docs-hero h1 { font-size: clamp(56px, 4.6vw, 66px); } }
+.docs-hero .docs-lead { min-block-size: 4lh; }
+@media (min-width: 360px) { .docs-hero .docs-lead { min-block-size: 3lh; } }
+@media (min-width: 550px) and (max-width: 719px) { .docs-hero .docs-lead { min-block-size: 2lh; } }
+@media (min-width: 720px) { .docs-hero .docs-lead { min-block-size: 3lh; } }
+
+/* The hero phone's screen has the iPhone's bottom safe area (34 pt, scaled) under the capture: the
+   tab bar's background runs on under it, the home indicator sits on it, the labels stay clear of
+   the screen's rounded corners */
+.docs-hero__stage { --hb: calc((var(--pw) - 2 * var(--pp)) * 34 / 390); --ph: calc((var(--pw) - 2 * var(--pp)) * 844 / 390 + var(--sb) + var(--hb) + 2 * var(--pp)); }
+.docs-phone__slide { background: linear-gradient(to top, var(--ds-tabbar-docked-bg) var(--hb), var(--ds-color-bg-page) var(--hb)); }
+.docs-phone__home { position: absolute; z-index: 3; inset-block-end: calc(var(--hb) * 8 / 34); inset-inline-start: 50%; inline-size: 35.6%; block-size: max(3px, calc(var(--hb) * 5 / 34)); border-radius: 3px; background: var(--ds-color-text); translate: -50% 0; }
+
+/* Under the phone (below 1280 px): the amount card and the status pill share their top and bob
+   together; the pause button closes the row's right column at the card's foot */
+@media (max-width: 1279px) {
+  .docs-floats .docs-float--status { animation-delay: 0s; }
+  /* The amount card is 129 px tall in every brand: the button's foot meets the card's */
+  .docs-pause { inset-block-start: calc(var(--pt) + var(--ph) + 16px + 129px - 44px); }
+}
+/* Beside the phone (from 1280 px) the right-hand floats keep 40 px from the window's edge */
+@media (min-width: 1280px) { .docs-floats { --room: calc(max(40px, (100vw - 1180px) / 2) - 40px); } }
+@media (min-width: 1440px) { .docs-float--segment { --w: 196px; } }
+
+/* ---- review round 4: pages */
+/* Date picker hero: the field and the calendar its button opens, shown open in place at a field's width */
+.docs-example[data-layout='calendar'] .docs-preview__inner { display: grid; gap: var(--ds-space-12); justify-items: start; }
+.docs-example[data-layout='calendar'] .docs-preview__inner > :is(.ds-field, .ds-calpop) { inline-size: min(100%, var(--ds-size-320)); }
+/* App shell hero: one phone screen (top bar, page, tab bar) in a frame of its own */
+.docs-example[data-layout='app'] .docs-preview__inner > div { max-inline-size: 390px; margin-inline: auto; overflow: clip; border-radius: var(--ds-radius-surface); background: var(--ds-color-bg-page); box-shadow: 0 0 0 var(--ds-border-hair) var(--ds-color-line-box), var(--ds-shadow-md); }
+/* Under 360 the calendar reaches into the stage's inset: its days line up with the field, seven 40 px days fit */
+@media (max-width: 359px) { .docs-example[data-layout='calendar'] .docs-preview__inner > .ds-calpop { inline-size: calc(100% + 2 * var(--ds-space-12)); margin-inline: calc(-1 * var(--ds-space-12)); } }
+/* The hero's cap only when it hides much (over 120 px): up to 460 px a stage shows whole; past that
+   it stops at 340 and fades. Decided in CSS before the first paint (nothing moves on hydration): the
+   cap's own scroll timeline is active only while the stage overflows 460 */
+@media (max-width: 599px) {
+  .docs-preview[data-cap] { max-block-size: 460px; animation: docs-cap linear both; animation-timeline: scroll(self block); }
+}
+@keyframes docs-cap { from, to { max-block-size: 340px; } }
+/* The fade lies over the rows too (a row's own layer sat above it: a sharp sliver under the fade) */
+.docs-preview[data-over]::after { z-index: 3; }
+/* A table example on a phone: the Buchung column gives way (wraps from 112 px) so Betrag stays whole
+   at 320 and 360; an app's phone shows the same data as rows */
+@media (max-width: 419px) { .docs-preview__inner .ds-table { --ds-col-title-min: 112px; } }
+/* Type steps: the ratio and its * on one line; a column too narrow for 34 px beside the numbers puts
+   each sample under its numbers (the specimen keeps its true size) */
+.docs-vtype__steps { container-type: inline-size; }
+.docs-vtype__steps li { grid-template-columns: 64px 60px minmax(0, 1fr); }
+.docs-vtype__ratio { white-space: nowrap; }
+@container (max-width: 339px) { .docs-vtype__steps li { grid-template-columns: 64px minmax(0, 1fr); } .docs-vtype__sample { grid-column: 1 / -1; } }
+/* App icons on the home screen mock: the screen and its bezel (7 px) inside the column, four icons
+   a row shrinking with it (never past their own size) */
+.docs-vapps .docs-vapps__home { container-type: inline-size; box-sizing: border-box; inline-size: min(100% - 14px, 340px); }
+.docs-vapps .docs-vapps__icons { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.docs-vapps__home .docs-vapp { --docs-fit: min(var(--docs-tile), calc((100cqi - 3 * var(--ds-space-12)) / 4)); inline-size: var(--docs-fit); block-size: var(--docs-fit); }
+.docs-vapps__home .docs-vapp .ds-i { inline-size: calc(var(--docs-fit) * var(--ds-ratio-logo-glyph)); block-size: calc(var(--docs-fit) * var(--ds-ratio-logo-glyph)); }
+/* App icon sizes: a label wider than its tile wraps under it, so every tile stands 16 px from the next */
+.docs-vapps__sizes > span { inline-size: min-content; text-align: center; }
+/* The sidebar's foot: version and commit on one line from one inset (an older rule gave the version a margin of its own) */
+.docs-nav__foot > .docs-nav__version { margin: 0; }
+/* A token's description balances its lines: no lone "accent-2" or "x-height" on a last line */
+.docs-table .docs-cell-desc { text-wrap: balance; }
+.docs-cell-desc code { hyphens: none; }
+/* Icon gallery on a phone: a name keeps 6 px from its tile's edge (it wraps at its capitals instead) */
+@media (max-width: 743px) { .docs-vgallery__grid li button { padding-inline: var(--ds-space-6); } }
+@media (max-width: 389.98px) { .docs-vgallery__grid:is(ul, ol) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Chart labels on a plate of their chart's ground (a halo drawn under the glyphs): a limit line or a
+   ring under a label never strikes through it, and the label keeps its contrast to that ground */
+.docs-vpanel { --docs-chart-ground: var(--ds-color-bg-page); }
+.docs-vplane { --docs-chart-ground: var(--ds-color-bg-surface); }
+:is(.docs-vpanel, .docs-vplane) :is(.docs-vchart__label, .docs-vchart__limit-label) { paint-order: stroke; stroke: var(--docs-chart-ground); stroke-width: 5px; stroke-linejoin: round; }
+/* A retired prop (lead40): marked as such beside its name */
+.docs-required.docs-deprecated { background: var(--ds-color-bg-fill); color: var(--ds-color-text-muted); }
+/* A release's date beside its version in the changelog */
+.docs-release-date { margin-inline-start: var(--ds-space-8); color: var(--ds-color-text-muted); font-family: var(--ds-font); font-size: var(--ds-type-15); font-weight: var(--ds-weight-regular); font-variant-numeric: tabular-nums; letter-spacing: 0; }

@@ -76,6 +76,8 @@ export function Fig({ children, take, wide, className }: { children: ReactNode; 
 export const short = (t: string) => t.replace(/^--ds-color-/, '').replace(/^--ds-/, '');
 export const lch = (s: { l: number; c: number; h: number }) => `L ${Math.round(s.l * 100)} · C ${s.c.toFixed(3)} · H ${s.c < 0.01 ? '–' : `${s.h}°`}`;
 export const tokenOf = (data: TokenData, name: string): TokenEntry | undefined => data.index.find((t) => t.name === name);
+/** A value as the prose writes it: a space (no break) between number and unit ("6 px", "300 ms"). */
+export const spaced = (v: string | null | undefined) => String(v ?? '').replace(/(\d)(px|ms|s)\b/g, '$1\u00a0$2');
 export const pxOf = (v: string | null | undefined) => {
   const m = /^calc\(([\d.]+)px \* ([\d.]+)\)$/.exec(String(v ?? ''));
   return m ? +m[1]! * +m[2]! : parseFloat(String(v ?? '')) || 0;
