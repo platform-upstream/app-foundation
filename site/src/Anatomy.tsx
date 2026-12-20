@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef, useState, type ComponentType } from 'react';
 import { HeadingLevel } from '@ds/Design';
 import { copyText } from './copy';
 import type { AnatomyData } from './data';
+import { breakable } from './Inline';
 
 /** Where a part is on the stage: the element of its class, or the words inside it (`text`). */
 function partRect(el: Element, text: boolean): DOMRect | null {
@@ -105,7 +106,7 @@ export function Anatomy({ data, Component, title }: { data: AnatomyData; Compone
           <li key={p.n}>
             <span className="docs-anatomy__num" aria-hidden="true">{p.n}</span>
             <div>
-              <p className="docs-anatomy__name"><strong>{p.name}</strong> <code>.{p.class}</code></p>
+              <p className="docs-anatomy__name"><strong>{p.name}</strong> <code>{breakable(`.${p.class}`)}</code></p>
               {p.what && <p className="docs-anatomy__what">{p.what}</p>}
               {shown(p.tokens).length > 0 && (
                 <ul className="docs-anatomy__tokens">

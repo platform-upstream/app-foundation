@@ -6,8 +6,11 @@
 
 /** A piece longer than this may break after its dots too. */
 export const LONG = 28;
-/** A word longer than this may break after a call's "(" and after an "=" before a value. */
+/** A word longer than this may break after an "=" before a value. */
 export const MID = 16;
+/** A word longer than this may break after a call's "(": a longer one does not fit a 320 phone's code
+ *  line after its hanging indent (in a block, half the line's indent counts too). */
+export const CALL = 26;
 
 // Always: after a "/" that follows a name or a URL's "://", between two tags (`><`, in HTML text `&gt;&#x3C;`) and
 // around a tag's text (`>Speichern</`). A long word also after its dots (a URL's host may be wider
@@ -15,13 +18,21 @@ export const MID = 16;
 const TAGS = String.raw`(?<=>|&gt;)(?=<|&lt;|&#x3C;|\w)|(?<=\w)(?=<\/|&lt;\/|&#x3C;\/)`;
 const CUT = new RegExp(String.raw`(?<=\w\/|:\/\/)(?=[\w.@<{"'])|` + TAGS);
 // A dot breaks only before a part of 6 characters or more: a file name keeps its extension and a host its
-// top-level domain (`scroll-edges.css'`, `github.com/` stay whole, the "/" is the place to wrap)
-const CUT_LONG = new RegExp(CUT.source + String.raw`|(?<=\w\.)(?=[A-Za-z_])(?![A-Za-z_]\w{0,4}(?:['"\x60;,)]*$|\/))|(?<=[,|])(?=[^\s,|])|(?<=[a-z])(?=<[A-Z])`);
-// A word over MID characters also after a call's "(" (not an empty "()") and after an "=" before a
-// string or "{" (`var(` `--ds-color-text-accent);`, `content=` `"width=device-width,`)
-const CUT_MID = String.raw`(?<=[\w$]\()(?=[^)\s])|(?<=[\w$]=)(?=["'{])`;
+// top-level domain (`scroll-edges.css'`, `github.com/` stay whole, the "/" is the place to wrap), and
+// never inside a last path segment that is a file name (`controls.spec.ts`, `types.d.ts`); a host keeps
+// its ":port" (`cluster.local:<port>`)
+const CUT_LONG = new RegExp(CUT.source + String.raw`|(?<=\w\.)(?=[A-Za-z_])(?![A-Za-z_]\w{0,4}(?:['"\x60;,):]*$|[\/:]))(?![A-Za-z_][\w-]*(?:\.\w{1,4})+(?:['"\x60;,):]|$))|(?<=[,|])(?=[^\s,|])|(?<=[a-z])(?=<[A-Z])`);
+// A word over MID characters also after an "=" before a string or "{" (`content=` `"width=device-width,`)
+const CUT_MID = String.raw`(?<=[\w$]=)(?=["'{])`;
+// A word over CALL characters also after a call's "(" (not an empty "()"): `var(--ds-radius-surface);`
+// stays whole and wraps at the space before it
+const CUT_CALL = String.raw`(?<=[\w$]\()(?=[^)\s])`;
 const CUT_M = new RegExp(CUT.source + '|' + CUT_MID);
-const CUT_LONG_M = new RegExp(CUT_LONG.source + '|' + CUT_MID);
+const CUT_M_CALL = new RegExp(CUT_M.source + '|' + CUT_CALL);
+const CUT_LONG_M = new RegExp(CUT_LONG.source + '|' + CUT_MID + '|' + CUT_CALL);
+// A piece still over LONG after all that may break after an "=" before a name (`interactive-widget=`
+// `resizes-content`)
+const CUT_EQ = /(?<=\w=)(?=\w)/;
 
 /** Splits a run of code into whitespace runs and pieces that never break inside. Two pieces in a row
  *  belong to one word: a line may wrap between them. */
@@ -30,7 +41,9 @@ export function codeParts(text: string): string[] {
   for (const run of text.split(/(\s+)/)) {
     if (!run) continue;
     if (/^\s+$/.test(run)) { out.push(run); continue; }
-    out.push(...run.split(run.length > LONG ? CUT_LONG_M : run.length > MID ? CUT_M : CUT).filter(Boolean));
+    for (const p of run.split(run.length > LONG ? CUT_LONG_M : run.length > CALL ? CUT_M_CALL : run.length > MID ? CUT_M : CUT)) {
+      if (p) out.push(...(p.length > LONG ? p.split(CUT_EQ) : [p]));
+    }
   }
   return out;
 }
@@ -65,8 +78,9 @@ export function codeBreaks(html: string): string {
   // token after it: both go into one .docs-nw when that one is a single piece
   // So is a call chain before its next member (`).includes(`)
   // A long word (over MID) may also wrap between two tokens: before a member that follows a member
-  // (`design.configs` `.recommended` `.rules`; the first member stays with its object), after a call's
-  // "(" and after an "=" before a string or "{" (marked at the token's start)
+  // (`design.configs` `.recommended` `.rules`; the first member stays with its object) and after an "="
+  // before a string or "{"; a word over CALL (with half the line's indent) also after a call's "("
+  // (marked at the token's start)
   const texts = [...html.matchAll(/>([^<]+)</g)].map((m) => m[1]!.replace(/&#x3C;|&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'"));
   let k = 0;
   let before = '';
@@ -77,12 +91,13 @@ export function codeBreaks(html: string): string {
     let after = '';
     for (let j = i; j < texts.length && !/\s/.test(after); j++) after += texts[j];
     const word = (/\S*$/.exec(before)![0] + /^\S*/.exec(after)![0]).length;
+    const call = word + indentOf(before) / 2 > CALL;
     const brk = word > MID && !/-$/.test(before) && (
       (/^\.[A-Za-z_$]/.test(after) && /[\w$\])]\.[\w$]+$/.test(before))
-      || (/[\w$]\($/.test(before) && /^[^)\s]/.test(after))
+      || (call && /[\w$]\($/.test(before) && /^[^)\s]/.test(after))
       || (/[\w$]=$/.test(before) && /^["'{]/.test(after)));
-    // A token that opens a call's arguments itself (CSS: `var` `(--ds-color-text-accent)`) may wrap after its "("
-    const open = word > MID && /[\w$]$/.test(before) && /^\([^)\s]/.test(t);
+    // A token that opens a call's arguments itself (CSS: `var` `(--ds-color-text-accent)`) may wrap after its "(" in a word over CALL
+    const open = call && /[\w$]$/.test(before) && /^\([^)\s]/.test(t);
     before += texts[i]!.replace(/^[^\n]*\n/, '');
     return `>${brk ? '\u0001' : ''}${/^(&lt;|&#x3C;)/.test(t) ? '\u0003' : ''}${/^\.\w/.test(t) ? '\u0006' : ''}${open ? `${codePiecesHtml('(')}<wbr>${codePiecesHtml(t.slice(1))}` : codePiecesHtml(t)}${/(>|&gt;)$/.test(t) ? '\u0002' : ''}${/\)$/.test(t) ? '\u0005' : ''}${/-$/.test(t) ? '\u0004' : ''}<`;
   })

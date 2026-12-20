@@ -37,6 +37,7 @@ function PageList({ section, current, onPick }: { section: NavSection; current: 
             {section.pages.filter((p) => !g || p.group === g).map((p) => (
               <li key={p.slug}>
                 <Link to={`${p.slug}/`} aria-current={current === p.slug ? 'page' : undefined} onClick={onPick}>
+                  {current === p.slug && <span className="docs-nav__mark" aria-hidden="true" />}
                   <span className="docs-nav__label">{p.title}</span>
                   {p.badge && <span className="docs-nav__badge" data-badge={p.badge.toLowerCase()}>{p.badge}</span>}
                 </Link>
@@ -57,7 +58,7 @@ function SideNav({ current }: { current: string }) {
   return (
     <nav className="docs-nav" aria-label="Documentation">
       <ul className="docs-nav__top">
-        <li><Link to="" className="docs-nav__title" aria-current={current === '' ? 'page' : undefined}><span className="docs-nav__home" aria-hidden="true"><Icon name="house" /></span><span className="docs-nav__label">Overview</span></Link></li>
+        <li><Link to="" className="docs-nav__title" aria-current={current === '' ? 'page' : undefined}>{current === '' && <span className="docs-nav__mark" aria-hidden="true" />}<span className="docs-nav__home" aria-hidden="true"><Icon name="house" /></span><span className="docs-nav__label">Overview</span></Link></li>
       </ul>
       {(nav.nav as NavSection[]).map((section) => {
         if (!section.pages.length) return null;
@@ -68,6 +69,7 @@ function SideNav({ current }: { current: string }) {
           <div className="docs-nav__section" key={section.id} data-open={isOpen ? '' : undefined} data-here={active === section.id ? '' : undefined}>
             <div className="docs-nav__head">
               <Link to={sectionHref(section.id)} className="docs-nav__title" aria-current={current === section.id || (single && current === section.pages[0]!.slug) ? 'page' : undefined}>
+                {(current === section.id || (single && current === section.pages[0]!.slug)) && <span className="docs-nav__mark" aria-hidden="true" />}
                 <SectionChip id={section.id} />
                 <span className="docs-nav__label">{section.title}</span>
               </Link>

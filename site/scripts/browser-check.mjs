@@ -294,6 +294,55 @@ try {
       await context.close();
     }
   }
+  // A page change from a scrolled page (Chromium's view transition): the page layers never move
+  // (no geometry animation on the page's groups; the old page fades where it was). The search
+  // keeps its field in view while ↓ walks down a long result list (sheet and dialog)
+  if (!only.length || only.includes('components/button')) for (const [engine, b] of engines) {
+    for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+      const touch = viewport.width < 1000;
+      const context = await b.newContext({ viewport, deviceScaleFactor: 1, hasTouch: touch, ...(engine === 'chromium' ? { isMobile: touch } : {}) });
+      const page = await context.newPage();
+      await page.goto(urlOf('components/button'), { waitUntil: 'networkidle' });
+      if (engine === 'chromium') {
+        await page.evaluate(() => {
+          window.scrollTo(0, 1500);
+          const seen = window.__vtMoves = [];
+          const until = performance.now() + 3000;
+          const poll = () => {
+            for (const a of document.documentElement.getAnimations({ subtree: true })) {
+              const pe = a.effect?.pseudoElement ?? '';
+              if (!/^::view-transition-group\(docs-main/.test(pe)) continue;
+              const tf = new Set(a.effect.getKeyframes().map((k) => k.transform).filter(Boolean));
+              if (tf.size > 1 && !seen.includes(pe)) seen.push(pe);
+            }
+            if (performance.now() < until) requestAnimationFrame(poll);
+          };
+          requestAnimationFrame(poll);
+        });
+        await page.waitForTimeout(300);
+        if (touch) { await page.click('.docs-menu-btn'); await page.waitForTimeout(600); }
+        await page.locator(`${touch ? '.docs-menu-sheet' : '.docs-side'} a[href$="components/date-picker/"]`).click();
+        await page.waitForURL(/date-picker/);
+        await page.waitForTimeout(900);
+        const moves = await page.evaluate(() => window.__vtMoves);
+        if (moves.length) problems.push(`${engine} ${viewport.width} page change from a scrolled page: ${moves.join(', ')} slides (a geometry animation)`);
+      }
+      await page.click('.docs-search-btn');
+      await page.waitForTimeout(600);
+      await page.locator('.docs-search-sheet input').fill('sheet');
+      await page.waitForTimeout(400);
+      for (let i = 0; i < 18; i++) await page.keyboard.press('ArrowDown');
+      await page.waitForTimeout(300);
+      const field = await page.evaluate(() => {
+        const f = document.querySelector('.docs-search-sheet input')?.getBoundingClientRect();
+        const d = document.querySelector('dialog.docs-search-sheet')?.getBoundingClientRect();
+        return f && d ? f.top >= d.top && f.bottom <= d.bottom : false;
+      });
+      if (!field) problems.push(`${engine} ${viewport.width} search: the field scrolls out of the sheet with the results`);
+      visits++;
+      await context.close();
+    }
+  }
   for (const [engine, b] of engines) if (engine !== 'chromium') await b.close();
 } finally {
   await browser.close();
@@ -305,4 +354,4 @@ if (unique.length) {
   console.error(`browser-check: ${unique.length} problem(s)\n  ${unique.slice(0, Number(process.env.SHOW ?? 80)).join('\n  ')}`);
   process.exit(1);
 }
-console.log(`browser-check: ${visits} page loads in Chromium (390/1440, light/dark), axe on every page (390 light) and ${AXE_PAGES.length} pages in dark and at 1440: no errors, no shift, no text under 14 px, the hero, the brand cards and the search alike in every brand, live previews kept through brand switches, a device switch keeps the device in view`);
+console.log(`browser-check: ${visits} page loads in Chromium (390/1440, light/dark), axe on every page (390 light) and ${AXE_PAGES.length} pages in dark and at 1440: no errors, no shift, no text under 14 px, the hero, the brand cards and the search alike in every brand, live previews kept through brand switches, a device switch keeps the device in view, a page change does not slide, the search field stays in view`);

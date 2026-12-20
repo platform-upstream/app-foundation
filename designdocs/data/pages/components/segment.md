@@ -72,6 +72,25 @@ export default function Example() {
 }
 ```
 
+**Example: ViewSwitch.** A segment on a phone and an upright tablet, text tabs from the desk breakpoint. Resize the window to see both.
+
+```tsx
+import { useState } from 'react';
+import { ViewSwitch } from './foundation/Design.js';
+
+export default function Example() {
+  const [view, setView] = useState('gesamt');
+  return (
+    <ViewSwitch
+      label="Sichten"
+      value={view}
+      onChange={setView}
+      items={[{ value: 'gesamt', label: 'Gesamt' }, { value: 'konten', label: 'Konten' }, { value: 'depot', label: 'Depot' }, { value: 'plan', label: 'Plan' }]}
+    />
+  );
+}
+```
+
 ## Rules
 
 - MUST `segment.instant` A segment changes the view at once inside the page; it starts no page transition and nothing is saved behind a confirm.
@@ -106,25 +125,6 @@ import { Segment } from './foundation/Design.js';
 export default function Example() {
   const [hints, setHints] = useState('alle');
   return <Segment label="Hinweise" value={hints} onChange={setHints} options={[{ value: 'alle', label: 'Alle (2)' }, { value: 'achtung', label: 'Achtung (1)' }, { value: 'gut', label: 'Tipps (1)' }]} />;
-}
-```
-
-**Example: ViewSwitch.** A segment on a phone and an upright tablet, text tabs from the desk breakpoint. Resize the window to see both.
-
-```tsx
-import { useState } from 'react';
-import { ViewSwitch } from './foundation/Design.js';
-
-export default function Example() {
-  const [view, setView] = useState('gesamt');
-  return (
-    <ViewSwitch
-      label="Sichten"
-      value={view}
-      onChange={setView}
-      items={[{ value: 'gesamt', label: 'Gesamt' }, { value: 'konten', label: 'Konten' }, { value: 'depot', label: 'Depot' }, { value: 'plan', label: 'Plan' }]}
-    />
-  );
 }
 ```
 

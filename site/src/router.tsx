@@ -101,8 +101,12 @@ export function RouterProvider({ initial, loaded: initialLoaded, children }: { i
     if (!transition) for (const d of document.querySelectorAll<HTMLDialogElement>('dialog.ds-sheet[open][data-closing]')) for (const a of d.getAnimations()) a.finish();
     if (vt && transition) {
       root.dataset.nav = push ? 'forward' : 'back';
-      const t = vt.call(document, () => { flushSync(apply); after(); });
-      void t.finished.finally(() => { delete root.dataset.nav; });
+      // Forward, the old and the new page are two separate layers (the old one is captured under
+      // another name): each stays where it is on screen, the old fades out in place, the new fades
+      // in. One shared layer would slide the old page by the whole scroll distance (scroll to 0)
+      if (push) root.dataset.vtOut = '';
+      const t = vt.call(document, () => { delete root.dataset.vtOut; flushSync(apply); after(); });
+      void t.finished.finally(() => { delete root.dataset.nav; delete root.dataset.vtOut; });
     } else if (motion && push) {
       // Safari: no view transition (it holds the page for a moment while it takes the snapshots);
       // the new page fades in (CSS, opacity only)

@@ -130,14 +130,16 @@ function Command({ text, label }: { text: string; label: string }) {
   );
 }
 
-const AGENT_LINES: { kind: 'cmd' | 'out' | 'ok' | 'warn'; text: string }[] = [
-  { kind: 'cmd', text: 'design-mcp' },
-  { kind: 'out', text: 'search_components "betrag eingeben"' },
-  { kind: 'ok', text: 'AmountField · NumberField · Amount' },
-  { kind: 'out', text: 'check_snippet <input type="number" />' },
-  { kind: 'warn', text: 'design/no-number-input: use AmountField or NumberField' },
-  { kind: 'out', text: 'check_snippet <AmountField label="Betrag" … />' },
-  { kind: 'ok', text: 'no findings' },
+// Each line in chunks that never break inside (an argument, a quoted query, a name with its
+// separator): a narrow phone wraps the line between them
+const AGENT_LINES: { kind: 'cmd' | 'out' | 'ok' | 'warn'; text: string[] }[] = [
+  { kind: 'cmd', text: ['design-mcp'] },
+  { kind: 'out', text: ['search_components', '"betrag eingeben"'] },
+  { kind: 'ok', text: ['AmountField ·', 'NumberField ·', 'Amount'] },
+  { kind: 'out', text: ['check_snippet', '<input type="number" />'] },
+  { kind: 'warn', text: ['design/no-number-input:', 'use AmountField', 'or NumberField'] },
+  { kind: 'out', text: ['check_snippet', '<AmountField', 'label="Betrag" … />'] },
+  { kind: 'ok', text: ['no findings'] },
 ];
 
 export function Home() {
@@ -293,7 +295,7 @@ export function Home() {
             {AGENT_LINES.map((l, i) => (
               <li key={i} data-kind={l.kind} style={{ '--i': i } as CSSProperties}>
                 <span className="docs-editor__prompt" aria-hidden="true">{l.kind === 'cmd' ? '$' : l.kind === 'out' ? '›' : l.kind === 'warn' ? '!' : '✓'}</span>
-                <span className="docs-editor__text">{l.text}</span>
+                <span className="docs-editor__text">{l.text.map((c, k) => <Fragment key={k}>{k > 0 && ' '}<span className="docs-editor__chunk">{c}</span></Fragment>)}</span>
               </li>
             ))}
           </ol>

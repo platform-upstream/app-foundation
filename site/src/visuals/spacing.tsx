@@ -64,12 +64,22 @@ function measure(canvas: HTMLElement, specs: Spec[]): Drawn[] {
       else out.push({ i, x: r.left, y: r.top - 14, w: r.right - r.left, h: 0, value: r.right - r.left, kind: s.kind, axis: 'x', px: r.left + (r.right - r.left) * at, py: r.top - 14 });
     } else if (s.kind === 'font') {
       const e = pick(canvas, s.el);
-      const r = rect(s.el);
-      if (!e || !r) return;
+      if (!e) return;
       const cs = getComputedStyle(e);
       const size = parseFloat(cs.fontSize), lh = parseFloat(cs.lineHeight);
-      // The pill stands just left of the line, on its first line
-      out.push({ i, x: r.left, y: r.top, w: r.right - r.left, h: Math.min(r.bottom - r.top, lh || size * 1.3), value: size, kind: s.kind, axis: 'y', px: r.left - 6 + (s.dx ?? 0), py: r.top + (lh || size) / 2, text: `${fmt(size)}/${Number.isNaN(lh) ? '–' : fmt(lh)}` });
+      // The text's first line, measured on its glyph boxes (a heading's box may be taller than its
+      // text): the band is the line box around it, the tick 2 px before its first glyph
+      const range = document.createRange();
+      range.selectNodeContents(e);
+      const rs = [...range.getClientRects()].filter((r) => r.width > 0.5 && r.height > 0.5);
+      if (!rs.length) return;
+      const first = rs[0]!;
+      const line = rs.filter((r) => r.top < first.bottom && r.bottom > first.top);
+      const l = Math.min(...line.map((r) => r.left)) - base.left, r = Math.max(...line.map((r) => r.right)) - base.left;
+      const mid = (Math.min(...line.map((r) => r.top)) + Math.max(...line.map((r) => r.bottom))) / 2 - base.top;
+      const h = Number.isNaN(lh) ? size * 1.2 : lh;
+      // The pill stands just left of the tick, on the first line
+      out.push({ i, x: l - 2, y: mid - h / 2, w: r - l + 2, h, value: size, kind: s.kind, axis: 'y', px: l - 6 + (s.dx ?? 0), py: mid, text: `${fmt(size)}/${Number.isNaN(lh) ? '–' : fmt(lh)}` });
     } else {
       const r = rect(s.el);
       if (!r) return;
@@ -82,7 +92,7 @@ function measure(canvas: HTMLElement, specs: Spec[]): Drawn[] {
 const labelOf = (d: Drawn) => (d.kind === 'font' ? fmt(d.value) : d.text ?? (d.kind === 'box' ? `${Math.round(d.w)}×${Math.round(d.h)}` : fmt(d.value)));
 
 /** Moves each pill off the words and icons it would cover (and off the pills before it): along its
- *  band, the nearest free place within 64 px; where there is none it stays put. */
+ *  band, the nearest free place within 64 px (96 for a font size); where there is none it stays put. */
 function place(canvas: HTMLElement, out: Drawn[]): Drawn[] {
   const base = canvas.getBoundingClientRect();
   const stage = canvas.querySelector('.docs-vred__stage');
@@ -98,6 +108,13 @@ function place(canvas: HTMLElement, out: Drawn[]): Drawn[] {
     for (const r of range.getClientRects()) add(r);
   }
   for (const e of stage.querySelectorAll('svg, img')) add(e.getBoundingClientRect());
+  // and small filled shapes: an icon's chip, a badge, a dot
+  for (const e of stage.querySelectorAll('*')) {
+    const r = e.getBoundingClientRect();
+    if (r.width > 56 || r.height > 56) continue;
+    const cs = getComputedStyle(e);
+    if (!/^(?:transparent|rgba\(0, 0, 0, 0\))$/.test(cs.backgroundColor) || cs.backgroundImage !== 'none') add(r);
+  }
   const W = base.width, H = base.height;
   const hits = (a: Box) => a.l < 0 || a.t < 0 || a.r > W || a.b > H || busy.some((b) => a.l < b.r + 2 && a.r > b.l - 2 && a.t < b.b + 2 && a.b > b.t - 2);
   return out.map((d) => {
@@ -106,7 +123,7 @@ function place(canvas: HTMLElement, out: Drawn[]): Drawn[] {
     // A horizontal measure moves up or down its band, a vertical one sideways
     const vertical = d.axis === 'x' || d.kind === 'box';
     let best = { px: d.px, py: d.py };
-    for (let k = 0; k <= 64; k += 4) {
+    for (let k = 0; k <= (d.kind === 'font' ? 96 : 64); k += 4) {
       const tries = k ? [k, -k] : [0];
       const free = tries.map((o) => (vertical ? { px: d.px, py: d.py + o } : { px: d.px + o, py: d.py })).find((c) => !hits(box(c.px, c.py)));
       if (free) { best = free; break; }

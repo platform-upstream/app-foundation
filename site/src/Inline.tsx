@@ -9,10 +9,10 @@ export function Inline({ text }: { text: string }) {
 }
 
 /** Inline code up to 28 characters never breaks; longer code wraps at its spaces and inside a word only
- *  after a slash (or a dot, comma or pipe of a long word), never at a hyphen; a piece still over 36
+ *  after a slash (or a dot, comma or pipe of a long word), never at a hyphen; a piece still over 30
  *  characters (a hash) scrolls sideways (codeBreak.ts; the same as codePieces in gen.mjs). */
 export function breakable(code: string) {
-  return joinPieces(inlineParts(code), (p, i) => <span key={i} className={p.length > 36 ? 'docs-any' : 'docs-nw'}>{p}</span>, (i) => <wbr key={`w${i}`} />);
+  return joinPieces(inlineParts(code), (p, i) => <span key={i} className={p.length > 30 ? 'docs-any' : 'docs-nw'}>{p}</span>, (i) => <wbr key={`w${i}`} />);
 }
 
 /** A block of plain code with the same wrapping as the highlighted blocks: each line in a `.line` that

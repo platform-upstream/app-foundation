@@ -71,3 +71,21 @@ export function searchRank<T extends SearchEntry>(entries: readonly T[], query: 
   const component = scored.some((x) => x.e.kind === 'component' && x.s >= 500);
   return scored.filter((x) => (top <= FUZZY || x.s > FUZZY) && !(component && (x.e.kind === 'token' || x.e.kind === 'icon') && x.s < 500)).map((x) => x.e);
 }
+
+/** One hit per thing: a component and its page (same name) are one result. The page stands in for
+ * the component, at the better of the two places, so "datum" opens with Date picker even though
+ * the page alone scores lower than the component did. */
+export function onePerThing<T extends SearchEntry>(ranked: readonly T[]): T[] {
+  const norm = (x: string) => x.toLowerCase().replace(/\s+/g, '');
+  const pages = new Map(ranked.filter((e) => e.kind === 'page').map((e) => [norm(e.label), e]));
+  const placed = new Set<T>();
+  const out: T[] = [];
+  for (const e of ranked) {
+    const page = e.kind === 'component' ? pages.get(norm(e.label)) : e.kind === 'page' ? e : undefined;
+    const item = page ?? e;
+    if (placed.has(item)) continue;
+    placed.add(item);
+    out.push(item);
+  }
+  return out;
+}

@@ -1,7 +1,7 @@
 // Foundations › Colour: how the palette is built and what it measures, drawn from the resolved
 // tokens (scripts/lib/visuals.mjs). Every hex, lightness and ratio here is computed from tokens.css
 // and the lab brand file at build time.
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Amount, Group, Icon, IconChip, Row, Segment, Status, Trend } from '@ds/Design';
 import { BRAND_GLYPHS, BRAND_NAMES, Fig, RatioPill, TokenName, lch, short, useSituation, type DeriveStep, type LadderStep, type Mode, type Visuals } from './shared';
 
@@ -20,11 +20,11 @@ function spread<T extends { y: number }>(items: T[], gap: number): (T & { at: nu
 /** Labels (baselines `at`, 14 px text) moved off a rule at `rule`: one the rule would strike goes
  *  just above it or just below, whichever side its own spot is on; the next ones keep `gap`. */
 function clearOf<T extends { y: number; at: number }>(items: T[], rule: number, gap: number): T[] {
-  const struck = (at: number) => rule > at - 13 && rule < at + 5;
-  const out = items.map((it) => (struck(it.at) ? { ...it, at: it.y - 5 < rule - 3 ? rule - 6 : rule + 16 } : it)).sort((a, b) => a.at - b.at);
+  const struck = (at: number) => rule > at - 15 && rule < at + 6;
+  const out = items.map((it) => (struck(it.at) ? { ...it, at: it.y - 5 < rule - 3 ? rule - 7 : rule + 18 } : it)).sort((a, b) => a.at - b.at);
   for (let i = 1; i < out.length; i++) {
     let at = Math.max(out[i]!.at, out[i - 1]!.at + gap);
-    if (struck(at)) at = rule + 16;
+    if (struck(at)) at = rule + 18;
     out[i] = { ...out[i]!, at };
   }
   return out;
@@ -247,7 +247,17 @@ const PLANE = [
 ];
 
 function Plane({ v, brand }: { v: Visuals; brand: string }) {
-  const W = 300, H = 220, L = 34, R = 70, T = 12, B = 28;
+  // The chart is as wide as its card, one unit a CSS pixel, so its words stay 14 px at every width
+  const fig = useRef<HTMLElement>(null);
+  const [W, setW] = useState(300);
+  useLayoutEffect(() => {
+    const el = fig.current?.querySelector('svg');
+    if (!el) return;
+    const ro = new ResizeObserver(() => setW(Math.max(240, Math.round(el.parentElement!.clientWidth - parseFloat(getComputedStyle(el.parentElement!).paddingLeft) - parseFloat(getComputedStyle(el.parentElement!).paddingRight)))));
+    ro.observe(el.parentElement!);
+    return () => ro.disconnect();
+  }, []);
+  const H = 220, L = 34, R = 84, T = 12, B = 28;
   const cMax = 0.25;
   const x = (c: number) => L + (c / cMax) * (W - L - R);
   const y = (l: number) => T + (1 - l) * (H - T - B);
@@ -260,16 +270,48 @@ function Plane({ v, brand }: { v: Visuals; brand: string }) {
     const same = labels.find((g) => Math.abs(g.l - p.s.l) < 0.005 && Math.abs(g.c - p.s.c) < 0.005);
     if (same) same.text += ` = ${p.label}`; else labels.push({ text: p.label, l: p.s.l, c: p.s.c });
   }
+  // A dark ring that would sit on a light dot moves off it, away from the dot (17 px apart, so the
+  // two never touch); dark tones that coincide get one ring
+  const lights = pts.filter((p) => p.mode === 'light').map((p) => ({ x: x(p.s.c), y: y(p.s.l) }));
+  const darks = pts.filter((p) => p.mode === 'dark').filter((p, i, all) => !all.slice(0, i).some((q) => Math.abs(q.s.l - p.s.l) < 0.005 && Math.abs(q.s.c - p.s.c) < 0.005));
+  const placed: { x: number; y: number }[] = [...lights];
+  const rings = darks.map((p) => {
+    let rx = x(p.s.c), ry = y(p.s.l);
+    // a few rounds: a push off one mark may land on the next
+    for (let round = 0; round < 4; round++) {
+      for (const d of placed) {
+        const dx = rx - d.x, dy = ry - d.y, dist = Math.hypot(dx, dy);
+        if (dist >= 17) continue;
+        const [ux, uy] = dist < 0.5 ? [-0.7071, -0.7071] : [dx / dist, dy / dist];
+        rx = d.x + ux * 17; ry = d.y + uy * 17;
+      }
+    }
+    placed.push({ x: rx, y: ry });
+    return { ...p, rx, ry };
+  });
+  // The "4.5:1" label goes above the rule at its left end, or where no mark sits: below it, or at the right end
+  const lim = y(limit);
+  const limitAt = [
+    { x: L + 4, y: lim - 7, anchor: 'start' as const }, { x: L + 4, y: lim + 18, anchor: 'start' as const },
+    { x: W - R, y: lim - 7, anchor: 'end' as const }, { x: W - R, y: lim + 18, anchor: 'end' as const },
+  ].find((c) => {
+    const l = c.anchor === 'start' ? c.x : c.x - 40, r = l + 40;
+    return !placed.some((m) => m.x + 9 > l && m.x - 9 < r && m.y + 9 > c.y - 13 && m.y - 9 < c.y + 3);
+  }) ?? { x: L + 4, y: lim - 7, anchor: 'start' as const };
+  // A label that would run past the chart's right edge stands left of its dot
+  const wide = (t: string) => t.length * 8 + 4;
   return (
-    <figure className="docs-vplane">
+    <figure className="docs-vplane" ref={fig}>
       <svg className="docs-vchart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${BRAND_NAMES[brand]}: lightness against chroma of its accent tones`}>
         {[0, 0.5, 1].map((g) => <g key={g}><line x1={L} x2={W - R} y1={y(g)} y2={y(g)} className="docs-vchart__grid" /><text x={L - 6} y={y(g) + 5} textAnchor="end" className="docs-vchart__tick">{g * 100}</text></g>)}
         <line x1={L} x2={W - R} y1={y(limit)} y2={y(limit)} className="docs-vchart__limit" data-k="4.5" />
-        <text x={L + 4} y={y(limit) - 7} className="docs-vchart__limit-label">4.5:1</text>
+        <text x={limitAt.x} y={limitAt.y} textAnchor={limitAt.anchor} className="docs-vchart__limit-label">4.5:1</text>
         <text x={W - R} y={H - 6} textAnchor="end" className="docs-vchart__tick">more chroma →</text>
-        {pts.filter((p) => p.mode === 'dark').map((p) => <g key={`d${p.token}`}><circle cx={x(p.s.c)} cy={y(p.s.l)} r={7.5} className="docs-vplane__halo" /><circle cx={x(p.s.c)} cy={y(p.s.l)} r={5.5} fill="none" stroke={p.s.hex} className="docs-vplane__ring" /></g>)}
+        {rings.map((p) => <g key={`d${p.token}`}><circle cx={p.rx} cy={p.ry} r={7.5} className="docs-vplane__halo" /><circle cx={p.rx} cy={p.ry} r={5.5} fill="none" stroke={p.s.hex} className="docs-vplane__ring" /></g>)}
         {pts.filter((p) => p.mode === 'light').map((p) => <circle key={`l${p.token}`} cx={x(p.s.c)} cy={y(p.s.l)} r={7} fill={p.s.hex} className="docs-vchart__dot" />)}
-        {clearOf(spread(labels.map((g) => ({ ...g, y: y(g.l) + 5 })), 16), y(limit), 16).map((g) => <text key={g.text} x={x(g.c) + 12} y={g.at} className="docs-vchart__label">{g.text}</text>)}
+        {clearOf(spread(labels.map((g) => ({ ...g, y: y(g.l) + 5 })), 16), y(limit), 16).map((g) => (x(g.c) + 12 + wide(g.text) > W
+          ? <text key={g.text} x={x(g.c) - 12} y={g.at} textAnchor="end" className="docs-vchart__label">{g.text}</text>
+          : <text key={g.text} x={x(g.c) + 12} y={g.at} className="docs-vchart__label">{g.text}</text>))}
       </svg>
       <figcaption><span className="docs-vplane__logo" style={{ background: v.palettes[`${brand}:light`]!['--ds-logo-field'] ?? undefined, color: v.palettes[`${brand}:light`]!['--ds-logo-ink'] ?? undefined }}><Icon name={BRAND_GLYPHS[brand] ?? 'grid'} /></span>{BRAND_NAMES[brand]} <span className="docs-muted">hue {hue}°</span></figcaption>
     </figure>

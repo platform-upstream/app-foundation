@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Icon, Search, Sheet } from '@ds/Design';
 import { score } from '@ds/palette';
-import { searchRank, synonymTable, type SearchEntry } from './searchRank';
-import { BASE, SECTION_INFO } from './data';
+import { onePerThing, searchRank, synonymTable, type SearchEntry } from './searchRank';
+import { BASE, SECTION_INFO, sectionTitle } from './data';
 import { SectionChip } from './sections';
 import { useRouter } from './router';
 
@@ -36,6 +36,14 @@ function Lead({ r }: { r: Entry }) {
     if (SECTION_INFO[section]) return <span className="docs-results__lead"><SectionChip id={section} /></span>;
   }
   return <span className="docs-results__lead" data-kind={r.kind}><Icon name={KIND_ICON[r.kind]} /></span>;
+}
+
+/** A section of a page names its page and the page's section ("Sheet · Components", "Sheets ·
+ * Patterns"): pages of the same name in two sections stay apart. */
+function detailOf(r: Entry): string | undefined {
+  if (r.kind !== 'heading' || !r.detail) return r.detail;
+  const section = r.href.split('/')[0] ?? '';
+  return SECTION_INFO[section] ? `${r.detail} · ${sectionTitle(section)}` : r.detail;
 }
 
 /** `returnFocus`: where the focus goes when the search closes (the field had it while open). */
@@ -75,11 +83,8 @@ export function SearchSheet({ open, onClose, initialQuery = '', returnFocus }: {
       const start = ['components/button/', 'foundations/colour/', 'patterns/forms/', 'getting-started/apps/', 'getting-started/agents/', 'foundations/icons/'].map((h) => byHref.get(h)).filter((e): e is Entry => !!e && !rec.includes(e) && e.href !== `${route.slug}/`);
       return [...(rec.length ? [{ kind: 'recent' as const, items: rec }] : []), { kind: 'start' as const, items: start.slice(0, rec.length ? 4 : 6) }];
     }
-    // One hit per thing: a component whose page is a hit already (same name) stays out
-    const all = searchRank(entries, query, table, score).slice(0, 40);
-    const norm = (x: string) => x.toLowerCase().replace(/\s+/g, '');
-    const pageHits = new Set(all.filter((e) => e.kind === 'page').map((e) => norm(e.label)));
-    const ranked = all.filter((e) => !(e.kind === 'component' && pageHits.has(norm(e.label)))).slice(0, 30);
+    // One hit per thing: a component whose page is a hit too is shown as its page, at the better place
+    const ranked = onePerThing(searchRank(entries, query, table, score).slice(0, 40)).slice(0, 30);
     const first = ranked[0]?.kind;
     const kinds = [...KIND_ORDER].sort((a, b) => (a === first ? -1 : b === first ? 1 : 0));
     return kinds.map((kind) => ({ kind, items: ranked.filter((r) => r.kind === kind).slice(0, kind === 'heading' || kind === 'token' ? 6 : 8) })).filter((g) => g.items.length);
@@ -88,29 +93,37 @@ export function SearchSheet({ open, onClose, initialQuery = '', returnFocus }: {
   useEffect(() => setActive(0), [query]);
   useEffect(() => { list.current?.querySelector('[data-active]')?.scrollIntoView({ block: 'nearest' }); }, [active]);
   // As a dialog (from 744 px): as tall as the results, up to the dialog's cap; the first height at
-  // once, later ones eased (CSS)
+  // once, later ones eased (CSS). The field stays put and only the results scroll (site.css), so
+  // the height wanted is the field's plus the results' whole height (their scrollHeight)
+  const refit = useRef<() => void>(() => {});
   useEffect(() => {
     if (!open || typeof ResizeObserver === 'undefined') return;
-    const content = list.current?.closest<HTMLElement>('.docs-search');
+    const ul = list.current;
+    const content = ul?.closest<HTMLElement>('.docs-search');
     const dialog = content?.closest<HTMLElement>('dialog');
     const body = content?.parentElement;
-    if (!content || !dialog || !body) return;
+    if (!ul || !content || !dialog || !body) return;
     const mq = matchMedia('(min-width: 744px)');
     let frame = 0, later = 0;
     const fit = () => {
       if (!mq.matches) { dialog.removeAttribute('data-fit'); return; }
       const bs = getComputedStyle(body);
       const chrome = dialog.offsetHeight - body.clientHeight;
-      const want = Math.ceil(chrome + content.offsetHeight + parseFloat(bs.paddingTop) + parseFloat(bs.paddingBottom));
+      const natural = ul.getBoundingClientRect().top - content.getBoundingClientRect().top + ul.scrollHeight;
+      const want = Math.ceil(chrome + natural + parseFloat(bs.paddingTop) + parseFloat(bs.paddingBottom));
       dialog.style.setProperty('--docs-search-h', `${want}px`);
       if (!dialog.hasAttribute('data-fit')) { dialog.setAttribute('data-fit', ''); frame = requestAnimationFrame(() => dialog.setAttribute('data-fit', 'ease')); }
     };
     // A frame later, never inside the observer's own delivery (WebKit reports a loop otherwise)
-    const ro = new ResizeObserver(() => { cancelAnimationFrame(later); later = requestAnimationFrame(fit); });
+    const schedule = () => { cancelAnimationFrame(later); later = requestAnimationFrame(fit); };
+    refit.current = schedule;
+    const ro = new ResizeObserver(schedule);
     ro.observe(content);
     mq.addEventListener('change', fit);
-    return () => { ro.disconnect(); mq.removeEventListener('change', fit); cancelAnimationFrame(frame); cancelAnimationFrame(later); dialog.removeAttribute('data-fit'); dialog.style.removeProperty('--docs-search-h'); };
+    return () => { refit.current = () => {}; ro.disconnect(); mq.removeEventListener('change', fit); cancelAnimationFrame(frame); cancelAnimationFrame(later); dialog.removeAttribute('data-fit'); dialog.style.removeProperty('--docs-search-h'); };
   }, [open]);
+  // New results can grow under a list that is already cut (its box keeps its size): fit again
+  useEffect(() => { refit.current(); }, [groups]);
   const go = (e: Entry | undefined) => {
     if (!e) return;
     onClose();
@@ -131,7 +144,7 @@ export function SearchSheet({ open, onClose, initialQuery = '', returnFocus }: {
         else if (e.key === 'Escape') { e.preventDefault(); onClose(); }
       }}>
         <Search value={query} onChange={setQuery} placeholder="Components, tokens, icons" clearLabel="Clear" inputProps={{ autoFocus: true, 'aria-controls': 'docs-search-results', 'aria-activedescendant': results[active] ? `sr-${active}` : undefined, role: 'combobox', 'aria-expanded': true, 'aria-autocomplete': 'list' } as never} />
-        <ul className="docs-results" id="docs-search-results" role="listbox" ref={list} aria-label="Results">
+        <ul className="docs-results" id="docs-search-results" role="listbox" ref={list} aria-label="Results" onScroll={(e) => { e.currentTarget.toggleAttribute('data-scrolled', e.currentTarget.scrollTop > 0); }}>
           {!entries && <li className="docs-results__empty" role="presentation">Loading the index …</li>}
           {entries && results.length === 0 && <li className="docs-results__empty" role="presentation"><span className="docs-results__none">Nothing found for “{query}”.</span><span>Try a German or English word: “Betrag”, “toggle”, “Abstand”.</span></li>}
           {groups.map((g) => (
@@ -144,7 +157,7 @@ export function SearchSheet({ open, onClose, initialQuery = '', returnFocus }: {
                   <li key={`${g.kind}-${r.id}`} id={`sr-${i}`} role="option" aria-selected={i === active} data-active={i === active ? '' : undefined}>
                     <a href={`${BASE}${r.href}`} onClick={(e) => { e.preventDefault(); go(r); }} onMouseMove={() => { if (i !== active) setActive(i); }} tabIndex={-1}>
                       <Lead r={r} />
-                      <span className="docs-results__text"><span className="docs-results__label">{r.label}</span>{r.detail && <span className="docs-results__detail">{r.detail}</span>}</span>
+                      <span className="docs-results__text"><span className="docs-results__label">{r.label}</span>{detailOf(r) && <span className="docs-results__detail">{detailOf(r)}</span>}</span>
                       <Icon name="arrowRight" className="docs-results__go" />
                     </a>
                   </li>

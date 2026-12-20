@@ -2,13 +2,14 @@
 // previews of components, patterns and templates are their first example, rendered to HTML by
 // the prerender (no script, no example code here); foundations and the rest get a small drawing
 // built from the tokens. Components can be filtered by name and jumped to by group.
-import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Icon, IconChip, Search } from '@ds/Design';
 import { useScrollEdges } from '@ds/scroll-edges';
 import { GROUP_ICON, groupId, meta, nav, SECTION_INFO, type NavPage } from './data';
 import { Link, useRouter } from './router';
 import { SectionChip } from './sections';
 import { useThumbFit } from './thumbfit';
+import { fold, synonymTable, units } from './searchRank';
 import { Shot, useBrandAfterMount } from './shot';
 
 /** Templates with a captured phone screen (scripts/screens.mjs): the card shows the real screen. */
@@ -94,6 +95,23 @@ export function PageCard({ page, thumb, compact }: { page: NavPage; thumb?: stri
   );
 }
 
+/** The search's synonym table (content/synonyms.yaml), loaded with the search index on the first filter word. */
+let synonyms: Map<string, string[]> | null = null;
+
+/**
+ * Whether a page matches the filter: every word (or phrase of the synonym table) is in its text,
+ * or one of the word's meanings is its title, group or one of its components, or, on a page
+ * without components (a pattern), starts a word of its text ("liste" finds Row, "betrag" finds Money).
+ */
+function matches(p: NavPage, q: string, table: Map<string, string[]> | null): boolean {
+  const text = fold([p.title, p.blurb, p.summary, p.group ?? '', ...p.components].join(' '));
+  if (text.includes(fold(q))) return true;
+  if (!table) return false;
+  const names = new Set([p.title, p.group ?? '', ...p.components].map(fold));
+  const words = p.components.length ? '' : ` ${text}`;
+  return units(q, table).every((u) => text.includes(u.text) || u.means.some((m) => names.has(fold(m)) || (!!words && words.includes(` ${fold(m)}`))));
+}
+
 export function SectionPage({ id }: { id: string }) {
   const { loaded } = useRouter();
   const thumbs = loaded.thumbs ?? {};
@@ -103,7 +121,12 @@ export function SectionPage({ id }: { id: string }) {
   const pages = nav.pages.filter((p) => p.section === id && p.slug !== `${id}/overview`);
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
-  const shown = useMemo(() => (q ? pages.filter((p) => [p.title, p.blurb, p.summary, p.group ?? '', ...p.components].join(' ').toLowerCase().includes(q)) : pages), [pages, q]);
+  const [table, setTable] = useState(synonyms);
+  useEffect(() => {
+    if (!q || table) return;
+    void import('./generated/search.json').then((m) => { synonyms ??= synonymTable((m.default as unknown as { synonyms: { words: string[]; means: string[] }[] }).synonyms); setTable(synonyms); }, () => setTable(new Map()));
+  }, [q, table]);
+  const shown = useMemo(() => (q ? pages.filter((p) => matches(p, q, table)) : pages), [pages, q, table]);
   const groups = id === 'components' ? nav.groups.filter((g) => shown.some((p) => p.group === g)) : [null];
   const filterable = id === 'components' || id === 'patterns';
   const root = useRef<HTMLDivElement>(null);
@@ -132,7 +155,7 @@ export function SectionPage({ id }: { id: string }) {
           </div>
         )}
       </header>
-      {shown.length === 0 && <p className="docs-section__empty">Nothing matches “{query}”. <button type="button" className="docs-linkbtn" onClick={() => setQuery('')}>Show all</button></p>}
+      {shown.length === 0 && table && <p className="docs-section__empty">Nothing matches “{query}”. <button type="button" className="docs-linkbtn" onClick={() => setQuery('')}>Show all</button></p>}
       {groups.map((g) => {
         const list = shown.filter((p) => !g || p.group === g);
         if (!list.length) return null;

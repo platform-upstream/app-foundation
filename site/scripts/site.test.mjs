@@ -130,6 +130,31 @@ test('site search: everyday words in English and German find the right page or c
   assert.deepEqual(wrong, []);
 });
 
+test('site search as shown: a component and its page are one hit, at the better place', async (t) => {
+  const [major, minor] = process.versions.node.split('.').map(Number);
+  if (major < 22 || (major === 22 && minor < 18)) return t.skip('needs Node 22.18+ (type stripping)');
+  const { searchRank, synonymTable, onePerThing } = await import(join(here, '..', 'src', 'searchRank.ts'));
+  const { score } = await import(join(here, '..', 'src', 'foundation', 'palette.ts'));
+  const data = JSON.parse(readFileSync(join(here, '..', 'src', 'generated', 'search.json'), 'utf8'));
+  const table = synonymTable(data.synonyms);
+  // The words the empty search suggests and the German ones: the page of the first meaning leads
+  const shown = (q) => onePerThing(searchRank(data.entries, q, table, score).slice(0, 40));
+  const wrong = [];
+  for (const [q, want] of [['datum', 'Date picker'], ['toggle', 'Switch button'], ['betrag', 'Amount field'], ['betrag eingeben', 'Amount field'], ['knopf', 'Button'], ['schalter', 'Switch button']]) {
+    const top = shown(q)[0];
+    if (!(top?.kind === 'page' && top.label === want)) wrong.push(`${q}: ${top ? `${top.kind} ${top.label}` : 'nothing'}, want page ${want}`);
+  }
+  assert.deepEqual(wrong, []);
+  // Never both: no component next to its page of the same name
+  const sheet = shown('sheet');
+  assert.ok(!sheet.some((e) => e.kind === 'component' && e.label === 'Sheet'), 'component Sheet merged into its page');
+  assert.equal(sheet.filter((e) => e.kind === 'page' && e.label === 'Sheet').length, 1);
+  const a = { id: 'c', kind: 'component', label: 'DatePicker', href: 'x' };
+  const b = { id: 'o', kind: 'component', label: 'DayHead', href: 'y' };
+  const p = { id: 'p', kind: 'page', label: 'Date picker', href: 'z' };
+  assert.deepEqual(onePerThing([a, b, p]).map((e) => e.id), ['p', 'o']);
+});
+
 test('the synonym table only names components, pages and token words that exist', () => {
   const { synonyms } = json('synonyms.json');
   assert.ok(synonyms.length >= 30, `${synonyms.length} entries`);

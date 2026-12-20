@@ -36,7 +36,7 @@ import { readChangelog, changelogMarkdown, changesOf, lastChanged, firstNamed, c
 const escapeHtml = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 /** Inline code as unbreakable pieces (see the codespan renderer); the same as Inline.tsx on the client. */
 export function codePieces(text) {
-  return joinPieces(inlineParts(text), (p) => `<span class="${p.length > 36 ? 'docs-any' : 'docs-nw'}">${escapeHtml(p)}</span>`, '<wbr>').join('');
+  return joinPieces(inlineParts(text), (p) => `<span class="${p.length > 30 ? 'docs-any' : 'docs-nw'}">${escapeHtml(p)}</span>`, '<wbr>').join('');
 }
 
 // A wrapped code line breaks at spaces only (codeBreak.ts); a name such as --ds-radius-surface or

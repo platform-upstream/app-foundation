@@ -257,7 +257,7 @@ function ElevationLevels({ data }: { data: TokenData }) {
           <li key={e} data-ds-elevation={e === 'medium' ? undefined : e}><span className="docs-elevations__box" /><span>{e}{e === 'medium' ? ' (default)' : ''}</span></li>
         ))}
       </ul>
-      <TokenTable list={list} head={[...ELEVATIONS]} cards cells={(t) => ELEVATIONS.map((e) => <span key={e} className="docs-layers">{layers(full(t.presets?.[`elevation:${e}`] ?? t.light)).map((l, i) => <code key={i}>{l}</code>)}</span>)} />
+      <TokenTable list={list} head={[...ELEVATIONS]} cards cells={(t) => ELEVATIONS.map((e) => <span key={e} className="docs-layers">{layers(full(t.presets?.[`elevation:${e}`] ?? t.light)).map((l, i) => <code key={i}>{l.split(/(rgba?\([^)]*\))/).map((part, j) => (j % 2 ? <span key={j} className="docs-nw">{part}</span> : part))}</code>)}</span>)} />
     </>
   );
 }
@@ -351,7 +351,7 @@ function TokenOverview({ data }: { data: TokenData }) {
     <>
       {/* The search first: on a phone the family list is long */}
       <div className="docs-finder">
-        <Search value={q} onChange={setQ} placeholder="Find a token by name or meaning" clearLabel="Clear" inputProps={{ 'aria-label': 'Find a token' }} />
+        <Search value={q} onChange={setQ} placeholder="Find a token" clearLabel="Clear" inputProps={{ 'aria-label': 'Find a token by name or meaning' }} />
         {query && <p className="docs-muted" aria-live="polite">{hits.length} of {data.index.length} tokens{hits.length > 80 ? ', the first 80 shown' : ''}</p>}
         {hits.length > 0 && (
           <TokenTable list={hits.slice(0, 80)} head={['Value here', 'Type']} cells={(t) => [

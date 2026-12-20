@@ -13,7 +13,8 @@ test('a name with leading hyphens stays whole', () => {
     assert.deepEqual(codeParts(name), [name]);
   }
   assert.deepEqual(codeParts('var(--ds-gap);'), ['var(--ds-gap);']);
-  // a longer one only after its "(", the name stays whole
+  // up to 26 characters the call stays whole (it wraps at the space before it), a longer one only after its "("
+  assert.deepEqual(codeParts('var(--ds-radius-surface);'), ['var(--ds-radius-surface);']);
   assert.deepEqual(codeParts('var(--ds-color-bg-surface);'), ['var(', '--ds-color-bg-surface);']);
 });
 
@@ -48,7 +49,7 @@ test('highlighted lines keep their indent for a hanging wrap, text unchanged', (
   assert.equal(text(out), text(html));
   assert.match(out, /<span class="line" style="--docs-indent:4"><span><span class="docs-ind">    <\/span>/);
   assert.equal((out.match(/--docs-indent/g) ?? []).length, 1);
-  assert.ok(whole(out).includes('--ds-radius-surface);'));
+  assert.ok(whole(out).includes('var(--ds-radius-surface);'));
   assert.equal(indentOf('\t  x'), 4);
 });
 
@@ -97,6 +98,7 @@ test('a file name keeps its short extension, the slash is the place to wrap', ()
 
 test('a long word may wrap after a call\'s "(" and after "=" before a value', () => {
   assert.deepEqual(codeParts('var(--ds-color-text-accent);'), ['var(', '--ds-color-text-accent);']);
+  assert.deepEqual(codeParts('var(--ds-radius-surface);'), ['var(--ds-radius-surface);']);
   assert.deepEqual(codeParts('content="width=device-width,'), ['content=', '"width=device-width,']);
   // short words and empty calls stay whole
   assert.deepEqual(codeParts('useState(0)'), ['useState(0)']);
@@ -116,9 +118,28 @@ test('highlighted tokens of a long word may wrap between members, after "(" and 
   assert.equal(breaks(line(' title', '=', '"Belege"')), ' title="Belege"');
   assert.equal(breaks(line(' var', '(--ds-gap)', ';')), ' var(--ds-gap);');
   // CSS writes the arguments as one token: the wrap goes after its "("
+  // only where the call would not fit a 320 phone's line after its hang: 26 characters, half the indent counted
+  assert.equal(breaks(line('  border-radius', ':', ' var', '(--ds-radius-surface)', ';')), '  border-radius: var(--ds-radius-surface);');
   assert.equal(breaks(line('  background', ':', ' var', '(--ds-color-bg-surface)', ';')), '  background: var(|--ds-color-bg-surface);');
+  assert.equal(breaks(line('    --brand-font-numeric', ':', ' var', '(--brand-font-display)', ';')), '    --brand-font-numeric: var(|--brand-font-display);');
+  assert.equal(breaks(line('--brand-font-numeric', ':', ' var', '(--brand-font-display)', ';')), '--brand-font-numeric: var(--brand-font-display);');
   assert.equal(breaks(line(' title', '=', '"Nebenkosten"')), ' title=|"Nebenkosten"');
   // never after a minus, and the text stays the same
   const html = line('value={', '-', 'b', '.amount}');
   assert.equal(text(codeBreaks(html)), text(html));
+});
+
+test('a file name stays whole in its last path segment, a host keeps its port', () => {
+  assert.deepEqual(codeParts('examples/design-lab/e2e/controls.spec.ts'), ['examples/', 'design-lab/', 'e2e/', 'controls.spec.ts']);
+  assert.deepEqual(codeParts('examples/design-lab/e2e/v127-fix.spec.ts'), ['examples/', 'design-lab/', 'e2e/', 'v127-fix.spec.ts']);
+  assert.deepEqual(codeParts('frontendregistry/sources/design/types.d.ts,'), ['frontendregistry/', 'sources/', 'design/', 'types.d.ts,']);
+  assert.deepEqual(codeParts('http://<name>.<namespace>.svc.cluster.local:<port>'), ['http://', '<name>.<namespace>.svc.', 'cluster.local:<port>']);
+  // a host before a path may still wrap after its first dot
+  assert.deepEqual(codeParts('https://platform-upstream.github.io/app-foundation'), ['https://', 'platform-upstream.', 'github.io/', 'app-foundation']);
+});
+
+test('a piece still over 28 characters may wrap after an "=" before a name', () => {
+  assert.deepEqual(inlineParts('interactive-widget=resizes-content'), ['interactive-widget=', 'resizes-content']);
+  assert.deepEqual(codeParts('content="width=device-width,'), ['content=', '"width=device-width,']);
+  assert.equal(codePiecesHtml('a interactive-widget=resizes-content').replace(/<[^>]+>/g, ''), 'a interactive-widget=resizes-content');
 });

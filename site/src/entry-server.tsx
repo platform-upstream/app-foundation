@@ -50,7 +50,7 @@ export async function render(path: string): Promise<{ html: string; head: string
   const page = loaded.page;
   const title = titleOf(loaded);
   const sectionDesc = loaded.section ? SECTION_INFO[loaded.section]?.blurb : null;
-  const description = page?.summary ?? sectionDesc ?? 'Components, tokens and rules of the design module: live examples for people, Markdown, JSON and an MCP server for agents.';
+  const description = page?.summary.replace(/`/g, '') ?? sectionDesc ?? 'Components, tokens and rules of the design module: live examples for people, Markdown, JSON and an MCP server for agents.';
   const url = `${meta.siteUrl}/${route.slug ? `${route.slug}/` : ''}`;
   const head = [
     `<title>${esc(title)}</title>`,

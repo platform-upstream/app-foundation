@@ -33,6 +33,8 @@ segment on a phone and an upright tablet, text `Tabs` from the desk breakpoint.
 
 <!-- example: segment/variants -->
 
+<!-- example: segment/view-switch -->
+
 ## Rules
 
 - MUST `segment.instant` A segment changes the view at once inside the page; it starts no page transition and nothing is saved behind a confirm.
@@ -53,8 +55,6 @@ The number in `count`: muted, regular weight, part of the option's name.
 ::: dont segment/dont-count-label
 The number in the label: it competes with the word and changes the option's width.
 :::
-
-<!-- example: segment/view-switch -->
 
 ## Accessibility
 

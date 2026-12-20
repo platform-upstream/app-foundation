@@ -362,11 +362,12 @@ export function Example({ data, Component, compact, cap }: { data: ExampleData; 
 }
 
 /** A whole screen (a template) at phone and desktop width, live in frames, with its code. */
-function Screen({ data }: { data: ExampleData }) {
+function Screen({ data, solo }: { data: ExampleData; solo?: boolean }) {
   const [code, setCode] = useState(false);
   return (
     <figure className="docs-screen" id={`screen-${data.id.replace(/\//g, '-')}`}>
-      <figcaption className="docs-example__head">
+      {/* A template page's one screen: its caption says the page's lead again, so only a screen reader gets it */}
+      <figcaption className={solo ? 'docs-example__head docs-sr' : 'docs-example__head'}>
         <span className="docs-example__title">{data.title}</span>
         {data.description && <span className="docs-example__desc"><Inline text={data.description} /></span>}
       </figcaption>
@@ -461,7 +462,7 @@ function Chunk({ page, html, skip }: { page: PageData; html: string; skip?: stri
       if (data) parts.push(<Example key={`e${i++}`} data={data} Component={loaded.examples[id]} />);
     } else if (kind === 'screen' && id) {
       const data = page.exampleData[id];
-      if (data) parts.push(<Screen key={`s${i++}`} data={data} />);
+      if (data) parts.push(<Screen key={`s${i++}`} data={data} solo={/^templates\//.test(id) && (html.match(/<div data-screen="/g) ?? []).length === 1} />);
     } else if (kind === 'widget' && id) {
       parts.push(<Widget key={`w${i++}`} id={id} arg={arg ?? null} />);
     } else if (kind === 'pair' && id) {
@@ -815,7 +816,7 @@ export function DocPage() {
             <h1 tabIndex={-1}>{page.title}</h1>
             <div className="docs-page-actions"><AgentActions page={page} /></div>
           </div>
-          <p className="docs-lead">{page.summary}</p>
+          <p className="docs-lead"><Inline text={page.summary} /></p>
           {page.status && <StatusLine status={page.status} changes={page.changes} />}
         </header>
         {isComponent ? (

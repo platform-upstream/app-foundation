@@ -5,21 +5,24 @@
 // down to its width (only a row that scrolls sideways, a shelf or a tab strip, is cropped at the
 // right on purpose); content taller than the stage starts at the top inset and fades out at the
 // bottom, scaled down further if that keeps the state it is about (an error, the destructive
-// action) above the fade. Only the preview's own box and transform change, so nothing shifts the
-// page; with scripts on, a preview shows once it is fitted (data-fit), so its content does not
-// jump from the prerendered size to the fitted one.
+// action, an empty state's button) above the fade, or, when that key ends the preview (an app
+// shell's tab bar), the whole preview into the stage. Only the preview's own box and transform
+// change, so nothing shifts the page; with scripts on, a preview shows once it is fitted
+// (data-fit), so its content does not jump from the prerendered size to the fitted one.
 import { useEffect, type RefObject } from 'react';
 
 /** The free edge around a preview, in stage pixels. */
 const INSET = 16;
 /** The bottom fade of a cropped preview (site.css), plus the inset: what ends above it is seen whole. */
 const FADE = 44;
-/** What an example is about when it is cropped: an error message, a destructive action. */
-const KEY = '.ds-field__error, .ds-btn--danger';
+/** What an example is about when it is cropped: an error message, a destructive action, an empty state's way out, a screen's tab bar. */
+const KEY = '.ds-field__error, .ds-btn--danger, .ds-empty > .ds-btn, .ds-tabbar';
 /** Drawings fitted by scale: a card's drawing, the terminals of the home tiles. */
 const ART = '.docs-card__art, .docs-tile__art > .docs-tile__term';
 /** The narrowest layout, a small phone's content width: narrower, components would be squeezed. */
 const MIN_LAYOUT = 300;
+/** A top bar (back link, centred title, action) needs a phone's full width, or its parts touch. */
+const MIN_LAYOUT_BAR = 360;
 /** Room a preview is laid out with beyond its scaled width, in layout pixels (see measure). */
 const SLACK = 8;
 /**
@@ -31,6 +34,8 @@ const HEAD = 0.96;
 const WIDE_MIN = 0.55;
 /** The smallest scale that brings a tall preview's key state above the fade, its top intact. */
 const KEY_MIN = 0.55;
+/** The smallest scale of a preview shown whole because its key ends it (a phone screen with its tab bar). */
+const WHOLE_MIN = 0.5;
 
 /**
  * Whether the element draws a box of its own (a card, a field, a button), or clips a picture laid
@@ -93,13 +98,14 @@ function fit(thumb: HTMLElement) {
   const max = Number.parseFloat(css.getPropertyValue('--fit-max')) || 1;
   const min = Math.min(max, Number.parseFloat(css.getPropertyValue('--fit-min')) || 0.75);
   const room = { w: W - 2 * INSET, h: H - 2 * INSET };
+  const minLayout = thumb.querySelector('.ds-topbar') ? MIN_LAYOUT_BAR : MIN_LAYOUT;
   // Measure unscaled: the transform off, laid out as wide as the stage allows at a scale of s
   thumb.style.transition = 'none';
   thumb.style.transform = 'none';
   // Laid out a little wider than the scale leaves room for (SLACK): content that fits exactly is
   // never laid out on the edge, where a fraction of a pixel decides whether a row wraps
   const measure = (s: number) => {
-    thumb.style.inlineSize = `${Math.max(MIN_LAYOUT, room.w / s + SLACK)}px`;
+    thumb.style.inlineSize = `${Math.max(minLayout, room.w / s + SLACK)}px`;
     const t = thumb.getBoundingClientRect();
     const e = extent(thumb.firstElementChild ?? thumb, t);
     // A page wider than its box has content that does not wrap (a shelf, a table): cropped
@@ -151,9 +157,15 @@ function fit(thumb: HTMLElement) {
   for (let i = 0; i < 3 && isTall(); i++) {
     const end = keyEnd();
     if (!end || INSET + end * s <= H - FADE) break;
-    let next = Math.max(KEY_MIN, (H - FADE - INSET) / end);
-    // A re-fit keeps the scale it had when that is within a hair of it (the key a pixel into the fade)
+    // A key that ends the content (an empty state's button, a screen's tab bar): the whole preview
+    // is fitted to the stage (no fade), which keeps it larger than lifting the key above the fade
+    const last = end >= m.ch - 4;
+    let next = last ? Math.max(WHOLE_MIN, HEAD * room.h / end) : Math.max(KEY_MIN, (H - FADE - INSET) / end);
+    // A re-fit keeps the scale it had when that is within a hair of it (the key a pixel into the
+    // fade); a whole preview keeps it on a brand switch even when the new face makes it a little
+    // taller (its foot then fades): a preview does not change its size with the brand
     if (same && was.includes('tall') && Math.abs(prev - next) <= 0.01) next = prev;
+    if (same && last && !was.includes('tall') && prev > 0 && prev < s - 0.005) next = prev;
     if (next >= s - 0.005) break;
     s = next;
     m = measure(s);
