@@ -8981,9 +8981,9 @@
       ],
       "native": null,
       "rules": [
-        "combo.many",
         "combo.value-shown",
         "combo.pick-closes",
+        "combo.many",
         "combo.groups"
       ],
       "examples": [

@@ -12,12 +12,14 @@ test('a name with leading hyphens stays whole', () => {
   for (const name of ['--ds-radius-surface', '-apple-system', '-modules', '--transport', 'app-foundation']) {
     assert.deepEqual(codeParts(name), [name]);
   }
-  assert.deepEqual(codeParts('var(--ds-color-bg-surface);'), ['var(--ds-color-bg-surface);']);
+  assert.deepEqual(codeParts('var(--ds-gap);'), ['var(--ds-gap);']);
+  // a longer one only after its "(", the name stays whole
+  assert.deepEqual(codeParts('var(--ds-color-bg-surface);'), ['var(', '--ds-color-bg-surface);']);
 });
 
 test('code breaks at spaces and after a slash that follows a name, never after ./', () => {
   assert.deepEqual(codeParts('go run example.org/app-foundation/cmd/design-mcp@latest'),
-    ['go', ' ', 'run', ' ', 'example.', 'org/', 'app-foundation/', 'cmd/', 'design-mcp@latest']);
+    ['go', ' ', 'run', ' ', 'example.org/', 'app-foundation/', 'cmd/', 'design-mcp@latest']);
   assert.deepEqual(codeParts("'./foundation/AppShell.js'"), ["'./foundation/", "AppShell.js'"]);
   assert.deepEqual(codeParts('  gap: 8px;'), ['  ', 'gap:', ' ', '8px;']);
 });
@@ -37,7 +39,7 @@ test('the HTML adds no text: copying gives the source', () => {
   const src = 'go run example.org/app-foundation/cmd/design-mcp@latest --transport stdio';
   assert.equal(text(codePiecesHtml(src)), src);
   assert.ok(whole(codePiecesHtml(src)).includes('--transport'));
-  assert.match(codePiecesHtml(src), /org\/<\/span><wbr><span class="docs-nw">app-foundation\//);
+  assert.match(codePiecesHtml(src), /example\.org\/<\/span><wbr><span class="docs-nw">app-foundation\//);
 });
 
 test('highlighted lines keep their indent for a hanging wrap, text unchanged', () => {
@@ -46,7 +48,7 @@ test('highlighted lines keep their indent for a hanging wrap, text unchanged', (
   assert.equal(text(out), text(html));
   assert.match(out, /<span class="line" style="--docs-indent:4"><span><span class="docs-ind">    <\/span>/);
   assert.equal((out.match(/--docs-indent/g) ?? []).length, 1);
-  assert.ok(whole(out).includes('var(--ds-radius-surface);'));
+  assert.ok(whole(out).includes('--ds-radius-surface);'));
   assert.equal(indentOf('\t  x'), 4);
 });
 
@@ -73,7 +75,7 @@ test('a tag text may wrap after the tag and before its end tag', () => {
 });
 
 test('a URL may wrap after its scheme', () => {
-  assert.deepEqual(codeParts('https://platform-upstream.github.io/app-foundation'), ['https://', 'platform-upstream.', 'github.', 'io/', 'app-foundation']);
+  assert.deepEqual(codeParts('https://platform-upstream.github.io/app-foundation'), ['https://', 'platform-upstream.', 'github.io/', 'app-foundation']);
 });
 
 test('a call chain may wrap before its next member', () => {
@@ -82,4 +84,41 @@ test('a call chain may wrap before its next member', () => {
   assert.equal(text(out), text(html));
   assert.match(out, /\(\)<\/span><\/span><wbr><span><span class="docs-nw">\.includes/);
   assert.doesNotMatch(out, /d<\/span><\/span><wbr>/);
+});
+
+test('a file name keeps its short extension, the slash is the place to wrap', () => {
+  assert.deepEqual(codeParts("'./foundation/scroll-edges.css'"), ["'./foundation/", "scroll-edges.css'"]);
+  assert.deepEqual(codeParts("'./scripts/eslint-design.mjs';"), ["'./scripts/", "eslint-design.mjs';"]);
+  assert.deepEqual(codeParts('src/foundation/design-tokens.css'), ['src/', 'foundation/', 'design-tokens.css']);
+  assert.deepEqual(inlineParts('design-tokens.css'), ['design-tokens.css']);
+  // a long name after the dot still may
+  assert.deepEqual(codeParts('dialog.ds-sheet[data-closing]'), ['dialog.', 'ds-sheet[data-closing]']);
+});
+
+test('a long word may wrap after a call\'s "(" and after "=" before a value', () => {
+  assert.deepEqual(codeParts('var(--ds-color-text-accent);'), ['var(', '--ds-color-text-accent);']);
+  assert.deepEqual(codeParts('content="width=device-width,'), ['content=', '"width=device-width,']);
+  // short words and empty calls stay whole
+  assert.deepEqual(codeParts('useState(0)'), ['useState(0)']);
+  assert.deepEqual(codeParts('title="Belege"'), ['title="Belege"']);
+  assert.deepEqual(codeParts('a.reallyLongFunctionName()'), ['a.reallyLongFunctionName()']);
+});
+
+test('highlighted tokens of a long word may wrap between members, after "(" and after "="', () => {
+  const line = (...ts) => `<pre><code><span class="line">${ts.map((t) => `<span style="color:x">${t}</span>`).join('')}</span></code></pre>`;
+  const breaks = (html) => text(codeBreaks(html).replace(/<wbr>/g, '|'));
+  // the first member stays with its object, later ones may go to the next line
+  assert.equal(breaks(line(' design', '.', 'configs', '.', 'recommended', '.rules')), ' design.configs|.recommended|.rules');
+  assert.equal(breaks(line('new', ' Intl', '.RelativeTimeFormat', '(', "'de-CH'", ',')), "new Intl.RelativeTimeFormat(|'de-CH',");
+  assert.equal(breaks(line(' content', '=', '"width=device-width,', ' x')), ' content=|"width=device-width, x');
+  // a short word does not: `d.a.b`, `f('x')`, `title="Belege"`
+  assert.equal(breaks(line('d', '.', 'a', '.b', '(', "'x'", ')')), "d.a.b('x')");
+  assert.equal(breaks(line(' title', '=', '"Belege"')), ' title="Belege"');
+  assert.equal(breaks(line(' var', '(--ds-gap)', ';')), ' var(--ds-gap);');
+  // CSS writes the arguments as one token: the wrap goes after its "("
+  assert.equal(breaks(line('  background', ':', ' var', '(--ds-color-bg-surface)', ';')), '  background: var(|--ds-color-bg-surface);');
+  assert.equal(breaks(line(' title', '=', '"Nebenkosten"')), ' title=|"Nebenkosten"');
+  // never after a minus, and the text stays the same
+  const html = line('value={', '-', 'b', '.amount}');
+  assert.equal(text(codeBreaks(html)), text(html));
 });

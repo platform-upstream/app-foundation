@@ -1,4 +1,4 @@
-// title: Changes
+// title: Trend against a period
 // description: Trend writes the percentage in de-CH and reads it out with a word; good="down" makes a fall green (costs).
 import { Trend } from '@ds/Design';
 

@@ -29,9 +29,9 @@ list, ↓ or the chevron opens it, Tab never does.
 
 ## Rules
 
-- SHOULD `combo.many` Use `ComboField` instead of `Select` when the list is long or has icons and hints; keep `Select` for short lists of words.
 - MUST `combo.value-shown` The field always shows the chosen value (with its icon); before a choice the `placeholder` says what to do ("Kategorie wählen").
 - MUST `combo.pick-closes` A tap on an option picks it and closes the sheet, also when another value was chosen before.
+- SHOULD `combo.many` Use `ComboField` instead of `Select` when the list is long or has icons and hints; keep `Select` for short lists of words.
 - SHOULD `combo.groups` Group options under short headings when there are more than about 15.
 
 ## Accessibility

@@ -70,7 +70,7 @@ replaces it with the typographic one and writes the real minus.
 
 ## Changes
 
-**Example: Changes.** Trend writes the percentage in de-CH and reads it out with a word; good="down" makes a fall green (costs).
+**Example: Trend against a period.** Trend writes the percentage in de-CH and reads it out with a word; good="down" makes a fall green (costs).
 
 ```tsx
 import { Trend } from './foundation/Design.js';

@@ -6,6 +6,7 @@ import { scrollEdges, useScrollEdges } from '@ds/scroll-edges';
 import { Button, ContextMenu, HeadingLevel, Icon, IconButton, Segment, Status, Tabs, TextAction } from '@ds/Design';
 import { DEVICE_ICON, DEVICES, DeviceFrame, type Device } from './DeviceFrame';
 import { copyText } from './copy';
+import { shortCode } from './codeBreak';
 import { BASE, groupId, meta, nav, sectionSlugs, type ComponentProps, type ExampleData, type PageData, type PageStatus, type PairHalf } from './data';
 import { Link, useLinkCapture, useRouter } from './router';
 import { Widget } from './widgets';
@@ -35,7 +36,7 @@ function Html({ html, className }: { html: string; className?: string }) {
 
 export function Code({ html, code, label = 'Code' }: { html: string; code: string; label?: string }) {
   return (
-    <div className="docs-codeblock">
+    <div className={`docs-codeblock${shortCode(code) ? ' docs-codeblock--short' : ''}`}>
       <div className="docs-code" dangerouslySetInnerHTML={{ __html: html }} />
       <IconButton icon="copy" label={`Copy ${label.toLowerCase()}`} size="sm" className="docs-copy" onClick={() => void copyText(code, label)} />
     </div>

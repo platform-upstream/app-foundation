@@ -85,15 +85,7 @@ export default function Example() {
 import { Field, InfoTip } from './foundation/Design.js';
 
 export default function Example() {
-  return (
-    <div className="ds-stack">
-      <div className="ds-actions--row">
-        <span>Referenznummer</span>
-        <InfoTip label="Hilfe zur Referenznummer">27 Ziffern, unten rechts auf dem Einzahlungsschein.</InfoTip>
-      </div>
-      <Field label="Referenznummer" />
-    </div>
-  );
+  return <Field label={<>Referenznummer <InfoTip label="Hilfe zur Referenznummer">27 Ziffern, unten rechts auf dem Einzahlungsschein.</InfoTip></>} />;
 }
 ```
 

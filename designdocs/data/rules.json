@@ -1703,13 +1703,6 @@
       "url": "https://platform-upstream.github.io/app-foundation/components/choice-cards/#rule-choice-cards.own-grid"
     },
     {
-      "id": "combo.many",
-      "level": "SHOULD",
-      "text": "Use `ComboField` instead of `Select` when the list is long or has icons and hints; keep `Select` for short lists of words.",
-      "page": "components/combo-field",
-      "url": "https://platform-upstream.github.io/app-foundation/components/combo-field/#rule-combo.many"
-    },
-    {
       "id": "combo.value-shown",
       "level": "MUST",
       "text": "The field always shows the chosen value (with its icon); before a choice the `placeholder` says what to do (\"Kategorie wählen\").",
@@ -1722,6 +1715,13 @@
       "text": "A tap on an option picks it and closes the sheet, also when another value was chosen before.",
       "page": "components/combo-field",
       "url": "https://platform-upstream.github.io/app-foundation/components/combo-field/#rule-combo.pick-closes"
+    },
+    {
+      "id": "combo.many",
+      "level": "SHOULD",
+      "text": "Use `ComboField` instead of `Select` when the list is long or has icons and hints; keep `Select` for short lists of words.",
+      "page": "components/combo-field",
+      "url": "https://platform-upstream.github.io/app-foundation/components/combo-field/#rule-combo.many"
     },
     {
       "id": "combo.groups",

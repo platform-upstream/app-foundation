@@ -1899,3 +1899,54 @@ html.docs-frame-doc[data-phone] .ds-dock[data-style='docked'] { padding-block-en
   .docs-cards[data-kind='getting-started'] .docs-card__stage { aspect-ratio: 2 / 1; }
   .docs-cards[data-kind='getting-started'] .docs-tile__term { padding: var(--ds-space-16); font-size: var(--ds-type-14); }
 }
+/* ---- review round 7: content pages */
+/* A one-line block that may wrap keeps its copy button at the top; only a short one centres it (shortCode) */
+.docs-codeblock:not(:has(.line + .line)):not(.docs-codeblock--short) .docs-copy { inset-block-start: var(--ds-space-4); translate: none; }
+/* Token search above the family list, with room before the list */
+.docs-finder { margin-block: 0 var(--ds-space-24); }
+/* Matrix tables (shape, contrast: four values and more) as cards below the desktop: the name on its
+   own line, each value under its column's name; a shadow one layer per line */
+.docs-layers { display: grid; justify-items: start; gap: var(--ds-space-2); }
+.docs-layers code { white-space: nowrap; }
+@media (min-width: 600px) and (max-width: 1199px) {
+  .docs-table--matrix thead { display: none; }
+  .docs-table--matrix, .docs-table--matrix tbody, .docs-table--matrix th { display: block; }
+  .docs-table--matrix tr { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--ds-space-6) var(--ds-space-16); align-items: baseline; padding: var(--ds-space-16); border-block-end: var(--ds-border-hair) solid var(--ds-color-line); }
+  .docs-table--matrix tr:last-child { border-block-end: 0; }
+  .docs-table--matrix th, .docs-table--matrix td { padding: 0; border: 0; }
+  .docs-table--matrix tbody th { grid-column: 1 / -1; min-inline-size: 0; margin-block-end: var(--ds-space-4); }
+  .docs-table--matrix td { display: contents; }
+  .docs-table--matrix td::before { content: attr(data-label); color: var(--ds-color-text-muted); font-size: var(--ds-type-14); }
+  .docs-table--matrix .docs-cell-desc { max-inline-size: 60ch; }
+}
+/* From 1200 a matrix table keeps its columns: the name column only as wide as its longest name */
+@media (min-width: 1200px) { .docs-table--matrix tbody th { min-inline-size: 0; inline-size: 1%; } }
+/* The elevation table (many layers per value) as cards at every width */
+@media (min-width: 600px) {
+  .docs-table--cards thead { display: none; }
+  .docs-table--cards, .docs-table--cards tbody, .docs-table--cards th { display: block; }
+  .docs-table--cards tr { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--ds-space-6) var(--ds-space-16); align-items: baseline; padding: var(--ds-space-16); border-block-end: var(--ds-border-hair) solid var(--ds-color-line); }
+  .docs-table--cards tr:last-child { border-block-end: 0; }
+  .docs-table--cards th, .docs-table--cards td { padding: 0; border: 0; }
+  .docs-table--cards tbody th { grid-column: 1 / -1; min-inline-size: 0; margin-block-end: var(--ds-space-4); }
+  .docs-table--cards td { display: contents; }
+  .docs-table--cards td::before { content: attr(data-label); color: var(--ds-color-text-muted); font-size: var(--ds-type-14); }
+  .docs-table--cards .docs-cell-desc { max-inline-size: 60ch; }
+}
+@media (max-width: 599px) { .docs-layers code { white-space: normal; } }
+/* A do/don't of icon buttons only: the control in the middle of its stage, not lost at the top left */
+.docs-preview--pair .docs-preview__inner:has(> :only-child:is(.ds-iconbtn, .ds-actions--row)) { align-items: center; }
+/* LookSwatch on its own: a hairline so the page-tone tile stands out from the stage */
+#example-settings-swatch .ds-lookswatch { box-shadow: inset 0 0 0 var(--ds-border-hair) var(--ds-color-line-box); }
+/* On a phone the title gets the full row: the head buttons stand beside the crumbs */
+@media (max-width: 599px) {
+  .docs-page-head:has(> .docs-page-head__row > .docs-page-actions) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--ds-space-12); align-items: center; }
+  .docs-page-head:has(> .docs-page-head__row > .docs-page-actions) > * { grid-column: 1 / -1; }
+  .docs-page-head:has(> .docs-page-head__row > .docs-page-actions) > .docs-crumbs { grid-column: 1; grid-row: 1; }
+  .docs-page-head:has(> .docs-page-head__row > .docs-page-actions) > .docs-crumbs ol { margin-block-end: 0; }
+  .docs-page-head__row:has(> .docs-page-actions) { display: contents; }
+  .docs-page-head__row > .docs-page-actions { grid-column: 2; grid-row: 1; order: 0; margin: 0; }
+  .docs-page-head__row:has(> .docs-page-actions) > h1 { grid-column: 1 / -1; margin-block-start: var(--ds-space-8); }
+}
+/* Below 400 the title steps down with the width (32 px at 420), so a three-word title stays one line at 390 */
+@media (max-width: 399.98px) { .docs-page-head__row > h1 { font-size: max(26px, 7.6vw); } }

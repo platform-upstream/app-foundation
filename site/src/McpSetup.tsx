@@ -4,6 +4,7 @@
 import { useState } from 'react';
 import { ButtonLink, IconButton, Segment, Tabs } from '@ds/Design';
 import data from './generated/mcp.json';
+import { shortCode } from './codeBreak';
 import { copyText } from './copy';
 import { CodeLines, breakable } from './Inline';
 
@@ -22,7 +23,7 @@ function Steps({ steps, label }: { steps: Step[]; label: string }) {
         <div key={i}>
           <p>{md(s.text)}</p>
           {s.code && (
-            <div className="docs-codeblock">
+            <div className={`docs-codeblock${shortCode(s.code) ? ' docs-codeblock--short' : ''}`}>
               <div className="docs-code"><pre><code><CodeLines code={s.code} /></code></pre></div>
               <IconButton icon="copy" label="Copy" size="sm" className="docs-copy" onClick={() => void copyText(s.code, label)} />
             </div>

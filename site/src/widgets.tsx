@@ -122,10 +122,10 @@ function KeepNames({ text }: { text: string }) {
   return <>{text.split(/(--[a-z][\w-]*)/).map((p, i) => (i % 2 ? <span key={i} className="docs-nw">{p}</span> : p))}</>;
 }
 
-function TokenTable({ list, head, cells }: { list: TokenEntry[]; head: string[]; cells: (t: TokenEntry) => ReactNode[] }) {
+function TokenTable({ list, head, cells, cards }: { list: TokenEntry[]; head: string[]; cells: (t: TokenEntry) => ReactNode[]; cards?: boolean }) {
   return (
     <div className="docs-table-wrap edge-fade" data-ds-scroll-x="" tabIndex={0} role="group" aria-label="Table, scrolls sideways">
-      <table className="docs-table docs-table--tokens">
+      <table className={`docs-table docs-table--tokens${cards ? ' docs-table--cards' : head.length > 3 ? ' docs-table--matrix' : ''}`}>
         <thead><tr><th scope="col">Token</th>{head.map((h) => <th scope="col" key={h}>{h}</th>)}</tr></thead>
         <tbody>
           {list.map((t) => (
@@ -233,6 +233,19 @@ function ShapePreview() {
   );
 }
 
+/** A shadow's layers, one per line: split at the commas outside a colour's parentheses. */
+function layers(v: string | null | undefined): string[] {
+  const out = [''];
+  let depth = 0;
+  for (const c of v ?? '') {
+    if (c === '(') depth++;
+    if (c === ')') depth--;
+    if (c === ',' && depth === 0) { out[out.length - 1] += ','; out.push(''); continue; }
+    out[out.length - 1] += c;
+  }
+  return out.map((l) => l.trim()).filter(Boolean);
+}
+
 const ELEVATIONS = ['flat', 'raised', 'medium', 'deep', 'floating'] as const;
 
 function ElevationLevels({ data }: { data: TokenData }) {
@@ -244,7 +257,7 @@ function ElevationLevels({ data }: { data: TokenData }) {
           <li key={e} data-ds-elevation={e === 'medium' ? undefined : e}><span className="docs-elevations__box" /><span>{e}{e === 'medium' ? ' (default)' : ''}</span></li>
         ))}
       </ul>
-      <TokenTable list={list} head={[...ELEVATIONS]} cells={(t) => ELEVATIONS.map((e) => <code key={e}>{full(t.presets?.[`elevation:${e}`] ?? t.light)}</code>)} />
+      <TokenTable list={list} head={[...ELEVATIONS]} cards cells={(t) => ELEVATIONS.map((e) => <span key={e} className="docs-layers">{layers(full(t.presets?.[`elevation:${e}`] ?? t.light)).map((l, i) => <code key={i}>{l}</code>)}</span>)} />
     </>
   );
 }
@@ -336,14 +349,7 @@ function TokenOverview({ data }: { data: TokenData }) {
   const hits = query ? data.index.filter((t) => t.name.toLowerCase().includes(query) || t.description.toLowerCase().includes(query)) : [];
   return (
     <>
-      <div className="docs-overview">
-        {levels.map((m, i) => (
-          <section key={LEVELS[i]} className="docs-overview__level" aria-label={`${i} ${LEVELS[i]}`}>
-            <p className="docs-overview__head"><span>{i} {LEVELS[i]}</span><span className="docs-muted">{[...m.values()].reduce((a, b) => a + b, 0)} tokens</span></p>
-            <ul>{[...m].map(([k, n]) => <li key={k}><code>{k}</code><span className="docs-muted">{n}</span></li>)}</ul>
-          </section>
-        ))}
-      </div>
+      {/* The search first: on a phone the family list is long */}
       <div className="docs-finder">
         <Search value={q} onChange={setQ} placeholder="Find a token by name or meaning" clearLabel="Clear" inputProps={{ 'aria-label': 'Find a token' }} />
         {query && <p className="docs-muted" aria-live="polite">{hits.length} of {data.index.length} tokens{hits.length > 80 ? ', the first 80 shown' : ''}</p>}
@@ -353,6 +359,14 @@ function TokenOverview({ data }: { data: TokenData }) {
             <span key="t" className="docs-muted">{t.type ?? '–'}</span>,
           ]} />
         )}
+      </div>
+      <div className="docs-overview">
+        {levels.map((m, i) => (
+          <section key={LEVELS[i]} className="docs-overview__level" aria-label={`${i} ${LEVELS[i]}`}>
+            <p className="docs-overview__head"><span>{i} {LEVELS[i]}</span><span className="docs-muted">{[...m.values()].reduce((a, b) => a + b, 0)} tokens</span></p>
+            <ul>{[...m].map(([k, n]) => <li key={k}><code>{k}</code><span className="docs-muted">{n}</span></li>)}</ul>
+          </section>
+        ))}
       </div>
     </>
   );

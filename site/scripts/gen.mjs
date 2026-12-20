@@ -29,7 +29,7 @@ import { widgetMarkdown } from './lib/widgets.mjs';
 import { agentsSnippet, llmsTxt } from './lib/agents.mjs';
 import { mcpData } from './lib/mcp-clients.mjs';
 import { readRules, tokensOfClass } from './lib/anatomy.mjs';
-import { codeBreaks, joinPieces, inlineParts } from '../src/codeBreak.ts';
+import { codeBreaks, joinPieces, inlineParts, shortCode } from '../src/codeBreak.ts';
 import { renderExamples, visibleHtml, classesOf } from './lib/render.mjs';
 import { readChangelog, changelogMarkdown, changesOf, lastChanged, firstNamed, compareVersions } from './lib/changelog.mjs';
 
@@ -254,7 +254,7 @@ function renderMarkdown(md) {
       // Every block gets a copy button (DocPage's Html copies the block's text)
       code({ text, lang }) {
         const block = `<div class="docs-code">${codeBreaks(highlight(text, lang ?? '')).replace('<pre', '<pre tabindex="0"')}</div>`;
-        return `<div class="docs-codeblock">${block}<button type="button" class="ds-iconbtn ds-iconbtn--sm docs-copy" data-copy="" aria-label="Copy code" title="Copy code">${COPY_SVG}</button></div>`;
+        return `<div class="docs-codeblock${shortCode(text) ? ' docs-codeblock--short' : ''}">${block}<button type="button" class="ds-iconbtn ds-iconbtn--sm docs-copy" data-copy="" aria-label="Copy code" title="Copy code">${COPY_SVG}</button></div>`;
       },
       heading({ tokens: t, depth }) {
         const html = this.parser.parseInline(t);
