@@ -54,3 +54,4 @@ major agreed by both platform owners), MIGRATING.md entry (right before the push
 trailer; after green CI the platform CI's release step tags the next version (docs-only releases nothing, a major becomes a
 draft). Never tag by hand. The repo is public (2026-11-22): no secrets, no platform names (`ci/check.sh`);
 apps fetch it through the Go proxy, without `vendor/`.
+CI image limits: its browser stage copies only `frontendregistry/`, so tests in `frontendregistry/testdata` read nothing outside it; it runs Debian Node 20 without type stripping, so scripts `pnpm check` runs import `.ts` only through `site/scripts/lib/import-ts.mjs`.
