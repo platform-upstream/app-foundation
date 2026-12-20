@@ -42,14 +42,14 @@ jobs:
           node scripts/gen.mjs --check
           pnpm build
           node scripts/verify-dist.mjs
-      # Every page in Chromium: no page or console error (a hydration mismatch is one), no layout
+      # Every page in Chromium (the device switch also in WebKit): no page or console error (a hydration mismatch is one), no layout
       # shift, no text under 14 px, axe on every page; a failure stops the deploy
       - name: Browser check
         working-directory: site
         env:
           SITE_BROWSER: required
         run: |
-          pnpm exec playwright install --with-deps chromium
+          pnpm exec playwright install --with-deps chromium webkit
           node scripts/browser-check.mjs
       - uses: actions/upload-pages-artifact@v5
         with:
