@@ -201,8 +201,8 @@ German search terms: Symbol, Kategorie, Art, Zeilensymbol, Kreis, Kachel.
 |---|---|---|---|
 | `icon` | `IconLike` |  | The icon: a name or an element. Without icon, text and logo the chip is an empty colour tile. |
 | `text` | `string` |  | Text instead of an icon (initials, a number); white on the fill. Drawn as generated content (`data-text`), like Avatar's initials: no text in the name of a link or button around it. |
-| `color` | `ChipColor` |  | A data slot, accent or neutral; or `fill` (a CSS colour token, e.g. var(--area-3)) with `on`. |
-| `fill` | `string` |  | The fill as a CSS colour (a token, e.g. var(--area-3)); overrides `color`. |
+| `color` | `ChipColor` |  | A data slot, accent or neutral; or `fill` (a CSS colour token, e.g. `var(--area-3)`) with `on`. |
+| `fill` | `string` |  | The fill as a CSS colour (a token, e.g. `var(--area-3)`); overrides `color`. |
 | `on` | `string` |  | The icon or text colour on `fill` (a CSS colour); default: the text colour on accent. |
 | `size` | `'sm' \| 'md' \| 'lg'` |  | sm 22, md 40, lg 56; default 28 (40 under the "large" chip setting). |
 | `round` | `boolean` |  | A circle instead of the rounded square. |

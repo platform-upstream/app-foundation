@@ -610,6 +610,25 @@ for (const p of sitePages) {
   writeFileSync(join(gen, 'pages', `${p.slug.replace(/\//g, '__')}.json`), scrub(JSON.stringify({ ...p, html: dated(p.html), exampleData: ex, props: pp, widgets, ...neighbours })));
 }
 writeJson('nav.json', { nav, sections: SECTIONS, groups: COMPONENT_GROUPS, pages: sitePages.map((p) => ({ slug: p.slug, title: p.title, summary: p.summary, blurb: p.blurb, section: p.section, group: p.group, components: p.components })) });
+// The content overview's "Write this, not that": the first table of each content page whose head names
+// a right and a wrong column (Write/Not, Do/Don't), its cells as inline HTML
+function glanceOf(p) {
+  const lines = p.body.split('\n');
+  const at = lines.findIndex((l, i) => /^\|/.test(l) && /^\|[\s:|-]+\|\s*$/.test(lines[i + 1] ?? ''));
+  if (at < 0) return null;
+  const cells = (l) => l.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+  const head = cells(lines[at]);
+  const good = head.findIndex((h) => /^(write|do)$/i.test(h)), bad = head.findIndex((h) => /^(not|don't)$/i.test(h));
+  if (good < 0 || bad < 0) return null;
+  const what = head.findIndex((_, i) => i !== good && i !== bad);
+  const rows = [];
+  for (let i = at + 2; i < lines.length && /^\|/.test(lines[i]); i++) {
+    const c = cells(lines[i]);
+    rows.push({ what: what >= 0 ? noteHtml(c[what] ?? '') : null, good: noteHtml(c[good] ?? ''), bad: noteHtml(c[bad] ?? '') });
+  }
+  return { slug: p.slug, title: p.title, rows };
+}
+writeJson('glance.json', sitePages.filter((p) => p.section === 'content').map((p) => glanceOf({ ...p, body: ordered.find((o) => o.slug === p.slug).body })).filter(Boolean));
 writeJson('tokens.json', { ...tokens, brands: BRANDS, visuals });
 writeJson('icons.json', byCategory(icons, join(content, 'icon-categories.yaml')));
 writeJson('mcp.json', mcpData());

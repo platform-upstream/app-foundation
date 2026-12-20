@@ -6,8 +6,18 @@
         "checkbox",
         "check box",
         "checkboxes",
+        "kontrollkästchen",
+        "ankreuzen"
+      ],
+      "means": [
+        "CheckboxField",
+        "CheckboxGroupField",
+        "SwitchButton"
+      ]
+    },
+    {
+      "words": [
         "häkchen",
-        "ankreuzen",
         "abhaken",
         "tick",
         "todo"

@@ -233,14 +233,14 @@
           "type": "ChipColor",
           "required": false,
           "default": null,
-          "description": "A data slot, accent or neutral; or `fill` (a CSS colour token, e.g. var(--area-3)) with `on`."
+          "description": "A data slot, accent or neutral; or `fill` (a CSS colour token, e.g. `var(--area-3)`) with `on`."
         },
         {
           "name": "fill",
           "type": "string",
           "required": false,
           "default": null,
-          "description": "The fill as a CSS colour (a token, e.g. var(--area-3)); overrides `color`."
+          "description": "The fill as a CSS colour (a token, e.g. `var(--area-3)`); overrides `color`."
         },
         {
           "name": "on",
@@ -492,7 +492,7 @@
       ],
       "status": "stable",
       "since": "v1.27.0",
-      "changed": "v1.27.0",
+      "changed": "v1.44.3",
       "import": "import { LookPicker } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -5038,7 +5038,7 @@
       ],
       "status": "stable",
       "since": "v1.37.0",
-      "changed": "v1.37.0",
+      "changed": "v1.44.3",
       "import": "import { AmountField } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -8480,7 +8480,7 @@
       ],
       "status": "stable",
       "since": "v1.37.0",
-      "changed": "v1.44.1",
+      "changed": "v1.44.3",
       "import": "import { DateField } from './foundation/DesignForm.js';",
       "source": "frontendregistry/sources/design/DesignForm.tsx",
       "props": [
@@ -8605,7 +8605,7 @@
       ],
       "status": "stable",
       "since": "v1.37.0",
-      "changed": "v1.44.1",
+      "changed": "v1.44.3",
       "import": "import { DatePicker } from './foundation/DesignForm.js';",
       "source": "frontendregistry/sources/design/DesignForm.tsx",
       "props": [

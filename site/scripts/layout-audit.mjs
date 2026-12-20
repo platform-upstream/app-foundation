@@ -311,6 +311,36 @@ const urlOf = (slug) => `${origin}${base}${slug ? `${slug}/` : ''}`;
 const findings = [];
 if (shots) mkdirSync(shots, { recursive: true });
 
+// Findings reviewed and kept on purpose (report-only checks): each with the reason, so the report
+// lists what still needs a look. A finding is left out when its check matches and every given
+// field (selector, text, page) does.
+const INTENDED = [
+  // The pager's labels stand under their arrow (direction, then the page and its section)
+  { check: 'under-icon', selector: /docs-pager__(prev|next)/ },
+  { check: 'orphan', selector: /docs-pager__(prev|next)/ },
+  // Measurement pills and labels of the foundation charts (ratios, redline keys, curves): read-outs, not controls
+  { check: 'ds-text-inset', selector: /docs-vratio|docs-ratio|docs-vred__key|docs-vease/ },
+  // Inline code is a text style (6 px, 4 px in the spacing scale's narrow column), not a pill
+  { check: 'ds-text-inset', selector: /(^|> )code$/ },
+  // The contrast matrix scrolls sideways under its sticky first column (headers meet that column's edge)
+  { check: 'ds-text-inset', page: /^\/foundations\/colour$/, selector: /(^|> )(th|div\.docs-table-wrap)$/ },
+  // The icon tiles' names break into camelCase pieces (arrow|Up), a piece per line where narrow
+  { check: 'ds-text-inset', page: /^\/foundations\/icons$/, selector: /(^|> )button$/ },
+  { check: 'ds-glued-text', text: /^[a-z]+\|[A-Z][A-Za-z]*$/ },
+  // The shell's do/don't: seven tabs that cut and crowd their labels on purpose
+  { check: 'ds-glued-text', page: /^\/components\/shell$/, text: /^Eingang\|Mappen$/ },
+  // The examples' width switch: the track's own tone and the icons part the options (no hairlines)
+  { check: 'ds-segment-parts', text: /^Width of / },
+  // A choice card's picture (an emoji) stands above its word; a count badge is a circle round one digit
+  { check: 'pill-inset', selector: /button\.ds-choice$/ },
+  { check: 'pill-inset', selector: /ds-badge|nav-badge/, text: /^\d$/ },
+  // The icon sizes stand in groups (a wider gap between two sizes)
+  { check: 'uneven-gap', page: /^\/foundations\/icons$/, selector: /docs-vtiles__sizes/ },
+  // The pages sheet's section chips scroll sideways in the sheet: a chip row
+  { check: 'ds-overlay-scroll', selector: /docs-menu-sections/ },
+];
+const intended = (f) => INTENDED.some((i) => i.check === f.check && (!i.selector || i.selector.test(f.selector ?? '')) && (!i.text || i.text.test(f.text ?? '')) && (!i.page || i.page.test(f.page ?? '')));
+
 // The views' base findings, so an open state reports only what it adds
 const baseKeys = new Set();
 const keyOf = (w, f) => `${w.engine}|${w.width}|${w.theme}|${w.brand}|${f.check}|${f.selector ?? ''}|${f.text ?? ''}`;
@@ -320,6 +350,7 @@ async function look(page, where, touch) {
   const options = touch ? audit : { ...audit, minTarget: 24, minInputFont: 0 };
   const found = [...await auditPage(page, options), ...await page.evaluate(siteRules, { skip: SKIP, truncates: TRUNCATES })];
   for (const f of found) {
+    if (intended({ ...where, ...f })) continue;
     const key = keyOf(where, f);
     if (!where.state) baseKeys.add(key);
     // A menu or sheet floats over the page by design

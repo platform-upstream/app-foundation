@@ -1118,7 +1118,8 @@ li[data-kind='cmd'] .docs-editor__prompt { color: var(--ds-color-text-accent); }
 .docs-section__title .docs-chip { --ds-ichip-size: 44px; border-radius: 12px; }
 .docs-section__tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-space-12); margin-block-start: var(--ds-space-20); }
 @media (min-width: 900px) { .docs-section__tools { grid-template-columns: minmax(240px, 320px) minmax(0, 1fr); align-items: center; } }
-.docs-section__jump { display: flex; gap: var(--ds-space-6); overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--ds-page-margin)); padding-inline: var(--ds-page-margin); }
+/* (4 px above and below inside the scroller: the chips' hit areas reach that far, so the row never scrolls up and down too) */
+.docs-section__jump { display: flex; gap: var(--ds-space-6); overflow-x: auto; scrollbar-width: none; margin: calc(-1 * var(--ds-space-4)) calc(-1 * var(--ds-page-margin)); padding: var(--ds-space-4) var(--ds-page-margin); }
 @media (min-width: 900px) { .docs-section__jump { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; } }
 .docs-jump { flex: none; display: inline-flex; align-items: center; gap: var(--ds-space-6); min-block-size: 36px; padding: 0 var(--ds-space-12); border-radius: var(--ds-radius-full); background: var(--ds-color-bg-surface); box-shadow: inset 0 0 0 var(--ds-border-hair) var(--ds-color-line); color: var(--ds-color-text); font-size: var(--ds-type-14); font-weight: var(--ds-weight-medium); text-decoration: none; white-space: nowrap; }
 @media (pointer: coarse) { .docs-jump { min-block-size: 44px; } }
@@ -1687,11 +1688,14 @@ html.docs-frame-doc[data-phone] .ds-dock[data-style='docked'] { padding-block-en
 /* ---- review round 4: pages */
 /* Date picker hero: the field and the calendar its button opens, shown open in place at a field's width */
 .docs-example[data-layout='calendar'] .docs-preview__inner { display: grid; gap: var(--ds-space-12); justify-items: start; }
-.docs-example[data-layout='calendar'] .docs-preview__inner > :is(.ds-field, .ds-calpop) { inline-size: min(100%, var(--ds-size-320)); }
+.docs-example[data-layout='calendar'] .docs-preview__inner > .ds-field { inline-size: min(100%, var(--ds-size-320)); }
+/* (the popover as the module draws it: 320, wider with 44 px days under a finger) */
+.docs-example[data-layout='calendar'] .docs-preview__inner > .ds-calpop { inline-size: min(100%, max(var(--ds-size-320), calc(7 * var(--ds-cal-cell) + 2 * var(--ds-space-12)))); }
 /* App shell hero: one phone screen (top bar, page, tab bar) in a frame of its own */
 .docs-example[data-layout='app'] .docs-preview__inner > div { max-inline-size: 390px; margin-inline: auto; overflow: clip; border-radius: var(--ds-radius-surface); background: var(--ds-color-bg-page); box-shadow: 0 0 0 var(--ds-border-hair) var(--ds-color-line-box), var(--ds-shadow-md); }
-/* Under 360 the calendar reaches into the stage's inset: its days line up with the field, seven 40 px days fit */
-@media (max-width: 359px) { .docs-example[data-layout='calendar'] .docs-preview__inner > .ds-calpop { inline-size: calc(100% + 2 * var(--ds-space-12)); margin-inline: calc(-1 * var(--ds-space-12)); } }
+/* Under 360 the calendar is the phone sheet's, as wide as the screen: seven 44 px days fit (the grid
+   reaches into the panel's inset) */
+@media (max-width: 359px) { .docs-example[data-layout='calendar'] .docs-preview__inner > .ds-calpop { inline-size: calc(100% + 2 * var(--ds-page-margin)); margin-inline: calc(-1 * var(--ds-page-margin)); --ds-cal-cell: var(--ds-target); } .docs-example[data-layout='calendar'] .ds-calpop .ds-calendar { --ds-cal-cell: var(--ds-target); } .docs-example[data-layout='calendar'] .ds-calpop .ds-calendar__cell { font-size: var(--ds-type-17); } }
 /* The hero's cap only when it hides much (over 120 px): up to 460 px a stage shows whole; past that
    it stops at 340 and fades. Decided in CSS before the first paint (nothing moves on hydration): the
    cap's own scroll timeline is active only while the stage overflows 460 */
@@ -1981,8 +1985,6 @@ html.docs-frame-doc[data-phone] .ds-dock[data-style='docked'] { padding-block-en
 .docs-search-sheet .docs-search { display: flex; flex-direction: column; flex: 1 1 auto; min-block-size: 0; }
 .docs-search-sheet .docs-search > :first-child { flex: none; }
 .docs-search-sheet .docs-results { flex: 0 1 auto; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; padding-block-end: max(var(--ds-space-32), var(--ds-box-reach)); scroll-padding-block: var(--ds-space-32) var(--ds-space-16); }
-.docs-search-sheet .ds-sheet__body:last-child .docs-results { padding-block-end: calc(max(var(--ds-space-32), var(--ds-box-reach)) + max(var(--ds-space-0), env(safe-area-inset-bottom, 0px) - var(--ds-sheet-gap))); }
-html.keyboard-open .docs-search-sheet .ds-sheet__body:last-child .docs-results { padding-block-end: max(var(--ds-space-32), var(--ds-box-reach)); }
 /* Results scrolled under the field: a hairline marks the edge */
 .docs-search-sheet .docs-results[data-scrolled] { box-shadow: inset 0 var(--ds-border-hair) 0 var(--ds-color-line); }
 /* On this page (right column, from 1240 px) on a touch screen (iPad Pro landscape): 44 px rows */
@@ -2030,8 +2032,10 @@ html.keyboard-open .docs-search-sheet .ds-sheet__body:last-child .docs-results {
 .docs-editor__chunk { white-space: nowrap; }
 /* A whole app screen (top bar to tab bar) gets a phone card's taller stage, so it fits whole at a readable size */
 @media (max-width: 599px) { .docs-cards[data-kind='components'] .docs-card__stage:has(.ds-tabbar) { aspect-ratio: 16 / 11; } }
+/* The Form card's preview is a form with its errors and its Speichern: on a phone a taller stage shows it readable, the button in view */
+@media (max-width: 599px) { .docs-cards[data-kind='components'] .docs-card__stage:has(> .docs-thumb .ds-form) { aspect-ratio: 16 / 11; } }
 /* Where the chips would need a third row (900 to 939 px beside the sidebar), they stay one row that scrolls sideways, as on a tablet */
-@media (min-width: 900px) and (max-width: 939.98px) { .docs-section__jump { flex-wrap: nowrap; overflow-x: auto; } }
+@media (min-width: 900px) and (max-width: 939.98px) { .docs-section__jump { flex-wrap: nowrap; overflow-x: auto; margin-block: calc(-1 * var(--ds-space-4)); padding-block: var(--ds-space-4); } }
 /* ---- review round 8: content pages */
 /* Brand hue charts: as wide as their card (the chart draws one unit per pixel, so labels stay 14 px) */
 .docs-vplanes .docs-vplane > svg.docs-vchart { max-inline-size: none; }
@@ -2049,11 +2053,12 @@ html.keyboard-open .docs-search-sheet .ds-sheet__body:last-child .docs-results {
 .docs-menu-sheet .ds-sheet__body > :is(.docs-menu-search, .docs-menu-sections) { flex: none; }
 .docs-menu-scroll { flex: 1 1 auto; min-block-size: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; margin-inline: calc(-1 * max(var(--ds-space-16), var(--ds-box-reach-side))); padding: var(--ds-space-4) max(var(--ds-space-16), var(--ds-box-reach-side)) max(var(--ds-space-16), var(--ds-box-reach)); scroll-padding-block: var(--ds-space-8); }
 .docs-menu-scroll[data-scrolled] { box-shadow: inset 0 var(--ds-border-hair) 0 var(--ds-color-line); }
-/* The search as a dialog (from 744 px, no key hints under it; the toasts' region may follow the body): the results end above the dialog's
-   rounded edge, so a row cut by the scroll never sits on the edge; the cut row fades out */
+/* The search as a dialog (from 744 px; the toasts' region may follow the body): the results end above the dialog's
+   rounded edge (no key hints) or above the key hints (a mouse), so a row cut by the scroll never sits on
+   the edge or under the hints' line; the cut row fades out */
 @media (min-width: 744px) {
   .docs-search-sheet .ds-sheet__body:not(:has(~ .ds-sheet__foot)) { padding-block-end: var(--ds-space-12); }
-  .docs-search-sheet .ds-sheet__body:not(:has(~ .ds-sheet__foot)) .docs-results { padding-block-end: var(--ds-space-16); -webkit-mask-image: linear-gradient(#000 calc(100% - var(--ds-space-16)), transparent); mask-image: linear-gradient(#000 calc(100% - var(--ds-space-16)), transparent); }
+  .docs-search-sheet .docs-results { padding-block-end: var(--ds-space-16); -webkit-mask-image: linear-gradient(#000 calc(100% - var(--ds-space-16)), transparent); mask-image: linear-gradient(#000 calc(100% - var(--ds-space-16)), transparent); }
 }
 
 /* ---- review round 9: content pages */
@@ -2109,3 +2114,38 @@ html.keyboard-open .docs-search-sheet .ds-sheet__body:last-child .docs-results {
   .docs-tile__art > .docs-tile__term { inline-size: calc(100% - 32px); }
 }
 
+/* ---- backlog after round 9 */
+/* Content overview: each page's right and wrong ways at a glance, one card per page (side by side from 900) */
+.docs-glance { margin-block-start: var(--ds-space-32); }
+.docs-glance__cols { display: grid; gap: var(--ds-space-16); align-items: start; }
+@media (min-width: 900px) { .docs-glance__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.docs-glance__card { overflow: hidden; border-radius: var(--ds-radius-surface); background: var(--ds-color-bg-surface); box-shadow: var(--ds-shadow-box); }
+.docs-glance__card h3 { margin: 0; font-size: var(--ds-type-17); line-height: var(--ds-leading-17); font-weight: var(--ds-weight-semibold); }
+.docs-glance__card h3 a { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-space-8); min-block-size: 48px; padding-inline: var(--ds-space-16); color: var(--ds-color-text); text-decoration: none; }
+.docs-glance__card h3 .ds-i { inline-size: 16px; block-size: 16px; color: var(--ds-color-text-muted); }
+@media (hover: hover) { .docs-glance__card h3 a:hover { background: var(--ds-color-bg-hover); } }
+.docs-glance__card ul { margin: 0; padding: 0; list-style: none; }
+.docs-glance__card li { display: grid; gap: var(--ds-space-4); padding: var(--ds-space-12) var(--ds-space-16); box-shadow: inset 0 var(--ds-border-hair) 0 var(--ds-color-line); }
+.docs-glance__what { color: var(--ds-color-text-muted); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); font-weight: var(--ds-weight-medium); }
+.docs-glance__what::first-letter { text-transform: uppercase; }
+:is(.docs-glance__good, .docs-glance__bad) { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: var(--ds-space-8); align-items: baseline; }
+:is(.docs-glance__good, .docs-glance__bad) > .ds-i { inline-size: 16px; block-size: 16px; align-self: start; margin-block-start: 3px; }
+.docs-glance__good { font-size: var(--ds-type-16); line-height: 1.4; }
+.docs-glance__good > .ds-i { color: var(--ds-color-text-positive); }
+.docs-glance__bad { color: var(--ds-color-text-muted); font-size: var(--ds-type-15); line-height: 1.4; }
+.docs-glance__bad > .ds-i { color: var(--ds-color-text-negative); }
+.docs-glance__bad > span:last-child { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--ds-color-text-negative) 60%, transparent); }
+.docs-glance code { font-size: 0.9em; }
+/* Home hero, 1100 to 1279 px: the phone a little smaller, the stage and the brand band closer, so the
+   band ("Try a brand") is on a 900 px high first screen with the amount card and the pause button */
+@media (min-width: 1100px) and (max-width: 1279.98px) {
+  .docs-hero__stage { --pw: 224px; --pt: 24px; }
+  .docs-home > .docs-brandband { margin-block-start: var(--ds-space-32); }
+}
+/* A device the switch morphs in loads its page after the morph (DeviceFrame `hold`): its screen stays
+   the page colour until then and the page fades in once it is there */
+.docs-dev__screen iframe { transition: opacity var(--ds-duration-fast) var(--ds-ease-standard); }
+.docs-dev__screen iframe[data-wait] { opacity: 0; }
+/* Anatomy on a 320 phone: the markers' columns 24 px, so a list's rows keep their titles whole ("Strom Dezember" on two lines, not cut by the clamp) */
+@media (max-width: 359px) { .docs-anatomy__stage .docs-preview__inner { padding-inline: 24px; } }
+.docs-table td a { padding-block: var(--ds-space-4); } /* a link alone in a cell: a 24 px target (WCAG 2.5.8) without a taller row */

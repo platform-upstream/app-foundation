@@ -187,13 +187,22 @@ function fit(thumb: HTMLElement) {
   }
   const wide = m.cut || over(m, s);
   const tall = isTall();
-  const dx = wide ? INSET - m.l * s : W / 2 - (m.l + m.cw / 2) * s;
+  let dx = wide ? INSET - m.l * s : W / 2 - (m.l + m.cw / 2) * s;
+  // A re-fit at the same stage and scale (a brand switch, a late font) keeps the content's left edge
+  // where it was while the content still ends inside the stage: a face a little wider grows it to
+  // the right instead of moving it sideways by half the difference
+  const prevDx = Number(thumb.dataset.fitDx);
+  if (same && !wide && !was.includes('wide') && s === prev && Number.isFinite(prevDx) && thumb.dataset.fitDx) {
+    const l = prevDx + m.l * s, r = l + m.cw * s;
+    if (l >= INSET / 2 && r <= W - INSET / 2) dx = prevDx;
+  }
   const dy = tall ? INSET - m.top * s : H / 2 - (m.top + m.ch / 2) * s;
   // Placed from the stage's top-left corner (the CSS centring is undone by origin 0 0)
   thumb.dataset.fit = [tall ? 'tall' : '', wide ? 'wide' : ''].join(' ').trim();
   thumb.dataset.fitScale = String(s);
   thumb.dataset.fitStage = key;
   thumb.dataset.fitH = String(m.ch);
+  thumb.dataset.fitDx = String(dx);
   void thumb.offsetWidth;
   thumb.style.transition = '';
   thumb.style.transformOrigin = '0 0';

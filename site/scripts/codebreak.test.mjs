@@ -134,7 +134,7 @@ test('a file name stays whole in its last path segment, a host keeps its port', 
   assert.deepEqual(codeParts('examples/design-lab/e2e/controls.spec.ts'), ['examples/', 'design-lab/', 'e2e/', 'controls.spec.ts']);
   assert.deepEqual(codeParts('examples/design-lab/e2e/v127-fix.spec.ts'), ['examples/', 'design-lab/', 'e2e/', 'v127-fix.spec.ts']);
   assert.deepEqual(codeParts('frontendregistry/sources/design/types.d.ts,'), ['frontendregistry/', 'sources/', 'design/', 'types.d.ts,']);
-  assert.deepEqual(codeParts('http://<name>.<namespace>.svc.cluster.local:<port>'), ['http://', '<name>.<namespace>.svc.', 'cluster.local:<port>']);
+  assert.deepEqual(codeParts('http://<name>.<namespace>.svc.cluster.local:<port>'), ['http://', '<name>.<namespace>.svc', '.cluster.local:<port>']);
   // a host of up to 28 characters before a path stays whole
   assert.deepEqual(codeParts('https://platform-upstream.github.io/app-foundation'), ['https://', 'platform-upstream.github.io/', 'app-foundation']);
 });
@@ -172,7 +172,7 @@ test('a long selector wraps before :is( or :has( and before an attribute, not af
   assert.deepEqual(codeParts(".ds-field__select)[aria-invalid='true']"), ['.ds-field__select)', '[aria-invalid=', "'true']"]);
 });
 
-test('in a code block a host over 20 characters may wrap after a dot (its line is narrower)', () => {
-  assert.deepEqual(codeParts('https://platform-upstream.github.io/app-foundation', true), ['https://', 'platform-upstream.', 'github.io/', 'app-foundation']);
+test('in a code block a host over 20 characters may wrap before a dot (its line is narrower)', () => {
+  assert.deepEqual(codeParts('https://platform-upstream.github.io/app-foundation', true), ['https://', 'platform-upstream', '.github.io/', 'app-foundation']);
   assert.deepEqual(codeParts('https://example.org/app-foundation', true), ['https://', 'example.org/', 'app-foundation']);
 });

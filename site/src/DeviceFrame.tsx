@@ -31,8 +31,11 @@ const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayout
 
 /** `message`: posted to the frame on load and on every change (the brand builder's live brand).
  *  `shell`: the example inside an app page (title and tab bar on the iPhone, sidebar on the wide devices).
- *  `onPan`: told whether the device is wider than its stage (panned sideways). */
-export function DeviceFrame({ example, device, title, message, size = 'fit', shell, onPan }: { example: string; device: Device; title: string; message?: unknown; size?: 'fit' | 'readable'; shell?: boolean; onPan?: (pans: boolean) => void }) {
+ *  `onPan`: told whether the device is wider than its stage (panned sideways).
+ *  `hold`: the frame's document is not loaded yet (the example switch holds it while the device
+ *  morphs in: loading a page during the morph costs a slow phone its frames); it loads once hold ends
+ *  and fades in when it is there. */
+export function DeviceFrame({ example, device, title, message, size = 'fit', shell, onPan, hold }: { example: string; device: Device; title: string; message?: unknown; size?: 'fit' | 'readable'; shell?: boolean; onPan?: (pans: boolean) => void; hold?: boolean }) {
   const spec: Spec = DEVICES[device];
   const [bw, bh] = spec.body;
   const box = useRef<HTMLDivElement>(null);
@@ -75,6 +78,11 @@ export function DeviceFrame({ example, device, title, message, size = 'fit', she
     if (stage) ro.observe(stage);
     return () => { ro.disconnect(); if (pans.current) onPanRef.current?.(false); pans.current = null; };
   }, [bw, bh, size]);
+  // Once released, a held frame loads for good (a later hold does not unload it)
+  const [released, setReleased] = useState(!hold);
+  const held = useRef(!!hold);
+  useEffect(() => { if (!hold) setReleased(true); }, [hold]);
+  const [loaded, setLoaded] = useState(false);
   const { scale, crop } = fit;
   const style = { '--dw': bw, '--dh': bh, '--crop': `${crop}px` } as CSSProperties;
   // On the iPhone the frame keeps room for the home indicator under the tab bar (its safe area)
@@ -97,8 +105,8 @@ export function DeviceFrame({ example, device, title, message, size = 'fit', she
             )}
             {device === 'phone' && <span className="docs-dev__island" aria-hidden="true" />}
             {device === 'phone' && <span className="docs-dev__home" aria-hidden="true" />}
-            <iframe ref={frame} onLoad={() => { post(); setTimeout(post, 300); }} src={src} title={`${title} (${spec.label}, ${spec.width} px wide)`} loading="lazy"
-              width={spec.width} height={spec.height - crop} />
+            <iframe ref={frame} onLoad={() => { if (!released) return; setLoaded(true); post(); setTimeout(post, 300); }} src={released ? src : undefined} title={`${title} (${spec.label}, ${spec.width} px wide)`} loading="lazy"
+              width={spec.width} height={spec.height - crop} data-wait={!released || (held.current && !loaded) ? '' : undefined} />
           </div>
           {device !== 'phone' && <span className="docs-dev__cam" aria-hidden="true" />}
         </div>

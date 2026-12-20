@@ -48,11 +48,12 @@ const isHash = (h: string) => /\d/.test(h) && /[A-Z]/.test(h) && /[a-z]/.test(h)
 // segment that is a file name: the dot before it never breaks
 const FILE_END = /^[A-Za-z_]\w{0,4}(?:['"\x60;,):]*$|[\/:])|^[A-Za-z_][\w-]*(?:\.\w{1,4})+(?:['"\x60;,):]|$)/;
 // A rule id (`search-filter.no-blank-while-searching`): wraps after a hyphen of its name, never at its dot
-/** In a code block, a URL's host longer than this may wrap after its dots. */
+/** In a code block, a URL's host longer than this may wrap before its dots. */
 const HOST = 20;
 const RULE_ID = /^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*[^\w-]*$/;
 
-/** A segment over LONG characters split at its dots. A host (in a URL) wraps after a dot (in a code
+/** A segment over LONG characters split at its dots. A host (in a URL) wraps before a dot, the dot
+ *  leading the next line as a continuation (the URL rule of the Chicago Manual of Style; in a code
  *  block one over HOST already: a block's line after its indent is narrower than inline code's); a name
  *  chain (`identity.Options.ServiceTokens`, `dialog.ds-sheet[…]`) before one, the first member
  *  staying with its object when there are more; a rule id after the hyphens of its name. */
@@ -65,7 +66,7 @@ function dotParts(seg: string, url: boolean, block: boolean): string[] {
   const at: number[] = [];
   for (let i = 1; i < seg.length - 1; i++) {
     if (seg[i] !== '.' || !(url ? /\w/ : /[\w\])>]/).test(seg[i - 1]!) || !/[A-Za-z_]/.test(seg[i + 1]!) || FILE_END.test(seg.slice(i + 1))) continue;
-    at.push(url ? i + 1 : i);
+    at.push(i);
   }
   if (!url && at.length > 1) at.shift();
   const out: string[] = [];

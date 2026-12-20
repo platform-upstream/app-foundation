@@ -168,7 +168,8 @@ export function designRules(ignore?: string): PlatformRule[] {
         for (let n = walker.nextNode(); n; n = walker.nextNode()) {
           if (!n.textContent?.trim()) continue;
           const owner = n.parentElement;
-          if (!owner || owner.closest(insetSkip)) continue;
+          // Read-out-only text (a field's sr-only sign word) draws nothing near the side
+          if (!owner || owner.closest(insetSkip) || owner.closest('[aria-hidden="true"], .ds-sr') || owner.closest(ignore)) continue;
           // The nearest visible box owns this text; deeper boxes are checked on their own.
           let box: HTMLElement | null = owner;
           while (box && box !== el && !visibleBox(getComputedStyle(box))) box = box.parentElement;
@@ -423,10 +424,20 @@ export function designRules(ignore?: string): PlatformRule[] {
       return out;
     }),
     rule('ds-field-overflow', ({ name, ignore }) => {
-      // A form field stays inside its box (iOS date inputs ignore width and grow past it)
+      // A form field stays inside its box (iOS date inputs ignore width and grow past it). A field
+      // in a visually hidden box (React Aria's hidden date input for autofill: a 1 px clipped
+      // wrapper) draws nothing and does not count
       const out: Finding[] = [];
+      const clippedAway = (el: Element) => {
+        for (let n: Element | null = el.parentElement; n && n !== document.body; n = n.parentElement) {
+          const s = getComputedStyle(n);
+          const r = n.getBoundingClientRect();
+          if (r.width <= 1 && r.height <= 1 && (s.overflow !== 'visible' || s.clipPath !== 'none' || s.clip !== 'auto')) return true;
+        }
+        return false;
+      };
       for (const field of document.querySelectorAll<HTMLElement>('input:not([type="hidden"], [type="checkbox"], [type="radio"]), select, textarea')) {
-        if (field.closest(ignore) || !field.checkVisibility({ visibilityProperty: true })) continue;
+        if (field.closest(ignore) || !field.checkVisibility({ visibilityProperty: true }) || clippedAway(field)) continue;
         const box = field.parentElement?.closest<HTMLElement>('.ds-field, .ds-sheet__body, .ds-group, form, .ds-content');
         if (!box) continue;
         const f = field.getBoundingClientRect();

@@ -92,7 +92,8 @@ function measure(canvas: HTMLElement, specs: Spec[]): Drawn[] {
 const labelOf = (d: Drawn) => (d.kind === 'font' ? fmt(d.value) : d.text ?? (d.kind === 'box' ? `${Math.round(d.w)}×${Math.round(d.h)}` : fmt(d.value)));
 
 /** Moves each pill off the words and icons it would cover (and off the pills before it): along its
- *  band, the nearest free place within 64 px (96 for a font size); where there is none it stays put. */
+ *  band, the nearest free place within 64 px (96 for a font size), a low band's pill also a little up
+ *  or down off a line; where there is none it stays put. */
 function place(canvas: HTMLElement, out: Drawn[]): Drawn[] {
   const base = canvas.getBoundingClientRect();
   const stage = canvas.querySelector('.docs-vred__stage');
@@ -143,9 +144,12 @@ function place(canvas: HTMLElement, out: Drawn[]): Drawn[] {
     // (off a line only nearby: a font size may go round its row's box, a measure stays at its band)
     const far = d.kind === 'font' ? 96 : 64;
     search: for (const [clear, reach] of [[(a: Box) => !hits(a) && !over(a, lines, 5), d.kind === 'font' ? far : 24], [(a: Box) => !hits(a), far]] as const) {
+      // A vertical measure lower than its pill (a row's 10 px inset under a separator) may also slide
+      // up or down within its band's reach, so the pill can sit off the line it starts at
+      const slide = !vertical && d.kind === 'dist' && d.h < h ? [0, 4, -4, 8, -8, 12, -12].filter((o) => Math.abs(o) <= d.h / 2 + h / 2 - 3) : [0];
       for (let k = 0; k <= reach; k += 4) {
         const tries = k ? [k, -k] : [0];
-        const free = tries.map((o) => (vertical ? { px: d.px, py: d.py + o } : { px: d.px + o, py: d.py })).find((c) => clear(box(c.px, c.py)));
+        const free = tries.flatMap((o) => (vertical ? [{ px: d.px, py: d.py + o }] : slide.map((y) => ({ px: d.px + o, py: d.py + y })))).find((c) => clear(box(c.px, c.py)));
         if (free) { best = free; break search; }
       }
     }

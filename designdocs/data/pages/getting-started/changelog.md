@@ -11,6 +11,19 @@ page lists the releases that changed it under "Changes".
 Releases follow SemVer: a minor release adds and fixes without breaking, a major one breaks and
 says how to move. Apps pin a release in `go.mod` and sync with `go tool frontend-registry sync`.
 
+## v1.44.3
+
+### Calendar days and date segments a target wide, read-only field values centred
+
+- Nothing to do; run `go tool frontend-registry sync` after the pin bump.
+- `<output class="ds-input">` (and a `div`/`span` with `.ds-input`) centres its value vertically like an input (`display: flex; align-items: center`); place it in the line with `justify-content` (an amount: `flex-end`). An inline `display`/`align-items` set for that can go.
+- `DateField`/`DatePicker` segments take a tap at least a target wide (44 px on a phone, 36 with a mouse), centred on the digits; the digits keep their width, neighbours share the overlap.
+- Calendar: the popover's days are 44 x 44 under a finger (40 with a mouse) and the popover widens to seven of them (332 px). Where a panel is narrower than seven days (a sheet on a 320 phone) the grid reaches into the panel's inset, centred.
+- `LookPicker`: the gap between steps now lies inside the steps (half on either side, the row of steps reaching half a gap past the row's text), so a step's word has the gap's room ("Sehr rund" stays on one line in five steps on a 390 phone). The swatches keep their place.
+- `AmountField` large: the currency button spans the field's height (was 22 px with a mouse).
+- Apps from the scaffold: copy the lockfile step and installTools. `scripts/foundation-sync.sh` now refreshes `pnpm-lock.yaml` (`pnpm install --lockfile-only --ignore-scripts` in the nearest directory that holds it) when the sync changed `package.json`, and `renovate.json`'s postUpgradeTask installs `golang`, `node` and `pnpm`. Without them a Renovate app-foundation PR stays red at `pnpm install --frozen-lockfile` whenever the registry moves an npm pin. Take both files from a newly scaffolded app (or platform-upstream/console).
+- design-audit: `ds-field-overflow` skips fields inside a visually hidden box (React Aria's hidden date input); `ds-text-inset` skips text that is only read out (`.ds-sr`, `aria-hidden`).
+
 ## v1.44.2
 
 ### Short segment options on a tablet, number field ranges, quiet toast region, initials shade, segment audit

@@ -3,7 +3,10 @@
 # writes it to designdocs/data/synonyms.json). A query word (or phrase) found in `words` also
 # searches for each of `means`, the first one weighing most: component names, page titles or
 # words of token names. Keep `means` to names that exist (a test checks).
-- words: [checkbox, check box, checkboxes, häkchen, ankreuzen, abhaken, tick, todo]
+- words: [checkbox, check box, checkboxes, kontrollkästchen, ankreuzen]
+  means: [CheckboxField, CheckboxGroupField, SwitchButton]
+# A tick in a list (a to-do done) is also a row's own check
+- words: [häkchen, abhaken, tick, todo]
   means: [CheckboxField, Row, Group, SwitchButton]
 - words: [radio, radio button, radio buttons, radiobutton, option, optionen, auswahl, einfachauswahl]
   means: [RadioGroupField, Group, Segment, ChoiceCards, Select]

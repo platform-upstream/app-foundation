@@ -968,6 +968,9 @@
   :is(.ds-field textarea, textarea.ds-input):not([hidden]) { min-height: var(--ds-field-area); padding: var(--ds-space-12); line-height: var(--ds-leading-16); resize: vertical; font-variant-numeric: normal; }
   :is(.ds-field :is(input, textarea, select, .ds-field__select), .ds-input):focus-visible { border-color: var(--ds-color-focus); outline: none; box-shadow: 0 0 0 var(--ds-border-1) var(--ds-color-focus); }
   :is(.ds-field, .ds-select-bare) :is(input, textarea, select, .ds-field__select)[aria-invalid='true'], .ds-input[aria-invalid='true'] { border-color: var(--ds-color-negative); box-shadow: 0 0 0 var(--ds-border-1) var(--ds-color-negative); }
+  /* A read-only value in the field's frame (`<output class="ds-input">`, a computed total): its
+     text centred in the field's height like an input's; `justify-content` places it in the line */
+  .ds-input:is(output, div, span) { display: flex; align-items: center; }
   /* Number with unit: the unit sits inside the field's end */
   .ds-field__unit { position: absolute; right: var(--ds-space-12); color: var(--ds-color-text-muted); pointer-events: none; }
   .ds-field__control:has(.ds-field__unit) input { padding-right: var(--ds-space-48); text-align: right; }
@@ -1921,7 +1924,11 @@
   .ds-lookpick__opt:focus-visible { outline: 0; }
   .ds-lookpick__opt:focus-visible > .ds-lookswatch { box-shadow: 0 0 0 var(--ds-look-ring-gap) var(--ds-group-bg), 0 0 0 calc(var(--ds-look-ring-gap) + var(--ds-border-2)) var(--ds-color-focus); }
   .ds-lookpick__opt:active > .ds-lookswatch { scale: var(--ds-press-scale); }
-  .ds-lookpick__label { max-width: 100%; font-size: var(--ds-type-14); line-height: var(--ds-leading-14); text-align: center; overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; }
+  /* The gap between steps lives inside them (half on either side, the track reaching half a gap past the row's text), so a step's word has the gap's room
+     ("Sehr rund" stays one line in five steps on a 390 phone) while the swatches keep their place; a longer word wraps */
+  .ds-lookpick__opts { column-gap: 0; margin-inline: calc(var(--ds-look-gap) / -2); inline-size: min(calc(100% + var(--ds-look-gap)), calc(var(--ds-lookpick-n, 5) * (var(--ds-look-tile-max) + var(--ds-look-gap)))); }
+  .ds-lookpick__opt { padding-inline: calc(var(--ds-look-gap) / 2); }
+  .ds-lookpick__label { max-width: calc(100% + var(--ds-look-gap)); margin-inline: calc(var(--ds-look-gap) / -2); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); text-align: center; overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; }
   /* Five tiles need 44 each and room for the longest label: under 312 (a 320 phone) and with large
      text the steps stand in three columns (3 + 2), every tile keeps its target and its label */
   @container (inline-size < 312px) { .ds-lookpick__opts { grid-template-columns: repeat(min(var(--ds-lookpick-n, 5), 3), minmax(0, 1fr)); row-gap: var(--ds-space-16); } }
@@ -2094,7 +2101,8 @@
   .ds-field .ds-amountfield--large .ds-amountfield__control > input.ds-amountfield__input, .ds-amountfield--large .ds-amountfield__control > input.ds-amountfield__input { flex: 0 1 auto; field-sizing: content; min-width: var(--ds-size-72); max-width: 100%; padding-inline: var(--ds-space-4); text-align: center; font-family: var(--ds-font-display); font-size: var(--ds-type-34); font-weight: var(--ds-weight-bold); letter-spacing: var(--ds-tracking-tight); }
   .ds-amountfield--large .ds-amountfield__sign { position: absolute; inset-block: var(--ds-space-0); left: var(--ds-space-0); border-right: 0; font-size: var(--ds-type-28); }
   .ds-amountfield--large .ds-amountfield__unit { align-self: center; padding-inline: var(--ds-space-0); font-size: var(--ds-type-22); }
-  .ds-amountfield--large .ds-amountfield__unit:not(.ds-amountfield__unit--static) { position: absolute; inset-block: var(--ds-space-0); right: var(--ds-space-0); padding-inline: var(--ds-space-8) var(--ds-space-12); }
+  /* (stretch: an absolute box takes align-self too, centred it would shrink to its text, 22 px) */
+  .ds-amountfield--large .ds-amountfield__unit:not(.ds-amountfield__unit--static) { position: absolute; inset-block: var(--ds-space-0); right: var(--ds-space-0); align-self: stretch; padding-inline: var(--ds-space-8) var(--ds-space-12); }
   .ds-amountfield--large :is(.ds-field__help, .ds-field__error) { justify-content: center; text-align: center; }
 
   /* ---- DateField / DatePicker: segments in the field frame, the calendar button at the end */
@@ -2106,9 +2114,10 @@
   .ds-datefield--range .ds-datefield__input { flex: none; }
   .ds-datefield:not(.ds-datefield--range) .ds-datefield__input { flex: 1; }
   .ds-datefield__seg { padding: var(--ds-space-4) var(--ds-space-2); border-radius: var(--ds-radius-tag); outline: none; caret-color: transparent; text-align: end; }
-  /* A segment is a tap target too: its hit area spans the field's full height */
+  /* A segment is a tap target too: its hit area spans the field's full height and is at least a
+     target wide (44 on a phone, centred on the digits; neighbours share the overlap), the digits keep their width */
   .ds-datefield__seg:not([data-type='literal']) { position: relative; }
-  .ds-datefield__seg:not([data-type='literal'])::after { content: ''; position: absolute; inset: calc((100% - var(--ds-field-height)) / 2) var(--ds-space-0); }
+  .ds-datefield__seg:not([data-type='literal'])::after { content: ''; position: absolute; inset: calc((100% - var(--ds-field-height)) / 2) min(var(--ds-space-0), calc((100% - var(--ds-target)) / 2)); }
   .ds-datefield__seg[data-type='literal'] { padding-inline: var(--ds-space-0); color: var(--ds-color-text-muted); }
   .ds-datefield__seg[data-placeholder] { color: var(--ds-color-text-muted); }
   .ds-datefield__seg[data-focused] { background: var(--ds-color-accent); color: var(--ds-color-text-on-accent); }
@@ -2134,7 +2143,9 @@
   .ds-calendar__step .ds-i { width: var(--ds-icon); height: var(--ds-icon); stroke-width: var(--ds-stroke-bold); }
   .ds-calendar__step[data-pressed] { background: var(--ds-color-bg-pressed); }
   .ds-calendar__step[data-focus-visible] { outline: var(--ds-border-2) solid var(--ds-color-focus); }
-  .ds-calendar__grid { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  /* Seven days a target wide always: where the panel is narrower (a 320 phone's sheet) the grid reaches
+     into the panel's inset, centred */
+  .ds-calendar__grid { width: max(100%, 7 * var(--ds-cal-cell)); margin-inline: min(var(--ds-space-0), calc((100% - 7 * var(--ds-cal-cell)) / 2)); border-collapse: collapse; table-layout: fixed; }
   .ds-calendar__wd { padding-block: var(--ds-space-4) var(--ds-space-8); color: var(--ds-color-text-muted); font-size: var(--ds-type-14); font-weight: var(--ds-weight-semibold); text-align: center; }
   .ds-calendar__grid td { padding: var(--ds-space-0); text-align: center; }
   .ds-calendar__cell { display: grid; place-items: center; width: var(--ds-cal-cell); height: var(--ds-cal-cell); margin-inline: auto; border-radius: var(--ds-radius-round); outline: none; color: var(--ds-color-text); font-size: var(--ds-type-17); font-variant-numeric: tabular-nums; cursor: pointer; }
@@ -2159,8 +2170,9 @@
   .ds-calendar__chip:focus-visible { outline: var(--ds-border-2) solid var(--ds-color-focus); outline-offset: var(--ds-border-2); }
   /* The popover (from 744): opaque and raised, as the module's menus */
   .ds-calpop, .ds-combopop { z-index: var(--ds-z-overlay); border-radius: var(--ds-radius-max); background: var(--ds-color-bg-raised); color: var(--ds-color-text); box-shadow: var(--ds-shadow-md), 0 0 0 var(--ds-border-hair) var(--ds-color-line); font-family: var(--ds-font); outline: none; }
-  .ds-calpop { --ds-cal-cell: var(--ds-size-40); width: var(--ds-size-320); padding: var(--ds-space-12) var(--ds-space-12) var(--ds-space-16); }
-  .ds-calpop .ds-calendar, .ds-calpop .ds-calendar--loading { --ds-cal-cell: var(--ds-size-40); }
+  /* Days 40 with a mouse, a target (44) under a finger (an iPad): the popover widens to seven of them */
+  .ds-calpop { --ds-cal-cell: max(var(--ds-size-40), var(--ds-target)); width: max(var(--ds-size-320), calc(7 * var(--ds-cal-cell) + 2 * var(--ds-space-12))); padding: var(--ds-space-12) var(--ds-space-12) var(--ds-space-16); }
+  .ds-calpop .ds-calendar, .ds-calpop .ds-calendar--loading { --ds-cal-cell: max(var(--ds-size-40), var(--ds-target)); }
   .ds-calpop__dialog { outline: none; }
   .ds-calpop .ds-calendar__cell { font-size: var(--ds-type-15); }
   @media (prefers-reduced-motion: no-preference) {

@@ -7,7 +7,7 @@ export default function Example() {
   const total = 1240.5 + 84.6;
   return (
     <FieldShell id="ex-total" label="Total" help="Betrag und Rückerstattung zusammen">
-      <output id="ex-total" className="ds-input" aria-describedby="ex-total-help" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>{formatAmount(total)} CHF</output>
+      <output id="ex-total" className="ds-input" aria-describedby="ex-total-help" style={{ justifyContent: 'flex-end' }}>{formatAmount(total)} CHF</output>
     </FieldShell>
   );
 }

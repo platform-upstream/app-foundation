@@ -11,6 +11,7 @@ import { SectionChip } from './sections';
 import { useThumbFit } from './thumbfit';
 import { fold, synonymTable, units } from './searchRank';
 import { Shot, useBrandAfterMount } from './shot';
+import glance from './generated/glance.json';
 
 /** Templates with a captured phone screen (scripts/screens.mjs): the card shows the real screen. */
 const SCREEN_OF: Record<string, string> = {
@@ -168,6 +169,34 @@ export function SectionPage({ id }: { id: string }) {
           </section>
         );
       })}
+      {id === 'content' && !q && <Glance />}
     </div>
+  );
+}
+
+/** The content section's pages at a glance: each one's table of right and wrong ways, as pairs. */
+function Glance() {
+  const tables = glance as { slug: string; title: string; rows: { what: string | null; good: string; bad: string }[] }[];
+  if (!tables.length) return null;
+  return (
+    <section className="docs-section__group docs-glance" aria-labelledby="glance">
+      <h2 id="glance" className="docs-section__group-title"><Icon name="checkCircle" />Write this, not that</h2>
+      <div className="docs-glance__cols">
+        {tables.map((t) => (
+          <section key={t.slug} className="docs-glance__card" aria-labelledby={`glance-${groupId(t.title)}`}>
+            <h3 id={`glance-${groupId(t.title)}`}><Link to={`${t.slug}/`}>{t.title}<Icon name="chevR" /></Link></h3>
+            <ul>
+              {t.rows.map((r, i) => (
+                <li key={i}>
+                  {r.what && <span className="docs-glance__what" dangerouslySetInnerHTML={{ __html: r.what }} />}
+                  <span className="docs-glance__good"><Icon name="check" /><span dangerouslySetInnerHTML={{ __html: r.good }} /></span>
+                  <span className="docs-glance__bad"><Icon name="x" /><span className="docs-sr">Not: </span><span dangerouslySetInnerHTML={{ __html: r.bad }} /></span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </section>
   );
 }

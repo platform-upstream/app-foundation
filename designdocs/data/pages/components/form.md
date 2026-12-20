@@ -21,23 +21,19 @@ error goes as soon as it is fixed.
 ```tsx
 import { useState } from 'react';
 import { AmountField, Button, ButtonRow, Field, Form, type FormErrors } from './foundation/Design.js';
-import { CheckboxField } from './foundation/DesignForm.js';
 
 export default function Example() {
   const [amount, setAmount] = useState<number | null>(null);
   const [text, setText] = useState('');
-  const [done, setDone] = useState(false);
   const [saved, setSaved] = useState('');
   const errors: FormErrors = {
     ...(amount == null ? { betrag: 'Bitte einen Betrag eingeben.' } : {}),
     ...(!text.trim() ? { text: 'Bitte sagen, wofür die Buchung ist.' } : {}),
-    ...(!done ? { vollstaendig: 'Bitte bestätigen.' } : {}),
   };
   return (
     <Form aria-label="Neue Buchung" errors={errors} onSubmit={() => setSaved(`Gespeichert: ${text}`)}>
       <AmountField label="Betrag" name="betrag" currency="CHF" value={amount} onChange={setAmount} />
       <Field label="Buchungstext" name="text" value={text} onChange={(e) => setText(e.target.value)} />
-      <CheckboxField label="Beleg ist vollständig" name="vollstaendig" checked={done} onChange={setDone} />
       {saved && <p>{saved}</p>}
       <ButtonRow>
         <Button variant="primary" type="submit">Speichern</Button>
@@ -98,7 +94,7 @@ export default function Example() {
   const total = 1240.5 + 84.6;
   return (
     <FieldShell id="ex-total" label="Total" help="Betrag und Rückerstattung zusammen">
-      <output id="ex-total" className="ds-input" aria-describedby="ex-total-help" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>{formatAmount(total)} CHF</output>
+      <output id="ex-total" className="ds-input" aria-describedby="ex-total-help" style={{ justifyContent: 'flex-end' }}>{formatAmount(total)} CHF</output>
     </FieldShell>
   );
 }

@@ -171,9 +171,9 @@ export interface IconChipProps {
   /** Text instead of an icon (initials, a number); white on the fill. Drawn as generated content
    *  (`data-text`), like Avatar's initials: no text in the name of a link or button around it. */
   text?: string;
-  /** A data slot, accent or neutral; or `fill` (a CSS colour token, e.g. var(--area-3)) with `on`. */
+  /** A data slot, accent or neutral; or `fill` (a CSS colour token, e.g. `var(--area-3)`) with `on`. */
   color?: ChipColor;
-  /** The fill as a CSS colour (a token, e.g. var(--area-3)); overrides `color`. */
+  /** The fill as a CSS colour (a token, e.g. `var(--area-3)`); overrides `color`. */
   fill?: string;
   /** The icon or text colour on `fill` (a CSS colour); default: the text colour on accent. */
   on?: string;

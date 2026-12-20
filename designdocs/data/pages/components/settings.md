@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/settings/
 
-Status: Stable · since v1.23.0 · last changed v1.39.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.44.3 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { SettingsPage, SettingsGroup, SettingRow, LookPicker, LookSwatch } from './foundation/Design.js';
@@ -256,9 +256,9 @@ German search terms: Aussehen, Darstellung, Muster, Vorschau, Stil.
 
 ## Changes
 
+- v1.44.3: `LookPicker`: the gap between steps now lies inside the steps (half on either side, the row of steps reaching half a gap past the row's text), so a step's word has the gap's room ("Sehr rund" stays on one line in five steps on a 390 phone).
 - v1.39.0: `SettingRow` with a segment keeps every option in a narrow pane (the row's end is no longer capped at half the row).
 - v1.26.0: `SettingRow`: `hint` wraps (`subtitleWrap`) instead of an ellipsis, as in the profile menu.
-- v1.24.0: `SettingsPage` marks `.app-shell` with `data-ds-page="form"` (as `.ds-page--form`): the head and content of a settings or form page are centred at the form width on wide screens (2560 no longer starts left).
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

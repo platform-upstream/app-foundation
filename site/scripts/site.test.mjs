@@ -147,6 +147,8 @@ test('site search as shown: a component and its page are one hit, at the better 
     if (!(top?.kind === 'page' && top.label === want)) wrong.push(`${q}: ${top ? `${top.kind} ${top.label}` : 'nothing'}, want page ${want}`);
   }
   assert.deepEqual(wrong, []);
+  // "checkbox" is the control, not a list row with a tick: no List page among its first hits
+  assert.ok(!shown('checkbox').slice(0, 4).some((e) => e.label === 'List'), 'checkbox lists the List page');
   // Never both: no component next to its page of the same name
   const sheet = shown('sheet');
   assert.ok(!sheet.some((e) => e.kind === 'component' && e.label === 'Sheet'), 'component Sheet merged into its page');

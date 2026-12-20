@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/amount-field/
 
-Status: Stable · since v1.37.0 · last changed v1.37.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.37.0 · last changed v1.44.3 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { AmountField } from './foundation/Design.js';
@@ -136,6 +136,7 @@ German search terms: Betrag, Betrag eingeben, eingeben, Geldbetrag, Preis, Währ
 
 ## Changes
 
+- v1.44.3: `AmountField` large: the currency button spans the field's height (was 22 px with a mouse).
 - v1.37.0: `AmountField` shows a stored value with more fraction digits than `decimals` as it is and without an error until the person edits it (never rounded).
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md

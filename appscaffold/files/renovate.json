@@ -3,12 +3,12 @@
   "extends": ["local>platform-upstream/workflows"],
   "packageRules": [
     {
-      "description": "An app-foundation update also syncs the registry-owned frontend files (scripts/foundation-sync.sh); without it the Dockerfile's frontend-registry check fails and the PR stays red.",
+      "description": "An app-foundation update also syncs the registry-owned frontend files (scripts/foundation-sync.sh); without it the Dockerfile's frontend-registry check fails and the PR stays red. If the registry changes package.json, the script also refreshes pnpm-lock.yaml (node and pnpm installed here; pnpm switches itself to the packageManager version).",
       "matchPackageNames": ["github.com/platform-upstream/app-foundation"],
       "postUpgradeTasks": {
         "commands": ["scripts/foundation-sync.sh"],
         "executionMode": "branch",
-        "installTools": { "golang": {} }
+        "installTools": { "golang": {}, "node": {}, "pnpm": {} }
       }
     }
   ]

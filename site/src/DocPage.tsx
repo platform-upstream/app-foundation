@@ -347,7 +347,7 @@ export function Example({ data, Component, compact, cap }: { data: ExampleData; 
           return v === 'fit'
             // A page shown inside the docs page: its title is an h3 (one h1 per document)
             ? <div key="fit" className="docs-preview__inner" lang="de" data-layer="" {...gone}><HeadingLevel level={3}>{Component ? <Component /> : <p className="docs-muted">Example missing.</p>}</HeadingLevel></div>
-            : <div key={v} className="docs-dev-stage" data-layer="" {...gone} {...(live && pans ? { tabIndex: 0, role: 'region', 'aria-label': `${data.title} on the ${DEVICES[v].label}, scrolls sideways` } : {})}><DeviceFrame example={data.id} device={v} title={data.title} size="readable" shell={!/^(templates|shell)\//.test(data.id)} onPan={live ? setPans : undefined} /></div>;
+            : <div key={v} className="docs-dev-stage" data-layer="" {...gone} {...(live && pans ? { tabIndex: 0, role: 'region', 'aria-label': `${data.title} on the ${DEVICES[v].label}, scrolls sideways` } : {})}><DeviceFrame example={data.id} device={v} title={data.title} size="readable" shell={!/^(templates|shell)\//.test(data.id)} onPan={live ? setPans : undefined} hold={live && leaving !== null && leaving !== v} /></div>;
         })}
         {view !== 'fit' && pans && !leaving && <p className="docs-dev-hint"><Icon name="chevL" />Swipe to see the whole {DEVICES[view].label}<Icon name="chevR" /></p>}
       </div>
