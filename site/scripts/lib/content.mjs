@@ -112,7 +112,7 @@ export function loadExamples(contentDir) {
     const description = /^\/\/ description: (.+)$/m.exec(source)?.[1]?.trim() ?? '';
     // The code an app writes: header comments gone, imports as in an app (src/foundation)
     const code = source
-      .replace(/^\/\/ (title|description|layout|view): .*\n/gm, '')
+      .replace(/^\/\/ (title|description|layout|view|cap): .*\n/gm, '')
       .replace(/from '@ds\/([\w-]+)'/g, "from './foundation/$1.js'")
       .replace(/from '@ds\/([\w-]+)\.js'/g, "from './foundation/$1.js'")
       .replace(/^\n+/, '')
@@ -120,7 +120,10 @@ export function loadExamples(contentDir) {
     const layout = /^\/\/ layout: (.+)$/m.exec(source)?.[1]?.trim() ?? 'stack';
     // The width the example opens at: fit (the column) or a device frame (a desktop-only part)
     const view = /^\/\/ view: (phone|tablet|desktop)$/m.exec(source)?.[1] ?? 'fit';
-    out[id] = { id, file: relative(contentDir, file).split(sep).join('/'), code, title, description, layout, view };
+    // As a page's hero on a phone the stage stops at 340 px and fades; `cap: none` shows it whole (an
+    // example only a little taller, or one whose last part, a sheet's foot, is the point)
+    const cap = /^\/\/ cap: none$/m.test(source) ? 'none' : undefined;
+    out[id] = { id, file: relative(contentDir, file).split(sep).join('/'), code, title, description, layout, view, ...(cap ? { cap } : {}) };
   }
   return out;
 }

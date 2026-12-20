@@ -1,6 +1,7 @@
 // title: Form sheet with one main action
 // description: The head holds the mark, the title, one line under it and the ×; the foot one filled, full-width action. Shown open in place here; the button opens it over the page: docked at the bottom on a phone, a centred dialog from 744.
 // layout: open
+// cap: none
 import { useState } from 'react';
 import { Button, Field, IconChip, Sheet } from '@ds/Design';
 

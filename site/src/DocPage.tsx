@@ -187,9 +187,12 @@ function useViewMorph(fig: RefObject<HTMLElement | null>, preview: RefObject<HTM
       const p = ease(t);
       const dx = devices ? n.x - o.x : 0, dy = devices ? n.y - o.y : 0;
       old.style.transform = `translate(${dx * p}px, ${dy * p}px) scale(${devices ? 1 + (r - 1) * p : 1 + (zoom - 1) * t})`;
-      old.style.opacity = String(1 - Math.min(1, Math.max(0, (t - 0.25) / 0.45)));
+      // Device to device: a cross-fade under one outline. To and from Fit the two layers differ in
+      // shape, so they hand over: the old one is gone by 35 % before the new one passes 0.25
+      const clamp = (x: number) => Math.min(1, Math.max(0, x));
+      old.style.opacity = String(devices ? 1 - clamp((t - 0.25) / 0.45) : 1 - clamp(t / 0.35));
       cur.style.transform = `translate(${-dx * (1 - p)}px, ${-dy * (1 - p)}px) scale(${devices ? 1 / r + (1 - 1 / r) * p : zoom + (1 - zoom) * p})`;
-      cur.style.opacity = String(Math.min(1, t / 0.5));
+      cur.style.opacity = String(devices ? Math.min(1, t / 0.5) : clamp((t - 0.2) / 0.5));
       pv.style.maxBlockSize = 'none';
       pv.style.blockSize = `${oldH + (newH - oldH) * p}px`;
       scrollTo({ top: top0 + d * p, behavior: 'instant' });
@@ -212,7 +215,7 @@ export function Example({ data, Component, compact, cap }: { data: ExampleData; 
   const [all, setAll] = useState(false);
   const preview = useRef<HTMLDivElement>(null);
   const fig = useRef<HTMLElement>(null);
-  const capped = cap && !all && view === 'fit';
+  const capped = cap && data.cap !== 'none' && !all && view === 'fit';
   const over = useCapped(preview, !!capped);
   const wide = useWideExample(fig, view);
   const [pans, setPans] = useState(false);
@@ -234,7 +237,7 @@ export function Example({ data, Component, compact, cap }: { data: ExampleData; 
           return v === 'fit'
             // A page shown inside the docs page: its title is an h3 (one h1 per document)
             ? <div key="fit" className="docs-preview__inner" lang="de" data-layer="" {...gone}><HeadingLevel level={3}>{Component ? <Component /> : <p className="docs-muted">Example missing.</p>}</HeadingLevel></div>
-            : <div key={v} className="docs-dev-stage" data-layer="" {...gone} {...(live && pans ? { tabIndex: 0, role: 'region', 'aria-label': `${data.title} on the ${DEVICES[v].label}, scrolls sideways` } : {})}><DeviceFrame example={data.id} device={v} title={data.title} size="readable" shell={v !== 'phone' && !/^(templates|shell)\//.test(data.id)} onPan={live ? setPans : undefined} /></div>;
+            : <div key={v} className="docs-dev-stage" data-layer="" {...gone} {...(live && pans ? { tabIndex: 0, role: 'region', 'aria-label': `${data.title} on the ${DEVICES[v].label}, scrolls sideways` } : {})}><DeviceFrame example={data.id} device={v} title={data.title} size="readable" shell={!/^(templates|shell)\//.test(data.id)} onPan={live ? setPans : undefined} /></div>;
         })}
         {view !== 'fit' && pans && <p className="docs-dev-hint"><Icon name="chevL" />Swipe to see the whole {DEVICES[view].label}<Icon name="chevR" /></p>}
       </div>

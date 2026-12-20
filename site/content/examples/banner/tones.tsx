@@ -1,5 +1,6 @@
 // title: Tones
 // description: neutral and accent inform, warning and positive report a state, negative is an alert (role alert). The icon follows the tone unless icon is given.
+// cap: none
 import { Banner } from '@ds/Design';
 
 export default function Example() {

@@ -58,3 +58,50 @@ export function useSharedPrefs() {
   if (!v) throw new Error('useSharedPrefs outside PrefsContext');
   return v;
 }
+
+/**
+ * The faces a brand's CSS names (--brand-font, -display, -numeric in its `[data-brand]` block),
+ * read from the site's own style sheets, so a new brand needs no list here.
+ */
+function brandStacks(b: BrandId): string[] {
+  const stacks = new Set<string>();
+  const walk = (rules: CSSRuleList) => {
+    for (const r of rules) {
+      if (r instanceof CSSStyleRule && r.selectorText.includes(`[data-brand="${b}"]`)) {
+        for (const p of ['--brand-font', '--brand-font-display', '--brand-font-numeric']) {
+          const v = r.style.getPropertyValue(p).trim();
+          if (v && !v.startsWith('var(')) stacks.add(v);
+        }
+      }
+      if ('cssRules' in r && (r as CSSGroupingRule).cssRules) walk((r as CSSGroupingRule).cssRules);
+    }
+  };
+  for (const sheet of document.styleSheets) {
+    try { walk(sheet.cssRules); } catch { /* another origin's sheet */ }
+  }
+  return [...stacks];
+}
+
+const fontLoads = new Map<BrandId, Promise<void>>();
+/**
+ * Resolves once the brand's web fonts are in (at most `wait` ms): a brand switch applies the brand
+ * with its own faces, so the page does not show the fallback first and reflow when they arrive.
+ */
+export function brandFontsReady(b: BrandId, wait = 1200): Promise<void> {
+  if (typeof document === 'undefined' || !document.fonts) return Promise.resolve();
+  let load = fontLoads.get(b);
+  if (!load) {
+    const stacks = brandStacks(b);
+    load = Promise.all(stacks.flatMap((s) => ['400', '700'].map((w) => document.fonts.load(`${w} 16px ${s}`).catch(() => [])))).then(() => undefined);
+    fontLoads.set(b, load);
+  }
+  return Promise.race([load, new Promise<void>((r) => setTimeout(r, wait))]);
+}
+
+/** Fetches every brand's fonts once the page is idle, so a switch finds them in the cache. */
+export function preloadBrandFonts() {
+  const run = () => { for (const b of BRANDS) void brandFontsReady(b.id); };
+  const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+  if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 4000 });
+  else setTimeout(run, 1000);
+}

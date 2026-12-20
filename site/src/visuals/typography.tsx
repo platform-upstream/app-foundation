@@ -18,7 +18,7 @@ export function TypePlot({ data }: { data: TokenData }) {
   const y = (l: number) => T + (1 - (l - 12) / (44 - 12)) * (H - T - B);
   const ray = (k: number) => `M${x(10)} ${y(10 * k)} L${x(36)} ${y(36 * k)}`;
   return (
-    <Fig take="Line height falls from 1.43 times the size at 14 to 1.21 at 34: small text needs more air between lines to be read, a large title less, or its lines drift apart. Every line height is a whole pixel.">
+    <Fig take="Line height falls from 1.43 times the size at 14 to 1.21 at 34: small text needs more air between lines to be read, a large title less, or its lines drift apart. Every line height is a whole pixel. 12 (hollow, *) is for marks inside components only, no step of this scale.">
       <div className="docs-vtype">
         <svg className="docs-vchart docs-vtype__plot" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Font size against line height for each type step">
           {[16, 24, 32, 40].map((l) => <g key={l}><line x1={L} x2={W - R} y1={y(l)} y2={y(l)} className="docs-vchart__grid" /><text x={L - 6} y={y(l) + 5} textAnchor="end" className="docs-vchart__tick">{l}</text></g>)}
@@ -27,8 +27,9 @@ export function TypePlot({ data }: { data: TokenData }) {
           <path d={ray(1.4)} className="docs-vchart__limit" />
           <text x={x(31.5)} y={y(31.5 * 1.2) + 20} textAnchor="start" className="docs-vchart__limit-label">×1.2</text>
           <text x={x(28.5)} y={y(28.5 * 1.4) - 6} textAnchor="end" className="docs-vchart__limit-label">×1.4</text>
-          <polyline points={steps.map((s) => `${x(s.size)},${y(s.lead)}`).join(' ')} className="docs-vchart__line" />
-          {steps.map((s) => <circle key={s.token} cx={x(s.size)} cy={y(s.lead)} r={5.5} className="docs-vtype__dot" />)}
+          {/* The line runs over the reading scale (14 up); 12, inside components only, stands apart, hollow */}
+          <polyline points={steps.filter((s) => s.size >= 14).map((s) => `${x(s.size)},${y(s.lead)}`).join(' ')} className="docs-vchart__line" />
+          {steps.map((s) => <circle key={s.token} cx={x(s.size)} cy={y(s.lead)} r={5.5} className="docs-vtype__dot" data-aside={s.size < 14 ? '' : undefined} />)}
           <text x={W - R} y={H - 2} textAnchor="end" className="docs-vchart__tick">size (px) →</text>
           <text x={L - 6} y={T - 2} textAnchor="start" className="docs-vchart__tick">line height ↑</text>
         </svg>
@@ -36,7 +37,7 @@ export function TypePlot({ data }: { data: TokenData }) {
           {[...steps].reverse().map((s) => (
             <li key={s.token}>
               <span className="docs-vtype__num">{s.size}<span className="docs-muted">/{s.lead}</span></span>
-              <span className="docs-vtype__ratio">×{(s.lead / s.size).toFixed(2)}</span>
+              <span className="docs-vtype__ratio" title={s.size < 14 ? 'Inside components only, not on the reading scale' : undefined}>×{(s.lead / s.size).toFixed(2)}{s.size < 14 && '*'}</span>
               <span className="docs-vtype__sample" style={{ fontSize: `var(${s.token})`, lineHeight: `var(${s.token.replace('type', 'leading')})` }}>Rechnung</span>
             </li>
           ))}

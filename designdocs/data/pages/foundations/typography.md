@@ -1,6 +1,6 @@
 # Typography
 
-> The system font, a fixed type scale from 12 to 34 in px with fixed line heights, tabular figures and a 14 px floor.
+> The system font, a fixed type scale from 14 to 34 in px with fixed line heights, tabular figures and a 14 px floor; 12 only inside components.
 
 Source: https://platform-upstream.github.io/app-foundation/foundations/typography/
 
@@ -14,7 +14,9 @@ size, and browser zoom scales px anyway. Larger text is its own setting (`data-t
 The steps are the sizes iOS uses for the same jobs (34 large title, 22 title, 17 and 16 body, 14
 secondary, 12 caption), so a web app reads like its neighbours on the phone. `--ds-type-15` is a
 step only inside the module (calendar cells, a choice row's end), not one for pages. Each size has a
-fixed line height in whole pixels; the ratio shrinks as the size grows.
+fixed line height in whole pixels; from 14 up the ratio shrinks as the size grows (14/20, 16/22,
+17/22 … 34/41). 12 is an exception inside components (badges, counts, a control's small hints), not a
+step of the reading scale, so its 12/16 stands outside that rule.
 
 | Size | Line height | Ratio | Token |
 |---|---|---|---|

@@ -30,7 +30,7 @@ export const DEVICE_ICON: Record<Device | 'fit', ReactElement> = {
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 /** `message`: posted to the frame on load and on every change (the brand builder's live brand).
- *  `shell`: the example inside an app page (sidebar or tab bar, title), for the wide devices.
+ *  `shell`: the example inside an app page (title and tab bar on the iPhone, sidebar on the wide devices).
  *  `onPan`: told whether the device is wider than its stage (panned sideways). */
 export function DeviceFrame({ example, device, title, message, size = 'fit', shell, onPan }: { example: string; device: Device; title: string; message?: unknown; size?: 'fit' | 'readable'; shell?: boolean; onPan?: (pans: boolean) => void }) {
   const spec: Spec = DEVICES[device];
@@ -77,15 +77,26 @@ export function DeviceFrame({ example, device, title, message, size = 'fit', she
   }, [bw, bh, size]);
   const { scale, crop } = fit;
   const style = { '--dw': bw, '--dh': bh, '--crop': `${crop}px` } as CSSProperties;
-  const src = `${BASE}frame/?ex=${encodeURIComponent(example)}${shell ? '&shell=1' : ''}`;
+  // On the iPhone the frame keeps room for the home indicator under the tab bar (its safe area)
+  const src = `${BASE}frame/?ex=${encodeURIComponent(example)}${shell ? '&shell=1' : ''}${device === 'phone' ? '&phone=1' : ''}`;
   return (
     <div className="docs-dev" data-device={device} data-size={size} style={style} ref={box}>
       <div className="docs-dev__body" style={{ inlineSize: bw, blockSize: bh - crop, transform: `scale(${scale})`, visibility: scale ? undefined : 'hidden' }}>
         {device === 'phone' && <><i className="docs-dev__key" data-key="action" /><i className="docs-dev__key" data-key="up" /><i className="docs-dev__key" data-key="down" /><i className="docs-dev__key" data-key="power" /></>}
         <div className="docs-dev__lid">
           <div className="docs-dev__screen">
-            {spec.bar > 0 && <div className="docs-dev__bar" aria-hidden="true"><span>9:41</span><span className="docs-dev__batt" /></div>}
+            {spec.bar > 0 && (
+              <div className="docs-dev__bar" aria-hidden="true">
+                <span>9:41</span>
+                <span className="docs-dev__sys">
+                  {device === 'phone' && <svg className="docs-dev__signal" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" /><rect x="5" y="5.5" width="3" height="6.5" rx="1" /><rect x="10" y="3" width="3" height="9" rx="1" /><rect x="15" y="0" width="3" height="12" rx="1" /></svg>}
+                  <svg className="docs-dev__wifi" viewBox="0 0 16 12"><path d="M8 12 5.6 9.3a3.4 3.4 0 0 1 4.8 0Z" /><path d="M3.9 7.4a5.8 5.8 0 0 1 8.2 0l1.3-1.5a7.8 7.8 0 0 0-10.8 0Z" /><path d="M1.6 4.9a9.1 9.1 0 0 1 12.8 0L16 3.3a11.3 11.3 0 0 0-16 0Z" /></svg>
+                  <span className="docs-dev__batt" />
+                </span>
+              </div>
+            )}
             {device === 'phone' && <span className="docs-dev__island" aria-hidden="true" />}
+            {device === 'phone' && <span className="docs-dev__home" aria-hidden="true" />}
             <iframe ref={frame} onLoad={() => { post(); setTimeout(post, 300); }} src={src} title={`${title} (${spec.label}, ${spec.width} px wide)`} loading="lazy"
               width={spec.width} height={spec.height - crop} />
           </div>

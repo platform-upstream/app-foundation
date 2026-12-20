@@ -55,7 +55,8 @@ function Ratio({ value, min = 4.5 }: { value: number | undefined; min?: number }
   const large = !ok && value >= 3;
   return (
     <span className="docs-ratio" data-ok={ok ? '' : undefined} data-large={large ? '' : undefined} title={ok ? `Passes ${min}:1` : large ? 'Large text and non-text only (3:1)' : 'Below 3:1'}>
-      {value.toFixed(2)}:1
+      {/* The verdict in a glyph too, not by colour alone */}
+      <Icon name={ok ? 'check' : large ? 'alert' : 'x'} />{value.toFixed(2)}:1
       <span className="docs-sr">{ok ? 'passes' : large ? 'large text only' : 'fails'}</span>
     </span>
   );
@@ -93,12 +94,13 @@ function ColourRoles({ data, prefix }: { data: TokenData; prefix: string }) {
             <span className="docs-swatch__body">
               <TokenName name={t.name} />
               <span className="docs-swatch__value">{short(valueIn(t, brand, theme), 30)}</span>
-              {t.description && <span className="docs-swatch__desc">{t.description}</span>}
               {c && (c.on != null
                 ? <span className="docs-swatch__contrast">on its fill <Ratio value={c.on} /></span>
                 : c.text != null
                 ? <span className="docs-swatch__contrast">text on it <Ratio value={c.text} /></span>
-                : <span className="docs-swatch__contrast">page <Ratio value={c.page} min={minOf(t)} /> box <Ratio value={c.surface} min={minOf(t)} /></span>)}
+                : <span className="docs-swatch__contrast"><span className="docs-swatch__pair">page <Ratio value={c.page} min={minOf(t)} /></span> <span className="docs-swatch__pair">box <Ratio value={c.surface} min={minOf(t)} /></span></span>)}
+              {/* Under the ratios: a row with a note keeps its ratios on the line of its neighbours' */}
+              {t.description && <span className="docs-swatch__desc">{t.description}</span>}
             </span>
           </li>
         );

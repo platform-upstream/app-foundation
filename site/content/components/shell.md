@@ -13,7 +13,19 @@ the slots of the `pwa-shell` module's `AppShell`: a `TopBar` (`topBar`), a `TabB
 phone and tablet), a `Sidebar` (`sidebar`, from 900) and a `MoreSheet` for destinations without a
 tab. Each page brings its own `LargeTitle` (or `PageHead`).
 
-<!-- example: shell/large-title -->
+<!-- example: shell/tab-bar -->
+
+## When to use
+
+- Every app of the design system: the shell parts in the `AppShell` slots, `LargeTitle` or `PageHead` on every top-level page.
+- `HeadButton` for round buttons in a phone's head (search, profile with an `Avatar`); text `Button`s in the page head from 900.
+- `MoreSheet` for destinations beyond the tab bar; on a desktop they are sidebar entries.
+
+## When not to use
+
+- Navigation inside a page (views of one list): `Tabs`, `Segment` or `ViewSwitch`.
+- A detail's own head with over-line, tags and actions: `Hero`.
+- A logo that links home: the way home is the first tab or sidebar entry; `Logo` is decoration.
 
 ## Composition
 
@@ -57,19 +69,7 @@ import { PageProvider, PageTopBar, PageHead, PageFooter, TabBar, Sidebar, Sideba
   keep four columns at 14 px.
 - With `--brand-nav: top` the same `Sidebar` renders as a bar over the content from 900; give it the main destinations only and the profile in `foot`.
 
-## When to use
-
-- Every app of the design system: the shell parts in the `AppShell` slots, `LargeTitle` or `PageHead` on every top-level page.
-- `HeadButton` for round buttons in a phone's head (search, profile with an `Avatar`); text `Button`s in the page head from 900.
-- `MoreSheet` for destinations beyond the tab bar; on a desktop they are sidebar entries.
-
-## When not to use
-
-- Navigation inside a page (views of one list): `Tabs`, `Segment` or `ViewSwitch`.
-- A detail's own head with over-line, tags and actions: `Hero`.
-- A logo that links home: the way home is the first tab or sidebar entry; `Logo` is decoration.
-
-<!-- example: shell/tab-bar -->
+<!-- example: shell/large-title -->
 
 <!-- example: shell/more-sheet -->
 

@@ -15,26 +15,35 @@ the slots of the `pwa-shell` module's `AppShell`: a `TopBar` (`topBar`), a `TabB
 phone and tablet), a `Sidebar` (`sidebar`, from 900) and a `MoreSheet` for destinations without a
 tab. Each page brings its own `LargeTitle` (or `PageHead`).
 
-**Example: LargeTitle with logo, count and head buttons.** The page's h1 with the app's Logo before it (hidden beside a sidebar) and round HeadButtons at the end. lead explains the page on a reading measure.
+**Example: TabBar with a More tab.** The docked bar: a mark slides over the chosen tab, its label turns bold without moving a neighbour. A badge counts new items, a dot in the app colour marks something new; More opens the MoreSheet.
 
 ```tsx
-import { Avatar, Icon } from './foundation/Design.js';
-import { HeadButton, LargeTitle, Logo } from './foundation/DesignShell.js';
+import { useState } from 'react';
+import { TabBar, type TabItem } from './foundation/DesignShell.js';
 
 export default function Example() {
-  return (
-    <LargeTitle title="Eingang" count={12}
-      logo={<Logo><Icon name="inbox" /></Logo>}
-      lead="Neue Dokumente, bevor sie in einer Mappe liegen."
-      actions={(
-        <>
-          <HeadButton label="Suchen" icon="search" />
-          <HeadButton label="Profil und Mehr"><Avatar name="Anna Muster" /></HeadButton>
-        </>
-      )} />
-  );
+  const [current, setCurrent] = useState('heute');
+  const items: TabItem[] = [
+    { id: 'heute', label: 'Heute', icon: 'house', onClick: () => setCurrent('heute') },
+    { id: 'eingang', label: 'Eingang', icon: 'inbox', badge: { count: 3, label: '3 neu' }, onClick: () => setCurrent('eingang') },
+    { id: 'mappen', label: 'Mappen', icon: 'folder', badge: { count: 1, label: 'Neue Mappe', dot: true }, onClick: () => setCurrent('mappen') },
+    { id: 'suche', label: 'Suche', icon: 'search', onClick: () => setCurrent('suche') },
+  ];
+  return <TabBar label="Navigation" variant="docked" items={items} current={current} more={{ label: 'Mehr', onClick: () => setCurrent('mehr') }} />;
 }
 ```
+
+## When to use
+
+- Every app of the design system: the shell parts in the `AppShell` slots, `LargeTitle` or `PageHead` on every top-level page.
+- `HeadButton` for round buttons in a phone's head (search, profile with an `Avatar`); text `Button`s in the page head from 900.
+- `MoreSheet` for destinations beyond the tab bar; on a desktop they are sidebar entries.
+
+## When not to use
+
+- Navigation inside a page (views of one list): `Tabs`, `Segment` or `ViewSwitch`.
+- A detail's own head with over-line, tags and actions: `Hero`.
+- A logo that links home: the way home is the first tab or sidebar entry; `Logo` is decoration.
 
 ## Composition
 
@@ -78,33 +87,24 @@ import { PageProvider, PageTopBar, PageHead, PageFooter, TabBar, Sidebar, Sideba
   keep four columns at 14 px.
 - With `--brand-nav: top` the same `Sidebar` renders as a bar over the content from 900; give it the main destinations only and the profile in `foot`.
 
-## When to use
-
-- Every app of the design system: the shell parts in the `AppShell` slots, `LargeTitle` or `PageHead` on every top-level page.
-- `HeadButton` for round buttons in a phone's head (search, profile with an `Avatar`); text `Button`s in the page head from 900.
-- `MoreSheet` for destinations beyond the tab bar; on a desktop they are sidebar entries.
-
-## When not to use
-
-- Navigation inside a page (views of one list): `Tabs`, `Segment` or `ViewSwitch`.
-- A detail's own head with over-line, tags and actions: `Hero`.
-- A logo that links home: the way home is the first tab or sidebar entry; `Logo` is decoration.
-
-**Example: TabBar with a More tab.** The docked bar: a mark slides over the chosen tab, its label turns bold without moving a neighbour. A badge counts new items, a dot in the app colour marks something new; More opens the MoreSheet.
+**Example: LargeTitle with logo, count and head buttons.** The page's h1 with the app's Logo before it (hidden beside a sidebar) and round HeadButtons at the end. lead explains the page on a reading measure.
 
 ```tsx
-import { useState } from 'react';
-import { TabBar, type TabItem } from './foundation/DesignShell.js';
+import { Avatar, Icon } from './foundation/Design.js';
+import { HeadButton, LargeTitle, Logo } from './foundation/DesignShell.js';
 
 export default function Example() {
-  const [current, setCurrent] = useState('heute');
-  const items: TabItem[] = [
-    { id: 'heute', label: 'Heute', icon: 'house', onClick: () => setCurrent('heute') },
-    { id: 'eingang', label: 'Eingang', icon: 'inbox', badge: { count: 3, label: '3 neu' }, onClick: () => setCurrent('eingang') },
-    { id: 'mappen', label: 'Mappen', icon: 'folder', badge: { count: 1, label: 'Neue Mappe', dot: true }, onClick: () => setCurrent('mappen') },
-    { id: 'suche', label: 'Suche', icon: 'search', onClick: () => setCurrent('suche') },
-  ];
-  return <TabBar label="Navigation" variant="docked" items={items} current={current} more={{ label: 'Mehr', onClick: () => setCurrent('mehr') }} />;
+  return (
+    <LargeTitle title="Eingang" count={12}
+      logo={<Logo><Icon name="inbox" /></Logo>}
+      lead="Neue Dokumente, bevor sie in einer Mappe liegen."
+      actions={(
+        <>
+          <HeadButton label="Suchen" icon="search" />
+          <HeadButton label="Profil und Mehr"><Avatar name="Anna Muster" /></HeadButton>
+        </>
+      )} />
+  );
 }
 ```
 

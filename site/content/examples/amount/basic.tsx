@@ -1,5 +1,6 @@
 // title: Amounts
 // description: Swiss grouping with ’, a real minus, a currency code before the number and a symbol after it; signed, tone, decimals, alt and masked.
+// cap: none
 import { Amount, Group, Row } from '@ds/Design';
 
 export default function Example() {

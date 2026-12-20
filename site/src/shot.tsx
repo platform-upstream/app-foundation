@@ -3,13 +3,17 @@ import { useEffect, useState } from 'react';
 import { BASE } from './data';
 import { useSharedPrefs, type BrandId } from './prefs';
 
+/** Desktop screens captured in every brand too (scripts/screens.mjs BRANDED_DESKTOP): the home page's templates tile. */
+const BRANDED_DESKTOP = ['overview'];
+
 /**
  * A captured screen in the site's brand and theme. Both themes are in the page (CSS shows the one
  * that fits); the brand comes from the stored choice after hydration (Finance in the HTML), as
- * AVIF only, with Finance's WebP as the fallback.
+ * AVIF only, with Finance's WebP as the fallback. Every phone screen and the desktop screens in
+ * BRANDED_DESKTOP exist per brand.
  */
 export function Shot({ name, kind, brand, eager }: { name: string; kind: 'phone' | 'desktop'; brand?: BrandId; eager?: boolean }) {
-  const own = kind === 'phone' && brand && brand !== 'finance';
+  const own = !!brand && brand !== 'finance' && (kind === 'phone' || BRANDED_DESKTOP.includes(name));
   const img = (theme: 'light' | 'dark') => (
     <picture className="docs-shot" data-theme-img={theme}>
       <source type="image/avif" srcSet={`${BASE}screens/${name}-${kind}${own ? `-${brand}` : ''}-${theme}.avif`} />

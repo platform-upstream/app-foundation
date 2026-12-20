@@ -11,7 +11,7 @@ import { Link, useRouter } from './router';
 import { copyText } from './copy';
 import { SectionChip, sectionHref } from './sections';
 import { FoundationArt } from './SectionPage';
-import { BRANDS, useSharedPrefs, type BrandId } from './prefs';
+import { BRANDS, brandFontsReady, preloadBrandFonts, useSharedPrefs, type BrandId } from './prefs';
 import { pointOf, revealChange } from './reveal';
 import { useThumbFit } from './thumbfit';
 import { Shot, useBrandAfterMount } from './shot';
@@ -94,6 +94,12 @@ function Count({ to }: { to: number }) {
   return <span ref={ref} className="docs-count" style={{ '--w': `${String(to).length}ch` } as CSSProperties}>{n}</span>;
 }
 
+/** The templates tile's screens, in the site's brand. */
+function TemplateScreens() {
+  const brand = useBrandAfterMount();
+  return <span className="docs-tile__screens"><span className="docs-tile__desk"><Shot name="overview" kind="desktop" brand={brand} /></span><span className="docs-tile__mini"><Shot name="list" kind="phone" brand={brand} /></span></span>;
+}
+
 /** A section tile of the bento: a picture, the chip, the title, one line. */
 function Tile({ id, art, size }: { id: string; art: ReactNode; size?: 'wide' | 'tall' }) {
   const s = nav.sections.find((x) => x.id === id);
@@ -136,7 +142,23 @@ const AGENT_LINES: { kind: 'cmd' | 'out' | 'ok' | 'warn'; text: string }[] = [
 export function Home() {
   const { loaded } = useRouter();
   const { brand, setBrand } = useSharedPrefs();
-  const pick = (b: BrandId, at: { clientX: number; clientY: number } | null) => revealChange(at, () => setBrand(b));
+  // A brand applies with its fonts loaded (no fallback first), and the band the reader tapped stays
+  // where it is: the hero above may wrap differently in the new brand's faces, the scroll takes
+  // up the difference in the same frame (the circle reveal captures the corrected page)
+  const band = useRef<HTMLElement>(null);
+  useEffect(preloadBrandFonts, []);
+  const pick = async (b: BrandId, at: { clientX: number; clientY: number } | null) => {
+    await brandFontsReady(b);
+    const html = document.documentElement;
+    const top = band.current?.getBoundingClientRect().top;
+    // The browser's own scroll anchoring would correct a second time
+    html.style.overflowAnchor = 'none';
+    revealChange(at, () => setBrand(b), () => {
+      const now = band.current?.getBoundingClientRect().top;
+      if (top !== undefined && now !== undefined && Math.abs(now - top) >= 1) scrollTo({ top: scrollY + now - top, behavior: 'instant' });
+      requestAnimationFrame(() => requestAnimationFrame(() => { html.style.overflowAnchor = ''; }));
+    });
+  };
   const [paused, setPaused] = useState(false);
   // The motion stops once the phone's current push has finished, never halfway through it
   const [frozen, setFrozen] = useState(false);
@@ -186,11 +208,11 @@ export function Home() {
         </div>
       </section>
 
-      <section className="docs-brandband" aria-labelledby="brands-title">
+      <section className="docs-brandband" aria-labelledby="brands-title" ref={band}>
         <h2 id="brands-title" className="docs-brandband__label">Try a brand. The whole site follows.</h2>
         <div className="docs-brandband__list" role="radiogroup" aria-labelledby="brands-title">
           {BRANDS.map((b) => (
-            <button key={b.id} type="button" role="radio" aria-checked={brand === b.id} className="docs-brandcard" data-brand-card={b.id} style={{ '--swatch': b.core, '--swatch-end': b.end } as CSSProperties} onClick={(e) => pick(b.id, pointOf(e))}>
+            <button key={b.id} type="button" role="radio" aria-checked={brand === b.id} className="docs-brandcard" data-brand-card={b.id} style={{ '--swatch': b.core, '--swatch-end': b.end } as CSSProperties} onPointerEnter={() => void brandFontsReady(b.id)} onFocus={() => void brandFontsReady(b.id)} onClick={(e) => void pick(b.id, pointOf(e))}>
               <span className="docs-brandcard__swatch" aria-hidden="true"><span className="docs-brandcard__check"><Icon name="check" /></span></span>
               <span className="docs-brandcard__name">{b.label}</span>
             </button>
@@ -241,7 +263,7 @@ export function Home() {
           <p className="docs-home__sub">{count('templates')} templates to copy, at phone and desktop width, built from the same parts.</p>
         </div>
         <ul className="docs-tiles">
-          <Tile id="templates" size="wide" art={<span className="docs-tile__screens"><span className="docs-tile__desk"><Shot name="overview" kind="desktop" /></span><span className="docs-tile__mini"><Shot name="list" kind="phone" /></span></span>} />
+          <Tile id="templates" size="wide" art={<TemplateScreens />} />
           <Tile id="foundations" size="tall" art={<span className="docs-tile__arts">{['colour', 'typography', 'shape', 'motion', 'elevation', 'icons'].map((f) => <span key={f} className="docs-tile__artcell" data-art={f}><FoundationArt slug={`foundations/${f}`} /></span>)}</span>} />
           <Tile id="patterns" art={patternThumb ? <span className="docs-tile__thumb"><span className="docs-thumb" aria-hidden="true" inert dangerouslySetInnerHTML={{ __html: patternThumb }} /></span> : <FoundationArt slug="foundations/layout" />} />
           <Tile id="getting-started" art={<span className="docs-tile__term">{['install', 'check'].map((verb) => <span key={verb} className="docs-tile__cmd"><span className="docs-tile__line"><span><b>$</b> go tool</span><span>frontend-registry</span></span><span className="docs-tile__arg">{[verb, '-target .', '-modules design'].map((w) => <span key={w}>{w}</span>)}</span></span>)}</span>} />

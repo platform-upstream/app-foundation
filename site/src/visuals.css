@@ -420,3 +420,13 @@ li[data-half] .docs-vspace__sq { background: color-mix(in srgb, #d6336c 55%, tra
   .docs-vmatrix__aa { inline-size: 32px; block-size: 28px; }
 }
 .docs-vmode { margin-block-end: var(--ds-space-12); }
+/* 12 is no step of the reading scale (inside components only): hollow, off the line */
+.docs-vtype__dot[data-aside] { fill: var(--ds-color-bg-surface); stroke: var(--ds-color-indicator); stroke-width: 2; }
+/* The roles on a space step: each token name whole (never broken at a hyphen); on a phone they take
+   the row's width under the step, stacked when they do not fit side by side */
+.docs-vspace__users code { white-space: nowrap; max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 599px) {
+  .docs-vspace li { row-gap: var(--ds-space-4); }
+  .docs-vspace__users { grid-column: 2 / -1; }
+  .docs-vspace__users:empty { display: none; }
+}

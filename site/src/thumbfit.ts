@@ -9,6 +9,12 @@ import { useEffect, type RefObject } from 'react';
 
 /** The free edge around a preview, in stage pixels. */
 const INSET = 16;
+/** The bottom fade of a cropped preview (site.css), plus the inset: what ends above it is seen whole. */
+const FADE = 44;
+/** What an example is about when it is cropped: an error message, a destructive action. */
+const KEY = '.ds-field__error, .ds-btn--danger';
+/** Drawings fitted by scale: a card's drawing, the terminals of the home tiles. */
+const ART = '.docs-card__art, .docs-tile__art > .docs-tile__term';
 /** The narrowest layout, a small phone's content width: narrower, components would be squeezed. */
 const MIN_LAYOUT = 300;
 
@@ -92,15 +98,49 @@ function fit(thumb: HTMLElement) {
     s = next;
     m = measure(s);
   }
-  const wide = m.cut || m.cw * s > room.w + 1, tall = m.ch * s > room.h + 1;
+  const wide = m.cut || m.cw * s > room.w + 1;
+  let tall = m.ch * s > room.h + 1, top = false;
   const dx = wide ? INSET - m.l * s : W / 2 - (m.l + m.cw / 2) * s;
-  const dy = tall ? INSET - m.top * s : H / 2 - (m.top + m.ch / 2) * s;
+  let dy = tall ? INSET - m.top * s : H / 2 - (m.top + m.ch / 2) * s;
+  if (tall) {
+    // The state the example is about (an error, the destructive action) stays in view: the
+    // preview moves up until it ends above the bottom fade, or the content's end sits at the inset
+    const keys = [...thumb.querySelectorAll(KEY)].map((k) => k.getBoundingClientRect()).filter((k) => k.height > 0);
+    const keyEnd = keys.length ? Math.max(...keys.map((k) => k.bottom)) - m.t.top : 0;
+    if (keyEnd && dy + keyEnd * s > H - FADE) {
+      const end = H - INSET - (m.top + m.ch) * s;
+      dy = Math.max(end, H - FADE - keyEnd * s);
+      top = true;
+      if (dy <= end + 1) tall = false;
+    }
+  }
   // Placed from the stage's top-left corner (the CSS centring is undone by origin 0 0)
-  thumb.dataset.fit = [tall ? 'tall' : '', wide ? 'wide' : ''].join(' ').trim();
+  thumb.dataset.fit = [tall ? 'tall' : '', wide ? 'wide' : '', top ? 'top' : ''].join(' ').trim();
   void thumb.offsetWidth;
   thumb.style.transition = '';
   thumb.style.transformOrigin = '0 0';
   thumb.style.transform = `translate(${dx - thumb.offsetLeft}px, ${dy - thumb.offsetTop}px) scale(${s})`;
+}
+
+/**
+ * Scales a drawing (`.docs-card__art`, a tile's terminal) down to its stage less the inset, so a
+ * row of shapes or a long command is never cut at a narrow card's edge; its layout box keeps its
+ * size (the `scale` property), so nothing moves around it.
+ */
+function fitArt(art: HTMLElement) {
+  const stage = art.parentElement;
+  if (!stage) return;
+  art.style.scale = '';
+  // Measured as wide as the stage lets it be: the union of everything drawn in it
+  art.style.maxInlineSize = 'none';
+  let l = Infinity, r = -Infinity;
+  for (const e of [art, ...art.querySelectorAll('*')]) {
+    const x = e.getBoundingClientRect();
+    if (x.width > 0) { l = Math.min(l, x.left); r = Math.max(r, x.right); }
+  }
+  const room = stage.clientWidth - 2 * INSET;
+  if (room > 0 && r - l > room + 0.5) art.style.scale = String(Math.max(0.5, room / (r - l)));
+  else art.style.maxInlineSize = '';
 }
 
 /** Fits every preview under the element once it is laid out, and again when the width changes. */
@@ -109,7 +149,7 @@ export function useThumbFit(root: RefObject<HTMLElement | null>, key?: unknown) 
     const el = root.current;
     if (!el) return;
     let raf = 0, width = innerWidth;
-    const run = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { for (const t of el.querySelectorAll<HTMLElement>('.docs-thumb')) fit(t); }); };
+    const run = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { for (const t of el.querySelectorAll<HTMLElement>('.docs-thumb')) fit(t); for (const a of el.querySelectorAll<HTMLElement>(ART)) fitArt(a); }); };
     const onResize = () => { if (innerWidth !== width) { width = innerWidth; run(); } };
     void document.fonts?.ready.then(run);
     run();

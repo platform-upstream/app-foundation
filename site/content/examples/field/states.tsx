@@ -1,5 +1,6 @@
 // title: Label, help, error and end button
 // description: Help under the field; an error replaces it and marks the field invalid. action puts a compact button on the field's line.
+// cap: none
 import { useState } from 'react';
 import { Button, Field } from '@ds/Design';
 import { toast } from '@ds/toast';

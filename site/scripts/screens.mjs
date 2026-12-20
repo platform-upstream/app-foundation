@@ -7,7 +7,8 @@
 //   pnpm build && node scripts/screens.mjs        (needs Playwright's Chromium and libvips' `vips`)
 //
 // The other brands get the phone screens too (AVIF only, `<id>-phone-<brand>-<theme>.avif`): the
-// landing page's phone follows the brand switch.
+// landing page's phone follows the brand switch. The desktop screens in BRANDED_DESKTOP (the
+// landing page's templates tile) as well (`<id>-desktop-<brand>-<theme>.avif`, src/shot.tsx).
 //
 // Re-run after a change to the templates or the shell and commit public/screens and screens.json.
 import { execFileSync } from 'node:child_process';
@@ -41,6 +42,8 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
 const BRANDS = ['paper', 'omni', 'acme'];
+/** Desktop screens also captured in the other brands (keep in step with src/shot.tsx). */
+const BRANDED_DESKTOP = ['overview'];
 
 async function open(width, height, mobile, theme, deviceScaleFactor, brand = 'finance') {
   // de-CH: native date and number inputs show the format the examples are written for
@@ -82,18 +85,20 @@ for (const t of templates) for (const [device, d] of Object.entries(DEVICES)) fo
   console.log(`screens: ${name}`);
 }
 
-// The phone screens in the other brands (the landing page's phone)
-for (const t of templates) for (const brand of BRANDS) for (const theme of THEMES) {
-  const d = DEVICES.phone;
+// The phone screens in the other brands (the landing page's phone), and the desktop screens in
+// BRANDED_DESKTOP (the landing page's templates tile)
+const branded = [...templates.map((t) => [t.id, 'phone']), ...templates.filter((t) => BRANDED_DESKTOP.includes(t.id)).map((t) => [t.id, 'desktop'])];
+for (const [id, device] of branded) for (const brand of BRANDS) for (const theme of THEMES) {
+  const d = DEVICES[device];
   const ctx = await open(d.width, d.height, d.mobile, theme, 2, brand);
   const page = await ctx.newPage();
-  await settle(page, `${origin}frame/?ex=${encodeURIComponent(`templates/${t.id}`)}`);
-  const png = join(tmp, `${t.id}-phone-${brand}-${theme}.png`);
+  await settle(page, `${origin}frame/?ex=${encodeURIComponent(`templates/${id}`)}`);
+  const png = join(tmp, `${id}-${device}-${brand}-${theme}.png`);
   await page.screenshot({ path: png });
   await ctx.close();
-  const name = `${t.id}-phone-${brand}-${theme}`;
+  const name = `${id}-${device}-${brand}-${theme}`;
   const scaled = join(tmp, `${name}-s.png`);
-  execFileSync('vips', ['thumbnail', png, scaled, String(STORE_W.phone), '--height', String(Math.round((d.height / d.width) * STORE_W.phone)), '--size', 'down']);
+  execFileSync('vips', ['thumbnail', png, scaled, String(STORE_W[device]), '--height', String(Math.round((d.height / d.width) * STORE_W[device])), '--size', 'down']);
   execFileSync('vips', ['copy', scaled, join(out, `${name}.avif[Q=55,effort=6]`)]);
   console.log(`screens: ${name}`);
 }

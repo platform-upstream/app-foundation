@@ -22,7 +22,7 @@ Common mistakes: a second filled button in a region; a full-width button on a de
 ## Foundations
 
 - [Colour](https://platform-upstream.github.io/app-foundation/foundations/colour.md): Light pages with white boxes, one brand colour for actions and marks, data colours by meaning, AA contrast in light and dark
-- [Typography](https://platform-upstream.github.io/app-foundation/foundations/typography.md): The system font, a fixed type scale from 12 to 34 in px with fixed line heights, tabular figures and a 14 px floor
+- [Typography](https://platform-upstream.github.io/app-foundation/foundations/typography.md): The system font, a fixed type scale from 14 to 34 in px with fixed line heights, tabular figures and a 14 px floor
 - [Spacing](https://platform-upstream.github.io/app-foundation/foundations/spacing.md): A 4 px grid of space tokens, a 20 px page margin on phones, and block spacing that the module's components already carry
 - [Shape](https://platform-upstream.github.io/app-foundation/foundations/shape.md): Radii by role in five steps from sharp to rounder, a concentric hover surface, and a person's own choice in settings
 - [Elevation](https://platform-upstream.github.io/app-foundation/foundations/elevation.md): Boxes lie flat on the page with a hairline by default

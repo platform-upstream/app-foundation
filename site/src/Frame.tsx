@@ -33,7 +33,7 @@ const NAV = [
   { id: 'einstellungen', label: 'Einstellungen', icon: 'settings' },
 ] as const;
 
-/** A single example on an iPad or MacBook: inside an app page (navigation, title, content column), so
+/** A single example on a device: inside an app page (tab bar or sidebar, title, content column), so
  *  it meets the width and the surroundings it gets in an app instead of a bare screen. */
 function InApp({ children }: { children: ReactNode }) {
   const [current, setCurrent] = useState('start');
@@ -96,6 +96,8 @@ export function mountFrame() {
   const id = params.get('ex') ?? '';
   const shell = params.get('shell') === '1';
   document.documentElement.classList.add('docs-frame-doc');
+  // In the drawn iPhone: the safe area under the bars that a real one has (env() is 0 in a frame)
+  if (params.get('phone') === '1') document.documentElement.dataset.phone = '';
   document.title = `${id} · Example`;
   createRoot(document.getElementById('root')!).render(<StrictMode><Frame id={id} shell={shell} /></StrictMode>);
 }
