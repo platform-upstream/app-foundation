@@ -149,11 +149,19 @@ function Tokens({ data, prefix }: { data: TokenData; prefix: string }) {
 function BrandInputs({ data }: { data: TokenData }) {
   const { brand, theme } = useSituation();
   const list = data.index.filter((t) => t.level === 0);
+  // Like the swatches: the first keys (the core ones), the rest on request; a phone would scroll
+  // through some 10'000 px of keys before "Build a brand"
+  const [all, setAll] = useState(false);
+  const FIRST = 12;
+  const shown = all || list.length <= FIRST + 2 ? list : list.slice(0, FIRST);
   return (
-    <TokenTable list={list} head={['This brand']} cells={(t) => {
+    <>
+    <TokenTable list={shown} head={['This brand']} cells={(t) => {
       const v = valueIn(t, brand, theme);
       return [<span key="v" className="docs-inline-value">{t.type === 'color' && <span className="docs-dot" style={{ background: `var(${t.name})` }} />}<code>{breakable(full(v))}</code></span>];
     }} />
+    {shown.length < list.length && <button type="button" className="docs-more docs-swatches__more" aria-expanded={false} onClick={() => setAll(true)}>Show all {list.length} keys<Icon name="chevD" /></button>}
+    </>
   );
 }
 

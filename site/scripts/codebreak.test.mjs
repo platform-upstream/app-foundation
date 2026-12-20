@@ -26,7 +26,7 @@ test('code breaks at spaces and after a slash that follows a name, never after .
 });
 
 test('a long word also breaks after a dot, comma or pipe, a short one does not', () => {
-  assert.deepEqual(codeParts('dialog.ds-sheet[data-closing]'), ['dialog.', 'ds-sheet[data-closing]']);
+  assert.deepEqual(codeParts('dialog.ds-sheet[data-closing]'), ['dialog', '.ds-sheet[data-closing]']);
   assert.deepEqual(codeParts('a.b-c'), ['a.b-c']);
   assert.deepEqual(codeParts("'one'|'two'|'three'|'four'|'five'"), ["'one'|", "'two'|", "'three'|", "'four'|", "'five'"]);
 });
@@ -75,8 +75,8 @@ test('a tag text may wrap after the tag and before its end tag', () => {
   assert.deepEqual(codeParts('a=>b'), ['a=>', 'b']);
 });
 
-test('a URL may wrap after its scheme', () => {
-  assert.deepEqual(codeParts('https://platform-upstream.github.io/app-foundation'), ['https://', 'platform-upstream.', 'github.io/', 'app-foundation']);
+test('a URL may wrap after its scheme; a host that fits stays whole', () => {
+  assert.deepEqual(codeParts('https://platform-upstream.github.io/app-foundation'), ['https://', 'platform-upstream.github.io/', 'app-foundation']);
 });
 
 test('a call chain may wrap before its next member', () => {
@@ -92,8 +92,8 @@ test('a file name keeps its short extension, the slash is the place to wrap', ()
   assert.deepEqual(codeParts("'./scripts/eslint-design.mjs';"), ["'./scripts/", "eslint-design.mjs';"]);
   assert.deepEqual(codeParts('src/foundation/design-tokens.css'), ['src/', 'foundation/', 'design-tokens.css']);
   assert.deepEqual(inlineParts('design-tokens.css'), ['design-tokens.css']);
-  // a long name after the dot still may
-  assert.deepEqual(codeParts('dialog.ds-sheet[data-closing]'), ['dialog.', 'ds-sheet[data-closing]']);
+  // a long name after the dot still may (before the dot, as a member)
+  assert.deepEqual(codeParts('dialog.ds-sheet[data-closing]'), ['dialog', '.ds-sheet[data-closing]']);
 });
 
 test('a long word may wrap after a call\'s "(" and after "=" before a value', () => {
@@ -134,12 +134,44 @@ test('a file name stays whole in its last path segment, a host keeps its port', 
   assert.deepEqual(codeParts('examples/design-lab/e2e/v127-fix.spec.ts'), ['examples/', 'design-lab/', 'e2e/', 'v127-fix.spec.ts']);
   assert.deepEqual(codeParts('frontendregistry/sources/design/types.d.ts,'), ['frontendregistry/', 'sources/', 'design/', 'types.d.ts,']);
   assert.deepEqual(codeParts('http://<name>.<namespace>.svc.cluster.local:<port>'), ['http://', '<name>.<namespace>.svc.', 'cluster.local:<port>']);
-  // a host before a path may still wrap after its first dot
-  assert.deepEqual(codeParts('https://platform-upstream.github.io/app-foundation'), ['https://', 'platform-upstream.', 'github.io/', 'app-foundation']);
+  // a host of up to 28 characters before a path stays whole
+  assert.deepEqual(codeParts('https://platform-upstream.github.io/app-foundation'), ['https://', 'platform-upstream.github.io/', 'app-foundation']);
 });
 
 test('a piece still over 28 characters may wrap after an "=" before a name', () => {
   assert.deepEqual(inlineParts('interactive-widget=resizes-content'), ['interactive-widget=', 'resizes-content']);
   assert.deepEqual(codeParts('content="width=device-width,'), ['content=', '"width=device-width,']);
   assert.equal(codePiecesHtml('a interactive-widget=resizes-content').replace(/<[^>]+>/g, ''), 'a interactive-widget=resizes-content');
+});
+
+test('a hash wraps in pieces of 8, its lead and closing quote stay on a piece, text unchanged', () => {
+  const src = "style-src 'self' 'sha256-gYiS/BvZvRcK27JIXTuwhZ3hs2+VJ1X+2gUlE+farlg='";
+  assert.deepEqual(codeParts(src), ['style-src', ' ', "'self'", ' ', "'sha256-gYiS/BvZ", 'vRcK27JI', 'XTuwhZ3h', 's2+VJ1X+', '2gUlE+fa', "rlg='"]);
+  assert.equal(text(codePiecesHtml(src)), src);
+  assert.ok(codeParts(src).every((p) => p.length <= 16));
+  // no digits or one case only: a name, not a hash
+  assert.deepEqual(codeParts('frontendregistry/sources'), ['frontendregistry/', 'sources']);
+});
+
+test('a name chain wraps before a member, the first member staying with its object', () => {
+  assert.deepEqual(codeParts('identity.Options.ServiceTokens'), ['identity.Options', '.ServiceTokens']);
+  assert.deepEqual(codeParts('designdocs.Component.Keywords'), ['designdocs.Component', '.Keywords']);
+  // a call keeps its object and method together and wraps after its "("
+  assert.deepEqual(codeParts('formErrors(schema.safeParse(values).error?.issues)'), ['formErrors(', 'schema.safeParse(', 'values).error?.issues)']);
+});
+
+test('a rule id wraps after a hyphen of its name, never at its dot', () => {
+  assert.deepEqual(codeParts('search-filter.no-blank-while-searching'), ['search-filter.no-', 'blank-', 'while-', 'searching']);
+  assert.deepEqual(codeParts('accessibility.not-colour-alone'), ['accessibility.not-', 'colour-', 'alone']);
+  assert.deepEqual(codeParts('settings.one'), ['settings.one']);
+});
+
+test('a long selector wraps before :is( or :has( and before an attribute, not after "("', () => {
+  assert.deepEqual(codeParts('.app-shell-main:has(.askpage)'), ['.app-shell-main', ':has(.askpage)']);
+  assert.deepEqual(codeParts(".ds-field__select)[aria-invalid='true']"), ['.ds-field__select)', '[aria-invalid=', "'true']"]);
+});
+
+test('in a code block a host over 20 characters may wrap after a dot (its line is narrower)', () => {
+  assert.deepEqual(codeParts('https://platform-upstream.github.io/app-foundation', true), ['https://', 'platform-upstream.', 'github.io/', 'app-foundation']);
+  assert.deepEqual(codeParts('https://example.org/app-foundation', true), ['https://', 'example.org/', 'app-foundation']);
 });

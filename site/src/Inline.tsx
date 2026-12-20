@@ -23,7 +23,7 @@ export function CodeLines({ code }: { code: string }) {
       {n > 0 && '\n'}
       <span className="line" style={indentOf(line) ? { '--docs-indent': indentOf(line) } as CSSProperties : undefined}>
         {/^[ \t]+/.test(line) && <span className="docs-ind">{/^[ \t]+/.exec(line)![0]}</span>}
-        {joinPieces(codeParts(line.replace(/^[ \t]+/, '')), (p, i) => <span key={i} className="docs-nw">{p}</span>, (i) => <wbr key={`w${i}`} />)}
+        {joinPieces(codeParts(line.replace(/^[ \t]+/, ''), true), (p, i) => <span key={i} className="docs-nw">{p}</span>, (i) => <wbr key={`w${i}`} />)}
       </span>
     </Fragment>
   ))}</>;

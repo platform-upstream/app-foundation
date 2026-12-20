@@ -20,11 +20,12 @@ function spread<T extends { y: number }>(items: T[], gap: number): (T & { at: nu
 /** Labels (baselines `at`, 14 px text) moved off a rule at `rule`: one the rule would strike goes
  *  just above it or just below, whichever side its own spot is on; the next ones keep `gap`. */
 function clearOf<T extends { y: number; at: number }>(items: T[], rule: number, gap: number): T[] {
-  const struck = (at: number) => rule > at - 15 && rule < at + 6;
-  const out = items.map((it) => (struck(it.at) ? { ...it, at: it.y - 5 < rule - 3 ? rule - 7 : rule + 18 } : it)).sort((a, b) => a.at - b.at);
+  // (with room for the label's halo: it never cuts the rule)
+  const struck = (at: number) => rule > at - 17 && rule < at + 10;
+  const out = items.map((it) => (struck(it.at) ? { ...it, at: it.y - 5 < rule - 3 ? rule - 11 : rule + 20 } : it)).sort((a, b) => a.at - b.at);
   for (let i = 1; i < out.length; i++) {
     let at = Math.max(out[i]!.at, out[i - 1]!.at + gap);
-    if (struck(at)) at = rule + 18;
+    if (struck(at)) at = rule + 20;
     out[i] = { ...out[i]!, at };
   }
   return out;

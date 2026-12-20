@@ -36,6 +36,10 @@ export function scrollToHash(hash: string) {
   return true;
 }
 
+/** Sent on window once a page change has set its scroll position (the top, a heading, or Back's
+ * place): what follows the scroll (DocPage's section spy) updates before the frame is drawn. */
+export const SCROLL_RESTORED = 'docs-scroll-restored';
+
 let fadeTimer: ReturnType<typeof setTimeout> | undefined;
 const canTransition = () => !matchMedia('(prefers-reduced-motion: reduce)').matches && document.visibilityState === 'visible';
 /** WebKit (Safari, every browser on iOS): its view transitions stall the page change (snapshots). */
@@ -86,6 +90,7 @@ export function RouterProvider({ initial, loaded: initialLoaded, children }: { i
       const hashed = !back && scrollToHash(route.hash);
       if (back) window.scrollTo(0, history.state.y);
       else if (!hashed) window.scrollTo(0, 0);
+      dispatchEvent(new Event(SCROLL_RESTORED));
       // Focus follows what is shown: the heading a link jumped to, else the page title; after
       // Back the main area, so the keyboard does not start over at the top of the document
       const target = hashed ? document.getElementById(route.hash) : back ? document.querySelector<HTMLElement>('main') : document.querySelector<HTMLElement>('main h1');
@@ -115,6 +120,11 @@ export function RouterProvider({ initial, loaded: initialLoaded, children }: { i
       clearTimeout(fadeTimer);
       fadeTimer = setTimeout(() => { if (root.dataset.nav === 'fade') delete root.dataset.nav; }, 400);
       requestAnimationFrame(after);
+    } else if (!push) {
+      // Back without a transition (Safari): the page and its place in one frame, never a frame of
+      // its top before the jump to where the reader was
+      flushSync(apply);
+      after();
     } else { apply(); requestAnimationFrame(after); }
   }, [state.route.slug, state.route.search]);
 

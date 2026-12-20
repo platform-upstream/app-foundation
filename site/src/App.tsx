@@ -132,11 +132,14 @@ function MenuSheet({ open, onClose, current, onSearch, brand, setBrand, theme, s
   const section = sections.find((s) => s.id === shown) ?? sections[0]!;
   const strip = useRef<HTMLDivElement>(null);
   const look = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   useScrollEdges(strip);
   const pick = (id: string, chip?: HTMLElement) => {
     const a = sections.findIndex((s) => s.id === shown), b = sections.findIndex((s) => s.id === id);
     setDir(b >= a ? 'next' : 'prev');
     setShown(id);
+    // Another section's pages start at their top
+    if (list.current) { list.current.scrollTop = 0; list.current.removeAttribute('data-scrolled'); }
     // The chosen chip comes into the middle of the strip, so its neighbours stay in reach
     chip?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
@@ -160,6 +163,8 @@ function MenuSheet({ open, onClose, current, onSearch, brand, setBrand, theme, s
           </button>
         ))}
       </div>
+      {/* Search and the chips stay at the top; only the pages (and the links under them) scroll */}
+      <div className="docs-menu-scroll" ref={list} onScroll={(e) => { e.currentTarget.toggleAttribute('data-scrolled', e.currentTarget.scrollTop > 0); }}>
       <div className="docs-menu-pages" key={section.id} data-dir={dir ?? undefined}>
         <Link to={sectionHref(section.id)} className="docs-menu-overview" onClick={onClose} aria-current={current === section.id || (section.pages.length === 1 && current === section.pages[0]!.slug) ? 'page' : undefined}>
           <SectionChip id={section.id} size="md" />
@@ -176,6 +181,7 @@ function MenuSheet({ open, onClose, current, onSearch, brand, setBrand, theme, s
         <Link to="getting-started/changelog/" onClick={onClose}><Icon name="tag" />{meta.version.release}</Link>
         <a href={REPO}><GithubMark />Source</a>
       </p>
+      </div>
     </Sheet>
   );
 }
@@ -217,13 +223,14 @@ export function App() {
       const strip = document.querySelector<HTMLElement>('.docs-menu-sections');
       const chip = strip?.querySelector<HTMLElement>('[aria-pressed="true"]');
       if (strip && chip) strip.scrollLeft = chip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2;
-      // The current page's row comes into view only when the list hides it (a page near the top
-      // of the list leaves the sheet at its top, the search field in full view)
-      const body = document.querySelector<HTMLElement>('.docs-menu-sheet .ds-sheet__body');
+      // The current page's row comes into view only when the list hides it; the list scrolls under
+      // the search and the chips, which stay in view (site.css)
+      const body = document.querySelector<HTMLElement>('.docs-menu-sheet .docs-menu-scroll');
       const row = body?.querySelector<HTMLElement>('.docs-nav [aria-current="page"]');
       if (body && row) {
         const b = body.getBoundingClientRect(), r = row.getBoundingClientRect();
         if (r.top < b.top || r.bottom > b.bottom) body.scrollTop += r.top - b.top - (b.height - r.height) / 2;
+        body.toggleAttribute('data-scrolled', body.scrollTop > 0);
       }
     });
     return () => cancelAnimationFrame(frame);

@@ -84,7 +84,7 @@ export function SearchSheet({ open, onClose, initialQuery = '', returnFocus }: {
       return [...(rec.length ? [{ kind: 'recent' as const, items: rec }] : []), { kind: 'start' as const, items: start.slice(0, rec.length ? 4 : 6) }];
     }
     // One hit per thing: a component whose page is a hit too is shown as its page, at the better place
-    const ranked = onePerThing(searchRank(entries, query, table, score).slice(0, 40)).slice(0, 30);
+    const ranked = onePerThing(searchRank(entries, query, table, score).slice(0, 40), query).slice(0, 30);
     const first = ranked[0]?.kind;
     const kinds = [...KIND_ORDER].sort((a, b) => (a === first ? -1 : b === first ? 1 : 0));
     return kinds.map((kind) => ({ kind, items: ranked.filter((r) => r.kind === kind).slice(0, kind === 'heading' || kind === 'token' ? 6 : 8) })).filter((g) => g.items.length);

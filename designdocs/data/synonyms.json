@@ -104,7 +104,8 @@
       "means": [
         "SwitchButton",
         "SettingRow",
-        "Segment"
+        "Segment",
+        "Settings page"
       ]
     },
     {
@@ -325,6 +326,26 @@
     },
     {
       "words": [
+        "rechnung",
+        "rechnungen",
+        "invoice",
+        "invoices",
+        "beleg",
+        "belege",
+        "quittung"
+      ],
+      "means": [
+        "Row",
+        "Group",
+        "Table",
+        "AmountField",
+        "Form",
+        "Lists",
+        "Money"
+      ]
+    },
+    {
+      "words": [
         "zahlen",
         "zahl",
         "number",
@@ -355,6 +376,7 @@
         "DateRangePicker",
         "CalendarLead",
         "DayHead",
+        "Dates and periods",
         "Numbers"
       ]
     },

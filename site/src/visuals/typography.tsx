@@ -16,7 +16,8 @@ export function TypePlot({ data }: { data: TokenData }) {
   const W = 340, H = 262, L = 40, R = 16, T = 14, B = 48;
   const x = (s: number) => L + ((s - 10) / (36 - 10)) * (W - L - R);
   const y = (l: number) => T + (1 - (l - 12) / (44 - 12)) * (H - T - B);
-  const ray = (k: number) => `M${x(10)} ${y(10 * k)} L${x(36)} ${y(36 * k)}`;
+  // A guide ends at the plot's edge: ×1.4 reaches the top (44) before 36
+  const ray = (k: number) => { const end = Math.min(36, 44 / k); return `M${x(10)} ${y(10 * k)} L${x(end)} ${y(end * k)}`; };
   return (
     <Fig take="Line height falls from 1.43 times the size at 14 to 1.21 at 34: small text needs more air between lines to be read, a large title less, or its lines drift apart. Every line height is a whole pixel. 12 (hollow, *) is for marks inside components only, no step of this scale.">
       <div className="docs-vtype">

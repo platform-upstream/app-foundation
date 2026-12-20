@@ -29,7 +29,7 @@ import { widgetMarkdown } from './lib/widgets.mjs';
 import { agentsSnippet, llmsTxt } from './lib/agents.mjs';
 import { mcpData } from './lib/mcp-clients.mjs';
 import { readRules, tokensOfClass } from './lib/anatomy.mjs';
-import { codeBreaks, joinPieces, inlineParts, shortCode } from '../src/codeBreak.ts';
+import { codeBreaks, codeParts, joinPieces, inlineParts, shortCode } from '../src/codeBreak.ts';
 import { renderExamples, visibleHtml, classesOf } from './lib/render.mjs';
 import { readChangelog, changelogMarkdown, changesOf, lastChanged, firstNamed, compareVersions } from './lib/changelog.mjs';
 
@@ -278,8 +278,10 @@ function renderMarkdown(md) {
   });
   let html = marked.parse(md);
   html = html.replace(/<li>(MUST|SHOULD|NEVER) <code>((?:<span class="docs-nw">[a-z0-9.-]+<\/span>(?:<wbr>)?)+)<\/code> ([\s\S]*?)<\/li>/g,
-    (_, level, rawId, text) => { const id = rawId.replace(/<[^>]+>/g, ''); return `<li class="docs-rule" id="rule-${id}" data-level="${level.toLowerCase()}"><span class="docs-rule__level">${level}</span><span class="docs-rule__text">${text}</span><code class="docs-rule__id">${id.split(/(?<=\.)/).map((p) => `<span class="docs-nw">${p}</span>`).join('<wbr>')}</code></li>`; });
+    (_, level, rawId, text) => { const id = rawId.replace(/<[^>]+>/g, ''); return `<li class="docs-rule" id="rule-${id}" data-level="${level.toLowerCase()}"><span class="docs-rule__level">${level}</span><span class="docs-rule__text">${text}</span><code class="docs-rule__id">${codeParts(id).map((p) => `<span class="docs-nw">${p}</span>`).join('<wbr>')}</code></li>`; });
   html = html.replace(/<ul>\s*(<li class="docs-rule")/g, '<ul class="docs-rules">$1');
+  // Two chips joined by a slash (`--ds-badge-bg`/`--ds-badge-ink`) may wrap after the slash, else the pair is one unbreakable run
+  html = html.replace(/<\/code>\/<code>/g, '</code>/<wbr><code>');
   // Running text keeps a number with its unit, "1440 × 900" and "de-CH" together (code untouched)
   html = html.split(/(<code[\s\S]*?<\/code>|<pre[\s\S]*?<\/pre>|<[^>]+>)/).map((part, i) => (i % 2 ? part : part
     .replace(/\bde-CH\b/g, 'de\u2011CH')

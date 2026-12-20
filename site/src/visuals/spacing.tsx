@@ -115,18 +115,39 @@ function place(canvas: HTMLElement, out: Drawn[]): Drawn[] {
     const cs = getComputedStyle(e);
     if (!/^(?:transparent|rgba\(0, 0, 0, 0\))$/.test(cs.backgroundColor) || cs.backgroundImage !== 'none') add(r);
   }
+  // Lines a pill should not sit on where it can help it: a list's separators (drawn by a ::before)
+  // and the edges of a box (a pill is inside the box or outside it, not on its border)
+  const lines: Box[] = [];
+  for (const e of stage.querySelectorAll('*')) {
+    const ps = getComputedStyle(e, '::before');
+    const r = e.getBoundingClientRect();
+    if (ps.content !== 'none' && ps.position === 'absolute' && parseFloat(ps.borderTopWidth) > 0) {
+      const t = r.top - base.top + (parseFloat(ps.top) || 0);
+      lines.push({ l: r.left - base.left + (parseFloat(ps.left) || 0), t, r: r.right - base.left - (parseFloat(ps.right) || 0), b: t + 1 });
+    }
+    if (e.matches('.ds-group')) {
+      const [l, t, rr, b] = [r.left - base.left, r.top - base.top, r.right - base.left, r.bottom - base.top];
+      lines.push({ l, t, r: l + 1, b }, { l: rr - 1, t, r: rr, b }, { l, t, r: rr, b: t + 1 }, { l, t: b - 1, r: rr, b });
+    }
+  }
   const W = base.width, H = base.height;
-  const hits = (a: Box) => a.l < 0 || a.t < 0 || a.r > W || a.b > H || busy.some((b) => a.l < b.r + 2 && a.r > b.l - 2 && a.t < b.b + 2 && a.b > b.t - 2);
+  const over = (a: Box, list: Box[], m = 2) => list.some((b) => a.l < b.r + m && a.r > b.l - m && a.t < b.b + m && a.b > b.t - m);
+  const hits = (a: Box) => a.l < 0 || a.t < 0 || a.r > W || a.b > H || over(a, busy);
   return out.map((d) => {
     const w = labelOf(d).length * 8.6 + 10, h = 20;
     const box = (px: number, py: number): Box => (d.kind === 'font' ? { l: px - w, t: py - h / 2, r: px, b: py + h / 2 } : { l: px - w / 2, t: py - h / 2, r: px + w / 2, b: py + h / 2 });
-    // A horizontal measure moves up or down its band, a vertical one sideways
+    // A horizontal measure moves up or down its band, a vertical one sideways: first to a place off
+    // the lines too, else to one off the words only
     const vertical = d.axis === 'x' || d.kind === 'box';
     let best = { px: d.px, py: d.py };
-    for (let k = 0; k <= (d.kind === 'font' ? 96 : 64); k += 4) {
-      const tries = k ? [k, -k] : [0];
-      const free = tries.map((o) => (vertical ? { px: d.px, py: d.py + o } : { px: d.px + o, py: d.py })).find((c) => !hits(box(c.px, c.py)));
-      if (free) { best = free; break; }
+    // (off a line only nearby: a font size may go round its row's box, a measure stays at its band)
+    const far = d.kind === 'font' ? 96 : 64;
+    search: for (const [clear, reach] of [[(a: Box) => !hits(a) && !over(a, lines, 5), d.kind === 'font' ? far : 24], [(a: Box) => !hits(a), far]] as const) {
+      for (let k = 0; k <= reach; k += 4) {
+        const tries = k ? [k, -k] : [0];
+        const free = tries.map((o) => (vertical ? { px: d.px, py: d.py + o } : { px: d.px + o, py: d.py })).find((c) => clear(box(c.px, c.py)));
+        if (free) { best = free; break search; }
+      }
     }
     busy.push(box(best.px, best.py));
     return { ...d, ...best };

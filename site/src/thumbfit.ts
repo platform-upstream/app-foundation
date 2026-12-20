@@ -5,8 +5,8 @@
 // down to its width (only a row that scrolls sideways, a shelf or a tab strip, is cropped at the
 // right on purpose); content taller than the stage starts at the top inset and fades out at the
 // bottom, scaled down further if that keeps the state it is about (an error, the destructive
-// action, an empty state's button) above the fade, or, when that key ends the preview (an app
-// shell's tab bar), the whole preview into the stage. Only the preview's own box and transform
+// action, an empty state's button, a form's or a sheet's main action) above the fade, or, when
+// that key ends the preview (an app shell's tab bar, a form's Save), the whole preview into the stage. Only the preview's own box and transform
 // change, so nothing shifts the page; with scripts on, a preview shows once it is fitted
 // (data-fit), so its content does not jump from the prerendered size to the fitted one.
 import { useEffect, type RefObject } from 'react';
@@ -17,6 +17,11 @@ const INSET = 16;
 const FADE = 44;
 /** What an example is about when it is cropped: an error message, a destructive action, an empty state's way out, a screen's tab bar. */
 const KEY = '.ds-field__error, .ds-btn--danger, .ds-empty > .ds-btn, .ds-tabbar';
+/**
+ * The main action that ends a form or a sheet (Save, Create): kept in view with the key where the
+ * stage has room for both, else the key alone is (the errors of a long form before its button).
+ */
+const ACTION = '.ds-buttonrow > .ds-btn--primary, .ds-sheet__foot .ds-btn--primary';
 /** Drawings fitted by scale: a card's drawing, the terminals of the home tiles. */
 const ART = '.docs-card__art, .docs-tile__art > .docs-tile__term';
 /** The narrowest layout, a small phone's content width: narrower, components would be squeezed. */
@@ -148,27 +153,37 @@ function fit(thumb: HTMLElement) {
     s = Math.max(WIDE_MIN, Math.min(s, room.w / m.cw));
     m = measure(s);
   }
-  // Taller than the stage: the state the example is about (an error, the destructive action) is
-  // brought above the bottom fade by a smaller scale, never by moving the top out of view
-  const keyEnd = () => {
-    const keys = [...thumb.querySelectorAll(KEY)].map((k) => k.getBoundingClientRect()).filter((k) => k.height > 0);
+  // Taller than the stage: the state the example is about (an error, the destructive action, the
+  // form's Save) is brought above the bottom fade by a smaller scale, never by moving the top out of view
+  const keyEnd = (sel: string) => {
+    const keys = [...thumb.querySelectorAll(sel)].map((k) => k.getBoundingClientRect()).filter((k) => k.height > 0);
     return keys.length ? Math.max(...keys.map((k) => k.bottom)) - m.t.top - m.top : 0;
   };
-  for (let i = 0; i < 3 && isTall(); i++) {
-    const end = keyEnd();
-    if (!end || INSET + end * s <= H - FADE) break;
-    // A key that ends the content (an empty state's button, a screen's tab bar): the whole preview
-    // is fitted to the stage (no fade), which keeps it larger than lifting the key above the fade
-    const last = end >= m.ch - 4;
-    let next = last ? Math.max(WHOLE_MIN, HEAD * room.h / end) : Math.max(KEY_MIN, (H - FADE - INSET) / end);
-    // A re-fit keeps the scale it had when that is within a hair of it (the key a pixel into the
-    // fade); a whole preview keeps it on a brand switch even when the new face makes it a little
-    // taller (its foot then fades): a preview does not change its size with the brand
-    if (same && was.includes('tall') && Math.abs(prev - next) <= 0.01) next = prev;
-    if (same && last && !was.includes('tall') && prev > 0 && prev < s - 0.005) next = prev;
-    if (next >= s - 0.005) break;
-    s = next;
-    m = measure(s);
+  const lift = (sel: string) => {
+    for (let i = 0; i < 3 && isTall(); i++) {
+      const end = keyEnd(sel);
+      if (!end || INSET + end * s <= H - FADE) break;
+      // A key that ends the content (an empty state's button, a screen's tab bar, a form's Save):
+      // the whole preview is fitted to the stage (no fade), which keeps it larger than lifting the
+      // key above the fade
+      const last = end >= m.ch - 4;
+      let next = last ? Math.max(WHOLE_MIN, HEAD * room.h / end) : Math.max(KEY_MIN, (H - FADE - INSET) / end);
+      // A re-fit keeps the scale it had when that is within a hair of it (the key a pixel into the
+      // fade); a whole preview keeps it on a brand switch even when the new face makes it a little
+      // taller (its foot then fades): a preview does not change its size with the brand
+      if (same && was.includes('tall') && Math.abs(prev - next) <= 0.01) next = prev;
+      if (same && last && !was.includes('tall') && prev > 0 && prev < s - 0.005) next = prev;
+      if (next >= s - 0.005) break;
+      s = next;
+      m = measure(s);
+    }
+  };
+  const before = s;
+  lift(`${KEY}, ${ACTION}`);
+  // The action out of reach even at the smallest scale (a long form on a low stage): the key alone
+  if (s !== before && isTall() && thumb.querySelector(ACTION)) {
+    const end = keyEnd(`${KEY}, ${ACTION}`);
+    if (end && INSET + end * s > H - FADE + 4) { s = before; m = measure(s); lift(KEY); }
   }
   const wide = m.cut || over(m, s);
   const tall = isTall();

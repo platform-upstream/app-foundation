@@ -1,10 +1,12 @@
 // One rule for where code may wrap, everywhere the site shows code (article blocks, example code,
 // the MCP setup, the brand builder, inline code, token names): never at a hyphen (`--ds-radius-surface`,
 // `-apple-system`, `app-foundation` stay whole), only at spaces, and inside a word after a "/" that
-// follows a name (`app-foundation/cmd/…`, not `./`); a long word also after a ".", "," or "|". Used by
+// follows a name (`app-foundation/cmd/…`, not `./`); a long word also at a "." (dotParts), "," or "|",
+// a hash anywhere (in pieces of 8). Used by
 // scripts/gen.mjs (static HTML) and the React widgets; the pieces add no text, so copying is unchanged.
 
-/** A piece longer than this may break after its dots too. */
+/** A piece longer than this may break at its dots too: a shorter one (`platform-upstream.github.io/`)
+ *  moves to the next line whole. */
 export const LONG = 28;
 /** A word longer than this may break after an "=" before a value. */
 export const MID = 16;
@@ -13,20 +15,17 @@ export const MID = 16;
 export const CALL = 26;
 
 // Always: after a "/" that follows a name or a URL's "://", between two tags (`><`, in HTML text `&gt;&#x3C;`) and
-// around a tag's text (`>Speichern</`). A long word also after its dots (a URL's host may be wider
-// than a phone), commas and pipes, and before a type argument (`Props<T>`).
+// around a tag's text (`>Speichern</`). A long word also after its commas and pipes, before a type
+// argument (`Props<T>`), before a selector's `:is(`/`:has(` and before `[` after `)`; its dots are
+// dotParts' (per piece, so a host before a "/" stays whole when it fits).
 const TAGS = String.raw`(?<=>|&gt;)(?=<|&lt;|&#x3C;|\w)|(?<=\w)(?=<\/|&lt;\/|&#x3C;\/)`;
 const CUT = new RegExp(String.raw`(?<=\w\/|:\/\/)(?=[\w.@<{"'])|` + TAGS);
-// A dot breaks only before a part of 6 characters or more: a file name keeps its extension and a host its
-// top-level domain (`scroll-edges.css'`, `github.com/` stay whole, the "/" is the place to wrap), and
-// never inside a last path segment that is a file name (`controls.spec.ts`, `types.d.ts`); a host keeps
-// its ":port" (`cluster.local:<port>`)
-const CUT_LONG = new RegExp(CUT.source + String.raw`|(?<=\w\.)(?=[A-Za-z_])(?![A-Za-z_]\w{0,4}(?:['"\x60;,):]*$|[\/:]))(?![A-Za-z_][\w-]*(?:\.\w{1,4})+(?:['"\x60;,):]|$))|(?<=[,|])(?=[^\s,|])|(?<=[a-z])(?=<[A-Z])`);
+const CUT_LONG = new RegExp(CUT.source + String.raw`|(?<=[,|])(?=[^\s,|])|(?<=[a-z])(?=<[A-Z])|(?<=[\w\])])(?=:(?:is|has|not|where)\()|(?<=\))(?=\[)`);
 // A word over MID characters also after an "=" before a string or "{" (`content=` `"width=device-width,`)
 const CUT_MID = String.raw`(?<=[\w$]=)(?=["'{])`;
-// A word over CALL characters also after a call's "(" (not an empty "()"): `var(--ds-radius-surface);`
-// stays whole and wraps at the space before it
-const CUT_CALL = String.raw`(?<=[\w$]\()(?=[^)\s])`;
+// A word over CALL characters also after a call's "(" (not an empty "()", not before a selector's
+// `.class`, `:is(` or `[attr]`): `var(--ds-radius-surface);` stays whole and wraps at the space before it
+const CUT_CALL = String.raw`(?<=[\w$]\()(?=[^)\s.:\[])`;
 const CUT_M = new RegExp(CUT.source + '|' + CUT_MID);
 const CUT_M_CALL = new RegExp(CUT_M.source + '|' + CUT_CALL);
 const CUT_LONG_M = new RegExp(CUT_LONG.source + '|' + CUT_MID + '|' + CUT_CALL);
@@ -34,16 +33,76 @@ const CUT_LONG_M = new RegExp(CUT_LONG.source + '|' + CUT_MID + '|' + CUT_CALL);
 // `resizes-content`)
 const CUT_EQ = /(?<=\w=)(?=\w)/;
 
+/** A run of base64 or hex this long (with digits and both cases) is a hash: it wraps anywhere, in
+ *  pieces of HASH_PIECE characters, instead of running out of the column. */
+export const HASH = 20;
+const HASH_PIECE = 8;
+const HASH_RE = new RegExp(String.raw`[A-Za-z0-9+/]{${HASH},}={0,2}`);
+const isHash = (h: string) => /\d/.test(h) && /[A-Z]/.test(h) && /[a-z]/.test(h);
+
+// A dot breaks only before a part of 6 characters or more: a file name keeps its extension and a host its
+// top-level domain (`scroll-edges.css'`, `github.com/` stay whole, the "/" is the place to wrap), and
+// never inside a last path segment that is a file name (`controls.spec.ts`, `types.d.ts`); a host keeps
+// its ":port" (`cluster.local:<port>`).
+// A part after a dot that is a file's extension or a host's top-level domain, or a last path
+// segment that is a file name: the dot before it never breaks
+const FILE_END = /^[A-Za-z_]\w{0,4}(?:['"\x60;,):]*$|[\/:])|^[A-Za-z_][\w-]*(?:\.\w{1,4})+(?:['"\x60;,):]|$)/;
+// A rule id (`search-filter.no-blank-while-searching`): wraps after a hyphen of its name, never at its dot
+/** In a code block, a URL's host longer than this may wrap after its dots. */
+const HOST = 20;
+const RULE_ID = /^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*[^\w-]*$/;
+
+/** A segment over LONG characters split at its dots. A host (in a URL) wraps after a dot (in a code
+ *  block one over HOST already: a block's line after its indent is narrower than inline code's); a name
+ *  chain (`identity.Options.ServiceTokens`, `dialog.ds-sheet[…]`) before one, the first member
+ *  staying with its object when there are more; a rule id after the hyphens of its name. */
+function dotParts(seg: string, url: boolean, block: boolean): string[] {
+  if (seg.length <= (url && block ? HOST : LONG)) return [seg];
+  if (RULE_ID.test(seg)) {
+    const dot = seg.indexOf('.');
+    return [seg.slice(0, dot + 1) + seg.slice(dot + 1).split(/(?<=-)(?=[a-z0-9])/)[0], ...seg.slice(dot + 1).split(/(?<=-)(?=[a-z0-9])/).slice(1)];
+  }
+  const at: number[] = [];
+  for (let i = 1; i < seg.length - 1; i++) {
+    if (seg[i] !== '.' || !(url ? /\w/ : /[\w\])>]/).test(seg[i - 1]!) || !/[A-Za-z_]/.test(seg[i + 1]!) || FILE_END.test(seg.slice(i + 1))) continue;
+    at.push(url ? i + 1 : i);
+  }
+  if (!url && at.length > 1) at.shift();
+  const out: string[] = [];
+  let from = 0;
+  for (const i of at) { out.push(seg.slice(from, i)); from = i; }
+  out.push(seg.slice(from));
+  return out.filter(Boolean);
+}
+
+/** Splits a word (no whitespace) into pieces that never break inside. */
+function wordParts(run: string, block: boolean): string[] {
+  const h = HASH_RE.exec(run);
+  if (h && isHash(h[0])) {
+    // pieces of the hash; a short lead (`'sha256-`) and tail (`='`) stay on a piece of it
+    const chunks = h[0].match(new RegExp(`.{1,${HASH_PIECE}}`, 'g'))!;
+    const pre = run.slice(0, h.index), post = run.slice(h.index + h[0].length);
+    const head = pre.length <= 12 ? [pre + chunks.shift()!] : [...wordParts(pre, block), chunks.shift()!];
+    if (post.length <= 3) chunks.push(chunks.pop()! + post);
+    return [...head, ...chunks, ...(post.length > 3 ? wordParts(post, block) : [])].filter(Boolean);
+  }
+  const out: string[] = [];
+  const url = run.includes('://');
+  for (const p of run.split(run.length > LONG ? CUT_LONG_M : run.length > CALL ? CUT_M_CALL : run.length > MID ? CUT_M : CUT)) {
+    if (!p) continue;
+    for (const d of run.length > LONG ? dotParts(p, url, block) : [p]) out.push(...(d.length > LONG ? d.split(CUT_EQ) : [d]));
+  }
+  return out.filter(Boolean);
+}
+
 /** Splits a run of code into whitespace runs and pieces that never break inside. Two pieces in a row
  *  belong to one word: a line may wrap between them. */
-export function codeParts(text: string): string[] {
+export function codeParts(text: string, block = false): string[] {
   const out: string[] = [];
   for (const run of text.split(/(\s+)/)) {
     if (!run) continue;
     if (/^\s+$/.test(run)) { out.push(run); continue; }
-    for (const p of run.split(run.length > LONG ? CUT_LONG_M : run.length > CALL ? CUT_M_CALL : run.length > MID ? CUT_M : CUT)) {
-      if (p) out.push(...(p.length > LONG ? p.split(CUT_EQ) : [p]));
-    }
+    out.push(...wordParts(run, block));
   }
   return out;
 }
@@ -64,8 +123,8 @@ export function joinPieces<T>(parts: string[], piece: (p: string, i: number) => 
 
 /** The pieces as HTML: each piece in a `.docs-nw` span, a `<wbr>` between two pieces of one word.
  *  `text` is HTML text already (entities stay as they are; they hold no space, slash or dot). */
-export function codePiecesHtml(text: string): string {
-  return joinPieces(codeParts(text), (p) => `<span class="docs-nw">${p}</span>`, '<wbr>').join('');
+export function codePiecesHtml(text: string, block = false): string {
+  return joinPieces(codeParts(text, block), (p) => `<span class="docs-nw">${p}</span>`, '<wbr>').join('');
 }
 
 /** Highlighted code (shiki HTML): every text run split into whole pieces, and each line gets its
@@ -99,7 +158,7 @@ export function codeBreaks(html: string): string {
     // A token that opens a call's arguments itself (CSS: `var` `(--ds-color-text-accent)`) may wrap after its "(" in a word over CALL
     const open = call && /[\w$]$/.test(before) && /^\([^)\s]/.test(t);
     before += texts[i]!.replace(/^[^\n]*\n/, '');
-    return `>${brk ? '\u0001' : ''}${/^(&lt;|&#x3C;)/.test(t) ? '\u0003' : ''}${/^\.\w/.test(t) ? '\u0006' : ''}${open ? `${codePiecesHtml('(')}<wbr>${codePiecesHtml(t.slice(1))}` : codePiecesHtml(t)}${/(>|&gt;)$/.test(t) ? '\u0002' : ''}${/\)$/.test(t) ? '\u0005' : ''}${/-$/.test(t) ? '\u0004' : ''}<`;
+    return `>${brk ? '\u0001' : ''}${/^(&lt;|&#x3C;)/.test(t) ? '\u0003' : ''}${/^\.\w/.test(t) ? '\u0006' : ''}${open ? `${codePiecesHtml('(', true)}<wbr>${codePiecesHtml(t.slice(1), true)}` : codePiecesHtml(t, true)}${/(>|&gt;)$/.test(t) ? '\u0002' : ''}${/\)$/.test(t) ? '\u0005' : ''}${/-$/.test(t) ? '\u0004' : ''}<`;
   })
     .replace(/((?:<\/span>)+)((?:<span[^>]*>)*)\u0001/g, '$1<wbr>$2')
     .replace(/\u0002((?:<\/span>)*)((?:<span[^>]*>)*)\u0003/g, '$1<wbr>$2')

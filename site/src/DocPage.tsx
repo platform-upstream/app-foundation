@@ -2,13 +2,14 @@
 // examples, widgets and do/don't pairs in place, the props of its components, related pages.
 import { Inline, breakable } from './Inline';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from 'react';
+import { flushSync } from 'react-dom';
 import { scrollEdges, useScrollEdges } from '@ds/scroll-edges';
 import { Button, ContextMenu, HeadingLevel, Icon, IconButton, Segment, Status, Tabs, TextAction } from '@ds/Design';
 import { DEVICE_ICON, DEVICES, DeviceFrame, type Device } from './DeviceFrame';
 import { copyText } from './copy';
 import { shortCode } from './codeBreak';
 import { BASE, groupId, meta, nav, sectionSlugs, type ComponentProps, type ExampleData, type PageData, type PageStatus, type PairHalf } from './data';
-import { Link, useLinkCapture, useRouter } from './router';
+import { Link, SCROLL_RESTORED, useLinkCapture, useRouter } from './router';
 import { Widget } from './widgets';
 import { Playground } from './Playground';
 import { Anatomy } from './Anatomy';
@@ -520,8 +521,10 @@ function tabsOf(page: PageData): { id: TabId; toc: { id: string; title: string }
   return out.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
 }
 
-/** A panel of a component page: hidden until chosen, but found by the browser's find in page. */
-function Panel({ id, active, onReveal, children }: { id: TabId; active: boolean; onReveal: (id: TabId) => void; children: ReactNode }) {
+/** A panel of a component page: hidden until chosen, but found by the browser's find in page.
+ * `switched`: the reader chose a tab on this page; only then does a panel come in with a rise (a
+ * page that opens, also after Back, shows its panel at once). */
+function Panel({ id, active, switched, onReveal, children }: { id: TabId; active: boolean; switched: boolean; onReveal: (id: TabId) => void; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -532,7 +535,7 @@ function Panel({ id, active, onReveal, children }: { id: TabId; active: boolean;
     return () => { el.removeEventListener('beforematch', reveal); el.removeEventListener('docs-reveal', reveal); };
   }, [id, onReveal]);
   return (
-    <div ref={ref} className="docs-panel" id={`panel-${id}`} role="tabpanel" aria-labelledby={`tab-${id}`} data-docs-panel={id} hidden={active ? undefined : ('until-found' as unknown as boolean)}>
+    <div ref={ref} className="docs-panel" id={`panel-${id}`} role="tabpanel" aria-labelledby={`tab-${id}`} data-docs-panel={id} data-switched={switched ? '' : undefined} hidden={active ? undefined : ('until-found' as unknown as boolean)}>
       {children}
     </div>
   );
@@ -558,10 +561,14 @@ function useSpy(ids: string[], key: string) {
       setAt(cur);
     };
     const on = () => { if (!frame) frame = requestAnimationFrame(measure); };
+    // After Back the router restores the scroll position and says so: the section is named in the
+    // same frame, not one frame after the page
+    const restored = () => { cancelAnimationFrame(frame); flushSync(measure); };
     measure();
     addEventListener('scroll', on, { passive: true });
     addEventListener('resize', on);
-    return () => { removeEventListener('scroll', on); removeEventListener('resize', on); cancelAnimationFrame(frame); };
+    addEventListener(SCROLL_RESTORED, restored);
+    return () => { removeEventListener('scroll', on); removeEventListener('resize', on); removeEventListener(SCROLL_RESTORED, restored); cancelAnimationFrame(frame); };
   }, [ids.join(), key]);
   return at;
 }
@@ -734,6 +741,7 @@ export function DocPage() {
   const tabs = useMemo(() => (isComponent ? tabsOf(page) : []), [page, isComponent]);
   const [tab, setTab] = useState<TabId>('usage');
   const reveal = useCallback((id: TabId) => setTab(id), []);
+  const [switched, setSwitched] = useState(false);
   const hero = heroOf(page);
   const chunks = useMemo(() => splitAtH2(page.html), [page.html]);
   // A page of releases (the changelog) shows the last few; the earlier ones wait behind a disclosure
@@ -764,6 +772,7 @@ export function DocPage() {
   }, [page.slug]);
   const choose = (id: string) => {
     setTab(id as TabId);
+    setSwitched(true);
     if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
     // Back to the tabs when the reader was further down
     const el = tabsRef.current;
@@ -834,32 +843,32 @@ export function DocPage() {
               </div>
               <OnPage toc={toc} at={at} />
             </div>
-            <Panel id="usage" active={tab === 'usage'} onReveal={reveal}>
+            <Panel id="usage" active={tab === 'usage'} switched={switched} onReveal={reveal}>
               {prose((id) => id === null || (TAB_OF[id] == null && id !== 'anatomy' && id !== 'props' && id !== 'changes'), true)}
               {related}
             </Panel>
             {tabs.some((t) => t.id === 'playground') && (
-              <Panel id="playground" active={tab === 'playground'} onReveal={reveal}>
+              <Panel id="playground" active={tab === 'playground'} switched={switched} onReveal={reveal}>
                 <Playground data={page.playground!} comp={page.props[page.playground!.component]!} />
               </Panel>
             )}
             {tabs.some((t) => t.id === 'accessibility') && (
-              <Panel id="accessibility" active={tab === 'accessibility'} onReveal={reveal}>
+              <Panel id="accessibility" active={tab === 'accessibility'} switched={switched} onReveal={reveal}>
                 {prose((id) => id != null && TAB_OF[id] === 'accessibility', false)}
                 {page.status?.a11y && <p className="docs-muted">Reviewed {page.status.a11y.reviewed}: {page.status.a11y.scope}</p>}
               </Panel>
             )}
             {page.anatomy && (
-              <Panel id="anatomy" active={tab === 'anatomy'} onReveal={reveal}>
+              <Panel id="anatomy" active={tab === 'anatomy'} switched={switched} onReveal={reveal}>
                 <Anatomy data={page.anatomy} Component={loaded.examples[page.anatomy.example]} title={page.title} />
               </Panel>
             )}
-            <Panel id="props" active={tab === 'props'} onReveal={reveal}>
+            <Panel id="props" active={tab === 'props'} switched={switched} onReveal={reveal}>
               {importBlock}
               {propsBlock}
             </Panel>
             {changesCount > 0 && (
-              <Panel id="changes" active={tab === 'changes'} onReveal={reveal}>
+              <Panel id="changes" active={tab === 'changes'} switched={switched} onReveal={reveal}>
                 {changesBlock}
               </Panel>
             )}

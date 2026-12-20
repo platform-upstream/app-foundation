@@ -138,9 +138,11 @@ test('site search as shown: a component and its page are one hit, at the better 
   const data = JSON.parse(readFileSync(join(here, '..', 'src', 'generated', 'search.json'), 'utf8'));
   const table = synonymTable(data.synonyms);
   // The words the empty search suggests and the German ones: the page of the first meaning leads
-  const shown = (q) => onePerThing(searchRank(data.entries, q, table, score).slice(0, 40));
+  const shown = (q) => onePerThing(searchRank(data.entries, q, table, score).slice(0, 40), q);
   const wrong = [];
-  for (const [q, want] of [['datum', 'Date picker'], ['toggle', 'Switch button'], ['betrag', 'Amount field'], ['betrag eingeben', 'Amount field'], ['knopf', 'Button'], ['schalter', 'Switch button']]) {
+  for (const [q, want] of [['datum', 'Date picker'], ['toggle', 'Switch button'], ['betrag', 'Amount field'], ['betrag eingeben', 'Amount field'], ['knopf', 'Button'], ['schalter', 'Switch button'],
+    // Common words open with the page of the thing, not with a sub-component or an unrelated alias
+    ['date', 'Date picker'], ['checkbox', 'Checkbox and radio'], ['menu', 'Context menu'], ['card', 'Choice cards'], ['radio', 'Checkbox and radio']]) {
     const top = shown(q)[0];
     if (!(top?.kind === 'page' && top.label === want)) wrong.push(`${q}: ${top ? `${top.kind} ${top.label}` : 'nothing'}, want page ${want}`);
   }
@@ -149,6 +151,12 @@ test('site search as shown: a component and its page are one hit, at the better 
   const sheet = shown('sheet');
   assert.ok(!sheet.some((e) => e.kind === 'component' && e.label === 'Sheet'), 'component Sheet merged into its page');
   assert.equal(sheet.filter((e) => e.kind === 'page' && e.label === 'Sheet').length, 1);
+  // A sub-component goes into the page its detail names; weak alias hits ("Daten" for "date") stay out
+  const date = shown('date');
+  assert.ok(!date.some((e) => e.kind === 'component' && /^Date(Field|RangePicker)$/.test(e.label)), 'DateField and DateRangePicker shown as the Date picker page');
+  assert.ok(!date.slice(0, 8).some((e) => e.label === 'Table' || e.label === 'PageLead'), 'no Table or PageLead among the first hits for "date"');
+  // A component named exactly as asked stays itself
+  assert.equal(shown('datefield')[0]?.label, 'DateField');
   const a = { id: 'c', kind: 'component', label: 'DatePicker', href: 'x' };
   const b = { id: 'o', kind: 'component', label: 'DayHead', href: 'y' };
   const p = { id: 'p', kind: 'page', label: 'Date picker', href: 'z' };

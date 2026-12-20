@@ -14,6 +14,9 @@
 //     the device's top ends in view, under the sticky header; the switch bar moves in one motion
 //     with the morph (no turn, no step faster than the morph's curve, still once the morph ends)
 //     and is back where it started after a switch back to Fit
+//   - Back to a scrolled component page (Chromium and WebKit, 390 and 1440): the tab panel shows in
+//     the page's first frame (no fade), and the phone's "On this page" bar names the section then
+//   - the search dialog at 744 and 1024 (touch): long results end above its bottom edge
 // Without a Chromium for Playwright it says so and passes, unless SITE_BROWSER=required (the Pages
 // workflow sets it). `node scripts/browser-check.mjs [slug …]` checks only those pages.
 // SITE_CPU_THROTTLE=4 slows Chromium's CPU fourfold for the device switch (a slow runner or phone).
@@ -343,6 +346,67 @@ try {
       await context.close();
     }
   }
+  // Back to a scrolled component page: its panel is there in the first frame of the page (no
+  // blank body, no fade or rise; only a tab the reader picks comes in), and on a phone the bar
+  // under the header names the section in that same frame
+  if (!only.length || only.includes('components/list')) for (const [engine, b] of engines) {
+    for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+      const touch = viewport.width < 1000;
+      const context = await b.newContext({ viewport, deviceScaleFactor: 1, hasTouch: touch, ...(engine === 'chromium' ? { isMobile: touch } : {}) });
+      const page = await context.newPage();
+      await page.goto(urlOf('components/list'), { waitUntil: 'networkidle' });
+      await page.evaluate(() => window.scrollTo(0, 900));
+      await page.waitForTimeout(300);
+      await page.locator('.docs-pager__next').click();
+      await page.waitForFunction(() => document.querySelector('main h1')?.textContent !== 'List');
+      await page.waitForTimeout(600);
+      await page.evaluate(() => {
+        const frames = window.__backFrames = [];
+        const tick = () => {
+          if (document.querySelector('main h1')?.textContent === 'List') {
+            const panel = document.querySelector('.docs-panel:not([hidden])');
+            frames.push({ opacity: panel ? Number(getComputedStyle(panel).opacity) : 1, rising: panel ? panel.getAnimations().length > 0 : false, onpage: document.querySelector('.docs-onpage__btn')?.textContent ?? null });
+          }
+          if (frames.length < 12) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+        history.back();
+      });
+      await page.waitForTimeout(900);
+      const frames = await page.evaluate(() => window.__backFrames);
+      const where = `${engine} ${viewport.width} Back to /components/list`;
+      if (!frames.length) problems.push(`${where}: the page did not come back`);
+      if (frames.some((f) => f.opacity < 0.99 || f.rising)) problems.push(`${where}: the tab panel fades in after Back (${frames.filter((f) => f.opacity < 0.99 || f.rising).length} frames)`);
+      if (touch && frames[0] && !/:/.test(frames[0].onpage ?? ':')) problems.push(`${where}: the first frame's "On this page" names no section (${frames[0].onpage})`);
+      visits++;
+      await context.close();
+    }
+  }
+  // The search as a dialog with more results than fit (744 and 1024): the results end above the
+  // dialog's bottom edge, so no cut row sits on the edge
+  if (!only.length || only.includes('components/button')) for (const [engine, b] of engines) {
+    for (const viewport of [{ width: 744, height: 1024 }, { width: 1024, height: 768 }]) {
+      // A tablet's touch: no key hints under the results, the results end at the dialog's own edge
+      const touch = true;
+      const context = await b.newContext({ viewport, deviceScaleFactor: 1, hasTouch: touch, ...(engine === 'chromium' ? { isMobile: touch } : {}) });
+      const page = await context.newPage();
+      await page.goto(urlOf('components/button'), { waitUntil: 'networkidle' });
+      await page.click('.docs-search-btn');
+      await page.waitForTimeout(600);
+      await page.locator('.docs-search-sheet input').fill('field');
+      await page.waitForTimeout(700);
+      const gap = await page.evaluate(() => {
+        const d = document.querySelector('dialog.docs-search-sheet');
+        const ul = d?.querySelector('.docs-results');
+        if (!d || !ul || ul.scrollHeight <= ul.clientHeight) return null;
+        if (d.querySelector('.ds-sheet__foot')) return null;
+        return d.getBoundingClientRect().bottom - ul.getBoundingClientRect().bottom;
+      });
+      if (gap !== null && gap < 8) problems.push(`${engine} ${viewport.width} search dialog: the results run to its edge (${Math.round(gap)} px), a cut row sits on it`);
+      visits++;
+      await context.close();
+    }
+  }
   for (const [engine, b] of engines) if (engine !== 'chromium') await b.close();
 } finally {
   await browser.close();
@@ -354,4 +418,4 @@ if (unique.length) {
   console.error(`browser-check: ${unique.length} problem(s)\n  ${unique.slice(0, Number(process.env.SHOW ?? 80)).join('\n  ')}`);
   process.exit(1);
 }
-console.log(`browser-check: ${visits} page loads in Chromium (390/1440, light/dark), axe on every page (390 light) and ${AXE_PAGES.length} pages in dark and at 1440: no errors, no shift, no text under 14 px, the hero, the brand cards and the search alike in every brand, live previews kept through brand switches, a device switch keeps the device in view, a page change does not slide, the search field stays in view`);
+console.log(`browser-check: ${visits} page loads in Chromium (390/1440, light/dark), axe on every page (390 light) and ${AXE_PAGES.length} pages in dark and at 1440: no errors, no shift, no text under 14 px, the hero, the brand cards and the search alike in every brand, live previews kept through brand switches, a device switch keeps the device in view, a page change does not slide, Back shows the page at once, the search field stays in view and its results end above the dialog's edge`);
