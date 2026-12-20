@@ -6,6 +6,7 @@ import * as Kit from '@ds/Design';
 import { Field, HeadingLevel, NumberField, Segment, Select, SwitchButton, TextAction } from '@ds/Design';
 import { copyText } from './copy';
 import type { ComponentProps, PlaygroundData } from './data';
+import { CodeLines } from './Inline';
 
 type Value = string | number | boolean | null;
 type Control =
@@ -92,7 +93,7 @@ export function Playground({ data, comp }: { data: PlaygroundData; comp: Compone
         </div>
       </div>
       <div className="docs-playground__code">
-        <pre tabIndex={0} aria-label="Code"><code>{code}</code></pre>
+        <pre tabIndex={0} aria-label="Code"><code><CodeLines code={code} /></code></pre>
         <TextAction icon="copy" muted onClick={() => void copyText(code, 'Code')}>Copy</TextAction>
       </div>
     </section>

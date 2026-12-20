@@ -8,7 +8,10 @@ export default function Example() {
   return (
     <div className="ds-stack">
       <div className="ds-actions--row">
-        {SLOTS.map((c) => <IconChip key={c} icon="tag" color={c} />)}
+        {SLOTS.slice(0, 5).map((c) => <IconChip key={c} icon="tag" color={c} />)}
+      </div>
+      <div className="ds-actions--row">
+        {SLOTS.slice(5).map((c) => <IconChip key={c} icon="tag" color={c} />)}
         <IconChip icon="zap" color="accent" />
         <IconChip icon="folder" color="neutral" />
       </div>
@@ -17,6 +20,8 @@ export default function Example() {
         <IconChip icon="wallet" color={5} />
         <IconChip icon="wallet" color={5} size="md" />
         <IconChip icon="wallet" color={5} size="lg" />
+      </div>
+      <div className="ds-actions--row">
         <IconChip icon="user" color={2} size="md" round />
         <IconChip text="12" color={4} size="md" />
         <IconChip icon="clock" color="neutral" size="md" outline label="geplant" />

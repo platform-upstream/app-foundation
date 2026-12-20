@@ -114,16 +114,6 @@ function stuckBottom(): number {
   return b;
 }
 
-/** After a switch: a device that grew up under the header comes into view, its top 16 px under it
- *  (smoothly; at once with reduced motion). A view whose top is in sight stays where it is. */
-function revealSubject(layer: Element) {
-  const top = stuckBottom();
-  const r = subjectOf(layer).getBoundingClientRect();
-  if (r.top >= top + 8) return;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  scrollTo({ top: scrollY + r.top - top - 16, behavior: reduce ? 'instant' : 'smooth' });
-}
-
 /** The timing of the morph: the tokens' slow duration with the spatial curve (a linear() spring
  *  read point by point; any other curve eases out). */
 function morphTiming(): { ms: number; ease: (t: number) => number } {
@@ -161,7 +151,8 @@ const mix = (a: number, b: number, p: number) => a + (b - a) * p;
  * The switch between Fit, iPhone, iPad and MacBook morphs: the view switched from stays over the
  * new one for the morph (`leaving`); between devices one drawn bezel changes shape and the screens
  * fade through it (Fit only zooms a little and hands over); the stage's height follows. The page
- * scrolls along so the switch stays where it was tapped. Reduced motion: the switch and the scroll
+ * scrolls along in the same frames so the switch stays where it was tapped (or, for a device that
+ * would start under the header, so far that the device shows whole). Reduced motion: the switch and the scroll
  * at once. `deps`: later layout changes of the same switch (the wider margins), which measure again.
  */
 function useViewMorph(fig: RefObject<HTMLElement | null>, preview: RefObject<HTMLDivElement | null>, view: View, setView: (v: View) => void, deps: unknown[]) {
@@ -196,19 +187,33 @@ function useViewMorph(fig: RefObject<HTMLElement | null>, preview: RefObject<HTM
     if (!f || !pv || !views || !cur) return;
     const old = pv.querySelector<HTMLElement>(':scope > [data-leaving]');
     clear();
-    // The new view as it will stand (scrolled back to where the switch started from)
+    // The new view as it will stand (scrolled back to where the switch started from; a shorter page
+    // may not reach that far, so measure from where it is)
     scrollTo({ top: f.s0, behavior: 'instant' });
+    const base = scrollY;
     const pr = pv.getBoundingClientRect();
     const cr = cur.getBoundingClientRect();
     const sr = subjectOf(cur).getBoundingClientRect();
     const oldH = old ? f.preview.height : pr.height;
-    const newH = pr.height;
-    // Now: the switch where it was (the stage still at its old height); at the end: the switch
-    // still there, under the thumb that tapped it (the page scrolls by the stage's change)
-    const s0 = views.getBoundingClientRect().top - (newH - oldH) - f.anchor;
+    // A capped stage (the hero on a phone) ends at the cap when its view is taller than the cap's
+    // threshold (CSS decides that from its scroll timeline, off while morphing)
+    const cs = getComputedStyle(pv);
+    const cap = parseFloat(cs.getPropertyValue('--docs-cap')), capOver = parseFloat(cs.getPropertyValue('--docs-cap-over'));
+    const newH = pv.hasAttribute('data-cap') && cap && capOver && cur.offsetHeight > capOver ? cap : pr.height;
+    // One scroll, run with the morph: the switch stays where it was tapped (the page scrolls by the
+    // stage's change), unless the new device would then start under the header: the page stops
+    // where its top is 16 px under it (the device and the switch below it both in view). Both ends
+    // lie in the range the page can scroll at that moment (no clamped, jerky path near the top)
     const d = newH - oldH;
-    const top0 = f.s0 + s0;
-    if (!old) { from.current = null; scrollTo({ top: top0 + d, behavior: 'instant' }); revealSubject(cur); return; }
+    const short = pr.height - newH;
+    const top0 = base + views.getBoundingClientRect().top - short - d - f.anchor;
+    const maxEnd = Math.max(0, document.documentElement.scrollHeight - short - innerHeight);
+    const stuck = stuckBottom();
+    let target = top0 + d;
+    if (sr.top + base - target < stuck + 8) target = Math.min(target, sr.top + base - stuck - 16);
+    const end = Math.min(maxEnd, Math.max(0, target));
+    const start = Math.min(Math.max(0, maxEnd - d), Math.max(0, top0));
+    if (!old) { from.current = null; scrollTo({ top: end, behavior: 'instant' }); return; }
     // The old view in its old place, in the preview's coordinates; the subjects' boxes
     const left = f.layer.left - pr.left;
     const oldTop = f.layer.top - f.preview.top;
@@ -230,7 +235,6 @@ function useViewMorph(fig: RefObject<HTMLElement | null>, preview: RefObject<HTM
       pv.style.removeProperty('block-size'); pv.style.removeProperty('max-block-size');
       from.current = null;
       setLeaving(null);
-      revealSubject(cur);
     };
     let step: (now: number) => void;
     if (oldDev && curDev && outline) {
@@ -266,7 +270,7 @@ function useViewMorph(fig: RefObject<HTMLElement | null>, preview: RefObject<HTM
         outline.style.setProperty('--shadow', String(1 - Math.max(a, c)));
         pv.style.maxBlockSize = 'none';
         pv.style.blockSize = `${mix(oldH, newH, p)}px`;
-        scrollTo({ top: top0 + d * p, behavior: 'instant' });
+        scrollTo({ top: mix(start, end, p), behavior: 'instant' });
         if (t < 1) { frame.current = requestAnimationFrame(step); return; }
         finish();
       };
@@ -287,7 +291,7 @@ function useViewMorph(fig: RefObject<HTMLElement | null>, preview: RefObject<HTM
         cur.style.opacity = String(clamp((t - lead) / 0.45));
         pv.style.maxBlockSize = 'none';
         pv.style.blockSize = `${mix(oldH, newH, p)}px`;
-        scrollTo({ top: top0 + d * p, behavior: 'instant' });
+        scrollTo({ top: mix(start, end, p), behavior: 'instant' });
         if (t < 1) { frame.current = requestAnimationFrame(step); return; }
         finish();
       };
@@ -654,7 +658,7 @@ function PageFoot({ page }: { page: PageData }) {
     <div className="docs-page-foot">
       <a href={`${REPO}/edit/main/${page.source}`}><Icon name="pencil" />Edit this page</a>
       <a href={issue}><Icon name="alert" />Report a problem</a>
-      <Link to="getting-started/contributing/">Contributing</Link>
+      <Link to="getting-started/contributing/"><Icon name="users" />Contributing</Link>
     </div>
   );
 }

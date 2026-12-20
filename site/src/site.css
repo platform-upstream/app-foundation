@@ -49,7 +49,7 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 .docs-search-btn__text { flex: 1; text-align: start; }
 .docs-search-btn kbd { display: inline-flex; align-items: center; min-block-size: 26px; padding: 0 var(--ds-space-8); border-radius: var(--ds-radius-full); background: var(--ds-color-bg-fill); font-family: var(--ds-font); font-size: var(--ds-type-14); color: var(--ds-color-text-muted); white-space: nowrap; }
 .docs-theme, .docs-gh, .docs-menu-btn { display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: var(--ds-radius-full); background: transparent; color: var(--ds-color-text-muted); cursor: pointer; }
-:is(.docs-theme, .docs-gh, .docs-menu-btn):hover { background: var(--ds-color-bg-hover); color: var(--ds-color-text); }
+@media (hover: hover) { :is(.docs-theme, .docs-gh, .docs-menu-btn):hover { background: var(--ds-color-bg-hover); color: var(--ds-color-text); } }
 :is(.docs-theme, .docs-gh, .docs-menu-btn):active { background: var(--ds-color-bg-pressed); }
 :is(.docs-theme, .docs-menu-btn):focus-visible { outline: 2px solid var(--ds-color-focus); outline-offset: -2px; }
 .docs-gh .ds-i { inline-size: 20px; block-size: 20px; }
@@ -258,7 +258,6 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 .docs-copy { position: absolute !important; inset-block-start: var(--ds-space-4); inset-inline-end: var(--ds-space-4); background: var(--docs-code-bg) !important; box-shadow: calc(-1 * var(--ds-space-12)) 0 var(--ds-space-12) var(--docs-code-bg); }
 /* One line of code: the copy button on its middle */
 .docs-codeblock:not(:has(.line + .line)) .docs-copy { inset-block-start: 50%; translate: 0 -50%; }
-.docs-article > .docs-codeblock pre { white-space: pre-wrap; overflow-wrap: normal; }
 /* On a phone code wraps at its spaces instead of running out of the box unseen */
 :root {
   --docs-code-bg: color-mix(in srgb, var(--ds-color-bg-surface) 70%, var(--ds-color-bg-page));
@@ -947,11 +946,9 @@ li[data-kind='cmd'] .docs-editor__prompt { color: var(--ds-color-text-accent); }
 .docs-mcp { margin-block: var(--ds-space-16); }
 .docs-mcp__panel { padding-block-start: var(--ds-space-8); }
 .docs-mcp__panel > p, .docs-mcp__panel > div > p { margin: var(--ds-space-12) 0 var(--ds-space-8); line-height: 1.55; }
-.docs-mcp__panel pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .docs-mcp__run { margin-block-end: var(--ds-space-12); }
 .docs-mcp__download { margin-block-end: var(--ds-space-16); }
 .docs-mcp__download > p, .docs-mcp__download > div > p { margin: var(--ds-space-12) 0 var(--ds-space-8); line-height: 1.55; }
-.docs-mcp__download pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .docs-mcp__files { margin: 0; padding-inline-start: var(--ds-space-20); line-height: 1.7; }
 /* The example frame (/frame/): one example in its own document */
 .docs-frame { box-sizing: border-box; min-block-size: 100dvh; padding: var(--ds-space-24) var(--ds-space-16); background: var(--ds-color-bg-page); }
@@ -1320,13 +1317,6 @@ dialog.ds-sheet:is(.docs-menu-sheet, .docs-search-sheet)[open] { animation-timin
   .docs-split > .ds-btn { min-inline-size: 44px; padding-inline: 0; justify-content: center; }
   .docs-split > .ds-btn > .ds-i { margin-inline-start: 0; }
 }
-/* Code in running text wraps on a phone instead of scrolling a screen wide (a long command or
-   import list); a wrapped line is indented under its start */
-@media (max-width: 599px) {
-  /* Wraps at spaces only: an identifier (`-target`, `design-tokens.css`) stays whole and scrolls */
-  .docs-prose .docs-code pre { white-space: pre-wrap; overflow-wrap: normal; }
-  .docs-prose .docs-code pre .line { display: inline-block; padding-inline-start: 2ch; text-indent: -2ch; }
-}
 /* Token swatches as compact list rows at every width: name on top, value and contrast under it */
 .docs-swatches { gap: 0 var(--ds-space-24); }
 .docs-swatch { align-items: center; padding: var(--ds-space-8) var(--ds-space-12); }
@@ -1654,9 +1644,6 @@ html.docs-frame-doc[data-phone] .ds-dock[data-style='docked'] { padding-block-en
 /* The device switch's words: the muted text colour sits on the switch's tinted track, a little
    firmer, so it passes AA in every brand and theme (Omni dark: 4.41 before) */
 .docs-example__views .ds-segment__option:not([aria-pressed='true']) { color: color-mix(in srgb, var(--ds-color-text-muted) 70%, var(--ds-color-text)); }
-/* The import line on a component's Props tab wraps (as on the guides) instead of running under
-   its copy button */
-.docs-panel > .docs-codeblock pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* ---- review round 4: landing */
 /* The hero's geometry is the same in every brand (a brand switch moves nothing): the title breaks
@@ -1702,9 +1689,9 @@ html.docs-frame-doc[data-phone] .ds-dock[data-style='docked'] { padding-block-en
    it stops at 340 and fades. Decided in CSS before the first paint (nothing moves on hydration): the
    cap's own scroll timeline is active only while the stage overflows 460 */
 @media (max-width: 599px) {
-  .docs-preview[data-cap] { max-block-size: 460px; animation: docs-cap linear both; animation-timeline: scroll(self block); }
+  .docs-preview[data-cap] { --docs-cap: 340px; --docs-cap-over: 460px; max-block-size: var(--docs-cap-over); animation: docs-cap linear both; animation-timeline: scroll(self block); }
 }
-@keyframes docs-cap { from, to { max-block-size: 340px; } }
+@keyframes docs-cap { from, to { max-block-size: var(--docs-cap); } }
 /* The fade lies over the rows too (a row's own layer sat above it: a sharp sliver under the fade) */
 .docs-preview[data-over]::after { z-index: 3; }
 /* A table example on a phone: the Buchung column gives way (wraps from 112 px) so Betrag stays whole
@@ -1807,3 +1794,69 @@ html.docs-frame-doc[data-phone] .ds-dock[data-style='docked'] { padding-block-en
   .docs-example[data-layout='calendar'] .ds-calpop .ds-calendar { --ds-cal-cell: var(--ds-target); }
   .docs-example[data-layout='calendar'] .ds-calpop .ds-calendar__cell { font-size: var(--ds-type-17); }
 }
+/* ---- review round 6: nav, devices */
+/* The search field's hint never ends in a cut letter (a narrow phone ends it with an ellipsis) */
+.docs-search-sheet input { text-overflow: ellipsis; }
+/* The page's foot links on a phone: one per row, so none is left alone like a heading */
+@media (max-width: 599px) { .docs-page-foot { flex-direction: column; align-items: flex-start; gap: 0; } }
+/* Menu sheet: the section's overview card stands off the first group under it */
+.docs-menu-overview { margin-block-end: var(--ds-space-16); }
+/* A device stage has room under the device for the swipe cue (the stage is that tall with or
+   without the cue, so the bar under it never moves) */
+.docs-dev-stage, .docs-preview:has(> .docs-dev-hint) > .docs-dev-stage { padding-block-end: var(--ds-space-40); }
+/* While a view switch morphs, the stage's height is the morph's (the cap's timeline would clamp it
+   mid-way: the old device overflows the stage); useViewMorph aims at the capped height itself */
+.docs-preview[data-morph] { animation: none; }
+
+/* ---- review round 6: landing, overviews */
+/* A brand switch moves nothing in the header: the logo and the version are set in the site's own
+   face (the default brand's stack), not the brand's, so the search keeps its place */
+.docs-logo, .docs-version { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro', 'Segoe UI Variable', 'Segoe UI', Roboto, 'Helvetica Neue', 'Inter Variable', Inter, 'Noto Sans', 'Liberation Sans', Arial, sans-serif; font-size-adjust: none; }
+.docs-version { letter-spacing: -0.0125em; }
+/* Hero buttons as wide as their label in the widest brand face, where they are sized by their
+   label: the second one does not move with the brand */
+@media (min-width: 600px) and (max-width: 719.98px), (min-width: 1024px) {
+  .docs-hero .docs-hero__actions > .docs-hero__cta.ds-btn:first-child { min-inline-size: 232px; }
+  .docs-hero .docs-hero__actions > .docs-hero__cta.ds-btn:nth-child(2) { min-inline-size: 164px; }
+}
+/* The numbers band: one line box per figure, whatever the brand face's ascent */
+.docs-numbers__n { display: block; block-size: 40px; }
+@media (min-width: 900px) { .docs-numbers__n { block-size: 60px; } }
+/* Live previews are pictures: nothing in them animates to a brand's new sizes while they are fitted */
+.docs-thumb * { transition: none; }
+/* A preview's row of stamps and badges: the badges go to a line of their own together (no lone
+   "99+" under the stamps) */
+.docs-thumb .ds-actions--row:has(> .ds-stamp):has(> .ds-badge)::after { content: ''; flex-basis: 100%; order: 1; margin-block-start: calc(-1 * var(--ds-action-gap)); }
+.docs-thumb .ds-actions--row:has(> .ds-stamp) > .ds-badge { order: 2; }
+/* Templates tile: the desktop fades out before the phone, so no figure peeks out cut beside it */
+.docs-tile__screens { container-type: inline-size; }
+.docs-tile__desk::after { content: ''; position: absolute; inset-block: 0; inset-inline-end: 0; inline-size: calc(min(26cqi, 150px) - 7cqi + 64px); background: linear-gradient(90deg, transparent, var(--ds-color-bg-page) 56px); pointer-events: none; }
+/* Overviews: the filter field sits on the first row of group chips, not between two rows */
+@media (min-width: 900px) { .docs-section__tools { align-items: start; } }
+/* ---- review round 6: content pages */
+/* One wrap rule for all code (src/codeBreak.ts): every block wraps at its spaces at every width
+   (no cut edge), a name never tears at its hyphens, and a wrapped part hangs 2ch under its own
+   line's indent (--docs-indent), not under the box's edge */
+:is(.docs-code, .docs-playground__code) pre, pre.docs-brandbuilder__css { white-space: pre-wrap; overflow-wrap: normal; }
+:is(.docs-code, .docs-playground__code, .docs-brandbuilder__css) .line { --docs-hang: calc(var(--docs-indent, 0) * var(--docs-step, 1ch) + 2ch); display: inline-block; padding-inline-start: var(--docs-hang); text-indent: calc(-1 * var(--docs-hang)); }
+/* On a phone an indent step is half a character wide, so deep JSX keeps room for its words (the
+   spaces stay in the text: copying is unchanged) */
+@media (max-width: 599px) {
+  :is(.docs-code, .docs-playground__code, .docs-brandbuilder__css) { --docs-step: 0.5ch; }
+  .docs-ind { letter-spacing: -0.5ch; }
+}
+/* In a block of several lines the copy button keeps its corner with a float beside the first line,
+   not a 52 px margin down the whole block: every other line has the full width (one line keeps the
+   margin, its button stands in the middle) */
+.docs-codeblock:has(.line + .line) .docs-code pre { padding-inline-end: var(--ds-space-16); }
+.docs-codeblock:has(.line + .line) .docs-code pre .line:first-child::before { content: ''; float: inline-end; inline-size: 32px; block-size: 28px; }
+/* Code wraps instead of running under the button: the button needs no halo that fades the words beside it */
+.docs-codeblock .docs-copy { box-shadow: none; }
+/* The colour ladder: a token name stays whole; in a narrow panel its numbers move under it */
+.docs-vladder { container-type: inline-size; }
+@container (max-width: 400px) {
+  .docs-vladder li { grid-template-columns: 22px 28px minmax(0, 1fr); }
+  .docs-vladder .docs-vladder__nums { grid-column: 3; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--ds-space-4) var(--ds-space-12); }
+}
+/* The docs tabs on a narrow phone: a closer gap, so four tabs fit at 320 (more scroll under the edge fade) */
+@media (max-width: 399.98px) { .docs-tabs .ds-tabs { --ds-tabs-gap: var(--ds-space-12); } }

@@ -40,7 +40,7 @@ function Lead({ r }: { r: Entry }) {
 
 /** `returnFocus`: where the focus goes when the search closes (the field had it while open). */
 export function SearchSheet({ open, onClose, initialQuery = '', returnFocus }: { open: boolean; onClose: () => void; initialQuery?: string; returnFocus?: RefObject<HTMLElement | null> }) {
-  const { navigate } = useRouter();
+  const { navigate, route } = useRouter();
   const [entries, setEntries] = useState<Entry[] | null>(index);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
@@ -70,8 +70,9 @@ export function SearchSheet({ open, onClose, initialQuery = '', returnFocus }: {
     if (!entries) return [] as { kind: Entry['kind'] | 'recent' | 'start'; items: Entry[] }[];
     if (!query.trim()) {
       const byHref = new Map(entries.filter((e) => e.kind === 'page').map((e) => [e.href, e]));
-      const rec = recents.map((r) => byHref.get(`${r.slug}/`)).filter((e): e is Entry => !!e);
-      const start = ['components/button/', 'foundations/colour/', 'patterns/forms/', 'getting-started/apps/', 'getting-started/agents/', 'foundations/icons/'].map((h) => byHref.get(h)).filter((e): e is Entry => !!e && !rec.includes(e));
+      // The page open now is no place to go: it stays out of the recent ones
+      const rec = recents.filter((r) => r.slug !== route.slug).map((r) => byHref.get(`${r.slug}/`)).filter((e): e is Entry => !!e);
+      const start = ['components/button/', 'foundations/colour/', 'patterns/forms/', 'getting-started/apps/', 'getting-started/agents/', 'foundations/icons/'].map((h) => byHref.get(h)).filter((e): e is Entry => !!e && !rec.includes(e) && e.href !== `${route.slug}/`);
       return [...(rec.length ? [{ kind: 'recent' as const, items: rec }] : []), { kind: 'start' as const, items: start.slice(0, rec.length ? 4 : 6) }];
     }
     // One hit per thing: a component whose page is a hit already (same name) stays out
@@ -82,7 +83,7 @@ export function SearchSheet({ open, onClose, initialQuery = '', returnFocus }: {
     const first = ranked[0]?.kind;
     const kinds = [...KIND_ORDER].sort((a, b) => (a === first ? -1 : b === first ? 1 : 0));
     return kinds.map((kind) => ({ kind, items: ranked.filter((r) => r.kind === kind).slice(0, kind === 'heading' || kind === 'token' ? 6 : 8) })).filter((g) => g.items.length);
-  }, [entries, query, recents]);
+  }, [entries, query, recents, route.slug]);
   const results = useMemo(() => groups.flatMap((g) => g.items), [groups]);
   useEffect(() => setActive(0), [query]);
   useEffect(() => { list.current?.querySelector('[data-active]')?.scrollIntoView({ block: 'nearest' }); }, [active]);
@@ -129,7 +130,7 @@ export function SearchSheet({ open, onClose, initialQuery = '', returnFocus }: {
         // Escape closes at once, also with text in the field (a search field would clear it first)
         else if (e.key === 'Escape') { e.preventDefault(); onClose(); }
       }}>
-        <Search value={query} onChange={setQuery} placeholder="Components, tokens, icons, guidelines" clearLabel="Clear" inputProps={{ autoFocus: true, 'aria-controls': 'docs-search-results', 'aria-activedescendant': results[active] ? `sr-${active}` : undefined, role: 'combobox', 'aria-expanded': true, 'aria-autocomplete': 'list' } as never} />
+        <Search value={query} onChange={setQuery} placeholder="Components, tokens, icons" clearLabel="Clear" inputProps={{ autoFocus: true, 'aria-controls': 'docs-search-results', 'aria-activedescendant': results[active] ? `sr-${active}` : undefined, role: 'combobox', 'aria-expanded': true, 'aria-autocomplete': 'list' } as never} />
         <ul className="docs-results" id="docs-search-results" role="listbox" ref={list} aria-label="Results">
           {!entries && <li className="docs-results__empty" role="presentation">Loading the index …</li>}
           {entries && results.length === 0 && <li className="docs-results__empty" role="presentation"><span className="docs-results__none">Nothing found for “{query}”.</span><span>Try a German or English word: “Betrag”, “toggle”, “Abstand”.</span></li>}

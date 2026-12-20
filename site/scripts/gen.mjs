@@ -29,24 +29,19 @@ import { widgetMarkdown } from './lib/widgets.mjs';
 import { agentsSnippet, llmsTxt } from './lib/agents.mjs';
 import { mcpData } from './lib/mcp-clients.mjs';
 import { readRules, tokensOfClass } from './lib/anatomy.mjs';
+import { codeBreaks, joinPieces, inlineParts } from '../src/codeBreak.ts';
 import { renderExamples, visibleHtml, classesOf } from './lib/render.mjs';
 import { readChangelog, changelogMarkdown, changesOf, lastChanged, firstNamed, compareVersions } from './lib/changelog.mjs';
 
 const escapeHtml = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 /** Inline code as unbreakable pieces (see the codespan renderer); the same as Inline.tsx on the client. */
 export function codePieces(text) {
-  if (text.length <= 28) return `<span class="docs-nw">${escapeHtml(text)}</span>`;
-  return text.split(/( +)/).map((word) => (/^ +$/.test(word) || !word ? word
-    : word.split(word.length > 28 ? /(?<=[/,|>.=-])(?=[A-Za-z_<{@"'])|(?<=[a-z])(?=<[A-Z])/ : /(?<=[/,|>])(?=[A-Za-z_<{@."'])/).map((part) => `<span class="${part.length > 28 ? 'docs-any' : 'docs-nw'}">${escapeHtml(part)}</span>`).join('<wbr>'))).join('');
+  return joinPieces(inlineParts(text), (p) => `<span class="${p.length > 36 ? 'docs-any' : 'docs-nw'}">${escapeHtml(p)}</span>`, '<wbr>').join('');
 }
 
-
-// A wrapped code line (article code wraps at spaces) never tears a hyphenated name such as
-// app-foundation: those stay whole, and a long path may break after its slashes instead
-export function codeBreaks(html) {
-  return html.replace(/>([^<]+)</g, (_, t) => `>${t.replace(/\/(?=[A-Za-z])/g, '/<wbr>')
-    .replace(/[\w.@$]+(?:-[\w.@$]+)+/g, (w) => `<span class="docs-nw">${w}</span>`)}<`);
-}
+// A wrapped code line breaks at spaces only (codeBreak.ts); a name such as --ds-radius-surface or
+// app-foundation never tears at its hyphens
+export { codeBreaks };
 
 export const SITE_URL = 'https://platform-upstream.github.io/app-foundation';
 
@@ -253,10 +248,9 @@ function renderMarkdown(md) {
   const marked = new Marked({
     gfm: true,
     renderer: {
-      // Inline code never breaks inside a name: each piece between spaces is kept whole, and long
-      // pieces may wrap only after a slash, dot, comma, pipe or tag end
+      // Inline code never breaks inside a name, not at its hyphens either (codeBreak.ts)
       codespan({ text }) { return `<code>${codePieces(text)}</code>`; },
-      // Code scrolls sideways (a wrapped command would break after its "-" flags), with shadows at the cut edge
+      // Code wraps at its spaces only (codeBreaks), a wrapped line hangs under its own indent
       // Every block gets a copy button (DocPage's Html copies the block's text)
       code({ text, lang }) {
         const block = `<div class="docs-code">${codeBreaks(highlight(text, lang ?? '')).replace('<pre', '<pre tabindex="0"')}</div>`;
@@ -284,7 +278,7 @@ function renderMarkdown(md) {
   });
   let html = marked.parse(md);
   html = html.replace(/<li>(MUST|SHOULD|NEVER) <code>((?:<span class="docs-nw">[a-z0-9.-]+<\/span>(?:<wbr>)?)+)<\/code> ([\s\S]*?)<\/li>/g,
-    (_, level, rawId, text) => { const id = rawId.replace(/<[^>]+>/g, ''); return `<li class="docs-rule" id="rule-${id}" data-level="${level.toLowerCase()}"><span class="docs-rule__level">${level}</span><span class="docs-rule__text">${text}</span><code class="docs-rule__id">${id.replace(/\./g, '.<wbr>')}</code></li>`; });
+    (_, level, rawId, text) => { const id = rawId.replace(/<[^>]+>/g, ''); return `<li class="docs-rule" id="rule-${id}" data-level="${level.toLowerCase()}"><span class="docs-rule__level">${level}</span><span class="docs-rule__text">${text}</span><code class="docs-rule__id">${id.split(/(?<=\.)/).map((p) => `<span class="docs-nw">${p}</span>`).join('<wbr>')}</code></li>`; });
   html = html.replace(/<ul>\s*(<li class="docs-rule")/g, '<ul class="docs-rules">$1');
   // Running text keeps a number with its unit, "1440 × 900" and "de-CH" together (code untouched)
   html = html.split(/(<code[\s\S]*?<\/code>|<pre[\s\S]*?<\/pre>|<[^>]+>)/).map((part, i) => (i % 2 ? part : part
@@ -485,7 +479,7 @@ const sitePages = ordered.map((p) => {
   return {
     slug: p.slug, section: p.section, title: p.data.title, summary: p.data.summary, blurb: p.data.blurb, group: p.data.group ?? null,
     components: comps, classes: p.data.classes ?? [], related: (p.data.related ?? []).map((r) => ({ slug: r, title: bySlug.get(r)?.data.title ?? r })),
-    importCode: comps.length ? importLine(comps) : null, importHtml: comps.length ? highlight(importLine(comps), 'tsx') : null,
+    importCode: comps.length ? importLine(comps) : null, importHtml: comps.length ? codeBreaks(highlight(importLine(comps), 'tsx')) : null,
     html, toc, pairs, rules: rulesOf(p.body), status: pageStatus(p), aliases: p.data.aliases ?? [],
     source: rel(p.file),
     anatomy: anatomyOf(p.slug),
@@ -501,7 +495,7 @@ const nav = SECTIONS.map((s) => ({
   pages: sitePages.filter((p) => p.section === s.id).map((p) => ({ slug: p.slug, title: p.title, group: p.group, badge: p.status ? (p.status.status !== 'stable' ? STATUS_TEXT[p.status.status] : p.status.new ? 'New' : null) : null })),
 }));
 
-const exampleData = Object.fromEntries(Object.values(examples).map((e) => [e.id, { ...e, html: highlight(e.code, 'tsx') }]));
+const exampleData = Object.fromEntries(Object.values(examples).map((e) => [e.id, { ...e, html: codeBreaks(highlight(e.code, 'tsx')) }]));
 const propsData = Object.fromEntries(Object.entries(props).map(([k, v]) => [k, { ...v, nativeText: nativeText(v.native) }]));
 
 const search = [

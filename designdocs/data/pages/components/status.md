@@ -37,6 +37,8 @@ export default function Example() {
         <Stamp tone="positive">Bezahlt</Stamp>
         <Stamp tone="negative">Gekündigt</Stamp>
         <Stamp>Projekt Nord</Stamp>
+      </div>
+      <div className="ds-actions--row">
         <Badge count={7} label="7 neue Dokumente" />
         <Badge count={3} label="3 offene Aufgaben" tone="accent" />
         <Badge count={128} label="128 ungelesen" />

@@ -76,7 +76,44 @@ function measure(canvas: HTMLElement, specs: Spec[]): Drawn[] {
       out.push({ i, x: r.left, y: r.top, w: r.right - r.left, h: r.bottom - r.top, value: r.bottom - r.top, kind: s.kind, axis: 'y', px: r.left + (r.right - r.left) / 2, py: r.bottom + 12 });
     }
   });
-  return out;
+  return place(canvas, out);
+}
+
+const labelOf = (d: Drawn) => (d.kind === 'font' ? fmt(d.value) : d.text ?? (d.kind === 'box' ? `${Math.round(d.w)}×${Math.round(d.h)}` : fmt(d.value)));
+
+/** Moves each pill off the words and icons it would cover (and off the pills before it): along its
+ *  band, the nearest free place within 64 px; where there is none it stays put. */
+function place(canvas: HTMLElement, out: Drawn[]): Drawn[] {
+  const base = canvas.getBoundingClientRect();
+  const stage = canvas.querySelector('.docs-vred__stage');
+  if (!stage) return out;
+  type Box = { l: number; t: number; r: number; b: number };
+  const busy: Box[] = [];
+  const add = (r: DOMRect) => { if (r.width > 0.5 && r.height > 0.5) busy.push({ l: r.left - base.left, t: r.top - base.top, r: r.right - base.left, b: r.bottom - base.top }); };
+  const walk = document.createTreeWalker(stage, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    if (!n.nodeValue?.trim()) continue;
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    for (const r of range.getClientRects()) add(r);
+  }
+  for (const e of stage.querySelectorAll('svg, img')) add(e.getBoundingClientRect());
+  const W = base.width, H = base.height;
+  const hits = (a: Box) => a.l < 0 || a.t < 0 || a.r > W || a.b > H || busy.some((b) => a.l < b.r + 2 && a.r > b.l - 2 && a.t < b.b + 2 && a.b > b.t - 2);
+  return out.map((d) => {
+    const w = labelOf(d).length * 8.6 + 10, h = 20;
+    const box = (px: number, py: number): Box => (d.kind === 'font' ? { l: px - w, t: py - h / 2, r: px, b: py + h / 2 } : { l: px - w / 2, t: py - h / 2, r: px + w / 2, b: py + h / 2 });
+    // A horizontal measure moves up or down its band, a vertical one sideways
+    const vertical = d.axis === 'x' || d.kind === 'box';
+    let best = { px: d.px, py: d.py };
+    for (let k = 0; k <= 64; k += 4) {
+      const tries = k ? [k, -k] : [0];
+      const free = tries.map((o) => (vertical ? { px: d.px, py: d.py + o } : { px: d.px + o, py: d.py })).find((c) => !hits(box(c.px, c.py)));
+      if (free) { best = free; break; }
+    }
+    busy.push(box(best.px, best.py));
+    return { ...d, ...best };
+  });
 }
 
 const fmt = (n: number) => (Math.abs(n - Math.round(n)) < 0.05 ? String(Math.round(n)) : n.toFixed(1));
@@ -118,7 +155,7 @@ export function Redline({ data, specs, children, label, wide }: { data: TokenDat
               ? <span key={d.i} className="docs-vred__size" data-axis={d.axis} style={{ left: d.x, top: d.y, width: d.w, height: d.h }} />
               : <span key={d.i} className="docs-vred__band" data-axis={d.axis} style={{ left: d.x, top: d.y, width: d.w, height: d.h }} />
           ))}
-          {drawn.map((d) => <span key={`p${d.i}`} className="docs-vred__pill" data-kind={d.kind} style={{ left: d.px, top: d.py }}>{d.kind === 'font' ? fmt(d.value) : d.text ?? (d.kind === 'box' ? `${Math.round(d.w)}×${Math.round(d.h)}` : fmt(d.value))}</span>)}
+          {drawn.map((d) => <span key={`p${d.i}`} className="docs-vred__pill" data-kind={d.kind} style={{ left: d.px, top: d.py }}>{labelOf(d)}</span>)}
         </div>
       </div>
       <p className="docs-vred__live docs-muted">Measured live in this window. On a desktop or with a mouse, margins and controls take their desktop values; the token column gives the phone value.</p>

@@ -7,6 +7,7 @@ import { PRESETS } from '@ds/design-core';
 import { copyText } from './copy';
 import { DeviceFrame } from './DeviceFrame';
 import type { TokenData } from './data';
+import { CodeLines } from './Inline';
 
 // ---------------------------------------------------------------- colour maths (sRGB, WCAG 2)
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -145,7 +146,7 @@ export function BrandBuilder({ data }: { data: TokenData }) {
           ))}
         </ul>
         <h3>brand.css</h3>
-        <pre className="docs-brandbuilder__css" tabIndex={0} aria-label="brand.css"><code>{css}</code></pre>
+        <pre className="docs-brandbuilder__css" tabIndex={0} aria-label="brand.css"><code><CodeLines code={css} /></code></pre>
         <ButtonRow align="start">
           <Button variant="primary" icon="copy" onClick={() => void copyText(css, 'brand.css')}>Copy brand.css</Button>
           <Button icon="upload" onClick={download}>Download</Button>

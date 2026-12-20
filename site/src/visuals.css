@@ -406,7 +406,6 @@ li[data-half] .docs-vspace__sq { background: color-mix(in srgb, #d6336c 55%, tra
 .docs-vkeys-grid .docs-vkeylines__key { opacity: 0.35; }
 .docs-vkeys-grid .docs-vkeylines__key--hi { opacity: 1; stroke-width: 0.22; stroke: #d6336c; }
 [data-theme='dark'] .docs-vkeys-grid .docs-vkeylines__key--hi { stroke: #ff6b9b; }
-.docs-vtoken__rest { white-space: nowrap; }
 /* The contrast matrix on a phone: a row per text colour, its grounds side by side under it */
 @media (max-width: 599px) {
   .docs-vmatrix, .docs-vmatrix tbody { display: block; }

@@ -20,6 +20,13 @@ const KEY = '.ds-field__error, .ds-btn--danger';
 const ART = '.docs-card__art, .docs-tile__art > .docs-tile__term';
 /** The narrowest layout, a small phone's content width: narrower, components would be squeezed. */
 const MIN_LAYOUT = 300;
+/** Room a preview is laid out with beyond its scaled width, in layout pixels (see measure). */
+const SLACK = 8;
+/**
+ * A fitted scale leaves this much of the room free, so the same content in another brand's faces
+ * (a few per cent wider or taller) still fits at it and keeps its size on a brand switch.
+ */
+const HEAD = 0.96;
 /** The smallest scale for content that is wider than the stage (it is shown whole, not cut). */
 const WIDE_MIN = 0.55;
 /** The smallest scale that brings a tall preview's key state above the fade, its top intact. */
@@ -89,28 +96,49 @@ function fit(thumb: HTMLElement) {
   // Measure unscaled: the transform off, laid out as wide as the stage allows at a scale of s
   thumb.style.transition = 'none';
   thumb.style.transform = 'none';
+  // Laid out a little wider than the scale leaves room for (SLACK): content that fits exactly is
+  // never laid out on the edge, where a fraction of a pixel decides whether a row wraps
   const measure = (s: number) => {
-    thumb.style.inlineSize = `${Math.max(MIN_LAYOUT, room.w / s)}px`;
+    thumb.style.inlineSize = `${Math.max(MIN_LAYOUT, room.w / s + SLACK)}px`;
     const t = thumb.getBoundingClientRect();
     const e = extent(thumb.firstElementChild ?? thumb, t);
     // A page wider than its box has content that does not wrap (a shelf, a table): cropped
     const page = thumb.firstElementChild?.getBoundingClientRect();
     return { t, l: e.l - t.left, top: e.t - t.top, cw: e.r - e.l, ch: e.b - e.t, cut: e.cut || (!!page && page.width > t.width + 1) };
   };
+  // Content that fills the layout reaches SLACK into the inset: still whole
+  const over = (x: { cw: number }, s: number) => x.cw * s > room.w + SLACK * s + 1;
   let m = measure(min);
   if (!Number.isFinite(m.cw)) { thumb.style.transform = ''; thumb.style.transition = ''; thumb.dataset.fit = ''; return; }
   // As large as fits, never under the floor (what does not fit is cropped). A larger scale lays
-  // out narrower, so measure again (text may wrap, a minimum width may grow the content)
-  let s = min;
-  for (let i = 0; i < 3; i++) {
-    const next = Math.max(min, Math.min(max, room.w / m.cw, room.h / m.ch));
-    if (Math.abs(next - s) < 0.005) break;
-    s = next;
-    m = measure(s);
+  // out narrower, so text may wrap and the content grow: measured again at each scale, which only
+  // ever steps down from the widest layout's fit. The result is one function of the content (no
+  // loop that settles in one of two layouts by chance), the same for a preview and its copy
+  let s = Math.max(min, Math.min(max, HEAD * room.w / m.cw, HEAD * room.h / m.ch));
+  let at = min;
+  for (let i = 0; i < 8 && s > min + 0.005; i++) {
+    m = measure(s); at = s;
+    if (!over(m, s) && m.ch * s <= room.h + 1) break;
+    s = Math.max(min, Math.min(HEAD * room.w / m.cw, HEAD * room.h / m.ch, s - 0.02));
   }
+  // A re-fit at the same stage size (a brand switch, a late font) keeps the scale it had while the
+  // content still fits whole at it in the same shape (no row wrapped or unwrapped): a preview does
+  // not change its size with the brand
+  const key = `${W}x${H}`;
+  const same = thumb.dataset.fitStage === key, was = thumb.dataset.fit ?? '';
+  const prev = Number(thumb.dataset.fitScale), prevH = Number(thumb.dataset.fitH);
+  // Taller than the room: cropped at the bottom. Content that was whole before the re-fit stays
+  // centred while it still fits in the stage itself (into the inset), so a face a little taller
+  // does not move it to the top
+  const isTall = () => m.ch * s > (same && s === prev && !was.includes('tall') ? H - 2 : room.h + 1);
+  if (same && prev && prev !== s && prev >= min && prev <= max) {
+    const p = measure(prev);
+    if (!p.cut && !over(p, prev) && p.ch * prev <= room.h + 1 && Math.abs(p.ch - prevH) < 4) { s = prev; m = p; at = prev; }
+  }
+  if (at !== s) m = measure(s);
   // Wider than the stage (and not a row that scrolls): scaled down to the stage's width, under the
   // floor if need be. A smaller scale lays out wider, so the content may wrap less: measure again
-  for (let i = 0; i < 3 && !m.cut && m.cw * s > room.w + 1 && s > WIDE_MIN + 0.005; i++) {
+  for (let i = 0; i < 3 && !m.cut && over(m, s) && s > WIDE_MIN + 0.005; i++) {
     s = Math.max(WIDE_MIN, Math.min(s, room.w / m.cw));
     m = measure(s);
   }
@@ -120,20 +148,25 @@ function fit(thumb: HTMLElement) {
     const keys = [...thumb.querySelectorAll(KEY)].map((k) => k.getBoundingClientRect()).filter((k) => k.height > 0);
     return keys.length ? Math.max(...keys.map((k) => k.bottom)) - m.t.top - m.top : 0;
   };
-  for (let i = 0; i < 3 && m.ch * s > room.h + 1; i++) {
+  for (let i = 0; i < 3 && isTall(); i++) {
     const end = keyEnd();
     if (!end || INSET + end * s <= H - FADE) break;
-    const next = Math.max(KEY_MIN, (H - FADE - INSET) / end);
+    let next = Math.max(KEY_MIN, (H - FADE - INSET) / end);
+    // A re-fit keeps the scale it had when that is within a hair of it (the key a pixel into the fade)
+    if (same && was.includes('tall') && Math.abs(prev - next) <= 0.01) next = prev;
     if (next >= s - 0.005) break;
     s = next;
     m = measure(s);
   }
-  const wide = m.cut || m.cw * s > room.w + 1;
-  const tall = m.ch * s > room.h + 1;
+  const wide = m.cut || over(m, s);
+  const tall = isTall();
   const dx = wide ? INSET - m.l * s : W / 2 - (m.l + m.cw / 2) * s;
   const dy = tall ? INSET - m.top * s : H / 2 - (m.top + m.ch / 2) * s;
   // Placed from the stage's top-left corner (the CSS centring is undone by origin 0 0)
   thumb.dataset.fit = [tall ? 'tall' : '', wide ? 'wide' : ''].join(' ').trim();
+  thumb.dataset.fitScale = String(s);
+  thumb.dataset.fitStage = key;
+  thumb.dataset.fitH = String(m.ch);
   void thumb.offsetWidth;
   thumb.style.transition = '';
   thumb.style.transformOrigin = '0 0';
@@ -177,6 +210,8 @@ export function useThumbFit(root: RefObject<HTMLElement | null>, key?: unknown) 
     // A brand brings its own fonts and radii: fit again once they are in
     const mo = new MutationObserver(() => { run(); void document.fonts?.ready.then(run); });
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-brand'] });
-    return () => { cancelAnimationFrame(raf); removeEventListener('resize', onResize); el.removeEventListener('load', run, true); mo.disconnect(); };
+    // A face that arrives after the fit (one the brand's previews use first) changes their size
+    document.fonts?.addEventListener('loadingdone', run);
+    return () => { cancelAnimationFrame(raf); removeEventListener('resize', onResize); el.removeEventListener('load', run, true); mo.disconnect(); document.fonts?.removeEventListener('loadingdone', run); };
   }, [root, key]);
 }

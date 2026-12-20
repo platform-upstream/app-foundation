@@ -45,8 +45,8 @@ function contrastIn(t: TokenEntry, brand: string, theme: 'light' | 'dark') {
 function TokenName({ name }: { name: string }) {
   return (
     <button type="button" className="docs-token" onClick={() => void copyText(`var(${name})`, name)} title="Copy as var()">
-      {/* Long names may wrap, but only after a hyphen, never inside a word */}
-      <code>{(() => { const m = /^(--[a-z]+-[a-z]+-)(.+)$/.exec(name); return m ? <>{m[1]}<wbr /><span className="docs-vtoken__rest">{m[2]}</span></> : name; })()}</code>
+      {/* A token name never breaks (not at its hyphens either): it moves to its own line whole */}
+      <code><span className="docs-nw">{name}</span></code>
     </button>
   );
 }
@@ -71,6 +71,10 @@ function fillOf(name: string): string | null {
   const fixed: Record<string, string> = { '--ds-color-text-on-accent': '--ds-color-accent', '--ds-color-text-on-primary': '--ds-color-primary', '--ds-color-text-on-strong': '--ds-color-strong', '--ds-color-text-on-white': '--ds-color-bg-white', '--ds-color-text-on-color': '--ds-color-data-1' };
   return fixed[name] ?? null;
 }
+
+/** A glyph alone on a data fill (an icon chip's icon) needs 3:1 (WCAG 1.4.11); words there sit on the
+ *  shaded fill (--ds-fill-text-shade), so the plain fill is judged as a mark, not as text */
+const glyphOnly = (name: string) => /^--ds-color-data-\d-on$|^--ds-color-text-on-color$/.test(name);
 
 function ColourRoles({ data, prefix }: { data: TokenData; prefix: string }) {
   const { brand, theme } = useSituation();
@@ -97,12 +101,12 @@ function ColourRoles({ data, prefix }: { data: TokenData; prefix: string }) {
               <TokenName name={t.name} />
               <span className="docs-swatch__value">{short(valueIn(t, brand, theme), 30)}</span>
               {c && (c.on != null
-                ? <span className="docs-swatch__contrast">on its fill <Ratio value={c.on} /></span>
+                ? <span className="docs-swatch__contrast">{glyphOnly(t.name) ? 'glyph on its fill' : 'on its fill'} <Ratio value={c.on} min={glyphOnly(t.name) ? 3 : 4.5} /></span>
                 : c.text != null
                 ? <span className="docs-swatch__contrast">text on it <Ratio value={c.text} /></span>
                 : <span className="docs-swatch__contrast"><span className="docs-swatch__pair">page <Ratio value={c.page} min={minOf(t)} /></span> <span className="docs-swatch__pair">box <Ratio value={c.surface} min={minOf(t)} /></span></span>)}
               {/* Under the ratios: a row with a note keeps its ratios on the line of its neighbours' */}
-              {t.description && <span className="docs-swatch__desc">{t.description}</span>}
+              {t.description && <span className="docs-swatch__desc"><KeepNames text={t.description} /></span>}
             </span>
           </li>
         );
@@ -113,6 +117,11 @@ function ColourRoles({ data, prefix }: { data: TokenData; prefix: string }) {
   );
 }
 
+/** A token's note with the names in it (--brand-fill-dark) kept whole, never torn at their hyphens */
+function KeepNames({ text }: { text: string }) {
+  return <>{text.split(/(--[a-z][\w-]*)/).map((p, i) => (i % 2 ? <span key={i} className="docs-nw">{p}</span> : p))}</>;
+}
+
 function TokenTable({ list, head, cells }: { list: TokenEntry[]; head: string[]; cells: (t: TokenEntry) => ReactNode[] }) {
   return (
     <div className="docs-table-wrap edge-fade" data-ds-scroll-x="" tabIndex={0} role="group" aria-label="Table, scrolls sideways">
@@ -121,7 +130,7 @@ function TokenTable({ list, head, cells }: { list: TokenEntry[]; head: string[];
         <tbody>
           {list.map((t) => (
             <tr key={t.name}>
-              <th scope="row"><TokenName name={t.name} />{t.description && <span className="docs-cell-desc">{t.description}</span>}</th>
+              <th scope="row"><TokenName name={t.name} />{t.description && <span className="docs-cell-desc"><KeepNames text={t.description} /></span>}</th>
               {cells(t).map((c, i) => <td key={i} data-label={head[i]}>{c}</td>)}
             </tr>
           ))}
@@ -358,7 +367,7 @@ function ContrastChecks({ data }: { data: TokenData }) {
       const l = contrastIn(t, brand, 'light');
       const d = contrastIn(t, brand, 'dark');
       // A glyph colour on its own fill: one ratio per mode (page and box do not apply)
-      if (l?.on != null || d?.on != null) return [<Ratio key="a" value={l?.on} />, <span key="b" className="docs-muted">on its fill</span>, <Ratio key="c" value={d?.on} />, <span key="d" className="docs-muted">on its fill</span>];
+      if (l?.on != null || d?.on != null) { const min = glyphOnly(t.name) ? 3 : 4.5; const what = glyphOnly(t.name) ? 'glyph on its fill' : 'on its fill'; return [<Ratio key="a" value={l?.on} min={min} />, <span key="b" className="docs-muted">{what}</span>, <Ratio key="c" value={d?.on} min={min} />, <span key="d" className="docs-muted">{what}</span>]; }
       // Marks and fills are non-text (3:1, WCAG 1.4.11), like subtle text that never carries meaning alone
       const min = /-(subtle|mark)$/.test(t.name) ? 3 : 4.5;
       return [<Ratio key="a" value={l?.page} min={min} />, <Ratio key="b" value={l?.surface} min={min} />, <Ratio key="c" value={d?.page} min={min} />, <Ratio key="d" value={d?.surface} min={min} />];

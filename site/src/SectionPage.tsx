@@ -72,6 +72,9 @@ export function FoundationArt({ slug }: { slug: string }) {
   return <div className="docs-art docs-art--icon">{icon ? <IconChip icon={icon} color={(SECTION_INFO[section]?.color ?? 1) as 1} size="lg" /> : <SectionChip id={section} size="lg" />}</div>;
 }
 
+/** A number stays on the line of its unit ("14 px", "20 px", "200 ms"): a no-break space between them. */
+export const keepUnits = (text: string) => text.replace(/(\d) (?=(?:px|ms|s|%|KB|MB|pt)(?![\p{L}\d]))/gu, '$1\u00a0');
+
 /** A page's card: preview (or drawing), title, one line. */
 export function PageCard({ page, thumb, compact }: { page: NavPage; thumb?: string; compact?: boolean }) {
   const screen = SCREEN_OF[page.slug];
@@ -85,7 +88,7 @@ export function PageCard({ page, thumb, compact }: { page: NavPage; thumb?: stri
       </span>
       <span className="docs-card__body">
         <span className="docs-card__title">{page.title}{badge && <span className="docs-nav__badge" data-badge={badge.toLowerCase()}>{badge}</span>}</span>
-        {!compact && <span className="docs-card__text">{page.blurb}</span>}
+        {!compact && <span className="docs-card__text">{keepUnits(page.blurb)}</span>}
       </span>
     </Link>
   );
@@ -116,7 +119,7 @@ export function SectionPage({ id }: { id: string }) {
           <SectionChip id={id} size="lg" />
           <h1 tabIndex={-1}>{title}</h1>
         </div>
-        <p className="docs-lead">{info.blurb}</p>
+        <p className="docs-lead">{keepUnits(info.blurb)}</p>
         {filterable && (
           <div className="docs-section__tools">
             <Search value={query} onChange={setQuery} placeholder={`Filter ${pages.length} ${title.toLowerCase()}`} clearLabel="Clear" />

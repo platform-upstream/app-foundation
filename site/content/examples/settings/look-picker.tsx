@@ -12,7 +12,7 @@ export default function Example() {
         action={shape !== 'medium' ? <TextAction onClick={() => setShape('medium')}>Standard</TextAction> : undefined}
         options={[{ value: 'sharp', label: 'Eckig' }, { value: 'medium', label: 'Knapp' }, { value: 'soft', label: 'Weich' }, { value: 'round', label: 'Rund' }, { value: 'rounder', label: 'Sehr rund' }]} />
       <LookPicker label="Schatten" kind="elevation" value={elevation} onChange={setElevation}
-        options={[{ value: 'flat', label: 'Aus' }, { value: 'raised', label: 'Leise' }, { value: 'medium', label: 'Mittel' }, { value: 'deep', label: 'Tief' }]} />
+        options={[{ value: 'flat', label: 'Aus' }, { value: 'raised', label: 'Leise' }, { value: 'deep', label: 'Tief' }]} />
     </SettingsGroup>
   );
 }

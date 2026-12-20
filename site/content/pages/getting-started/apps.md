@@ -85,9 +85,11 @@ build: { cssTarget: ['safari17.5', 'chrome123', 'firefox120'] }
 ```css
 @layer design.brand {
   :root {
-    --brand-core: #1f6feb;   /* logo, active tab, primary button, chips */
+    /* logo, active tab, primary button, chips */
+    --brand-core: #1f6feb;
     --brand-partner: #9aa6ff;
-    --brand-text: #1557c9;   /* the core as text: 4.5:1 on page, box and soft */
+    /* the core as text: 4.5:1 on page, box and soft */
+    --brand-text: #1557c9;
     --brand-soft: #e3edfd;
   }
 }

@@ -41,11 +41,9 @@ export function useSituation() {
 export const BRAND_NAMES: Record<string, string> = { finance: 'Finance', paper: 'Paper', omni: 'Omni', acme: 'Acme' };
 export const BRAND_GLYPHS: Record<string, string> = { finance: 'chart', paper: 'file', omni: 'sun', acme: 'leaf' };
 
-/** A token name that copies itself as var(); long names wrap only after a hyphen. */
+/** A token name that copies itself as var(); it never breaks, not at its hyphens either. */
 export function TokenName({ name, plain }: { name: string; plain?: boolean }) {
-  // A long name breaks only after its group prefix (--ds-color-), never inside the part that names it
-  const m = /^(--[a-z]+-[a-z]+-)(.+)$/.exec(name);
-  const body = m ? <code>{m[1]}<wbr /><span className="docs-vtoken__rest">{m[2]}</span></code> : <code>{name}</code>;
+  const body = <code><span className="docs-nw">{name}</span></code>;
   if (plain) return <span className="docs-vtoken">{body}</span>;
   return <button type="button" className="docs-token docs-vtoken" onClick={() => void copyText(`var(${name})`, name)} title="Copy as var()">{body}</button>;
 }

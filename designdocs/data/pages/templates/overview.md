@@ -1,4 +1,4 @@
-# Templates
+# All templates
 
 > Whole screens built only from the kit, live at phone and desktop width, to copy as a start: overview, list, list and detail, form, settings, first start.
 

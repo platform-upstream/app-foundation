@@ -100,7 +100,7 @@ Common mistakes: a second filled button in a region; a full-width button on a de
 
 ## Templates
 
-- [Templates](https://platform-upstream.github.io/app-foundation/templates/overview.md): Whole screens built only from the kit, live at phone and desktop width, to copy as a start
+- [All templates](https://platform-upstream.github.io/app-foundation/templates/overview.md): Whole screens built only from the kit, live at phone and desktop width, to copy as a start
 - [Overview page](https://platform-upstream.github.io/app-foundation/templates/overview-page.md): A start page to begin from
 - [List](https://platform-upstream.github.io/app-foundation/templates/list.md): A list screen to start from
 - [List and detail](https://platform-upstream.github.io/app-foundation/templates/list-detail.md): A list whose entries open a detail

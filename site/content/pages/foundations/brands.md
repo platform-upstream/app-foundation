@@ -22,10 +22,14 @@ An app sets its brand once, on `:root`, in `src/brand.css`. The four keys most b
 ```css
 @layer design.brand {
   :root {
-    --brand-core: #1f6feb;     /* logo, active tab icon, primary button, chips */
-    --brand-partner: #9aa6ff;  /* light partner: logo gradient, AI edge */
-    --brand-text: #1557c9;     /* the core as text: 4.5:1 on page, box and soft */
-    --brand-soft: #e3edfd;     /* the chosen entry, soft containers */
+    /* logo, active tab icon, primary button, chips */
+    --brand-core: #1f6feb;
+    /* light partner: logo gradient, AI edge */
+    --brand-partner: #9aa6ff;
+    /* the core as text: 4.5:1 on page, box and soft */
+    --brand-text: #1557c9;
+    /* the chosen entry, soft containers */
+    --brand-soft: #e3edfd;
   }
 }
 ```

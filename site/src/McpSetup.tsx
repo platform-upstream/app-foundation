@@ -5,13 +5,14 @@ import { useState } from 'react';
 import { ButtonLink, IconButton, Segment, Tabs } from '@ds/Design';
 import data from './generated/mcp.json';
 import { copyText } from './copy';
+import { CodeLines, breakable } from './Inline';
 
 interface Step { text: string; lang: string; code: string }
 interface Client { id: string; label: string; link?: { label: string; href: string }; steps: Step[] }
 interface Download { files: { label: string; file: string; href: string }[]; checksums: { file: string; href: string }; steps: Step[] }
 type Run = 'go' | 'binary';
 
-const md = (s: string) => s.split(/(`[^`]+`)/).map((p, i) => (p.startsWith('`') ? <code key={i}>{p.slice(1, -1)}</code> : p));
+const md = (s: string) => s.split(/(`[^`]+`)/).map((p, i) => (p.startsWith('`') ? <code key={i}>{breakable(p.slice(1, -1))}</code> : p));
 const RUNS: { value: Run; label: string }[] = [{ value: 'go', label: 'Go' }, { value: 'binary', label: 'Prebuilt binary' }];
 
 function Steps({ steps, label }: { steps: Step[]; label: string }) {
@@ -22,7 +23,7 @@ function Steps({ steps, label }: { steps: Step[]; label: string }) {
           <p>{md(s.text)}</p>
           {s.code && (
             <div className="docs-codeblock">
-              <div className="docs-code"><pre><code>{s.code}</code></pre></div>
+              <div className="docs-code"><pre><code><CodeLines code={s.code} /></code></pre></div>
               <IconButton icon="copy" label="Copy" size="sm" className="docs-copy" onClick={() => void copyText(s.code, label)} />
             </div>
           )}

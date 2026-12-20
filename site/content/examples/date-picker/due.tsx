@@ -12,9 +12,9 @@ export default function Example() {
   const [fixed, setFixed] = useState<string | null>('2031-05-30');
   useEffect(() => { setToday(iso(0)); setDue(iso(14)); }, []);
   return (
-    <>
+    <div className="ds-stack">
       <DatePicker label="Fällig am" value={due} onChange={setDue} min={today} help="Wann die Rechnung bezahlt sein muss" />
       <DatePicker label="Zinsbindung bis" value={fixed} onChange={setFixed} min={today} quick={[]} />
-    </>
+    </div>
   );
 }

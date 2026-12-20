@@ -38,14 +38,17 @@ differs from the app's own; a list in CHF does not repeat "CHF" on every row if 
 ```ts
 import { formatAmount } from './foundation/design-core.js';
 
-formatAmount(81446.2);                    // "81’446.20"
-formatAmount(-84.6);                      // "−84.60"
-formatAmount(1240.5, { signed: true });   // "+1’240.50"
-formatAmount(12, { decimals: 0 });        // "12"
+formatAmount(81446.2); // "81’446.20"
+formatAmount(-84.6); // "−84.60"
+formatAmount(1240.5, { signed: true }); // "+1’240.50"
+formatAmount(12, { decimals: 0 }); // "12"
 
-new Intl.DateTimeFormat('de-CH', { day: 'numeric', month: 'short', year: 'numeric' }).format(date); // "4. Jan. 2027"
-new Intl.DateTimeFormat('de-CH', { weekday: 'long', day: 'numeric', month: 'long' }).format(date);  // "Montag, 1. Dezember"
-new Intl.RelativeTimeFormat('de-CH', { numeric: 'auto' }).format(-1, 'day');                        // "gestern"
+// "4. Jan. 2027"
+new Intl.DateTimeFormat('de-CH', { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
+// "Montag, 1. Dezember"
+new Intl.DateTimeFormat('de-CH', { weekday: 'long', day: 'numeric', month: 'long' }).format(date);
+// "gestern"
+new Intl.RelativeTimeFormat('de-CH', { numeric: 'auto' }).format(-1, 'day');
 ```
 
 `Intl.NumberFormat('de-CH')` groups with a straight apostrophe in some engines; `formatAmount`

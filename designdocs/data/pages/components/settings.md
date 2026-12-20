@@ -73,25 +73,34 @@ export default function Example() {
         action={shape !== 'medium' ? <TextAction onClick={() => setShape('medium')}>Standard</TextAction> : undefined}
         options={[{ value: 'sharp', label: 'Eckig' }, { value: 'medium', label: 'Knapp' }, { value: 'soft', label: 'Weich' }, { value: 'round', label: 'Rund' }, { value: 'rounder', label: 'Sehr rund' }]} />
       <LookPicker label="Schatten" kind="elevation" value={elevation} onChange={setElevation}
-        options={[{ value: 'flat', label: 'Aus' }, { value: 'raised', label: 'Leise' }, { value: 'medium', label: 'Mittel' }, { value: 'deep', label: 'Tief' }]} />
+        options={[{ value: 'flat', label: 'Aus' }, { value: 'raised', label: 'Leise' }, { value: 'deep', label: 'Tief' }]} />
     </SettingsGroup>
   );
 }
 ```
 
-**Example: LookSwatch on its own.** One look step as a picture (a box at 60 % on the page tone), for a choice the app lays out itself. Decoration only.
+**Example: LookSwatch on its own.** One look step as a picture (a box at 60 % on the page tone), for a choice the app lays out itself: here a grid of fixed cells, a word under each. Decoration only.
 
 ```tsx
 import { LookSwatch } from './foundation/Design.js';
 
+const STEPS = [
+  { shape: 'sharp', word: 'Eckig' },
+  { shape: 'soft', word: 'Weich' },
+  { shape: 'rounder', word: 'Sehr rund' },
+  { elevation: 'raised', word: 'Leise' },
+  { elevation: 'deep', word: 'Tief' },
+] as const;
+
 export default function Example() {
   return (
-    <div className="ds-actions--row">
-      <LookSwatch shape="sharp" />
-      <LookSwatch shape="soft" />
-      <LookSwatch shape="rounder" />
-      <LookSwatch elevation="raised" />
-      <LookSwatch elevation="deep" />
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, var(--ds-look-tile-max))', justifyContent: 'center', gap: 'var(--ds-space-16) var(--ds-look-gap)', inlineSize: '100%' }}>
+      {STEPS.map((s) => (
+        <div key={s.word} style={{ display: 'grid', justifyItems: 'center', gap: 'var(--ds-space-6)' }}>
+          <LookSwatch shape={'shape' in s ? s.shape : undefined} elevation={'elevation' in s ? s.elevation : undefined} />
+          <span className="ds-muted">{s.word}</span>
+        </div>
+      ))}
     </div>
   );
 }

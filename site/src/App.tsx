@@ -234,7 +234,14 @@ export function App() {
       const item = side?.querySelector<HTMLElement>('.docs-nav__pages [aria-current="page"]');
       if (!side || !item) return;
       const s = side.getBoundingClientRect(), r = item.getBoundingClientRect();
-      if (r.top < s.top || r.bottom > s.bottom) side.scrollTo({ top: side.scrollTop + r.top - s.top - (s.height - r.height) / 2 });
+      if (r.top >= s.top && r.bottom <= s.bottom) return;
+      // The entry about in the middle; the top then starts at a row (the first one that would show
+      // whole), never with half a row under the header
+      const want = side.scrollTop + r.top - s.top - (s.height - r.height) / 2;
+      const rows = [...side.querySelectorAll<HTMLElement>('.docs-nav a, .docs-nav__group-title')].map((el) => el.getBoundingClientRect()).filter((b) => b.height > 0).map((b) => ({ top: side.scrollTop + b.top - s.top, bottom: side.scrollTop + b.bottom - s.top }));
+      const first = rows.find((b) => b.top >= want);
+      const above = first ? rows.filter((b) => b.bottom <= first.top).reduce((m, b) => Math.max(m, b.bottom), 0) : 0;
+      side.scrollTo({ top: first ? Math.max(above, first.top - 8) : want });
     }, 280);
     return () => clearTimeout(t);
   }, [route.slug]);

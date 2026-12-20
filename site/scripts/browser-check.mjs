@@ -6,10 +6,13 @@
 //   - axe (WCAG 2.x A/AA and best practice): every page at 390 light, a few representative pages
 //     also in dark and at 1440
 //   - the home page's hero has the same geometry in every brand at 390, 1024 and 1440 (title, lead,
-//     buttons, phone), and so have the brand cards: a brand switch moves nothing, not even the
-//     card under the pointer
+//     buttons, phone), and so have the brand cards and the header's search: a brand switch moves
+//     nothing, not even the card under the pointer
+//   - a brand switch on the home page (390 and 1440) keeps every live preview's scale, and a
+//     preview and its copy in the running row are fitted alike
 //   - a device switch (Button's hero to the iPhone) in Chromium and WebKit at 390, 744 and 1440:
-//     the device's top ends in view, under the sticky header
+//     the device's top ends in view, under the sticky header; the switch bar moves in one motion
+//     with the morph and is back where it started after a switch back to Fit
 // Without a Chromium for Playwright it says so and passes, unless SITE_BROWSER=required (the Pages
 // workflow sets it). `node scripts/browser-check.mjs [slug …]` checks only those pages.
 import { readFileSync } from 'node:fs';
@@ -139,10 +142,10 @@ try {
       await page.goto(urlOf(''), { waitUntil: 'networkidle' });
       await page.evaluate(() => document.fonts.ready);
       rects[b] = await page.evaluate(() => {
-        const hero = ['.docs-hero h1', '.docs-hero .docs-lead', '.docs-hero__cta', '.docs-phone'].map((sel) => {
+        const hero = ['.docs-search-btn', '.docs-hero h1', '.docs-hero .docs-lead', '.docs-hero__cta', '.docs-hero__cta + .docs-hero__cta', '.docs-phone'].map((sel) => {
           const r = document.querySelector(sel)?.getBoundingClientRect();
-          // A button is as wide as its label in the brand's face; its place and height are the hero's
-          const box = r ? (sel === '.docs-hero__cta' ? [r.left, r.top, r.height] : [r.left, r.top, r.width, r.height]) : null;
+          // Where a button is sized by its label, its least width is the widest brand face's
+          const box = r ? [r.left, r.top, r.width, r.height] : null;
           return `${sel} ${box ? box.map(Math.round).join(',') : 'missing'}`;
         });
         // Brand cards to a tenth of a pixel: a switch must not move the card under the pointer
@@ -156,6 +159,36 @@ try {
       await context.close();
     }
     for (const [b, list] of Object.entries(rects)) list.forEach((r, i) => { if (r !== rects.finance[i]) problems.push(`${viewport.width} /: ${r.startsWith('brand card') ? 'brand card' : 'hero'} in ${b} differs from finance: ${r} vs ${rects.finance[i]?.split(' ').pop()}`); });
+  }
+  // The live previews through a run of brand switches (as a reader taps them): same scale and
+  // crop as before the first switch, a preview's copy in the running row fitted like it
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    const touch = viewport.width < 1000;
+    const context = await browser.newContext({ viewport, deviceScaleFactor: 1, isMobile: touch, hasTouch: touch });
+    const page = await context.newPage();
+    await page.goto(urlOf(''), { waitUntil: 'networkidle' });
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(600);
+    const fits = () => page.evaluate(() => [...document.querySelectorAll('.docs-marquee__track')].flatMap((track) => {
+      const items = [...track.children].map((li) => {
+        const t = li.querySelector('.docs-thumb');
+        const s = t?.style.transform.match(/scale\(([\d.]+)\)/)?.[1];
+        return `${li.querySelector('.docs-mcard__name')?.textContent} ${s ? Number(s).toFixed(3) : 'unfitted'} ${t?.dataset.fit ?? ''}`.trim();
+      });
+      const half = items.length / 2;
+      return items.slice(0, half).map((x, i) => (x === items[half + i] ? x : `${x} (its copy: ${items[half + i]})`));
+    }));
+    const before = await fits();
+    for (const x of before) if (x.includes('its copy')) problems.push(`${viewport.width} /: a live preview and its copy differ: ${x}`);
+    for (const b of ['paper', 'omni', 'acme', 'finance']) {
+      await page.locator(`.docs-brandcard[data-brand-card="${b}"]`).click();
+      await page.waitForFunction((id) => document.documentElement.dataset.brand === id || (id === 'finance' && !document.documentElement.dataset.brand), b);
+      await page.waitForTimeout(900);
+      const after = await fits();
+      after.forEach((x, i) => { if (x !== before[i]) problems.push(`${viewport.width} /: after a switch to ${b} a live preview is fitted otherwise: ${before[i]} -> ${x}`); });
+    }
+    visits++;
+    await context.close();
   }
   // A switch to a device: the device grows up from the switch, then the page brings its top out
   // from under the header (16 px below it)
@@ -173,15 +206,46 @@ try {
       const fig = page.locator('#example-button-variants');
       await fig.locator('.docs-example__bar').scrollIntoViewIfNeeded();
       await page.waitForTimeout(200);
+      // The switch bar's top every frame: one motion that runs with the morph (no jump, no turn
+      // back, nothing after it ends), and back to Fit it returns to where it was tapped
+      const track = () => page.evaluate(() => {
+        window.__bar = [];
+        const bar = document.querySelector('#example-button-variants .docs-example__bar');
+        const t0 = performance.now();
+        const f = () => { window.__bar.push([performance.now() - t0, bar.getBoundingClientRect().top]); if (performance.now() - t0 < 1400) requestAnimationFrame(f); };
+        requestAnimationFrame(f);
+      });
+      const motion = async (to) => {
+        await page.waitForFunction(() => !document.querySelector('#example-button-variants .docs-preview[data-morph]'), null, { timeout: 5000 });
+        await page.waitForTimeout(1500);
+        const log = await page.evaluate(() => window.__bar);
+        const tops = log.map(([, top]) => top);
+        // The morph takes the tokens' slow duration (well under 600 ms); a scroll after it is a second motion
+        const late = log.filter(([t, top]) => t > 600 && Math.abs(top - tops.at(-1)) > 1).length;
+        if (late) problems.push(`${engine} ${viewport.width} /components/button: the switch to ${to} still moves its bar after the morph (${late} frames past 600 ms)`);
+        let turns = 0, step = 0;
+        for (let i = 1; i < tops.length; i++) {
+          step = Math.max(step, Math.abs(tops[i] - tops[i - 1]));
+          if (i > 1 && (tops[i] - tops[i - 1]) * (tops[i - 1] - tops[i - 2]) < 0 && Math.abs(tops[i] - tops[i - 1]) > 2) turns++;
+        }
+        if (turns || step > 180) problems.push(`${engine} ${viewport.width} /components/button: the switch to ${to} moves its bar in more than one motion (${turns} turns, largest frame step ${Math.round(step)} px)`);
+        return tops;
+      };
+      await track();
       await fig.locator('.ds-segment__option[data-value="phone"]').click();
-      await page.waitForFunction(() => !document.querySelector('#example-button-variants .docs-preview[data-morph]'), null, { timeout: 5000 });
-      await page.waitForTimeout(900);
+      const there = await motion('the iPhone');
       const { dev, header } = await page.evaluate(() => ({
         dev: document.querySelector('#example-button-variants .docs-preview > [data-layer]:not([data-leaving]) .docs-dev')?.getBoundingClientRect().top ?? null,
         header: document.querySelector('.docs-header')?.getBoundingClientRect().bottom ?? 0,
       }));
       visits++;
       if (dev == null || dev < header) problems.push(`${engine} ${viewport.width} /components/button: after the switch to the iPhone the device's top is at ${dev == null ? 'missing' : Math.round(dev)}, under the header (${Math.round(header)})`);
+      const barEnd = there.at(-1) ?? 0;
+      if (barEnd < header || barEnd > viewport.height - 44) problems.push(`${engine} ${viewport.width} /components/button: after the switch to the iPhone the switch bar is out of view (${Math.round(barEnd)})`);
+      await track();
+      await fig.locator('.ds-segment__option[data-value="fit"]').click();
+      const back = await motion('Fit');
+      if (Math.abs((back.at(-1) ?? 0) - (there[0] ?? 0)) > 3) problems.push(`${engine} ${viewport.width} /components/button: back to Fit the switch bar ends at ${Math.round(back.at(-1) ?? 0)}, not where it started (${Math.round(there[0] ?? 0)})`);
       await context.close();
     }
   }
@@ -196,4 +260,4 @@ if (unique.length) {
   console.error(`browser-check: ${unique.length} problem(s)\n  ${unique.slice(0, Number(process.env.SHOW ?? 80)).join('\n  ')}`);
   process.exit(1);
 }
-console.log(`browser-check: ${visits} page loads in Chromium (390/1440, light/dark), axe on every page (390 light) and ${AXE_PAGES.length} pages in dark and at 1440: no errors, no shift, no text under 14 px, the hero and the brand cards alike in every brand, a device switch keeps the device in view`);
+console.log(`browser-check: ${visits} page loads in Chromium (390/1440, light/dark), axe on every page (390 light) and ${AXE_PAGES.length} pages in dark and at 1440: no errors, no shift, no text under 14 px, the hero, the brand cards and the search alike in every brand, live previews kept through brand switches, a device switch keeps the device in view`);
