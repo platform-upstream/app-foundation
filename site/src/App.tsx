@@ -150,7 +150,7 @@ function MenuSheet({ open, onClose, current, onSearch, brand, setBrand, theme, s
         <Segment label="Appearance" value={theme} onChange={changeTheme} options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />
       </div>
     }>
-      <button type="button" className="docs-menu-search" onClick={() => { onClose(); onSearch(); }}><Icon name="search" /><span>Search pages, tokens and icons</span></button>
+      <button type="button" className="docs-menu-search" onClick={() => { onClose(); onSearch(); }}><Icon name="search" /><span>Search pages, tokens, icons</span></button>
       <div className="docs-menu-sections edge-fade" role="group" aria-label="Sections" ref={strip}>
         {sections.map((s) => (
           <button key={s.id} type="button" className="docs-menu-chip" aria-pressed={shown === s.id} onClick={(e) => pick(s.id, e.currentTarget)} data-here={here === s.id ? '' : undefined}>

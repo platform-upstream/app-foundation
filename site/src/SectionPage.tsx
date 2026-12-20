@@ -42,7 +42,7 @@ function Term({ lines }: { lines: { kind: 'cmd' | 'arg' | 'ok'; chunks: string[]
 
 /** Getting started: what each page sets up, as the terminal or file it ends in. */
 const START_ART: Record<string, ReactNode> = {
-  'getting-started/apps': <Term lines={[{ kind: 'cmd', chunks: ['frontend-registry', 'install'] }, { kind: 'ok', chunks: ['design', 'installed'] }]} />,
+  'getting-started/apps': <Term lines={[{ kind: 'cmd', chunks: ['frontend-registry'] }, { kind: 'arg', chunks: ['install'] }, { kind: 'ok', chunks: ['design', 'installed'] }]} />,
   'getting-started/agents': <Term lines={[{ kind: 'cmd', chunks: ['design-mcp'] }, { kind: 'arg', chunks: ['search', '"betrag"'] }, { kind: 'ok', chunks: ['AmountField'] }]} />,
   'getting-started/changelog': <div className="docs-art docs-art--versions"><span data-new="">{meta.version.release}</span><span /><span /></div>,
   'getting-started/contributing': <Term lines={[{ kind: 'cmd', chunks: ['ci/check.sh'] }, { kind: 'ok', chunks: ['go test'] }, { kind: 'ok', chunks: ['pnpm check'] }]} />,

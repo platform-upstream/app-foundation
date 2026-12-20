@@ -12,9 +12,11 @@
 //     preview and its copy in the running row are fitted alike
 //   - a device switch (Button's hero to the iPhone) in Chromium and WebKit at 390, 744 and 1440:
 //     the device's top ends in view, under the sticky header; the switch bar moves in one motion
-//     with the morph and is back where it started after a switch back to Fit
+//     with the morph (no turn, no step faster than the morph's curve, still once the morph ends)
+//     and is back where it started after a switch back to Fit
 // Without a Chromium for Playwright it says so and passes, unless SITE_BROWSER=required (the Pages
 // workflow sets it). `node scripts/browser-check.mjs [slug …]` checks only those pages.
+// SITE_CPU_THROTTLE=4 slows Chromium's CPU fourfold for the device switch (a slow runner or phone).
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
@@ -203,32 +205,75 @@ try {
       const context = await b.newContext({ viewport, deviceScaleFactor: 1, hasTouch: touch, ...(engine === 'chromium' ? { isMobile: touch } : {}) });
       const page = await context.newPage();
       await page.goto(urlOf('components/button'), { waitUntil: 'networkidle' });
+      const rate = Number(process.env.SITE_CPU_THROTTLE ?? 1);
+      if (engine === 'chromium' && rate > 1) await (await context.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate });
       const fig = page.locator('#example-button-variants');
       await fig.locator('.docs-example__bar').scrollIntoViewIfNeeded();
       await page.waitForTimeout(200);
       // The switch bar's top every frame: one motion that runs with the morph (no jump, no turn
-      // back, nothing after it ends), and back to Fit it returns to where it was tapped
+      // back, nothing after it ends), and back to Fit it returns to where it was tapped. A slow
+      // machine drops frames, so a step is judged by the time it took: never faster than the morph's
+      // own curve moves the bar. Each frame's read shows what the frame before it drew (the morph
+      // steps after this reader in a frame), so its step counts at that frame's time. The morph's end is
+      // when the preview loses data-morph
       const track = () => page.evaluate(() => {
-        window.__bar = [];
+        const log = window.__bar = [], morph = window.__morph = {};
+        window.__morphWatch?.disconnect();
+        const pv = document.querySelector('#example-button-variants .docs-preview');
         const bar = document.querySelector('#example-button-variants .docs-example__bar');
         const t0 = performance.now();
-        const f = () => { window.__bar.push([performance.now() - t0, bar.getBoundingClientRect().top]); if (performance.now() - t0 < 1400) requestAnimationFrame(f); };
+        window.__morphWatch = new MutationObserver(() => { morph[pv.hasAttribute('data-morph') ? 'start' : 'end'] ??= performance.now() - t0; });
+        window.__morphWatch.observe(pv, { attributes: true, attributeFilter: ['data-morph'] });
+        let last = null;
+        // (until the next switch's reader takes over)
+        const f = (now) => {
+          if (window.__bar !== log) return;
+          const t = (last ?? now) - t0;
+          log.push([t, bar.getBoundingClientRect().top, now - t0, scrollY]);
+          last = now;
+          if (t < 1400 || morph.end == null || t < morph.end + 600) requestAnimationFrame(f);
+        };
         requestAnimationFrame(f);
       });
+      // The fastest the morph moves the bar, in px per ms for each px of its whole way: the steepest
+      // stretch of the spatial curve over the slow duration (as the morph reads them)
+      const pace = await page.evaluate(() => {
+        const cs = getComputedStyle(document.documentElement);
+        const raw = cs.getPropertyValue('--ds-duration-slow').trim();
+        const ms = (parseFloat(raw) * (/[^m]s$/.test(raw) ? 1000 : 1)) || 300;
+        const pts = /^linear\(([^%]*)\)$/.exec(cs.getPropertyValue('--ds-ease-spatial').trim())?.[1]?.split(',').map(Number).filter((n) => !Number.isNaN(n));
+        let slope = 3;
+        if (pts && pts.length > 1) slope = Math.max(...pts.slice(1).map((v, i) => Math.abs(v - pts[i]) * (pts.length - 1)));
+        return slope / ms;
+      });
       const motion = async (to) => {
-        await page.waitForFunction(() => !document.querySelector('#example-button-variants .docs-preview[data-morph]'), null, { timeout: 5000 });
-        await page.waitForTimeout(1500);
-        const log = await page.evaluate(() => window.__bar);
+        const done = await page.waitForFunction(() => window.__morph.end != null && window.__bar.length && window.__bar.at(-1)[0] > window.__morph.end + 500, null, { timeout: 15000 }).then(() => true, () => false);
+        const { log, end, start } = await page.evaluate(() => ({ log: window.__bar, end: window.__morph.end, start: window.__morph.start }));
+        if (!done) { problems.push(`${engine} ${viewport.width} /components/button: the switch to ${to} ${start == null ? 'never morphs' : 'does not end its morph'} within 15 s`); return log.map(([, top]) => top); }
         const tops = log.map(([, top]) => top);
-        // The morph takes the tokens' slow duration (well under 600 ms); a scroll after it is a second motion
-        const late = log.filter(([t, top]) => t > 600 && Math.abs(top - tops.at(-1)) > 1).length;
-        if (late) problems.push(`${engine} ${viewport.width} /components/button: the switch to ${to} still moves its bar after the morph (${late} frames past 600 ms)`);
-        let turns = 0, step = 0;
-        for (let i = 1; i < tops.length; i++) {
-          step = Math.max(step, Math.abs(tops[i] - tops[i - 1]));
-          if (i > 1 && (tops[i] - tops[i - 1]) * (tops[i - 1] - tops[i - 2]) < 0 && Math.abs(tops[i] - tops[i - 1]) > 2) turns++;
+        const final = tops.at(-1);
+        // (a read after the end, whatever drew it: the morph's last frame or a change after it)
+        const late = log.filter(([, top, read]) => read > end && Math.abs(top - final) > 1).length;
+        if (late) problems.push(`${engine} ${viewport.width} /components/button: the switch to ${to} still moves its bar after the morph (${late} frames after it ends at ${Math.round(end)} ms)`);
+        // A turn: the bar or the page back by more than 2 px against the way it went (a sub-pixel
+        // wobble is no way)
+        const turnsOf = (ys) => {
+          let n = 0, way = 0, far = ys[0];
+          for (const y of ys) {
+            if (!way) { if (Math.abs(y - far) > 2) { way = Math.sign(y - far); far = y; } } else if ((y - far) * way > 0) far = y;
+            else if (Math.abs(y - far) > 2) { n++; way = -way; far = y; }
+          }
+          return n;
+        };
+        const turns = turnsOf(tops) + turnsOf(log.map((x) => x[3]));
+        // A jump: a step faster than the curve allows for this way (half again, plus 3 px for rounding)
+        const limit = 1.5 * pace * Math.abs(final - tops[0]);
+        let jump = null;
+        for (let i = 1; i < log.length; i++) {
+          const dt = Math.max(1, log[i][0] - log[i - 1][0]), dy = Math.abs(tops[i] - tops[i - 1]);
+          if (dy > limit * dt + 3 && (!jump || dy / dt > jump.v)) jump = { v: dy / dt, dy, dt };
         }
-        if (turns || step > 180) problems.push(`${engine} ${viewport.width} /components/button: the switch to ${to} moves its bar in more than one motion (${turns} turns, largest frame step ${Math.round(step)} px)`);
+        if (turns || jump) problems.push(`${engine} ${viewport.width} /components/button: the switch to ${to} moves its bar (or the page) in more than one motion (${turns} turns${jump ? `, a step of ${Math.round(jump.dy)} px in ${Math.round(jump.dt)} ms, ${jump.v.toFixed(1)} px/ms where the morph moves at most ${limit.toFixed(1)}` : ''})`);
         return tops;
       };
       await track();

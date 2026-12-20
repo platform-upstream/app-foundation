@@ -157,17 +157,21 @@ const mix = (a: number, b: number, p: number) => a + (b - a) * p;
  */
 function useViewMorph(fig: RefObject<HTMLElement | null>, preview: RefObject<HTMLDivElement | null>, view: View, setView: (v: View) => void, deps: unknown[]) {
   const [leaving, setLeaving] = useState<View | null>(null);
-  const from = useRef<{ layer: DOMRect; subject: DOMRect; preview: DOMRect; anchor: number; start: number; s0: number } | null>(null);
+  const from = useRef<{ layer: DOMRect; subject: DOMRect; preview: DOMRect; anchor: number; start: number; s0: number; t: number } | null>(null);
   const frame = useRef(0);
+  // No scroll anchoring while the page scrolls along (the browser would correct the stage's growth
+  // between the morph's frames on its own: a second motion)
+  const anchor = (on: boolean) => { document.documentElement.style.overflowAnchor = on ? '' : 'none'; };
   const clear = () => {
     cancelAnimationFrame(frame.current);
+    anchor(true);
     const pv = preview.current;
     if (!pv) return;
     pv.style.removeProperty('block-size'); pv.style.removeProperty('max-block-size');
     for (const l of pv.querySelectorAll<HTMLElement>(':scope > [data-layer]')) for (const k of ['transform', 'transform-origin', 'opacity', 'visibility', 'inset-inline-start', 'inset-block-start', 'inline-size']) l.style.removeProperty(k);
     pv.querySelector<HTMLElement>(':scope > .docs-morph')?.removeAttribute('style');
   };
-  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+  useEffect(() => () => { cancelAnimationFrame(frame.current); anchor(true); }, []);
   const pick = (v: View) => {
     const pv = preview.current;
     const views = fig.current?.querySelector('.docs-example__views');
@@ -175,7 +179,7 @@ function useViewMorph(fig: RefObject<HTMLElement | null>, preview: RefObject<HTM
     clear();
     const layer = pv.querySelector(':scope > [data-layer]:not([data-leaving])');
     if (!layer) { setView(v); return; }
-    from.current = { layer: layer.getBoundingClientRect(), subject: subjectOf(layer).getBoundingClientRect(), preview: pv.getBoundingClientRect(), anchor: views.getBoundingClientRect().top, start: 0, s0: scrollY };
+    from.current = { layer: layer.getBoundingClientRect(), subject: subjectOf(layer).getBoundingClientRect(), preview: pv.getBoundingClientRect(), anchor: views.getBoundingClientRect().top, start: 0, s0: scrollY, t: 0 };
     setLeaving(matchMedia('(prefers-reduced-motion: reduce)').matches ? null : view);
     setView(v);
   };
@@ -212,8 +216,11 @@ function useViewMorph(fig: RefObject<HTMLElement | null>, preview: RefObject<HTM
     let target = top0 + d;
     if (sr.top + base - target < stuck + 8) target = Math.min(target, sr.top + base - stuck - 16);
     const end = Math.min(maxEnd, Math.max(0, target));
-    const start = Math.min(Math.max(0, maxEnd - d), Math.max(0, top0));
+    // The path starts where the page stood at the tap (the stage still has its old height then):
+    // the first frame moves nothing, not even by a rounding
+    const start = Math.min(Math.max(0, maxEnd - d), f.s0);
     if (!old) { from.current = null; scrollTo({ top: end, behavior: 'instant' }); return; }
+    anchor(false);
     // The old view in its old place, in the preview's coordinates; the subjects' boxes
     const left = f.layer.left - pr.left;
     const oldTop = f.layer.top - f.preview.top;
@@ -233,9 +240,13 @@ function useViewMorph(fig: RefObject<HTMLElement | null>, preview: RefObject<HTM
       if (outline) outline.style.display = 'none';
       for (const k of ['transform', 'transform-origin', 'opacity']) cur.style.removeProperty(k);
       pv.style.removeProperty('block-size'); pv.style.removeProperty('max-block-size');
+      anchor(true);
       from.current = null;
       setLeaving(null);
     };
+    // The morph's time, never back (a frame's timestamp may lie before the tap's own clock): the
+    // page's scroll follows it, one motion that ends in the frame the morph ends, at the exact end
+    const progress = (now: number) => (f.t = Math.max(f.t, Math.min(1, (now - f.start) / ms)));
     let step: (now: number) => void;
     if (oldDev && curDev && outline) {
       // Device to device: one bezel. A drawn outline (bezel, ring, blank screen) runs from the old
@@ -248,7 +259,7 @@ function useViewMorph(fig: RefObject<HTMLElement | null>, preview: RefObject<HTM
       cur.style.transformOrigin = `${nL.x - curLeft}px ${nL.y - curTop}px`;
       outline.style.display = 'block';
       step = (now: number) => {
-        const t = Math.min(1, (now - f.start) / ms);
+        const t = progress(now);
         const p = ease(t);
         const b = { x: mix(oL.x, nL.x, p), y: mix(oL.y, nL.y, p), w: mix(oL.w, nL.w, p), h: mix(oL.h, nL.h, p) };
         const fit = (L: Lid) => `translate(${b.x - L.x}px, ${b.y - L.y}px) scale(${b.w / L.w}, ${b.h / L.h})`;
@@ -283,7 +294,7 @@ function useViewMorph(fig: RefObject<HTMLElement | null>, preview: RefObject<HTM
       old.style.transformOrigin = `${o.x - left}px ${o.y - oldTop}px`;
       cur.style.transformOrigin = `${n.x - curLeft}px ${n.y - curTop}px`;
       step = (now: number) => {
-        const t = Math.min(1, (now - f.start) / ms);
+        const t = progress(now);
         const p = ease(t);
         old.style.transform = `scale(${1 + (zoom - 1) * t})`;
         old.style.opacity = String(1 - clamp(t / 0.3));
