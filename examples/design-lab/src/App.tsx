@@ -15,6 +15,9 @@ import { LabWhatsNewPage, LabWhatsNewRow } from './screens/whats-new-row.js';
 import { BenchList } from './screens/bench.js';
 import { Probe } from './screens/probe.js';
 import { LabVariants } from './screens/variants.js';
+import { useCommandSheet } from './foundation/DesignCommand.js';
+import { createShortcutHandler } from './foundation/shortcuts.js';
+import { GO_KEYS, LabCommand } from './screens/command.js';
 
 // The kit is its own chunk (pwa-shell lazyPage): once preloaded a switch to it renders at once
 let kitModule: typeof import('./foundation/DesignKit.js') | undefined;
@@ -78,6 +81,15 @@ export function App() {
   const { brand, route, go } = lab;
   // Load the kit's chunk after the first paint, so the tab switch to it does not wait
   useEffect(() => { const id = setTimeout(DesignKit.preload, 300); return () => clearTimeout(id); }, []);
+  // The search: ⌘K/Ctrl+K, "/" and the button at the top right; "g" then a letter jumps to a page
+  const palette = useCommandSheet({ slash: true });
+  useEffect(() => {
+    const handle = createShortcutHandler({ go: Object.fromEntries(Object.entries(GO_KEYS).map(([r, k]) => [k, () => go(r as Route)])) });
+    const down = (e: KeyboardEvent) => { if (handle(e)) e.preventDefault(); };
+    addEventListener('keydown', down);
+    return () => removeEventListener('keydown', down);
+  }, [go]);
+  const setTheme = useCallback((theme: typeof lab.theme) => lab.set({ theme }), [lab.set]);
   const [more, setMore] = useState(lab.more);
   // Browser back closes the More sheet (it has no history entry of its own)
   useEffect(() => {
@@ -156,8 +168,8 @@ export function App() {
   // The page head's actions: desktop text buttons (one kind per level; a form saves in its own
   // action row at the form's end), phone round head buttons
   const headActions = desk
-    ? (isForm || route === 'settings' ? undefined : <><Button variant="secondary" icon="search" onClick={() => toast('Suche')}>Suchen</Button><Button variant="primary" icon={NEW_ACTION[brand].icon} onClick={() => toast(NEW_ACTION[brand].label)}>{NEW_ACTION[brand].label}</Button></>)
-    : <>{brand === 'omni' && <HeadButton label="KI fragen" icon="sparkles" onClick={() => toast('KI fragen')} />}<HeadButton label="Suchen" icon="search" onClick={() => toast('Suche')} /><HeadButton label="Profil und Mehr" onClick={() => setMore(true)}><Avatar name="Sam Lee" /></HeadButton></>;
+    ? (isForm || route === 'settings' ? undefined : <><Button variant="secondary" icon="search" onClick={() => palette.show()}>Suchen</Button><Button variant="primary" icon={NEW_ACTION[brand].icon} onClick={() => toast(NEW_ACTION[brand].label)}>{NEW_ACTION[brand].label}</Button></>)
+    : <>{brand === 'omni' && <HeadButton label="KI fragen" icon="sparkles" onClick={() => toast('KI fragen')} />}<HeadButton label="Suchen" icon="search" onClick={() => palette.show()} /><HeadButton label="Profil und Mehr" onClick={() => setMore(true)}><Avatar name="Sam Lee" /></HeadButton></>;
   const content = route === 'kit' ? (
     <>
       {/* The round-2 alternatives in the kit's slot, right after the mode switch (URL only) */}
@@ -225,6 +237,7 @@ export function App() {
           {/* Last in the More sheet: the app's versions (AppInfo, /version; here public/version.json) */}
           <AppInfo name={BRAND_NAMES[brand]} endpoint="version.json" base="./" session={LAB_SESSION} push
             links={[{ label: 'Was ist neu', icon: 'gift', badge: { count: 1, label: 'Neues seit dem letzten Besuch', dot: true }, onSelect: () => toast('Was ist neu') }]} /></>} />
+      <LabCommand brand={brand} theme={lab.theme} sheet={palette.sheet} go={go} setTheme={setTheme} />
       <Toasts label="Meldungen" />
     </>)}</PageProvider>
   );

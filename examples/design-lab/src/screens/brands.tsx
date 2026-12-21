@@ -9,6 +9,7 @@ import {
 } from '../foundation/Design.js';
 import { LineChart, type ChartReading } from '../foundation/DesignChart.js';
 import { formatAmount } from '../foundation/design-core.js';
+import { DropHint, FileButton, useFileDrop } from '../foundation/DesignFile.js';
 import { madeUpRows } from '../lab.js';
 import { PERIOD_WORDS, account, netWorth, type Period } from './courses.js';
 import { BOOKINGS, CATEGORIES, dayName, groupBy, monthName, shortDay, sum, tone, type Booking } from './finance-data.js';
@@ -66,6 +67,16 @@ function LongTail({ open, words, unit, icon, table }: { open: () => void; words:
 export function PaperHome({ open }: ListProps) {
   // Overview: the main column (figures, AI place, two columns of boxes) and a side column with what
   // Paper noticed; one column on a phone, the side column under the main.
+  // New documents by button or dropped anywhere on the page: on top of the inbox, read for a moment
+  const [added, setAdded] = useState<{ id: number; name: string }[]>([]);
+  const [reading, setReading] = useState(false);
+  const add = (files: File[]) => {
+    setReading(true);
+    setAdded((all) => [...files.map((f, i) => ({ id: all.length + files.length - i, name: f.name })), ...all]);
+    setTimeout(() => { setReading(false); toast(files.length === 1 ? 'Dokument gelesen' : `${files.length} Dokumente gelesen`); }, 900);
+  };
+  const rules = { accept: '.pdf,image/*', multiple: true } as const;
+  const { over } = useFileDrop(add, { ...rules, disabled: reading });
   return (
     <PageLayout
       main={<>
@@ -84,8 +95,9 @@ export function PaperHome({ open }: ListProps) {
             </Group>
           </section>
           <section>
-            <SectionHead title="Eingang" count={8} large action={<Button variant="secondary" size="small" icon="check" onClick={() => toast('8 abgelegt')}>8 ablegen</Button>} />
+            <SectionHead title="Eingang" count={8 + added.length} large action={<Button variant="secondary" size="small" icon="check" onClick={() => toast('8 abgelegt')}>8 ablegen</Button>} />
             <Group>
+              {added.map((d) => <Row key={d.id} title={d.name} subtitle={['heute', 'von diesem Gerät']} unread lead={<PageLead />} onClick={open} />)}
               <Row title="Rechnung Strom" subtitle={['12.10.', 'Example Energie AG']} unread lead={<PageLead />} onClick={open}
                 endAction={<Button variant="secondary" size="small" onClick={() => toast('Abgelegt')}>Ablegen</Button>} />
               <Row title="Mietvertrag Nachtrag" subtitle={['11.10.', 'Beispiel Immobilien']} unread lead={<PageLead />} onClick={open}
@@ -93,6 +105,11 @@ export function PaperHome({ open }: ListProps) {
               <Row title="Krankenkasse Prämie" subtitle={['10.10.', 'Beispiel Versicherung']} lead={<PageLead />} value={<Amount value={-412.3} unit="CHF" />} onClick={open}
                 after={<SuggestCard kind="Ablage" to="Geld & Verträge › Versicherungen" actions={<><Button variant="primary" size="small" onClick={() => toast('Abgelegt')}>Ablegen</Button><Button variant="text" size="small" onClick={() => toast('Ändern')}>Ändern</Button></>} />} />
             </Group>
+            <div className="lab-addfiles">
+              <FileButton {...rules} onFiles={add} busy={reading}>{reading ? 'Paper liest …' : 'Dokument hinzufügen'}</FileButton>
+              <span className="lab-addfiles__or">oder hierher ziehen</span>
+            </div>
+            <DropHint show={over} title="Dokumente hier ablegen" text="PDF und Bilder. Paper liest sie und schlägt die Ablage vor." />
           </section>
           {/* Two more blocks: a wide screen (27") shows four columns instead of empty space */}
           <section>

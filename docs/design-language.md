@@ -10,7 +10,7 @@ go tool frontend-registry install -target . -modules design
 go tool frontend-registry check   -target . -modules design
 ```
 
-`design` requires `pwa-shell`, `sheet`, `toast`, `motion`, `touch`, `scroll-edges` and
+`design` requires `pwa-shell`, `sheet`, `toast`, `motion`, `touch`, `scroll-edges`, `palette` and
 `phone-audit`; the installer adds them. Files in the app:
 
 | File | What |
@@ -19,6 +19,8 @@ go tool frontend-registry check   -target . -modules design
 | `src/foundation/design.css` | the components in `@layer design.components`, plain classes |
 | `src/foundation/Design.tsx` | React building blocks over those classes |
 | `src/foundation/DesignShell.tsx` | top bar, large title, tab bar, more sheet, sidebar |
+| `src/foundation/DesignCommand.tsx` | the command palette (`CommandSheet`, `useCommandSheet`) on the logic of the module `palette`, which `design` installs with it |
+| `src/foundation/DesignFile.tsx` | choosing and dropping files (`FileButton`, `useFileDrop`, `DropHint`) |
 | `src/foundation/DesignKit.tsx` | the kit page (every block, the app's palette, its contrast) |
 | `src/foundation/design-core.ts` | logic without React: brand API, contrast, amounts, swipe, placement |
 | `src/foundation/design-icons.ts` | the outline icon set |

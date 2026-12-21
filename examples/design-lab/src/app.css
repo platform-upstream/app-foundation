@@ -94,3 +94,7 @@
 
 /* Finance detail: the course and its period under it, one block */
 .lab-course { display: grid; gap: var(--ds-space-12); margin-top: var(--ds-space-8); }
+/* Paper's inbox: add documents by button; the words about dropping only with a mouse */
+.lab-addfiles { display: flex; align-items: center; gap: var(--ds-space-12); margin-top: var(--ds-space-12); }
+.lab-addfiles__or { display: none; color: var(--ds-color-text-muted); font-size: var(--ds-type-14); }
+@media (hover: hover) and (pointer: fine) { .lab-addfiles__or { display: inline; } }

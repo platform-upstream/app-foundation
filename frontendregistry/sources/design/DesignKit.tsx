@@ -20,6 +20,8 @@ import {
 } from './Design.js';
 import { LargeTitle } from './DesignShell.js';
 import { Bars, Legend, LineChart, ProgressRing, ShareBar, type ChartPoint, type SeriesColor } from './DesignChart.js';
+import { CommandSheet, useCommandSheet, type CommandGroup } from './DesignCommand.js';
+import { DropHint, FileButton, useFileDrop } from './DesignFile.js';
 
 const KINDS = [{ value: 'rechnung', label: 'Rechnung', count: 42 }, { value: 'vertrag', label: 'Vertrag', count: 7 }, { value: 'lohn', label: 'Lohnausweis', count: 12 }];
 
@@ -267,6 +269,46 @@ function NewIn126() {
 // ---------------------------------------------------------------- New in v1.25
 
 const TICKS = [3, 5, 0, 4, 6, 2, 7];
+
+// ---------------------------------------------------------------- New in v1.48
+
+const KIT_COMMANDS: readonly CommandGroup[] = [
+  { title: 'Seiten', items: [
+    { id: 'page:start', label: 'Start', icon: 'house', aliases: ['Übersicht', 'home'], keys: 'g s', onSelect: () => toast('Start') },
+    { id: 'page:contracts', label: 'Verträge', detail: 'Wohnen, Strom, Mobilfunk', icon: 'fileCheck', color: 5, aliases: ['Abos'], onSelect: () => toast('Verträge') },
+    { id: 'page:docs', label: 'Doku', detail: 'Designsystem', icon: 'book', href: 'https://example.org/', external: true },
+  ] },
+  { title: 'Aktionen', items: [
+    { id: 'action:new', label: 'Neuer Beleg', icon: 'plus', color: 'accent', keys: 'n', onSelect: () => toast('Neuer Beleg') },
+  ] },
+];
+/** An answer after 600 ms, as a server gives it. */
+const kitSearch = (q: string): Promise<CommandGroup[]> => new Promise((resolve) => setTimeout(() => resolve([{ title: 'Belege', items: [
+  { id: `doc:${q}`, label: `Rechnung ${q}`, detail: 'Example Energie AG', icon: 'receipt', color: 3, end: <Amount value={-142.3} unit="CHF" />, onSelect: () => toast(`Rechnung ${q}`) },
+] }]), 600));
+
+/** The command palette over the app's groups and a late answer; files by button and by dropping. */
+function NewIn148() {
+  const palette = useCommandSheet({ shortcut: false });
+  const [names, setNames] = useState<string[]>([]);
+  const add = (files: File[]) => setNames((all) => [...files.map((f) => f.name), ...all].slice(0, 3));
+  const rules = { accept: '.pdf,image/*', multiple: true } as const;
+  const { over } = useFileDrop(add, rules);
+  return (
+    <section aria-label="Neu in v1.48">
+      <H>Neu in v1.48: Befehlspalette und Dateien</H>
+      <div className="ds-actions--row">
+        <Button icon="search" onClick={() => palette.show()}>Palette öffnen</Button>
+        <Button variant="quiet" onClick={() => palette.show('vertraege')}>Mit Wort öffnen</Button>
+        <FileButton {...rules} onFiles={add}>Beleg hinzufügen</FileButton>
+        <FileButton {...rules} onFiles={add} busy>Liest …</FileButton>
+      </div>
+      {names.length > 0 && <Group label="Gewählte Dateien">{names.map((n, i) => <Row key={`${n}-${i}`} title={n} lead={<IconChip icon="file" color="neutral" />} />)}</Group>}
+      <CommandSheet {...palette.sheet} groups={KIT_COMMANDS} search={kitSearch} />
+      <DropHint show={over} title="Belege hier ablegen" text="PDF und Bilder" />
+    </section>
+  );
+}
 
 // ---------------------------------------------------------------- New in v1.29
 
@@ -533,6 +575,7 @@ export function DesignKit({ logo, title = 'Kit', titleRef, theme, onThemeChange,
         )}
         {extra}
 
+        <NewIn148 />
         <NewIn129 />
         <LookAndIcons />
         <NewIn126 />
