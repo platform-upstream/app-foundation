@@ -1026,6 +1026,28 @@
     --ds-spark-stroke: var(--ds-stroke-medium);
     --ds-spark-dot: var(--ds-size-6);
     --ds-spark-end: calc(var(--ds-spark-dot) / 2 + var(--ds-border-2)); /* the line ends this far inside, so the end dot and its ring stay in the box */
+    /* Charts with axes (DesignChart.tsx): LineChart, Bars, ShareBar, Legend, ProgressRing */
+    --ds-chart-height: var(--ds-size-180);       /* the plot of a LineChart; 240 from 900 */
+    --ds-chart-height-desk: var(--ds-size-240);
+    --ds-chart-stroke: var(--ds-stroke-medium);
+    --ds-chart-compare: var(--ds-color-data-muted);
+    --ds-chart-dash: var(--ds-size-5);
+    --ds-chart-dot: var(--ds-size-8);
+    --ds-chart-dot-read: var(--ds-size-10);      /* the point under the finger */
+    --ds-chart-after: var(--ds-alpha-40);        /* the course after the finger */
+    --ds-chart-table: var(--ds-size-320);        /* the open table scrolls from here */
+    --ds-bars-height: var(--ds-size-96);
+    --ds-bars-width: var(--ds-size-24);          /* a bar never wider */
+    --ds-bars-quiet: var(--ds-alpha-50);         /* the bars beside the read one */
+    --ds-share-height: var(--ds-size-12);
+    --ds-legend-mark: var(--ds-size-8);
+    --ds-legend-line: var(--ds-size-14);
+    --ds-ring-sm: var(--ds-size-48);
+    --ds-ring-md: var(--ds-size-88);
+    --ds-ring-lg: var(--ds-size-104);
+    --ds-ring-stroke-sm: var(--ds-size-5);
+    --ds-ring-stroke-md: var(--ds-size-8);
+    --ds-ring-stroke-lg: var(--ds-size-9);
     --ds-swatch-min: var(--ds-size-64);
     --ds-swatch-height: var(--ds-size-56);
     --ds-text-measure: 36ch;

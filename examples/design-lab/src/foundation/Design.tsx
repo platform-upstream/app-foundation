@@ -2460,15 +2460,27 @@ export function Ticks({ values, tone, tall, picked, className }: TicksProps) {
   );
 }
 
+/** A data series' colour: a slot of the chart palette (1 to 8) or a tone. */
+export type SeriesColor = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | Tone;
+
+/** The token of a series colour, for a chart mark or its legend: `var(--ds-color-data-3)`. A tone
+ *  takes the palette's own positive, negative and grey; a warning the status colour. */
+export function seriesColor(color: SeriesColor): string {
+  const token = color === 'warning' ? '--ds-color-warning' : `--ds-color-data-${color === 'neutral' ? 'muted' : color}`;
+  return `var(${token})`;
+}
+
 export interface SparkProps {
-  /** The course, oldest first; fewer than two values render nothing. */
-  values: number[];
+  /** The course, oldest first; fewer than two values render nothing. null is a gap in the line. */
+  values: Array<number | null>;
   /** Fills the area under the line. */
   area?: boolean;
   /** Takes 0 into the scale and draws a dashed zero line when the values cross it. */
   zero?: boolean;
   /** A dot on the last value (default true). */
   dot?: boolean;
+  /** The line's colour: a data slot (1 to 8) or a tone; default the brand's series colour. */
+  color?: SeriesColor;
   /** Makes the line an image with this name; without it decorative (the value says it). */
   label?: string;
   className?: string;
@@ -2476,24 +2488,41 @@ export interface SparkProps {
 
 /** A small course line (and area) without axes; charts with axes stay the app's. The line is
  *  drawn in a stretched 100 × 100 box; the end dot is an element, so it stays round. */
-export function Spark({ values, area = false, zero = false, dot = true, label, className }: SparkProps) {
-  if (values.length < 2) return null;
-  const min = Math.min(...values, zero ? 0 : Infinity);
-  const max = Math.max(...values, zero ? 0 : -Infinity);
+export function Spark({ values, area = false, zero = false, dot = true, color, label, className }: SparkProps) {
+  const known = values.filter((v): v is number => v != null && Number.isFinite(v));
+  if (values.length < 2 || !known.length) return null;
+  const min = Math.min(...known, zero ? 0 : Infinity);
+  const max = Math.max(...known, zero ? 0 : -Infinity);
   const span = max - min || 1;
   const x = (i: number) => (i / (values.length - 1)) * 100;
   const y = (v: number) => 100 - ((v - min) / span) * 100;
-  const line = values.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(2)},${y(v).toFixed(2)}`).join('');
+  // One stretch of line per run between gaps; a value alone between two gaps is a point (round cap)
+  let line = '', fill = '', run = '', from = 0;
+  values.forEach((v, i) => {
+    const gap = v == null || !Number.isFinite(v);
+    if (!gap) {
+      if (!run) from = i;
+      run += `${run ? 'L' : 'M'}${x(i).toFixed(2)},${y(v).toFixed(2)}`;
+    }
+    if (run && (gap || i === values.length - 1)) {
+      const to = gap ? i - 1 : i;
+      line += to === from ? `${run}h0` : run;
+      if (to > from) fill += `${run}L${+x(to).toFixed(2)},100L${+x(from).toFixed(2)},100Z`;
+      run = '';
+    }
+  });
+  const last = values[values.length - 1];
   // left comes from the CSS: the line ends --ds-spark-end inside, the dot sits on that end
-  const end: Vars = { top: `${y(values[values.length - 1] ?? 0)}%` };
+  const end: Vars = { top: `${y(last ?? 0)}%` };
+  const style: Vars | undefined = color ? { color: seriesColor(color) } : undefined;
   return (
-    <span className={cx('ds-spark', className)} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
+    <span className={cx('ds-spark', className)} data-colored={color ? '' : undefined} style={style} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        {area && <path className="ds-spark__area" d={`${line}L100,100L0,100Z`} />}
+        {area && <path className="ds-spark__area" d={fill} />}
         {zero && min < 0 && max > 0 && <line className="ds-spark__zero" x1="0" x2="100" y1={y(0)} y2={y(0)} />}
         <path className="ds-spark__line" d={line} />
       </svg>
-      {dot && <span className="ds-spark__dot" style={end} />}
+      {dot && last != null && Number.isFinite(last) && <span className="ds-spark__dot" style={end} />}
     </span>
   );
 }

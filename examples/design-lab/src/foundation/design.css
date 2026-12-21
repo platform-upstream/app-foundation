@@ -837,6 +837,7 @@
   .ds-spark > svg { display: block; width: 100%; height: 100%; overflow: visible; }
   .ds-spark__line { fill: none; stroke: currentColor; stroke-width: var(--ds-spark-stroke); stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
   .ds-spark__area { fill: var(--ds-chart-area); stroke: none; }
+  .ds-spark[data-colored] .ds-spark__area { fill: color-mix(in srgb, currentColor var(--ds-alpha-13), transparent); }
   .ds-spark__zero { stroke: var(--ds-chart-zero); stroke-width: var(--ds-border-1); stroke-dasharray: var(--ds-size-2) var(--ds-size-3); vector-effect: non-scaling-stroke; }
   .ds-spark__dot { position: absolute; width: var(--ds-spark-dot); height: var(--ds-spark-dot); border-radius: var(--ds-radius-round); background: currentColor; box-shadow: 0 0 0 var(--ds-border-2) var(--ds-group-bg); left: calc(100% - var(--ds-spark-end)); translate: -50% -50%; }
   /* Progress: 6 px bar in the app colour (role=progressbar), or a 2 px line under "1 of 8" */
@@ -2342,5 +2343,127 @@
     .ds-btn--primary, .ds-segment__option:is([aria-pressed='true'], [aria-checked='true']), .ds-chip[aria-pressed='true'], [aria-checked='true'] :is(.ds-check, .ds-switch), .ds-slider__fill { forced-color-adjust: none; background: Highlight; color: HighlightText; }
     .ds-slider__track { border: var(--ds-border-1) solid ButtonText; }
     .ds-slider__thumb, .ds-switch > span { forced-color-adjust: none; background: ButtonText; }
+  }
+}
+
+@layer design.components {
+  /* ================= v1.48: charts (DesignChart.tsx) ================= */
+  /* Every mark stands at --ds-chart-x / --ds-chart-y (0 to 1 from the left and the top), so a zoom
+     writes two numbers per mark and no width is measured. Text is muted ink, colour only in marks. */
+  .ds-chart, .ds-bars { min-width: var(--ds-size-0); color: var(--ds-chart-color, var(--ds-chart-series)); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); font-variant-numeric: tabular-nums; }
+  .ds-figure > :is(.ds-chart, .ds-bars), .ds-hero + .ds-chart { margin-top: var(--ds-space-8); }
+  /* The reading: one line, always there, so nothing moves when a finger comes */
+  .ds-chart__read { display: flex; align-items: baseline; gap: var(--ds-space-8); min-height: var(--ds-leading-16); margin-bottom: var(--ds-space-4); color: var(--ds-color-text-muted); white-space: nowrap; }
+  .ds-chart__read > b { color: var(--ds-color-text); font-size: var(--ds-type-16); line-height: var(--ds-leading-16); font-weight: var(--ds-weight-semibold); }
+  .ds-chart__date { min-width: var(--ds-size-0); overflow: hidden; text-overflow: ellipsis; }
+  /* One series a line: values that grow or shrink under the finger never wrap the row */
+  .ds-chart > .ds-legend { flex-direction: column; margin-bottom: var(--ds-space-4); }
+  /* The plot with its dates, and the scale in a column of its own (as wide as its longest value) */
+  .ds-chart__body { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--ds-space-8); padding-top: calc(var(--ds-leading-14) / 2); }
+  .ds-chart__surface, .ds-bars__surface { min-width: var(--ds-size-0); border-radius: var(--ds-radius-control); outline: 0; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  .ds-chart__surface[tabindex] { cursor: crosshair; }
+  .ds-bars__surface[data-pick] { cursor: pointer; }
+  :is(.ds-chart__surface, .ds-bars__surface):focus-visible { outline: var(--ds-border-2) solid var(--ds-color-focus); outline-offset: var(--ds-border-2); }
+  .ds-chart__plot { position: relative; height: var(--ds-chart-height); }
+  @media (width >= 900px) { .ds-chart__plot { height: var(--ds-chart-height-desk); } }
+  .ds-chart__svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+  /* A zoom draws dates outside the plot too: cut there, half a stroke of air above and below */
+  .ds-chart[data-moving] .ds-chart__svg { clip-path: inset(calc(-1 * var(--ds-border-1)) 0); }
+  .ds-chart__line, .ds-chart__compare { fill: none; stroke: currentColor; stroke-width: var(--ds-chart-stroke); stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .ds-chart__compare { stroke: var(--ds-chart-compare); stroke-width: var(--ds-border-mark); stroke-linecap: butt; stroke-dasharray: var(--ds-chart-dash) var(--ds-size-4); }
+  .ds-chart__area { fill: color-mix(in srgb, currentColor var(--ds-alpha-10), transparent); }
+  .ds-chart__grid { position: absolute; inset-inline: 0; top: calc(var(--ds-chart-y, 0) * 100%); height: var(--ds-border-hair); background: var(--ds-chart-grid); pointer-events: none; }
+  .ds-chart__grid[data-zero] { height: var(--ds-border-1); background: var(--ds-chart-zero); }
+  .ds-chart__dot { position: absolute; left: calc(var(--ds-chart-x, 0) * 100%); top: calc(var(--ds-chart-y, 0) * 100%); width: var(--ds-chart-dot); height: var(--ds-chart-dot); border-radius: var(--ds-radius-round); background: currentColor; translate: -50% -50%; pointer-events: none; }
+  .ds-chart__dot:is([data-end], [data-now]) { box-shadow: 0 0 0 var(--ds-border-2) var(--ds-chart-ground, var(--ds-color-bg-page)); }
+  .ds-pane .ds-chart, .ds-group .ds-chart { --ds-chart-ground: var(--ds-group-bg); }
+  .ds-chart__dot[data-now] { width: var(--ds-chart-dot-read); height: var(--ds-chart-dot-read); }
+  .ds-chart__dot[data-now='compare'] { width: var(--ds-chart-dot); height: var(--ds-chart-dot); background: var(--ds-chart-compare); }
+  .ds-chart__cursor { position: absolute; inset-block: 0; left: calc(var(--ds-chart-x, 0) * 100%); width: var(--ds-border-1); background: var(--ds-chart-cursor); translate: -50% 0; pointer-events: none; }
+  /* While reading: the course after the finger steps back, the end dot goes */
+  .ds-chart[data-reading] .ds-chart__svg { -webkit-mask-image: linear-gradient(to right, black calc(var(--ds-chart-x) * 100%), color-mix(in srgb, black var(--ds-chart-after), transparent) 0); mask-image: linear-gradient(to right, black calc(var(--ds-chart-x) * 100%), color-mix(in srgb, black var(--ds-chart-after), transparent) 0); mask-clip: no-clip; }
+  .ds-chart[data-reading] .ds-chart__dot[data-end] { opacity: 0; }
+  .ds-chart[data-moving] :is(.ds-chart__cursor, .ds-chart__dot[data-now]) { visibility: hidden; }
+  .ds-chart__empty { position: absolute; inset: 0; display: grid; place-content: center; color: var(--ds-color-text-muted); font-size: var(--ds-type-16); }
+  /* Labels: dates centred under their day and held inside the plot, values on their line at the box's edge */
+  .ds-chart__x { position: relative; height: var(--ds-leading-14); margin-top: var(--ds-space-6); container-type: inline-size; color: var(--ds-chart-label); }
+  .ds-chart__x > span { position: absolute; left: calc(var(--ds-chart-x) * 100%); white-space: nowrap; translate: clamp(calc(var(--ds-chart-x) * -100cqw), -50%, calc((1 - var(--ds-chart-x)) * 100cqw - 100%)); }
+  .ds-chart__y { position: relative; height: var(--ds-chart-height); color: var(--ds-chart-label); font-family: var(--ds-font-numeric); text-align: right; white-space: nowrap; }
+  @media (width >= 900px) { .ds-chart__y { height: var(--ds-chart-height-desk); } }
+  .ds-chart__y > span { position: absolute; right: 0; top: calc(var(--ds-chart-y) * 100%); translate: 0 -50%; }
+  .ds-chart__y > .ds-chart__room { position: static; display: block; visibility: hidden; translate: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.ds-chart__x, .ds-chart__y) > [data-fade='out'], .ds-chart__grid[data-fade='out'] { animation: ds-chart-out var(--ds-duration-fast) var(--ds-ease-exit) both; }
+    :is(.ds-chart__x, .ds-chart__y) > [data-fade='in'], .ds-chart__grid[data-fade='in'] { animation: ds-chart-out var(--ds-duration-fast) var(--ds-ease-standard) var(--ds-duration-fast) both reverse; }
+  }
+  @keyframes ds-chart-out { to { opacity: 0; } }
+  /* The table: its button is there for screen readers and the keyboard, seen once focused */
+  .ds-chart__data { margin-top: var(--ds-space-4); }
+  .ds-chart__data > .ds-textaction { margin-left: calc(-1 * var(--ds-space-8)); }
+  .ds-chart__data[data-quiet]:not(:focus-within) { position: absolute; width: var(--ds-size-1); height: var(--ds-size-1); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ds-chart__rows { background: var(--ds-group-bg); max-height: var(--ds-chart-table); overflow: auto; overscroll-behavior: contain; border-radius: var(--ds-group-radius); box-shadow: var(--ds-group-ring); }
+  .ds-chart__rows:focus-visible { outline: var(--ds-border-2) solid var(--ds-color-focus); outline-offset: var(--ds-border-2); }
+  .ds-chart__rows > .ds-table { table-layout: auto; color: var(--ds-color-text); }
+  .ds-chart__rows th { position: sticky; top: 0; z-index: var(--ds-z-raised); }
+
+  .ds-bars > .ds-chart__read { margin-bottom: var(--ds-space-8); }
+  /* Bars: columns from one zero line, the read or last one full, the others quieter */
+  .ds-bars__plot { position: relative; display: flex; gap: var(--ds-space-2); height: var(--ds-bars-height); }
+  .ds-bars__slot { position: relative; flex: 1 1 0; min-width: var(--ds-size-0); }
+  .ds-bars__bar { position: absolute; inset-inline: 0; top: calc(var(--ds-chart-y, 0) * 100%); height: calc(var(--ds-bar, 0) * 100%); min-height: var(--ds-border-2); max-width: var(--ds-bars-width); margin-inline: auto; display: flex; flex-direction: column-reverse; gap: var(--ds-border-1); overflow: hidden; border-radius: var(--ds-size-4) var(--ds-size-4) 0 0; background: currentColor; opacity: var(--ds-bars-quiet); }
+  .ds-bars__bar:has(> i) { background: none; }
+  .ds-bars__bar > i { flex: var(--ds-share, 1) 1 0; }
+  .ds-bars__bar[data-down] { border-radius: 0 0 var(--ds-size-4) var(--ds-size-4); }
+  .ds-bars__bar[data-zero] { translate: 0 -100%; border-radius: 0; background: var(--ds-chart-axis); }
+  .ds-bars__slot[data-on] > .ds-bars__bar { opacity: 1; }
+  .ds-bars__zero { position: absolute; inset-inline: 0; top: calc(var(--ds-chart-y, 0) * 100%); height: var(--ds-border-1); background: var(--ds-chart-grid); pointer-events: none; }
+  .ds-bars__goal { position: absolute; inset-inline: 0; top: calc(var(--ds-chart-y, 0) * 100%); border-top: var(--ds-border-mark) dashed var(--ds-chart-cursor); pointer-events: none; }
+  .ds-bars__goalname { margin-left: auto; }
+  .ds-bars .ds-chart__x > [data-on] { color: var(--ds-color-text); font-weight: var(--ds-weight-medium); }
+
+  /* Legend: the mark as the chart draws it, the name, the value */
+  .ds-legend { display: flex; flex-wrap: wrap; gap: var(--ds-space-4) var(--ds-space-16); margin: 0; padding: 0; list-style: none; color: var(--ds-color-text-muted); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); }
+  .ds-legend__item { display: inline-flex; align-items: center; gap: var(--ds-space-6); text-align: left; }
+  .ds-legend__mark { flex: none; width: var(--ds-legend-mark); height: var(--ds-legend-mark); border-radius: var(--ds-radius-round); background: currentColor; color: var(--ds-chart-color, var(--ds-chart-series)); }
+  .ds-legend__mark[data-mark='area'] { border-radius: var(--ds-size-2); }
+  .ds-legend__mark:is([data-mark='line'], [data-mark='dashed']) { width: var(--ds-legend-line); height: 0; border-top: var(--ds-border-2) solid currentColor; border-radius: 0; background: none; }
+  .ds-legend__mark[data-mark='dashed'] { border-top-style: dashed; }
+  .ds-legend__value { color: var(--ds-color-text); font-weight: var(--ds-weight-semibold); font-variant-numeric: tabular-nums; }
+  .ds-legend--switch { row-gap: var(--ds-space-0); }
+  button.ds-legend__item { min-height: var(--ds-target); min-width: var(--ds-target); border-radius: var(--ds-radius-control); }
+  .ds-legend__item[data-off] { color: var(--ds-color-text-subtle); text-decoration: line-through; }
+  .ds-legend__item[data-off] .ds-legend__mark { color: var(--ds-chart-axis); }
+  button.ds-legend__item:focus-visible { outline: var(--ds-border-2) solid var(--ds-color-focus); outline-offset: calc(-1 * var(--ds-border-2)); }
+  @media (hover: hover) and (pointer: fine) { button.ds-legend__item:hover { color: var(--ds-color-text); } }
+
+  /* ShareBar: one whole in parts, a gap between them */
+  .ds-share { display: grid; gap: var(--ds-space-8); }
+  .ds-share__bar { display: flex; gap: var(--ds-border-2); height: var(--ds-share-height); overflow: hidden; border-radius: var(--ds-radius-full); }
+  .ds-share__bar:empty { background: var(--ds-color-bg-fill); }
+  .ds-share__bar > i { flex: var(--ds-share, 1) 1 0; min-width: var(--ds-border-2); }
+
+  /* The kit's samples: as many columns as fit */
+  .ds-chart-samples { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ds-size-320)), 1fr)); gap: var(--ds-group-gap) var(--ds-gutter); }
+  .ds-chart-samples > .ds-pane { min-width: var(--ds-size-0); margin: 0; }
+  .ds-chart-samples .ds-section { margin-top: var(--ds-space-0); }
+  .ds-chart-samples > .ds-stack { align-content: start; }
+  .ds-chart-samples > .ds-stack > .ds-section { margin-bottom: calc(-1 * var(--ds-space-8)); }
+  .ds-chart-rings { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-16); }
+
+  /* ProgressRing */
+  .ds-ring { --ds-ring-across: var(--ds-ring-md); --ds-ring-stroke: var(--ds-ring-stroke-md); position: relative; display: inline-grid; place-items: center; flex: none; width: var(--ds-ring-across); height: var(--ds-ring-across); color: var(--ds-color-indicator); }
+  .ds-ring[data-size='sm'] { --ds-ring-across: var(--ds-ring-sm); --ds-ring-stroke: var(--ds-ring-stroke-sm); }
+  .ds-ring[data-size='lg'] { --ds-ring-across: var(--ds-ring-lg); --ds-ring-stroke: var(--ds-ring-stroke-lg); }
+  .ds-ring[data-tone='negative'] { color: var(--ds-color-negative); }
+  .ds-ring[data-tone='warning'] { color: var(--ds-color-warning); }
+  .ds-ring[data-tone='positive'] { color: var(--ds-color-positive); }
+  .ds-ring > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ds-ring circle { r: calc(50% - var(--ds-ring-stroke) / 2); fill: none; stroke: var(--ds-color-bg-fill); stroke-width: var(--ds-ring-stroke); }
+  .ds-ring .ds-ring__fill { stroke: currentColor; stroke-linecap: round; stroke-dashoffset: 25; } /* a quarter of its 100: starts at the top */
+  .ds-ring__value { position: relative; display: grid; justify-items: center; color: var(--ds-color-text); font-size: var(--ds-type-22); line-height: var(--ds-leading-22); font-weight: var(--ds-weight-semibold); font-variant-numeric: tabular-nums; }
+  .ds-ring__value > small { color: var(--ds-color-text-muted); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); font-weight: var(--ds-weight-regular); }
+  .ds-ring[data-size='sm'] .ds-ring__value { font-size: var(--ds-type-14); line-height: var(--ds-leading-14); }
+  @media (prefers-reduced-motion: no-preference) {
+    .ds-ring__fill { transition: stroke-dasharray var(--ds-duration-slow) var(--ds-ease-standard); }
   }
 }

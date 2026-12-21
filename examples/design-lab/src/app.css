@@ -91,3 +91,6 @@
 
 /* Amount over its trend at a row's end (an account list) */
 .lab-money { display: inline-flex; flex-direction: column; align-items: end; gap: var(--ds-space-4); }
+
+/* Finance detail: the course and its period under it, one block */
+.lab-course { display: grid; gap: var(--ds-space-12); margin-top: var(--ds-space-8); }

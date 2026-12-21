@@ -19,6 +19,7 @@ import {
   Lightbox, ActionTiles, Ticks, Trend, LogoTile, SettingRow, SettingsGroup, LookPicker, NumberField,
 } from './Design.js';
 import { LargeTitle } from './DesignShell.js';
+import { Bars, Legend, LineChart, ProgressRing, ShareBar, type ChartPoint, type SeriesColor } from './DesignChart.js';
 
 const KINDS = [{ value: 'rechnung', label: 'Rechnung', count: 42 }, { value: 'vertrag', label: 'Vertrag', count: 7 }, { value: 'lohn', label: 'Lohnausweis', count: 12 }];
 
@@ -94,6 +95,60 @@ function ChartSwatches() {
       <ul className="ds-swatches" aria-label="Datenreihen">
         {palette.series.map((hex, i) => <li key={i} className="ds-swatch" data-hex={hex}><span className="ds-swatch__chip" style={{ background: `var(${SERIES[i]})` } as Vars} />{`${i + 1} ${hex}`}</li>)}
       </ul>
+    </div>
+  );
+}
+
+// ---- Charts with their edge cases (made-up values)
+const DAY0 = new Date(2026, 11, 6);
+/** One point per `every` days up to 6 December 2026. */
+const course = (values: Array<number | null>, every = 1): ChartPoint[] => values.map((value, i) => ({ value, date: new Date(DAY0.getFullYear(), DAY0.getMonth(), DAY0.getDate() - (values.length - 1 - i) * every) }));
+const WAVE = Array.from({ length: 53 }, (_, i) => Math.round(18200 + i * 118 + Math.sin(i / 3.1) * 900 + Math.sin(i * 1.7) * 260));
+const COURSES = {
+  year: course(WAVE, 7),
+  before: course(WAVE.map((v, i) => Math.round(v * 0.86 - Math.sin(i / 4) * 700)), 7),
+  gaps: course(WAVE.slice(0, 31).map((v, i) => (i >= 9 && i < 14) || i === 22 || i === 24 ? null : v)),
+  crossing: course([620, 410, 180, -90, -340, -210, 60, 380, 240, -120, -460, -300, 90, 510], 7),
+  negative: course([-14800, -14400, -14000, -13600, -13200, -12800, -12400], 30),
+  flat: course(Array.from({ length: 12 }, () => 5000), 30),
+  one: course([1215]),
+};
+const STEPS = [6240, 9120, 4380, 11020, 7650, 8890, 3120, 7410, 0, 10240, 8120, 6980, 9560, 7240].map((value, i) => {
+  const date = new Date(2026, 10, 23 + i);
+  return { value, label: String(date.getDate()), title: date.toLocaleDateString('de-CH', { weekday: 'long', day: 'numeric', month: 'long' }) };
+});
+const MONTHS = ['Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.'];
+const SHARES: Array<{ label: string; value: number; color: SeriesColor }> = [{ label: 'Wohnen', value: 1850, color: 1 }, { label: 'Lebensmittel', value: 912, color: 3 }, { label: 'Vorsorge', value: 588, color: 5 }, { label: 'Mobilität', value: 356, color: 2 }, { label: 'Übriges', value: 410, color: 'neutral' }];
+const chf = (v: number) => `CHF ${v < 0 ? '−' : ''}${Math.abs(v).toLocaleString('de-CH').replace(/'/g, '’')}`;
+
+function ChartSamples() {
+  const [off, setOff] = useState<string[]>([]);
+  const [bar, setBar] = useState(5);
+  const parts = [{ label: 'Lohn', value: 6200, color: 1 as const }, { label: 'Nebenverdienst', value: 900, color: 3 as const }];
+  return (
+    <div className="ds-chart-samples">
+      <section className="ds-pane"><SectionHead title="Verlauf mit Vorjahr" /><LineChart label="Vermögen" points={COURSES.year} compare={{ label: 'Vorjahr', points: COURSES.before }} area format={chf} table="visible" /></section>
+      <section className="ds-pane"><SectionHead title="Mit Lücken" /><LineChart label="Zählerstand" points={COURSES.gaps} color={6} /></section>
+      <section className="ds-pane"><SectionHead title="Um null, als Stufen" /><LineChart label="Saldo" points={COURSES.crossing} step area color={5} format={chf} /></section>
+      <section className="ds-pane"><SectionHead title="Nur negative Werte" /><LineChart label="Autokredit" points={COURSES.negative} area color="negative" format={chf} /></section>
+      <section className="ds-pane"><SectionHead title="Alle Werte gleich" /><LineChart label="Notgroschen" points={COURSES.flat} area format={chf} /></section>
+      <section className="ds-pane"><SectionHead title="Ein einziger Wert" /><LineChart label="Sparkonto" points={COURSES.one} format={chf} /></section>
+      <section className="ds-pane"><SectionHead title="Ohne Werte" /><LineChart label="Depot" points={[]} /></section>
+      <section className="ds-pane"><SectionHead title="Getarnt" /><LineChart label="Privatkonto" points={COURSES.year} masked area /></section>
+      <section className="ds-pane"><SectionHead title="Säulen mit Ziel" /><Bars label="Schritte je Tag" items={STEPS} goal={{ value: 8000, label: 'Ziel 8’000' }} color={2} /></section>
+      <section className="ds-pane"><SectionHead title="Säulen wählen, plus und minus" /><Bars label="Übrig je Monat" picked={bar} onPick={setBar} format={chf} items={[740, 1210, -380, 460, -120, 1251].map((value, i) => ({ value, label: MONTHS[i] ?? '' }))} /></section>
+      <section className="ds-pane ds-stack"><SectionHead title="Säulen in Teilen" /><Bars label="Einnahmen je Monat" format={chf} items={MONTHS.map((label, i) => ({ label, parts: parts.map((p, j) => ({ ...p, value: off.includes(p.label) ? 0 : p.value + (j ? (i % 3) * 420 : 0) })) }))} /><Legend items={parts.map((p) => ({ label: p.label, color: p.color, mark: 'area' }))} hidden={off} onToggle={(id) => setOff((o) => (o.includes(id) ? o.filter((x) => x !== id) : o.length ? [] : [id]))} /></section>
+      <section className="ds-pane ds-stack"><SectionHead title="Anteile" /><ShareBar label="Ausgaben Dezember" parts={SHARES} /><ShareBar label="Noch keine Ausgaben" parts={[]} /></section>
+      <section className="ds-pane"><SectionHead title="Fortschrittsring" />
+        <div className="ds-chart-rings">
+          <ProgressRing size="lg" label="Schritte heute" value={6240} max={8000} valueText="6’240 von 8’000">6’240<small>von 8’000</small></ProgressRing>
+          <ProgressRing label="Budget" value={0.94} tone="warning">94 %</ProgressRing>
+          <ProgressRing size="sm" label="Aufgaben" value={3} max={8} valueText="3 von 8">3/8</ProgressRing>
+          <ProgressRing size="sm" label="Neues Ziel" value={0}>0 %</ProgressRing>
+          <ProgressRing size="sm" label="Wasser" value={9} max={8} tone="positive"><Icon name="check" /></ProgressRing>
+        </div>
+      </section>
+      <section className="ds-pane ds-stack"><SectionHead title="Spark mit Lücke und Farbe" /><Spark values={[3, 5, 4, null, null, 7, 9, 8, 10, 12]} area color={3} label="Verlauf mit Lücke" /><Spark values={[9, 8, 8.5, 7, null, 6, 4.5, 5, 4]} color="negative" label="Verlauf, sinkend" /></section>
     </div>
   );
 }
@@ -559,6 +614,9 @@ export function DesignKit({ logo, title = 'Kit', titleRef, theme, onThemeChange,
           <Progress value={0.62} label="Budget" text={<><span>Budget</span><span>62 %</span></>} />
           <Progress value={3} max={8} thin label="Schritt 3 von 8" text="3 von 8" />
         </div>
+
+        <H>Diagramme zum Ablesen</H>
+        <ChartSamples />
 
         <H>Filter, Reiter, Suche</H>
         <Search value={query} onChange={setQuery} placeholder="Dokumente durchsuchen" clearLabel="Leeren" cancelLabel="Abbrechen" />

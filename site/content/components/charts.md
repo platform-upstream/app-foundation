@@ -5,7 +5,7 @@ summary: "Small charts without axes: a course line, a row of tiny bars, a share 
 blurb: A course, tiny bars or a share of a whole.
 components: [Spark, Ticks, Progress]
 classes: [.ds-spark, .ds-spark__line, .ds-spark__area, .ds-spark__dot, .ds-ticks, .ds-ticks--tall, .ds-progress, .ds-progress--thin, .ds-progress__label]
-related: [components/stat-band, components/amount, foundations/colour, components/hero]
+related: [components/chart, components/stat-band, components/amount, foundations/colour, components/hero]
 ---
 
 The module draws three small charts in the series colour of the brand. `Spark` is a course line
@@ -22,7 +22,7 @@ sits beside or under a number that says the same in words.
 
 ## When not to use
 
-- A chart people read values from (axes, legend, tooltips): the app's own chart, coloured with `useChartPalette()`.
+- A chart people read values from: `LineChart` or `Bars`; anything more complex is the app's own chart, coloured with `useChartPalette()`.
 - A change as a number: `Trend`.
 - A wait of unknown length: a `busy` button or a `Skeleton`; `Progress` is for a share, not for loading.
 - Steps of a flow: a list or a `Segment`, not a progress bar.
