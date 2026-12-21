@@ -13,6 +13,7 @@ import { FormScreen, SheetsScreen, StatesScreen } from './screens/situations.js'
 import { SettingsScreen } from './screens/settings.js';
 import { LabWhatsNewPage, LabWhatsNewRow } from './screens/whats-new-row.js';
 import { BenchList } from './screens/bench.js';
+import { Probe } from './screens/probe.js';
 import { LabVariants } from './screens/variants.js';
 
 // The kit is its own chunk (pwa-shell lazyPage): once preloaded a switch to it renders at once
@@ -136,8 +137,10 @@ export function App() {
   // The long list as one stable element: opening a sheet (state up here) re-renders the shell,
   // not the 1000 rows (perf: the sheet over the list paints in half the time)
   const benchList = useMemo(() => (bench ? <BenchList count={bench} open={open} /> : null), [bench, open]);
+  const probe = new URLSearchParams(location.search).get('probe');
   let body: ReactNode;
-  if (route === 'home') body = <Home open={open} />;
+  if (probe) body = <Probe kind={probe} />;
+  else if (route === 'home') body = <Home open={open} />;
   else if (route === 'list') body = benchList ?? <List open={open} />;
   // Desktop: the page's actions at the title block in the standard height (Hero), not at the window edge
   else if (route === 'detail') body = <Detail titleRef={heroRef} actions={desk ? detailActions : undefined} />;

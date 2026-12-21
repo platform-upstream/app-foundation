@@ -210,7 +210,7 @@ export function PaperDetail({ titleRef, actions }: DetailProps) {
     <>
       <PageLayout variant="detail"
         main={<>
-          <Hero titleRef={titleRef} over={<><IconChip icon="file" color={3} size="sm" /> Rechnung · Example Energie AG</>} title="Stromrechnung Dezember" sub="fällig am 4. Januar" tags={<Status pill tone="accent">offen</Status>} actions={actions} />
+          <Hero titleRef={titleRef} over={<><IconChip icon="file" color={3} size="sm" /> Rechnung · Example Energie AG</>} title="Stromrechnung Dezember" value={<Amount value={142.3} unit="CHF" />} sub="fällig am 4. Januar" tags={<Status pill tone="accent">offen</Status>} actions={actions} />
           <section>
             <SectionHead title="Zusammenfassung" />
             <Group><li className="lab-pad lab-prose">Abschlag für Dezember, Zähler 7. Der Betrag ist gleich wie im November; die Zahlung ist bis 4. Januar fällig und noch nicht im Konto gebucht. Paper hat die Rechnung dem Vertrag „Strom Wohnung“ zugeordnet.</li></Group>
@@ -437,7 +437,7 @@ export function FinanceDetail({ titleRef, actions }: DetailProps) {
     // keeps the reading column (no 1800 px booking list on a wide screen)
     <PageLayout variant="detail"
         main={<>
-          <Hero titleRef={titleRef} over="Beispielbank · CH93 0000 0000 0000 0" title="Privatkonto" sub={<Amount value={8240.1} unit="€" hero masked={masked} />} actions={actions}
+          <Hero titleRef={titleRef} over="Beispielbank · CH93 0000 0000 0000 0" title="Privatkonto" value={<Amount value={8240.1} unit="€" masked={masked} />} actions={actions}
             jumps={<Button size="small" variant="secondary" icon="eyeOff" onClick={() => setMasked((m) => !m)}>{masked ? 'Zeigen' : 'Tarnen'}</Button>} />
           <Spark values={[8, 7.6, 8.1, 7.9, 8.4, 8.2, 8.9, 8.24]} area label="Saldo 8 Wochen" />
           <section>

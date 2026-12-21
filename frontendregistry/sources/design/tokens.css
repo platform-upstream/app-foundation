@@ -50,7 +50,9 @@
 @layer theme, base, foundation, design.tokens, design.brand, design.a11y, design.components;
 
 @layer design.tokens {
-  :root, [data-theme='light'] { color-scheme: light; }
+  /* `only`: Safari 27.3's Adaptive Dark Mode may recolour a page that is merely `light` (a canvas
+     chart would keep its light colours); `light only` opts out, light-dark() reads it as light */
+  :root, [data-theme='light'] { color-scheme: light only; }
   [data-theme='dark'] { color-scheme: dark; }
   @media (prefers-color-scheme: dark) {
     [data-theme='system'] { color-scheme: dark; }
@@ -363,10 +365,12 @@
     --ds-curve-standard: cubic-bezier(0.32, 0.72, 0, 1);
     --ds-curve-exit: cubic-bezier(0.4, 0, 1, 1);
     --ds-curve-press: cubic-bezier(0.16, 1, 0.3, 1);
-    /* Springs sampled as linear(): spatial (no bounce), effects, lens (slight overshoot) */
-    --ds-curve-spring-spatial: linear(0, 0.025, 0.087, 0.171, 0.264, 0.358, 0.45, 0.535, 0.612, 0.68, 0.739, 0.79, 0.833, 0.868, 0.897, 0.921, 0.94, 0.955, 0.967, 0.976, 0.984, 0.989, 0.993, 0.996, 1);
-    --ds-curve-spring-effects: linear(0, 0.049, 0.157, 0.284, 0.41, 0.525, 0.623, 0.705, 0.771, 0.824, 0.866, 0.898, 0.923, 0.942, 0.957, 0.968, 0.976, 0.982, 0.987, 0.99, 0.993, 0.995, 0.996, 0.997, 1);
-    --ds-curve-spring-lens: linear(0, 0.21 6%, 0.58 14%, 0.88 23%, 1.04 33%, 1.07 40%, 1.04 50%, 1.005 62%, 0.996 75%, 1);
+    /* Springs as cubic-bezier(), fitted to the sampled curves (largest gap 1.4 / 1.9 / 2.6 %):
+       spatial (no bounce), effects, lens (slight overshoot). Not linear(): Safari runs a transform
+       with linear() on the main thread (WebKit, 2026-12-17), so it stutters while React renders. */
+    --ds-curve-spring-spatial: cubic-bezier(0.24, 0.14, 0.21, 1);
+    --ds-curve-spring-effects: cubic-bezier(0.28, 0.39, 0.06, 1);
+    --ds-curve-spring-lens: cubic-bezier(0.42, 1.62, 0.09, 0.86);
 
     /* Numbers without a unit */
     --ds-ratio-press: 0.97;
@@ -814,7 +818,9 @@
     --ds-row-middle-width: var(--ds-size-180);   /* Row middle: the column from the tablet on */
     --ds-row-middle-lines: 2;                     /* Row middle: lines before the ellipsis */
     --ds-row-chevron: var(--ds-size-13);
-    --ds-row-value-min: 7ch;
+    --ds-row-value-min: var(--ds-size-0);          /* right aligned figures need no reserve; it cost the title its width */
+    --ds-row-figure-align: start;                 /* a figure beside title and subtitle sits on the title line, with or without a meta line (center: the middle of the row) */
+    --ds-row-part-min: var(--ds-size-48);          /* a subtitle's last part steps aside below this instead of ending as "·…" */
     --ds-row-title-lines: 2;
     --ds-row-title-lines-wrap: 3;
     --ds-row-end-max: 50%;               /* an end column never takes more than half the row */
@@ -1012,6 +1018,8 @@
     --ds-ticks-height-tall: var(--ds-size-30);
     --ds-tick-width: var(--ds-size-3);
     --ds-tick-min: var(--ds-size-3);              /* a zero bar still shows as a stub */
+    --ds-hero-title-size: var(--ds-type-28);       /* a detail's title stands above its section heads (22) */
+    --ds-hero-title-leading: var(--ds-leading-28);
     --ds-spark-height: var(--ds-size-32);
     --ds-spark-stroke: var(--ds-stroke-medium);
     --ds-spark-dot: var(--ds-size-6);
