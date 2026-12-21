@@ -11,6 +11,13 @@ page lists the releases that changed it under "Changes".
 Releases follow SemVer: a minor release adds and fixes without breaking, a major one breaks and
 says how to move. Apps pin a release in `go.mod` and sync with `go tool frontend-registry sync`.
 
+## v1.47.1
+
+### The sheet audit ignores React Aria's hidden date input
+
+- Nothing to do; run `go tool frontend-registry sync` after the pin bump.
+- `design-audit` rule `ds-sheet-overflow` no longer reports a sheet with a `DatePicker` or `DateField` as hundreds of px too wide: React Aria puts a hidden native date input for autofill next to the field, a 1 px clipped box fixed at the window's edge. Like `ds-field-overflow`, the rule now skips a visually hidden box and what is in it. An app test that looked for `input[type=date]` in a sheet finds that hidden input: look for `.ds-datefield__group` instead.
+
 ## v1.47.0
 
 ### AppInfo from a menu on the top level, a badge on the profile button, What's-new fixes

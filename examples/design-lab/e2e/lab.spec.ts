@@ -338,7 +338,9 @@ test('form sheet: no ring round the dialog, date fields inside their box, the fo
   await page.waitForTimeout(450);
   const dialog = page.locator('dialog.ds-sheet[open]');
   expect(await dialog.evaluate((d) => { d.focus(); return getComputedStyle(d).outlineStyle; })).toBe('none');
-  const fit = await dialog.evaluate((d) => [...d.querySelectorAll('input[type=date]')].map((i) => {
+  // The date fields are React Aria segment groups; its hidden native date input for autofill (a
+  // 1 px clipped box outside the field) is no field on screen
+  const fit = await dialog.evaluate((d) => [...d.querySelectorAll('.ds-datefield__group')].map((i) => {
     const f = i.getBoundingClientRect();
     const b = i.closest('.ds-field')!.getBoundingClientRect();
     return f.right <= b.right + 1 && f.left >= b.left - 1;
@@ -347,7 +349,7 @@ test('form sheet: no ring round the dialog, date fields inside their box, the fo
   const rules = (fs: Finding[]) => fs.filter((f) => f.check === 'ds-sheet-foot' || f.check === 'ds-field-overflow').map((f) => f.check);
   const options = { axe: false as const, skip: ['tap-target', 'layout-shift', 'covered-target', 'ds-small-text', 'ds-text-inset', 'ds-contrast', 'ds-overlap', 'ds-page-margin'] };
   expect(rules(await auditPage(page, designAudit(options)))).toEqual([]);
-  await page.addStyleTag({ content: '.ds-sheet__foot { background: #eee !important; padding-bottom: 80px !important; } .ds-sheet input[type=date] { min-width: 600px !important; max-width: none !important; }' });
+  await page.addStyleTag({ content: '.ds-sheet__foot { background: #eee !important; padding-bottom: 80px !important; } .ds-sheet .ds-field__control input { min-width: 600px !important; max-width: none !important; }' });
   const caught = rules(await auditPage(page, designAudit(options)));
   expect(caught).toContain('ds-sheet-foot');
   expect(caught).toContain('ds-field-overflow');

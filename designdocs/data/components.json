@@ -8480,7 +8480,7 @@
       ],
       "status": "stable",
       "since": "v1.37.0",
-      "changed": "v1.44.3",
+      "changed": "v1.47.1",
       "import": "import { DateField } from './foundation/DesignForm.js';",
       "source": "frontendregistry/sources/design/DesignForm.tsx",
       "props": [
@@ -8605,7 +8605,7 @@
       ],
       "status": "stable",
       "since": "v1.37.0",
-      "changed": "v1.44.3",
+      "changed": "v1.47.1",
       "import": "import { DatePicker } from './foundation/DesignForm.js';",
       "source": "frontendregistry/sources/design/DesignForm.tsx",
       "props": [

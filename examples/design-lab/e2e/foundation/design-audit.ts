@@ -402,8 +402,18 @@ export function designRules(ignore?: string): PlatformRule[] {
     }),
     rule('ds-sheet-overflow', ({ name, ignore }) => {
       // Nothing in an open sheet is wider than its body: the body would swipe sideways on a phone
-      // and an iPad (the body clips, the content is cut instead)
+      // and an iPad (the body clips, the content is cut instead). A visually hidden box (React
+      // Aria's hidden date input for autofill: a 1 px clipped wrapper, fixed at the window's edge)
+      // and what is in it draw nothing and do not count
       const out: Finding[] = [];
+      const hiddenBox = (el: Element, body: Element) => {
+        for (let n: Element | null = el; n && n !== body; n = n.parentElement) {
+          const s = getComputedStyle(n);
+          const r = n.getBoundingClientRect();
+          if (r.width <= 1 && r.height <= 1 && (s.overflow !== 'visible' || s.clipPath !== 'none' || s.clip !== 'auto')) return true;
+        }
+        return false;
+      };
       for (const body of document.querySelectorAll<HTMLElement>('dialog[open] .ds-sheet__body')) {
         if (body.closest(ignore)) continue;
         const box = body.getBoundingClientRect();
@@ -411,7 +421,7 @@ export function designRules(ignore?: string): PlatformRule[] {
         let over = body.scrollWidth - body.clientWidth;
         for (const el of body.querySelectorAll<HTMLElement>('*')) {
           const r = el.getBoundingClientRect();
-          if (r.width === 0 || !el.checkVisibility()) continue;
+          if (r.width === 0 || !el.checkVisibility() || hiddenBox(el, body)) continue;
           // Inside a sideways scroller of its own (a chip row) it may run past the edge
           let clipped = false;
           for (let p = el.parentElement; p && p !== body; p = p.parentElement) if (getComputedStyle(p).overflowX !== 'visible') { clipped = true; break; }
