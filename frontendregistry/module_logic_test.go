@@ -17,7 +17,7 @@ func TestFrontendModuleLogic(t *testing.T) {
 	if err != nil {
 		t.Skip("node not on PATH")
 	}
-	for _, name := range []string{"push", "palette", "scroll_edges", "online", "profile_theme", "busy", "design", "design_check", "keyboard", "app_info"} {
+	for _, name := range []string{"push", "palette", "scroll_edges", "online", "profile_theme", "busy", "design", "design_check", "chart", "keyboard", "app_info"} {
 		t.Run(name, func(t *testing.T) {
 			out, err := exec.Command(node, filepath.Join("testdata", name+"_test.mjs"), "sources").CombinedOutput()
 			if err != nil {

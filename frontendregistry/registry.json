@@ -127,6 +127,8 @@
     { "module": "design", "source": "sources/design/icons.LICENSE.txt", "target": "src/foundation/design-icons.LICENSE.txt" },
     { "module": "design", "source": "sources/design/Design.tsx", "target": "src/foundation/Design.tsx" },
     { "module": "design", "source": "sources/design/DesignForm.tsx", "target": "src/foundation/DesignForm.tsx" },
+    { "module": "design", "source": "sources/design/DesignChart.tsx", "target": "src/foundation/DesignChart.tsx" },
+    { "module": "design", "source": "sources/design/chart-core.ts", "target": "src/foundation/chart-core.ts" },
     { "module": "design", "source": "sources/design/DesignCalendar.tsx", "target": "src/foundation/DesignCalendar.tsx" },
     { "module": "design", "source": "sources/design/DesignShell.tsx", "target": "src/foundation/DesignShell.tsx" },
     { "module": "design", "source": "sources/design/DesignKit.tsx", "target": "src/foundation/DesignKit.tsx" },

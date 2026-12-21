@@ -1,13 +1,16 @@
 // The brands' own screens (start, list, detail) with made-up data: each looks like its app, all
 // use only module building blocks. Names, banks and amounts are invented.
-import { useState, type ReactNode, type RefObject } from 'react';
+import { useMemo, useState, type ReactNode, type RefObject } from 'react';
 import { toast } from '../foundation/toast.js';
 import {
-  Group, Row, SectionHead, StatBand, KiPlace, IconChip, Amount, Spark, Button, TextAction, Initials, ChipRow, Chip, Tabs,
+  Group, Row, SectionHead, StatBand, KiPlace, IconChip, Amount, Button, TextAction, Initials, ChipRow, Chip, Tabs,
   SuggestCard, MonthHead, DayHead, Status, Segment, Search, Hero, KeyValue, Progress, Field, ContextMenu, EmptyState,
   useStoredToggle, Icon, registerIcons, CalendarLead, PageLead, Figure, ViewSwitch, Table, SplitView, PageLayout, Stacks, useBreakpoint,
 } from '../foundation/Design.js';
+import { LineChart, type ChartReading } from '../foundation/DesignChart.js';
+import { formatAmount } from '../foundation/design-core.js';
 import { madeUpRows } from '../lab.js';
+import { PERIOD_WORDS, account, netWorth, type Period } from './courses.js';
 
 // The AI mark and two weather glyphs the module does not ship (Lucide, ISC, like the module's set)
 registerIcons({
@@ -260,7 +263,7 @@ export function PaperDetail({ titleRef, actions }: DetailProps) {
 
 // ---------------------------------------------------------------- Finance
 
-const PERIODS = [{ value: '1m', label: '1 M' }, { value: '1y', label: '1 J' }, { value: '5y', label: '5 J' }, { value: 'all', label: 'Alles' }];
+const PERIODS: Array<{ value: Period; label: string }> = [{ value: '1m', label: '1 M' }, { value: '1y', label: '1 J' }, { value: '5y', label: '5 J' }, { value: 'all', label: 'Alles' }];
 
 const DAILY = [
   { t: 'Alle Buchungen', s: '32 ungelesen', unread: true, icon: 'inbox' },
@@ -282,9 +285,27 @@ const SAVINGS = [
   { t: 'Notgroschen', s: 'Ziel 6’000', v: 500 },
 ] as const;
 
+const euro = (v: number) => `${formatAmount(v, { decimals: 0 })} €`;
+const longDay = (d: Date) => d.toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' });
+
+/** The net worth and its course. A component of its own: a finger on the course redraws the figure
+ *  and the chart, not the page's lists. */
+function WealthFigure() {
+  const [period, setPeriod] = useState<Period>('1y');
+  const [read, setRead] = useState<ChartReading | null>(null);
+  const points = useMemo(() => netWorth(period), [period]);
+  const now = points[points.length - 1]!.value!, change = now - points[0]!.value!;
+  return (
+    <Figure label="Nettovermögen" tools={<Segment inline label="Zeitraum" value={period} onChange={(p) => setPeriod(p as Period)} options={PERIODS} />}
+      value={<Amount value={read?.value ?? now} unit="€" hero decimals={0} />}
+      delta={read ? longDay(read.date) : <><Amount value={change} unit="€" tone={change < 0 ? 'negative' : 'positive'} signed decimals={0} /> {PERIOD_WORDS[period]}</>}>
+      <LineChart label="Nettovermögen" points={points} area format={euro} onRead={setRead} />
+    </Figure>
+  );
+}
+
 export function FinanceHome({ open }: ListProps) {
   const [view, setView] = useState('uebersicht');
-  const [period, setPeriod] = useState('1y');
   // Like the app today: all account groups in the main column (everyday, savings, depot and
   // pension), the month's free budget and the next payments beside it.
   return (
@@ -292,11 +313,7 @@ export function FinanceHome({ open }: ListProps) {
       <ViewSwitch label="Sichten" value={view} onChange={setView} items={[{ value: 'uebersicht', label: 'Gesamt' }, { value: 'konten', label: 'Konten' }, { value: 'depot', label: 'Depot' }, { value: 'plan', label: 'Plan' }]} />
       <PageLayout
         main={<>
-          <Figure label="Nettovermögen" tools={<Segment inline label="Zeitraum" value={period} onChange={setPeriod} options={PERIODS} />}
-            value={<Amount value={170537} unit="€" hero decimals={0} />}
-            delta={<><Amount value={24489} unit="€" tone="positive" signed decimals={0} /> in 12 Monaten</>}>
-            <Spark values={[3, 4, 3.5, 5, 5.5, 6.2, 7, 8.4, 9.6]} area label="Verlauf 12 Monate" />
-          </Figure>
+          <WealthFigure />
           {/* The AI's suggestion as in Paper: the main action filled, the second a clear text button */}
           <SuggestCard kind="Kategorie" from="Sonstiges" to="Mobilität › Bahn" source="2 Buchungen von Bahn"
             actions={<><Button variant="primary" size="small" onClick={() => toast('Übernommen')}>Übernehmen</Button><Button variant="text" size="small" onClick={() => toast('Ändern')}>Ändern</Button></>} />
@@ -429,6 +446,24 @@ export function FinanceList({ open }: ListProps) {
   return side ? <PageLayout main={month} aside={side} /> : month;
 }
 
+/** The account's head and course: balance, day and period follow the finger. */
+function AccountHead({ titleRef, actions, masked, setMasked }: DetailProps & { masked: boolean; setMasked: (on: boolean) => void }) {
+  const [period, setPeriod] = useState<Period>('1y');
+  const [read, setRead] = useState<ChartReading | null>(null);
+  const points = useMemo(() => account(period), [period]);
+  const now = points[points.length - 1]!.value!;
+  return (
+    <>
+      <Hero titleRef={titleRef} over="Beispielbank · CH93 0000 0000 0000 0" title="Privatkonto" value={<Amount value={read?.value ?? now} unit="€" masked={masked} />} sub={read ? longDay(read.date) : 'Saldo heute'} actions={actions}
+        jumps={<Button size="small" variant="secondary" icon="eyeOff" onClick={() => setMasked(!masked)}>{masked ? 'Zeigen' : 'Tarnen'}</Button>} />
+      <section className="lab-course">
+        <LineChart label="Saldo Privatkonto" points={points} step area masked={masked} format={(v) => `${formatAmount(v)} €`} onRead={setRead} />
+        <Segment label="Zeitraum" value={period} onChange={(p) => setPeriod(p as Period)} options={PERIODS.filter((p) => p.value !== 'all')} />
+      </section>
+    </>
+  );
+}
+
 export function FinanceDetail({ titleRef, actions }: DetailProps) {
   const [open, toggle] = useStoredToggle('lab-fin-detail', true);
   const [masked, setMasked] = useState(false);
@@ -437,9 +472,7 @@ export function FinanceDetail({ titleRef, actions }: DetailProps) {
     // keeps the reading column (no 1800 px booking list on a wide screen)
     <PageLayout variant="detail"
         main={<>
-          <Hero titleRef={titleRef} over="Beispielbank · CH93 0000 0000 0000 0" title="Privatkonto" value={<Amount value={8240.1} unit="€" masked={masked} />} actions={actions}
-            jumps={<Button size="small" variant="secondary" icon="eyeOff" onClick={() => setMasked((m) => !m)}>{masked ? 'Zeigen' : 'Tarnen'}</Button>} />
-          <Spark values={[8, 7.6, 8.1, 7.9, 8.4, 8.2, 8.9, 8.24]} area label="Saldo 8 Wochen" />
+          <AccountHead titleRef={titleRef} actions={actions} masked={masked} setMasked={setMasked} />
           <section>
             <SectionHead title="Letzte Buchungen" count={3} fold={{ open, onToggle: toggle, controls: 'lab-fin-rows' }} total={<Amount value={-188.9} />} totalTone="negative" />
             {open && (
