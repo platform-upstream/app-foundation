@@ -53,9 +53,17 @@
 
   /* Settling back and sliding out after a drag. Duration and easing may be overridden by the app;
      without a transition the sheet jumps and closes at once. */
+  /* The scrim fades with the drag (its colour is the app's) */
+  dialog[data-sheet]::backdrop {
+    opacity: calc(1 - var(--sheet-drag-part, 0));
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     dialog[data-sheet]:not([data-dragging]) {
       transition: translate 0.2s ease-out;
+    }
+    dialog[data-sheet]:not([data-dragging])::backdrop {
+      transition: opacity 0.2s ease-out;
     }
   }
 }

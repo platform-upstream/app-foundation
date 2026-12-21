@@ -10,6 +10,13 @@ export interface ToastAction {
   run: () => void;
 }
 
+export interface ToastGroup {
+  /** What belongs together ('archive'). */
+  key: string;
+  /** The text for so many (from 2 on). */
+  text: (count: number) => string;
+}
+
 export interface ToastOptions {
   /** A button in the toast; pressing it dismisses the toast first. */
   action?: ToastAction;
@@ -18,12 +25,18 @@ export interface ToastOptions {
   tone?: ToastTone;
   /** A second line. */
   detail?: string;
+  /** Toasts of one kind become one while it is up (three rows archived in a row): the text counts
+   *  ('3 archiviert'), and its undo takes back all of them, the newest first. */
+  group?: ToastGroup;
   /** How long it stays, in ms; Infinity until dismissed. Default from configureToasts. */
   ms?: number;
 }
 
 export interface Toast {
   id: number;
+  /** The place it holds on screen: a toast that joins its group keeps the place of the one before
+   *  (the id is new, so its words are read out). */
+  slot: number;
   text: string;
   detail?: string;
   tone: ToastTone;
@@ -56,6 +69,7 @@ export function configureToasts(values: Partial<ToastConfig>): void {
 
 interface Entry {
   toast: Toast;
+  group?: { key: string; count: number; run?: () => void };
   remaining: number;
   started: number;
   timer?: ReturnType<typeof setTimeout>;
@@ -90,7 +104,16 @@ export function toast(text: string, options: ToastOptions = {}): () => void {
   const id = next++;
   const tone = options.tone ?? 'info';
   const dismiss = () => dismissToast(id);
-  const given = options.action ?? (options.undo ? { label: config.undoLabel, run: options.undo } : undefined);
+  let given = options.action ?? (options.undo ? { label: config.undoLabel, run: options.undo } : undefined);
+  const before = options.group && entries.find((entry) => entry.group?.key === options.group?.key);
+  const count = (before?.group?.count ?? 0) + 1;
+  if (options.group && count > 1) text = options.group.text(count);
+  if (given && before?.group?.run) {
+    const { label, run } = given;
+    const earlier = before.group.run;
+    given = { label, run: () => { run(); earlier(); } };
+  }
+  const { run } = given ?? {};
   const action = given && {
     label: given.label,
     run: () => {
@@ -100,11 +123,15 @@ export function toast(text: string, options: ToastOptions = {}): () => void {
   };
   const ms = options.ms ?? (action ? config.actionMs : tone === 'error' ? config.errorMs : config.ms);
   const entry: Entry = {
-    toast: { id, text, detail: options.detail, tone, action, role: tone === 'error' ? 'alert' : 'status', dismiss },
+    toast: { id, slot: before?.toast.slot ?? id, text, detail: options.detail, tone, action, role: tone === 'error' ? 'alert' : 'status', dismiss },
+    group: options.group && { key: options.group.key, count, run },
     remaining: ms,
     started: 0,
   };
-  entries = [...entries, entry];
+  if (before) {
+    stop(before);
+    entries = entries.map((other) => (other === before ? entry : other));
+  } else entries = [...entries, entry];
   while (entries.length > Math.max(1, config.max)) {
     const [oldest] = entries;
     if (oldest) stop(oldest);
@@ -253,6 +280,58 @@ export function toastRegion(region: HTMLElement, { followModals = true }: { foll
     if (!field || region.contains(field) || !field.matches('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
     event.preventDefault();
   };
+  // A finger takes a toast away: sideways or towards the edge it came from, far enough or flicked.
+  // Letting go too early brings it back. `translate`, so the app's own animations keep working.
+  let swipe: { id: number; x: number; y: number; axis: 'x' | 'y' | null; el: HTMLElement; samples: Array<{ t: number; d: number }> } | null = null;
+  const swipeDown = (event: PointerEvent) => {
+    const el = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-toast-id]') : null;
+    if (event.pointerType === 'mouse' || swipe || !el || !region.contains(el)) return;
+    swipe = { id: event.pointerId, x: event.clientX, y: event.clientY, axis: null, el, samples: [] };
+  };
+  /** The way it has gone; towards the middle of the screen it stays put. */
+  const way = (event: PointerEvent, s: NonNullable<typeof swipe>) => {
+    if (s.axis === 'x') return event.clientX - s.x;
+    const dy = event.clientY - s.y;
+    const box = region.getBoundingClientRect();
+    return box.top + box.height / 2 > innerHeight / 2 ? Math.max(0, dy) : Math.min(0, dy);
+  };
+  const swipeMove = (event: PointerEvent) => {
+    if (!swipe || event.pointerId !== swipe.id) return;
+    if (!swipe.axis) {
+      const dx = Math.abs(event.clientX - swipe.x);
+      const dy = Math.abs(event.clientY - swipe.y);
+      if (Math.max(dx, dy) < 8) return;
+      swipe.axis = dx > dy ? 'x' : 'y';
+      swipe.el.setAttribute('data-swiping', '');
+      try { swipe.el.setPointerCapture(event.pointerId); } catch { /* not an active pointer */ }
+    }
+    const d = way(event, swipe);
+    swipe.samples.push({ t: event.timeStamp, d });
+    swipe.el.style.translate = swipe.axis === 'x' ? `${d}px 0` : `0 ${d}px`;
+  };
+  const swipeEnd = (event: PointerEvent) => {
+    if (!swipe || event.pointerId !== swipe.id) return;
+    const { el, axis, samples } = swipe;
+    const d = axis ? way(event, swipe) : 0;
+    swipe = null;
+    if (!axis) return;
+    const from = samples.find((sample) => event.timeStamp - sample.t <= 100);
+    const speed = from && event.timeStamp > from.t ? (d - from.d) / (event.timeStamp - from.t) : 0;
+    const back = speed * d < 0 && Math.abs(speed) > 0.3;
+    el.removeAttribute('data-swiping');
+    if (event.type === 'pointercancel' || back || (Math.abs(d) < 40 && !(Math.abs(d) > 12 && Math.abs(speed) > 0.5))) {
+      el.style.translate = '';
+      return;
+    }
+    // Gone by hand: the others run on
+    touched = false;
+    dismissToast(Number(el.dataset.toastId));
+    update();
+  };
+  region.addEventListener('pointerdown', swipeDown);
+  region.addEventListener('pointermove', swipeMove);
+  region.addEventListener('pointerup', swipeEnd);
+  region.addEventListener('pointercancel', swipeEnd);
   region.addEventListener('mousedown', keepFocus);
   document.addEventListener('pointerdown', press, true);
   region.addEventListener('pointerenter', enter);
@@ -271,6 +350,10 @@ export function toastRegion(region: HTMLElement, { followModals = true }: { foll
   return () => {
     unsubscribe();
     unwatch();
+    region.removeEventListener('pointerdown', swipeDown);
+    region.removeEventListener('pointermove', swipeMove);
+    region.removeEventListener('pointerup', swipeEnd);
+    region.removeEventListener('pointercancel', swipeEnd);
     region.removeEventListener('mousedown', keepFocus);
     document.removeEventListener('pointerdown', press, true);
     region.removeEventListener('pointerenter', enter);

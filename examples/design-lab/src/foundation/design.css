@@ -427,8 +427,9 @@
     dialog.ds-sheet[open][data-closing] { animation: ds-sheet-out var(--ds-duration-spatial) var(--ds-ease-exit) forwards; }
     dialog.ds-sheet[open][data-closing]::backdrop { animation: ds-fade-out var(--ds-duration-spatial) var(--ds-ease-exit) forwards; }
   }
-  @keyframes ds-sheet-out { to { transform: translateY(calc(100% + var(--ds-sheet-gap))); } }
-  @keyframes ds-fade-out { to { opacity: 0; } }
+  /* --sheet-from: where a sheet closed while it still opened stands (sheet.ts) */
+  @keyframes ds-sheet-out { from { transform: var(--sheet-from, none); } to { transform: translateY(calc(100% + var(--ds-sheet-gap))); } }
+  @keyframes ds-fade-out { from { opacity: var(--sheet-from-fade, 1); } to { opacity: 0; } }
   @keyframes ds-sheet-in { from { transform: translateY(calc(100% + var(--ds-sheet-gap))); } }
   @keyframes ds-fade { from { opacity: 0; } }
   /* While a sheet is open the bars lie under the scrim: their blur would not show (at most three glass layers) */
@@ -461,6 +462,7 @@
   .ds-menu__item[data-tone='negative'], .ds-menu__item[data-tone='negative'] .ds-i { color: var(--ds-color-text-negative); }
   .ds-menu__item[aria-disabled='true'] { opacity: var(--ds-ratio-disabled); pointer-events: none; }
   .ds-infotip { display: inline-grid; place-items: center; width: var(--ds-target); height: var(--ds-target); margin: calc(-1 * var(--ds-space-12)); border-radius: var(--ds-radius-round); color: var(--ds-color-text-muted); vertical-align: middle; }
+  .ds-infotip:active { background: var(--ds-color-bg-pressed); }
   .ds-infotip .ds-i { width: var(--ds-icon-sm); height: var(--ds-icon-sm); }
   /* In a section head the info button's target reaches beyond the title's line, never taller */
   .ds-section .ds-infotip { align-self: center; margin-block: calc((var(--ds-section-line) - var(--ds-target)) / 2); }
@@ -650,6 +652,13 @@
   /* A narrow phone: a title hyphenates (in the page's language) instead of tearing a long word, and
      the subtitle wraps as with subtitleWrap instead of cutting its parts */
   @media (width < 360px) {
+    .ds-row__title > span:last-child { hyphens: auto; -webkit-hyphens: auto; }
+    .ds-row__subtitle { max-height: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--ds-row-subtitle-lines); white-space: normal; overflow-wrap: break-word; }
+    .ds-row__subtitle > span { display: inline; max-width: none; overflow: visible; }
+    .ds-row__subtitle > span + span::before { content: '·\200B'; margin-left: var(--ds-space-6); }
+  }
+  /* Large text: words are worth more than one line, so title and subtitle wrap as on a narrow phone */
+  :root[data-text-size='large'] {
     .ds-row__title > span:last-child { hyphens: auto; -webkit-hyphens: auto; }
     .ds-row__subtitle { max-height: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--ds-row-subtitle-lines); white-space: normal; overflow-wrap: break-word; }
     .ds-row__subtitle > span { display: inline; max-width: none; overflow: visible; }
@@ -992,6 +1001,7 @@
   .ds-field__control:has(.ds-field__unit) input { padding-right: var(--ds-space-48); text-align: right; }
   /* Select as a sheet list: a button that looks like the field, with a chevron */
   .ds-field__select { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-space-8); cursor: pointer; }
+  .ds-field__select:active:not(:disabled) { background: var(--ds-color-bg-pressed); }
   .ds-field__select > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ds-field__select > [data-placeholder] { color: var(--ds-color-text-muted); }
   .ds-field__select .ds-i { width: var(--ds-icon-sm); height: var(--ds-icon-sm); color: var(--ds-color-text-muted); }
@@ -1116,7 +1126,8 @@
   .ds-skel--text { height: var(--ds-type-14); width: var(--ds-skel-w, 60%); }
   .ds-skel--hero { height: var(--ds-leading-34); width: var(--ds-skel-w, 50%); }
   .ds-skel--chip { width: var(--ds-ichip-size); height: var(--ds-ichip-size); border-radius: var(--ds-ichip-radius); }
-  .ds-skel-row { display: grid; grid-template-columns: var(--ds-row-lead) minmax(0, 1fr); align-items: center; column-gap: var(--ds-row-gap); min-height: var(--ds-row-height-double); padding: var(--ds-space-8) var(--ds-row-pad); }
+  /* As high as a row with title and subtitle, so the content that comes shifts nothing */
+  .ds-skel-row { display: grid; grid-template-columns: var(--ds-row-lead) minmax(0, 1fr); align-items: center; column-gap: var(--ds-row-gap); min-height: calc(2 * var(--ds-lead-block) + var(--ds-leading-17) + var(--ds-size-1) + var(--ds-leading-14)); padding: var(--ds-space-8) var(--ds-row-pad); }
   .ds-skel-row > div { display: grid; gap: var(--ds-space-6); }
   .ds-skel-row .ds-skel--chip { justify-self: center; }
   .ds-loading { display: inline-flex; align-items: center; gap: var(--ds-space-6); min-height: var(--ds-loading-height); padding: var(--ds-space-0) var(--ds-space-12); border-radius: var(--ds-radius-control); background: var(--ds-color-bg-fill); color: var(--ds-color-text-muted); font-size: var(--ds-type-14); font-weight: var(--ds-weight-medium); }
@@ -1904,6 +1915,7 @@
   .ds-field__action > .ds-btn { min-height: var(--ds-field-height); }
   /* Stepper on its own: − value + */
   .ds-stepper { display: inline-flex; align-items: center; gap: var(--ds-space-8); }
+  .ds-slider-field__step:active:not(:disabled, [aria-disabled='true']) { background: var(--ds-color-bg-pressed); }
   .ds-stepper__value { min-width: var(--ds-target); text-align: center; white-space: nowrap; font-family: var(--ds-font-numeric); font-size: var(--ds-type-16); font-weight: var(--ds-weight-semibold); font-variant-numeric: tabular-nums; }
   .ds-section__end > .ds-stepper { margin-block: calc((var(--ds-section-head) - var(--ds-target)) / 2); }
   /* A select shortens its value with an ellipsis, never a hard cut */
@@ -2204,6 +2216,7 @@
   .ds-calpop__dialog { outline: none; }
   .ds-calpop .ds-calendar__cell { font-size: var(--ds-type-15); }
   @media (prefers-reduced-motion: no-preference) {
+    :is(.ds-menu, .ds-popover):popover-open { animation: ds-pop-in var(--ds-duration-fast) var(--ds-ease-standard); }
     :is(.ds-calpop, .ds-combopop)[data-entering] { animation: ds-pop-in var(--ds-duration-fast) var(--ds-ease-standard); }
     :is(.ds-calpop, .ds-combopop)[data-exiting] { animation: ds-pop-in var(--ds-duration-fast) var(--ds-ease-standard) reverse; }
   }
@@ -2305,4 +2318,19 @@
   .ds-appinfo__badge.nav-badge[data-dot] { width: var(--ds-size-10); min-width: var(--ds-size-10); height: var(--ds-size-10); padding: var(--ds-space-0); }
   .ds-appinfo__badge.nav-badge[data-tone='accent'] { background: var(--ds-badge-accent-bg); color: var(--ds-badge-accent-ink); }
   .ds-appinfo__badge.nav-badge[data-tone='accent'][data-dot] { background: var(--ds-badge-dot); }
+}
+
+@layer design.components {
+  /* ================= v1.48: skip link, forced colours ================= */
+  /* The first Tab stop: off screen until it has the focus */
+  .ds-skip { position: fixed; z-index: var(--ds-z-raised); top: max(var(--ds-space-8), env(safe-area-inset-top, 0px)); left: var(--ds-space-8); display: inline-flex; align-items: center; min-height: var(--ds-target); padding: var(--ds-space-0) var(--ds-space-16); border-radius: var(--ds-radius-control); background: var(--ds-color-bg-raised); color: var(--ds-color-text-link); font-weight: var(--ds-weight-semibold); box-shadow: var(--ds-shadow-md); }
+  .ds-skip:not(:focus) { width: var(--ds-size-1); height: var(--ds-size-1); min-height: var(--ds-size-0); padding: var(--ds-space-0); overflow: hidden; clip-path: inset(50%); }
+  /* A system palette (Windows contrast themes) drops backgrounds and shadows: controls get their
+     shape from a border, what is chosen from the system's highlight */
+  @media (forced-colors: active) {
+    :is(.ds-btn, .ds-segment, .ds-chip, .ds-group, .ds-kv, .ds-pane, .ds-choice, .ds-switch, .ds-check, .ds-toast, .ds-menu, .ds-popover, dialog.ds-sheet) { border: var(--ds-border-1) solid ButtonText; }
+    .ds-btn--primary, .ds-segment__option:is([aria-pressed='true'], [aria-checked='true']), .ds-chip[aria-pressed='true'], [aria-checked='true'] :is(.ds-check, .ds-switch), .ds-slider__fill { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+    .ds-slider__track { border: var(--ds-border-1) solid ButtonText; }
+    .ds-slider__thumb, .ds-switch > span { forced-color-adjust: none; background: ButtonText; }
+  }
 }

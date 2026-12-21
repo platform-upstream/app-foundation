@@ -1299,6 +1299,11 @@
       --ds-color-line-mark: light-dark(color-mix(in srgb, var(--ds-gray-1000) var(--ds-alpha-20), transparent), color-mix(in srgb, var(--ds-night-1000) var(--ds-alpha-24), transparent));
       --ds-border-hair: var(--ds-size-1);
     }
+    /* Boxes get a line that shows, a grouped list too (it has none otherwise) */
+    :root:root {
+      --ds-box-line-std: 0 0 0 var(--ds-border-1) var(--ds-color-line-input);
+      --ds-box-line-night: 0 0 0 var(--ds-border-1) var(--ds-color-line-input);
+    }
   }
 
   /* Glass falls back to opaque: no backdrop-filter, reduced transparency, more contrast */

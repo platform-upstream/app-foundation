@@ -12,6 +12,7 @@ assert.equal(sheetDragRelease(80, 0), 'settle');
 assert.equal(sheetDragRelease(40, 0.8), 'close');
 assert.equal(sheetDragRelease(15, 2), 'settle', 'a tap-sized movement is never a flick');
 assert.equal(sheetDragRelease(60, 0.3), 'settle');
+assert.equal(sheetDragRelease(90, -0.6), 'settle', 'pushed back up at the end: it stays');
 assert.equal(sheetDragRelease(120, 0, 150), 'settle', 'the app threshold counts');
 
 // Velocity comes from the last 100 ms, not from the whole drag: a slow start and a fast end flicks.

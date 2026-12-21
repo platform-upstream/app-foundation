@@ -79,7 +79,7 @@ function markOpen(): void {
 }
 
 /** `data-quiet-focus` on `el` until it loses the focus or a key is pressed (sheet.css hides the ring). */
-function quietFocus(el: HTMLElement): void {
+export function quietFocus(el: HTMLElement): void {
   el.setAttribute('data-quiet-focus', '');
   const end = () => {
     el.removeAttribute('data-quiet-focus');
@@ -200,12 +200,20 @@ export function showSheet(dialog: HTMLDialogElement, options: SheetOptions = {})
     const finish = () => {
       if (done) return;
       dialog.removeAttribute('data-closing');
+      dialog.style.removeProperty('--sheet-from');
+      dialog.style.removeProperty('--sheet-from-fade');
       if (dialog.open) dialog.close();
       cleanup();
     };
     // Dragged out already (sheet.css's slide), or no animations: closed at once
     if (!dialog.open || typeof dialog.getAnimations !== 'function' || dialog.style.getPropertyValue('--sheet-drag')) { finish(); return; }
     leaving = true;
+    // Closed while it still slides in: out from where it is (the app's exit keyframes start at
+    // --sheet-from and --sheet-from-fade), never from fully open
+    const at = getComputedStyle(dialog).transform;
+    const fade = Number.parseFloat(getComputedStyle(dialog, '::backdrop').opacity);
+    if (at && at !== 'none') dialog.style.setProperty('--sheet-from', at);
+    if (fade < 1) dialog.style.setProperty('--sheet-from-fade', String(fade));
     // Only the animations `data-closing` starts count (not a drag settling, not the entry)
     const before = new Set(dialog.getAnimations({ subtree: false }));
     dialog.setAttribute('data-closing', '');
@@ -233,8 +241,10 @@ export interface SheetDragOptions {
   below?: number;
 }
 
-/** What letting go does: close past the threshold or on a downward flick (px/ms), else settle back. */
+/** What letting go does. The last movement counts first: a push back up (px/ms) stays open, a
+ *  downward flick closes; without speed the distance decides. */
 export function sheetDragRelease(dy: number, velocity: number, threshold = 80): 'close' | 'settle' {
+  if (velocity < -0.3) return 'settle';
   if (dy > threshold) return 'close';
   if (dy > 20 && velocity > 0.5) return 'close';
   return 'settle';
@@ -264,54 +274,75 @@ function reducedMotion(): boolean {
  * (the grabber and the header). Touch and pen only, never the mouse; a press on a button, link or
  * field inside a handle stays a press. The offset goes to `--sheet-drag` (sheet.css turns it into
  * `translate`, so the app's own transform and animations are untouched) and `data-dragging` is
- * set while the finger is down. Returns the function that detaches the listeners.
+ * set while the finger is down; `--sheet-drag-part` (0 to 1, the share of the sheet's height) lets
+ * the app's scrim fade along. A sheet that settles back is taken up where it is. Returns the function that detaches the listeners.
  */
 export function attachSheetDrag(sheet: HTMLElement, options: SheetDragOptions): () => void {
-  let drag: { id: number; y0: number; samples: Array<{ t: number; y: number }> } | null = null;
+  let drag: { id: number; y0: number; height: number; samples: Array<{ t: number; y: number }> } | null = null;
 
-  const reset = () => {
+  let leaving = false;
+
+  const draw = (dy: number, height: number) => {
+    sheet.setAttribute('data-dragging', '');
+    sheet.style.setProperty('--sheet-drag', `${dy}px`);
+    sheet.style.setProperty('--sheet-drag-part', String(height > 0 ? Math.min(1, dy / height) : 0));
+  };
+  const settle = () => {
     sheet.style.removeProperty('--sheet-drag');
+    sheet.style.removeProperty('--sheet-drag-part');
+  };
+  const reset = () => {
+    leaving = false;
+    settle();
     sheet.removeAttribute('data-dragging');
   };
   const down = (event: PointerEvent) => {
-    if (event.pointerType === 'mouse' || drag) return;
+    if (event.pointerType === 'mouse' || drag || leaving) return;
     if (options.below !== undefined && innerWidth >= options.below) return;
     const target = event.target as Element | null;
     const handle = target?.closest('[data-sheet-handle]');
     if (!handle || !sheet.contains(handle)) return;
     if (target?.closest(NO_DRAG)) return;
-    reset();
-    drag = { id: event.pointerId, y0: event.clientY, samples: [{ t: event.timeStamp, y: event.clientY }] };
+    // Still settling from the last drag: this one goes on from there
+    const base = Math.max(0, Number.parseFloat(getComputedStyle(sheet).translate.split(' ')[1] ?? '') || 0);
+    const height = sheet.offsetHeight;
+    if (base > 0) draw(base, height);
+    drag = { id: event.pointerId, y0: event.clientY - base, height, samples: [{ t: event.timeStamp, y: event.clientY }] };
     (handle as HTMLElement).setPointerCapture?.(event.pointerId);
   };
   const move = (event: PointerEvent) => {
     if (!drag || event.pointerId !== drag.id) return;
     drag.samples.push({ t: event.timeStamp, y: event.clientY });
     if (drag.samples.length > 20) drag.samples.shift();
-    const dy = Math.max(0, event.clientY - drag.y0);
-    sheet.setAttribute('data-dragging', '');
-    sheet.style.setProperty('--sheet-drag', `${dy}px`);
+    draw(Math.max(0, event.clientY - drag.y0), drag.height);
   };
   const up = (event: PointerEvent) => {
     if (!drag || event.pointerId !== drag.id) return;
     const dy = Math.max(0, event.clientY - drag.y0);
-    const velocity = dragVelocity(drag.samples);
+    // Letting go is a sample too: a finger that rested before has no speed left
+    const velocity = dragVelocity([...drag.samples, { t: event.timeStamp, y: event.clientY }]);
     drag = null;
     sheet.removeAttribute('data-dragging');
     if (dy === 0) return reset();
-    if (sheetDragRelease(dy, velocity, options.threshold) === 'settle') return sheet.style.removeProperty('--sheet-drag');
+    if (sheetDragRelease(dy, velocity, options.threshold) === 'settle') return settle();
     if (reducedMotion()) return options.onClose();
     // Slide the rest of the way with the app's transition on `translate` (sheet.css), then close.
+    leaving = true;
     sheet.style.setProperty('--sheet-drag', '100%');
+    sheet.style.setProperty('--sheet-drag-part', '1');
     void getComputedStyle(sheet).translate; // start the transition from the current offset
     const sliding = sheet.getAnimations().map((animation) => animation.finished);
-    void Promise.allSettled(sliding).then(() => options.onClose());
+    void Promise.allSettled(sliding).then(() => {
+      options.onClose();
+      // An app that keeps it open (unsaved text) gets it back instead of a page behind nothing
+      setTimeout(() => { if (leaving && (sheet as HTMLDialogElement).open !== false) reset(); }, 300);
+    });
   };
   const cancel = (event: PointerEvent) => {
     if (!drag || event.pointerId !== drag.id) return;
     drag = null;
     sheet.removeAttribute('data-dragging');
-    sheet.style.removeProperty('--sheet-drag');
+    settle();
   };
 
   sheet.addEventListener('pointerdown', down);

@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppShell } from './foundation/AppShell.js';
 import { toast } from './foundation/toast.js';
-import { TopBar, LargeTitle, Logo, HeadButton, TabBar, MoreSheet, Sidebar, SidebarProfile, useLargeTitle, PageProvider, PageHead, PageTopBar, type TabItem, type MoreTile } from './foundation/DesignShell.js';
+import { TopBar, LargeTitle, Logo, HeadButton, TabBar, MoreSheet, Sidebar, SidebarProfile, SkipLink, useLargeTitle, usePageFocus, PageProvider, PageHead, PageTopBar, type TabItem, type MoreTile } from './foundation/DesignShell.js';
 import { lazyPage } from './foundation/lazyPage.js';
 import { AppInfo } from './foundation/DesignAppInfo.js';
 import { Group, Row, SectionHead, Button, Initials, Icon, Segment, Avatar, ActionBar, Toasts, useBreakpoint } from './foundation/Design.js';
@@ -94,6 +94,7 @@ export function App() {
   const logo = <Logo label={BRAND_NAMES[brand]}><Icon name={BRAND_LOGOS[brand]} /></Logo>;
   const open = useCallback(() => go('detail', 'push'), [go]);
   const title = routeTitle(brand, route);
+  usePageFocus(`${brand}/${route}`, `${title} · ${BRAND_NAMES[brand]}`);
   const isDetail = route === 'detail';
   const isForm = route === 'form' || route === 'controls';
   const current = isDetail ? 'list' : route;
@@ -176,6 +177,7 @@ export function App() {
   return (
     // The form route renders its own phone footer (PageFooter); the shell takes it from here
     <PageProvider>{({ footer }) => (<>
+      <SkipLink />
       <AppShell
         topBar={isDetail
           ? <TopBar mode="bar" title={title} titleFollows collapsed={past} back={{ label: routeTitle(brand, 'list'), onClick: () => (history.length > 1 ? history.back() : go('list')) }} actions={desk ? undefined : <HeadButton label="Teilen" icon="share" onClick={() => toast('Geteilt')} />} />

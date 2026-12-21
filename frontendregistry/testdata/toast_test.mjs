@@ -52,6 +52,25 @@ dismiss();
 dismiss();
 assert.equal(t.getToasts().length, 0);
 
+// A group becomes one toast in the same place; its undo takes back all, the newest first.
+const back = [];
+const archive = (n) => t.toast('Archiviert', { undo: () => back.push(n), group: { key: 'archive', text: (count) => `${count} archiviert` } });
+archive(1);
+const [alone] = t.getToasts();
+t.toast('anderes', { ms: Infinity });
+archive(2);
+archive(3);
+const [joined] = t.getToasts();
+assert.deepEqual(t.getToasts().map((x) => x.text), ['3 archiviert', 'anderes']);
+assert.equal(joined.slot, alone.slot, 'it keeps its place');
+assert.notEqual(joined.id, alone.id, 'and is read out again');
+joined.action.run();
+assert.deepEqual(back, [3, 2, 1]);
+t.clearToasts();
+archive(4);
+assert.equal(t.getToasts()[0].text, 'Archiviert', 'a new group starts at one');
+t.clearToasts();
+
 // Pause holds the remaining time and resumes it.
 t.toast('pausiert', { ms: 150 });
 await sleep(50);

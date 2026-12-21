@@ -1,13 +1,16 @@
 // The brands' own screens (start, list, detail) with made-up data: each looks like its app, all
 // use only module building blocks. Names, banks and amounts are invented.
 import { useState, type ReactNode, type RefObject } from 'react';
-import { toast } from '../foundation/toast.js';
+import { toast, type ToastOptions } from '../foundation/toast.js';
 import {
   Group, Row, SectionHead, StatBand, KiPlace, IconChip, Amount, Spark, Button, TextAction, Initials, ChipRow, Chip, Tabs,
   SuggestCard, MonthHead, DayHead, Status, Segment, Search, Hero, KeyValue, Progress, Field, ContextMenu, EmptyState,
   useStoredToggle, Icon, registerIcons, CalendarLead, PageLead, Figure, ViewSwitch, Table, SplitView, PageLayout, Stacks, useBreakpoint,
 } from '../foundation/Design.js';
 import { madeUpRows } from '../lab.js';
+
+/** Archiving several rows in a row is one message with one undo. */
+const ARCHIVED: ToastOptions = { undo: () => toast('Zurückgeholt', { group: { key: 'back', text: (n) => `${n} zurückgeholt` } }), group: { key: 'archive', text: (n) => `${n} archiviert` } };
 
 // The AI mark and two weather glyphs the module does not ship (Lucide, ISC, like the module's set)
 registerIcons({
@@ -44,7 +47,7 @@ function LongTail({ open, words, unit, icon, neutral, table }: { open: () => voi
             {rows.slice(m * 10, m * 10 + 10).map((r) => (
               <Row key={r.id} title={r.title} subtitle={[`${r.day}. ${month.split(' ')[0]}`, 'Beispiel']} lead={<IconChip icon={icon} color={neutral ? 'neutral' : r.color} />}
                 value={unit ? <Amount value={r.value} unit={unit} /> : undefined} onClick={open}
-                swipe={{ end: [{ label: 'Archiv', icon: 'archive', tone: 'neutral', onAction: () => toast('Archiviert', { undo: () => toast('Zurückgeholt') }) }] }} />
+                swipe={{ end: [{ label: 'Archiv', icon: 'archive', tone: 'neutral', onAction: () => toast('Archiviert', ARCHIVED) }] }} />
             ))}
           </Group>
           )}
@@ -157,7 +160,7 @@ export function PaperList({ open }: ListProps) {
         <Group>
           {docs.map((d) => (
             <Row key={d.t} title={d.t} subtitle={d.s} lead={<IconChip icon={d.i} color={d.c} />} value={d.v != null ? <Amount value={d.v} unit="CHF" /> : undefined} selected={split && d.t === picked} onClick={() => pick(d.t)}
-              swipe={{ start: [{ label: 'Erledigt', icon: 'check', tone: 'positive', onAction: () => toast('Erledigt') }], end: [{ label: 'Archiv', icon: 'archive', tone: 'neutral', onAction: () => toast('Archiviert') }] }} />
+              swipe={{ start: [{ label: 'Erledigt', icon: 'check', tone: 'positive', onAction: () => toast('Erledigt') }], end: [{ label: 'Archiv', icon: 'archive', tone: 'neutral', onAction: () => toast('Archiviert', ARCHIVED) }] }} />
           ))}
         </Group>
       ) : <EmptyState icon="search" title="Nichts gefunden" text="Andere Wörter oder weniger Filter versuchen." />}
@@ -692,7 +695,7 @@ export function OmniList({ open }: ListProps) {
       <Group>
         {MAILS.map((m) => (
           <Row key={m.from} title={m.from} subtitle={m.subject} unread={m.unread} lead={<Initials name={m.from} />} meta={m.when} selected={split && m.from === picked} onClick={() => (split ? setPicked(m.from) : open())}
-            swipe={{ start: [{ label: 'Gelesen', icon: 'mailOpen', tone: 'accent', onAction: () => toast('Gelesen') }], end: [{ label: 'Später', icon: 'clock', tone: 'warning', onAction: () => toast('Später') }, { label: 'Archiv', icon: 'archive', tone: 'neutral', onAction: () => toast('Archiviert') }] }} />
+            swipe={{ start: [{ label: 'Gelesen', icon: 'mailOpen', tone: 'accent', onAction: () => toast('Gelesen') }], end: [{ label: 'Später', icon: 'clock', tone: 'warning', onAction: () => toast('Später') }, { label: 'Archiv', icon: 'archive', tone: 'neutral', onAction: () => toast('Archiviert', ARCHIVED) }] }} />
         ))}
       </Group>
       <LongTail open={open} words={['Newsletter', 'Rechnung', 'Einladung', 'Bestellung', 'Termin']} icon="mail" neutral />

@@ -64,6 +64,7 @@ import {
 import { createPortal, flushSync } from 'react-dom';
 import { useScrollEdges } from './scroll-edges.js';
 import { useScrollMemory } from './AppShell.js';
+import { dragVelocity } from './sheet.js';
 import { useSheet, useSheetDrag } from './useSheet.js';
 import { ToastRegion } from './ToastRegion.js';
 
@@ -801,7 +802,8 @@ export function useSwipe(ref: RefObject<HTMLLIElement | null>, swipe: RowProps['
     let decided: 'x' | 'y' | null = null;
     let offset = 0;
     let raw = 0;
-    let last = { x: 0, t: 0 };
+    // Places over time, for the speed at the end (dragVelocity: the last 100 ms, letting go included)
+    let samples: Array<{ t: number; y: number }> = [];
     let size = { startWidth: 0, endWidth: 0, rowWidth: 0 };
     // A mouse swipe ends in a click on the li (pointer capture): swallowed, the row does not open
     let swallowClick = false;
@@ -861,7 +863,7 @@ export function useSwipe(ref: RefObject<HTMLLIElement | null>, swipe: RowProps['
       if ((e.pointerType === 'mouse' && e.button !== 0) || (e.target as Element).closest('.ds-swipe__acts')) return;
       swallowClick = false;
       start = { x: e.clientX, y: e.clientY, t: e.timeStamp, id: e.pointerId, base: offset };
-      last = { x: e.clientX, t: e.timeStamp };
+      samples = [{ t: e.timeStamp, y: e.clientX }];
       decided = null;
     };
     const move = (e: PointerEvent) => {
@@ -886,13 +888,13 @@ export function useSwipe(ref: RefObject<HTMLLIElement | null>, swipe: RowProps['
       raw = start.base + dx;
       draw(swipeOffset(raw, size));
       flag('data-armed', swipeArmed(raw, size));
-      last = { x: e.clientX, t: e.timeStamp };
+      samples.push({ t: e.timeStamp, y: e.clientX });
+      if (samples.length > 20) samples.shift();
     };
     const up = (e: PointerEvent) => {
       if (!start || e.pointerId !== start.id) return;
       const wasX = decided === 'x';
-      const dt = Math.max(1, e.timeStamp - last.t);
-      const velocity = (e.clientX - last.x) / dt;
+      const velocity = dragVelocity([...samples, { t: e.timeStamp, y: e.clientX }]);
       start = null;
       li.removeAttribute('data-swiping');
       if (!wasX) return;
@@ -905,6 +907,14 @@ export function useSwipe(ref: RefObject<HTMLLIElement | null>, swipe: RowProps['
         return;
       }
       settle(result.open === 'end' ? -size.endWidth : result.open === 'start' ? size.startWidth : 0, velocity);
+    };
+    // The system took the finger (notification centre, a call): back to where the row was, nothing runs
+    const cancel = (e: PointerEvent) => {
+      if (!start || e.pointerId !== start.id) return;
+      const { base } = start;
+      start = null;
+      li.removeAttribute('data-swiping');
+      if (decided === 'x') settle(base);
     };
     const clickCapture = (e: MouseEvent) => {
       if (swallowClick) {
@@ -937,7 +947,7 @@ export function useSwipe(ref: RefObject<HTMLLIElement | null>, swipe: RowProps['
     li.addEventListener('pointerdown', down);
     li.addEventListener('pointermove', move);
     li.addEventListener('pointerup', up);
-    li.addEventListener('pointercancel', up);
+    li.addEventListener('pointercancel', cancel);
     li.addEventListener('click', clickCapture, true);
     li.addEventListener('dragstart', noDrag);
     return () => {
@@ -946,7 +956,7 @@ export function useSwipe(ref: RefObject<HTMLLIElement | null>, swipe: RowProps['
       li.removeEventListener('pointerdown', down);
       li.removeEventListener('pointermove', move);
       li.removeEventListener('pointerup', up);
-      li.removeEventListener('pointercancel', up);
+      li.removeEventListener('pointercancel', cancel);
       li.removeEventListener('click', clickCapture, true);
       document.removeEventListener('pointerdown', elsewhere, true);
       document.removeEventListener('scroll', scrolled, true);
@@ -2594,6 +2604,33 @@ export function SkeletonGroup({ rows = 3, label }: SkeletonGroupProps) {
 
 // ================================================================ Popover and context menu
 
+/**
+ * A finger that taps beside an open menu only closes it: the click that follows is swallowed, so
+ * the row under the finger does not open too. A mouse keeps the desktop's way (one click does both).
+ */
+function useTapAway(open: boolean, pop: RefObject<HTMLElement | null>, anchor: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    if (!open) return;
+    const down = (e: PointerEvent) => {
+      const at = e.target as Node | null;
+      if (e.pointerType === 'mouse' || pop.current?.contains(at) || anchor.current?.contains(at)) return;
+      const end = () => {
+        window.clearTimeout(timer);
+        document.removeEventListener('click', swallow, true);
+        document.removeEventListener('pointerdown', end, true);
+      };
+      const swallow = (c: MouseEvent) => { c.preventDefault(); c.stopPropagation(); end(); };
+      // No click follows a scroll or a long press
+      const timer = window.setTimeout(end, TAP_AWAY_MS);
+      document.addEventListener('click', swallow, true);
+      queueMicrotask(() => document.addEventListener('pointerdown', end, true));
+    };
+    document.addEventListener('pointerdown', down, true);
+    return () => document.removeEventListener('pointerdown', down, true);
+  }, [open, pop, anchor]);
+}
+const TAP_AWAY_MS = 700;
+
 function usePlacement(open: boolean, anchor: RefObject<HTMLElement | null>, pop: RefObject<HTMLElement | null>, align: 'start' | 'end', point?: { x: number; y: number } | null) {
   useLayoutEffect(() => {
     if (!open) return;
@@ -2647,6 +2684,7 @@ export function InfoTip({ label, title, children }: InfoTipProps) {
     return () => p.removeEventListener('toggle', toggle);
   }, []);
   usePlacement(open, btn, pop, 'start');
+  useTapAway(open, pop, btn);
   // The button is the popover's invoker (popoverTarget), not a click handler: a second tap closes.
   // With onClick + togglePopover the light dismiss closed it on press and the click opened it again.
   return (
@@ -2747,6 +2785,7 @@ export function ContextMenu({ label, groups = [], sections, target, trigger, cla
     };
   }, [target, show]);
   usePlacement(open, btn, pop, 'end', point);
+  useTapAway(open, pop, btn);
   const close = () => {
     pop.current?.hidePopover();
     btn.current?.focus();

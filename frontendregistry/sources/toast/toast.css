@@ -27,6 +27,13 @@
 
   .toast-region > * {
     pointer-events: auto;
+    touch-action: none; /* a finger swipes it away (toastRegion) */
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .toast-region > :not([data-swiping]) {
+      transition: translate 0.2s ease-out;
+    }
   }
 
   /* While the soft keyboard is open (pwa-shell) the bottom is behind it: the top of the visible
