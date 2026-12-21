@@ -303,6 +303,8 @@ function usePresets() {
   }, []);
 }
 
+/** The bar at the top of a phone or tablet page: back link, title and actions. `PageTopBar` fills
+ *  it from the `PageHead`. */
 export function TopBar({ title, collapsed = false, mode = 'large', titleFollows, back, actions, tools, link, className }: TopBarProps) {
   usePresets();
   const room = useTitleRoom();
@@ -444,6 +446,8 @@ function useTitleFit(): RefCallback<HTMLDivElement> {
   return setHead;
 }
 
+/** The page's large title with count, subtitle and actions; it scrolls away and the `TopBar`
+ *  shows it small. Most pages use `PageHead`. */
 export const LargeTitle = forwardRef<HTMLDivElement, LargeTitleProps>(function LargeTitle({ title, count, logo, subtitle, lead, actions, headingId, className }, ref) {
   const fit = useTitleFit();
   const Title = usePageHeading();
@@ -742,6 +746,8 @@ export interface TabBarProps {
   className?: string;
 }
 
+/** The tabs at the bottom of a phone: the app's three to five main pages, the last one can open
+ *  the `MoreSheet`. */
 export function TabBar({ label, items, current, more, onReselect, variant, link, className }: TabBarProps) {
   usePresets();
   const nav = useRef<HTMLElement>(null);
@@ -924,6 +930,8 @@ function fitTileLabels(list: HTMLElement): void {
   }
 }
 
+/** The sheet behind the More tab: tiles for the other pages, then the app's own rows and
+ *  `AppInfo`. */
 export function MoreSheet({ open, onClose, title, closeLabel, tiles, top, extra, children, columns, tall = true, link }: MoreSheetProps) {
   const style = columns ? ({ '--ds-tiles-columns': columns } as CSSProperties) : undefined;
   // The tile grid, fitted to its labels' longest words (fitTileLabels): on mount, on a resize,
@@ -1038,6 +1046,8 @@ export interface SidebarProps {
   link?: LinkComponent;
 }
 
+/** The navigation beside the page from the desktop on: brand, main action, sections of pages and
+ *  the person at the foot. */
 export function Sidebar({ label, brand, primary, sections, foot, link }: SidebarProps) {
   usePresets();
   // The chosen entry's pill slides to the next one (a transform, no layout); a group folding
@@ -1076,9 +1086,8 @@ export interface SidebarProfileProps {
 
 /** The profile row at the bottom of the sidebar (Sidebar `foot`): photo or initials, the name and a
  *  short line; opens the person's sheet (profile, appearance). On a desktop every other
- *  destination is a sidebar entry, so there is no More button. */
-/** The account line at the foot of the sidebar: avatar, name and a detail line ("Profile and display").
-    A top bar shows only the avatar; name and detail stay in the accessible name. */
+ *  destination is a sidebar entry, so there is no More button. A top bar
+ *  shows only the avatar; name and detail stay in the accessible name. */
 export function SidebarProfile({ name, photo, detail, onClick }: SidebarProfileProps) {
   return (
     <button type="button" className="ds-sidebar__profile" onClick={onClick}>

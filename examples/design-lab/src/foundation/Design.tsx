@@ -150,6 +150,8 @@ export interface AmountProps {
   children?: (text: string) => ReactNode;
 }
 
+/** An amount or quantity in de-CH numbers: grouping, a real minus, fixed decimals, tabular digits
+ *  and the unit beside it. `tone="auto"` makes income green, `masked` hides the figure. */
 export function Amount({ value, unit, unitFirst, tone, masked = false, alt, hero = false, decimals, signed, locale, className, children }: AmountProps) {
   const first = unitFirst ?? (typeof unit === 'string' && /^[A-Z]{3}$/.test(unit));
   const text = masked ? MASKED_AMOUNT : formatAmount(value, { decimals, signed, locale });
@@ -202,6 +204,8 @@ export interface IconChipProps {
   extraIcons?: Record<string, string>;
 }
 
+/** The filled square in a row's lead: an icon, a letter or a logo on a colour of the kit.
+ *  Decorative unless it has a `label`. */
 export function IconChip({ icon, text, color, fill, on, size, round, outline, logo, logoFill, light, label, className, extraIcons }: IconChipProps) {
   const style: Vars | undefined = fill ? { '--ds-ichip-bg': fill, ...(on ? { '--ds-ichip-fg': on } : {}) } : undefined;
   return (
@@ -690,6 +694,9 @@ function isWords(v: ReactNode): boolean {
   return typeof v === 'string' && /\p{L}{3}/u.test(v) && !/\d/.test(v);
 }
 
+/** One entry of a `Group`: lead, title, subtitle and a value or control at the end. The whole row
+ *  opens (`href`, `onClick`), checks, toggles or chooses; `swipe` adds actions that also need a
+ *  visible way. */
 export function Row(props: RowProps) {
   const { title, subtitle, subtitleWrap, external, value, valueTone, meta, metaTone, href, unread, wrap, size, metaLine, expanded, actions, after, swipe, flush, more, link, className, id, endAction, check, toggle, selected, leadAlign, option, disabled, select, checkButton, tags, middle, actionsLast, liProps, done } = props;
   const choice = useContext(GroupChoice);
@@ -1003,6 +1010,8 @@ export interface SectionHeadProps {
   className?: string;
 }
 
+/** The heading over a box of rows or a part of a page, with an optional count, total, info tip,
+ *  action or fold. */
 export function SectionHead({ title, count, info, action, total, totalTone, fold, large, icon, status, hint, id, className }: SectionHeadProps) {
   const heading = (
     <>
@@ -1044,6 +1053,8 @@ export interface MonthHeadProps {
   className?: string;
 }
 
+/** The month over its rows in a long dated list, with the number of entries and the month's sum;
+ *  `DayHead` parts the days in it. */
 export function MonthHead({ title, count, side, className }: MonthHeadProps) {
   return (
     <div className={cx('ds-monthhead', className)}>
@@ -1062,6 +1073,7 @@ export interface DayHeadProps {
   className?: string;
 }
 
+/** The day over its rows in a long dated list, with the day's sum at the end. */
 export function DayHead({ title, sum, className }: DayHeadProps) {
   return (
     <h3 className={cx('ds-dayhead', className)}>
@@ -1090,6 +1102,8 @@ export interface ChipRowProps {
   className?: string;
 }
 
+/** The row that holds `Chip`s: it scrolls sideways or wraps, and with `single` it is a radio
+ *  group. */
 export function ChipRow({ label, children, wrap, single, className }: ChipRowProps) {
   const ref = useRef<HTMLDivElement>(null);
   useScrollEdges(ref);
@@ -1118,6 +1132,8 @@ export interface ChipProps {
   onClick?: () => void;
 }
 
+/** A small button for a filter, a short choice or a removable search word, in a `ChipRow`. For
+ *  actions use `Button`. */
 export function Chip({ children, selected, count, icon, menu, onRemove, removeLabel, onClick }: ChipProps) {
   const removable = onRemove != null;
   const radio = useContext(ChipSingle) && !removable && !menu;
@@ -1234,9 +1250,9 @@ export function Tabs({ items, value, onChange, label, idBase, link }: TabsProps)
 }
 
 export interface SegmentProps<T extends string> {
-  /** `disabled` greys one option out (not choosable); `testId` lands on its button as data-testid. */
-  /** `count`: a number after the label, muted ("Alle 2"); part of the option's name. */
-  /** `icon`: a symbol before the word (with `stacked` above it). */
+  /** The options. `disabled` greys one out (not choosable); `testId` lands on its button as
+   *  data-testid; `count`: a number after the label, muted ("Alle 2"), part of the option's name;
+   *  `icon`: a symbol before the word (with `stacked` above it). */
   options: Array<{ value: T; label: ReactNode; count?: ReactNode; disabled?: boolean; testId?: string; icon?: IconLike }>;
   /** null: nothing chosen yet (no thumb, no option pressed; a yes/no question still open). */
   value: T | null;
@@ -1292,6 +1308,8 @@ function queueSegment(el: HTMLElement, index: number): void {
   if (!segmentFrame) segmentFrame = requestAnimationFrame(flushSegments);
 }
 
+/** Two to seven short options side by side with a sliding thumb: a view, a period or a short
+ *  answer. Longer lists take `Select` or a `ListSheet`. */
 export function Segment<T extends string>({ options, value, onChange, label, small, inline, wide, disabled, floating, stacked, className }: SegmentProps<T>) {
   const found = options.findIndex((o) => o.value === value);
   const index = Math.max(0, found);
@@ -1342,6 +1360,7 @@ export interface SearchProps {
   inputProps?: InputHTMLAttributes<HTMLInputElement>;
 }
 
+/** The search field over a list, with a clear button; `sticky` keeps it under the top bar. */
 export function Search({ value, onChange, placeholder, clearLabel, cancelLabel, onCancel, sticky, onFocus, inputProps }: SearchProps) {
   const input = useRef<HTMLInputElement>(null);
   const [focused, setFocused] = useState(false);
@@ -1653,6 +1672,7 @@ export function Stepper({ value, min = -Infinity, max = Infinity, step = 1, onCh
   );
 }
 
+/** A labelled text field of several lines with help or error text, as `Field` for one line. */
 export function TextArea({ label, help, error: ownError, className, id, ...area }: FieldFrame & TextareaHTMLAttributes<HTMLTextAreaElement>) {
   const auto = useId();
   const fid = id ?? auto;
@@ -1788,6 +1808,8 @@ function isIconArt(art: ReactNode): boolean {
   return isValidElement(art) && art.type === Icon;
 }
 
+/** A choice of one option as tiles with a picture or icon (a format, a symbol, a colour), for a
+ *  choice that is easier seen than read. */
 export function ChoiceCards<T extends string>(props: ChoiceCardsProps<T>) {
   const { label, options, value, columns = 3, ratio, dense, compact, className } = props;
   const onChange = props.onChange as (value: T | null) => void;
@@ -2050,6 +2072,8 @@ export function Button({ variant = 'secondary', size, block, icon, busy, classNa
   );
 }
 
+/** A link that looks like a `Button`: for an action that opens a page or an address. A press that
+ *  changes something is a `Button`. */
 export function ButtonLink({ variant = 'secondary', size, block, icon, className, children, ...rest }: Omit<ButtonOwn, 'busy'> & AnchorHTMLAttributes<HTMLAnchorElement>) {
   return (
     <a className={cx('ds-btn', `ds-btn--${variant}`, size && `ds-btn--${size === 'sm' ? 'small' : size}`, block && 'ds-btn--block', icon && children != null && 'ds-btn--lead', className)} {...rest}>
@@ -2252,6 +2276,7 @@ export interface BadgeProps {
   tone?: 'accent' | 'neutral';
 }
 
+/** A count or dot on an icon or beside a word (new, unread), with the words a screen reader says. */
 export function Badge({ count, label, tone }: BadgeProps) {
   if (!(count > 0)) return null;
   return <span className={cx('ds-badge', tone && `ds-badge--${tone}`)} role="img" aria-label={label}>{count > 99 ? '99+' : count}</span>;
@@ -2281,6 +2306,8 @@ export interface StampProps {
   children: ReactNode;
 }
 
+/** A framed mark over or beside a document's title ("Storniert", "Bezahlt"). A row's state is a
+ *  `Status`. */
 export function Stamp({ tone, children }: StampProps) {
   return <span className="ds-stamp" data-tone={tone}>{children}</span>;
 }
@@ -2487,6 +2514,8 @@ export interface ProgressProps {
   className?: string;
 }
 
+/** A bar that fills up to a share of a whole (a budget, an import), with its name and an optional
+ *  line above. */
 export function Progress({ value, max = 1, tone, thin, label, text, className }: ProgressProps) {
   const ratio = max > 0 ? Math.min(1, Math.max(0, value / max)) : 0;
   const style: Vars = { '--ds-progress': ratio };
@@ -2557,6 +2586,8 @@ export interface EmptyStateProps {
   action?: ReactNode;
 }
 
+/** Fills a list or page that has nothing to show: what is missing, how it comes and one next
+ *  step. */
 export function EmptyState({ icon = 'inbox', title, text, action }: EmptyStateProps) {
   return (
     <div className="ds-empty">
@@ -3616,6 +3647,8 @@ export interface KiPlaceProps {
   className?: string;
 }
 
+/** The place where the AI works on a page, a card or a slim pill: a light edge and a text while it
+ *  runs, then its result. With `href` or `onClick` the whole card is the way in. */
 export function KiPlace({ busy, busyText, children, icon = 'zap', href, onClick, pill, className }: KiPlaceProps) {
   const inner = (
     <>
@@ -3648,6 +3681,7 @@ export interface SuggestCardProps {
   className?: string;
 }
 
+/** One suggestion of the AI, from the old to the new value with its source, to accept or reject. */
 export function SuggestCard({ kind, unsure, from, to, source, actions, className }: SuggestCardProps) {
   return (
     <div className={cx('ds-suggest', className)}>
@@ -3727,6 +3761,8 @@ export function Hero({ over, title, value, sub, tags, jumps, actions, titleRef, 
   );
 }
 
+/** Running text (a note, a help page) at the reading measure with the kit's heads, lists and
+ *  links. */
 export function Prose({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={cx('ds-prose', className)}>{children}</div>;
 }
@@ -3990,8 +4026,6 @@ export function Figure({ label, tools, value, delta, children, className }: Figu
   );
 }
 
-/** Views of one page: a segment on a phone and an upright tablet, text tabs from the desk
- *  breakpoint (a segment wider than its words looks lost there). */
 /** A view of ViewSwitch: `id` (as Tabs) or `value` (as Segment's options), the same list either way. */
 export type ViewItem = { label: string; count?: ReactNode; href?: string } & ({ id: string; value?: never } | { value: string; id?: never });
 
@@ -4142,12 +4176,14 @@ export interface SplitViewProps {
 
 /** List and detail side by side from the split breakpoint; below it the list alone, or the detail
  *  alone when `detailOnly` (the app's route opened one entry). `narrow`: a 380 list and the detail
- *  (mail, documents); `wide`: 1fr to 1.12fr for rich rows (Omni inbox). */
-/** `detailScroll`: from the split on, the detail scrolls in its own box (as high as the window
+ *  (mail, documents); `wide`: 1fr to 1.12fr for rich rows (Omni inbox).
+ *
+ *  `detailScroll`: from the split on, the detail scrolls in its own box (as high as the window
  *  below the sticky edge) beside a long list, for long reading views; `detailFoot` stays at its
  *  bottom (the actions on what is read). Below the split the detail is a page as before, the foot
- *  after it. */
-/** `panes` (F135, a reader beside its list as in Mail): from the split on, list and detail are two
+ *  after it.
+ *
+ *  `panes` (F135, a reader beside its list as in Mail): from the split on, list and detail are two
  *  columns as high as the window under the sticky edge, each with its own scroller, a hairline
  *  between them instead of the detail's card; the page above them (the title) scrolls away first.
  *  The list keeps its scroll position while entries open beside it, and per history entry like the
@@ -4441,8 +4477,9 @@ export interface SettingsPageProps {
 /** The app's settings on one page (/settings), as iOS does: groups of rows under section heads,
  *  one column at the reading measure. Groups in this order: the person (photo, name, account),
  *  general (language, appearance), the app's own switches and choices, connections, pages below.
- *  The profile menu keeps at most two quick switches and one entry to this page. */
-/** The settings page's column. It marks its shell (`data-ds-page="form"`), so head and column
+ *  The profile menu keeps at most two quick switches and one entry to this page.
+ *
+ *  It marks its shell (`data-ds-page="form"`), so head and column
  *  stand together in the middle of a wide screen, as `.ds-page--form` does for a form page. */
 export function SettingsPage({ children, label, className }: SettingsPageProps) {
   const ref = useRef<HTMLDivElement>(null);
