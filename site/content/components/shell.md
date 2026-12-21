@@ -66,6 +66,13 @@ import { PageProvider, PageTopBar, PageHead, PageFooter, TabBar, Sidebar, Sideba
   unread, `danger` (red) for errors, warnings and overdue items. Without `tone` a dot is accent
   and a count red, as before: `{ count: 1, label: 'Neue Belege', dot: true }` is an accent dot,
   `{ count: 1, label: 'Sync fehlgeschlagen', dot: true, tone: 'danger' }` a red one.
+- An app without a More tab shows what is new on the profile button: `ProfileMenu badge` takes the
+  same `ShellBadge`, drawn as at a tab; there a count is accent too unless `tone: 'danger'` is set,
+  and its `label` follows the button's name ("Menü: Sam Lee, Neues seit dem letzten Besuch").
+- A sheet opened from inside the More sheet or the profile menu (`AppInfo` in `extra` or
+  `ProfileMenu foot`) never opens inside it: the menu closes first and the sheet opens on the top
+  level; closing it returns the focus to the More tab or the profile button. An app's own row
+  there does the same with `useSheetHost()` (`host.handOff(…)`).
 - `MoreSheet` tile labels never break inside a word: a word wider than its tile makes every
   label 12 px, and if it still does not fit, the grid drops a column (down to two). Short labels
   keep four columns at 14 px.

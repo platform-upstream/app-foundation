@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/app-info/
 
-Status: Stable · since v1.46.0 · last changed v1.46.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.46.0 · last changed v1.47.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { AppInfo, AppInfoSheet } from './foundation/DesignAppInfo.js';
@@ -120,6 +120,9 @@ const push = usePush();
 - "Cache leeren" asks first, then empties Cache Storage, unregisters the service worker and reloads;
   the sign-in, settings and local data stay.
 - `text` takes other words (`APP_INFO_TEXT_EN`), `locale` the number and date format (de-CH).
+- In the More sheet or the profile menu a tap closes the sheet or menu first and opens "Über diese
+  App" on the top level (never a dialog inside the menu); ×, Escape, the scrim or a drag close it
+  and the focus goes back to the More tab or the profile button.
 
 ## When to use
 
@@ -181,7 +184,7 @@ export default function Example() {
 
 ### AppInfo
 
-The quiet line "<App> 1.58.0 · Fundament v1.44.1" that opens the sheet "Über diese App". Put it last in the More sheet (`extra`) or the profile menu (`foot`). It keeps its height while the version loads (a skeleton in the line), so nothing under or above it moves.
+The quiet line "<App> 1.58.0 · Fundament v1.44.1" that opens the sheet "Über diese App". Put it last in the More sheet (`extra`) or the profile menu (`foot`): there a tap closes the sheet or menu first and opens "Über diese App" on the top level; closing it returns the focus to the More tab or the profile button. It keeps its height while the version loads (a skeleton in the line), so nothing under or above it moves.
 
 German search terms: Version, Versionsnummer, Über diese App, App-Info, Build, Commit, Fundament, Fehlerbericht, Cache leeren, Update, neu laden.
 
@@ -198,7 +201,7 @@ German search terms: Version, Versionsnummer, Über diese App, App-Info, Build, 
 | `links` | `AppInfoLink[]` |  | The app's own rows above the details ("Was ist neu", with a dot while something is unread). |
 | `text` | `Partial<AppInfoText>` |  | The words (default German); an app with English passes `APP_INFO_TEXT_EN` or its own. |
 | `locale` | `string` |  | Dates and numbers (default de-CH). |
-| `defaultOpen` | `boolean` | `false` | Opens the sheet at once (tests, the docs). |
+| `defaultOpen` | `boolean` | `false` | Opens the sheet at once (tests, the docs); not inside a menu or sheet (there a tap on the line closes the menu and opens the sheet on the top level). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### AppInfoSheet
@@ -213,6 +216,7 @@ German search terms: Über diese App, Version, Build, Commit, Sitzung, Speicher,
 | `onClose` (required) | `() => void` |  | Called on ×, Escape, a tap on the scrim or a drag down. |
 | `name` (required) | `string` |  | The app's name as people know it ("Paper"); first word of the line and the copied text. |
 | `failed` | `boolean` |  | The version could not be read (the sheet says so; facts of the device still show). |
+| `returnFocus` | `RefObject<HTMLElement \| null>` |  | Where the focus goes when the sheet closes (default: what had it when the sheet opened). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 | `info` | `VersionInfo \| null` |  | The version given instead of fetched (docs, tests, a server-rendered page); `null` shows the loading state. |
 | `endpoint` | `string` | `'/version'` | Where the server's version is read (default `/version`, app-foundation server.Version). |

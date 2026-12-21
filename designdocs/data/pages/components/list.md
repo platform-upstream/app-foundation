@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/list/
 
-Status: Stable · since v1.23.0 · last changed v1.44.1 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.47.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Group, Row } from './foundation/Design.js';

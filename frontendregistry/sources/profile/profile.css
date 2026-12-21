@@ -46,6 +46,8 @@
   .pf-text span { display: -webkit-box; font-size: var(--ds-type-14, 14px); opacity: .7; overflow: hidden; overflow-wrap: break-word; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
   .pf-text .pf-sr { display: block; -webkit-line-clamp: none; }
   .pf-gear { flex: none; opacity: .55; }
+  /* The photo with a badge (ProfileMenu badge): the design module draws the badge as at a tab */
+  .pf-badge-anchor { flex: none; }
   .pf-avatar { display: block; flex: none; border-radius: var(--ds-radius-round, 50%); object-fit: cover; background: var(--pf-line, var(--ds-color-bg-fill, #e7e3dd)); }
   .pf-initials {
     display: grid; place-items: center; font-weight: var(--ds-weight-semibold, 650);

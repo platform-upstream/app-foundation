@@ -488,7 +488,8 @@ export function Disclosure({ title, summary, icon, open, defaultOpen, onToggle, 
   const [own, setOwn] = useState(Boolean(defaultOpen));
   const isOpen = open ?? own;
   const H = `h${level}` as 'h3';
-  const lead = icon == null ? null : isValidElement(icon) && (icon.props as { className?: string }).className?.includes('ds-ichip') ? icon : <IconChip icon={icon} />;
+  // An IconChip passed as the icon is the lead itself (never a chip inside a chip)
+  const lead = icon == null ? null : isValidElement(icon) && (icon.type === IconChip || (icon.props as { className?: string }).className?.includes('ds-ichip')) ? icon : <IconChip icon={icon} />;
   return (
     <section className={cx('ds-disclosure', className)} data-open={isOpen ? '' : undefined}>
       <H className="ds-disclosure__h">

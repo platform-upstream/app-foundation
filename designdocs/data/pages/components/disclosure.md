@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/disclosure/
 
-Status: Stable · since v1.23.0 · last changed v1.23.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.47.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Disclosure, DisclosureGroup } from './foundation/Design.js';
@@ -179,6 +179,7 @@ German search terms: aufklappen, Akkordeon, Gruppe, Details.
 
 ## Changes
 
+- v1.47.0: `Disclosure icon` takes an `<IconChip …/>` element as the lead itself (it was wrapped in a second chip unless it carried the class `ds-ichip`).
 - v1.23.0: `Disclosure` (new): a box that opens in place.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md

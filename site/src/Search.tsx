@@ -43,7 +43,8 @@ function Lead({ r }: { r: Entry }) {
 function detailOf(r: Entry): string | undefined {
   if (r.kind !== 'heading' || !r.detail) return r.detail;
   const section = r.href.split('/')[0] ?? '';
-  return SECTION_INFO[section] ? `${r.detail} · ${sectionTitle(section)}` : r.detail;
+  // A no-break space after the dot: a wrapped detail starts its line with "· Components"
+  return SECTION_INFO[section] ? `${r.detail} ·\u00a0${sectionTitle(section)}` : r.detail;
 }
 
 /** `returnFocus`: where the focus goes when the search closes (the field had it while open). */

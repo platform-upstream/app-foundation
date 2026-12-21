@@ -102,6 +102,10 @@ func TestProfileButtonTargetAndName(t *testing.T) {
 	if !strings.Contains(tsx, "if (!compact) return undefined;") || !strings.Contains(tsx, "person.photo ? '' : `, ${initials(person.name)}`") {
 		t.Fatal("profileButtonLabel must leave the full card unlabelled and add the visible initials")
 	}
+	// ProfileMenu badge: drawn by NavBadge at the photo, its words after the compact button's name
+	if strings.Count(tsx, "compact, badge)}") != 2 || !strings.Contains(tsx, "const mark = badge && badge.count > 0 ? `, ${badge.label}` : '';") || strings.Count(tsx, "<BadgedAvatar ") != 2 {
+		t.Fatal("ProfileMenu's badge must show on the photo of the menu button and the settings link and be named in profileButtonLabel")
+	}
 	if got := strings.Count(tsx, `<span className="pf-sr">`); got != 3 {
 		t.Fatalf("the full card needs its visually hidden purpose in all three buttons, got %d", got)
 	}
@@ -118,5 +122,37 @@ func TestProfileButtonTargetAndName(t *testing.T) {
 	}
 	if padding := compact[1]; padding != "6" {
 		t.Fatalf("compact padding %spx: 32px + 2 x padding must be at least 44px", padding)
+	}
+}
+
+// A sheet opened from inside a menu never opens inside it (the browser run is the lab's
+// e2e/profile-appinfo.spec.ts): AppInfo asks the host (useSheetHost) to hand off, the MoreSheet and
+// ProfileMenu are hosts that close first and render the handed sheet outside themselves, and a sheet
+// sliding out leaves the focus in a newer one.
+func TestSheetHandOff(t *testing.T) {
+	read := func(name string) string {
+		raw, err := content.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(raw)
+	}
+	shell := read("sources/design/DesignShell.tsx")
+	info := read("sources/design/DesignAppInfo.tsx")
+	profile := read("sources/profile/profile.tsx")
+	sheet := read("sources/sheet/sheet.ts")
+	for _, c := range []struct{ src, want, why string }{
+		{shell, "createPortal(handed.node, document.body", "the handed sheet renders in <body>, outside the host"},
+		{shell, "closeNow.current();", "the host closes before the handed sheet opens"},
+		{shell, "useSheetHandOff(onClose, opener)", "MoreSheet is a host and returns the focus to its opener"},
+		{info, "host.handOff((returnFocus) =>", "AppInfo hands its sheet to the host"},
+		{info, "{!host && <AppInfoSheet", "AppInfo in a host renders no sheet inside it"},
+		{profile, "useSheetHandOff(closeQuiet, trigger)", "ProfileMenu is a host and returns the focus to the profile button"},
+		{profile, "provide(foot)", "ProfileMenu's foot is inside the host"},
+		{sheet, "!focusAbove", "a closing sheet keeps the focus in a newer sheet"},
+	} {
+		if !strings.Contains(c.src, c.want) {
+			t.Errorf("%s: missing %q", c.why, c.want)
+		}
 	}
 }

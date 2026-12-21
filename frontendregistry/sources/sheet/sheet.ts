@@ -174,12 +174,16 @@ export function showSheet(dialog: HTMLDialogElement, options: SheetOptions = {})
     dialog.removeEventListener('click', onClick);
     dialog.removeEventListener('close', onClosed);
     const at = stack.indexOf(dialog);
+    // A sheet opened after this one and still open (one a menu handed off to as this one slid
+    // out) keeps the focus it holds
+    const above = at >= 0 ? stack.slice(at + 1) : [];
     if (at >= 0) stack.splice(at, 1);
     markOpen();
     unlock();
     unwatch();
     if (ownFocus && !hadTabIndex) dialog.removeAttribute('tabindex');
-    if (opener && opener.isConnected) {
+    const focusAbove = above.some((d) => d.open && d.contains(document.activeElement));
+    if (opener && opener.isConnected && !focusAbove) {
       // Opened by a finger: the focus goes back without a ring (Safari draws one around the whole
       // row otherwise); the next key press or blur brings the ring back
       if (touch) quietFocus(opener);

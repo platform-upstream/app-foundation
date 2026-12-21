@@ -11,6 +11,17 @@ page lists the releases that changed it under "Changes".
 Releases follow SemVer: a minor release adds and fixes without breaking, a major one breaks and
 says how to move. Apps pin a release in `go.mod` and sync with `go tool frontend-registry sync`.
 
+## v1.47.0
+
+### AppInfo from a menu on the top level, a badge on the profile button, What's-new fixes
+
+- Nothing breaks; run `go tool frontend-registry sync` after the pin bump.
+- `AppInfo` in `ProfileMenu foot` or the MoreSheet's `extra`: a tap now closes the menu or sheet first and opens "Über diese App" on the top level (it opened inside the menu's dialog before: undimmed menu on a desktop, overlaps and a needless scrollbar on a phone). ×, Escape, the scrim and a drag close it; the focus goes back to the profile button or the More tab. Nothing to change. An app's own row in those places that opens a sheet can do the same with the design module's `useSheetHost()`: `const host = useSheetHost(); onClick={() => host ? host.handOff((returnFocus) => <MySheet returnFocus={returnFocus} />): setOpen(true)}` `AppInfoSheet` takes `returnFocus`. The sheet module keeps the focus in a sheet opened while an older one slides out.
+- `ProfileMenu badge?: ShellBadge`: a dot or count on the profile photo, drawn as at a tab or a head button, accent unless `tone` says otherwise; its `label` is read with the button's name. An app without a More tab (Listen, Familien-Todo) shows what is new there: `const wn = useWhatsNew({ app: 'listen', name: 'Listen' }); <ProfileMenu compact badge={wn.badge} foot={<AppInfo name="Listen" links={[{ label: 'Was ist neu', icon: 'gift', badge: wn.badge, onSelect: openWhatsNew }]} />} />` `profileButtonLabel` takes the badge as a fourth argument.
+- `WhatsNewRow`: while something is new its dot sits at the icon's top end corner (as on a More tile, the same badge rules: `.ds-row__lead.nav-badge`), inside the row; it sat in the row's padding before. The title stays bold. An app's own `Row lead` can carry a badge the same way (`<span className="nav-badge-anchor">{chip}<NavBadge … /></span>`).
+- `WhatsNewPage`: a week of fixes only lists them under its title ("Kleine Korrekturen" once, no disclosure); beside features they fold under a neutral grey chip (it was the accent, red in some brands). The page takes the shell's content width and centring (`PageLayout`) instead of a 760 px column on the left; an app that wrapped it in a width of its own can drop that.
+- `Disclosure icon` takes an `<IconChip …/>` element as the lead itself (it was wrapped in a second chip unless it carried the class `ds-ichip`).
+
 ## v1.46.0
 
 ### AppInfo: the versions line and "Über diese App", more on /version

@@ -5,6 +5,8 @@ import { createContext, useCallback, useContext, useEffect, useLayoutEffect, use
 import { createPortal } from 'react-dom';
 import { Avatar as DsAvatar, Banner, Button, LookPicker, Row, SettingRow, SettingsGroup, SettingsPage } from './Design.js';
 import { applyLook, lookDefault, LOOK_STEPS, LOOK_STORAGE, type LookKey } from './design-core.js';
+import { useSheetHandOff, type ShellBadge } from './DesignShell.js';
+import { NavBadge } from './NavBadge.js';
 
 export type Language = 'de' | 'en';
 
@@ -413,9 +415,11 @@ export function Avatar({ name, photo, size = 36 }: { name: string; photo: string
  * is on screen, since an accessible name must contain the visible text (WCAG 2.5.3, axe
  * label-content-name-mismatch).
  */
-export function profileButtonLabel(what: string, person: { name: string; photo: string }, compact: boolean): string | undefined {
+export function profileButtonLabel(what: string, person: { name: string; photo: string }, compact: boolean, badge?: Pick<ShellBadge, 'count' | 'label'>): string | undefined {
   if (!compact) return undefined;
-  return `${what}: ${person.name}${person.photo ? '' : `, ${initials(person.name)}`}`;
+  // The badge's words after the name (the label replaces the content, so its own name is not read)
+  const mark = badge && badge.count > 0 ? `, ${badge.label}` : '';
+  return `${what}: ${person.name}${person.photo ? '' : `, ${initials(person.name)}`}${mark}`;
 }
 
 /** Bottom left of the sidebar (desktop) and the top bar (phones, compact): photo, name, role. A
@@ -610,8 +614,28 @@ export interface ProfileMenuProps {
   /** Opens with the menu shown (tests, the lab). */
   defaultOpen?: boolean;
   /** At the menu's end, under the account: the app's versions line (`<AppInfo name="…" />` from
-   *  the design module). */
+   *  the design module). A tap there closes the menu and opens "Über diese App" on the top level
+   *  (the design module's useSheetHost); closing it returns the focus to the profile button. */
   foot?: ReactNode;
+  /** A dot or count on the photo, as on a tab or a head button (ShellBadge, the same NavBadge):
+   *  for an app without a More tab, what is new or waits in the menu ("Neuigkeiten"). Its tone is
+   *  accent unless `tone` says otherwise (danger for an error or a warning); `label` is spoken
+   *  with the button's name. Nothing shows at count 0.
+   *
+   *    <ProfileMenu compact foot={…} badge={whatsNew.badge} />
+   */
+  badge?: ShellBadge;
+}
+
+/** The photo with the badge at its top end corner (ShellBadge; accent unless it sets a tone). */
+function BadgedAvatar({ name, photo, size, badge }: { name: string; photo: string; size: number; badge?: ShellBadge }) {
+  if (!badge || !(badge.count > 0)) return <Avatar name={name} photo={photo} size={size} />;
+  return (
+    <span className="nav-badge-anchor pf-badge-anchor">
+      <Avatar name={name} photo={photo} size={size} />
+      <NavBadge count={badge.count} label={badge.label} dot={badge.dot} tone={badge.tone ?? 'accent'} />
+    </span>
+  );
 }
 
 const LOGOUT_GLYPH = <><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" /><path d="M10 16l-4-4 4-4M6 12h10" /></>;
@@ -628,7 +652,7 @@ function withLogout(own: MenuItem[], logoutHref: string | false | undefined, onL
  *  account); a second click closes it. Under 700px the menu is a bottom sheet, above it 360 wide
  *  beside the card. Sign out is always there (`logoutHref`), so the card opens the menu; only
  *  with `logoutHref={false}` and no other entries does it link to the settings page directly. It shows the directory photo, the initials only without one. */
-export function ProfileMenu({ settings = '/settings', onSettings, quick = [], account: own = [], logoutHref = '/cdn-cgi/access/logout', onLogout, compact = false, defaultOpen = false, foot, ...rest }: ProfileMenuProps) {
+export function ProfileMenu({ settings = '/settings', onSettings, quick = [], account: own = [], logoutHref = '/cdn-cgi/access/logout', onLogout, compact = false, defaultOpen = false, foot, badge, ...rest }: ProfileMenuProps) {
   const c = useCtx();
   const account = withLogout(own, logoutHref, onLogout, c.t('profile.logout'));
   const legacy = (rest as { sections?: unknown[] }).sections;
@@ -666,6 +690,10 @@ export function ProfileMenu({ settings = '/settings', onSettings, quick = [], ac
     setOpen(false);
     if (focus) trigger.current?.focus();
   }, []);
+  // A sheet opened from the menu (AppInfo in `foot`) closes it and opens on the top level; the
+  // focus returns to the profile button when that sheet closes
+  const closeQuiet = useCallback(() => close(false), [close]);
+  const { provide, layer } = useSheetHandOff(closeQuiet, trigger);
   useEffect(() => {
     const dialog = panel.current;
     if (!open || !dialog) return;
@@ -709,8 +737,8 @@ export function ProfileMenu({ settings = '/settings', onSettings, quick = [], ac
   if (quick.length === 0 && account.length === 0) {
     return (
       <div className={`pf-menu-wrap${compact ? ' pf-compact-wrap' : ''}`}>
-        <a href={settings} className={`pf-card${compact ? ' pf-compact' : ''}`} onClick={(e) => { toSettings(e); }} aria-label={profileButtonLabel(t('profile.settings'), shown, compact)} aria-current={here ? 'page' : undefined}>
-          <Avatar name={shown.name} photo={shown.photo} size={compact ? 32 : 36} />
+        <a href={settings} className={`pf-card${compact ? ' pf-compact' : ''}`} onClick={(e) => { toSettings(e); }} aria-label={profileButtonLabel(t('profile.settings'), shown, compact, badge)} aria-current={here ? 'page' : undefined}>
+          <BadgedAvatar name={shown.name} photo={shown.photo} size={compact ? 32 : 36} badge={badge} />
           {!compact && <span className="pf-text"><span className="pf-sr">{t('profile.settings')}: </span><b>{shown.name}</b><span>{sub}</span></span>}
           {!compact && <span className="pf-chev" aria-hidden="true"><Glyph d={<path d="M9 6l6 6-6 6" />} size={16} /></span>}
         </a>
@@ -721,8 +749,8 @@ export function ProfileMenu({ settings = '/settings', onSettings, quick = [], ac
   return (
     <div ref={wrap} className={`pf-menu-wrap${compact ? ' pf-compact-wrap' : ''}`}>
       <button ref={trigger} type="button" className={`pf-card${compact ? ' pf-compact' : ''}${open ? ' pf-open' : ''}`}
-        aria-haspopup="dialog" aria-expanded={open} aria-label={profileButtonLabel(t('profile.menu'), shown, compact)} onClick={(e) => { openedBy.current = e.detail === 0 ? 'key' : 'pointer'; setOpen((o) => !o); }}>
-        <Avatar name={shown.name} photo={shown.photo} size={compact ? 32 : 36} />
+        aria-haspopup="dialog" aria-expanded={open} aria-label={profileButtonLabel(t('profile.menu'), shown, compact, badge)} onClick={(e) => { openedBy.current = e.detail === 0 ? 'key' : 'pointer'; setOpen((o) => !o); }}>
+        <BadgedAvatar name={shown.name} photo={shown.photo} size={compact ? 32 : 36} badge={badge} />
         {!compact && <span className="pf-text"><span className="pf-sr">{t('profile.menu')}: </span><b>{shown.name}</b><span>{sub}</span></span>}
         {!compact && <span className="pf-chev" aria-hidden="true"><Glyph d={<path d="M8 10l4-4 4 4M8 14l4 4 4-4" />} size={16} /></span>}
       </button>
@@ -752,11 +780,12 @@ export function ProfileMenu({ settings = '/settings', onSettings, quick = [], ac
               {account.map((it, j) => <Item key={j} item={it} extra={extra} save={save} close={close} />)}
             </div>
             {err && <div className="pf-error" role="alert">{err}</div>}
-            {foot != null && <div className="pf-foot">{foot}</div>}
+            {foot != null && <div className="pf-foot">{provide(foot)}</div>}
           </dialog>
         </>,
         document.body,
       )}
+      {layer}
     </div>
   );
 }

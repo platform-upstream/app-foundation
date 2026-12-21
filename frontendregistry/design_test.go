@@ -303,7 +303,7 @@ func TestDesignLab(t *testing.T) {
 		t.Fatal(err)
 	}
 	lab := filepath.Join("..", "examples", "design-lab")
-	differences, err := registry.Check(lab, "design", "profile", "pwa")
+	differences, err := registry.Check(lab, "design", "profile", "pwa", "whats-new")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -688,6 +688,51 @@ export function TabBar({ label, items, current, more, onReselect, variant, link,
   );
 }
 
+// ================================================================ Hand-off from a menu or sheet
+
+/**
+ * A menu or sheet that gives way to a sheet opened from inside it (the MoreSheet, the profile
+ * module's ProfileMenu). A sheet opened inside another modal sits in it: on a desktop the menu stays
+ * open and undimmed behind it, and the menu's rules reach into the sheet. Instead the host closes
+ * itself and the new sheet opens on the top level, in a place of its own outside the host
+ * (`document.body`); when it closes, the focus goes back to where the host came from (the profile
+ * button, the More tab). `AppInfo` does this by itself; an app's own row in a host can too:
+ *
+ *   const host = useSheetHost();
+ *   onClick={() => host ? host.handOff((returnFocus) => <MySheet returnFocus={returnFocus} />) : setOpen(true)}
+ */
+export interface SheetHost {
+  /** Closes the host and renders `layer` on the top level until the next hand-off or until the host
+   *  unmounts. `layer` owns its open state (mount it open); `returnFocus` is where the focus goes
+   *  when it closes (pass it to `Sheet returnFocus`). */
+  handOff(layer: (returnFocus: RefObject<HTMLElement | null>) => ReactNode): void;
+}
+
+const SheetHostContext = createContext<SheetHost | null>(null);
+
+/** The menu or sheet around this component that gives way to a sheet opened here; null outside one. */
+export function useSheetHost(): SheetHost | null {
+  return useContext(SheetHostContext);
+}
+
+/** For a host: `close` closes it (without moving the focus), `returnFocus` is the element the focus
+ *  returns to when the handed sheet closes. Wrap the host's content in `provide(…)` and render
+ *  `layer` where it stays mounted while the host is closed. */
+export function useSheetHandOff(close: () => void, returnFocus: RefObject<HTMLElement | null>): { provide: (children: ReactNode) => ReactNode; layer: ReactNode } {
+  const [handed, setHanded] = useState<{ key: number; node: ReactNode } | null>(null);
+  const closeNow = useRef(close);
+  useEffect(() => { closeNow.current = close; });
+  const host = useMemo<SheetHost>(() => ({
+    handOff(render) {
+      closeNow.current();
+      setHanded((h) => ({ key: (h?.key ?? 0) + 1, node: render(returnFocus) }));
+    },
+  }), [returnFocus]);
+  const provide = useCallback((children: ReactNode) => <SheetHostContext.Provider value={host}>{children}</SheetHostContext.Provider>, [host]);
+  const layer = handed && typeof document !== 'undefined' ? createPortal(handed.node, document.body, `handed-${handed.key}`) : null;
+  return { provide, layer };
+}
+
 // ================================================================ More sheet
 
 export interface MoreTile {
@@ -785,8 +830,19 @@ export function MoreSheet({ open, onClose, title, closeLabel, tiles, top, extra,
     const frame = requestAnimationFrame(() => { void document.fonts?.ready.then(() => { if (alive) fitTileLabels(list); }); });
     return () => { alive = false; cancelAnimationFrame(frame); resize?.disconnect(); fonts(); };
   }, [list, labelKey, columns]);
+  // What had the focus when the sheet opened (the More tab): a sheet handed off from here (AppInfo)
+  // returns it there. Read before the sheet's own effect shows the dialog and moves the focus.
+  const opener = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const active = document.activeElement;
+    opener.current = active instanceof HTMLElement && active !== document.body ? active : null;
+  }, [open]);
+  const { provide, layer } = useSheetHandOff(onClose, opener);
   return (
+    <>
     <Sheet open={open} onClose={onClose} title={title} closeLabel={closeLabel} tall={tall}>
+      {provide(<>
       {top != null && <div className="ds-sheet__top">{top}</div>}
       {tiles.length > 0 && (
         <ul ref={setList} className="ds-tiles" style={style}>
@@ -815,7 +871,10 @@ export function MoreSheet({ open, onClose, title, closeLabel, tiles, top, extra,
       )}
       {extra != null && <div className="ds-sheet__extra">{extra}</div>}
       {children}
+      </>)}
     </Sheet>
+    {layer}
+    </>
   );
 }
 

@@ -4,8 +4,9 @@
 // (the history). Built from the design module's parts; its few classes are in whats-new.css.
 // Registry-owned: do not edit in an application.
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Button, Disclosure, EmptyState, Group, Icon, IconChip, Row, Skeleton, SkeletonGroup, Status } from './Design.js';
+import { Button, Disclosure, EmptyState, Group, Icon, IconChip, PageLayout, Row, Skeleton, SkeletonGroup, Status } from './Design.js';
 import type { ShellBadge } from './DesignShell.js';
+import { NavBadge } from './NavBadge.js';
 import {
   badgeLabel, entryDate, entryLabel, firstVisit, fill, fixesSummary, loadSeen, markAllSeen, parseWhatsNew, saveSeen, unseenOf, whatsNewText,
   type WhatsNewDoc, type WhatsNewEntry, type WhatsNewLanguage, type WhatsNewSeen, type WhatsNewText,
@@ -160,7 +161,8 @@ export interface WhatsNewRowProps {
 
 /**
  * The row at the top of the More sheet (MoreSheet `top`), in a group of its own: "Neu in Touren"
- * with the newest unseen title, bold with a dot while something is new; otherwise "Neuigkeiten"
+ * with the newest unseen title, bold with the accent dot at its icon's top end corner (where a More
+ * tile carries it, inside the row) while something is new; otherwise "Neuigkeiten"
  * with the date of the last update. Two lines or more in every state (the new title wraps instead
  * of being cut), so the row never jumps to one line while the sheet is open.
  */
@@ -174,7 +176,8 @@ export function WhatsNewRow({ state, onOpen }: WhatsNewRowProps) {
   if (state.hasNew) {
     return (
       <Group label={text.title}>
-        <Row title={fill(text.newIn, { app: state.name })} subtitle={state.unseen[0]!.title} subtitleWrap lead={lead} unread chevron onClick={onOpen} />
+        <Row className="wn-row wn-row--new" title={fill(text.newIn, { app: state.name })} subtitle={state.unseen[0]!.title} subtitleWrap chevron onClick={onOpen}
+          lead={<span className="nav-badge-anchor">{lead}{state.badge && <NavBadge count={state.badge.count} label={state.badge.label} dot tone="accent" />}</span>} />
       </Group>
     );
   }
@@ -194,7 +197,9 @@ export interface WhatsNewPageProps {
  * icon chip and one sentence, the fixes folded), newest first; entries new to this device carry
  * "Neu" until the page is mounted anew (a reload; an app that keeps its pages alive keeps the mark
  * for the session). Opening the page counts every entry as seen. The page's title is
- * the app's large title ("Neuigkeiten", `state.text.title`); a phone shows no timeline rail.
+ * the app's large title ("Neuigkeiten", `state.text.title`); a phone shows no timeline rail. The
+ * page takes the shell's width and centring (PageLayout); an entry of fixes only lists them under
+ * its title, an entry with features folds them (a neutral chip).
  */
 export function WhatsNewPage({ state, limit }: WhatsNewPageProps) {
   const { text, status, markSeen } = state;
@@ -205,16 +210,18 @@ export function WhatsNewPage({ state, limit }: WhatsNewPageProps) {
 
   if (status === 'loading') {
     return (
-      <div className="wn-page" aria-busy="true">
-        <div className="wn-entry">
-          <div className="wn-entry__rail" aria-hidden="true"><span className="wn-entry__dot" /></div>
-          <div className="wn-entry__body">
-            <p className="wn-entry__over"><Skeleton width="8rem" /></p>
-            <Skeleton variant="hero" width="70%" />
-            <SkeletonGroup rows={3} label={text.loading} />
+      <PageLayout main={(
+        <div className="wn-page" aria-busy="true">
+          <div className="wn-entry">
+            <div className="wn-entry__rail" aria-hidden="true"><span className="wn-entry__dot" /></div>
+            <div className="wn-entry__body">
+              <p className="wn-entry__over"><Skeleton width="8rem" /></p>
+              <Skeleton variant="hero" width="70%" />
+              <SkeletonGroup rows={3} label={text.loading} />
+            </div>
           </div>
         </div>
-      </div>
+      )} />
     );
   }
   if (status === 'error') {
@@ -222,11 +229,14 @@ export function WhatsNewPage({ state, limit }: WhatsNewPageProps) {
   }
   if (!state.entries.length) return <EmptyState icon={WHATS_NEW_ICON} title={text.emptyTitle} text={text.emptyText} />;
   const shown = limit ? state.entries.slice(0, limit) : state.entries;
+  // The page's width and centring are the shell's, as on every other page (PageLayout)
   return (
-    <div className="wn-page">
-      {shown.map((e) => <WhatsNewEntryView key={e.id} entry={e} fresh={fresh.current?.has(e.id) ?? false} state={state} />)}
-      {!limit && <p className="wn-page__end">{text.end}</p>}
-    </div>
+    <PageLayout main={(
+      <div className="wn-page">
+        {shown.map((e) => <WhatsNewEntryView key={e.id} entry={e} fresh={fresh.current?.has(e.id) ?? false} state={state} />)}
+        {!limit && <p className="wn-page__end">{text.end}</p>}
+      </div>
+    )} />
   );
 }
 
@@ -256,12 +266,16 @@ function WhatsNewEntryView({ entry, fresh, state }: { entry: WhatsNewEntry; fres
 }
 
 function Fixes({ entry, text }: { entry: WhatsNewEntry; text: WhatsNewText }) {
-  // A week of fixes only opens them: nothing else would be there to read.
-  const [open, setOpen] = useState(entry.features.length === 0);
+  const [open, setOpen] = useState(false);
   const toggle = useCallback((v: boolean) => setOpen(v), []);
+  const list = <ul className="wn-fixes" aria-label={text.fixes}>{entry.fixes.map((f) => <li key={f.text}><Icon name="check" />{f.text}</li>)}</ul>;
+  // A week of fixes only: the title already says so ("Kleine Korrekturen"), the list follows it
+  // directly, without a second "Kleine Korrekturen" to open
+  if (entry.features.length === 0) return list;
+  // Beside features, folded; the chip neutral (red would mean an error)
   return (
-    <Disclosure title={fixesSummary(entry.fixes.length, text)} icon="check" open={open} onToggle={toggle}>
-      <ul className="wn-fixes">{entry.fixes.map((f) => <li key={f.text}><Icon name="check" />{f.text}</li>)}</ul>
+    <Disclosure title={fixesSummary(entry.fixes.length, text)} icon={<IconChip icon="check" color="neutral" />} open={open} onToggle={toggle}>
+      {list}
     </Disclosure>
   );
 }

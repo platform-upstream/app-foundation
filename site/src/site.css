@@ -900,8 +900,10 @@ li[data-kind='cmd'] .docs-editor__prompt { color: var(--ds-color-text-accent); }
 .docs-results__icon { color: var(--ds-color-text-muted); }
 .docs-results [aria-selected='true'] .docs-results__icon { color: var(--ds-color-text-accent); }
 .docs-results__text { display: flex; flex-direction: column; min-inline-size: 0; }
-.docs-results__label { font-weight: var(--ds-weight-medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.docs-results__detail { font-size: var(--ds-type-14); line-height: var(--ds-leading-14); color: var(--ds-color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A phone wraps a long label or detail ("Icon chip and leads · Components" at 320) between words
+   instead of cutting it; the palette rows with a mouse keep one line (below) */
+.docs-results__label { font-weight: var(--ds-weight-medium); overflow-wrap: break-word; }
+.docs-results__detail { font-size: var(--ds-type-14); line-height: var(--ds-leading-14); color: var(--ds-color-text-muted); overflow-wrap: break-word; }
 .docs-results__go { color: var(--ds-color-text-subtle); inline-size: 16px; block-size: 16px; opacity: 0; }
 .docs-results [aria-selected='true'] .docs-results__go { opacity: 1; }
 .docs-results__empty { padding: var(--ds-space-24) var(--ds-space-12); color: var(--ds-color-text-muted); text-align: center; }

@@ -276,14 +276,14 @@
   .ds-tab--accent .ds-tab__icon .ds-i, .ds-tab--accent:is([aria-current], [data-active]) .ds-tab__icon .ds-i { width: var(--ds-icon-lg); height: var(--ds-icon-lg); fill: none; stroke-width: var(--ds-stroke-medium); }
   .ds-tab--accent:is([aria-current], [data-active]) .ds-tab__icon { color: var(--ds-color-text-on-accent); }
   /* Badge (pwa-shell NavBadge): out of flow at the icon's top end corner, a ring in the glass colour */
-  .ds-tab .nav-badge, .ds-tile .nav-badge, .ds-headbtn .nav-badge, .ds-badge {
+  .ds-tab .nav-badge, .ds-tile .nav-badge, .ds-headbtn .nav-badge, .pf-card .nav-badge, .ds-row__lead .nav-badge, .ds-badge {
     --nav-badge-size: var(--ds-badge-size); --nav-badge-top: calc(-1 * var(--ds-space-4)); --nav-badge-overlap: var(--ds-badge-overlap); --nav-badge-font-size: var(--ds-type-12);
     border-radius: var(--ds-radius-full); background: var(--ds-badge-bg); color: var(--ds-badge-ink); font-family: var(--ds-font-numeric); font-weight: var(--ds-weight-semibold); letter-spacing: var(--ds-tracking-none); box-shadow: 0 0 0 var(--ds-badge-ring) var(--ds-glass-tint);
   }
   /* Its tone (ShellBadge): accent for new or unread (a dot by default) in the app colour, danger
      (the red above; a count by default) for errors and warnings */
-  :is(.ds-tab, .ds-tile, .ds-headbtn) .nav-badge[data-tone='accent'] { background: var(--ds-badge-accent-bg); color: var(--ds-badge-accent-ink); }
-  :is(.ds-tab, .ds-tile, .ds-headbtn) .nav-badge[data-tone='accent'][data-dot] { background: var(--ds-badge-dot); }
+  :is(.ds-tab, .ds-tile, .ds-headbtn, .pf-card, .ds-row__lead) .nav-badge[data-tone='accent'] { background: var(--ds-badge-accent-bg); color: var(--ds-badge-accent-ink); }
+  :is(.ds-tab, .ds-tile, .ds-headbtn, .pf-card, .ds-row__lead) .nav-badge[data-tone='accent'][data-dot] { background: var(--ds-badge-dot); }
   /* An inline badge (in a row or a heading), not at an icon */
   .ds-badge { display: inline-flex; align-items: center; justify-content: center; min-width: var(--ds-badge-size); height: var(--ds-badge-size); padding: var(--ds-space-0) var(--ds-size-5); font-size: var(--ds-type-12); line-height: var(--ds-leading-none); font-variant-numeric: tabular-nums; box-shadow: none; }
   .ds-badge--accent { background: var(--ds-color-accent); color: var(--ds-color-text-on-accent); }

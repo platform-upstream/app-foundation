@@ -1,0 +1,46 @@
+/* "What's new" history page (app-foundation registry module `whats-new`). Registry-owned: do not
+   edit in an application. Every look value is a token of the design module (a test checks); the
+   rows, chips, pill and disclosure are the design module's own. Phone: one column, no rail; from
+   744 px a timeline rail with a dot per update (accent while new). */
+@layer design.components {
+  /* The row while something is new: bold, the dot at the icon (components.css .ds-row__lead .nav-badge) */
+  .wn-row--new .ds-row__title { font-weight: var(--ds-row-title-weight-unread); }
+  .wn-page { display: grid; gap: var(--ds-space-8); }
+  .wn-entry { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .wn-entry__rail { display: none; }
+  .wn-entry__body { display: grid; gap: var(--ds-space-12); min-width: 0; padding-bottom: var(--ds-space-24); }
+  .wn-entry__over {
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-8); margin: 0;
+    font-size: var(--ds-type-14); line-height: var(--ds-leading-14); color: var(--ds-color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .wn-entry__title {
+    margin: 0; font-size: var(--ds-type-22); line-height: var(--ds-leading-22); font-weight: var(--ds-weight-bold);
+    letter-spacing: var(--ds-tracking-label); text-wrap: balance; color: var(--ds-color-text);
+  }
+  .wn-features { --ds-row-subtitle-lines: 6; }
+  .wn-features .ds-row__subtitle { color: var(--ds-color-text-muted); }
+  .wn-fixes {
+    display: grid; gap: var(--ds-space-8); margin: 0; padding: 0; list-style: none;
+    font-size: var(--ds-type-16); line-height: var(--ds-leading-16); color: var(--ds-color-text);
+  }
+  .wn-fixes li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--ds-space-8); align-items: start; }
+  .wn-fixes .ds-i { width: var(--ds-size-18); height: var(--ds-size-18); margin-top: var(--ds-space-2); color: var(--ds-color-text-subtle); }
+  .wn-page__end { margin: 0; font-size: var(--ds-type-14); line-height: var(--ds-leading-14); color: var(--ds-color-text-muted); }
+
+  @media (min-width: 744px) {
+    .wn-entry { grid-template-columns: var(--ds-size-20) minmax(0, 1fr); gap: var(--ds-space-12); }
+    .wn-entry__rail { position: relative; display: flex; justify-content: center; }
+    .wn-entry__rail::before {
+      content: ''; position: absolute; top: var(--ds-size-22); bottom: calc(-1 * var(--ds-size-14));
+      width: var(--ds-size-2); border-radius: var(--ds-radius-full); background: var(--ds-color-line);
+    }
+    .wn-entry:last-of-type .wn-entry__rail::before { bottom: 0; }
+    .wn-entry__dot {
+      position: relative; width: var(--ds-size-12); height: var(--ds-size-12); margin-top: var(--ds-space-4);
+      border-radius: var(--ds-radius-full); background: var(--ds-color-bg-page); box-shadow: inset 0 0 0 var(--ds-size-2) var(--ds-color-text-subtle);
+    }
+    .wn-entry__dot[data-fresh] { background: var(--ds-color-accent); box-shadow: 0 0 0 var(--ds-size-3) var(--ds-color-accent-soft); }
+    .wn-page__end { margin-left: var(--ds-space-32); }
+  }
+}

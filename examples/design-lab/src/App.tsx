@@ -11,6 +11,7 @@ import { BRAND_NAMES, BRAND_LOGOS, ROUTES, SCREEN_NAMES, routeTitle, routeIcon, 
 import { PaperHome, PaperList, PaperDetail, FinanceHome, FinanceList, FinanceDetail, OmniHome, OmniList, OmniDetail, AcmeHome, AcmeList, AcmeDetail, type HeroRef } from './screens/brands.js';
 import { FormScreen, SheetsScreen, StatesScreen } from './screens/situations.js';
 import { SettingsScreen } from './screens/settings.js';
+import { LabWhatsNewPage, LabWhatsNewRow } from './screens/whats-new-row.js';
 import { BenchList } from './screens/bench.js';
 import { LabVariants } from './screens/variants.js';
 
@@ -131,6 +132,7 @@ export function App() {
   const { home: Home, list: List, detail: Detail } = SCREENS[brand];
   // ?bench=1000: the list route shows that many rows (perf benchmark)
   const bench = Math.min(5000, Number(new URLSearchParams(location.search).get('bench')) || 0);
+  const wn = new URLSearchParams(location.search).get('wn');
   // The long list as one stable element: opening a sheet (state up here) re-renders the shell,
   // not the 1000 rows (perf: the sheet over the list paints in half the time)
   const benchList = useMemo(() => (bench ? <BenchList count={bench} open={open} /> : null), [bench, open]);
@@ -144,6 +146,8 @@ export function App() {
   else if (route === 'sheets') body = <SheetsScreen />;
   else if (route === 'states') body = <StatesScreen />;
   else if (route === 'settings') body = <SettingsScreen onSettings={() => go('settings')} />;
+  // ?wn=page: the whats-new module's history page in place of the route's content
+  if (wn === 'page') body = <LabWhatsNewPage name={BRAND_NAMES[brand]} />;
 
   // The page head's actions: desktop text buttons (one kind per level; a form saves in its own
   // action row at the form's end), phone round head buttons
@@ -201,7 +205,9 @@ export function App() {
         {content}
       </AppShell>
       <MoreSheet open={more} onClose={() => setMore(false)} title="Mehr" closeLabel="Schliessen" tiles={tiles}
-        top={(
+        top={(<>
+          {/* ?wn=new|seen: the whats-new module's row first, as an app puts it */}
+          {(wn === 'new' || wn === 'seen') && <LabWhatsNewRow mode={wn} name={BRAND_NAMES[brand]} />}
           <div className="lab-switch">
             <Segment label="Marke" value={brand} onChange={(b) => lab.set({ brand: b })} options={[{ value: 'paper', label: 'Paper' }, { value: 'finance', label: 'Finance' }, { value: 'omni', label: 'Omni' }, { value: 'acme', label: 'Acme' }]} />
             <Segment label="Modus" value={lab.theme} onChange={(theme) => lab.set({ theme })} options={[{ value: 'light', label: 'Hell' }, { value: 'dark', label: 'Dunkel' }, { value: 'system', label: 'System' }]} />
@@ -209,7 +215,7 @@ export function App() {
             <Segment label="Textgrösse" value={lab.large ? 'large' : 'normal'} onChange={(v) => lab.set({ large: v === 'large' })} options={[{ value: 'normal', label: 'Text normal' }, { value: 'large', label: 'Text +2' }]} />
             <LabVariants value={lab.v} onChange={lab.setVariant} />
           </div>
-        )}
+        </>)}
         extra={<><SectionHead title="Personen" /><Group><Row title="Sam Lee" lead={<Initials name="Sam Lee" />} value="3" /><Row title="Kim Muster" lead={<Initials name="Kim Muster" />} value="4" /><Row title="Alex Beispiel" lead={<Initials name="Alex Beispiel" />} value="4" /></Group>
           {/* Last in the More sheet: the app's versions (AppInfo, /version; here public/version.json) */}
           <AppInfo name={BRAND_NAMES[brand]} endpoint="version.json" base="./" session={LAB_SESSION} push

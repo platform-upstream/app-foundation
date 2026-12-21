@@ -3,7 +3,9 @@
    rows, chips, pill and disclosure are the design module's own. Phone: one column, no rail; from
    744 px a timeline rail with a dot per update (accent while new). */
 @layer design.components {
-  .wn-page { display: grid; gap: var(--ds-space-8); max-width: var(--ds-size-760); }
+  /* The row while something is new: bold, the dot at the icon (components.css .ds-row__lead .nav-badge) */
+  .wn-row--new .ds-row__title { font-weight: var(--ds-row-title-weight-unread); }
+  .wn-page { display: grid; gap: var(--ds-space-8); }
   .wn-entry { display: grid; grid-template-columns: minmax(0, 1fr); }
   .wn-entry__rail { display: none; }
   .wn-entry__body { display: grid; gap: var(--ds-space-12); min-width: 0; padding-bottom: var(--ds-space-24); }

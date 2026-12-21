@@ -14,6 +14,7 @@ import './foundation/scroll-edges.css';
 import './foundation/design-tokens.css';
 import './foundation/design.css';
 import './foundation/profile.css';
+import './foundation/whats-new.css';
 import './fonts.css';
 import './brand.css';
 import './app.css';

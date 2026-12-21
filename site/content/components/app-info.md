@@ -60,6 +60,9 @@ const push = usePush();
 - "Cache leeren" asks first, then empties Cache Storage, unregisters the service worker and reloads;
   the sign-in, settings and local data stay.
 - `text` takes other words (`APP_INFO_TEXT_EN`), `locale` the number and date format (de-CH).
+- In the More sheet or the profile menu a tap closes the sheet or menu first and opens "Über diese
+  App" on the top level (never a dialog inside the menu); ×, Escape, the scrim or a drag close it
+  and the focus goes back to the More tab or the profile button.
 
 ## When to use
 

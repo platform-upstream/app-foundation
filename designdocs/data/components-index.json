@@ -1667,7 +1667,7 @@
     {
       "name": "AppInfo",
       "group": "Shell",
-      "summary": "The quiet line \"<App> 1.58.0 · Fundament v1.44.1\" that opens the sheet \"Über diese App\". Put it last in the More sheet (`extra`) or the profile menu (`foot`). It keeps its height while the version loads (a skeleton in the line), so nothing under or above it moves.",
+      "summary": "The quiet line \"<App> 1.58.0 · Fundament v1.44.1\" that opens the sheet \"Über diese App\". Put it last in the More sheet (`extra`) or the profile menu (`foot`): there a tap closes the sheet or menu first and opens \"Über diese App\" on the top level; closing it returns the focus to the More tab or the profile button. It keeps its height while the version loads (a skeleton in the line), so nothing under or above it moves.",
       "keywords": [
         "Version",
         "Versionsnummer",

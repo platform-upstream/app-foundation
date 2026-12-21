@@ -4,6 +4,8 @@
 import { useState } from 'react';
 import { toast } from '../foundation/toast.js';
 import { SettingsGroup, SettingRow } from '../foundation/Design.js';
+import { AppInfo } from '../foundation/DesignAppInfo.js';
+import type { ShellBadge } from '../foundation/DesignShell.js';
 import { ProfileProvider, ProfileMenu, ProfileSettings, type Messages } from '../foundation/profile.js';
 
 const BASE = '/lab-api/me';
@@ -44,6 +46,14 @@ export function SettingsScreen({ onSettings }: { onSettings: () => void }) {
   const direct = q.get('profile') === 'direct';
   const here = `${location.pathname}${location.search}`;
   const account = [{ kind: 'action' as const, label: 'Abmelden', onSelect: () => toast('Abgemeldet') }];
+  // ?pbadge=dot|count|danger: a badge on the profile button (an app without a More tab shows what
+  // is new there)
+  const pbadge = q.get('pbadge');
+  const badge: ShellBadge | undefined = pbadge === 'dot' ? { count: 1, label: 'Neues seit dem letzten Besuch', dot: true }
+    : pbadge === 'count' ? { count: 3, label: '3 Neuigkeiten' }
+    : pbadge === 'danger' ? { count: 1, label: 'Anmeldung läuft ab', dot: true, tone: 'danger' } : undefined;
+  const brand = q.get('brand') ?? 'paper';
+  const name = brand.charAt(0).toUpperCase() + brand.slice(1);
   return (
     // ?lang=de: an app in one language pins it (no language choice); ?themes=off: no dark look
     <ProfileProvider base={BASE} messages={MESSAGES} themes={q.get('themes') !== 'off'} language={q.get('lang') === 'de' ? 'de' : undefined}>
@@ -53,7 +63,10 @@ export function SettingsScreen({ onSettings }: { onSettings: () => void }) {
             { kind: 'toggle', key: 'compact', label: 'Kompakte Listen' },
             { kind: 'toggle', key: 'sound', label: 'Töne bei neuen Einträgen', default: true },
           ]}
-          logoutHref={direct ? false : '#abgemeldet'} />
+          logoutHref={direct ? false : '#abgemeldet'} badge={badge}
+          // Last in the menu: the versions line; a tap closes the menu and opens "Über diese App"
+          foot={direct ? undefined : <AppInfo name={name} endpoint="version.json" base="./" session={{ name: 'Sam Lee', email: 'sam@example.org' }}
+            links={[{ label: 'Was ist neu', icon: 'gift', badge, onSelect: () => toast('Was ist neu') }]} />} />
       </div>
       <ProfileSettings directory="https://directory.example.org/me" account={account}
         sections={[{ title: 'Benachrichtigungen', items: [

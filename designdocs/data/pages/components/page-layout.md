@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/page-layout/
 
-Status: Stable · since v1.23.0 · last changed v1.28.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.47.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { PageLayout, SplitView, Stacks, Prose } from './foundation/Design.js';

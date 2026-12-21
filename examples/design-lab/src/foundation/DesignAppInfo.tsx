@@ -7,11 +7,11 @@
 // and "Kopieren" for a bug report. The logic is in app-info.ts.
 //
 //   <MoreSheet … extra={<>…<AppInfo name="Paper" session={{ name: profile?.name }} /></>} />
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type RefObject } from 'react';
 import { NavBadge } from './NavBadge.js';
 import { toast } from './toast.js';
 import { Banner, Button, Group, IconChip, KeyValue, Row, SectionHead, Sheet, Skeleton, TextAction, type IconLike, type KeyValueItem } from './Design.js';
-import { shellBadgeTone, type ShellBadge } from './DesignShell.js';
+import { shellBadgeTone, useSheetHost, type ShellBadge } from './DesignShell.js';
 import {
   buildDiffers, clearAppCaches, commitUrl, copyText, fetchVersion, formatBytes, formatDateTime, formatFact, newerBuildLive,
   plainText, plainVersion, readDeviceStorage, shortCommit, taggedVersion,
@@ -138,7 +138,8 @@ export interface AppInfoProps {
   text?: Partial<AppInfoText>;
   /** Dates and numbers (default de-CH). */
   locale?: string;
-  /** Opens the sheet at once (tests, the docs). */
+  /** Opens the sheet at once (tests, the docs); not inside a menu or sheet (there a tap on the
+   *  line closes the menu and opens the sheet on the top level). */
   defaultOpen?: boolean;
   className?: string;
 }
@@ -176,13 +177,22 @@ function useVersion(endpoint: string, given: VersionInfo | null | undefined): { 
 }
 
 /** The quiet line "<App> 1.58.0 · Fundament v1.44.1" that opens the sheet "Über diese App". Put it
- *  last in the More sheet (`extra`) or the profile menu (`foot`). It keeps its height while the
+ *  last in the More sheet (`extra`) or the profile menu (`foot`): there a tap closes the sheet or
+ *  menu first and opens "Über diese App" on the top level; closing it returns the focus to the
+ *  More tab or the profile button. It keeps its height while the
  *  version loads (a skeleton in the line), so nothing under or above it moves. */
 export function AppInfo(props: AppInfoProps) {
   const { name, endpoint = '/version', info: given, text: own, defaultOpen = false, className, ...rest } = props;
   const t = useMemo(() => ({ ...APP_INFO_TEXT_DE, ...own }), [own]);
   const { info, failed } = useVersion(endpoint, given);
   const [open, setOpen] = useState(defaultOpen);
+  // In a menu or sheet (ProfileMenu foot, MoreSheet extra) the menu closes first and the sheet
+  // opens on the top level, never inside it (useSheetHost)
+  const host = useSheetHost();
+  const show = () => {
+    if (!host) { setOpen(true); return; }
+    host.handOff((returnFocus) => <HandedAppInfo {...rest} name={name} endpoint={endpoint} info={given} text={own} returnFocus={returnFocus} />);
+  };
   const line = info ? [
     `${name} ${plainVersion(info.version) || shortCommit(info.commit)}`.trim(),
     info.foundation ? `${t.foundation} ${taggedVersion(info.foundation)}` : '',
@@ -190,12 +200,18 @@ export function AppInfo(props: AppInfoProps) {
   return (
     <>
       <button type="button" className={['ds-appinfo', className].filter(Boolean).join(' ')} aria-haspopup="dialog"
-        aria-label={`${t.title}: ${line}`} data-loading={!info && !failed ? '' : undefined} onClick={() => setOpen(true)}>
+        aria-label={`${t.title}: ${line}`} data-loading={!info && !failed ? '' : undefined} onClick={show}>
         {info || failed ? <span className="ds-appinfo__text">{line}</span> : <><span className="ds-appinfo__text ds-appinfo__name">{name}</span><Skeleton width="9rem" /></>}
       </button>
-      <AppInfoSheet {...rest} name={name} endpoint={endpoint} text={own} info={info} failed={failed} open={open} onClose={() => setOpen(false)} />
+      {!host && <AppInfoSheet {...rest} name={name} endpoint={endpoint} text={own} info={info} failed={failed} open={open} onClose={() => setOpen(false)} />}
     </>
   );
+}
+
+/** The sheet handed to the top level by a menu: opens on mount, stays mounted (closed) after. */
+function HandedAppInfo(props: Omit<AppInfoSheetProps, 'open' | 'onClose'>) {
+  const [open, setOpen] = useState(true);
+  return <AppInfoSheet {...props} open={open} onClose={() => setOpen(false)} />;
 }
 
 export interface AppInfoSheetProps extends Omit<AppInfoProps, 'defaultOpen'> {
@@ -205,11 +221,13 @@ export interface AppInfoSheetProps extends Omit<AppInfoProps, 'defaultOpen'> {
   onClose: () => void;
   /** The version could not be read (the sheet says so; facts of the device still show). */
   failed?: boolean;
+  /** Where the focus goes when the sheet closes (default: what had it when the sheet opened). */
+  returnFocus?: RefObject<HTMLElement | null>;
 }
 
 /** The sheet "Über diese App" on its own, for an app that opens it from a row of its own (a
  *  settings page). AppInfo renders it with its line. */
-export function AppInfoSheet({ open, onClose, name, endpoint = '/version', base = '/', info: given, failed: givenFailed, build, updateAvailable, session, push, links = [], text: own, locale = 'de-CH', className }: AppInfoSheetProps) {
+export function AppInfoSheet({ open, onClose, name, endpoint = '/version', base = '/', info: given, failed: givenFailed, build, updateAvailable, session, push, links = [], text: own, locale = 'de-CH', className, returnFocus }: AppInfoSheetProps) {
   const t = useMemo(() => ({ ...APP_INFO_TEXT_DE, ...own }), [own]);
   const loaded = useVersion(endpoint, given);
   const info = given ?? loaded.info;
@@ -276,7 +294,7 @@ export function AppInfoSheet({ open, onClose, name, endpoint = '/version', base 
 
   return (
     <>
-      <Sheet open={open} onClose={onClose} title={t.title} closeLabel={t.close} className={['ds-appinfo-sheet', className].filter(Boolean).join(' ')}
+      <Sheet open={open} onClose={onClose} title={t.title} closeLabel={t.close} returnFocus={returnFocus} className={['ds-appinfo-sheet', className].filter(Boolean).join(' ')}
         foot={<Button variant="secondary" icon="copy" block onClick={() => { void copy(); }}>{t.copy}</Button>}>
         <div className="ds-appinfo__body">
           {update && (
