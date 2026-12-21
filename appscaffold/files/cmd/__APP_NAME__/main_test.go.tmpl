@@ -28,6 +28,7 @@ func TestOnlyProbesAndPWAFilesArePublic(t *testing.T) {
 		"/index.html":               http.StatusUnauthorized,
 		"/sw.js":                    http.StatusUnauthorized,
 		"/api/notes":                http.StatusUnauthorized,
+		"/api/version":              http.StatusUnauthorized,
 		// ServeMux redirects to the cleaned path, which then needs a session.
 		"/pwa/../api/notes": http.StatusTemporaryRedirect,
 	} {
@@ -38,6 +39,20 @@ func TestOnlyProbesAndPWAFilesArePublic(t *testing.T) {
 		}
 		if rec.Header().Get("Content-Security-Policy") != csp || rec.Header().Get("X-Content-Type-Options") != "nosniff" {
 			t.Errorf("%s: security headers missing: %v", path, rec.Header())
+		}
+	}
+}
+
+// /version is public and names the build only; the app's facts need a session (/api/version).
+func TestFactsNeedASession(t *testing.T) {
+	handler := testHandler(t)
+	for path, facts := range map[string]bool{"/version": false, "/api/version": true} {
+		req := httptest.NewRequest(http.MethodGet, path, nil)
+		req.RemoteAddr = "127.0.0.1:40000"
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, req)
+		if rec.Code != http.StatusOK || strings.Contains(rec.Body.String(), `"facts"`) != facts || rec.Header().Get("Cache-Control") != "no-store" {
+			t.Errorf("%s: got %d %s", path, rec.Code, rec.Body)
 		}
 	}
 }

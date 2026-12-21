@@ -6,6 +6,7 @@
 package api
 
 import (
+	"context"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -15,6 +16,7 @@ import (
 
 	"github.com/platform-upstream/app-foundation/httpx"
 	"github.com/platform-upstream/app-foundation/identity"
+	"github.com/platform-upstream/app-foundation/server"
 
 	"__MODULE__/internal/store"
 )
@@ -36,8 +38,21 @@ func (a *API) Routes() http.Handler {
 	mux.HandleFunc("GET /api/notes", a.notes)
 	mux.HandleFunc("POST /api/notes", a.addNote)
 	mux.HandleFunc("DELETE /api/notes/{id}", a.deleteNote)
+	// The build and the app's facts for signed-in people (AppInfo's sheet). Never on the public
+	// /version; without a verified Access caller this handler answers 401.
+	mux.Handle("GET /api/version", server.AppVersion(a.facts))
 	mux.Handle("/api/", httpx.NotFound("Not found."))
 	return httpx.SameOrigin([]string{a.origin}, nil)(mux)
+}
+
+// facts are what "Über diese App" tells about this app's data: the database's schema; add the last
+// fetch or sizes here, no secret and no person's data.
+func (a *API) facts(ctx context.Context) []server.Fact {
+	schema, err := a.store.Schema(ctx)
+	if err != nil {
+		return nil
+	}
+	return []server.Fact{{Label: "Schema", Value: strconv.Itoa(schema), Kind: server.FactNumber}}
 }
 
 // person returns whose data the request reads and writes. Without one (a route mounted outside

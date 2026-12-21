@@ -45,8 +45,8 @@ The initial packages are:
   cache, durable outbox, and conflict behavior.
 - `server`: explicit HTTP server limits (20 s to read and to write; `Long` gives one route more,
   a large upload or a computed image), shallow liveness (`Health`), bounded readiness (`Ready`),
-  the release on `/version` (`Version`: `APP_VERSION`/`APP_COMMIT`, else the build information; build time, process start, platform, repository and the app's facts from `VersionFacts`, shown by the design module's `AppInfo`),
-  all three in one call (`Probes`),
+  the release on `/version` (`Version`: `APP_VERSION`/`APP_COMMIT`, else the build information; build time, process start, platform, repository; public, so the build only) and the same with the app's facts for signed-in people (`AppVersion`, on `GET /api/version`; 401 without a verified Access caller), both shown by the design module's `AppInfo`,
+  the three public ones in one call (`Probes`),
   and graceful context-driven shutdown with a bounded deadline.
 - `sqlite`: bounded pure-Go SQLite setup, explicit read-only operation, consistent snapshots, and
   ordered embedded transactional migrations.

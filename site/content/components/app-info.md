@@ -13,7 +13,7 @@ menu: "Paper 1.58.0 · Fundament v1.45.0", muted, a target high. A tap opens the
 App" with what a bug report needs: the app's and the foundation's versions, Go, the commit (linked
 to its page), when the build was made and since when it is live, the platform, whether a newer build
 is live ("Neu laden"), who is signed in and until when, whether push is on, the app's own facts from
-the server, the device's storage with "Cache leeren", the app's links (what's new) and "Kopieren",
+the signed-in route, the device's storage with "Cache leeren", the app's links (what's new) and "Kopieren",
 which puts all of it as plain text on the clipboard.
 
 <!-- example: app-info/more-sheet -->
@@ -22,18 +22,34 @@ which puts all of it as plain text on the clipboard.
 
 ## Setup
 
-The server side is app-foundation's `server.Version` (`/version`, registered by `server.Probes`); it
-reports version, commit, foundation, Go, build time (`vcs.time` or `APP_BUILT`), process start, the
-platform (`APP_PLATFORM`, else `PLATFORM_BRAND`) and the repository (`APP_REPO`, else a github.com
-module path). The app adds its own facts there:
+### What belongs on which route
+
+`/version` answers without a sign-in, to anyone on the internet. It carries the build and nothing
+else. What the app says about its own data is on a second route behind the sign-in.
+
+| Route | Who can read it | What it carries |
+|---|---|---|
+| `GET /version` (`server.Version`, registered by `server.Probes`) | anyone, no sign-in | version, commit, foundation, Go, build time, process start, platform, repository, `whatsNew` |
+| `GET /api/version` (`server.AppVersion`, mounted by the app) | signed-in people | the same, plus the app's facts: schema, database size, last fetch, counts |
+
+The build comes from `vcs.time` or `APP_BUILT`, `APP_PLATFORM` (else `PLATFORM_BRAND`) and
+`APP_REPO` (else a github.com module path). The app mounts the second route on its API, behind the
+access check every other API route has:
 
 ```go
-server.VersionFacts(sqlite.SchemaFact(db.DB, "Schema"))
-server.VersionFacts(func(ctx context.Context) []server.Fact {
-    return []server.Fact{{Label: "Letzter Abruf", Value: lastFetch.Format(time.RFC3339), Kind: server.FactTime}}
-})
-server.VersionWhatsNew("/whats-new.json") // or APP_WHATS_NEW; reported as "whatsNew"
+api.Handle("GET /api/version", server.AppVersion(
+    sqlite.SchemaFact(db.DB, "Schema"),
+    func(ctx context.Context) []server.Fact {
+        return []server.Fact{{Label: "Letzter Abruf", Value: lastFetch.Format(time.RFC3339), Kind: server.FactTime}}
+    },
+))
+server.VersionWhatsNew("/whats-new.json") // or APP_WHATS_NEW; reported as "whatsNew" on both
 ```
+
+`server.AppVersion` needs the verified caller that `access`'s middleware puts into the request; without one it
+answers 401 and reads no fact, so a route mounted in front of the sign-in by mistake publishes
+nothing. `server.VersionFacts` from v1.46 serves nothing any more. An app without the second route
+works: the sheet leaves the section "Daten" out.
 
 In the More sheet (or `ProfileMenu foot`), last:
 
@@ -52,6 +68,13 @@ const push = usePush();
 </>} />
 ```
 
+- The build is read from `/version` (`endpoint`), the facts from `/api/version` (`factsEndpoint`) when
+  the sheet opens. A missing or refused facts route hides the section "Daten"; facts in the answer of
+  `/version` are never shown. An app that has none passes `factsEndpoint={null}` and nothing is asked.
+- An app with a demo mode passes the header its other requests carry, and the sheet shows the demo's
+  facts, never those of the real data: `headers={demo ? { 'X-App-Dataset': 'demo' } : undefined}`.
+  With a parameter instead of a header: `factsEndpoint={demo ? '/api/version?demo=1' : '/api/version'}`.
+  On the server each data set has its own `server.AppVersion` with its own facts.
 - `/version` is read once per page and shared: the More sheet mounts its content on each opening and
   the line shows the last answer at once (refreshed at most once a minute).
 - A newer build is found the way the pwa module finds it: the app's shell (`base`, default `/`) is
@@ -80,7 +103,9 @@ const push = usePush();
 ## Rules
 
 - MUST `appinfo.last` Every app shows `AppInfo` at the end of its More sheet (`extra`) or profile menu (`ProfileMenu foot`); nothing comes after it.
-- MUST `appinfo.facts-public` Facts added with `server.VersionFacts` name no person, host, path, secret or setting: `/version` is public, in front of authentication.
+- NEVER `appinfo.version-public` No fact of the app on `/version`: it is public, in front of authentication, and carries the build only.
+- MUST `appinfo.facts-signed-in` The app's facts go on `GET /api/version` (`server.AppVersion`) behind the app's access check; they hold no secret and no person's data.
+- MUST `appinfo.demo` An app with a demo mode gives `AppInfo` the demo header or parameter of its other requests (`headers`, `factsEndpoint`).
 - SHOULD `appinfo.session` Pass `session` from the profile module (name, `sessionExpires`) and `push` from the push module where the app has them.
 - SHOULD `appinfo.whats-new` "Was ist neu" and other ways on go in `links` (with a dot while something is unread), never as a second line beside AppInfo.
 - NEVER `appinfo.own-version` No version text of the app's own (a footer, a settings row with the build): AppInfo is the one place.

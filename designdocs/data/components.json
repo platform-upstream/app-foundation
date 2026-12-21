@@ -9017,7 +9017,7 @@
       ],
       "status": "stable",
       "since": "v1.46.0",
-      "changed": "v1.47.0",
+      "changed": "v1.48.0",
       "import": "import { AppInfo } from './foundation/DesignAppInfo.js';",
       "source": "frontendregistry/sources/design/DesignAppInfo.tsx",
       "props": [
@@ -9033,7 +9033,21 @@
           "type": "string",
           "required": false,
           "default": "'/version'",
-          "description": "Where the server's version is read (default `/version`, app-foundation server.Version)."
+          "description": "Where the build is read (default the public `/version`, app-foundation server.Version)."
+        },
+        {
+          "name": "factsEndpoint",
+          "type": "string | null",
+          "required": false,
+          "default": "'/api/version'",
+          "description": "Where the app's facts are read, once the sheet opens (default `/api/version`, behind the sign-in: app-foundation server.AppVersion). A missing or refused route hides the section; facts in the answer of another `endpoint` are never shown. `null`: the app has none, ask nothing."
+        },
+        {
+          "name": "headers",
+          "type": "VersionHeaders",
+          "required": false,
+          "default": null,
+          "description": "The headers the app adds to its own requests, sent with both reads: the one that picks the demo data (`demo ? { 'X-App-Dataset': 'demo' } : undefined`), so demo mode shows no fact of the real data. An app that picks it by a parameter puts it into `factsEndpoint` (`/api/version?demo=1`)."
         },
         {
           "name": "base",
@@ -9047,7 +9061,7 @@
           "type": "VersionInfo | null",
           "required": false,
           "default": null,
-          "description": "The version given instead of fetched (docs, tests, a server-rendered page); `null` shows the loading state."
+          "description": "The version (with its facts) given instead of fetched (docs, tests, a server-rendered page); `null` shows the loading state."
         },
         {
           "name": "build",
@@ -9116,7 +9130,9 @@
       "native": null,
       "rules": [
         "appinfo.last",
-        "appinfo.facts-public",
+        "appinfo.version-public",
+        "appinfo.facts-signed-in",
+        "appinfo.demo",
         "appinfo.session",
         "appinfo.whats-new",
         "appinfo.own-version"
@@ -9147,7 +9163,7 @@
       ],
       "status": "stable",
       "since": "v1.47.0",
-      "changed": "v1.47.0",
+      "changed": "v1.48.0",
       "import": "import { AppInfoSheet } from './foundation/DesignAppInfo.js';",
       "source": "frontendregistry/sources/design/DesignAppInfo.tsx",
       "props": [
@@ -9198,14 +9214,28 @@
           "type": "VersionInfo | null",
           "required": false,
           "default": null,
-          "description": "The version given instead of fetched (docs, tests, a server-rendered page); `null` shows the loading state."
+          "description": "The version (with its facts) given instead of fetched (docs, tests, a server-rendered page); `null` shows the loading state."
         },
         {
           "name": "endpoint",
           "type": "string",
           "required": false,
           "default": "'/version'",
-          "description": "Where the server's version is read (default `/version`, app-foundation server.Version)."
+          "description": "Where the build is read (default the public `/version`, app-foundation server.Version)."
+        },
+        {
+          "name": "factsEndpoint",
+          "type": "string | null",
+          "required": false,
+          "default": "'/api/version'",
+          "description": "Where the app's facts are read, once the sheet opens (default `/api/version`, behind the sign-in: app-foundation server.AppVersion). A missing or refused route hides the section; facts in the answer of another `endpoint` are never shown. `null`: the app has none, ask nothing."
+        },
+        {
+          "name": "headers",
+          "type": "VersionHeaders",
+          "required": false,
+          "default": null,
+          "description": "The headers the app adds to its own requests, sent with both reads: the one that picks the demo data (`demo ? { 'X-App-Dataset': 'demo' } : undefined`), so demo mode shows no fact of the real data. An app that picks it by a parameter puts it into `factsEndpoint` (`/api/version?demo=1`)."
         },
         {
           "name": "base",
@@ -9267,7 +9297,9 @@
       "native": null,
       "rules": [
         "appinfo.last",
-        "appinfo.facts-public",
+        "appinfo.version-public",
+        "appinfo.facts-signed-in",
+        "appinfo.demo",
         "appinfo.session",
         "appinfo.whats-new",
         "appinfo.own-version"

@@ -1486,11 +1486,25 @@
       "url": "https://platform-upstream.github.io/app-foundation/components/app-info/#rule-appinfo.last"
     },
     {
-      "id": "appinfo.facts-public",
-      "level": "MUST",
-      "text": "Facts added with `server.VersionFacts` name no person, host, path, secret or setting: `/version` is public, in front of authentication.",
+      "id": "appinfo.version-public",
+      "level": "NEVER",
+      "text": "No fact of the app on `/version`: it is public, in front of authentication, and carries the build only.",
       "page": "components/app-info",
-      "url": "https://platform-upstream.github.io/app-foundation/components/app-info/#rule-appinfo.facts-public"
+      "url": "https://platform-upstream.github.io/app-foundation/components/app-info/#rule-appinfo.version-public"
+    },
+    {
+      "id": "appinfo.facts-signed-in",
+      "level": "MUST",
+      "text": "The app's facts go on `GET /api/version` (`server.AppVersion`) behind the app's access check; they hold no secret and no person's data.",
+      "page": "components/app-info",
+      "url": "https://platform-upstream.github.io/app-foundation/components/app-info/#rule-appinfo.facts-signed-in"
+    },
+    {
+      "id": "appinfo.demo",
+      "level": "MUST",
+      "text": "An app with a demo mode gives `AppInfo` the demo header or parameter of its other requests (`headers`, `factsEndpoint`).",
+      "page": "components/app-info",
+      "url": "https://platform-upstream.github.io/app-foundation/components/app-info/#rule-appinfo.demo"
     },
     {
       "id": "appinfo.session",

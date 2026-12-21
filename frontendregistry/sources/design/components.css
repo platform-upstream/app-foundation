@@ -284,6 +284,10 @@
      (the red above; a count by default) for errors and warnings */
   :is(.ds-tab, .ds-tile, .ds-headbtn, .pf-card, .ds-row__lead) .nav-badge[data-tone='accent'] { background: var(--ds-badge-accent-bg); color: var(--ds-badge-accent-ink); }
   :is(.ds-tab, .ds-tile, .ds-headbtn, .pf-card, .ds-row__lead) .nav-badge[data-tone='accent'][data-dot] { background: var(--ds-badge-dot); }
+  /* On the initials (an avatar without a photo, in the app colour) an accent mark would be lost:
+     it takes the avatar's two colours the other way round, the initials' ink as its field in a
+     ring of the avatar's own colour (4.5:1 by the brand's on-accent contract) */
+  .pf-card .pf-initials + .nav-badge[data-tone='accent'], .pf-card .pf-initials + .nav-badge[data-tone='accent'][data-dot] { background: var(--pf-on-accent, var(--ds-color-text-on-accent)); color: var(--pf-accent); box-shadow: 0 0 0 var(--ds-badge-ring) var(--pf-accent); }
   /* An inline badge (in a row or a heading), not at an icon */
   .ds-badge { display: inline-flex; align-items: center; justify-content: center; min-width: var(--ds-badge-size); height: var(--ds-badge-size); padding: var(--ds-space-0) var(--ds-size-5); font-size: var(--ds-type-12); line-height: var(--ds-leading-none); font-variant-numeric: tabular-nums; box-shadow: none; }
   .ds-badge--accent { background: var(--ds-color-accent); color: var(--ds-color-text-on-accent); }

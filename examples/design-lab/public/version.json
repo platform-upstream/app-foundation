@@ -6,10 +6,5 @@
   "built": "2026-12-19T16:42:00Z",
   "started": "2026-12-20T07:15:00Z",
   "platform": "Acme",
-  "repo": "https://github.com/acme/paper",
-  "facts": [
-    { "label": "Schema", "value": "42", "kind": "number" },
-    { "label": "Datenbank", "value": "48213504", "kind": "bytes" },
-    { "label": "Letzter Abruf", "value": "2026-12-20T13:05:00Z", "kind": "time" }
-  ]
+  "repo": "https://github.com/acme/paper"
 }

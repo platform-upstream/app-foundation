@@ -117,6 +117,8 @@ import { PageProvider, PageTopBar, PageHead, PageFooter, TabBar, Sidebar, Sideba
 - An app without a More tab shows what is new on the profile button: `ProfileMenu badge` takes the
   same `ShellBadge`, drawn as at a tab; there a count is accent too unless `tone: 'danger'` is set,
   and its `label` follows the button's name ("Menü: Sam Lee, Neues seit dem letzten Besuch").
+  On the initials (no photo; the avatar is the app colour) an accent badge is drawn the other way
+  round, in the initials' colour with a ring of the avatar's, so it keeps 3:1 against the avatar.
 - A sheet opened from inside the More sheet or the profile menu (`AppInfo` in `extra` or
   `ProfileMenu foot`) never opens inside it: the menu closes first and the sheet opens on the top
   level; closing it returns the focus to the More tab or the profile button. An app's own row

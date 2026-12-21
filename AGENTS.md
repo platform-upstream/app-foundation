@@ -9,7 +9,7 @@ Small Go primitives for the platforms' first-party apps; a toolkit, not a framew
 - `agentkit`: shared parts of an app's MCP tools (caller ceilings, references, runs, cut results, `AddTool`, the `/mcp` `Handler`).
 - `appicon`: app icons for app lists: fetched server-side from targets the caller resolves (SSRF-guarded dialer), checked, SVG sanitized, cached (memory + file, daily refresh), `Serve` with ETag (204 without an icon).
 - `httpx`: request IDs, bounded JSON decoding, `{"error":"..."}` envelope, API 404.
-- `server`: bounded `http.Server`, `Long` (one route past the 20 s limits), `Health` (/healthz), `Ready` (/readyz), `Version` (/version from `APP_VERSION`/`APP_COMMIT`, build time, start, platform, repo; app facts via `VersionFacts`, `sqlite.SchemaFact`), `Probes` (all three), graceful shutdown.
+- `server`: bounded `http.Server`, `Long` (one route past the 20 s limits), `Health` (/healthz), `Ready` (/readyz), `Version` (/version from `APP_VERSION`/`APP_COMMIT`, build time, start, platform, repo; public, so never app facts), `AppVersion` (the build plus the app's facts, e.g. `sqlite.SchemaFact`, for signed-in people at GET /api/version; 401 without an `access` caller), `Probes` (/healthz, /readyz, /version), graceful shutdown.
 - `sqlite`: bounded pure-Go SQLite (WAL, BEGIN IMMEDIATE), read-only, `OpenDB` (reader pool, `Generation`), snapshots on their own connection, forward-only migrations.
 - `web`: embedded SPA with cache rules, `PublicFiles` for /pwa/, security `Headers`.
 - `googleauth`: a person's Google grant (consent URL, code exchange, refresh token sealed in Omni's format, cached access tokens); storage stays in apps, never revoke.

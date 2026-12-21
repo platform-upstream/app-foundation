@@ -7,20 +7,20 @@ MCP server `go run github.com/platform-upstream/app-foundation/cmd/design-mcp@la
 
 ### Rules
 
-- MUST build UI from the module's components (`./foundation/Design.js`, shell `./foundation/DesignShell.js`); look up a component before writing markup of your own.
+- MUST build UI from the module's components (`./foundation/Design.js`, shell `./foundation/DesignShell.js`); look there first.
 - MUST read look values as tokens (`var(--ds-color-*)`, `--ds-space-*`, `--ds-type-*`, …); raw colours and font names only in `src/brand.css`.
-- MUST keep `node scripts/design-check.mjs` green; a real exception carries `design-allow: <reason>`.
+- MUST keep `node scripts/design-check.mjs` green; exceptions carry `design-allow: <reason>`.
 - MUST use only icon names of `design-icons.ts` (`icon="plus"`); an own glyph goes in with `registerIcons`.
-- MUST write UI text in the app's language (German): concrete, short, no filler, numbers de-CH (`81’446.20`, `CHF 84.60`, real minus).
+- MUST write UI text in the app's language (German): concrete, short, numbers de-CH (`81’446.20`, `CHF 84.60`, real minus).
 - MUST give every icon-only control a `label`; every field a visible `label`.
 - MUST keep one filled main action per region (`Button variant="primary"`); the rest secondary or quieter.
-- MUST end the More sheet or profile menu with `AppInfo` (`DesignAppInfo.js`).
+- MUST end the More sheet or profile menu with `AppInfo` (`DesignAppInfo.js`); `/version` is public: app facts only on the signed-in `/api/version`.
 - MUST design for a 390 px phone first (44 px targets, 20 px page margin, no sideways scroll), then check the desktop at 1440.
 - NEVER use `type="number"` or an own parser: amounts and numbers take `NumberField` (`value: number | null`, `decimals={2}` for money); dates take `DatePicker` (or `DateField` without a calendar), never `<Field type="date">`.
 - NEVER use raw `<input>`, `<select>`, `<textarea>` where `Field`, `Select`/`SelectField`, `TextArea`, `Search`, `Slider`, `Stepper` or a `Row check/toggle` fits; fields side by side go in `FieldRow`.
 - NEVER build your own sheet, dialog, toast, tabs or segment: `Sheet`, `ListSheet`, `toast()` + `Toasts`, `Tabs`, `Segment`, `ViewSwitch`.
 - NEVER add `position: fixed` layers, glass, gradients or dark sections in app code.
-- SHOULD show every wait: `busy` on the button, `Skeleton` at the final size, keep the old content until the new one is there.
+- SHOULD show every wait: `busy` on the button, `Skeleton` at the final size, old content stays until the new is there.
 - SHOULD keep the scroll position when items change; nothing above them may change height.
 
 ### Components (`./foundation/Design.js`; shell parts from `./foundation/DesignShell.js`; React Aria controls from `./foundation/DesignForm.js`)

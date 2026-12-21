@@ -201,6 +201,31 @@ test.describe('ProfileMenu badge', () => {
     await expect(badgeOf(page)).toHaveAttribute('data-tone', 'danger');
   });
 
+  test('without a photo the badge stands out from the initials in every brand, light and dark', async ({ page }) => {
+    for (const brand of ['paper', 'finance', 'omni', 'acme']) for (const theme of ['light', 'dark']) for (const kind of ['dot', 'count']) {
+      await page.goto(`./?brand=${brand}&route=settings&theme=${theme}&pbadge=${kind}&photo=none`);
+      await expect(page.locator('.lab-profile-preview .pf-card .pf-initials')).toHaveText('SL');
+      const c = await badgeOf(page).evaluate((el) => {
+        // Any CSS colour as sRGB, through a canvas
+        const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true })!;
+        const lum = (colour: string) => {
+          ctx.clearRect(0, 0, 1, 1);
+          ctx.fillStyle = colour;
+          ctx.fillRect(0, 0, 1, 1);
+          const [r, g, b] = [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => { const s = v / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; });
+          return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+        };
+        const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x! + 0.05) / (y! + 0.05); };
+        const own = getComputedStyle(el);
+        const avatar = getComputedStyle(el.parentElement!.querySelector('.pf-initials')!).backgroundColor;
+        return { avatar: ratio(own.backgroundColor, avatar), digits: ratio(own.backgroundColor, own.color), ring: own.boxShadow };
+      });
+      expect(c.avatar, `${brand} ${theme} ${kind}: badge against the avatar`).toBeGreaterThanOrEqual(3);
+      if (kind === 'count') expect(c.digits, `${brand} ${theme}: the count on its field`).toBeGreaterThanOrEqual(4.5);
+      expect(c.ring, `${brand} ${theme} ${kind}: ring`).not.toBe('none');
+    }
+  });
+
   test('the badge passes the phone audit on the head and in the open menu', async ({ page }, info) => {
     const errors = watchErrors(page);
     await page.goto('./?brand=paper&route=settings&theme=light&pbadge=dot');
