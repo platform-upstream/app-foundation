@@ -58,7 +58,7 @@ function rel(p) { return relative(repo, p).split(sep).join('/'); }
 // ---------------------------------------------------------------- sources
 installFoundation(repo, site, ['design', 'palette']);
 const props = extractProps(
-  [join(site, 'src/foundation/Design.tsx'), join(site, 'src/foundation/DesignShell.tsx'), join(site, 'src/foundation/DesignForm.tsx'), join(site, 'src/foundation/DesignAppInfo.tsx')],
+  [join(site, 'src/foundation/Design.tsx'), join(site, 'src/foundation/DesignShell.tsx'), join(site, 'src/foundation/DesignForm.tsx'), join(site, 'src/foundation/DesignAppInfo.tsx'), join(site, 'src/foundation/DesignCommand.tsx'), join(site, 'src/foundation/DesignFile.tsx')],
   (f) => `frontendregistry/sources/design/${f.split('/').pop()}`,
 );
 // Props every component shares: one plain description instead of an empty cell
@@ -118,7 +118,7 @@ for (const p of pages) {
   if (p.section === 'components') {
     if (!COMPONENT_GROUPS.includes(p.data.group)) problems.push(`${rel(p.file)}: group "${p.data.group}" is not one of ${COMPONENT_GROUPS.join(', ')}`);
     for (const c of p.data.components ?? []) {
-      if (!props[c]) problems.push(`${rel(p.file)}: component ${c} is not exported by Design.tsx/DesignShell.tsx/DesignForm.tsx/DesignAppInfo.tsx`);
+      if (!props[c]) problems.push(`${rel(p.file)}: component ${c} is not exported by Design.tsx/DesignShell.tsx/DesignForm.tsx/DesignAppInfo.tsx/DesignCommand.tsx/DesignFile.tsx`);
       if (documented.has(c)) problems.push(`${rel(p.file)}: ${c} is documented on ${documented.get(c)} too`);
       documented.set(c, p.slug);
     }
@@ -369,12 +369,16 @@ function importLine(names) {
   const shell = names.filter((n) => props[n]?.source.endsWith('DesignShell.tsx'));
   const form = names.filter((n) => props[n]?.source.endsWith('DesignForm.tsx'));
   const info = names.filter((n) => props[n]?.source.endsWith('DesignAppInfo.tsx'));
-  const main = names.filter((n) => !shell.includes(n) && !form.includes(n) && !info.includes(n));
+  const command = names.filter((n) => props[n]?.source.endsWith('DesignCommand.tsx'));
+  const file = names.filter((n) => props[n]?.source.endsWith('DesignFile.tsx'));
+  const main = names.filter((n) => ![shell, form, info, command, file].some((l) => l.includes(n)));
   const lines = [];
   if (main.length) lines.push(`import { ${main.join(', ')} } from './foundation/Design.js';`);
   if (shell.length) lines.push(`import { ${shell.join(', ')} } from './foundation/DesignShell.js';`);
   if (form.length) lines.push(`import { ${form.join(', ')} } from './foundation/DesignForm.js';`);
   if (info.length) lines.push(`import { ${info.join(', ')} } from './foundation/DesignAppInfo.js';`);
+  if (command.length) lines.push(`import { ${command.join(', ')} } from './foundation/DesignCommand.js';`);
+  if (file.length) lines.push(`import { ${file.join(', ')} } from './foundation/DesignFile.js';`);
   return lines.join('\n');
 }
 

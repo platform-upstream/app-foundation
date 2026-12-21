@@ -257,6 +257,7 @@
     --ds-size-440: 440px;
     --ds-size-480: 480px;
     --ds-size-520: 520px;
+    --ds-size-560: 560px;
     --ds-size-640: 640px;
     --ds-size-720: 720px;
     --ds-size-760: 760px;
@@ -948,6 +949,14 @@
     --ds-toast-width: var(--ds-size-440);
     --ds-toast-height: var(--ds-size-48);
     --ds-dialog-width: var(--ds-size-480);
+    /* Command palette from 744: one height, whatever the matches (about eight rows and two heads) */
+    --ds-command-width: var(--ds-size-640);
+    --ds-command-height: var(--ds-size-560);
+    --ds-command-row: var(--ds-size-44);
+    --ds-command-head: var(--ds-size-56);
+    --ds-command-foot: var(--ds-size-40);
+    --ds-kbd-size: var(--ds-size-22);
+    --ds-drophint-width: var(--ds-size-420);
     --ds-content-max: var(--ds-size-720);           /* tablet upright: the column, centred */
     /* Desktop (desktop-spec): content on the sidebar's edge A (sidebar + page pad), as wide as
        --brand-content-max (1360); a main column with a side column (--ds-aside-w) from the split
