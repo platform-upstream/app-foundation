@@ -152,7 +152,7 @@
     --brand-nav: side;                /* navigation beside the sidebar breakpoint: side (sidebar) | top (a bar over the content) */
     --brand-content-max: var(--ds-size-1440); /* the content block beside the sidebar, main and side column together (Omni 1376) */
     --brand-content-align: center;    /* the block in the room beside the sidebar: center (equal room left and right) | start (on the sidebar's edge) */
-    --brand-chip: large;              /* the icon chip of rows: large (40, as wide as a person's initials, at the top of a two-line row) | regular (28); data-ds-chip */
+    --brand-chip: regular;            /* the icon chip of rows: regular (28) | large (40, stands at the top of a two-line row); data-ds-chip */
 
     /* ================= 1. Base: the only literal values ================= */
     /* Length scale (px). The name is the value; nothing else in the module writes a length. Every
@@ -882,8 +882,6 @@
        the 44 column */
     --ds-datelead-width: var(--ds-row-lead);
     --ds-datelead-height: var(--ds-size-48);
-    --ds-pagepreview-height: var(--ds-size-200); /* PagePreview: the part of the sheet that shows */
-    --ds-pagepreview-width: var(--ds-size-240);
     --ds-pagelead-width: var(--ds-size-36);
     --ds-pagelead-height: var(--ds-size-48);
     --ds-pagelead-mark: var(--ds-color-accent); /* the first line of the page preview */
@@ -1034,8 +1032,8 @@
     --ds-ticks-height-tall: var(--ds-size-30);
     --ds-tick-width: var(--ds-size-3);
     --ds-tick-min: var(--ds-size-3);              /* a zero bar still shows as a stub */
-    --ds-hero-title-size: var(--ds-type-28);       /* a detail's title stands above its section heads (22) */
-    --ds-hero-title-leading: var(--ds-leading-28);
+    --ds-hero-title-size: var(--ds-type-22);       /* a detail's title: as before v1.48, it wraps rarely and leaves the screen to the content */
+    --ds-hero-title-leading: var(--ds-leading-22);
     --ds-spark-height: var(--ds-size-32);
     --ds-spark-stroke: var(--ds-stroke-medium);
     --ds-spark-dot: var(--ds-size-6);
@@ -1293,6 +1291,7 @@
     --ds-color-text-on-primary: light-dark(var(--brand-on-accent-2), var(--brand-on-accent-2-dark));
   }
   :root[data-ds-align='start'] { --ds-content-center: 0; }
+  :root[data-ds-chip='large'] { --ds-ichip-size: var(--ds-ichip-size-md); }
   /* Glass sheets (opt-in): the tint at 84 % over a blurred backdrop, with sheen and edge */
   :root[data-ds-sheet='glass'] {
     --ds-glass-alpha-sheet: var(--ds-alpha-84);

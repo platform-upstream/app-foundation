@@ -3,9 +3,9 @@
 import { Fragment, useMemo, useState, type ReactNode, type RefObject } from 'react';
 import { toast, type ToastOptions } from '../foundation/toast.js';
 import {
-  Group, Row, SectionHead, StatBand, KiPlace, IconChip, Amount, Button, TextAction, Initials, ChipRow, Chip, Tabs,
+  Group, Row, SectionHead, StatBand, KiPlace, IconChip, Amount, Button, TextAction, Initials, nameColor, ChipRow, Chip, Tabs,
   SuggestCard, MonthHead, DayHead, Status, Segment, Search, Hero, KeyValue, Progress, Field, ContextMenu, EmptyState,
-  type ChipColor, useStoredToggle, Icon, registerIcons, CalendarLead, PageLead, PagePreview, Figure, ViewSwitch, Table, SplitView, PageLayout, Stacks, useBreakpoint,
+  type ChipColor, useStoredToggle, Icon, registerIcons, CalendarLead, PageLead, Figure, ViewSwitch, Table, SplitView, PageLayout, Stacks, useBreakpoint,
 } from '../foundation/Design.js';
 import { Bars, LineChart, ShareBar, type ChartReading, type SeriesColor } from '../foundation/DesignChart.js';
 import { formatAmount } from '../foundation/design-core.js';
@@ -89,7 +89,7 @@ export function PaperHome({ open }: ListProps) {
   return (
     <PageLayout
       main={<>
-        <StatBand hero boxed items={[{ label: 'Im Eingang', value: 8, tone: 'neutral', icon: 'inbox', color: 1 }, { label: 'Diese Woche', value: 2, tone: 'neutral', icon: 'calendar', color: 5 }, { label: 'Überfällig', value: 1, tone: 'negative', icon: 'alert', color: 'accent' }]} />
+        <StatBand hero items={[{ label: 'Im Eingang', value: 8 }, { label: 'Diese Woche', value: 2, tone: 'warning' }, { label: 'Überfällig', value: 1, tone: 'negative' }]} />
         <KiPlace busy busyText="Paper liest 8 neue Dokumente …">8 Dokumente gelesen</KiPlace>
         <div className="ds-cols">
           <section>
@@ -216,7 +216,7 @@ export function PaperList({ open }: ListProps) {
         {/* The detail's own columns by its width: one beside a narrow list, the facts beside the
             text on a wide screen, the history as a third column on 27" */}
         <PageLayout variant="detail"
-          main={<><PagePreview src={doc.t.startsWith('Stromrechnung') ? './doc-invoice.svg' : undefined} label={`${doc.t} öffnen`} note={doc.pages === 1 ? '1 Seite' : `${doc.pages} Seiten`} onClick={() => toast('Dokument')} /><p className="lab-prose">{doc.summary}</p></>}
+          main={<p className="lab-prose">{doc.summary}</p>}
           aside={<section>
             <SectionHead title="Angaben" />
             <KeyValue items={[
@@ -248,7 +248,6 @@ export function PaperDetail({ titleRef, actions }: DetailProps) {
       <PageLayout variant="detail"
         main={<>
           <Hero titleRef={titleRef} over={<><IconChip icon="file" color={3} size="sm" /> Rechnung · Example Energie AG</>} title="Stromrechnung Dezember" value={<Amount value={142.3} unit="CHF" />} sub="fällig am 4. Januar" tags={<Status pill tone="accent">offen</Status>} actions={actions} />
-          <PagePreview src="./doc-invoice.svg" label="Stromrechnung Dezember öffnen, Seite 1 von 2" note="2 Seiten" onClick={() => toast('Dokument')} />
           <section>
             <SectionHead title="Zusammenfassung" />
             <Group><li className="lab-pad lab-prose">Abschlag für Dezember, Zähler 7. Der Betrag ist gleich wie im November; die Zahlung ist bis 4. Januar fällig und noch nicht im Konto gebucht. Paper hat die Rechnung dem Vertrag „Strom Wohnung“ zugeordnet.</li></Group>
@@ -473,7 +472,7 @@ export function FinanceList({ open }: ListProps) {
   );
   const month = <>
       <Tabs label="Sichten" value={tab} onChange={setTab} items={FINANCE_TABS.map((t) => ({ id: t.id, label: t.label, count: t.id === 'alle' ? BOOKINGS.length : undefined }))} />
-      <StatBand boxed items={[{ label: 'Einnahmen Nov.', icon: 'arrowDownLeft', color: 2, value: <Amount value={income} decimals={0} />, tone: 'neutral' }, { label: 'Ausgaben Nov.', icon: 'arrowUpRight', color: 3, value: <Amount value={spent} decimals={0} />, tone: 'neutral' }, { label: 'Gespart', icon: 'piggy', color: 1, tone: 'neutral', value: `${Math.round(((income + spent) / income) * 100)} %` }]} />
+      <StatBand items={[{ label: 'Einnahmen Nov.', value: <Amount value={income} decimals={0} />, tone: 'positive' }, { label: 'Ausgaben Nov.', value: <Amount value={spent} decimals={0} />, tone: 'neutral' }, { label: 'Gespart', value: `${Math.round(((income + spent) / income) * 100)} %` }]} />
       {months.map((m) => (
         <section key={m.name}>
           <MonthHead title={m.name} count={m.rows.length} side={<Amount value={sum(m.rows)} unit="€" tone={tone(sum(m.rows))} />} />
@@ -667,23 +666,6 @@ function OmniFilter({ value, onChange }: { value: string; onChange: (id: string)
   );
 }
 
-/** The day on a phone, first thing on the page: the date, the weather, what comes next, the week. */
-function TodayHead({ day, setDay }: { day: string; setDay: (id: string) => void }) {
-  const d = OMNI_WEEK.find((x) => x.id === day) ?? OMNI_WEEK[6];
-  const [weekday, date] = d.long.split(', ');
-  const next = d.entries.find((e) => e.time && e.title !== 'Jetzt' && (day !== OMNI_TODAY || e.time > '11:09')) ?? d.entries[0];
-  return (
-    <section className="ds-pane lab-today" aria-label={d.long}>
-      <div className="lab-today__head">
-        <p className="lab-today__date"><b>{weekday}</b><span>{date.replace('Nov.', 'November').replace('Dez.', 'Dezember')}</span></p>
-        <p className="lab-today__weather"><Icon name="cloudRain" /><b>7°</b><span className="ds-sr">Regen, 11° / 3°</span></p>
-      </div>
-      <p className="lab-today__next">{next ? <><b>{next.time ?? 'Ganztägig'}</b><span>{next.title}{next.where ? `, ${next.where}` : ''}</span></> : <span>Keine Termine, der ganze Tag ist frei.</span>}</p>
-      <WeekStrip value={day} onChange={setDay} />
-    </section>
-  );
-}
-
 export function OmniHome({ open }: ListProps) {
   const [area, setArea] = useState('alle');
   const [day, setDay] = useState(OMNI_TODAY);
@@ -701,7 +683,6 @@ export function OmniHome({ open }: ListProps) {
   // strip), the rest on the right (no focus yet, review, next week, agenda, mail). Made-up data.
   return (
     <>
-    {small && <TodayHead day={day} setDay={setDay} />}
     <PageLayout start
       aside={<>
         <section>
@@ -782,9 +763,9 @@ export function OmniHome({ open }: ListProps) {
           <section>
             <SectionHead title="Mail" count={5} action={<TextAction onClick={() => toast('Alle Mails')}>Alle</TextAction>} />
             <Group>
-              <Row title="Example Verein" subtitle="Einladung zur Versammlung" unread lead={<Initials name="Example Verein" />} meta="08:12" onClick={open} />
-              <Row title="Acme AG" subtitle="Ihre Bestellung ist unterwegs" lead={<Initials name="Acme AG" />} meta="gestern" onClick={open} />
-              <Row title="Beispiel Schule" subtitle="Elternbrief Dezember" unread lead={<Initials name="Beispiel Schule" />} meta="Mo" onClick={open} />
+              <Row title="Example Verein" subtitle="Einladung zur Versammlung" unread lead={<Initials name="Example Verein" color={nameColor('Example Verein')} />} meta="08:12" onClick={open} />
+              <Row title="Acme AG" subtitle="Ihre Bestellung ist unterwegs" lead={<Initials name="Acme AG" color={nameColor('Acme AG')} />} meta="gestern" onClick={open} />
+              <Row title="Beispiel Schule" subtitle="Elternbrief Dezember" unread lead={<Initials name="Beispiel Schule" color={nameColor('Beispiel Schule')} />} meta="Mo" onClick={open} />
             </Group>
           </section>
           <section>
@@ -817,7 +798,7 @@ export function OmniList({ open }: ListProps) {
       <SectionHead title="Posteingang" count={MAILS.length} action={<ContextMenu label="Aktionen für den Posteingang" groups={[[{ label: 'Alle gelesen', icon: 'check', onSelect: () => toast('Alle gelesen') }], [{ label: 'Leeren', icon: 'trash', tone: 'negative', onSelect: () => toast('Geleert') }]]} />} />
       <Group>
         {MAILS.map((m) => (
-          <Row key={m.from} title={m.from} subtitle={m.subject} unread={m.unread} lead={<Initials name={m.from} />} meta={m.when} selected={split && m.from === picked} onClick={() => (split ? setPicked(m.from) : open())}
+          <Row key={m.from} title={m.from} subtitle={m.subject} unread={m.unread} lead={<Initials name={m.from} color={nameColor(m.from)} />} meta={m.when} selected={split && m.from === picked} onClick={() => (split ? setPicked(m.from) : open())}
             swipe={{ start: [{ label: 'Gelesen', icon: 'mailOpen', tone: 'accent', onAction: () => toast('Gelesen') }], end: [{ label: 'Später', icon: 'clock', tone: 'warning', onAction: () => toast('Später') }, { label: 'Archiv', icon: 'archive', tone: 'neutral', onAction: () => toast('Archiviert', ARCHIVED) }] }} />
         ))}
       </Group>
@@ -830,7 +811,7 @@ export function OmniList({ open }: ListProps) {
       <>
         <Hero title={mail.subject}
           actions={<><Button variant="secondary" onClick={() => toast('Als Aufgabe')}>Als Aufgabe</Button><Button variant="primary" icon="reply" onClick={() => toast('Antworten')}>Antworten</Button></>} />
-        <div className="lab-sender"><Initials name={mail.from} /><p><b>{mail.from}</b><span className="lab-muted">an dich, {mail.when}</span></p></div>
+        <div className="lab-sender"><Initials name={mail.from} color={nameColor(mail.from)} /><p><b>{mail.from}</b><span className="lab-muted">an dich, {mail.when}</span></p></div>
         <div className="lab-prose lab-letter">
           <p>Guten Tag</p>
           <p>Wir laden Sie herzlich zur Versammlung am Donnerstag um 19 Uhr ein. Sie findet im Gemeindesaal statt, der Eingang ist auf der Hofseite.</p>

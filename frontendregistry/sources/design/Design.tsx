@@ -182,7 +182,7 @@ export interface IconChipProps {
   fill?: string;
   /** The icon or text colour on `fill` (a CSS colour); default: the text colour on accent. */
   on?: string;
-  /** sm 22, md 40, lg 56; default 28, and 40 in a row's lead (28 with `--brand-chip: regular`). */
+  /** sm 22, md 40, lg 56; default 28 (40 under the "large" chip setting). */
   size?: 'sm' | 'md' | 'lg';
   /** A circle instead of the rounded square. */
   round?: boolean;
@@ -379,8 +379,7 @@ export function initialsOf(name: string): string {
 export interface InitialsProps {
   /** The person's name; the first letters of its first and last word are shown. */
   name: string;
-  /** The tile's colour. Default: one of seven, picked by the name, so a person keeps theirs in every
-   *  list; `neutral` for grey. */
+  /** A soft colour; `nameColor(name)` gives a person the same one in every list. Default neutral. */
   color?: ChipColor;
   /** The fill as a CSS colour token instead of `color`; drawn a shade darker so the letters keep AA. */
   fill?: string;
@@ -396,10 +395,10 @@ export function nameColor(name: string): ChipColor {
   return ((h % 7) + 1) as ChipColor;
 }
 
-/** A person or an account in a list: round, 40, in a soft colour that follows from the name. */
+/** A person or an account in a list: round, 40, neutral or in a soft `color`. */
 export function Initials({ name, color, fill, on, className }: InitialsProps) {
   const style: Vars | undefined = fill ? { '--ds-initials-bg': fill, ...(on ? { '--ds-initials-fg': on } : {}) } : undefined;
-  return <span className={cx('ds-initials', fill && 'ds-initials--filled', className)} data-color={fill ? undefined : String(color ?? nameColor(name))} style={style} aria-hidden="true">{initialsOf(name)}</span>;
+  return <span className={cx('ds-initials', fill && 'ds-initials--filled', className)} data-color={fill ? undefined : color == null ? undefined : String(color)} style={style} aria-hidden="true">{initialsOf(name)}</span>;
 }
 
 export interface AvatarProps {
@@ -2332,10 +2331,8 @@ export interface StatItem {
   href?: string; onClick?: () => void;
   /** A muted line under the label ("seit 1. Januar", "von 12"). */
   context?: ReactNode;
-  /** An icon before the label (F139); with `color` a tile over the value. */
+  /** An icon before the label (F139). */
   icon?: IconLike;
-  /** The icon's tile in this colour, over the value. */
-  color?: ChipColor;
   /** A small chart at the figure's end beside the value (`Spark`, `Ticks`); decoration, the value
    *  says it in words. */
   aside?: ReactNode;
@@ -2406,8 +2403,6 @@ export interface StatBandProps {
   items: StatItem[];
   /** The values in the large display size (34), for a page's key figures. */
   hero?: boolean;
-  /** The band in a box of its own: a page's opening figures, with a tile over each (`icon`, `color`). */
-  boxed?: boolean;
   /** Value and label on one line (a compact band in a panel or a stage). */
   inline?: boolean;
   /** Every figure waits for the same data: placeholders at their final size. */
@@ -2423,22 +2418,20 @@ export interface StatBandProps {
  *  when the data come; a value wider than its column shrinks with the band's others (F148).
  *  `inline`: value and label on one line (a compact band in a panel or a stage). `loading`: every
  *  figure waits for the same data. */
-export function StatBand({ items, hero, boxed, inline, loading, className, link }: StatBandProps) {
+export function StatBand({ items, hero, inline, loading, className, link }: StatBandProps) {
   const band = useRef<HTMLDListElement>(null);
   useStatFit(band, inline);
-  const figures = (
+  return (
     <dl ref={band} className={cx('ds-stats', hero && 'ds-stats--hero', inline && 'ds-stats--inline', className)} aria-busy={loading || undefined}>
       {items.map((s, i) => {
         const wait = loading || s.loading;
-        const tile = s.icon != null && s.color != null;
-        const label = s.icon != null && !tile ? <>{renderIcon(s.icon, 'ds-stat__icon')}{s.label}</> : s.label;
+        const label = s.icon != null ? <>{renderIcon(s.icon, 'ds-stat__icon')}{s.label}</> : s.label;
         return (
           <div key={i} className={cx('ds-stat', (s.href != null || s.onClick != null) && 'ds-stat--link', s.wide && 'ds-stat--wide')} data-side={s.aside != null || s.action != null ? '' : undefined}>
             <dt className="ds-stat__label">
               {s.href != null ? (link ? link({ href: s.href, className: 'ds-stat__hit', children: label, onClick: s.onClick }) : <a href={s.href} className="ds-stat__hit" onClick={s.onClick}>{label}</a>)
                 : s.onClick != null ? <button type="button" className="ds-stat__hit" onClick={s.onClick}>{label}</button> : label}
             </dt>
-            {tile && <dd className="ds-stat__chip" aria-hidden="true"><IconChip icon={s.icon} color={s.color} /></dd>}
             <dd className="ds-stat__value" data-tone={wait ? undefined : s.tone}><span className="ds-stat__num">{wait ? <span className="ds-skel ds-skel--stat" aria-hidden="true" /> : s.value}</span></dd>
             {s.delta != null && !wait && <dd className={cx('ds-stat__delta', s.deltaTone && `ds-tone-${s.deltaTone}`)}>{s.delta}</dd>}
             {s.context != null && <dd className="ds-stat__context">{wait ? <span className="ds-skel ds-skel--text" aria-hidden="true" /> : s.context}</dd>}
@@ -2450,7 +2443,6 @@ export function StatBand({ items, hero, boxed, inline, loading, className, link 
       })}
     </dl>
   );
-  return boxed ? <div className="ds-statbox">{figures}</div> : figures;
 }
 
 export interface TicksProps {
@@ -3788,16 +3780,14 @@ export interface HeroProps {
  *  has no page head of its own). */
 export function Hero({ over, title, value, sub, tags, jumps, actions, titleRef, className }: HeroProps) {
   const Title = usePageHeading();
+  // State and date share a line; a `sub` with more than words (an amount, links) keeps its own
+  const oneLine = value != null || (typeof sub === 'string' && tags != null);
   return (
     <header className={cx('ds-hero', className)}>
       {over != null && <div className="ds-hero__over">{over}</div>}
       <Title ref={titleRef} className="ds-hero__title" tabIndex={-1}>{title}</Title>
-      {value != null ? (
-        <>
-          <div className="ds-hero__value">{value}</div>
-          {(sub != null || tags != null) && <div className="ds-hero__line">{tags}{sub != null && <span>{sub}</span>}</div>}
-        </>
-      ) : (
+      {value != null && <div className="ds-hero__value">{value}</div>}
+      {oneLine ? (sub != null || tags != null) && <div className="ds-hero__line">{tags}{sub != null && <span>{sub}</span>}</div> : (
         <>
           {sub != null && <div className="ds-hero__sub">{sub}</div>}
           {tags != null && <div className="ds-hero__tags">{tags}</div>}
@@ -3923,30 +3913,6 @@ export function PageLead({ src, label }: PageLeadProps) {
       {src ? <img src={src} alt="" /> : <><span /><span /><span /><span /><span /></>}
     </span>
   );
-}
-
-export interface PagePreviewProps {
-  /** The first page as a picture; without it drawn lines stand for the page. */
-  src?: string;
-  /** The document's name, for screen readers ("Stromrechnung Dezember, Seite 1 von 2"). */
-  label: string;
-  /** A short visible note in the corner ("2 Seiten"). */
-  note?: ReactNode;
-  /** Opens the document. */
-  onClick?: () => void;
-}
-
-/** The top of a document's first page, large enough to recognise it: for the page of one document.
- *  In a row use `PageLead`. */
-export function PagePreview({ src, label, note, onClick }: PagePreviewProps) {
-  const inside = (
-    <>
-      <span className="ds-pagepreview__sheet" aria-hidden="true">{src ? <img src={src} alt="" /> : Array.from({ length: 12 }, (_, i) => <span key={i} />)}</span>
-      {note != null && <span className="ds-pagepreview__note" aria-hidden="true">{note}</span>}
-    </>
-  );
-  return onClick ? <button type="button" className="ds-pagepreview" aria-label={label} onClick={onClick}>{inside}</button>
-    : <div className="ds-pagepreview" role="img" aria-label={label}>{inside}</div>;
 }
 
 export interface LogoLeadProps {

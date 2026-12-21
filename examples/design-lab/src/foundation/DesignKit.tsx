@@ -13,7 +13,7 @@ import { toast } from './toast.js';
 import { BOX_GAP, checkPalette, contrastRatio, lightnessGap, resolveColor, type ContrastCheck } from './design-core.js';
 import {
   Amount, Badge, Button, Chip, ChipRow, ContextMenu, DayHead, Disclosure, DisclosureGroup, EmptyState, Field, Group, Hero, Icon, IconChip, InfoTip,
-  Initials, KeyValue, KiPlace, ListSheet, MonthHead, PagePreview, Progress, Row, Search, SectionHead, Segment, SelectField, SkeletonGroup,
+  Initials, KeyValue, KiPlace, ListSheet, MonthHead, Progress, Row, Search, SectionHead, Segment, SelectField, SkeletonGroup,
   Slider, Spark, Stamp, StatBand, Status, SuggestCard, Tabs, TextAction, nameColor, useStoredToggle, type ChipColor,
   useChartPalette, SwitchButton, Stage, StageControls, Inspector, ChoiceCards, AddField, Stepper, MediaTile, Shelf, TileGrid,
   Lightbox, ActionTiles, Ticks, Trend, LogoTile, SettingRow, SettingsGroup, LookPicker, NumberField,
@@ -918,15 +918,6 @@ export function DesignKit({ logo, title = 'Kit', titleRef, theme, onThemeChange,
             <Progress value={3} max={8} thin label="Schritt 3 von 8" text="3 von 8" />
           </div>
 
-          <H>Kennzahlen in einer Box, mit Farbe</H>
-          <div data-kit="stat-box">
-            <StatBand boxed items={[
-              { label: 'Einnahmen', value: <Amount value={6200} decimals={0} />, icon: 'arrowDownLeft', color: 3 },
-              { label: 'Ausgaben', value: <Amount value={-2255} decimals={0} />, tone: 'neutral', icon: 'arrowUpRight', color: 2 },
-              { label: 'Gespart', value: '64 %', icon: 'piggyBank', color: 1 },
-            ]} />
-          </div>
-
           <StatsWithIcons />
           <StatsBesideCharts />
           <NarrowStats />
@@ -947,8 +938,6 @@ export function DesignKit({ logo, title = 'Kit', titleRef, theme, onThemeChange,
         </Chapter>
 
         <Chapter id="media" title="Bilder und Bühne">
-          <H>Blatt eines Dokuments</H>
-          <div data-kit="page-preview"><PagePreview label="Stromrechnung Dezember, Seite 1 von 2" note="2 Seiten" onClick={() => toast('Dokument')} /></div>
           <MediaSamples />
           <LogoSamples />
           <StageSamples />

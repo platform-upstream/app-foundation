@@ -81,7 +81,7 @@
      the head takes back the content's side padding, so title and boxes keep one edge either way */
   .ds-content > .ds-largetitle { width: auto; max-width: none; margin: var(--ds-space-0) calc(-1 * var(--ds-page-margin)); }
   .ds-content > .ds-largetitle + :not(.ds-search, .ds-chips-wrap, .ds-tabs-wrap) { margin-top: var(--ds-largetitle-gap); }
-  :is(.ds-group, .ds-kv, .ds-pane, .ds-table-wrap, .ds-ki, .ds-suggest, .ds-figure, .ds-cols, .ds-split, .ds-layout, .ds-stats, .ds-statbox, .ds-pagepreview, .ds-tabs-wrap, .ds-chips-wrap, .ds-search, .ds-segment, .ds-disclosure, .ds-disclosures) + :is(.ds-statbox, .ds-pagepreview, .ds-group, .ds-kv, .ds-pane, .ds-table-wrap, .ds-ki, .ds-figure, .ds-cols, .ds-split, .ds-layout, .ds-stats, .ds-segment, .ds-field, .ds-disclosure, .ds-disclosures) { margin-top: var(--ds-group-gap); }
+  :is(.ds-group, .ds-kv, .ds-pane, .ds-table-wrap, .ds-ki, .ds-suggest, .ds-figure, .ds-cols, .ds-split, .ds-layout, .ds-stats, .ds-tabs-wrap, .ds-chips-wrap, .ds-search, .ds-segment, .ds-disclosure, .ds-disclosures) + :is(.ds-group, .ds-kv, .ds-pane, .ds-table-wrap, .ds-ki, .ds-figure, .ds-cols, .ds-split, .ds-layout, .ds-stats, .ds-segment, .ds-field, .ds-disclosure, .ds-disclosures) { margin-top: var(--ds-group-gap); }
   .ds-stack { display: grid; gap: var(--ds-stack-gap); }
   /* A long summary, tab row or title never widens the page (grid items default to min-width: auto) */
   .ds-stack > * { min-width: 0; }
@@ -1161,14 +1161,14 @@
   .ds-confirm__text { color: var(--ds-color-text-muted); font-size: var(--ds-type-16); line-height: var(--ds-leading-16); text-wrap: pretty; }
 
   /* ================= Detail head (push pages) ================= */
-  .ds-hero { display: grid; justify-items: start; gap: var(--ds-space-8); padding: var(--ds-space-8) var(--ds-space-0) var(--ds-space-16); }
+  .ds-hero { display: grid; justify-items: start; gap: var(--ds-space-4); padding: var(--ds-space-4) var(--ds-space-0) var(--ds-space-8); }
   .ds-hero__over { display: flex; align-items: center; gap: var(--ds-space-8); color: var(--ds-color-text-muted); font-size: var(--ds-type-14); }
   .ds-hero__title { font-family: var(--ds-font-display); font-size: var(--ds-hero-title-size); line-height: var(--ds-hero-title-leading); font-weight: var(--ds-weight-bold); letter-spacing: var(--ds-tracking-head); text-wrap: balance; }
   .ds-hero__title:focus { outline: none; }
   .ds-hero__sub { color: var(--ds-color-text-muted); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); }
   .ds-hero__tags { display: flex; flex-wrap: wrap; gap: var(--ds-space-8); }
   /* The detail's figure: the largest thing in the head */
-  .ds-hero__value { font-family: var(--ds-font-numeric); font-size: var(--ds-type-34); line-height: var(--ds-leading-34); font-weight: var(--ds-weight-bold); letter-spacing: var(--ds-tracking-title); font-variant-numeric: tabular-nums; }
+  .ds-hero__value { font-family: var(--ds-font-numeric); font-size: var(--ds-type-28); line-height: var(--ds-leading-28); font-weight: var(--ds-weight-bold); letter-spacing: var(--ds-tracking-title); font-variant-numeric: tabular-nums; }
   /* State and date read as one line */
   .ds-hero__line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-4) var(--ds-space-8); color: var(--ds-color-text-muted); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); }
   /* Actions of a detail: on the right of the head, top-aligned with the title block */
@@ -1898,11 +1898,9 @@
 }
 
 @layer design.components {
-  /* The icon chip of a row is as wide as initials, a logo or a calendar leaf (40): all rows of a
-     page start their text at one edge without a hole before it. 28 with --brand-chip: regular and
-     in compact lists; a size of its own (sm, md, lg) wins. */
-  :root:not([data-ds-chip='regular'], [data-ds-density='compact']) .ds-row__lead > .ds-ichip:not(.ds-ichip--sm, .ds-ichip--md, .ds-ichip--lg) { --ds-ichip-size: var(--ds-ichip-size-md); }
-  :root:not([data-ds-chip='regular'], [data-ds-density='compact']) .ds-row:has(> .ds-row__lead > .ds-ichip:not(.ds-ichip--sm)) { --ds-lead-block: calc(var(--ds-lead-air) + var(--ds-hover-inset-block)); --ds-lead-align: start; }
+  /* A row-high icon chip stands at the top with the row's air, by its size, not by a class: the large
+     preset (data-ds-chip="large") makes every row chip 40 */
+  :root[data-ds-chip='large'] .ds-row:has(> .ds-row__lead > .ds-ichip:not(.ds-ichip--sm)) { --ds-lead-block: calc(var(--ds-lead-air) + var(--ds-hover-inset-block)); --ds-lead-align: start; }
 }
 
 @layer design.components {
@@ -2535,7 +2533,7 @@
 }
 
 @layer design.components {
-  /* ================= v1.48: colour in tiles, figures in a box, a page to look at ================= */
+  /* ================= v1.48: soft tiles, the area of a chart ================= */
   /* A soft tile: the data colour thin over the box, the sign in its text tone. People get theirs from
      their name, so a face keeps its colour in every list. */
   :is(.ds-initials, .ds-ichip--soft)[data-color='1'] { --ds-tile: var(--ds-color-data-1); --ds-tile-ink: var(--ds-color-data-1-text); }
@@ -2551,27 +2549,6 @@
     background: color-mix(in oklab, var(--ds-tile) var(--ds-tint-ground), var(--ds-color-bg-surface));
     color: color-mix(in oklab, var(--ds-tile-ink), var(--ds-color-text) var(--ds-alpha-24));
   }
-
-  /* StatBand boxed: the figures of a page in one box, a tile over each */
-  .ds-statbox { padding: var(--ds-space-16); border-radius: var(--ds-group-radius); background: var(--ds-group-bg); box-shadow: var(--ds-group-ring); }
-  .ds-statbox > .ds-stats { margin: var(--ds-space-0); padding: var(--ds-space-0); box-shadow: none; }
-  .ds-stat__chip { order: -2; margin: var(--ds-space-0) var(--ds-space-0) var(--ds-space-8); }
-  .ds-stat[data-side] > .ds-stat__chip { grid-column: 1 / -1; }
-
-  /* PagePreview: the top of a document's first page on a quiet mat; a tap opens it */
-  .ds-pagepreview { position: relative; display: grid; justify-items: center; align-items: start; width: 100%; height: var(--ds-pagepreview-height); overflow: hidden; padding: var(--ds-space-24) var(--ds-space-16) var(--ds-space-0); border: 0; border-radius: var(--ds-group-radius); background: var(--ds-color-bg-fill); color: inherit; font: inherit; }
-  button.ds-pagepreview { cursor: pointer; }
-  button.ds-pagepreview:active { background: var(--ds-color-bg-pressed); }
-  .ds-pagepreview:focus-visible { outline: var(--ds-border-2) solid var(--ds-color-focus); outline-offset: var(--ds-border-2); }
-  .ds-pagepreview__sheet { display: grid; align-content: start; gap: var(--ds-space-8); width: min(100%, var(--ds-pagepreview-width)); aspect-ratio: 210 / 297; overflow: hidden; border-radius: var(--ds-radius-tag) var(--ds-radius-tag) var(--ds-space-0) var(--ds-space-0); background: var(--ds-pagelead-bg); box-shadow: var(--ds-group-ring); }
-  /* On a phone the sheet stands left: the note has the mat beside it, never the amounts */
-  @media (width < 744px) { .ds-pagepreview { justify-items: start; } }
-  .ds-pagepreview__sheet > img { display: block; width: 100%; height: auto; }
-  .ds-pagepreview__sheet:not(:has(> img)) { padding: var(--ds-space-24) var(--ds-space-20); }
-  .ds-pagepreview__sheet > span { display: block; height: var(--ds-size-4); border-radius: var(--ds-radius-full); background: var(--ds-color-line-mark); }
-  .ds-pagepreview__sheet > span:first-child { width: 40%; height: var(--ds-size-8); margin-bottom: var(--ds-space-8); background: var(--ds-pagelead-mark); }
-  .ds-pagepreview__sheet > span:nth-child(3n) { width: 70%; }
-  .ds-pagepreview__note { position: absolute; inset-block-end: var(--ds-space-8); inset-inline-end: var(--ds-space-8); padding: var(--ds-space-4) var(--ds-space-8); border-radius: var(--ds-radius-control); background: var(--ds-color-bg-surface); box-shadow: var(--ds-group-ring); color: var(--ds-color-text); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); font-weight: var(--ds-weight-medium); }
 
   /* The area under a course fades out to its ground, so the line carries the picture */
   .ds-chart__area[data-fade] { fill: none; }
