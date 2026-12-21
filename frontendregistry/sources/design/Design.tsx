@@ -3761,10 +3761,10 @@ export interface HeroProps {
   title: ReactNode;
   /** The line under the title (often a hero Amount, or a date). */
   sub?: ReactNode;
-  /** The detail's figure, 34 high under the title (an `Amount size` is not needed: the invoice's sum,
+  /** The detail's figure, 28 high under the title (an `Amount size` is not needed: the invoice's sum,
    *  the balance). With it, `sub` and `tags` stand on one line under the figure. */
   value?: ReactNode;
-  /** A row of marks under it (Status, Stamp, chips). */
+  /** Marks (Status, Stamp, chips): on one line with a `sub` of plain words, else a row under it. */
   tags?: ReactNode;
   /** Links to the detail's parts or related pages, under the tags. */
   jumps?: ReactNode;

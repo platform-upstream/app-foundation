@@ -121,6 +121,7 @@ and font names):
 | `--brand-head`, `--brand-nav`, `--brand-content-max` | `outside`, `side`, 1360 px | desktop presets (below) |
 | `--brand-font`, `--brand-font-display`, `--brand-font-numeric`, `--brand-font-adjust` | system stack | text, titles and hero figures, amounts (always tabular), `font-size-adjust` |
 | `--brand-tracking` | `-0.011em` | letter spacing of body text, fields and buttons (`--ds-text-tracking`): tight for SF and Inter; a face drawn with its own spacing sets `0` (Omni with Manrope, else words run together at 100 % zoom) |
+| `--ds-text-word-space` | `0em` | extra room between words for a face with a narrow space (Manrope `0.06em`) |
 | `--brand-logo-radius` | `min(22%, 10px)` | |
 | `--brand-tabbar-style` | `docked` | `docked` (default) or `capsule` (tab bar below) |
 | `--brand-data-1` … `-8`, `--brand-data-N-text` | the module's series hues | a chart series a brand moves because it sits too close to its own colour (Finance's blue against series 1); `-text` is the slot as text on page and box (≥ 4.5:1), dark text is derived |

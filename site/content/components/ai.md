@@ -9,7 +9,7 @@ related: [components/banner, components/list, components/skeleton, components/bu
 ---
 
 AI work is visible in two places. `KiPlace` is a card or a pill that shows a light edge while the
-AI works (`busy`) and the result or the way in when it is done. `SuggestCard` is a tinted tile with
+AI works (`busy`) and the result or the way in when it is done. `SuggestCard` is a neutral box with
 one suggestion (a category, a folder): from what, to what, why, and the actions to take or change it.
 
 <!-- example: ai/ki-place -->
@@ -38,7 +38,7 @@ one suggestion (a category, a folder): from what, to what, why, and the actions 
 - MUST `ai.person-decides` A suggestion changes nothing until the person takes it; `SuggestCard` always carries the action that takes it and one that changes it.
 - MUST `ai.unsure` A suggestion the AI is not sure of carries `unsure`.
 - SHOULD `ai.source` `source` says what the suggestion rests on ("2 Buchungen von Acme Reisen"), so the person can judge it.
-- SHOULD `ai.actions` In `actions` the main action is `variant="primary"`, the second `variant="text"` (a tinted button would vanish on the tile), both `size="small"`.
+- SHOULD `ai.actions` In `actions` the main action is `variant="primary"`, the second `variant="text"` (one filled button per card), both `size="small"`.
 - NEVER `ai.third-ground` No `SuggestCard` as a page ground or a column of its own: it is an accent inside a box or under a row.
 - NEVER `ai.sparkle-words` No "magisch", "smart" or "intelligent" in the words; say what the AI did.
 
