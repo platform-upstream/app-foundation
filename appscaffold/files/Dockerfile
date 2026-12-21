@@ -41,7 +41,7 @@ RUN --mount=type=cache,id=gomod-${CACHE_SCOPE},target=/go/pkg/mod \
 # Phone audit (e2e/phone.spec.ts, registry module phone-audit): the built UI in Chromium at phone
 # sizes; a finding fails the build. The image's version is @playwright/test's in web/package.json
 # (its browser is in the image); the runtime stage copies the marker, so the stage always runs.
-FROM mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe AS phone
+FROM mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199 AS phone
 WORKDIR /src/web
 COPY web/package.json web/pnpm-lock.yaml ./
 RUN npm install -g "$(node -p 'require("./package.json").packageManager')"

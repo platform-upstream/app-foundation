@@ -4,7 +4,7 @@
 # The browser tests (TestPhoneAudit, TestModulesInBrowser, TestDesignAudit skip without a browser):
 # the registry's phone audit, UI modules and the design module's audit rules in Playwright's
 # Chromium. Same Playwright as the scaffold's phone stage.
-FROM mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe AS browser
+FROM mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199 AS browser
 WORKDIR /pw
 # The npm package must match the image's browser: its version is @playwright/test's in the
 # template, which Renovate moves together with the image tags (a fixed version here broke #17).
