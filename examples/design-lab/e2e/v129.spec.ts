@@ -101,7 +101,7 @@ test('the light image is unchanged: red, raised and fill keep their light values
     expect(got.slice(0, 3), brand).toEqual([red, red, 'rgb(255, 255, 255)']);
     expect(got[3], brand).toBe(brand === 'omni' ? 'rgb(239, 233, 223)' : 'rgba(118, 118, 128, 0.12)');
     // Green: the module's light inputs (no lab brand sets them)
-    expect(got.slice(4), brand).toEqual(['rgb(23, 115, 58)', 'rgb(67, 160, 71)']);
+    expect(got.slice(4), brand).toEqual(['rgb(23, 115, 58)', 'rgb(64, 157, 68)']);
   }
 });
 

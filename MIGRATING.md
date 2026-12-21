@@ -1,3 +1,59 @@
+# Migrating to v1.48.0
+
+## Rows, forms, gestures and page changes
+
+Nothing breaks; run `go tool frontend-registry sync` after the pin bump. Old props and classes stay.
+
+Seen at once, without a change in the app (refresh your picture tests):
+
+- `Row`: a figure beside title and subtitle sits on the title's line, with or without a `meta`; it
+  was in the middle without one. `--ds-row-figure-align: center` brings the middle back. No width is
+  reserved for a figure any more (`--ds-row-value-min`, was 7ch): titles get more room.
+  A subtitle's last part steps aside when it would end as "·…".
+- `Hero`: the title is 28 (was 22); `--ds-hero-title-size` and `--ds-hero-title-leading` change it.
+- `Sheet` from 744 px on is as high as its content (it always took 80 % of the window). `tall` keeps
+  one height, for a sheet whose content changes while it is open. The sheet's title starts at 16,
+  on the edge of its fields.
+- `PageLayout`: on a tablet the sections of `aside` stand two and two under the main column if every
+  child of `aside` is a `<section>`; `extra` stands beside the facts. As a third column it gets 320.
+- Text size large: titles and subtitles of rows wrap instead of being cut.
+- More contrast draws boxes with a clear line; Windows contrast themes keep the shape of controls.
+
+Behaviour that was wrong:
+
+- `Form`: errors in `errors` (from the server) no longer block the next submit; they show until the
+  field changes, and again when the server answers with a new object. An error whose name has no
+  field reaches `onInvalid` (and warns in dev). `NumberField`, `SelectField`, `Slider` and
+  `ChoiceCards` take `name` and show their error.
+- `Row link`: a router's link gets `id`, `onClick`, `aria-current`, `target` and `rel` too. An app
+  that set them itself can stop.
+- Swipe actions: a swipe the system breaks off (a call, the notification centre) runs nothing; a
+  short flick opens the actions, a flick back closes them.
+- Sheet: pushed back up at the end of a drag it stays; the scrim fades with the drag; closed while
+  it still opens it leaves from where it is. `ds-sheet-out` of your own? Start it at
+  `var(--sheet-from, none)`.
+- A finger beside an open `ContextMenu` or `InfoTip` only closes it (the row below opened too).
+
+New, each worth a look in every app:
+
+- `confirmSheet` instead of `window.confirm`: one line per place, the host is in `<Toasts />`.
+
+  ```tsx
+  if (!(await confirmSheet({ title: '„Strom“ löschen?', text: 'Der Beleg ist danach weg.', confirm: 'Löschen', danger: true }))) return;
+  ```
+
+- `usePageFocus(path, title)` once beside `<AppShell>`: after a page change the focus goes to the
+  heading, after Back to the row it came from; `title` becomes the document's title. `<SkipLink />`
+  before `<AppShell>` (the main needs `id="main-content"` and `tabIndex={-1}`).
+- `toast(text, { group: { key, text: (n) => … }, undo })`: several of a kind become one message
+  ("3 archiviert") with one undo. A finger swipes toasts away.
+- `Hero value` (the page's figure, 34), `Row done` (`true` or `'strike'`), `Table foot`,
+  `Icon size` (sm, md, lg, xl), `ListSheet` typed by its options.
+- `design-check` warns about raw controls, `confirm()` and `<Field type="date">`, without failing.
+  Freeze what is there and fail on anything new: `node scripts/design-check.mjs --write-baseline
+  --baseline design-baseline.json`, then `"designCheck": { "baseline": "design-baseline.json" }` in `package.json`.
+- Build target: set `cssTarget` to `['safari17.5', 'chrome123', 'firefox128']`.
+
 # Migrating to v1.47.1
 
 ## The sheet audit ignores React Aria's hidden date input

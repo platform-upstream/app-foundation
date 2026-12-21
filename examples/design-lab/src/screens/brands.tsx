@@ -425,7 +425,7 @@ export function FinanceList({ open }: ListProps) {
               { id: 'title', head: 'Buchung', cell: (r) => r.title, wrap: true },
               { id: 'cat', head: 'Kategorie', width: 'medium', drop: 2, cell: (r) => r.cat },
               { id: 'account', head: 'Konto', width: 'short', drop: 1, cell: (r) => r.account },
-              { id: 'value', head: 'Betrag', num: true, width: 'amount', cell: (r) => <Amount value={r.value} tone={tone(r.value)} /> },
+              { id: 'value', head: 'Betrag', num: true, width: 'amount', cell: (r) => <Amount value={r.value} unit="€" tone={tone(r.value)} /> },
             ]} />
           ) : groupBy(m.rows, (b) => dayName(b.date)).map((d) => (
             <Fragment key={d.name}>

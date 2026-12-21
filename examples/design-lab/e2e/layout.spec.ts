@@ -1071,7 +1071,7 @@ test.describe('figures, tables and heads', () => {
         hero: document.querySelector('.ds-hero')!.getBoundingClientRect().top,
         aside: document.querySelector('.ds-layout__aside')!.getBoundingClientRect(),
         main: document.querySelector('.ds-layout__main')!.getBoundingClientRect(),
-        amount: getComputedStyle(document.querySelector('.ds-hero__sub .ds-amount')!).color, ink,
+        amount: getComputedStyle(document.querySelector('.ds-hero__value .ds-amount')!).color, ink,
       };
     });
     expect(Math.abs(r.title - r.group), 'section title on the box edge').toBeLessThanOrEqual(1);

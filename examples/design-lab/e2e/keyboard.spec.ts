@@ -153,13 +153,13 @@ test('the last field of a long sheet form comes above the keyboard', async ({ pa
   await open(page, 'brand=acme&route=sheets&theme=light');
   await openFormSheet(page);
   await page.evaluate(() => {
-    document.querySelector('dialog[open] .ds-sheet__body')!.insertAdjacentHTML('beforeend', '<div style="height:900px"></div><label>Ganz unten <input type="text" data-testid="sheet-last"></label>');
+    document.querySelector('dialog[open] > .ds-sheet__body')!.insertAdjacentHTML('beforeend', '<div style="height:900px"></div><label>Ganz unten <input type="text" data-testid="sheet-last"></label>');
   });
   const last = page.getByTestId('sheet-last');
   await last.focus();
   await keyboard(page, KEYBOARD);
   await expectInView(last, 'last field of the sheet');
-  const body = await page.locator('dialog[open] .ds-sheet__body').boundingBox();
+  const body = await page.locator('dialog[open] > .ds-sheet__body').boundingBox();
   expect(body!.y + body!.height, 'the body ends above the keyboard').toBeLessThanOrEqual(PHONE.height - KEYBOARD + 0.5);
 });
 
