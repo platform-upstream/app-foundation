@@ -52,6 +52,19 @@ New, each worth a look in every app:
 - `design-check` warns about raw controls, `confirm()` and `<Field type="date">`, without failing.
   Freeze what is there and fail on anything new: `node scripts/design-check.mjs --write-baseline
   --baseline design-baseline.json`, then `"designCheck": { "baseline": "design-baseline.json" }` in `package.json`.
+- Charts to read values from, in `DesignChart.tsx`: `LineChart` (finger, mouse and arrow keys read a
+  value; `null` is a gap; `compare`, `step`, `area`, `masked`), `Bars`, `ShareBar`, `Legend`,
+  `ProgressRing`. Keep the reading (`onRead`) in a small component around the figure and the chart,
+  not in the page: it changes with every move of the finger. `Spark` takes `null` and `color`.
+- The command palette, in `DesignCommand.tsx`: `useCommandSheet()` gives ⌘K / Ctrl+K and the props for
+  `<CommandSheet groups={…} search={(q, signal) => …} />`. An app's own ranking stays with
+  `ranked: false` on the group.
+- Files, in `DesignFile.tsx`: `FileButton`, `useFileDrop` with `<DropHint />`. Wrong files are named in
+  an error toast.
+- `design` requires `palette` now: an app that had only `design` gets `palette.ts` and `shortcuts.ts`.
+- `profile`: the person row of the settings shows role and address on a line each.
+- `/_kit` is ordered by what a block is for, with links to its chapters. Tests that look for
+  "Neu in v1.…" there need another anchor.
 - Build target: set `cssTarget` to `['safari17.5', 'chrome123', 'firefox128']`.
 
 # Migrating to v1.47.1

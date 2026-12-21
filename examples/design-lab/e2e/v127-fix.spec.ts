@@ -11,7 +11,6 @@ async function open(page: Page, query: string) {
 }
 const width = (page: Page) => page.viewportSize()?.width ?? 0;
 const kit = (page: Page) => open(page, 'brand=paper&route=kit&theme=light');
-const section = (page: Page, v: string) => page.locator(`[aria-label="Neu in v${v}"]`);
 
 test('large title: no fonts.ready and no layout read of the head in the navigation task (F157)', async ({ page }) => {
   await page.addInitScript(() => {
@@ -57,7 +56,7 @@ test('large title: no fonts.ready and no layout read of the head in the navigati
 
 test('stat band: the columns follow the band, not the window (F158)', async ({ page }) => {
   await kit(page);
-  const box = section(page, '1.26').locator('.ds-kit-narrow');
+  const box = page.locator('.ds-kit-narrow');
   await box.scrollIntoViewIfNeeded();
   // A sheet on a desktop: about 450 wide; four figures two a row (was three and one)
   await box.evaluate((e) => { e.style.maxInlineSize = '450px'; });
@@ -77,7 +76,7 @@ test('stat band: the columns follow the band, not the window (F158)', async ({ p
 
 test('stat band: the loading value keeps the box of the value (F163)', async ({ page }) => {
   await kit(page);
-  const band = section(page, '1.26').locator('.ds-kit-narrow .ds-stats');
+  const band = page.locator('.ds-kit-narrow .ds-stats');
   await band.scrollIntoViewIfNeeded();
   await expect(band).toHaveAttribute('aria-busy', 'true');
   // The value's element stays while the data come (a layout shift is counted on it otherwise)
@@ -87,7 +86,7 @@ test('stat band: the loading value keeps the box of the value (F163)', async ({ 
   const rects = () => nums.evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); const b = e.closest('.ds-stats')!.getBoundingClientRect(); return { probe: e.getAttribute('data-probe'), top: r.top - b.top, left: r.left - b.left, h: r.height }; }));
   await nums.evaluateAll((els) => els.forEach((e, i) => e.setAttribute('data-probe', String(i))));
   const before = await rects();
-  await section(page, '1.26').getByRole('button', { name: 'Daten zeigen' }).click();
+  await page.locator('[data-kit="narrow-stats"]').getByRole('button', { name: 'Daten zeigen' }).click();
   await expect(band).not.toHaveAttribute('aria-busy', 'true');
   await page.waitForTimeout(200);
   const after = await rects();
@@ -102,7 +101,7 @@ test('stat band: the loading value keeps the box of the value (F163)', async ({ 
 
 test('check button and swipe: the check slides with the row, the li takes its own attributes (F159)', async ({ page }) => {
   await kit(page);
-  const li = section(page, '1.25').locator('li[data-task="wash"]');
+  const li = page.locator('li[data-task="wash"]');
   await li.scrollIntoViewIfNeeded();
   await expect(li).toHaveClass(/kit-task/);
   await expect(li).toHaveClass(/ds-li--swipe/);
@@ -168,7 +167,7 @@ test('inspector grab button: a pressed state (F161)', async ({ page }) => {
   test.skip(test.info().project.name !== 'desktop-chromium-1440', 'pressed with the mouse in Chromium, at a phone size');
   await page.setViewportSize({ width: 390, height: 844 });
   await kit(page);
-  const stage = section(page, '1.26').getByRole('region', { name: 'Plan mit Panel' });
+  const stage = page.getByRole('region', { name: 'Plan mit Panel' });
   await stage.scrollIntoViewIfNeeded();
   await stage.getByRole('button', { name: 'Steckdose wählen' }).click();
   const grab = stage.locator('.ds-inspector__grab--button');

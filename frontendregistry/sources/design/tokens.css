@@ -818,6 +818,7 @@
     --ds-row-gap: var(--ds-space-12);
     --ds-row-lead: var(--ds-size-44);
     --ds-row-middle-width: var(--ds-size-180);   /* Row middle: the column from the tablet on */
+    --ds-row-middle-end: var(--ds-size-96);        /* Row middle: the least width of the value beside it, so the column starts at one place in every row */
     --ds-row-middle-lines: 2;                     /* Row middle: lines before the ellipsis */
     --ds-row-chevron: var(--ds-size-13);
     --ds-row-value-min: var(--ds-size-0);          /* right aligned figures need no reserve; it cost the title its width */

@@ -155,7 +155,7 @@ function ChartSamples() {
   );
 }
 
-const H = ({ children }: { children: ReactNode }) => <h2 className="ds-kit__h">{children}</h2>;
+const H = ({ children }: { children: ReactNode }) => <h3 className="ds-kit__h">{children}</h3>;
 
 /** A sample of everything; dark and light side by side; the font override proven on a sample brand. */
 function Sample({ busy }: { busy: boolean }) {
@@ -181,8 +181,6 @@ function Sample({ busy }: { busy: boolean }) {
   );
 }
 
-// ---------------------------------------------------------------- New in v1.26
-
 // App icons as pictures (data URIs: the canvas may read them): a light one, a dark one, a coloured
 // one, and a site's small icon on white
 const svgIcon = (bg: string, fg: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60"><rect width="60" height="60" fill="${bg}"/><circle cx="30" cy="30" r="14" fill="${fg}"/></svg>`)}`;
@@ -193,84 +191,7 @@ const APP_ICONS = [
   { name: 'Website', src: svgIcon('white', 'royalblue'), fill: false },
 ];
 
-/** v1.27 (F164, F165): the look steps a person picks on /settings, shown here without changing
- *  the page (the profile module applies them), and logo tiles while loading and without a picture. */
-function LookAndIcons() {
-  const [shape, setShape] = useState('medium');
-  const [elevation, setElevation] = useState('flat');
-  return (
-    <section aria-label="Darstellung und App-Icons">
-      <H>Neu in v1.27: Rundung und Schatten wählbar, App-Icons</H>
-      <SettingsGroup title="Darstellung (Vorschau)">
-        <LookPicker label="Rundung" kind="shape" value={shape} onChange={setShape}
-          options={[{ value: 'sharp', label: 'Eckig' }, { value: 'medium', label: 'Knapp' }, { value: 'soft', label: 'Weich' }, { value: 'round', label: 'Rund' }, { value: 'rounder', label: 'Sehr rund' }]} />
-        <LookPicker label="Schatten" kind="elevation" value={elevation} onChange={setElevation}
-          options={[{ value: 'flat', label: 'Aus' }, { value: 'raised', label: 'Leise' }, { value: 'medium', label: 'Mittel' }, { value: 'deep', label: 'Tief' }, { value: 'floating', label: 'Schwe\u00adbend' }]} />
-      </SettingsGroup>
-      <SectionHead title="App-Icons" hint="Vom eigenen Server geholt; beim Laden in Endgrösse, ohne Bild die eigene Glyphe" />
-      <Group label="App-Icons">
-        <Row lead={<LogoTile src={APP_ICONS[0]?.src ?? ''} fill size="md" fallback={{ icon: 'file', color: 3 }} />} title="Mit Icon" subtitle="/api/v1/apps/paper/icon" />
-        <Row lead={<LogoTile src="" fill size="md" fallback={{ icon: 'chart', color: 1 }} />} title="Ohne Icon" subtitle="204 (kein Icon): die Glyphe der Liste" />
-        <Row lead={<LogoTile src="" fill size="md" fallback={{ text: 'Fi', color: 5 }} />} title="Ohne Icon und Glyphe" subtitle="Die Anfangsbuchstaben" />
-      </Group>
-    </section>
-  );
-}
-
-function NewIn126() {
-  const [sound, setSound] = useState(true);
-  const [picked, setPicked] = useState(false);
-  const [busy, setBusy] = useState(true);
-  return (
-    <section aria-label="Neu in v1.26">
-      <H>Neu in v1.26: Trend, Logo-Kacheln, Kennzahlen, Panel mit Stufen</H>
-      <SectionHead title="Trend" hint="Kosten: steigt ist rot; Betrag im Text der App; Kontext daneben" />
-      <Group label="Veränderungen">
-        <Row title="Depot" value={<Trend value={5.95} label="Rendite" context="seit Januar" />} />
-        <Row title="Nebenkosten" value={<Trend value={12.4} good="down" label="Kosten" text="1’234 CHF" context="ggü. 2025" />} />
-        <Row title="Hypothek" value={<Trend value={-3.1} good="down" label="Schulden" />} />
-      </Group>
-      <SectionHead title="Logo-Kacheln" hint="Wie im App Store: Icon bis zum Rand, Rand nur bei hellen" />
-      <Group label="Logos">
-        {APP_ICONS.map((l) => <Row key={l.name} lead={<LogoTile src={l.src} fill={l.fill} size="md" />} title={l.name} subtitle={l.fill ? 'App-Icon' : 'Website-Icon auf Weiss'} />)}
-      </Group>
-      <SettingsGroup title="Einstellungen">
-        <SettingRow kind="switch" label="Töne" hint="Plopp bei jedem Schritt, Fanfare am Schluss, wenn alle Sticker eines Albums gefunden sind" checked={sound} onChange={setSound} />
-      </SettingsGroup>
-      <SectionHead title="Kennzahlen in schmaler Spalte" hint="Die Zahlen werden kleiner statt über den Rand zu laufen" />
-      <div className="ds-kit-narrow">
-        <StatBand loading={busy} items={[
-          { label: 'Vermögen', value: '1’284’930 CHF', context: 'alle Konten und Depots' },
-          { label: 'Monat', value: '−4’812 CHF', tone: 'negative', context: 'bis heute' },
-          { label: 'Sparquote', value: '23 %', context: 'Mittel 12 Monate' },
-          { label: 'Läufe', value: '42', context: 'heute', aside: <Ticks values={TICKS} /> },
-        ]} />
-      </div>
-      <div className="ds-actions--row">
-        <Button variant="secondary" size="compact" onClick={() => setBusy((b) => !b)}>{busy ? 'Daten zeigen' : 'Laden zeigen'}</Button>
-      </div>
-      <div className="ds-kit-stages">
-        <Stage label="Plan mit Panel" className="ds-kit-stage">
-          <StageArt kind="light" />
-          <StageControls place="top">
-            <button type="button" className="ds-float ds-btn ds-btn--compact" onClick={() => setPicked(true)}>Steckdose wählen</button>
-          </StageControls>
-          <Inspector open={picked} onClose={() => setPicked(false)} title="Steckdose Küche" subtitle="Aktor 1.1.4" closeLabel="Schliessen"
-            stops={{ grow: 'Panel vergrössern', shrink: 'Panel verkleinern' }}
-            rest={{ label: 'Übersicht', children: <StatBand inline items={[{ label: 'Stromkreise', value: '24' }, { label: 'Aktoren', value: '61' }, { label: 'offen', value: '3', tone: 'warning' }]} /> }}>
-            <KeyValue dense items={[{ label: 'Stromkreis', value: 'F12' }, { label: 'Kabel', value: 'NYM 3×1.5' }, { label: 'Leitung', value: 'Küche Ost' }, { label: 'Gerät', value: 'Kühlschrank' }]} />
-          </Inspector>
-        </Stage>
-      </div>
-    </section>
-  );
-}
-
-// ---------------------------------------------------------------- New in v1.25
-
 const TICKS = [3, 5, 0, 4, 6, 2, 7];
-
-// ---------------------------------------------------------------- New in v1.48
 
 const KIT_COMMANDS: readonly CommandGroup[] = [
   { title: 'Seiten', items: [
@@ -286,123 +207,6 @@ const KIT_COMMANDS: readonly CommandGroup[] = [
 const kitSearch = (q: string): Promise<CommandGroup[]> => new Promise((resolve) => setTimeout(() => resolve([{ title: 'Belege', items: [
   { id: `doc:${q}`, label: `Rechnung ${q}`, detail: 'Example Energie AG', icon: 'receipt', color: 3, end: <Amount value={-142.3} unit="CHF" />, onSelect: () => toast(`Rechnung ${q}`) },
 ] }]), 600));
-
-/** The command palette over the app's groups and a late answer; files by button and by dropping. */
-function NewIn148() {
-  const palette = useCommandSheet({ shortcut: false });
-  const [names, setNames] = useState<string[]>([]);
-  const add = (files: File[]) => setNames((all) => [...files.map((f) => f.name), ...all].slice(0, 3));
-  const rules = { accept: '.pdf,image/*', multiple: true } as const;
-  const { over } = useFileDrop(add, rules);
-  return (
-    <section aria-label="Neu in v1.48">
-      <H>Neu in v1.48: Befehlspalette und Dateien</H>
-      <div className="ds-actions--row">
-        <Button icon="search" onClick={() => palette.show()}>Palette öffnen</Button>
-        <Button variant="quiet" onClick={() => palette.show('vertraege')}>Mit Wort öffnen</Button>
-        <FileButton {...rules} onFiles={add}>Beleg hinzufügen</FileButton>
-        <FileButton {...rules} onFiles={add} busy>Liest …</FileButton>
-      </div>
-      {names.length > 0 && <Group label="Gewählte Dateien">{names.map((n, i) => <Row key={`${n}-${i}`} title={n} lead={<IconChip icon="file" color="neutral" />} />)}</Group>}
-      <CommandSheet {...palette.sheet} groups={KIT_COMMANDS} search={kitSearch} />
-      <DropHint show={over} title="Belege hier ablegen" text="PDF und Bilder" />
-    </section>
-  );
-}
-
-// ---------------------------------------------------------------- New in v1.29
-
-/** F178: a figure with a chart beside it keeps its delta and context under the chart over the
- *  figure's full width (a long context of an overview: two lines, not cut). F179: a chip's letter
- *  is generated content, so a link or button named by aria-label shows no other text. */
-function NewIn129() {
-  return (
-    <section aria-label="Neu in v1.29">
-      <H>Neu in v1.29: Kontext unter dem Diagramm, Buchstabe im Chip</H>
-      <StatBand items={[
-        { label: 'Jobs', value: '12', context: 'laufen · 0 fehlgeschlagen', aside: <Ticks values={TICKS} /> },
-        { label: 'Vorfälle', value: '0', context: 'offen · 0 in 7 Tagen', aside: <Ticks values={[0, 1, 0, 0, 2, 0, 0]} /> },
-        { label: 'Speicher', value: '71 %', delta: '+3 % seit gestern', deltaTone: 'negative', context: 'Mittel der letzten Stunde', aside: <Spark values={[52, 60, 58, 66, 71]} />, action: <Button variant="secondary" size="small" onClick={() => toast('Geleert')}>Leeren</Button> },
-      ]} />
-      <div className="ds-actions--row" data-kit="f179">
-        <a className="ds-btn ds-btn--secondary" href="#color" aria-label="Color öffnen"><LogoTile src="" fill size="sm" fallback={{ text: 'C', color: 2 }} />Color</a>
-        <button type="button" className="ds-btn ds-btn--secondary" aria-label="Console öffnen" onClick={() => toast('Console')}><IconChip text="Co" size="sm" color={4} />Console</button>
-      </div>
-    </section>
-  );
-}
-
-function NewIn125() {
-  const [method, setMethod] = useState<string | null>('foto');
-  const [tasks, setTasks] = useState({ wash: false, history: true });
-  const [effort, setEffort] = useState<string | null>('kurz');
-  const [prio, setPrio] = useState<string | null>(null);
-  const [draft, setDraft] = useState('');
-  const [items, setItems] = useState<string[]>(['Milch']);
-  const [loading, setLoading] = useState(false);
-  const [panel, setPanel] = useState(false);
-  // An add that fails for the word "Fehler": the text comes back into the field
-  const add = async (text: string) => {
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    if (/fehler/i.test(text)) { toast('Nicht gespeichert', { tone: 'error' }); throw new Error('failed'); }
-    setItems((xs) => [...xs, text]);
-    toast(`Eingetragen: ${text}`, { action: { label: 'Anzeigen', run: () => toast(`Angezeigt: ${text}`) } });
-  };
-  return (
-    <section aria-label="Neu in v1.25">
-      <H>Neu in v1.25: Buchungszeile, Haken, gesperrte Wahl</H>
-      <SectionHead title="Buchungen" hint="Händler, Kategorie darunter, Betrag; ab 744 der Zweck als Spalte" />
-      <Group label="Buchungen">
-        <Row unread lead={<IconChip icon="cart" color={2} />} title="Migros Zürich Bahnhofstrasse" subtitle="Lebensmittel" metaLine middle="Wocheneinkauf, Karte 1234, 4. Dezember" value={<Amount value={-84.6} />} onClick={() => toast('Buchung')} />
-        <Row lead={<IconChip icon="landmark" color={5} />} title="Arbeitgeber AG" subtitle="Lohn" metaLine middle="Lohn Dezember" value={<Amount value={6250} tone="positive" signed />} onClick={() => toast('Buchung')} />
-      </Group>
-      <SectionHead title="Aufgaben" hint="Farbe der Person, pausiert, erledigt im Verlauf" />
-      <Group label="Aufgaben">
-        {/* Ring and swipe together (v1.27, F159): the ring slides with the row; the li carries the entry's id. The
-            start action swaps (done, open) as finance's read and unread (F167) */}
-        <Row title="Wäsche aufhängen" subtitle="Kim" checkButton={{ done: tasks.wash, onToggle: (d) => setTasks((t) => ({ ...t, wash: d })), label: 'Wäsche aufhängen erledigt', color: 'var(--ds-color-data-3)' }} onClick={() => toast('Aufgabe')}
-          liProps={{ className: 'kit-task', 'data-task': 'wash' }}
-          swipe={{ start: [tasks.wash ? { label: 'Offen', icon: 'refresh', tone: 'neutral', onAction: () => setTasks((t) => ({ ...t, wash: false })) } : { label: 'Erledigt', icon: 'check', tone: 'positive', onAction: () => setTasks((t) => ({ ...t, wash: true })) }], end: [{ label: 'Morgen', icon: 'calendar', tone: 'neutral', onAction: () => toast('Auf morgen verschoben') }] }} />
-        <Row title="Pflanzen giessen" subtitle="Pausiert bis 3. Januar" checkButton={{ done: false, paused: true, label: 'Pflanzen giessen, pausiert' }} onClick={() => toast('Aufgabe')} />
-        <Row title="Altpapier" subtitle="Heute erledigt, 8:12" checkButton={{ done: tasks.history, onToggle: (d) => setTasks((t) => ({ ...t, history: d })), label: 'Altpapier zurücknehmen', color: 'var(--ds-color-data-5)' }} />
-        <Row title="Kehricht" subtitle="Erledigt, gestern" checkButton={{ done: true, label: 'Kehricht erledigt' }} />
-      </Group>
-      <SectionHead title="Motiv finden" hint="Eine Methode ist gerade nicht verfügbar" />
-      <Group choice={{ value: method, onChange: setMethod, label: 'Methode' }}>
-        <Row option="foto" title="Foto" subtitle="Ausschnitt aus dem Bild" />
-        <Row option="comic" title="Comic" subtitle="Nur für runde Formen" disabled />
-        <Row option="frei" title="Freisteller" subtitle="Hintergrund weg" />
-      </Group>
-
-      <H>Neu in v1.25: Kacheln mit Hinweis und Icon, Eingabe, Zahlen</H>
-      <div className="ds-stack">
-        <ChoiceCards compact allowEmpty label="Aufwand" value={effort} onChange={setEffort} columns={4} options={[{ value: 'kurz', icon: 'timer', label: 'Kurz', hint: 'nebenbei' }, { value: 'mittel', icon: 'clock', label: 'Mittel', hint: 'ein Block' }, { value: 'lang', icon: 'calendar', label: 'Lang', hint: 'halber Tag' }, { value: 'gross', icon: 'briefcase', label: 'Gross', hint: 'mehrere Tage' }]} />
-        <ChoiceCards compact allowEmpty label="Wie wichtig" value={prio} onChange={setPrio} columns={3} options={[{ value: 'tief', icon: 'leaf', label: 'Tief' }, { value: 'normal', icon: 'bell', label: 'Normal' }, { value: 'hoch', icon: 'flame', label: 'Hoch' }]} />
-        <AddField label="Einkauf" placeholder="Was fehlt? („Fehler“ scheitert)" addLabel="Hinzufügen" value={draft} onChange={setDraft} optimistic onAdd={add} />
-        <p className="ds-kit-note">{items.join(' · ')}</p>
-        <StatBand loading={loading} items={[
-          { label: 'Läufe', icon: 'refresh', value: '42', context: 'heute', aside: <Ticks values={TICKS} />, href: '#' },
-          { label: 'Fehler', icon: 'alert', value: '2', tone: 'negative', context: 'seit 8 Uhr', action: <Button variant="secondary" size="small" onClick={() => toast('Übersprungen')}>Überspringen</Button> },
-          { label: 'Auslastung', icon: 'cpu', value: '63 %', context: 'Mittel der letzten Stunde', wide: true, aside: <Spark values={[40, 52, 48, 70, 63]} /> },
-        ]} />
-        <div className="ds-actions--row">
-          <Button variant="secondary" size="compact" onClick={() => setLoading((l) => !l)}>{loading ? 'Daten zeigen' : 'Laden zeigen'}</Button>
-          <Button variant="secondary" size="compact" onClick={() => setPanel(true)}>Panel am Fensterrand</Button>
-        </div>
-      </div>
-      <Shelf label="Hörspiele">
-        {['Weihnachtsgeschichten', 'Schatzinsel', 'Wintermärchen'].map((t, i) => (
-          <MediaTile key={t} art={<span className="ds-kit-art" style={{ background: `var(${SERIES[(i + 2) % 8]})` }} />} title={t} subtitle="Hörspiel" onClick={() => toast(t)} />
-        ))}
-      </Shelf>
-      <Inspector window open={panel} onClose={() => setPanel(false)} lead={<IconChip icon="zap" color={4} />} title="Steckdose Küche" subtitle="Aktor 1.1.4 · Kanal A3" closeLabel="Schliessen">
-        <KeyValue dense items={[{ label: 'Stromkreis', value: 'F12' }, { label: 'Kabel', value: 'NYM 3×1.5' }]} />
-      </Inspector>
-    </section>
-  );
-}
-
-// ---------------------------------------------------------------- New in v1.24
 
 /** Drawn backgrounds for the stage demo: light, dark and colourful, so the floating controls
  *  prove their contrast on each (the words stay ≥ 4.5:1 on their own opaque track). */
@@ -452,29 +256,311 @@ function StageDemo({ kind, label }: { kind: 'light' | 'dark' | 'bunt'; label: st
   );
 }
 
-function NewIn124() {
-  const [view, setView] = useState<string | null>('liste');
-  const [picks, setPicks] = useState<string[]>(['milch']);
-  const [done, setDone] = useState(false);
-  const [notify, setNotify] = useState(true);
-  const [mins, setMins] = useState<'2' | '10' | '60' | null>('10');
-  const [count, setCount] = useState(4);
-  const [items, setItems] = useState<string[]>(['Brot']);
-  const [sheet, setSheet] = useState(false);
-  const [sheetValue, setSheetValue] = useState('a');
-  const [sort, setSort] = useState('neu');
-  const [shown, setShown] = useState(false);
-  const toggle = (v: string) => setPicks((ps) => (ps.includes(v) ? ps.filter((x) => x !== v) : [...ps, v]));
+function LookSamples() {
+  const [shape, setShape] = useState('medium');
+  const [elevation, setElevation] = useState('flat');
   return (
-    <section aria-label="Neu in v1.24">
-      <H>Neu in v1.24: schwebende Bedienung auf Bild und Canvas</H>
+    <>
+      <H>Rundung und Schatten</H>
+      <SettingsGroup title="Darstellung (Vorschau)">
+        <LookPicker label="Rundung" kind="shape" value={shape} onChange={setShape}
+          options={[{ value: 'sharp', label: 'Eckig' }, { value: 'medium', label: 'Knapp' }, { value: 'soft', label: 'Weich' }, { value: 'round', label: 'Rund' }, { value: 'rounder', label: 'Sehr rund' }]} />
+        <LookPicker label="Schatten" kind="elevation" value={elevation} onChange={setElevation}
+          options={[{ value: 'flat', label: 'Aus' }, { value: 'raised', label: 'Leise' }, { value: 'medium', label: 'Mittel' }, { value: 'deep', label: 'Tief' }, { value: 'floating', label: 'Schwe\u00adbend' }]} />
+      </SettingsGroup>
+    </>
+  );
+}
+
+function LogoSamples() {
+  return (
+    <>
+      <SectionHead title="App-Icons" hint="Vom eigenen Server geholt; beim Laden in Endgrösse, ohne Bild die eigene Glyphe" />
+      <Group label="App-Icons">
+        <Row lead={<LogoTile src={APP_ICONS[0]?.src ?? ''} fill size="md" fallback={{ icon: 'file', color: 3 }} />} title="Mit Icon" subtitle="/api/v1/apps/paper/icon" />
+        <Row lead={<LogoTile src="" fill size="md" fallback={{ icon: 'chart', color: 1 }} />} title="Ohne Icon" subtitle="204 (kein Icon): die Glyphe der Liste" />
+        <Row lead={<LogoTile src="" fill size="md" fallback={{ text: 'Fi', color: 5 }} />} title="Ohne Icon und Glyphe" subtitle="Die Anfangsbuchstaben" />
+      </Group>
+      <SectionHead title="Logo-Kacheln" hint="Wie im App Store: Icon bis zum Rand, Rand nur bei hellen" />
+      <Group label="Logos">
+        {APP_ICONS.map((l) => <Row key={l.name} lead={<LogoTile src={l.src} fill={l.fill} size="md" />} title={l.name} subtitle={l.fill ? 'App-Icon' : 'Website-Icon auf Weiss'} />)}
+      </Group>
+    </>
+  );
+}
+
+function TrendSamples() {
+  return (
+    <>
+      <H>Trend</H>
+      <div data-kit="trend">
+        <Group label="Veränderungen">
+          <Row title="Depot" value={<Trend value={5.95} label="Rendite" context="seit Januar" />} />
+          <Row title="Nebenkosten" value={<Trend value={12.4} good="down" label="Kosten" text="1’234 CHF" context="ggü. 2025" />} />
+          <Row title="Hypothek" value={<Trend value={-3.1} good="down" label="Schulden" />} />
+        </Group>
+      </div>
+    </>
+  );
+}
+
+function HintSwitch() {
+  const [sound, setSound] = useState(true);
+  return (
+    <>
+      <H>Schalter mit langem Hinweis</H>
+      <div data-kit="hint-switch">
+        <SettingsGroup title="Einstellungen">
+          <SettingRow kind="switch" label="Töne" hint="Plopp bei jedem Schritt, Fanfare am Schluss, wenn alle Sticker eines Albums gefunden sind" checked={sound} onChange={setSound} />
+        </SettingsGroup>
+      </div>
+    </>
+  );
+}
+
+function NarrowStats() {
+  const [busy, setBusy] = useState(true);
+  return (
+    <>
+      <H>Kennzahlen in schmaler Spalte</H>
+      <div data-kit="narrow-stats">
+        <div className="ds-kit-narrow">
+          <StatBand loading={busy} items={[
+            { label: 'Vermögen', value: '1’284’930 CHF', context: 'alle Konten und Depots' },
+            { label: 'Monat', value: '−4’812 CHF', tone: 'negative', context: 'bis heute' },
+            { label: 'Sparquote', value: '23 %', context: 'Mittel 12 Monate' },
+            { label: 'Läufe', value: '42', context: 'heute', aside: <Ticks values={TICKS} /> },
+          ]} />
+        </div>
+        <div className="ds-actions--row">
+          <Button variant="secondary" size="compact" onClick={() => setBusy((b) => !b)}>{busy ? 'Daten zeigen' : 'Laden zeigen'}</Button>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function StagePanel() {
+  const [picked, setPicked] = useState(false);
+  return (
+    <>
+      <H>Panel mit Stufen</H>
+      <div className="ds-kit-stages">
+        <Stage label="Plan mit Panel" className="ds-kit-stage">
+          <StageArt kind="light" />
+          <StageControls place="top">
+            <button type="button" className="ds-float ds-btn ds-btn--compact" onClick={() => setPicked(true)}>Steckdose wählen</button>
+          </StageControls>
+          <Inspector open={picked} onClose={() => setPicked(false)} title="Steckdose Küche" subtitle="Aktor 1.1.4" closeLabel="Schliessen"
+            stops={{ grow: 'Panel vergrössern', shrink: 'Panel verkleinern' }}
+            rest={{ label: 'Übersicht', children: <StatBand inline items={[{ label: 'Stromkreise', value: '24' }, { label: 'Aktoren', value: '61' }, { label: 'offen', value: '3', tone: 'warning' }]} /> }}>
+            <KeyValue dense items={[{ label: 'Stromkreis', value: 'F12' }, { label: 'Kabel', value: 'NYM 3×1.5' }, { label: 'Leitung', value: 'Küche Ost' }, { label: 'Gerät', value: 'Kühlschrank' }]} />
+          </Inspector>
+        </Stage>
+      </div>
+    </>
+  );
+}
+
+/** F178: a figure with a chart beside it keeps its delta and context under the chart over the
+ *  figure's full width (a long context of an overview: two lines, not cut). F179: a chip's letter
+ *  is generated content, so a link or button named by aria-label shows no other text. */
+function StatsBesideCharts() {
+  return (
+    <>
+      <H>Kontext unter dem Diagramm</H>
+      <div data-kit="f178">
+        <StatBand items={[
+          { label: 'Jobs', value: '12', context: 'laufen · 0 fehlgeschlagen', aside: <Ticks values={TICKS} /> },
+          { label: 'Vorfälle', value: '0', context: 'offen · 0 in 7 Tagen', aside: <Ticks values={[0, 1, 0, 0, 2, 0, 0]} /> },
+          { label: 'Speicher', value: '71 %', delta: '+3 % seit gestern', deltaTone: 'negative', context: 'Mittel der letzten Stunde', aside: <Spark values={[52, 60, 58, 66, 71]} />, action: <Button variant="secondary" size="small" onClick={() => toast('Geleert')}>Leeren</Button> },
+        ]} />
+      </div>
+    </>
+  );
+}
+
+function NamedChips() {
+  return (
+    <>
+      <H>Buchstabe im Chip</H>
+      <div className="ds-actions--row" data-kit="f179">
+        <a className="ds-btn ds-btn--secondary" href="#color" aria-label="Color öffnen"><LogoTile src="" fill size="sm" fallback={{ text: 'C', color: 2 }} />Color</a>
+        <button type="button" className="ds-btn ds-btn--secondary" aria-label="Console öffnen" onClick={() => toast('Console')}><IconChip text="Co" size="sm" color={4} />Console</button>
+      </div>
+    </>
+  );
+}
+
+/** The command palette over the app's groups and a late answer. */
+function PaletteSample() {
+  const palette = useCommandSheet({ shortcut: false });
+  return (
+    <>
+      <H>Befehlspalette</H>
+      <div className="ds-actions--row">
+        <Button icon="search" onClick={() => palette.show()}>Palette öffnen</Button>
+        <Button variant="quiet" onClick={() => palette.show('vertraege')}>Mit Wort öffnen</Button>
+      </div>
+      <CommandSheet {...palette.sheet} groups={KIT_COMMANDS} search={kitSearch} />
+    </>
+  );
+}
+
+/** Files by button and by dropping. */
+function FileSample() {
+  const [names, setNames] = useState<string[]>([]);
+  const add = (files: File[]) => setNames((all) => [...files.map((f) => f.name), ...all].slice(0, 3));
+  const rules = { accept: '.pdf,image/*', multiple: true } as const;
+  const { over } = useFileDrop(add, rules);
+  return (
+    <>
+      <H>Dateien</H>
+      <div className="ds-actions--row">
+        <FileButton {...rules} onFiles={add}>Beleg hinzufügen</FileButton>
+        <FileButton {...rules} onFiles={add} busy>Liest …</FileButton>
+      </div>
+      {names.length > 0 && <Group label="Gewählte Dateien">{names.map((n, i) => <Row key={`${n}-${i}`} title={n} lead={<IconChip icon="file" color="neutral" />} />)}</Group>}
+      <DropHint show={over} title="Belege hier ablegen" text="PDF und Bilder" />
+    </>
+  );
+}
+
+function BookingRows() {
+  return (
+    <>
+      <SectionHead title="Buchungen" hint="Händler, Kategorie darunter, Betrag; ab 744 der Zweck als Spalte" />
+      <Group label="Buchungen">
+        <Row unread lead={<IconChip icon="cart" color={2} />} title="Migros Zürich Bahnhofstrasse" subtitle="Lebensmittel" metaLine middle="Wocheneinkauf, Karte 1234, 4. Dezember" value={<Amount value={-84.6} />} onClick={() => toast('Buchung')} />
+        <Row lead={<IconChip icon="landmark" color={5} />} title="Arbeitgeber AG" subtitle="Lohn" metaLine middle="Lohn Dezember" value={<Amount value={6250} tone="positive" signed />} onClick={() => toast('Buchung')} />
+      </Group>
+    </>
+  );
+}
+
+function TaskRows() {
+  const [tasks, setTasks] = useState({ wash: false, history: true });
+  return (
+    <>
+      <SectionHead title="Aufgaben" hint="Farbe der Person, pausiert, erledigt im Verlauf" />
+      <Group label="Aufgaben">
+        {/* Ring and swipe together (v1.27, F159): the ring slides with the row; the li carries the entry's id. The
+            start action swaps (done, open) as finance's read and unread (F167) */}
+        <Row title="Wäsche aufhängen" subtitle="Kim" checkButton={{ done: tasks.wash, onToggle: (d) => setTasks((t) => ({ ...t, wash: d })), label: 'Wäsche aufhängen erledigt', color: 'var(--ds-color-data-3)' }} onClick={() => toast('Aufgabe')}
+          liProps={{ className: 'kit-task', 'data-task': 'wash' }}
+          swipe={{ start: [tasks.wash ? { label: 'Offen', icon: 'refresh', tone: 'neutral', onAction: () => setTasks((t) => ({ ...t, wash: false })) } : { label: 'Erledigt', icon: 'check', tone: 'positive', onAction: () => setTasks((t) => ({ ...t, wash: true })) }], end: [{ label: 'Morgen', icon: 'calendar', tone: 'neutral', onAction: () => toast('Auf morgen verschoben') }] }} />
+        <Row title="Pflanzen giessen" subtitle="Pausiert bis 3. Januar" checkButton={{ done: false, paused: true, label: 'Pflanzen giessen, pausiert' }} onClick={() => toast('Aufgabe')} />
+        <Row title="Altpapier" subtitle="Heute erledigt, 8:12" checkButton={{ done: tasks.history, onToggle: (d) => setTasks((t) => ({ ...t, history: d })), label: 'Altpapier zurücknehmen', color: 'var(--ds-color-data-5)' }} />
+        <Row title="Kehricht" subtitle="Erledigt, gestern" checkButton={{ done: true, label: 'Kehricht erledigt' }} />
+      </Group>
+    </>
+  );
+}
+
+function LockedChoice() {
+  const [method, setMethod] = useState<string | null>('foto');
+  return (
+    <>
+      <SectionHead title="Motiv finden" hint="Eine Methode ist gerade nicht verfügbar" />
+      <Group choice={{ value: method, onChange: setMethod, label: 'Methode' }}>
+        <Row option="foto" title="Foto" subtitle="Ausschnitt aus dem Bild" />
+        <Row option="comic" title="Comic" subtitle="Nur für runde Formen" disabled />
+        <Row option="frei" title="Freisteller" subtitle="Hintergrund weg" />
+      </Group>
+    </>
+  );
+}
+
+function ChoiceTiles() {
+  const [effort, setEffort] = useState<string | null>('kurz');
+  const [prio, setPrio] = useState<string | null>(null);
+  return (
+    <>
+      <H>Kacheln zur Wahl</H>
+      <div className="ds-stack">
+        <ChoiceCards compact allowEmpty label="Aufwand" value={effort} onChange={setEffort} columns={4} options={[{ value: 'kurz', icon: 'timer', label: 'Kurz', hint: 'nebenbei' }, { value: 'mittel', icon: 'clock', label: 'Mittel', hint: 'ein Block' }, { value: 'lang', icon: 'calendar', label: 'Lang', hint: 'halber Tag' }, { value: 'gross', icon: 'briefcase', label: 'Gross', hint: 'mehrere Tage' }]} />
+        <ChoiceCards compact allowEmpty label="Wie wichtig" value={prio} onChange={setPrio} columns={3} options={[{ value: 'tief', icon: 'leaf', label: 'Tief' }, { value: 'normal', icon: 'bell', label: 'Normal' }, { value: 'hoch', icon: 'flame', label: 'Hoch' }]} />
+      </div>
+    </>
+  );
+}
+
+function AddSamples() {
+  const [draft, setDraft] = useState('');
+  const [items, setItems] = useState<string[]>(['Milch']);
+  // An add that fails for the word "Fehler": the text comes back into the field
+  const add = async (text: string) => {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    if (/fehler/i.test(text)) { toast('Nicht gespeichert', { tone: 'error' }); throw new Error('failed'); }
+    setItems((xs) => [...xs, text]);
+    toast(`Eingetragen: ${text}`, { action: { label: 'Anzeigen', run: () => toast(`Angezeigt: ${text}`) } });
+  };
+  return (
+    <>
+      <H>Eintragen mit Antwort vom Server</H>
+      <div className="ds-stack">
+        <AddField label="Einkauf" placeholder="Was fehlt? („Fehler“ scheitert)" addLabel="Hinzufügen" value={draft} onChange={setDraft} optimistic onAdd={add} />
+        <p className="ds-kit-note">{items.join(' · ')}</p>
+      </div>
+    </>
+  );
+}
+
+function StatsWithIcons() {
+  const [loading, setLoading] = useState(false);
+  return (
+    <>
+      <H>Kennzahlen mit Icon, Verlauf und Aktion</H>
+      <div className="ds-stack">
+        <StatBand loading={loading} items={[
+          { label: 'Läufe', icon: 'refresh', value: '42', context: 'heute', aside: <Ticks values={TICKS} />, href: '#' },
+          { label: 'Fehler', icon: 'alert', value: '2', tone: 'negative', context: 'seit 8 Uhr', action: <Button variant="secondary" size="small" onClick={() => toast('Übersprungen')}>Überspringen</Button> },
+          { label: 'Auslastung', icon: 'cpu', value: '63 %', context: 'Mittel der letzten Stunde', wide: true, aside: <Spark values={[40, 52, 48, 70, 63]} /> },
+        ]} />
+        <div className="ds-actions--row">
+          <Button variant="secondary" size="compact" onClick={() => setLoading((l) => !l)}>{loading ? 'Daten zeigen' : 'Laden zeigen'}</Button>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function WindowPanel() {
+  const [panel, setPanel] = useState(false);
+  return (
+    <>
+      <H>Panel am Fensterrand</H>
+      <div className="ds-actions--row">
+        <Button variant="secondary" size="compact" onClick={() => setPanel(true)}>Panel am Fensterrand</Button>
+      </div>
+      <Inspector window open={panel} onClose={() => setPanel(false)} lead={<IconChip icon="zap" color={4} />} title="Steckdose Küche" subtitle="Aktor 1.1.4 · Kanal A3" closeLabel="Schliessen">
+        <KeyValue dense items={[{ label: 'Stromkreis', value: 'F12' }, { label: 'Kabel', value: 'NYM 3×1.5' }]} />
+      </Inspector>
+    </>
+  );
+}
+
+function StageSamples() {
+  return (
+    <>
+      <H>Schwebende Bedienung auf Bild und Canvas</H>
       <div className="ds-kit-stages">
         <StageDemo kind="light" label="Bühne hell" />
         <StageDemo kind="dark" label="Bühne dunkel" />
         <StageDemo kind="bunt" label="Bühne bunt" />
       </div>
+    </>
+  );
+}
 
-      <H>Neu in v1.24: Auswahl, Zeilen, Köpfe</H>
+function ChoiceRows() {
+  const [view, setView] = useState<string | null>('liste');
+  const [picks, setPicks] = useState<string[]>(['milch']);
+  const [done, setDone] = useState(false);
+  const [notify, setNotify] = useState(true);
+  const toggle = (v: string) => setPicks((ps) => (ps.includes(v) ? ps.filter((x) => x !== v) : [...ps, v]));
+  return (
+    <>
       <SectionHead title="Ansicht" icon="sliders" status={<Status tone="positive">live</Status>} hint="Eine Wahl in der Gruppe, Pfeiltasten wechseln" />
       <Group choice={{ value: view, onChange: setView, label: 'Ansicht' }}>
         <Row option="liste" title="Liste" subtitle="Zeilen untereinander" />
@@ -491,23 +577,61 @@ function NewIn124() {
         <Row title="Mitteilungen" subtitle="SwitchButton als Knopf" end={<SwitchButton checked={notify} onChange={setNotify} size="compact">Ein</SwitchButton>} />
       </Group>
 
-      <H>Neu in v1.24: Zahlen, Eingaben, Menüs</H>
+    </>
+  );
+}
+
+function SmallInputs() {
+  const [mins, setMins] = useState<'2' | '10' | '60' | null>('10');
+  const [count, setCount] = useState(4);
+  const [items, setItems] = useState<string[]>(['Brot']);
+  return (
+    <>
+      <H>Kleine Eingaben</H>
       <div className="ds-stack">
-        <StatBand inline items={[{ label: 'offen', value: '4', href: '#' }, { label: 'heute', value: '2', context: 'seit 8 Uhr' }, { label: 'überfällig', value: '1', tone: 'negative' }]} />
-        <KeyValue dense items={[{ label: 'Gerät', value: 'Küche' }, { label: 'Kanal', value: 'A3' }, { label: 'Sicherung', value: 'F12' }]} />
         <ChoiceCards compact allowEmpty label="Erinnern" value={mins} onChange={setMins} columns={4} options={[{ value: '2', icon: 'timer', label: '2 Min' }, { value: '10', icon: 'timer', label: '10 Min' }, { value: '60', icon: 'clock', label: '1 Std' }]} />
         <Stepper label="Portionen" value={count} min={1} max={12} onChange={setCount} less="Eine Portion weniger" more="Eine Portion mehr" text={(v) => `${v} Portionen`} />
         <AddField label="Neuer Eintrag" placeholder="Was fehlt?" addLabel="Hinzufügen" onAdd={(t) => setItems((xs) => [...xs, t])} />
         <p className="ds-kit-note">{items.join(' · ')}</p>
-        <div className="ds-actions--row">
-          <Button variant="secondary" size="compact" onClick={() => setSheet(true)}>Liste mit Unterzeile</Button>
-          <ContextMenu label="Sortieren" sections={[{ title: 'Sortieren nach', items: [{ label: 'Neueste', checked: sort === 'neu', onSelect: () => setSort('neu') }, { label: 'Name', checked: sort === 'name', onSelect: () => setSort('name') }] }, { items: [{ label: 'Löschen', icon: 'trash', tone: 'negative', onSelect: () => toast('Gelöscht') }] }]} />
-          <Button variant="secondary" size="compact" onClick={() => toast('Gespeichert', { detail: '3 Einträge, eben jetzt' })}>Toast mit Detail</Button>
-        </div>
-        <ListSheet open={sheet} onClose={() => setSheet(false)} title="Konto" closeLabel="Schliessen" value={sheetValue} onChange={(v) => { setSheetValue(v as string); setSheet(false); }} options={[{ value: 'a', label: 'Privat', hint: 'Lohnkonto, Karte' }, { value: 'b', label: 'Gemeinsam', hint: 'Haushalt, 2 Personen' }]} />
       </div>
+    </>
+  );
+}
 
-      <H>Neu in v1.24: Bilder, Regale, Vorlagen</H>
+function PlainValues() {
+  return (
+    <>
+      <H>Kennzahlen und Werte in einer Zeile</H>
+      <div className="ds-stack">
+        <StatBand inline items={[{ label: 'offen', value: '4', href: '#' }, { label: 'heute', value: '2', context: 'seit 8 Uhr' }, { label: 'überfällig', value: '1', tone: 'negative' }]} />
+        <KeyValue dense items={[{ label: 'Gerät', value: 'Küche' }, { label: 'Kanal', value: 'A3' }, { label: 'Sicherung', value: 'F12' }]} />
+      </div>
+    </>
+  );
+}
+
+function MenuSamples() {
+  const [sheet, setSheet] = useState(false);
+  const [sheetValue, setSheetValue] = useState('a');
+  const [sort, setSort] = useState('neu');
+  return (
+    <>
+      <H>Liste, Menü, Toast</H>
+      <div className="ds-actions--row">
+        <Button variant="secondary" size="compact" onClick={() => setSheet(true)}>Liste mit Unterzeile</Button>
+        <ContextMenu label="Sortieren" sections={[{ title: 'Sortieren nach', items: [{ label: 'Neueste', checked: sort === 'neu', onSelect: () => setSort('neu') }, { label: 'Name', checked: sort === 'name', onSelect: () => setSort('name') }] }, { items: [{ label: 'Löschen', icon: 'trash', tone: 'negative', onSelect: () => toast('Gelöscht') }] }]} />
+        <Button variant="secondary" size="compact" onClick={() => toast('Gespeichert', { detail: '3 Einträge, eben jetzt' })}>Toast mit Detail</Button>
+      </div>
+      <ListSheet open={sheet} onClose={() => setSheet(false)} title="Konto" closeLabel="Schliessen" value={sheetValue} onChange={(v) => { setSheetValue(v as string); setSheet(false); }} options={[{ value: 'a', label: 'Privat', hint: 'Lohnkonto, Karte' }, { value: 'b', label: 'Gemeinsam', hint: 'Haushalt, 2 Personen' }]} />
+    </>
+  );
+}
+
+function MediaSamples() {
+  const [shown, setShown] = useState(false);
+  return (
+    <>
+      <H>Regale, Personen, Vorlagen</H>
       <Shelf label="Zuletzt gehört">
         {['Herbst', 'Nacht', 'Meer', 'Wald', 'Stadt'].map((t, i) => (
           <MediaTile key={t} art={<span className="ds-kit-art" style={{ background: `var(${SERIES[i % 8]})` }} />} title={t} subtitle="Album" badge={i === 0 ? 'neu' : undefined} onClick={() => setShown(true)} />
@@ -518,7 +642,42 @@ function NewIn124() {
       </TileGrid>
       <ActionTiles label="Übliche Mahlzeiten" onSelect={(id) => toast(`Eingetragen: ${id}`)} items={[{ id: 'Müesli', title: 'Müesli', numbers: '420 kcal · 14 g', icon: 'wheat' }, { id: 'Salat', title: 'Salat', numbers: '310 kcal · 22 g', icon: 'leaf' }, { id: 'Suppe', title: 'Suppe', numbers: '280 kcal · 9 g', icon: 'soup' }]} />
       <Lightbox open={shown} onClose={() => setShown(false)} src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'%3E%3Crect width='4' height='3' fill='steelblue'/%3E%3C/svg%3E" alt="Albumbild gross" caption="Herbst" closeLabel="Schliessen" />
+      <Shelf label="Hörspiele">
+        {['Weihnachtsgeschichten', 'Schatzinsel', 'Wintermärchen'].map((t, i) => (
+          <MediaTile key={t} art={<span className="ds-kit-art" style={{ background: `var(${SERIES[(i + 2) % 8]})` }} />} title={t} subtitle="Hörspiel" onClick={() => toast(t)} />
+        ))}
+      </Shelf>
+    </>
+  );
+}
+
+/** The chapters of the page, by what a block is for; the jump bar follows this order. */
+const CHAPTERS = [
+  ['modes', 'Modi'], ['colour', 'Farbe'], ['rows', 'Zeilen'], ['actions', 'Knöpfe'], ['inputs', 'Eingaben'], ['numbers', 'Zahlen'],
+  ['charts', 'Diagramme'], ['overlays', 'Sheets'], ['media', 'Bilder'], ['states', 'Leer'],
+] as const;
+
+function Chapter({ id, title, children }: { id: (typeof CHAPTERS)[number][0]; title: string; children: ReactNode }) {
+  return (
+    <section className="ds-kit__chapter" aria-labelledby={`kit-${id}`}>
+      <h2 id={`kit-${id}`} tabIndex={-1} className="ds-kit__title">{title}</h2>
+      {children}
     </section>
+  );
+}
+
+/** Links, not a filter: an app's router keeps its address, so the jump scrolls and moves the focus itself. */
+function Jumps() {
+  const jump = (e: { preventDefault(): void }, id: string) => {
+    e.preventDefault();
+    const head = document.getElementById(`kit-${id}`);
+    head?.scrollIntoView({ block: 'start' });
+    head?.focus({ preventScroll: true });
+  };
+  return (
+    <nav className="ds-kit__jumps" aria-label="Kapitel">
+      {CHAPTERS.map(([id, label]) => <a key={id} href={`#kit-${id}`} onClick={(e) => jump(e, id)}>{label}</a>)}
+    </nav>
   );
 }
 
@@ -567,6 +726,7 @@ export function DesignKit({ logo, title = 'Kit', titleRef, theme, onThemeChange,
     <>
       <LargeTitle ref={titleRef} title={title} logo={logo} subtitle="Designsprache: Tokens, Bausteine, Modi und Kontrast dieser App" />
       <div className="ds-content">
+        <Jumps />
         {onThemeChange && (
           <>
             <H>Modus</H>
@@ -575,178 +735,217 @@ export function DesignKit({ logo, title = 'Kit', titleRef, theme, onThemeChange,
         )}
         {extra}
 
-        <NewIn148 />
-        <NewIn129 />
-        <LookAndIcons />
-        <NewIn126 />
-        <NewIn125 />
+        <Chapter id="modes" title="Hell, dunkel, Kontrast">
+          <H>Hell und dunkel nebeneinander</H>
+          <div className="ds-kit-modes">
+            <div ref={lightRef} data-theme="light" className="ds-kit-mode"><Sample busy={busy} /></div>
+            <div ref={darkRef} data-theme="dark" className="ds-kit-mode"><Sample busy={busy} /></div>
+          </div>
 
-        <NewIn124 />
+          <H>Kontrast (WCAG AA)</H>
+          <div className="ds-stack">
+            <ContrastTable checks={lightChecks} label="Hell" />
+            <ContrastTable checks={darkChecks} label="Dunkel" />
+          </div>
 
-        <H>Hell und dunkel nebeneinander</H>
-        <div className="ds-kit-modes">
-          <div ref={lightRef} data-theme="light" className="ds-kit-mode"><Sample busy={busy} /></div>
-          <div ref={darkRef} data-theme="dark" className="ds-kit-mode"><Sample busy={busy} /></div>
-        </div>
+          <LookSamples />
+        </Chapter>
 
-        <H>Kontrast (WCAG AA)</H>
-        <div className="ds-stack">
-          <ContrastTable checks={lightChecks} label="Hell" />
-          <ContrastTable checks={darkChecks} label="Dunkel" />
-        </div>
+        <Chapter id="colour" title="Farbe und Schrift">
+          {/* Swatches and chips stand in a box: on a tinted page (Omni's sand) they keep their edges */}
+          <H>Marke und Rollen</H>
+          <div className="ds-pane">
+          <ul className="ds-swatches">
+            <Swatch token="--ds-color-accent" label="core" />
+            <Swatch token="--ds-color-energy-1" label="partner" />
+            <Swatch token="--ds-color-text-accent" label="text" />
+            <Swatch token="--ds-color-accent-soft" label="soft" />
+            <Swatch token="--ds-color-accent-wash" label="wash" />
+            <Swatch token="--ds-color-bg-page" label="page" />
+            <Swatch token="--ds-color-bg-surface" label="surface" />
+            <Swatch token="--ds-color-bg-fill" label="fill" />
+            <Swatch token="--ds-color-line" label="line" />
+            <Swatch token="--ds-color-text-muted" label="muted" />
+            <Swatch token="--ds-color-negative" label="negative" />
+            <Swatch token="--ds-color-positive" label="positive" />
+          </ul>
+          </div>
+          <H>Datenfarben und Icon-Chips</H>
+          <div className="ds-pane ds-actions--row">
+            {chipColors.map((c) => <IconChip key={c} icon="tag" color={c} label={`data-${c}`} />)}
+            <IconChip icon="tag" color="neutral" label="neutral" />
+            <IconChip text="AM" color={5} round label="Monogramm" />
+            <IconChip icon="calendar" outline label="geplant" />
+            <IconChip icon="landmark" size="md" color={1} label="md" />
+            <IconChip icon="landmark" size="lg" color="accent" label="lg" />
+            <Initials name="Anna Muster" />
+          </div>
 
-        {/* Swatches and chips stand in a box: on a tinted page (Omni's sand) they keep their edges */}
-        <H>Marke und Rollen</H>
-        <div className="ds-pane">
-        <ul className="ds-swatches">
-          <Swatch token="--ds-color-accent" label="core" />
-          <Swatch token="--ds-color-energy-1" label="partner" />
-          <Swatch token="--ds-color-text-accent" label="text" />
-          <Swatch token="--ds-color-accent-soft" label="soft" />
-          <Swatch token="--ds-color-accent-wash" label="wash" />
-          <Swatch token="--ds-color-bg-page" label="page" />
-          <Swatch token="--ds-color-bg-surface" label="surface" />
-          <Swatch token="--ds-color-bg-fill" label="fill" />
-          <Swatch token="--ds-color-line" label="line" />
-          <Swatch token="--ds-color-text-muted" label="muted" />
-          <Swatch token="--ds-color-negative" label="negative" />
-          <Swatch token="--ds-color-positive" label="positive" />
-        </ul>
-        </div>
-        <H>Datenfarben und Icon-Chips</H>
-        <div className="ds-pane ds-actions--row">
-          {chipColors.map((c) => <IconChip key={c} icon="tag" color={c} label={`data-${c}`} />)}
-          <IconChip icon="tag" color="neutral" label="neutral" />
-          <IconChip text="AM" color={5} round label="Monogramm" />
-          <IconChip icon="calendar" outline label="geplant" />
-          <IconChip icon="landmark" size="md" color={1} label="md" />
-          <IconChip icon="landmark" size="lg" color="accent" label="lg" />
-          <Initials name="Anna Muster" />
-        </div>
+          <H>Diagramm (chartPalette)</H>
+          <ChartSwatches />
 
-        <H>Diagramm (chartPalette)</H>
-        <ChartSwatches />
+          <H>Schrift (Beispielmarke mit eigener Display- und Zahlenschrift)</H>
+          <div className="ds-pane" style={fontStyle}>
+            <h3 className="ds-hero__title">Eigene Schrift ohne Komponentenänderung</h3>
+            <StatBand items={[{ label: 'Saldo', value: <Amount value={12480.5} unit="CHF" /> }, { label: 'Offen', value: '4', tone: 'warning' }]} />
+          </div>
+        </Chapter>
 
-        <H>Schrift (Beispielmarke mit eigener Display- und Zahlenschrift)</H>
-        <div className="ds-pane" style={fontStyle}>
-          <h3 className="ds-hero__title">Eigene Schrift ohne Komponentenänderung</h3>
-          <StatBand items={[{ label: 'Saldo', value: <Amount value={12480.5} unit="CHF" /> }, { label: 'Offen', value: '4', tone: 'warning' }]} />
-        </div>
+        <Chapter id="rows" title="Köpfe und Zeilen">
+          <H>Kopf, Abschnitte, Zeilen</H>
+          <section>{/* the month head sticks within its month */}
+          <MonthHead title="Dezember" count="24" side={<Amount value={-3120.75} unit="CHF" />} />
+          <SectionHead title="Konten" count="3" info={<InfoTip label="Was zählt hier?" title="Konten">Alle Konten mit Saldo heute; Kredite stehen unter Verpflichtungen.</InfoTip>} total={<Amount value={18240.1} />} fold={{ open: fold, onToggle: toggleFold, controls: 'kit-accounts' }} />
+          {fold && (
+            <div id="kit-accounts">
+              <Group lead40>
+                <Row lead={<IconChip size="md" logo={<Icon name="landmark" />} label="Bank" />} title="Privatkonto" subtitle={['Bank', 'CH93 …']} value={<Amount value={8240.1} />} href="#" />
+                <Row lead={<Initials name="Alex Beispiel" />} title="Alex" subtitle="Gemeinsam" value={<Amount value={10000} />} end={<ContextMenu label="Aktionen für Alex" groups={[[{ label: 'Umbenennen', icon: 'pencil', onSelect: () => toast('Umbenennen') }], [{ label: 'Entfernen', icon: 'trash', tone: 'negative', onSelect: () => toast('Entfernt') }]]} />} />
+                <Row title="Wischen (links und rechts)" subtitle="Touch: Zeile ziehen" swipe={{ start: [{ label: 'Erledigt', icon: 'check', tone: 'positive', onAction: () => toast('Erledigt') }], end: [{ label: 'Morgen', icon: 'clock', tone: 'warning', onAction: () => toast('Morgen') }, { label: 'Löschen', icon: 'trash', tone: 'negative', onAction: () => toast('Gelöscht') }] }} />
+                <Row title="Rechnung Strom" subtitle="fällig in 3 Tagen" metaLine={<span>Energie AG · 4. Jan.</span>} value={<Amount value={-142.3} />} actions={<><TextAction inline>Bezahlt</TextAction><TextAction inline muted>Später</TextAction></>} />
+              </Group>
+            </div>
+          )}
+          <DayHead title="Montag, 1. Dezember" sum={<Amount value={-42} />} />
+          </section>
 
-        <H>Kopf, Abschnitte, Zeilen</H>
-        <section>{/* the month head sticks within its month */}
-        <MonthHead title="Dezember" count="24" side={<Amount value={-3120.75} unit="CHF" />} />
-        <SectionHead title="Konten" count="3" info={<InfoTip label="Was zählt hier?" title="Konten">Alle Konten mit Saldo heute; Kredite stehen unter Verpflichtungen.</InfoTip>} total={<Amount value={18240.1} />} fold={{ open: fold, onToggle: toggleFold, controls: 'kit-accounts' }} />
-        {fold && (
-          <div id="kit-accounts">
-            <Group lead40>
-              <Row lead={<IconChip size="md" logo={<Icon name="landmark" />} label="Bank" />} title="Privatkonto" subtitle={['Bank', 'CH93 …']} value={<Amount value={8240.1} />} href="#" />
-              <Row lead={<Initials name="Alex Beispiel" />} title="Alex" subtitle="Gemeinsam" value={<Amount value={10000} />} end={<ContextMenu label="Aktionen für Alex" groups={[[{ label: 'Umbenennen', icon: 'pencil', onSelect: () => toast('Umbenennen') }], [{ label: 'Entfernen', icon: 'trash', tone: 'negative', onSelect: () => toast('Entfernt') }]]} />} />
-              <Row title="Wischen (links und rechts)" subtitle="Touch: Zeile ziehen" swipe={{ start: [{ label: 'Erledigt', icon: 'check', tone: 'positive', onAction: () => toast('Erledigt') }], end: [{ label: 'Morgen', icon: 'clock', tone: 'warning', onAction: () => toast('Morgen') }, { label: 'Löschen', icon: 'trash', tone: 'negative', onAction: () => toast('Gelöscht') }] }} />
-              <Row title="Rechnung Strom" subtitle="fällig in 3 Tagen" metaLine={<span>Energie AG · 4. Jan.</span>} value={<Amount value={-142.3} />} actions={<><TextAction inline>Bezahlt</TextAction><TextAction inline muted>Später</TextAction></>} />
+          <BookingRows />
+          <TaskRows />
+          <ChoiceRows />
+          <LockedChoice />
+          <H>Aufklappen</H>
+          <Disclosure icon="book" title="Grundlagen und Grenzen" summary="Annahmen, Quellen und was die Rechnung nicht kann">
+            <p className="ds-prose">Die Rechnung nimmt heutige Werte, ohne Teuerung. Renten aus der ersten Säule kommen aus der Skala des Vorjahres.</p>
+            {/* A box inside: its shadow has room in the clip at every elevation step (F172) */}
+            <Group label="Quellen">
+              <Row title="Skala 44" value="2026" />
+              <Row title="Steuertarif" value="2025" />
             </Group>
+          </Disclosure>
+          <DisclosureGroup label="Fragen">
+            <Disclosure icon="help" title="Wie wird gerundet?" summary="Auf ganze Franken" defaultOpen>
+              <p className="ds-prose">Beträge auf ganze Franken, Anteile auf eine Stelle.</p>
+            </Disclosure>
+            <Disclosure icon="shield" title="Was ist versichert?">
+              <p className="ds-prose">Tod und Invalidität bis zum ordentlichen Rentenalter.</p>
+            </Disclosure>
+            <Disclosure title="Ohne Symbol">
+              <p className="ds-prose">Ein Kopf ohne Chip beginnt an der Textkante.</p>
+            </Disclosure>
+          </DisclosureGroup>
+
+          <H>Detailkopf und Werte</H>
+          <Hero over={<><IconChip icon="receipt" color={3} size="sm" />Rechnung · Energie AG</>} title="Stromrechnung Dezember" sub="fällig am 4. Januar" tags={<><Stamp tone="warning">offen</Stamp></>} jumps={<><Button variant="secondary" size="small" icon="share">Teilen</Button></>} />
+          <KeyValue items={[{ label: 'Betrag', value: <Amount value={142.3} unit="CHF" /> }, { label: 'Fällig', value: '4. Jan. 2027', onClick: () => toast('Fällig ändern'), edit: true }, { label: 'Zahlungszweck', value: 'Kundennummer 18 4402 991, Rechnung 2026-12 für Zähler 7', stack: true }]} />
+        </Chapter>
+
+        <Chapter id="actions" title="Knöpfe und Status">
+          <H>Knöpfe</H>
+          <div className="ds-actions">
+            <Button variant="primary" block>Speichern</Button>
+            <Button variant="ink" block icon="check">Erledigt</Button>
+            <div className="ds-actions--row">
+              <Button variant="secondary" size="compact">Abbrechen</Button>
+              <Button variant="tinted" size="compact">Als Fokus</Button>
+              <Button variant="quiet">Weiter</Button>
+              <Button variant="danger-quiet">Löschen</Button>
+              <Button variant="primary" size="compact" busy>Lädt</Button>
+            </div>
           </div>
-        )}
-        <DayHead title="Montag, 1. Dezember" sum={<Amount value={-42} />} />
-        </section>
 
-        <H>Kennzahlen, Verlauf, Fortschritt</H>
-        <StatBand items={[{ label: 'Einnahmen', value: <Amount value={7400} /> }, { label: 'Ausgaben', value: <Amount value={-5120} />, tone: 'neutral' }, { label: 'Quote', value: '31 %', delta: '+4 %', deltaTone: 'positive' }]} />
-        <div className="ds-pane ds-stack" style={{ marginTop: 'var(--ds-space-12)' } as Vars}>
-          <Spark values={[3, 5, 4, 6, 8, 7, 9, 11, 10, 12]} area label="Verlauf" />
-          <Progress value={0.62} label="Budget" text={<><span>Budget</span><span>62 %</span></>} />
-          <Progress value={3} max={8} thin label="Schritt 3 von 8" text="3 von 8" />
-        </div>
-
-        <H>Diagramme zum Ablesen</H>
-        <ChartSamples />
-
-        <H>Filter, Reiter, Suche</H>
-        <Search value={query} onChange={setQuery} placeholder="Dokumente durchsuchen" clearLabel="Leeren" cancelLabel="Abbrechen" />
-        <ChipRow label="Filter">
-          {['offen', 'bezahlt', 'Steuer', 'Versicherung', 'Auto', 'Haus'].map((c) => <Chip key={c} selected={chips.includes(c)} count={c === 'offen' ? 4 : undefined} onClick={() => toggleChip(c)}>{c}</Chip>)}
-          <Chip menu onClick={() => setSheet(true)}>Art</Chip>
-          <Chip onRemove={() => toast('entfernt')} removeLabel="Suchwort 2024 entfernen">2024</Chip>
-        </ChipRow>
-        <Tabs label="Sichten" value={tab} onChange={setTab} items={[{ id: 'alle', label: 'Alle', count: 128 }, { id: 'analyse', label: 'Analyse' }, { id: 'investments', label: 'Investments' }, { id: 'plan', label: 'Plan' }, { id: 'steuern', label: 'Steuern' }, { id: 'vorsorge', label: 'Vorsorge' }]} />
-
-        <H>Felder</H>
-        <div className="ds-pane">
-          {/* Text with the decimal keypad, never type="number": "1234,50", "1.234,50" and "1'234.50" all read 1234.5 */}
-          <NumberField label="Betrag" unit="CHF" decimals={2} value={amount} onChange={setAmount} invalidText="Bitte einen Betrag eingeben, z. B. 1’234.50." />
-          <Field label="Notiz" help="Erscheint nur bei dir." />
-          <Field label="IBAN" error="Die Prüfziffer stimmt nicht." defaultValue="CH00" />
-          <SelectField label="Art" value={kind} options={KINDS} onOpen={() => setSheet(true)} />
-          <Slider label="Sparquote" min={0} max={100} value={rate} onChange={setRate} valueText={`${rate} %`} />
-          {/* A save that answers late (600 ms): the slider keeps the value, nothing jumps back */}
-          <Slider
-            label="Lohnentwicklung pro Jahr" min={0} max={4} step={0.1} value={wage} format={(v) => `${v.toFixed(1)} %`} scale mark={1}
-            stepper={{ less: 'Lohnentwicklung tiefer', more: 'Lohnentwicklung höher' }}
-            help={<>Standard 1 %. Gespeichert beim Loslassen: <span data-testid="slider-saves">{wageSaves}</span></>}
-            onCommit={(v) => setTimeout(() => { setWage(v); setWageSaves((n) => n + 1); }, 600)}
-          />
-        </div>
-
-        <H>Aufklappen</H>
-        <Disclosure icon="book" title="Grundlagen und Grenzen" summary="Annahmen, Quellen und was die Rechnung nicht kann">
-          <p className="ds-prose">Die Rechnung nimmt heutige Werte, ohne Teuerung. Renten aus der ersten Säule kommen aus der Skala des Vorjahres.</p>
-          {/* A box inside: its shadow has room in the clip at every elevation step (F172) */}
-          <Group label="Quellen">
-            <Row title="Skala 44" value="2026" />
-            <Row title="Steuertarif" value="2025" />
-          </Group>
-        </Disclosure>
-        <DisclosureGroup label="Fragen">
-          <Disclosure icon="help" title="Wie wird gerundet?" summary="Auf ganze Franken" defaultOpen>
-            <p className="ds-prose">Beträge auf ganze Franken, Anteile auf eine Stelle.</p>
-          </Disclosure>
-          <Disclosure icon="shield" title="Was ist versichert?">
-            <p className="ds-prose">Tod und Invalidität bis zum ordentlichen Rentenalter.</p>
-          </Disclosure>
-          <Disclosure title="Ohne Symbol">
-            <p className="ds-prose">Ein Kopf ohne Chip beginnt an der Textkante.</p>
-          </Disclosure>
-        </DisclosureGroup>
-
-        <H>Knöpfe</H>
-        <div className="ds-actions">
-          <Button variant="primary" block>Speichern</Button>
-          <Button variant="ink" block icon="check">Erledigt</Button>
+          <NamedChips />
+          <H>Status, Stempel, Badge</H>
           <div className="ds-actions--row">
-            <Button variant="secondary" size="compact">Abbrechen</Button>
-            <Button variant="tinted" size="compact">Als Fokus</Button>
-            <Button variant="quiet">Weiter</Button>
-            <Button variant="danger-quiet">Löschen</Button>
-            <Button variant="primary" size="compact" busy>Lädt</Button>
+            <Status tone="positive" icon="checkCircle">Bezahlt</Status>
+            <Status tone="warning">Bald fällig</Status>
+            <Status tone="negative">Überfällig</Status>
+            <Stamp tone="accent">Jahre › 2026</Stamp>
+            <Stamp tone="negative">Gekündigt</Stamp>
+            <Badge count={7} label="7 neu" />
+            <Badge count={3} label="3" tone="accent" />
           </div>
-        </div>
 
-        <H>Status, Stempel, Badge</H>
-        <div className="ds-actions--row">
-          <Status tone="positive" icon="checkCircle">Bezahlt</Status>
-          <Status tone="warning">Bald fällig</Status>
-          <Status tone="negative">Überfällig</Status>
-          <Stamp tone="accent">Jahre › 2026</Stamp>
-          <Stamp tone="negative">Gekündigt</Stamp>
-          <Badge count={7} label="7 neu" />
-          <Badge count={3} label="3" tone="accent" />
-        </div>
+          <H>KI-Ort und Vorschlag</H>
+          <div className="ds-stack">
+            <Button variant="secondary" size="small" onClick={() => setBusy((b) => !b)}>{busy ? 'KI fertig' : 'KI arbeitet'}</Button>
+            <KiPlace busy={busy} busyText="Paper liest 3 Dokumente …" href="#">3 neue Dokumente abgelegt</KiPlace>
+            <KiPlace busy={busy} busyText="Antwort läuft …" pill>Frag nach einem Dokument</KiPlace>
+            <SuggestCard kind="Vorschlag" from="Sonstiges" to="Versicherung" source="aus dem Absender" actions={<><Button variant="tinted" size="small">Übernehmen</Button><Button variant="quiet" size="small">Ändern</Button></>} />
+          </div>
+        </Chapter>
 
-        <H>KI-Ort und Vorschlag</H>
-        <div className="ds-stack">
-          <Button variant="secondary" size="small" onClick={() => setBusy((b) => !b)}>{busy ? 'KI fertig' : 'KI arbeitet'}</Button>
-          <KiPlace busy={busy} busyText="Paper liest 3 Dokumente …" href="#">3 neue Dokumente abgelegt</KiPlace>
-          <KiPlace busy={busy} busyText="Antwort läuft …" pill>Frag nach einem Dokument</KiPlace>
-          <SuggestCard kind="Vorschlag" from="Sonstiges" to="Versicherung" source="aus dem Absender" actions={<><Button variant="tinted" size="small">Übernehmen</Button><Button variant="quiet" size="small">Ändern</Button></>} />
-        </div>
+        <Chapter id="inputs" title="Eingaben">
+          <H>Filter, Reiter, Suche</H>
+          <Search value={query} onChange={setQuery} placeholder="Dokumente durchsuchen" clearLabel="Leeren" cancelLabel="Abbrechen" />
+          <ChipRow label="Filter">
+            {['offen', 'bezahlt', 'Steuer', 'Versicherung', 'Auto', 'Haus'].map((c) => <Chip key={c} selected={chips.includes(c)} count={c === 'offen' ? 4 : undefined} onClick={() => toggleChip(c)}>{c}</Chip>)}
+            <Chip menu onClick={() => setSheet(true)}>Art</Chip>
+            <Chip onRemove={() => toast('entfernt')} removeLabel="Suchwort 2024 entfernen">2024</Chip>
+          </ChipRow>
+          <Tabs label="Sichten" value={tab} onChange={setTab} items={[{ id: 'alle', label: 'Alle', count: 128 }, { id: 'analyse', label: 'Analyse' }, { id: 'investments', label: 'Investments' }, { id: 'plan', label: 'Plan' }, { id: 'steuern', label: 'Steuern' }, { id: 'vorsorge', label: 'Vorsorge' }]} />
 
-        <H>Detailkopf und Werte</H>
-        <Hero over={<><IconChip icon="receipt" color={3} size="sm" />Rechnung · Energie AG</>} title="Stromrechnung Dezember" sub="fällig am 4. Januar" tags={<><Stamp tone="warning">offen</Stamp></>} jumps={<><Button variant="secondary" size="small" icon="share">Teilen</Button></>} />
-        <KeyValue items={[{ label: 'Betrag', value: <Amount value={142.3} unit="CHF" /> }, { label: 'Fällig', value: '4. Jan. 2027', onClick: () => toast('Fällig ändern'), edit: true }, { label: 'Zahlungszweck', value: 'Kundennummer 18 4402 991, Rechnung 2026-12 für Zähler 7', stack: true }]} />
+          <H>Felder</H>
+          <div className="ds-pane">
+            {/* Text with the decimal keypad, never type="number": "1234,50", "1.234,50" and "1'234.50" all read 1234.5 */}
+            <NumberField label="Betrag" unit="CHF" decimals={2} value={amount} onChange={setAmount} invalidText="Bitte einen Betrag eingeben, z. B. 1’234.50." />
+            <Field label="Notiz" help="Erscheint nur bei dir." />
+            <Field label="IBAN" error="Die Prüfziffer stimmt nicht." defaultValue="CH00" />
+            <SelectField label="Art" value={kind} options={KINDS} onOpen={() => setSheet(true)} />
+            <Slider label="Sparquote" min={0} max={100} value={rate} onChange={setRate} valueText={`${rate} %`} />
+            {/* A save that answers late (600 ms): the slider keeps the value, nothing jumps back */}
+            <Slider
+              label="Lohnentwicklung pro Jahr" min={0} max={4} step={0.1} value={wage} format={(v) => `${v.toFixed(1)} %`} scale mark={1}
+              stepper={{ less: 'Lohnentwicklung tiefer', more: 'Lohnentwicklung höher' }}
+              help={<>Standard 1 %. Gespeichert beim Loslassen: <span data-testid="slider-saves">{wageSaves}</span></>}
+              onCommit={(v) => setTimeout(() => { setWage(v); setWageSaves((n) => n + 1); }, 600)}
+            />
+          </div>
 
-        <H>Leer und Laden</H>
-        <EmptyState icon="inbox" title="Alles erledigt" text="Neue Dokumente erscheinen hier." action={<Button variant="secondary" size="compact">Scannen</Button>} />
-        <SkeletonGroup rows={3} label="Lädt Buchungen" />
+          <ChoiceTiles />
+          <AddSamples />
+          <SmallInputs />
+          <HintSwitch />
+        </Chapter>
+
+        <Chapter id="numbers" title="Zahlen">
+          <H>Kennzahlen, Verlauf, Fortschritt</H>
+          <StatBand items={[{ label: 'Einnahmen', value: <Amount value={7400} /> }, { label: 'Ausgaben', value: <Amount value={-5120} />, tone: 'neutral' }, { label: 'Quote', value: '31 %', delta: '+4 %', deltaTone: 'positive' }]} />
+          <div className="ds-pane ds-stack" style={{ marginTop: 'var(--ds-space-12)' } as Vars}>
+            <Spark values={[3, 5, 4, 6, 8, 7, 9, 11, 10, 12]} area label="Verlauf" />
+            <Progress value={0.62} label="Budget" text={<><span>Budget</span><span>62 %</span></>} />
+            <Progress value={3} max={8} thin label="Schritt 3 von 8" text="3 von 8" />
+          </div>
+
+          <StatsWithIcons />
+          <StatsBesideCharts />
+          <NarrowStats />
+          <PlainValues />
+          <TrendSamples />
+        </Chapter>
+
+        <Chapter id="charts" title="Diagramme">
+          <H>Diagramme zum Ablesen</H>
+          <ChartSamples />
+        </Chapter>
+
+        <Chapter id="overlays" title="Sheets, Menüs, Dateien">
+          <PaletteSample />
+          <MenuSamples />
+          <FileSample />
+          <WindowPanel />
+        </Chapter>
+
+        <Chapter id="media" title="Bilder und Bühne">
+          <MediaSamples />
+          <LogoSamples />
+          <StageSamples />
+          <StagePanel />
+        </Chapter>
+
+        <Chapter id="states" title="Leer und Laden">
+          <EmptyState icon="inbox" title="Alles erledigt" text="Neue Dokumente erscheinen hier." action={<Button variant="secondary" size="compact">Scannen</Button>} />
+          <SkeletonGroup rows={3} label="Lädt Buchungen" />
+        </Chapter>
 
         <ListSheet open={sheet} onClose={() => setSheet(false)} title="Art" closeLabel="Schliessen" value={kind} onChange={(v) => setKind(v as string)} options={KINDS} />
       </div>

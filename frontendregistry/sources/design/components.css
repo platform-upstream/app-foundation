@@ -1283,6 +1283,10 @@
   .ds-table tr[data-clickable]:focus-visible { outline: var(--ds-border-2) solid var(--ds-color-focus); outline-offset: calc(-1 * var(--ds-border-2)); }
 
   /* ================= Kit page ================= */
+  .ds-kit__chapter { margin-top: var(--ds-space-32); padding-top: var(--ds-space-16); border-top: var(--ds-border-1) solid var(--ds-color-line); }
+  .ds-kit__title { margin: var(--ds-space-0); font-family: var(--ds-font-display); font-size: var(--ds-type-22); line-height: var(--ds-leading-22); font-weight: var(--ds-weight-bold); scroll-margin-top: calc(var(--ds-topbar-height) + var(--ds-space-16)); outline: 0; }
+  .ds-kit__jumps { display: flex; flex-wrap: wrap; margin: var(--ds-space-16) calc(-1 * var(--ds-space-8)) var(--ds-space-0); }
+  .ds-kit__jumps > a { display: inline-flex; align-items: center; min-height: var(--ds-size-44); padding: var(--ds-space-0) var(--ds-space-8); color: var(--ds-color-text-link); font-size: var(--ds-type-14); font-weight: var(--ds-weight-semibold); text-decoration: none; }
   .ds-kit__h { margin: var(--ds-space-24) var(--ds-space-0) var(--ds-space-8); font-size: var(--ds-type-14); font-weight: var(--ds-weight-semibold); color: var(--ds-color-text-muted); }
   .ds-pane { padding: var(--ds-space-16); border-radius: var(--ds-group-radius); background: var(--ds-group-bg); box-shadow: var(--ds-group-ring); }
   .ds-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--ds-swatch-min), 1fr)); gap: var(--ds-space-8); list-style: none; margin: 0; padding: 0; }
@@ -1876,14 +1880,14 @@
   /* The middle column: from the tablet on, between the text and the end */
   .ds-row__middle { display: none; min-width: 0; color: var(--ds-color-text-muted); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); }
   @media (width >= 744px) {
-    .ds-row--middle { grid-template-columns: minmax(var(--ds-row-lead), max-content) minmax(0, 1fr) minmax(0, var(--ds-row-middle-width)); }
-    .ds-row--middle.ds-row--nolead { grid-template-columns: minmax(0, 1fr) minmax(0, var(--ds-row-middle-width)); }
+    .ds-row--middle { grid-template-columns: minmax(var(--ds-row-lead), max-content) minmax(0, 1fr) minmax(0, var(--ds-row-middle-width)); grid-auto-columns: minmax(var(--ds-row-middle-end), auto); }
+    .ds-row--middle.ds-row--nolead { grid-template-columns: minmax(0, 1fr) minmax(0, var(--ds-row-middle-width)); grid-auto-columns: minmax(var(--ds-row-middle-end), auto); }
     /* Up to two lines (a booking's purpose), then an ellipsis */
     .ds-row__middle { display: -webkit-box; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: var(--ds-row-middle-lines); }
     /* With a meta line (F143): title over the meta line, the middle and the end centred beside
        both; on a phone the middle is gone and the meta line runs under title and value */
-    .ds-row--grid.ds-row--middle { grid-template-columns: minmax(var(--ds-row-lead), max-content) minmax(0, 1fr) minmax(0, var(--ds-row-middle-width)) auto; grid-template-areas: 'lead body middle end' 'lead meta middle end'; }
-    .ds-row--grid.ds-row--middle.ds-row--nolead { grid-template-columns: minmax(0, 1fr) minmax(0, var(--ds-row-middle-width)) auto; grid-template-areas: 'body middle end' 'meta middle end'; }
+    .ds-row--grid.ds-row--middle { grid-template-columns: minmax(var(--ds-row-lead), max-content) minmax(0, 1fr) minmax(0, var(--ds-row-middle-width)) minmax(var(--ds-row-middle-end), auto); grid-template-areas: 'lead body middle end' 'lead meta middle end'; }
+    .ds-row--grid.ds-row--middle.ds-row--nolead { grid-template-columns: minmax(0, 1fr) minmax(0, var(--ds-row-middle-width)) minmax(var(--ds-row-middle-end), auto); grid-template-areas: 'body middle end' 'meta middle end'; }
     .ds-row--grid.ds-row--middle > .ds-row__lead { grid-area: lead; }
     .ds-row--grid.ds-row--middle > .ds-row__body { grid-area: body; align-self: end; }
     .ds-row--grid.ds-row--middle > .ds-row__meta-line { grid-area: meta; align-self: start; }
