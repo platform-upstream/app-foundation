@@ -152,7 +152,7 @@
     --brand-nav: side;                /* navigation beside the sidebar breakpoint: side (sidebar) | top (a bar over the content) */
     --brand-content-max: var(--ds-size-1440); /* the content block beside the sidebar, main and side column together (Omni 1376) */
     --brand-content-align: center;    /* the block in the room beside the sidebar: center (equal room left and right) | start (on the sidebar's edge) */
-    --brand-chip: regular;            /* the icon chip of rows: regular (28) | large (40, stands at the top of a two-line row); data-ds-chip */
+    --brand-chip: large;              /* the icon chip of rows: large (40, as wide as a person's initials, at the top of a two-line row) | regular (28); data-ds-chip */
 
     /* ================= 1. Base: the only literal values ================= */
     /* Length scale (px). The name is the value; nothing else in the module writes a length. Every
@@ -503,6 +503,7 @@
     --ds-font-numeric: var(--brand-font-numeric);
     --ds-font-adjust: var(--brand-font-adjust);
     --ds-font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+    --ds-text-word-space: 0em; /* room between words on top of the face's own: a face with a narrow space sets it (Manrope 0.06em) */
     --ds-text-tracking: var(--brand-tracking); /* body text, fields, buttons */
     /* Type scales with --ds-text-scale (1; a text-size setting sets data-text-size="large" on <html>
        or its own factor), independent of the root font size: lengths stay px. */
@@ -783,6 +784,7 @@
     --ds-avatar-size: var(--ds-size-36);
     --ds-avatar-size-lg: var(--ds-size-72);
     --ds-initials-size: var(--ds-size-40);
+    --ds-tint-ground: var(--ds-alpha-16);        /* a soft tile (Initials, IconChip soft): the colour over the box */
     /* A data fill under white text (letters, words) is drawn a shade darker: mixed this much towards
        black, white holds 4.5:1 on every data colour (5.25:1 at the least); a glyph alone keeps the
        plain fill (3:1). Initials, an IconChip with a text, the warning swipe action. */
@@ -880,6 +882,8 @@
        the 44 column */
     --ds-datelead-width: var(--ds-row-lead);
     --ds-datelead-height: var(--ds-size-48);
+    --ds-pagepreview-height: var(--ds-size-200); /* PagePreview: the part of the sheet that shows */
+    --ds-pagepreview-width: var(--ds-size-240);
     --ds-pagelead-width: var(--ds-size-36);
     --ds-pagelead-height: var(--ds-size-48);
     --ds-pagelead-mark: var(--ds-color-accent); /* the first line of the page preview */
@@ -1289,7 +1293,6 @@
     --ds-color-text-on-primary: light-dark(var(--brand-on-accent-2), var(--brand-on-accent-2-dark));
   }
   :root[data-ds-align='start'] { --ds-content-center: 0; }
-  :root[data-ds-chip='large'] { --ds-ichip-size: var(--ds-ichip-size-md); }
   /* Glass sheets (opt-in): the tint at 84 % over a blurred backdrop, with sheen and edge */
   :root[data-ds-sheet='glass'] {
     --ds-glass-alpha-sheet: var(--ds-alpha-84);

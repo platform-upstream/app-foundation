@@ -96,6 +96,7 @@
        600; Manrope keeps its own spacing (tracking 0: the module's tight tracking runs words
        together at 100 % zoom). The chosen entry as everywhere (a quiet tint, no ring). */
     --brand-tracking: var(--ds-tracking-none);
+    --ds-text-word-space: 0.06em;
     --ds-row-title-weight: var(--ds-weight-semibold);
     --ds-row-title-weight-unread: var(--ds-weight-bold);
     --ds-row-subtitle-weight: var(--ds-weight-medium);

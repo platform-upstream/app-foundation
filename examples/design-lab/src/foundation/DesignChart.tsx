@@ -5,7 +5,7 @@
 // chart (ECharts) for anything more complex takes its colours from useChartPalette().
 // Registry-owned: do not edit in an application; `frontend-registry check` fails on any change.
 import {
-  useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState,
+  useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState,
   type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject,
 } from 'react';
 import {
@@ -448,6 +448,7 @@ export function LineChart({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [plot.sig]);
 
+  const fadeId = useId();
   // Everything that does not follow the finger, so a drag redraws only the cursor
   const still = useMemo(() => {
     const gone = <T extends { text: string }>(old: T[] | undefined, now: T[], key: (k: T) => string) => (old ?? []).filter((k) => !now.some((n) => key(n) === key(k)));
@@ -456,6 +457,8 @@ export function LineChart({
     const ys = [...plot.y.map((k) => ({ k, fade: state(from?.y, yKey, k) })), ...gone(from?.y, plot.y, yKey).map((k) => ({ k, fade: 'out' as const }))];
     const xs = [...plot.x.map((k) => ({ k, fade: state(from?.x, xKey, k) })), ...gone(from?.x, plot.x, xKey).map((k) => ({ k, fade: 'out' as const }))];
     const crossing = view.y0 < 0 && view.y1 > 0;
+    // Values below zero hang from the line above them: there the area stays even
+    const fades = view.y0 >= 0;
     const top = (v: number): Vars => ({ '--ds-chart-y': viewY(v, view) });
     const single = runs.main.filter((r) => r.length === 1).map((r) => r[0]!);
     const dot = (p: { t: number; v: number }, end = false) => <i key={`${p.t}`} className="ds-chart__dot" data-end={end ? '' : undefined} data-t={p.t} data-v={p.v} style={{ '--ds-chart-x': viewX(p.t, view), '--ds-chart-y': viewY(p.v, view) } as Vars} />;
@@ -465,7 +468,8 @@ export function LineChart({
         : [0, 1].map((y) => <i key={y} className="ds-chart__grid" style={{ '--ds-chart-y': y } as Vars} />),
       svg: marks.length > 0 && (
         <svg className="ds-chart__svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          {area && <path className="ds-chart__area" d={rest.main.area} />}
+          {area && fades && <defs><linearGradient id={fadeId} className="ds-chart__fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" /><stop offset="1" /></linearGradient></defs>}
+          {area && <path className="ds-chart__area" data-fade={fades ? '' : undefined} style={fades ? { fill: `url(#${fadeId})` } : undefined} d={rest.main.area} />}
           {plot.other.length > 0 && <path className="ds-chart__compare" d={rest.other.line} />}
           <path className="ds-chart__line" d={rest.main.line} />
         </svg>
@@ -474,7 +478,7 @@ export function LineChart({
       x: xs.map(({ k, fade }) => <span key={xKey(k)} data-t={k.t} data-fade={fade} style={{ '--ds-chart-x': viewX(k.t, view) } as Vars}>{k.text}</span>),
       y: ys.map(({ k, fade }) => <span key={yKey(k)} data-v={k.v} data-fade={fade} style={top(k.v)}>{k.text}</span>),
     };
-  }, [plot, from, view, runs, rest, area, marks, last]);
+  }, [plot, from, view, runs, rest, area, marks, last, fadeId]);
 
   // ---- words
   const name = useMemo(() => {

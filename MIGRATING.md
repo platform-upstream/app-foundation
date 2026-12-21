@@ -17,6 +17,11 @@ Seen at once, without a change in the app (refresh your picture tests):
 - `PageLayout`: on a tablet the sections of `aside` stand two and two under the main column if every
   child of `aside` is a `<section>`; `extra` stands beside the facts. As a third column it gets 320.
 - Text size large: titles and subtitles of rows wrap instead of being cut.
+- Icons at the start of a row are 40 (were 28) and fill their column; titles stay where they were.
+  `--brand-chip: regular` brings 28 back.
+- `SuggestCard` is neutral: white on the page, the page tone in a box. Its icon and main button keep
+  the brand colour.
+- `LineChart` and `Spark` with `area`: the area fades out towards the bottom.
 - More contrast draws boxes with a clear line; Windows contrast themes keep the shape of controls.
 
 Behaviour that was wrong:
@@ -56,6 +61,11 @@ New, each worth a look in every app:
   value; `null` is a gap; `compare`, `step`, `area`, `masked`), `Bars`, `ShareBar`, `Legend`,
   `ProgressRing`. Keep the reading (`onRead`) in a small component around the figure and the chart,
   not in the page: it changes with every move of the finger. `Spark` takes `null` and `color`.
+- `StatBand boxed` with `color` on its items: the figures at the top of a page in one box, a coloured
+  icon over each. Colour says what the figure is, `tone` alone says good or bad.
+- `PagePreview`: the top of a document's first page (`src`), or a drawn sheet. `IconChip soft`: the
+  quiet tint for lists with many icons. `Initials color={nameColor(name)}`: a person keeps one colour.
+- `--ds-text-word-space`: room between words for a face with a narrow space (Manrope: `0.06em`).
 - The command palette, in `DesignCommand.tsx`: `useCommandSheet()` gives ⌘K / Ctrl+K and the props for
   `<CommandSheet groups={…} search={(q, signal) => …} />`. An app's own ranking stays with
   `ranked: false` on the group.

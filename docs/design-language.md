@@ -183,7 +183,7 @@ from the CSS; the `Sidebar` calls it once; an attribute written in `index.html` 
 | `--brand-sel` | `data-ds-sel` | `tint` (the chosen entry a soft brand tone, no ring), `bar` (plus a 3 px mark in the indicator at its start) |
 | `--brand-accent2` | `data-ds-accent2` | `off`, `on` (the main action in `--brand-accent-2`) |
 | `--brand-elevation` | `data-ds-elevation` | the shadow under boxes (F164), light mode only (dark keeps the box line, never a dark cloud): `flat` ("Aus", the default: the box line only; none in a grouped list), `raised` ("Leise": a 0.5 hairline at 6 % plus `0 1px 2px` 5 % and `0 10px 24px -10px` 16 % slate), `medium` ("Mittel"), `deep` ("Tief": a long drop, `0 26px 50px -18px` 26 %), `floating` ("Schwebend": the long drop in a cool grey, no line). A step draws in a grouped list too. The page ends at least `--ds-box-reach` below its last box (0 / 16 / 24 / 44 / 52), so no scroller cuts the shadow (audit `ds-shadow-clip`); the module's own side scrollers and clips (sheet body, disclosure, the panes of a split) keep `--ds-box-reach-side` beside it (0 / 4 / 8 / 18 / 24) |
-| `--brand-chip` | `data-ds-chip` | `regular`, `large` (row icon chips `md`, the lead aligned to the top) |
+| `--brand-chip` | `data-ds-chip` | `large` (row icon chips 40, the lead aligned to the top), `regular` (28) |
 | `--brand-sheet` | `data-ds-sheet` | `solid` (opaque sheet, no blur, a plain shadow and hairline), `glass` (the tint at 84 % over a 22 px blur, with sheen and edge; the system's reduced transparency and more contrast make it opaque again) |
 
 The brand key of the surface preset is `--brand-surfaces` (plural): `--brand-surface` is the box
@@ -451,13 +451,13 @@ Rules the components keep:
 - Box in a box (a group, key-value or table in a panel or in a split detail): the inner box takes
   the page tone (`--ds-color-bg-nested`) with the box line, the same L* step as a box on the page,
   never a third tone.
-- At most two surface tones on a screen (page tone and box white); a tinted tile (AI suggestion)
-  is an accent inside a box, never a third ground. The collapsed header band is opaque in the page
+- At most two surface tones on a screen (page tone and box white). An AI suggestion follows it
+  too: white on the page, the page tone inside a box, the ordinary hairline; the brand colour is in
+  its icon and its main button. The collapsed header band is opaque in the page
   tone with a hairline (no glass, nothing shows through), like the docked tab bar.
 - Buttons on a tinted surface (`SuggestCard`, any `.ds-on-tint`): the main action filled in
   `--ds-color-primary` with its text colour (a tinted button would vanish in the tile), the second
-  a clear text button (`variant="text"`: ink, semibold, a 1 px line in the brand tone); the tile
-  itself has a 1 px line in the brand tone (`--ds-color-line-tint`). The matrix checks button to
+  a clear text button (`variant="text"`: ink, semibold, a 1 px line in the brand tone). The matrix checks button to
   tile ≥ 1.3:1 and text AA.
 - Forms: `FieldRow` puts fields side by side (columns from `--ds-fieldrow-min` 220, one under the
   other below that): label, field and help each sit on a row of their own (CSS subgrid), so the

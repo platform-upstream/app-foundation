@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 594" font-family="Helvetica, Arial, sans-serif" fill="#1d2733">
+<rect width="420" height="594" fill="#fff"/>
+<path d="M34 34h34v34H34z" fill="#cb5a00"/><path d="m53 39-11 14h9l-2 10 11-14h-9z" fill="#fff"/>
+<text x="78" y="50" font-size="15" font-weight="700">Example Energie AG</text><text x="78" y="66" font-size="10" fill="#606c7d">Beispielstrasse 1, 9999 Oberbeispiel</text>
+<text x="34" y="112" font-size="11">Sam Lee</text><text x="34" y="126" font-size="11">Musterweg 7</text><text x="34" y="140" font-size="11">9999 Oberbeispiel</text>
+<text x="386" y="112" font-size="10" fill="#606c7d" text-anchor="end">Rechnung 2026-12</text><text x="386" y="126" font-size="10" fill="#606c7d" text-anchor="end">2. Dezember 2026</text>
+<text x="34" y="188" font-size="19" font-weight="700">Stromrechnung Dezember</text>
+<text x="34" y="218" font-size="12">Grundpreis Dezember</text><text x="386" y="218" font-size="12" text-anchor="end">12.00</text><path d="M34 227h352" stroke="#dfe3e8"/>
+<text x="34" y="245" font-size="12">Energie 412 kWh</text><text x="386" y="245" font-size="12" text-anchor="end">98.40</text><path d="M34 254h352" stroke="#dfe3e8"/>
+<text x="34" y="272" font-size="12">Netznutzung</text><text x="386" y="272" font-size="12" text-anchor="end">26.30</text><path d="M34 281h352" stroke="#dfe3e8"/>
+<text x="34" y="299" font-size="12">Abgaben</text><text x="386" y="299" font-size="12" text-anchor="end">5.60</text><path d="M34 308h352" stroke="#dfe3e8"/>
+<text x="34" y="332" font-size="15" font-weight="700">Total CHF</text><text x="386" y="332" font-size="15" font-weight="700" text-anchor="end">142.30</text><text x="34" y="370" font-size="11" fill="#606c7d">Zahlbar bis 4. Januar 2027. Kundennummer 18 4402 991.</text></svg>

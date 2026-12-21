@@ -5,9 +5,9 @@ import { toast, type ToastOptions } from '../foundation/toast.js';
 import {
   Group, Row, SectionHead, StatBand, KiPlace, IconChip, Amount, Button, TextAction, Initials, ChipRow, Chip, Tabs,
   SuggestCard, MonthHead, DayHead, Status, Segment, Search, Hero, KeyValue, Progress, Field, ContextMenu, EmptyState,
-  useStoredToggle, Icon, registerIcons, CalendarLead, PageLead, Figure, ViewSwitch, Table, SplitView, PageLayout, Stacks, useBreakpoint,
+  type ChipColor, useStoredToggle, Icon, registerIcons, CalendarLead, PageLead, PagePreview, Figure, ViewSwitch, Table, SplitView, PageLayout, Stacks, useBreakpoint,
 } from '../foundation/Design.js';
-import { LineChart, type ChartReading } from '../foundation/DesignChart.js';
+import { Bars, LineChart, ShareBar, type ChartReading, type SeriesColor } from '../foundation/DesignChart.js';
 import { formatAmount } from '../foundation/design-core.js';
 import { DropHint, FileButton, useFileDrop } from '../foundation/DesignFile.js';
 import { madeUpRows } from '../lab.js';
@@ -31,7 +31,14 @@ interface ListProps { open: () => void }
 
 /** A long tail under every list: month heads and 30 rows, so scrolling, sticky heads and the
  *  floating layer are tested over real length. */
-function LongTail({ open, words, unit, icon, table }: { open: () => void; words: readonly string[]; unit?: string; icon: string; table?: boolean }) {
+/** What a made-up entry is, by its first word: one icon and one colour per kind, as in the apps. */
+const SIGNS: Record<string, { icon: string; color: ChipColor }> = {
+  Rechnung: { icon: 'receipt', color: 3 }, Police: { icon: 'shield', color: 2 }, Bescheid: { icon: 'landmark', color: 8 }, Quittung: { icon: 'cart', color: 6 }, Vertrag: { icon: 'fileCheck', color: 5 },
+  Newsletter: { icon: 'newspaper', color: 6 }, Einladung: { icon: 'gift', color: 4 }, Bestellung: { icon: 'basket', color: 2 }, Termin: { icon: 'calendar', color: 1 },
+  Entwurf: { icon: 'pencil', color: 5 }, Abnahme: { icon: 'checkCircle', color: 2 }, Korrektur: { icon: 'refresh', color: 3 }, Angebot: { icon: 'file', color: 1 },
+};
+
+function LongTail({ open, words, unit, icon, soft, table }: { open: () => void; words: readonly string[]; unit?: string; icon: string; soft?: boolean; table?: boolean }) {
   const rows = madeUpRows(30, words);
   return (
     <>
@@ -50,8 +57,8 @@ function LongTail({ open, words, unit, icon, table }: { open: () => void; words:
           ) : (
           <Group>
             {rows.slice(m * 10, m * 10 + 10).sort((a, b) => b.day - a.day).map((r) => (
-              <Row key={r.id} title={r.title} subtitle={[`${r.day}. ${month.split(' ')[0]}`, 'Beispiel']} lead={<IconChip icon={icon} color="neutral" />}
-                value={unit ? <Amount value={r.value} unit={unit} /> : undefined} onClick={open}
+              <Row key={r.id} title={r.title} subtitle={[`${r.day}. ${month.split(' ')[0]}`, 'Beispiel']} lead={<IconChip soft={soft} {...(SIGNS[r.title.split(' ')[0]!] ?? { icon, color: 'neutral' })} />}
+                value={unit ? <Amount value={Math.abs(r.value)} unit={unit} /> : undefined} onClick={open}
                 swipe={{ end: [{ label: 'Archiv', icon: 'archive', tone: 'neutral', onAction: () => toast('Archiviert', ARCHIVED) }] }} />
             ))}
           </Group>
@@ -63,6 +70,8 @@ function LongTail({ open, words, unit, icon, table }: { open: () => void; words:
 }
 
 // ---------------------------------------------------------------- Paper
+
+const PAPER_MONTHS = [['Juli', 410], ['Aug.', 366], ['Sept.', 742], ['Okt.', 508], ['Nov.', 487], ['Dez.', 612]].map(([label, value]) => ({ label: label as string, value: value as number }));
 
 export function PaperHome({ open }: ListProps) {
   // Overview: the main column (figures, AI place, two columns of boxes) and a side column with what
@@ -80,7 +89,7 @@ export function PaperHome({ open }: ListProps) {
   return (
     <PageLayout
       main={<>
-        <StatBand hero items={[{ label: 'Im Eingang', value: 8 }, { label: 'Diese Woche', value: 2, tone: 'warning' }, { label: 'Überfällig', value: 1, tone: 'negative' }]} />
+        <StatBand hero boxed items={[{ label: 'Im Eingang', value: 8, tone: 'neutral', icon: 'inbox', color: 1 }, { label: 'Diese Woche', value: 2, tone: 'neutral', icon: 'calendar', color: 5 }, { label: 'Überfällig', value: 1, tone: 'negative', icon: 'alert', color: 'accent' }]} />
         <KiPlace busy busyText="Paper liest 8 neue Dokumente …">8 Dokumente gelesen</KiPlace>
         <div className="ds-cols">
           <section>
@@ -102,7 +111,7 @@ export function PaperHome({ open }: ListProps) {
                 endAction={<Button variant="secondary" size="small" onClick={() => toast('Abgelegt')}>Ablegen</Button>} />
               <Row title="Mietvertrag Nachtrag" subtitle={['11.10.', 'Beispiel Immobilien']} unread lead={<PageLead />} onClick={open}
                 endAction={<Button variant="secondary" size="small" onClick={() => toast('Abgelegt')}>Ablegen</Button>} />
-              <Row title="Krankenkasse Prämie" subtitle={['10.10.', 'Beispiel Versicherung']} lead={<PageLead />} value={<Amount value={-412.3} unit="CHF" />} onClick={open}
+              <Row title="Krankenkasse Prämie" subtitle={['10.10.', 'Beispiel Versicherung']} lead={<PageLead />} value={<Amount value={412.3} unit="CHF" />} onClick={open}
                 after={<SuggestCard kind="Ablage" to="Geld & Verträge › Versicherungen" actions={<><Button variant="primary" size="small" onClick={() => toast('Abgelegt')}>Ablegen</Button><Button variant="text" size="small" onClick={() => toast('Ändern')}>Ändern</Button></>} />} />
             </Group>
             <div className="lab-addfiles">
@@ -123,7 +132,7 @@ export function PaperHome({ open }: ListProps) {
           <section>
             <SectionHead title="Zuletzt abgelegt" count={3} large />
             <Group>
-              <Row title="Lohnausweis 2025" subtitle={['Steuern › 2025', 'vor 1 Std.']} lead={<IconChip icon="receipt" color={7} />} onClick={open} />
+              <Row title="Lohnausweis 2025" subtitle={['Steuern › 2025', 'vor 1 Std.']} lead={<IconChip icon="receipt" color={6} />} onClick={open} />
               <Row title="Hausrat-Police" subtitle={['Versicherungen', 'gestern']} lead={<IconChip icon="shield" color={2} />} onClick={open} />
               <Row title="Mietvertrag Wohnung" subtitle={['Wohnen › Miete', 'Mo']} lead={<IconChip icon="house" color={5} />} onClick={open} />
             </Group>
@@ -139,10 +148,14 @@ export function PaperHome({ open }: ListProps) {
           </Group>
         </section>
         <section>
-          <SectionHead title="Verträge" count={3} />
+          <SectionHead title="Rechnungen je Monat" total={<Amount value={612} unit="CHF" decimals={0} />} />
+          <div className="ds-pane"><Bars label="Rechnungen je Monat" color={3} format={(v) => `CHF ${formatAmount(v, { decimals: 0 })}`} items={PAPER_MONTHS} /></div>
+        </section>
+        <section>
+          <SectionHead title="Verträge" count={2} />
           <Group>
-            <Row title="Mobilfunk Beispiel" subtitle="verlängert sich am 1. März" lead={<IconChip icon="fileCheck" color="neutral" />} value={<Amount value={-29} unit="CHF" />} onClick={open} />
-            <Row title="Streaming Beispiel" subtitle="monatlich kündbar" lead={<IconChip icon="tv" color="neutral" />} value={<Amount value={-12.9} unit="CHF" />} onClick={open} />
+            <Row title="Mobilfunk Beispiel" subtitle="verlängert sich am 1. März" lead={<IconChip icon="send" color={6} />} value={<Amount value={-29} unit="CHF" />} onClick={open} />
+            <Row title="Streaming Beispiel" subtitle="monatlich kündbar" lead={<IconChip icon="tv" color={5} />} value={<Amount value={-12.9} unit="CHF" />} onClick={open} />
           </Group>
         </section>
       </>} />
@@ -154,7 +167,7 @@ const PAPER_DOCS = [
     summary: 'Abschlag für Dezember, Zähler 7. Der Betrag ist gleich wie im November; die Zahlung ist bis 4. Januar fällig und noch nicht im Konto gebucht.' },
   { t: 'Mietvertrag Wohnung', s: ['Beispiel Immobilien', 'Vertrag'], c: 5 as const, i: 'house', in: '14. Nov.', via: 'gescannt', folder: 'Wohnen › Miete', pages: 12, status: { tone: 'positive' as const, text: 'gültig' },
     summary: 'Unbefristeter Vertrag für die 3½-Zimmer-Wohnung, Kündigungsfrist drei Monate auf Ende März, Juni oder September. Nebenkosten pauschal.' },
-  { t: 'Lohnausweis 2025', s: ['Acme AG', 'Steuer'], c: 7 as const, i: 'receipt', in: '28. Nov.', via: 'per Mail', folder: 'Steuern › 2025', pages: 1,
+  { t: 'Lohnausweis 2025', s: ['Acme AG', 'Steuer'], c: 6 as const, i: 'receipt', in: '28. Nov.', via: 'per Mail', folder: 'Steuern › 2025', pages: 1,
     summary: 'Jahreslohn mit Spesen und Pensionskassen-Beiträgen. Paper hat ihn der Steuererklärung 2025 zugeordnet.' },
   { t: 'Hausrat-Police', s: ['Beispiel Versicherung', 'Versicherung'], v: 386, c: 2 as const, i: 'shield', in: '3. Nov.', via: 'gescannt', due: '31. Dez. 2026', folder: 'Versicherungen › Hausrat', pages: 4, status: { tone: 'warning' as const, text: 'endet bald' },
     summary: 'Hausrat und Privathaftpflicht, Versicherungssumme 80’000. Der Vertrag endet am 31. Dezember, wenn er nicht verlängert wird.' },
@@ -203,7 +216,7 @@ export function PaperList({ open }: ListProps) {
         {/* The detail's own columns by its width: one beside a narrow list, the facts beside the
             text on a wide screen, the history as a third column on 27" */}
         <PageLayout variant="detail"
-          main={<p className="lab-prose">{doc.summary}</p>}
+          main={<><PagePreview src={doc.t.startsWith('Stromrechnung') ? './doc-invoice.svg' : undefined} label={`${doc.t} öffnen`} note={doc.pages === 1 ? '1 Seite' : `${doc.pages} Seiten`} onClick={() => toast('Dokument')} /><p className="lab-prose">{doc.summary}</p></>}
           aside={<section>
             <SectionHead title="Angaben" />
             <KeyValue items={[
@@ -235,6 +248,7 @@ export function PaperDetail({ titleRef, actions }: DetailProps) {
       <PageLayout variant="detail"
         main={<>
           <Hero titleRef={titleRef} over={<><IconChip icon="file" color={3} size="sm" /> Rechnung · Example Energie AG</>} title="Stromrechnung Dezember" value={<Amount value={142.3} unit="CHF" />} sub="fällig am 4. Januar" tags={<Status pill tone="accent">offen</Status>} actions={actions} />
+          <PagePreview src="./doc-invoice.svg" label="Stromrechnung Dezember öffnen, Seite 1 von 2" note="2 Seiten" onClick={() => toast('Dokument')} />
           <section>
             <SectionHead title="Zusammenfassung" />
             <Group><li className="lab-pad lab-prose">Abschlag für Dezember, Zähler 7. Der Betrag ist gleich wie im November; die Zahlung ist bis 4. Januar fällig und noch nicht im Konto gebucht. Paper hat die Rechnung dem Vertrag „Strom Wohnung“ zugeordnet.</li></Group>
@@ -242,8 +256,8 @@ export function PaperDetail({ titleRef, actions }: DetailProps) {
           <section>
             <SectionHead title="Rechnungen davor" count={3} action={<TextAction onClick={() => toast('Vergleich')}>Vergleichen</TextAction>} />
             <Group>
-              <Row title="Stromrechnung November" subtitle={['2. Nov.', 'bezahlt']} lead={<PageLead />} value={<Amount value={-142.3} unit="CHF" />} onClick={() => toast('November')} />
-              <Row title="Stromrechnung Oktober" subtitle={['1. Okt.', 'bezahlt']} lead={<PageLead />} value={<Amount value={-138.9} unit="CHF" />} onClick={() => toast('Oktober')} />
+              <Row title="Stromrechnung November" subtitle={['2. Nov.', 'bezahlt']} lead={<PageLead />} value={<Amount value={142.3} unit="CHF" />} onClick={() => toast('November')} />
+              <Row title="Stromrechnung Oktober" subtitle={['1. Okt.', 'bezahlt']} lead={<PageLead />} value={<Amount value={138.9} unit="CHF" />} onClick={() => toast('Oktober')} />
               <Row title="Jahresabrechnung 2025" subtitle={['15. Jan.', 'Gutschrift']} lead={<PageLead />} value={<Amount value={64.2} unit="CHF" tone="positive" />} onClick={() => toast('Jahresabrechnung')} />
             </Group>
           </section>
@@ -266,8 +280,8 @@ export function PaperDetail({ titleRef, actions }: DetailProps) {
           <section>
             <SectionHead title="Verknüpft" count={2} />
             <Group>
-              <Row title="Strom Wohnung" subtitle="Vertrag, monatlich" lead={<IconChip icon="fileCheck" color="neutral" />} onClick={() => toast('Vertrag')} />
-              <Row title="Dauerauftrag Strom" subtitle="Privatkonto, am 3." lead={<IconChip icon="repeat" color="neutral" />} onClick={() => toast('Dauerauftrag')} />
+              <Row title="Strom Wohnung" subtitle="Vertrag, monatlich" lead={<IconChip icon="zap" color={3} />} onClick={() => toast('Vertrag')} />
+              <Row title="Dauerauftrag Strom" subtitle="Privatkonto, am 3." lead={<IconChip icon="repeat" color={1} />} onClick={() => toast('Dauerauftrag')} />
             </Group>
           </section>
           <section>
@@ -325,6 +339,11 @@ function WealthFigure() {
   );
 }
 
+const FINANCE_BUDGETS = [{ cat: 'Lebensmittel', spent: 101, of: 420 }, { cat: 'Ausgehen', spent: 141, of: 150 }, { cat: 'Mobilität', spent: 20, of: 170 }];
+/** A month's everyday expenses by category (without housing), the largest first (month as in Date). */
+const spentBy = (month: number) => Object.keys(CATEGORIES).map((label) => ({ label, value: -Math.round(sum(BOOKINGS.filter((b) => b.cat === label && b.value < 0 && b.date.getMonth() === month))), color: CATEGORIES[label]!.color as SeriesColor }))
+  .filter((p) => p.value > 0 && p.label !== 'Wohnen').sort((a, b) => b.value - a.value);
+
 export function FinanceHome({ open }: ListProps) {
   const [view, setView] = useState('uebersicht');
   // Like the app today: all account groups in the main column (everyday, savings, depot and
@@ -360,15 +379,15 @@ export function FinanceHome({ open }: ListProps) {
           <section>
             <SectionHead title="Depot und Vorsorge" total={<Amount value={150663} decimals={0} />} />
             <Group>
-              <Row title="Depot Broker" subtitle="5 ETF · Kurse bis 06.12.2026" lead={<IconChip icon="chart" color={8} size="md" />} value={<Amount value={98420} decimals={0} />} meta="+1,2 % heute" metaTone="positive" onClick={open} />
-              <Row title="Pensionskasse Beispiel" subtitle="Stand 31.12.2025" lead={<IconChip icon="landmark" color="neutral" size="md" />} value={<Amount value={41980} decimals={0} />} onClick={open} />
-              <Row title="Säule 3a Beispiel" subtitle="2 Konten" lead={<IconChip icon="piggy" color="neutral" size="md" />} value={<Amount value={10263} decimals={0} />} onClick={open} />
+              <Row title="Depot Broker" subtitle="5 ETF · Kurse bis 06.12.2026" lead={<IconChip icon="trending" color={1} />} value={<Amount value={98420} decimals={0} />} meta="+1,2 % heute" metaTone="positive" onClick={open} />
+              <Row title="Pensionskasse Beispiel" subtitle="Stand 31.12.2025" lead={<IconChip icon="landmark" color={5} />} value={<Amount value={41980} decimals={0} />} onClick={open} />
+              <Row title="Säule 3a Beispiel" subtitle="2 Konten" lead={<IconChip icon="piggy" color={4} />} value={<Amount value={10263} decimals={0} />} onClick={open} />
             </Group>
           </section>
           <section>
             <SectionHead title="Kredite" total={<Amount value={-12400} decimals={0} />} />
             <Group>
-              <Row title="Autokredit Beispiel" subtitle="noch 31 Raten" lead={<IconChip icon="fuel" color="neutral" size="md" />} value={<Amount value={-12400} decimals={0} />} onClick={open} />
+              <Row title="Autokredit Beispiel" subtitle="noch 31 Raten" lead={<IconChip icon="fuel" color={3} />} value={<Amount value={-12400} decimals={0} />} onClick={open} />
             </Group>
           </section>
           </Stacks>
@@ -385,6 +404,10 @@ export function FinanceHome({ open }: ListProps) {
             </Group>
           </section>
           <section>
+            <SectionHead title="Alltag im November" total={<Amount value={sum(BOOKINGS.filter((b) => b.date.getMonth() === 10 && b.value < 0 && b.cat !== 'Wohnen'))} decimals={0} />} />
+            <div className="ds-pane"><ShareBar label="Ausgaben November ohne Wohnen" parts={spentBy(10)} format={(v, p) => `${formatAmount(v, { decimals: 0 })} € · ${p} %`} /></div>
+          </section>
+          <section>
             <SectionHead title="Nächste Zahlungen" count={3} action={<TextAction onClick={() => toast('Verträge')}>Verträge</TextAction>} />
             <Group>
               <Row title="Kita Beispiel" subtitle="monatlich" lead={<CalendarLead month="Dez" day="9" label="9. Dezember" />} value={<Amount value={-180} decimals={0} />} meta="in 3 Tagen" onClick={open} />
@@ -395,9 +418,10 @@ export function FinanceHome({ open }: ListProps) {
           <section>
             <SectionHead title="Budget Dezember" />
             <Group>
-              <li className="lab-pad"><Progress value={0.33} label="Lebensmittel" text="Lebensmittel 33 %" /></li>
-              <li className="lab-pad"><Progress value={0.94} tone="warning" label="Ausgehen" text="Ausgehen 94 %" /></li>
-              <li className="lab-pad"><Progress value={0.12} label="Mobilität" text="Mobilität 12 %" /></li>
+              {FINANCE_BUDGETS.map((b) => (
+                <Row key={b.cat} title={b.cat} subtitle={`noch ${formatAmount(b.of - b.spent, { decimals: 0 })} €`} lead={<IconChip {...CATEGORIES[b.cat]!} />} value={<Amount value={b.spent} decimals={0} />} meta={`von ${b.of}`} onClick={open}
+                  after={<Progress value={b.spent / b.of} tone={b.spent / b.of > 0.9 ? 'warning' : undefined} label={`${b.cat}, ausgegeben`} />} />
+              ))}
             </Group>
           </section>
         </>} />
@@ -436,20 +460,20 @@ export function FinanceList({ open }: ListProps) {
       <section>
         <SectionHead title="Kategorien Dezember" />
         <Group>
-          {share('cat').map((c) => <li key={c.name} className="lab-pad"><Progress value={-c.value / total} label={c.name} text={<>{c.name} <Amount value={-c.value} unit="€" decimals={0} /></>} /></li>)}
+          {share('cat').map((c) => <Row key={c.name} title={c.name} subtitle={`${Math.round((-c.value / total) * 100)} %`} lead={<IconChip {...CATEGORIES[c.name]!} />} value={<Amount value={-c.value} decimals={0} />} after={<Progress value={-c.value / total} label={c.name} />} />)}
         </Group>
       </section>
       <section>
         <SectionHead title="Konten Dezember" />
         <Group>
-          {share('account').map((a) => <Row key={a.name} title={a.name} subtitle={a.count === 1 ? '1 Buchung' : `${a.count} Buchungen`} lead={<IconChip icon={a.name === 'Karte' ? 'card' : 'landmark'} color="neutral" />} value={<Amount value={a.value} decimals={0} />} onClick={open} />)}
+          {share('account').map((a) => <Row key={a.name} title={a.name} subtitle={a.count === 1 ? '1 Buchung' : `${a.count} Buchungen`} lead={<IconChip icon={a.name === 'Karte' ? 'card' : 'landmark'} color={a.name === 'Karte' ? 1 : 5} />} value={<Amount value={a.value} decimals={0} />} onClick={open} />)}
         </Group>
       </section>
     </>
   );
   const month = <>
       <Tabs label="Sichten" value={tab} onChange={setTab} items={FINANCE_TABS.map((t) => ({ id: t.id, label: t.label, count: t.id === 'alle' ? BOOKINGS.length : undefined }))} />
-      <StatBand items={[{ label: 'Einnahmen Nov.', value: <Amount value={income} decimals={0} />, tone: 'positive' }, { label: 'Ausgaben Nov.', value: <Amount value={spent} decimals={0} />, tone: 'neutral' }, { label: 'Gespart', value: `${Math.round(((income + spent) / income) * 100)} %` }]} />
+      <StatBand boxed items={[{ label: 'Einnahmen Nov.', icon: 'arrowDownLeft', color: 2, value: <Amount value={income} decimals={0} />, tone: 'neutral' }, { label: 'Ausgaben Nov.', icon: 'arrowUpRight', color: 3, value: <Amount value={spent} decimals={0} />, tone: 'neutral' }, { label: 'Gespart', icon: 'piggy', color: 1, tone: 'neutral', value: `${Math.round(((income + spent) / income) * 100)} %` }]} />
       {months.map((m) => (
         <section key={m.name}>
           <MonthHead title={m.name} count={m.rows.length} side={<Amount value={sum(m.rows)} unit="€" tone={tone(sum(m.rows))} />} />
@@ -457,7 +481,7 @@ export function FinanceList({ open }: ListProps) {
             <Table label={`Buchungen ${m.name}`} rowKey={(r) => r.id} onRow={open} rows={m.rows} columns={[
               { id: 'day', head: 'Datum', width: 'date', cell: (r) => shortDay(r.date) },
               { id: 'title', head: 'Buchung', cell: (r) => r.title, wrap: true },
-              { id: 'cat', head: 'Kategorie', width: 'medium', drop: 2, cell: (r) => r.cat },
+              { id: 'cat', head: 'Kategorie', width: 'medium', drop: 2, cell: (r) => <span className="lab-cat"><IconChip {...CATEGORIES[r.cat]!} size="sm" />{r.cat}</span> },
               { id: 'account', head: 'Konto', width: 'short', drop: 1, cell: (r) => r.account },
               { id: 'value', head: 'Betrag', num: true, width: 'amount', cell: (r) => <Amount value={r.value} unit="€" tone={tone(r.value)} /> },
             ]} />
@@ -513,18 +537,30 @@ export function FinanceDetail({ titleRef, actions }: DetailProps) {
                 <Group>
                   <Row title="Supermarkt Beispiel" subtitle="Lebensmittel" lead={<IconChip icon="cart" color={3} />} value={<Amount value={-42.1} masked={masked} />} />
                   <Row title="Apotheke" subtitle="Gesundheit" lead={<IconChip icon="heart" color={2} />} value={<Amount value={-26.8} masked={masked} />} />
-                  <Row title="Strom" subtitle="Wohnen" lead={<IconChip icon="zap" color={7} />} value={<Amount value={-120} masked={masked} />} />
+                  <Row title="Strom" subtitle="Wohnen" lead={<IconChip icon="zap" color={6} />} value={<Amount value={-120} masked={masked} />} />
                 </Group>
               </div>
             )}
           </section>
         </>}
-        aside={(
+        aside={<>
           <section>
             <SectionHead title="Konto" />
             <KeyValue label="Konto" items={[{ label: 'Inhaber', value: 'Sam Lee' }, { label: 'Abruf', value: 'täglich 06:00' }, { label: 'Notiz', value: 'Haushalt und Fixkosten', edit: true, onClick: () => toast('Notiz bearbeiten') }]} />
           </section>
-        )} />
+          <section>
+            <SectionHead title="Übrig je Monat" total={<Amount value={sum(BOOKINGS.filter((b) => b.date.getMonth() === 10))} decimals={0} signed />} />
+            <div className="ds-pane"><Bars label="Übrig je Monat" color={2} format={euro} items={[7, 8, 9, 10].map((m) => ({ label: new Date(2026, m, 1).toLocaleDateString('de-CH', { month: 'short' }), value: Math.round(sum(BOOKINGS.filter((b) => b.date.getMonth() === m))) }))} /></div>
+          </section>
+          <section>
+            <SectionHead title="Regelmässig" count={3} />
+            <Group>
+              <Row title="Lohn" subtitle="am 25." lead={<IconChip {...CATEGORIES.Einkommen!} />} value={<Amount value={6200} decimals={0} tone="positive" masked={masked} />} />
+              <Row title="Miete" subtitle="am 1." lead={<IconChip {...CATEGORIES.Wohnen!} />} value={<Amount value={-1850} decimals={0} masked={masked} />} />
+              <Row title="Strom" subtitle="am 14." lead={<IconChip icon="zap" color={6} />} value={<Amount value={-142} decimals={0} masked={masked} />} />
+            </Group>
+          </section>
+        </>} />
   );
 }
 
@@ -602,9 +638,9 @@ function WeekStrip({ value, onChange }: { value: string; onChange: (id: string) 
 
 // Who a task is for: the filter Alle / Ich / Familie / Arbeit / Haus / Auto counts and filters these
 const OMNI_REVIEW = [
-  { id: 'steuer', title: 'Steuererklärung einreichen', sub: 'Belege für die Nebenkosten fehlen', icon: 'file', meta: 'Frist Freitag', area: 'ich' },
-  { id: 'auto', title: 'Autoservice-Termin vereinbaren', sub: 'Garage Beispiel', icon: 'fuel', area: 'auto' },
-  { id: 'dach', title: 'Offerte für die Dachrinne einholen', sub: 'zwei Firmen angefragt', icon: 'house', area: 'haus' },
+  { id: 'steuer', title: 'Steuererklärung einreichen', sub: 'Belege für die Nebenkosten fehlen', icon: 'file', color: 3, meta: 'Frist Freitag', area: 'ich' },
+  { id: 'auto', title: 'Autoservice-Termin vereinbaren', sub: 'Garage Beispiel', icon: 'fuel', color: 1, area: 'auto' },
+  { id: 'dach', title: 'Offerte für die Dachrinne einholen', sub: 'zwei Firmen angefragt', icon: 'house', color: 2, area: 'haus' },
 ] as const;
 const OMNI_NEXT = [
   { id: 'strom', title: 'Stromanbieter wechseln', sub: 'Drei Offerten vergleichen', area: 'haus' },
@@ -631,6 +667,23 @@ function OmniFilter({ value, onChange }: { value: string; onChange: (id: string)
   );
 }
 
+/** The day on a phone, first thing on the page: the date, the weather, what comes next, the week. */
+function TodayHead({ day, setDay }: { day: string; setDay: (id: string) => void }) {
+  const d = OMNI_WEEK.find((x) => x.id === day) ?? OMNI_WEEK[6];
+  const [weekday, date] = d.long.split(', ');
+  const next = d.entries.find((e) => e.time && e.title !== 'Jetzt' && (day !== OMNI_TODAY || e.time > '11:09')) ?? d.entries[0];
+  return (
+    <section className="ds-pane lab-today" aria-label={d.long}>
+      <div className="lab-today__head">
+        <p className="lab-today__date"><b>{weekday}</b><span>{date.replace('Nov.', 'November').replace('Dez.', 'Dezember')}</span></p>
+        <p className="lab-today__weather"><Icon name="cloudRain" /><b>7°</b><span className="ds-sr">Regen, 11° / 3°</span></p>
+      </div>
+      <p className="lab-today__next">{next ? <><b>{next.time ?? 'Ganztägig'}</b><span>{next.title}{next.where ? `, ${next.where}` : ''}</span></> : <span>Keine Termine, der ganze Tag ist frei.</span>}</p>
+      <WeekStrip value={day} onChange={setDay} />
+    </section>
+  );
+}
+
 export function OmniHome({ open }: ListProps) {
   const [area, setArea] = useState('alle');
   const [day, setDay] = useState(OMNI_TODAY);
@@ -641,10 +694,14 @@ export function OmniHome({ open }: ListProps) {
   const next = shown(OMNI_NEXT);
   const picked = OMNI_NEXT.filter((t) => done[t.id]).length;
   const d = OMNI_WEEK.find((x) => x.id === day) ?? OMNI_WEEK[6];
+  const bp = useBreakpoint();
+  const small = bp === 'phone' || bp === 'tablet';
   // `start`: the day column on the left once it stands beside the main; on a phone after the week's blocks (Omni)
   // Like the app today: the day on the left (372: the chosen day's time line, weather, the week
   // strip), the rest on the right (no focus yet, review, next week, agenda, mail). Made-up data.
   return (
+    <>
+    {small && <TodayHead day={day} setDay={setDay} />}
     <PageLayout start
       aside={<>
         <section>
@@ -652,6 +709,7 @@ export function OmniHome({ open }: ListProps) {
             action={day !== OMNI_TODAY ? <TextAction onClick={() => setDay(OMNI_TODAY)}>Heute</TextAction> : undefined} />
           <DayLine day={d} open={open} />
         </section>
+        {!small && <>
         <section>
           <SectionHead title="KW 49" count="30. Nov – 6. Dez" />
           <Group>
@@ -671,6 +729,7 @@ export function OmniHome({ open }: ListProps) {
             </li>
           </Group>
         </section>
+        </>}
       </>}
       main={<>
         <OmniFilter value={area} onChange={setArea} />
@@ -682,7 +741,7 @@ export function OmniHome({ open }: ListProps) {
           <section>
             <SectionHead title="Rückblick KW 49" count={`${review.length} offen`} action={<Button variant="secondary" size="small" onClick={() => toast('Durchgehen')}>Durchgehen</Button>} />
             <Group>
-              {review.map((t) => <Row key={t.id} title={t.title} subtitle={t.sub} lead={<IconChip icon={t.icon} color="neutral" />} meta={'meta' in t ? t.meta : undefined} metaTone="warning" onClick={open} />)}
+              {review.map((t) => <Row key={t.id} title={t.title} subtitle={t.sub} lead={<IconChip icon={t.icon} color={t.color} soft />} meta={'meta' in t ? t.meta : undefined} metaTone="warning" onClick={open} />)}
             </Group>
           </section>
         )}
@@ -715,9 +774,9 @@ export function OmniHome({ open }: ListProps) {
           <section>
             <SectionHead title="Agenda" count={3} />
             <Group>
-              <Row title="Zahnarzt" subtitle={['Fr 09:30', 'Praxis Beispiel']} lead={<IconChip icon="calendar" color="neutral" />} end={<Status tone="warning">bald</Status>} onClick={open} />
-              <Row title="Paket abholen" subtitle={['Fr 16:00', 'Post Beispielstrasse']} lead={<IconChip icon="basket" color="neutral" />} onClick={open} />
-              <Row title="Elternabend" subtitle={['15:30', 'Schule Beispiel']} lead={<IconChip icon="users" color="neutral" />} onClick={open} />
+              <Row title="Zahnarzt" subtitle={['Fr 09:30', 'Praxis Beispiel']} lead={<IconChip icon="heart" color={4} soft />} end={<Status tone="warning">bald</Status>} onClick={open} />
+              <Row title="Paket abholen" subtitle={['Fr 16:00', 'Post Beispielstrasse']} lead={<IconChip icon="basket" color={2} soft />} onClick={open} />
+              <Row title="Elternabend" subtitle={['15:30', 'Schule Beispiel']} lead={<IconChip icon="users" color={5} soft />} onClick={open} />
             </Group>
           </section>
           <section>
@@ -731,12 +790,13 @@ export function OmniHome({ open }: ListProps) {
           <section>
             <SectionHead title="Agents" count="letzte Runs" />
             <Group>
-              <Row title="Planner" subtitle="Schritt für den Autoservice vorbereitet" lead={<IconChip icon="sparkles" color="neutral" />} meta="08:09" onClick={open} />
-              <Row title="Mail-Sortierer" subtitle="7 Mails als Vorschlag abgelegt" lead={<IconChip icon="mail" color="neutral" />} meta="07:30" onClick={open} />
+              <Row title="Planner" subtitle="Schritt für den Autoservice vorbereitet" lead={<IconChip icon="target" color={7} soft />} meta="08:09" onClick={open} />
+              <Row title="Mail-Sortierer" subtitle="7 Mails als Vorschlag abgelegt" lead={<IconChip icon="mail" color={6} soft />} meta="07:30" onClick={open} />
             </Group>
           </section>
         </Stacks>
       </>} />
+    </>
   );
 }
 
@@ -761,20 +821,29 @@ export function OmniList({ open }: ListProps) {
             swipe={{ start: [{ label: 'Gelesen', icon: 'mailOpen', tone: 'accent', onAction: () => toast('Gelesen') }], end: [{ label: 'Später', icon: 'clock', tone: 'warning', onAction: () => toast('Später') }, { label: 'Archiv', icon: 'archive', tone: 'neutral', onAction: () => toast('Archiviert', ARCHIVED) }] }} />
         ))}
       </Group>
-      <LongTail open={open} words={['Newsletter', 'Rechnung', 'Einladung', 'Bestellung', 'Termin']} icon="mail" />
+      <LongTail open={open} words={['Newsletter', 'Rechnung', 'Einladung', 'Bestellung', 'Termin']} icon="mail" soft />
     </>
   );
   // From the split breakpoint the mail opens beside the list (wide split: list and reader about even)
   return (
     <SplitView variant="wide" label="Gewählte Mail" list={list} detail={(
       <>
-        <Hero over={mail.from} title={mail.subject} sub={`erhalten ${mail.when}`}
+        <Hero title={mail.subject}
           actions={<><Button variant="secondary" onClick={() => toast('Als Aufgabe')}>Als Aufgabe</Button><Button variant="primary" icon="reply" onClick={() => toast('Antworten')}>Antworten</Button></>} />
-        <p className="lab-prose">Guten Tag, wir laden Sie herzlich zur Versammlung am Donnerstag um 19 Uhr ein. Die Unterlagen folgen eine Woche vorher per Mail.</p>
+        <div className="lab-sender"><Initials name={mail.from} /><p><b>{mail.from}</b><span className="lab-muted">an dich, {mail.when}</span></p></div>
+        <div className="lab-prose lab-letter">
+          <p>Guten Tag</p>
+          <p>Wir laden Sie herzlich zur Versammlung am Donnerstag um 19 Uhr ein. Sie findet im Gemeindesaal statt, der Eingang ist auf der Hofseite.</p>
+          <p>Auf der Liste stehen die Rechnung 2026, das Budget für das neue Jahr und die Wahl von zwei Mitgliedern in den Vorstand. Die Unterlagen folgen eine Woche vorher per Mail.</p>
+          <p>Freundliche Grüsse<br />Der Vorstand</p>
+        </div>
         <SectionHead title="Aus dieser Mail" />
         <Group>
-          <Row title="Termin Donnerstag, 19:00" subtitle="Versammlung" lead={<IconChip icon="calendarPlus" color="neutral" />} endAction={<Button variant="secondary" size="small" onClick={() => toast('Hinzugefügt')}>Hinzufügen</Button>} />
+          <Row title="Termin Donnerstag, 19:00" subtitle="Versammlung" lead={<IconChip icon="calendarPlus" color={1} soft />} endAction={<Button variant="secondary" size="small" onClick={() => toast('Hinzugefügt')}>Hinzufügen</Button>} />
+          <Row title="Gemeindesaal" subtitle="Eingang auf der Hofseite" lead={<IconChip icon="mapPin" color={4} soft />} onClick={() => toast('Karte')} />
         </Group>
+        <SectionHead title="Anhang" count={1} />
+        <Group><Row title="Einladung.pdf" subtitle="2 Seiten" lead={<PageLead />} onClick={() => toast('Anhang')} /></Group>
       </>
     )} />
   );
@@ -783,11 +852,26 @@ export function OmniList({ open }: ListProps) {
 export function OmniDetail({ titleRef, actions }: DetailProps) {
   const [who, setWho] = useState('ich');
   const [note, setNote] = useState('');
+  const [steps, setSteps] = useState([{ t: 'Lohnausweis ablegen', s: 'erledigt am 28. Nov.', done: true }, { t: 'Zinsausweise sammeln', s: 'zwei von zwei Banken', done: true }, { t: 'Nebenkosten bei der Verwaltung anfragen', s: 'Antwort bis Mittwoch', done: false }, { t: 'Online einreichen', s: 'eTax, etwa 40 Minuten', done: false }]);
   return (
     <>
       <PageLayout variant="detail"
         main={<>
           <Hero titleRef={titleRef} over="Aufgabe · Haushalt" title="Steuererklärung abgeben" sub="Frist Freitag, 11. Dezember" tags={<Status pill tone="warning" icon="clock">5 Tage</Status>} actions={actions} />
+          <section>
+            <SectionHead title="Schritte" count={`${steps.filter((x) => x.done).length} von ${steps.length}`} />
+            <Group>
+              {steps.map((x, i) => <Row key={x.t} title={x.t} subtitle={x.s} check={{ checked: x.done, onChange: (v) => setSteps((all) => all.map((y, j) => (j === i ? { ...y, done: v } : y))) }} />)}
+            </Group>
+          </section>
+          <section>
+            <SectionHead title="Belege" count={3} action={<TextAction icon="plus" onClick={() => toast('Beleg')}>Beleg</TextAction>} />
+            <Group>
+              <Row title="Lohnausweis 2025" subtitle={['Acme AG', 'PDF']} lead={<PageLead />} meta="28. Nov." onClick={() => toast('Lohnausweis')} />
+              <Row title="Zinsausweis Beispielbank" subtitle={['Bank Beispiel', 'PDF']} lead={<PageLead />} meta="6. Dez." onClick={() => toast('Zinsausweis')} />
+              <Row title="Nebenkosten 2025" subtitle="fehlt noch, bei der Verwaltung angefragt" lead={<IconChip icon="clock" outline />} onClick={() => toast('Nebenkosten')} />
+            </Group>
+          </section>
           <section>
             <SectionHead title="Wer" />
             <Segment label="Zuständig" value={who} onChange={setWho} options={[{ value: 'ich', label: 'Ich' }, { value: 'partner', label: 'Partner' }, { value: 'beide', label: 'Beide' }]} />
@@ -796,12 +880,20 @@ export function OmniDetail({ titleRef, actions }: DetailProps) {
             <Field label="Notiz" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Was fehlt noch?" />
           </section>
         </>}
-        aside={(
+        aside={(<>
           <section>
             <SectionHead title="Details" />
             <KeyValue items={[{ label: 'Liste', value: 'Haushalt' }, { label: 'Erinnerung', value: 'Do 18:00', edit: true, onClick: () => toast('Erinnerung ändern') }, { label: 'Quelle', value: 'Mail von Steueramt Beispiel, 1. Dez.', stack: true }]} />
           </section>
-        )} />
+          <section>
+            <SectionHead title="Verlauf" />
+            <Group>
+              <Row title="Nebenkosten angefragt" subtitle="Mail an die Verwaltung" lead={<IconChip icon="send" color={1} soft />} meta="Fr" />
+              <Row title="Zinsausweis erkannt" subtitle="aus einer Mail abgelegt" lead={<IconChip icon="mail" color={6} soft />} meta="So" />
+              <Row title="Aufgabe erstellt" subtitle="aus der Mail vom Steueramt" lead={<IconChip icon="plus" color={7} soft />} meta="1. Dez." />
+            </Group>
+          </section>
+        </>)} />
     </>
   );
 }

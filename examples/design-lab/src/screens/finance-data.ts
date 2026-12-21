@@ -5,7 +5,7 @@ export interface Booking { id: string; date: Date; title: string; cat: string; a
 /** One icon and one colour per category, everywhere. */
 export const CATEGORIES: Record<string, { icon: string; color: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 'accent' | 'neutral' }> = {
   Lebensmittel: { icon: 'cart', color: 3 }, Mobilität: { icon: 'ticket', color: 4 }, Gesundheit: { icon: 'heart', color: 2 },
-  Wohnen: { icon: 'house', color: 7 }, Ausgehen: { icon: 'ticket', color: 5 }, Einkommen: { icon: 'wallet', color: 'accent' }, Freizeit: { icon: 'book', color: 6 },
+  Wohnen: { icon: 'house', color: 6 }, Ausgehen: { icon: 'utensils', color: 5 }, Einkommen: { icon: 'wallet', color: 'accent' }, Freizeit: { icon: 'book', color: 8 },
 };
 const RAW: Array<[month: number, day: number, title: string, cat: string, account: string, value: number, time?: string]> = [
   [12, 5, 'Supermarkt Beispiel', 'Lebensmittel', 'Karte', -42.1, '09:41'], [12, 5, 'Bahn', 'Mobilität', 'Karte', -20.3, '08:12'],
