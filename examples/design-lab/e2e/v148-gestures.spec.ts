@@ -108,7 +108,7 @@ test('menu: a finger beside it only closes it', async ({ page }, info) => {
   await page.getByRole('button', { name: 'Aktionen für den Posteingang' }).tap();
   const menu = page.locator('.ds-menu:popover-open');
   await expect(menu).toBeVisible();
-  const below = page.locator('button.ds-row, a.ds-row').last();
+  const below = page.locator('button.ds-row, a.ds-row').filter({ visible: true }).last(); // the split's detail holds hidden rows
   await below.scrollIntoViewIfNeeded();
   const before = page.url();
   await below.tap({ force: true });

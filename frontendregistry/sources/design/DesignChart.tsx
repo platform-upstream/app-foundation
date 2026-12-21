@@ -469,7 +469,7 @@ export function LineChart({
       svg: marks.length > 0 && (
         <svg className="ds-chart__svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           {area && fades && <defs><linearGradient id={fadeId} className="ds-chart__fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" /><stop offset="1" /></linearGradient></defs>}
-          {area && <path className="ds-chart__area" data-fade={fades ? '' : undefined} style={fades ? { fill: `url(#${fadeId})` } : undefined} d={rest.main.area} />}
+          {area && <path className="ds-chart__area" data-gradient={fades ? '' : undefined} style={fades ? { fill: `url(#${fadeId})` } : undefined} d={rest.main.area} />}
           {plot.other.length > 0 && <path className="ds-chart__compare" d={rest.other.line} />}
           <path className="ds-chart__line" d={rest.main.line} />
         </svg>

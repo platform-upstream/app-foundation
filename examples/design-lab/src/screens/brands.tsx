@@ -676,8 +676,6 @@ export function OmniHome({ open }: ListProps) {
   const next = shown(OMNI_NEXT);
   const picked = OMNI_NEXT.filter((t) => done[t.id]).length;
   const d = OMNI_WEEK.find((x) => x.id === day) ?? OMNI_WEEK[6];
-  const bp = useBreakpoint();
-  const small = bp === 'phone' || bp === 'tablet';
   // `start`: the day column on the left once it stands beside the main; on a phone after the week's blocks (Omni)
   // Like the app today: the day on the left (372: the chosen day's time line, weather, the week
   // strip), the rest on the right (no focus yet, review, next week, agenda, mail). Made-up data.
@@ -690,7 +688,6 @@ export function OmniHome({ open }: ListProps) {
             action={day !== OMNI_TODAY ? <TextAction onClick={() => setDay(OMNI_TODAY)}>Heute</TextAction> : undefined} />
           <DayLine day={d} open={open} />
         </section>
-        {!small && <>
         <section>
           <SectionHead title="KW 49" count="30. Nov – 6. Dez" />
           <Group>
@@ -710,7 +707,6 @@ export function OmniHome({ open }: ListProps) {
             </li>
           </Group>
         </section>
-        </>}
       </>}
       main={<>
         <OmniFilter value={area} onChange={setArea} />
