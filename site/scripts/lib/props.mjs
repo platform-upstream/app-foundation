@@ -74,21 +74,32 @@ function typeTextOf(checker, prop, decl) {
   return checker.typeToString(checker.getTypeOfSymbolAtLocation(prop, decl ?? prop.valueDeclaration), undefined, ts.TypeFormatFlags.NoTruncation);
 }
 
-/** All properties of a props type; unions merged (a prop missing in one member is optional). */
+/** All properties of a props type; unions merged: `symbols` holds the prop of each member that has
+ *  it, and a prop missing or optional in one member is optional. */
 function propertiesOf(checker, type) {
   if (type.isUnion()) {
     const all = new Map();
     const members = type.types;
     for (const member of members) {
       for (const p of checker.getPropertiesOfType(checker.getApparentType(member))) {
-        const entry = all.get(p.name) ?? { symbol: p, count: 0 };
-        entry.count++;
+        const entry = all.get(p.name) ?? { symbols: [] };
+        entry.symbols.push(p);
         all.set(p.name, entry);
       }
     }
-    return [...all.values()].map(({ symbol, count }) => ({ symbol, forceOptional: count < members.length }));
+    return [...all.values()].map(({ symbols }) => ({ symbol: symbols[0], symbols, forceOptional: symbols.length < members.length || symbols.some((s) => (s.flags & ts.SymbolFlags.Optional) !== 0) }));
   }
-  return checker.getPropertiesOfType(checker.getApparentType(type)).map((symbol) => ({ symbol, forceOptional: false }));
+  return checker.getPropertiesOfType(checker.getApparentType(type)).map((symbol) => ({ symbol, symbols: [symbol], forceOptional: false }));
+}
+
+/** The prop's type as written; with other types in other members of a union ({ kind: 'switch' … } |
+ *  { kind: 'link' … }) all of them, so the docs and check_snippet know every value. */
+function typesOf(checker, symbols) {
+  const texts = [...new Set(symbols.map((s) => typeTextOf(checker, s, s.valueDeclaration ?? s.declarations?.[0])))];
+  // `href?: never` in a member only says that the prop is not for it
+  const real = texts.filter((t) => t !== 'never');
+  if (real.length < 2) return real[0] ?? texts[0];
+  return real.map((t) => (t.includes('=>') ? `(${t})` : t)).join(' | ');
 }
 
 /**
@@ -119,7 +130,7 @@ export function extractProps(files, sourceOf = (f) => basename(f)) {
       const props = [];
       const native = new Set();
       if (found.type) {
-        for (const { symbol: prop, forceOptional } of propertiesOf(checker, found.type)) {
+        for (const { symbol: prop, symbols, forceOptional } of propertiesOf(checker, found.type)) {
           const pdecl = prop.valueDeclaration ?? prop.declarations?.[0];
           const declFile = pdecl?.getSourceFile().fileName ?? '';
           if (declFile.includes('node_modules')) {
@@ -133,10 +144,10 @@ export function extractProps(files, sourceOf = (f) => basename(f)) {
           const optional = forceOptional || (prop.flags & ts.SymbolFlags.Optional) !== 0;
           props.push({
             name: prop.name,
-            type: typeTextOf(checker, prop, pdecl),
+            type: typesOf(checker, symbols),
             required: !optional,
             default: defaults[prop.name] ?? null,
-            description: docOf(checker, prop),
+            description: symbols.map((s) => docOf(checker, s)).find(Boolean) ?? '',
             // A prop the module retired: a @deprecated tag, or a comment that says it no longer does anything
             ...(prop.getJsDocTags(checker).some((t) => t.name === 'deprecated') || /^No longer (changes|does) anything\b/.test(docOf(checker, prop)) ? { deprecated: true } : {}),
           });

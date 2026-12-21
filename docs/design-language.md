@@ -48,8 +48,13 @@ a fallback that ignores `data-theme` on an element, so a dark preview inside a l
 stays light. Every app sets in `vite.config.ts`:
 
 ```ts
-build: { cssTarget: ['safari17.5', 'chrome123', 'firefox120'] }
+build: { cssTarget: ['safari17.5', 'chrome123', 'firefox128'] }
 ```
+
+Why these versions (MDN compatibility data, 2026-12-21): `light-dark()` needs Safari 17.5, Chrome 123
+and Firefox 120; `:has()` needs Firefox 121 and the menu's and info tip's `popover` Firefox 125, so 120
+was too low; 128 also has `@property`. `@starting-style` (Firefox 129) and `text-wrap: pretty` (no
+Firefox) stay extras that may be missing. Every place names the same list (`TestBuildTarget`).
 
 The lab's matrix checks the dark kit preview against the build.
 
@@ -903,6 +908,20 @@ a `var(--ds-*)` without a fallback that no scanned file defines (the module's `s
 included), such as `var(--ds-size-160)` where the scale has no 160; the browser drops the whole
 declaration without a word. The rule is off when no token file is among the scanned files. The rules are tested in
 `frontendregistry/testdata/design_check_test.mjs`.
+
+The usage rules of `eslint-design.mjs` that need no ESLint run in it too, with the same ids: raw
+`<input>`, `<select>`, `<textarea>`, `<button>`, `<dialog>`, `<table>`, `type="number"`,
+`<Field type="date">`, `alert()`/`confirm()`/`prompt()`, an unknown icon name, two main actions side
+by side, `position: fixed`. They warn and leave the exit code alone, so an app does not turn red by
+syncing the module; `--strict` or `package.json` `"designCheck": { "strict": true }` makes them fail.
+
+**Baseline.** `--write-baseline` freezes today's findings in `design-baseline.json` (`--baseline
+<file>`: another place). With `--baseline <file>` or `package.json` `"designCheck": { "baseline":
+"design-baseline.json" }` only findings beyond it fail, usage rules included. An entry is file, rule,
+text and count, no line number, so moved lines change nothing and a renamed file keeps its entries.
+Fixed findings are listed; `--write-baseline` again takes them out and takes in no new one of a rule
+the file knows. A rule that comes with a later module version warns until then. A missing or broken
+baseline ends with exit 2.
 
 Inside `min()`, `max()` and `clamp()` a zero keeps its unit (`0px` or `var(--ds-space-0)`): a bare
 `0` there makes the whole declaration invalid (a codemod that turns `min(0px, …)` into `min(0, …)`

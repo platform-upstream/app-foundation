@@ -5,7 +5,7 @@
 // argument (palette's `score`), so the Node tests can run this file as it is.
 
 export interface SearchEntry { id: string; kind: 'page' | 'heading' | 'component' | 'token' | 'icon'; label: string; detail?: string; href: string; aliases?: string[] }
-export interface SynonymEntry { words: string[]; means: string[] }
+export interface SynonymEntry { words: string[]; means: string[]; note?: string }
 type Score = (item: { label: string; detail?: string; aliases?: readonly string[] }, query: string) => number;
 
 /** Lower case, accents and German spellings folded, punctuation as space (like Fold in designdocs). */

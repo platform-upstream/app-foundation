@@ -9,7 +9,7 @@
 - MUST design for a 390 px phone first (44 px targets, 20 px page margin, no sideways scroll), then check the desktop at 1440.
 - NEVER use `type="number"` or an own parser: amounts and numbers take `NumberField` (`value: number | null`, `decimals={2}` for money); dates take `DatePicker` (or `DateField` without a calendar), never `<Field type="date">`.
 - NEVER use raw `<input>`, `<select>`, `<textarea>` where `Field`, `Select`/`SelectField`, `TextArea`, `Search`, `Slider`, `Stepper` or a `Row check/toggle` fits; fields side by side go in `FieldRow`.
-- NEVER build your own sheet, dialog, toast, tabs or segment: `Sheet`, `ListSheet`, `toast()` + `Toasts`, `Tabs`, `Segment`, `ViewSwitch`.
+- NEVER build your own sheet, dialog, toast, tabs or segment, and no `alert()`/`confirm()`: `Sheet`, `ListSheet`, `toast()` + `Toasts`, `confirmSheet()`, `Tabs`, `Segment`, `ViewSwitch`.
 - NEVER add `position: fixed` layers, glass, gradients or dark sections in app code.
 - SHOULD show every wait: `busy` on the button, `Skeleton` at the final size, keep the old content until the new one is there.
 - SHOULD keep the scroll position when items change; nothing above them may change height.

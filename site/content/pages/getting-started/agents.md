@@ -85,8 +85,10 @@ npx skills add https://platform-upstream.github.io/app-foundation
 
 ## Lint
 
-`design-check` runs in CI. ESLint and Stylelint report the same problems while the code is
-written.
+`design-check` runs in CI and needs nothing but Node. ESLint and Stylelint report the same
+problems while the code is written, with the same rule names. The usage
+rules (all but the two on tokens) only warn in `design-check`; `--strict` or a baseline makes
+them fail ([Checks in CI](../apps/)).
 
 ESLint (`eslint.config.mjs`, ESLint 9+, flat config; `pnpm add -D eslint @typescript-eslint/parser`):
 
@@ -121,6 +123,8 @@ export default {
 |---|---|
 | `design/no-raw-input`, `design/no-raw-textarea` | `field.kit-only` |
 | `design/no-number-input` | `field.no-number` |
+| `design/no-date-field` | `date.picker` |
+| `design/no-raw-button` | `button.words` |
 | `design/no-raw-select` | `select.kit-only` |
 | `design/no-raw-dialog` | `sheet.module-only` |
 | `design/no-raw-table` | `table.module-only` |

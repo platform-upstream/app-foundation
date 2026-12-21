@@ -444,6 +444,8 @@ export interface DesignKitProps {
 
 export type KitTheme = 'light' | 'dark' | 'system';
 
+/** The kit page of an app (`/_kit`): every block, the palette with its contrast and the presets
+ *  in the app's own brand, light and dark. */
 export function DesignKit({ logo, title = 'Kit', titleRef, theme, onThemeChange, extra, fontSample = { display: "'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif", numeric: "ui-monospace, 'SF Mono', Menlo, monospace" } }: DesignKitProps) {
   const lightRef = useRef<HTMLDivElement>(null);
   const darkRef = useRef<HTMLDivElement>(null);

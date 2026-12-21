@@ -518,7 +518,7 @@ function WeekStrip({ value, onChange }: { value: string; onChange: (id: string) 
         {OMNI_WEEK.map((d) => {
           const n = d.entries.filter((e) => e.title !== 'Jetzt').length;
           return (
-            // The name starts with the visible text (Mo 30 2), the rest for screen readers
+            // design-allow: a day of the week strip, no block of the kit. The name starts with the visible text (Mo 30 2), the rest for screen readers
             <button key={d.id} type="button" className="lab-week__day" aria-pressed={d.id === value} aria-current={d.id === OMNI_TODAY ? 'date' : undefined} onClick={() => onChange(d.id)}>
               <span>{d.short}</span>
               <b>{d.n}</b>

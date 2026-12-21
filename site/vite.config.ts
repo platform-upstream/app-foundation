@@ -25,7 +25,7 @@ export default defineConfig({
     alias: { '@ds': fileURLToPath(new URL('./src/foundation', import.meta.url)) },
     dedupe: ['react', 'react-dom'],
   },
-  build: { outDir: 'dist', emptyOutDir: true, cssTarget: ['safari17.5', 'chrome123', 'firefox120'], target: ['safari17.5', 'chrome123', 'firefox120'], chunkSizeWarningLimit: 900 },
+  build: { outDir: 'dist', emptyOutDir: true, cssTarget: ['safari17.5', 'chrome123', 'firefox128'], target: ['safari17.5', 'chrome123', 'firefox128'], chunkSizeWarningLimit: 900 },
   ssr: { noExternal: true },
   server: { host: '127.0.0.1', port: 5280 },
 });

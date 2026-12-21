@@ -17,7 +17,7 @@
 // The rule ids, messages and fixes are listed in RULES (the docs and the MCP server read them).
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { checkTs } from './design-check.mjs';
+import { checkTs, INPUT_USE } from './design-check.mjs';
 
 /** id → { level, message, fix, rules: ids of the usage rules it checks }. */
 export const RULES = {
@@ -31,13 +31,8 @@ export const RULES = {
   'no-raw-table': { level: 'warn', message: 'Raw <table>: use Table (fixed columns, sticky head, row hover, reach on small widths).', fix: 'Table', rules: ['table.module-only'] },
   'icon-name': { level: 'error', message: 'Unknown icon "{{name}}": not in design-icons.ts.', fix: 'a name from icons.json, or registerIcons for an own glyph (then list it in the rule\'s extra option)', rules: ['icon.known-names'] },
   'one-primary': { level: 'warn', message: 'A second filled main action (variant="{{variant}}") beside another: one primary per region.', fix: 'secondary, quiet or text for the other actions', rules: ['button.one-primary'] },
-  'no-alert': { level: 'warn', message: '{{name}}() blocks the page: use a Sheet to confirm or toast() to report.', fix: 'Sheet / toast()', rules: ['feedback.no-alert'] },
+  'no-alert': { level: 'warn', message: '{{name}}() blocks the page and looks like the browser: use confirmSheet() to ask back, toast() to report.', fix: 'await confirmSheet({ title, confirm }) / toast() / a Sheet with a Field for a prompt', rules: ['feedback.no-alert'] },
   'tokens-only': { level: 'error', message: 'design-check: {{rule}}: {{text}}', fix: 'a --ds-* token (docs: Foundations, Tokens) or design-allow: <reason>', rules: ['tokens.only'] },
-};
-
-const INPUT_USE = {
-  checkbox: 'CheckboxField, Row check, Row toggle or SwitchButton', radio: 'RadioGroupField, Group choice with Row option, Segment or ChoiceCards',
-  range: 'Slider', search: 'Search', number: 'AmountField or NumberField', date: 'DatePicker or DateField', hidden: null, file: null, submit: 'Button type="submit"', button: 'Button',
 };
 
 function loadIconNames() {

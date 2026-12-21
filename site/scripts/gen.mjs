@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The one generator of the design system's documentation. Reads the registry sources
-// (frontendregistry/sources/design: Design.tsx, DesignShell.tsx, DesignForm.tsx, tokens.css, icons.ts) and the
+// (frontendregistry/sources/design: every Design*.tsx, tokens.css, icons.ts) and the
 // content pages (site/content), and writes:
 //
 //   site/src/foundation/**              the registry files the site uses (git-ignored)
@@ -19,8 +19,9 @@ import { fileURLToPath } from 'node:url';
 import { Marked } from 'marked';
 import YAML from 'yaml';
 import { createHighlighter, createCssVariablesTheme } from 'shiki';
-import { installFoundation } from './lib/foundation.mjs';
+import { installFoundation, registryManifest } from './lib/foundation.mjs';
 import { extractProps } from './lib/props.mjs';
+import { jsdocProblems } from './lib/jsdoc.mjs';
 import { readTokens, buildIndex, buildDtcg, BRANDS } from './lib/tokens.mjs';
 import { byCategory, readIcons } from './lib/icons.mjs';
 import { buildVisuals } from './lib/visuals.mjs';
@@ -56,9 +57,23 @@ const check = process.argv.includes('--check');
 function rel(p) { return relative(repo, p).split(sep).join('/'); }
 
 // ---------------------------------------------------------------- sources
+// Every Design*.tsx is documented: a new file joins by being there. Not the kit page (a route of an
+// app, not a block) and the calendar DesignForm.tsx loads by itself.
+const INTERNAL = new Set(['DesignKit.tsx', 'DesignCalendar.tsx']);
+const componentFiles = readdirSync(design).filter((f) => /^Design\w*\.tsx$/.test(f) && !INTERNAL.has(f)).sort((a, b) => a.length - b.length || a.localeCompare(b));
+{
+  // The JSDoc is the documentation: missing or doubled, nothing is written, in every mode
+  const wrong = componentFiles.flatMap((f) => jsdocProblems(readFileSync(join(design, f), 'utf8'), `frontendregistry/sources/design/${f}`));
+  const listed = new Set(registryManifest(repo).files.map((f) => f.source));
+  for (const f of componentFiles) if (!listed.has(`sources/design/${f}`)) wrong.push(`frontendregistry/registry.json: sources/design/${f} is not listed, no app and no docs page gets it`);
+  if (wrong.length) {
+    console.error(`gen: ${wrong.length} problem(s) in the component sources, nothing written:\n  ${wrong.join('\n  ')}`);
+    process.exit(1);
+  }
+}
 installFoundation(repo, site, ['design', 'palette']);
 const props = extractProps(
-  [join(site, 'src/foundation/Design.tsx'), join(site, 'src/foundation/DesignShell.tsx'), join(site, 'src/foundation/DesignForm.tsx'), join(site, 'src/foundation/DesignAppInfo.tsx')],
+  componentFiles.map((f) => join(site, 'src/foundation', f)),
   (f) => `frontendregistry/sources/design/${f.split('/').pop()}`,
 );
 // Props every component shares: one plain description instead of an empty cell
@@ -118,7 +133,7 @@ for (const p of pages) {
   if (p.section === 'components') {
     if (!COMPONENT_GROUPS.includes(p.data.group)) problems.push(`${rel(p.file)}: group "${p.data.group}" is not one of ${COMPONENT_GROUPS.join(', ')}`);
     for (const c of p.data.components ?? []) {
-      if (!props[c]) problems.push(`${rel(p.file)}: component ${c} is not exported by Design.tsx/DesignShell.tsx/DesignForm.tsx/DesignAppInfo.tsx`);
+      if (!props[c]) problems.push(`${rel(p.file)}: component ${c} is not exported by ${componentFiles.join(', ')}`);
       if (documented.has(c)) problems.push(`${rel(p.file)}: ${c} is documented on ${documented.get(c)} too`);
       documented.set(c, p.slug);
     }
@@ -134,6 +149,7 @@ for (const p of pages) {
 }
 for (const [i, entry] of synonyms.entries()) {
   if (!Array.isArray(entry.words) || !entry.words.length || !Array.isArray(entry.means) || !entry.means.length) { problems.push(`content/synonyms.yaml: entry ${i + 1} needs words and means`); continue; }
+  if (entry.note != null && (typeof entry.note !== 'string' || entry.note.includes('\n'))) problems.push(`content/synonyms.yaml: entry ${i + 1}: note is one line of text`);
   for (const m of entry.means) {
     const known = props[m] || pages.some((p) => p.data.title === m) || tokens.index.some((t) => t.name.split('-').includes(m));
     if (!known) problems.push(`content/synonyms.yaml: "${m}" (entry ${i + 1}) is no component, page title or token word`);
@@ -366,16 +382,9 @@ function propsMarkdown(names) {
 }
 
 function importLine(names) {
-  const shell = names.filter((n) => props[n]?.source.endsWith('DesignShell.tsx'));
-  const form = names.filter((n) => props[n]?.source.endsWith('DesignForm.tsx'));
-  const info = names.filter((n) => props[n]?.source.endsWith('DesignAppInfo.tsx'));
-  const main = names.filter((n) => !shell.includes(n) && !form.includes(n) && !info.includes(n));
-  const lines = [];
-  if (main.length) lines.push(`import { ${main.join(', ')} } from './foundation/Design.js';`);
-  if (shell.length) lines.push(`import { ${shell.join(', ')} } from './foundation/DesignShell.js';`);
-  if (form.length) lines.push(`import { ${form.join(', ')} } from './foundation/DesignForm.js';`);
-  if (info.length) lines.push(`import { ${info.join(', ')} } from './foundation/DesignAppInfo.js';`);
-  return lines.join('\n');
+  const byFile = new Map(componentFiles.map((f) => [f, []]));
+  for (const n of names) byFile.get(props[n]?.source.split('/').pop() ?? 'Design.tsx').push(n);
+  return [...byFile].filter(([, list]) => list.length).map(([f, list]) => `import { ${list.join(', ')} } from './foundation/${f.replace('.tsx', '.js')}';`).join('\n');
 }
 
 /** A release note cut to its first sentence, without the per-app steps folded into it. */
@@ -542,9 +551,9 @@ const scrub = (text) => text
 const committed = new Map();
 const put = (path, data) => committed.set(path, scrub(typeof data === 'string' ? data : `${JSON.stringify(data, null, 2)}\n`));
 const dd = 'designdocs/data';
-put(`${dd}/components.json`, { $comment: 'Generated by site/scripts/gen.mjs from Design.tsx, DesignShell.tsx, DesignForm.tsx, DesignAppInfo.tsx and site/content.', components });
+put(`${dd}/components.json`, { $comment: `Generated by site/scripts/gen.mjs from ${componentFiles.join(', ')} and site/content.`, components });
 put(`${dd}/components-index.json`, { $comment: 'One line per component (name, group, summary, German keywords, import, page): find the component here, then read its .md or components.json entry.', components: components.map((c) => ({ name: c.name, group: c.group, summary: c.summary, keywords: c.keywords, import: c.import, url: c.url, markdown: c.markdown })) });
-put(`${dd}/synonyms.json`, { $comment: 'Everyday words (English, German) and what they mean in the kit, the first weighing most; used by the site search and the MCP server (site/content/synonyms.yaml).', synonyms: synonyms.map((e) => ({ words: e.words.map(String), means: e.means.map(String) })) });
+put(`${dd}/synonyms.json`, { $comment: 'Everyday words (English, German) and what they mean in the kit, the first weighing most; used by the site search and the MCP server (site/content/synonyms.yaml).', synonyms: synonyms.map((e) => ({ words: e.words.map(String), means: e.means.map(String), ...(e.note ? { note: String(e.note) } : {}) })) });
 put(`${dd}/tokens.json`, { $schema: 'https://www.designtokens.org/schemas/2025.10/format.json', ...dtcg.tree });
 for (const [ctx, set] of Object.entries(dtcg.sets)) put(`${dd}/modes/${ctx}.json`, set);
 put(`${dd}/resolver.json`, dtcg.resolver);
@@ -554,12 +563,12 @@ put(`${dd}/rules.json`, { $comment: 'Usage rules (MUST, SHOULD, NEVER) of the co
 for (const p of pages) put(`${dd}/pages/${p.slug}.md`, pageMarkdown(p));
 for (const sk of skills) put(`${dd}/skills/${sk.name}/SKILL.md`, sk.text);
 put(`${dd}/llms.txt`, llmsTxt({ SITE_URL, pages: ordered, sections: SECTIONS, components, skills: skills.map((sk) => ({ name: sk.name, description: sk.data.description })) }));
-put('frontendregistry/sources/design/AGENTS.design.md', agentsSnippet({ SITE_URL, pages: ordered, coreRules, icons }));
+put('frontendregistry/sources/design/AGENTS.design.md', agentsSnippet({ SITE_URL, pages: ordered, coreRules, icons, fileOf: (n) => props[n]?.source.split('/').pop() ?? 'Design.tsx' }));
 
-// Props without a description (an inline-typed prop has no doc comment): a warning, not a failure
-if (check) {
+// A prop without a description is a gap in every agent's answer: a problem like any other
+{
   const bare = components.flatMap((c) => c.props.filter((p) => !p.description).map((p) => `${c.name}.${p.name}`));
-  if (bare.length) console.warn(`gen --check: warning: ${bare.length} of ${components.reduce((n, c) => n + c.props.length, 0)} props have no description (a /** comment */ on the prop in the module), e.g.\n  ${bare.slice(0, 20).join(', ')}${bare.length > 20 ? ' …' : ''}`);
+  if (bare.length) problems.push(`${bare.length} of ${components.reduce((n, c) => n + c.props.length, 0)} props have no description (a /** comment */ on the prop in the module), e.g.\n  ${bare.slice(0, 20).join(', ')}${bare.length > 20 ? ' …' : ''}`);
 }
 
 if (problems.length) {

@@ -64,7 +64,7 @@ func newServer() (*mcp.Server, error) {
 	mcp.AddTool(server, &mcp.Tool{Name: "get_template", Annotations: readOnly,
 		Description: "A whole screen to start from (overview, list, list and detail, form, settings, first start): the app shell, the page head and the content as TSX built only from the kit, with what it shows and how to adapt it. Without a name it lists the templates."}, getTemplate)
 	mcp.AddTool(server, &mcp.Tool{Name: "check_snippet", Annotations: readOnly,
-		Description: "Check a TSX or CSS snippet against the design system: the module's ESLint/Stylelint rules (raw controls, type=\"number\", unknown icons, two primary buttons, alert), unknown components and props, and design-check's raw look values. Returns findings with line, rule id, message and fix."}, checkSnippet)
+		Description: "Check a TSX or CSS snippet against the design system: the module's ESLint/Stylelint rules (raw controls, type=\"number\", unknown icons, two primary buttons, alert), unknown components, props and prop values (variant=\"ghost\"), and design-check's raw look values. Returns findings with line, rule id, message and fix."}, checkSnippet)
 	if err := addResources(server); err != nil {
 		return nil, err
 	}
@@ -114,6 +114,8 @@ type ComponentHit struct {
 }
 
 type SearchComponentsOut struct {
+	// Notes say what the hits alone do not: a function that does it, or that the kit has none.
+	Notes      []string       `json:"notes,omitempty"`
 	Components []ComponentHit `json:"components"`
 }
 
@@ -122,8 +124,15 @@ func searchComponents(_ context.Context, _ *mcp.CallToolRequest, in SearchCompon
 	if err != nil {
 		return nil, SearchComponentsOut{}, err
 	}
-	out := SearchComponentsOut{Components: []ComponentHit{}}
+	notes, err := designdocs.SynonymNotes(in.Query)
+	if err != nil {
+		return nil, SearchComponentsOut{}, err
+	}
+	out := SearchComponentsOut{Notes: notes, Components: []ComponentHit{}}
 	var b strings.Builder
+	for _, n := range notes {
+		b.WriteString(n + "\n\n")
+	}
 	for _, c := range found {
 		out.Components = append(out.Components, ComponentHit{Name: c.Name, Group: c.Group, Summary: c.Summary, Page: c.Page, URL: c.URL})
 		fmt.Fprintf(&b, "- **%s** (%s): %s %s\n", c.Name, c.Group, c.Summary, c.URL)
