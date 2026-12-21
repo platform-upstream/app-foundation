@@ -194,3 +194,12 @@
     .pf-item:hover:not(:disabled):not(.pf-info) { background: var(--pf-c-hover); }
   }
 }
+
+@layer design.components {
+  /* The person: role and address on a line each beside the large photo. The address shortens, it never
+     wraps, so the row is as high at 320 px as at 1440, and as high while it loads.
+     In the design module's layer, or its row rules would win over it. */
+  .ds-row.pf-person-row .ds-row__subtitle { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; max-height: none; white-space: nowrap; -webkit-line-clamp: none; }
+  .ds-row.pf-person-row .ds-row__subtitle > span { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .ds-row.pf-person-row .ds-row__subtitle > span + span::before { content: none; }
+}
