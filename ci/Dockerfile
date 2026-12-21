@@ -18,7 +18,7 @@ RUN cd frontendregistry && export PHONE_AUDIT_PLAYWRIGHT=/pw/node_modules/playwr
     node testdata/modules_browser_test.mjs sources && \
     node testdata/design_audit_test.mjs sources && touch /browser.ok
 
-FROM docker.io/library/golang:1.27@sha256:69a66737734b5ce5a8fd0d5f4a6f2cfa052d4c5771d9617947b0603680551deb
+FROM docker.io/library/golang:1.27@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends nodejs npm >/dev/null && rm -rf /var/lib/apt/lists/* \
  && npm install -g pnpm@12 >/dev/null
 WORKDIR /src
