@@ -1456,6 +1456,16 @@
      (820; 832 for the 372 start column; a test checks the sums). On a 1024 iPad beside the
      sidebar (728) and up to 1115 it stays under the main; from 1180 beside the sidebar, from 1024
      without one. */
+  /* A tablet: the side column stays under the main, its sections stand two and two instead of a
+     list as wide as the page; a detail's facts and its third block share the row */
+  @container ds-content (660px <= width < 820px) {
+    .ds-layout__aside:has(> section + section):not(:has(> :not(section))) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-group-gap) var(--ds-gutter); align-items: start; }
+    .ds-layout__aside:has(> section + section):not(:has(> :not(section))) > section { margin-top: var(--ds-space-0); }
+    .ds-layout__aside > section > .ds-section:first-child { margin-top: var(--ds-space-0); }
+    .ds-layout--detail:has(> .ds-layout__extra) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ds-layout--detail:has(> .ds-layout__extra) > .ds-layout__main { grid-column: 1 / -1; }
+    .ds-layout--detail:has(> .ds-layout__extra) > .ds-layout__aside { grid-template-columns: minmax(0, 1fr); }
+  }
   @media (width >= 1024px) {
     @container ds-content (width >= 820px) {
       .ds-layout:has(> .ds-layout__aside) { grid-template-columns: minmax(0, 1fr) var(--ds-aside-w); }
@@ -1479,7 +1489,7 @@
     }
     /* Very wide (27"): the third block is a column of its own beside the facts */
     @container ds-content (width >= 1400px) {
-      .ds-layout--detail:has(> .ds-layout__extra) { grid-template-columns: minmax(0, var(--ds-measure)) minmax(var(--ds-aside-w), var(--ds-aside-detail-max)) minmax(0, 1fr); grid-template-rows: auto; }
+      .ds-layout--detail:has(> .ds-layout__extra) { grid-template-columns: minmax(0, var(--ds-measure)) minmax(var(--ds-aside-w), 1fr) minmax(var(--ds-aside-extra-min), 1fr); grid-template-rows: auto; }
       .ds-layout--detail:has(> .ds-layout__extra) > .ds-layout__main { grid-row: auto; }
       .ds-layout--detail > .ds-layout__extra { grid-column: 3; grid-row: 1; }
     }

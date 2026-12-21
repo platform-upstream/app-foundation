@@ -727,6 +727,7 @@
        (--ds-col-date + --ds-col-title-min + --ds-col-amount, 440, more than --ds-cols-min) +
        --ds-gutter + --ds-aside-w (440 + 20 + 360), the start column 372 instead of 360 (a test
        checks both sums) */
+    --ds-cq-pair: 660px;     /* two boxes of 320 and more side by side (a tablet's side column) */
     --ds-cq-aside: 820px;
     --ds-cq-aside-start: 832px;
     /* A table (.ds-table-wrap) keeps its title column at --ds-col-title-min: columns with
@@ -958,6 +959,7 @@
     --ds-content-max-read: var(--ds-size-1080);     /* .ds-page--read: a single list or reading column */
     --ds-content-center: 1;                         /* 1: the block centred in the room beside the sidebar; 0 (data-ds-align="start"): on the sidebar's edge */
     --ds-content-max-full: var(--ds-size-viewport); /* the whole width beside the sidebar */
+    --ds-aside-extra-min: var(--ds-size-320);       /* a detail's third column: at least a phone's width */
     --ds-aside-detail-max: var(--ds-size-520);      /* a detail's facts column grows up to this */
     --ds-page-pad: var(--ds-space-32);              /* sidebar (or window edge) to edge A; 24 below 1240, 40 from 1600 */
     --ds-page-top: var(--ds-space-24);

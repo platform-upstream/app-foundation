@@ -168,7 +168,7 @@ export function App() {
     </>
   ) : (
     <>
-      {!isDetail && !pageHead && <LargeTitle ref={titleRef} title={title} logo={logo} count={route === 'list' ? 24 : undefined} actions={headActions} />}
+      {!isDetail && !pageHead && <LargeTitle ref={titleRef} title={title} logo={logo} count={route === 'list' && brand !== 'finance' ? 24 : undefined} actions={headActions} />}
       {/* key: a brand switch starts each screen fresh (its own filters and tabs). */}
       <div className="ds-content" key={`${brand}-${route}`}>{pageHead && <PageHead title={title} logo={logo} actions={headActions} />}{body}</div>
     </>

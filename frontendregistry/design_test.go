@@ -92,7 +92,8 @@ func TestDesignComponentsUseTokensOnly(t *testing.T) {
 		"detail-2":    px("measure") + gutter + px("aside-detail-max"),
 		"detail-3":    px("measure") + 2*gutter + 2*px("aside-w"),
 		"hero":        px("col-title-min") + 24 + px("aside-w"), // gap: --ds-space-24 beside the sidebar
-		"stats":       4*px("stat-basis") + 3*24,                // StatBand: column gap 2 × --ds-space-12
+		"pair":        2*px("aside-extra-min") + gutter,
+		"stats":       4*px("stat-basis") + 3*24, // StatBand: column gap 2 × --ds-space-12
 	}
 	for _, m := range regexp.MustCompile(`--ds-cq-([\w-]+):\s*(\d+)px;`).FindAllStringSubmatch(tokens, -1) {
 		cq[m[2]] = true

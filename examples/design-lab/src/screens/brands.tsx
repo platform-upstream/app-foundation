@@ -1,6 +1,6 @@
 // The brands' own screens (start, list, detail) with made-up data: each looks like its app, all
 // use only module building blocks. Names, banks and amounts are invented.
-import { useState, type ReactNode, type RefObject } from 'react';
+import { Fragment, useState, type ReactNode, type RefObject } from 'react';
 import { toast, type ToastOptions } from '../foundation/toast.js';
 import {
   Group, Row, SectionHead, StatBand, KiPlace, IconChip, Amount, Spark, Button, TextAction, Initials, ChipRow, Chip, Tabs,
@@ -8,6 +8,7 @@ import {
   useStoredToggle, Icon, registerIcons, CalendarLead, PageLead, Figure, ViewSwitch, Table, SplitView, PageLayout, Stacks, useBreakpoint,
 } from '../foundation/Design.js';
 import { madeUpRows } from '../lab.js';
+import { BOOKINGS, CATEGORIES, dayName, groupBy, monthName, shortDay, sum, tone, type Booking } from './finance-data.js';
 
 /** Archiving several rows in a row is one message with one undo. */
 const ARCHIVED: ToastOptions = { undo: () => toast('Zurückgeholt', { group: { key: 'back', text: (n) => `${n} zurückgeholt` } }), group: { key: 'archive', text: (n) => `${n} archiviert` } };
@@ -26,7 +27,7 @@ interface ListProps { open: () => void }
 
 /** A long tail under every list: month heads and 30 rows, so scrolling, sticky heads and the
  *  floating layer are tested over real length. */
-function LongTail({ open, words, unit, icon, neutral, table }: { open: () => void; words: readonly string[]; unit?: string; icon: string; neutral?: boolean; table?: boolean }) {
+function LongTail({ open, words, unit, icon, table }: { open: () => void; words: readonly string[]; unit?: string; icon: string; table?: boolean }) {
   const rows = madeUpRows(30, words);
   return (
     <>
@@ -35,7 +36,7 @@ function LongTail({ open, words, unit, icon, neutral, table }: { open: () => voi
           <MonthHead title={month} count={10} />
           {table ? (
             // Beside the sidebar a table like the month above it (one presentation per page)
-            <Table label={`Buchungen ${month}`} rowKey={(r) => r.id} onRow={open} rows={rows.slice(m * 10, m * 10 + 10)} columns={[
+            <Table label={`Buchungen ${month}`} rowKey={(r) => r.id} onRow={open} rows={rows.slice(m * 10, m * 10 + 10).sort((a, b) => b.day - a.day)} columns={[
               { id: 'day', head: 'Datum', width: 'date', cell: (r) => `${r.day}. ${month.split(' ')[0].slice(0, 3)}.` },
               { id: 'title', head: 'Buchung', cell: (r) => r.title, wrap: true },
               { id: 'cat', head: 'Kategorie', width: 'medium', drop: 2, cell: () => 'Beispiel' },
@@ -44,8 +45,8 @@ function LongTail({ open, words, unit, icon, neutral, table }: { open: () => voi
             ]} />
           ) : (
           <Group>
-            {rows.slice(m * 10, m * 10 + 10).map((r) => (
-              <Row key={r.id} title={r.title} subtitle={[`${r.day}. ${month.split(' ')[0]}`, 'Beispiel']} lead={<IconChip icon={icon} color={neutral ? 'neutral' : r.color} />}
+            {rows.slice(m * 10, m * 10 + 10).sort((a, b) => b.day - a.day).map((r) => (
+              <Row key={r.id} title={r.title} subtitle={[`${r.day}. ${month.split(' ')[0]}`, 'Beispiel']} lead={<IconChip icon={icon} color="neutral" />}
                 value={unit ? <Amount value={r.value} unit={unit} /> : undefined} onClick={open}
                 swipe={{ end: [{ label: 'Archiv', icon: 'archive', tone: 'neutral', onAction: () => toast('Archiviert', ARCHIVED) }] }} />
             ))}
@@ -65,7 +66,7 @@ export function PaperHome({ open }: ListProps) {
   return (
     <PageLayout
       main={<>
-        <StatBand hero items={[{ label: 'Im Eingang', value: 8 }, { label: 'Diese Woche fällig', value: 2, tone: 'warning' }, { label: 'Überfällig', value: 1, tone: 'negative' }]} />
+        <StatBand hero items={[{ label: 'Im Eingang', value: 8 }, { label: 'Diese Woche', value: 2, tone: 'warning' }, { label: 'Überfällig', value: 1, tone: 'negative' }]} />
         <KiPlace busy busyText="Paper liest 8 neue Dokumente …">8 Dokumente gelesen</KiPlace>
         <div className="ds-cols">
           <section>
@@ -129,13 +130,13 @@ export function PaperHome({ open }: ListProps) {
 }
 
 const PAPER_DOCS = [
-  { t: 'Stromrechnung Dezember', s: ['Example Energie AG', 'Rechnung'], v: -142.3, c: 3 as const, i: 'zap', in: '2. Dez.', via: 'per Mail', due: '4. Jan. 2027', folder: 'Geld & Verträge › Strom', pages: 2, status: { tone: 'warning' as const, text: 'offen' },
+  { t: 'Stromrechnung Dezember', s: ['Example Energie AG', 'Rechnung'], v: 142.3, c: 3 as const, i: 'zap', in: '2. Dez.', via: 'per Mail', due: '4. Jan. 2027', folder: 'Geld & Verträge › Strom', pages: 2, status: { tone: 'warning' as const, text: 'offen' },
     summary: 'Abschlag für Dezember, Zähler 7. Der Betrag ist gleich wie im November; die Zahlung ist bis 4. Januar fällig und noch nicht im Konto gebucht.' },
   { t: 'Mietvertrag Wohnung', s: ['Beispiel Immobilien', 'Vertrag'], c: 5 as const, i: 'house', in: '14. Nov.', via: 'gescannt', folder: 'Wohnen › Miete', pages: 12, status: { tone: 'positive' as const, text: 'gültig' },
     summary: 'Unbefristeter Vertrag für die 3½-Zimmer-Wohnung, Kündigungsfrist drei Monate auf Ende März, Juni oder September. Nebenkosten pauschal.' },
   { t: 'Lohnausweis 2025', s: ['Acme AG', 'Steuer'], c: 7 as const, i: 'receipt', in: '28. Nov.', via: 'per Mail', folder: 'Steuern › 2025', pages: 1,
     summary: 'Jahreslohn mit Spesen und Pensionskassen-Beiträgen. Paper hat ihn der Steuererklärung 2025 zugeordnet.' },
-  { t: 'Hausrat-Police', s: ['Beispiel Versicherung', 'Versicherung'], v: -386, c: 2 as const, i: 'shield', in: '3. Nov.', via: 'gescannt', due: '31. Dez. 2026', folder: 'Versicherungen › Hausrat', pages: 4, status: { tone: 'warning' as const, text: 'endet bald' },
+  { t: 'Hausrat-Police', s: ['Beispiel Versicherung', 'Versicherung'], v: 386, c: 2 as const, i: 'shield', in: '3. Nov.', via: 'gescannt', due: '31. Dez. 2026', folder: 'Versicherungen › Hausrat', pages: 4, status: { tone: 'warning' as const, text: 'endet bald' },
     summary: 'Hausrat und Privathaftpflicht, Versicherungssumme 80’000. Der Vertrag endet am 31. Dezember, wenn er nicht verlängert wird.' },
 ];
 
@@ -166,7 +167,7 @@ export function PaperList({ open }: ListProps) {
       ) : <EmptyState icon="search" title="Nichts gefunden" text="Andere Wörter oder weniger Filter versuchen." />}
       <MonthHead title="November 2026" count={2} />
       <Group>
-        <Row title="Zahnarzt Rechnung" subtitle={['Praxis Beispiel', 'Gesundheit']} lead={<IconChip icon="heart" color={4} />} value={<Amount value={-180} unit="CHF" />} onClick={open} />
+        <Row title="Zahnarzt Rechnung" subtitle={['Praxis Beispiel', 'Gesundheit']} lead={<IconChip icon="heart" color={4} />} value={<Amount value={180} unit="CHF" />} onClick={open} />
         <Row title="Parkbewilligung" subtitle={['Stadt Beispiel', 'Amtliches']} lead={<IconChip icon="landmark" color={8} />} onClick={open} />
       </Group>
       <LongTail open={open} words={['Rechnung', 'Police', 'Bescheid', 'Quittung', 'Vertrag']} unit="CHF" icon="file" />
@@ -370,17 +371,30 @@ export function FinanceHome({ open }: ListProps) {
   );
 }
 
-const BOOKINGS = [
-  { id: 'b1', day: '1. Dez.', title: 'Supermarkt Beispiel', cat: 'Lebensmittel', account: 'Karte', value: -42.1 },
-  { id: 'b2', day: '1. Dez.', title: 'Bahn', cat: 'Mobilität', account: 'Karte', value: -20.3 },
-  { id: 'b3', day: '28. Nov.', title: 'Lohn', cat: 'Einkommen', account: 'Privatkonto', value: 6200 },
-  { id: 'b4', day: '28. Nov.', title: 'Miete', cat: 'Wohnen', account: 'Privatkonto', value: -1850 },
+const FINANCE_TABS = [
+  { id: 'alle', label: 'Alle', has: () => true },
+  { id: 'ein', label: 'Einnahmen', has: (b: Booking) => b.value > 0 },
+  { id: 'aus', label: 'Ausgaben', has: (b: Booking) => b.value < 0 },
+  { id: 'fix', label: 'Fixkosten', has: (b: Booking) => b.cat === 'Wohnen' },
+  { id: 'fun', label: 'Freizeit', has: (b: Booking) => b.cat === 'Freizeit' || b.cat === 'Ausgehen' },
 ];
 
 export function FinanceList({ open }: ListProps) {
   const [tab, setTab] = useState('alle');
   const bp = useBreakpoint();
   const wide = bp !== 'phone' && bp !== 'tablet';
+  const rows = BOOKINGS.filter(FINANCE_TABS.find((t) => t.id === tab)!.has);
+  const months = groupBy(rows, (b) => monthName(b.date));
+  // The last month that is over: its figures are whole
+  const november = BOOKINGS.filter((b) => b.date.getMonth() === 10);
+  const income = sum(november.filter((b) => b.value > 0));
+  const spent = sum(november.filter((b) => b.value < 0));
+  const december = BOOKINGS.filter((b) => b.date.getMonth() === 11);
+  const total = -sum(december);
+  const share = (of: 'cat' | 'account') => [...new Set(december.map((b) => b[of]))].map((name) => {
+    const mine = december.filter((b) => b[of] === name);
+    return { name, count: mine.length, value: sum(mine) };
+  }).sort((a, b) => a.value - b.value);
   const side = wide && (
     // A page with one list: beside it the month by category and account (a wide screen shows a
     // column of its own instead of a 1600 px table)
@@ -388,46 +402,45 @@ export function FinanceList({ open }: ListProps) {
       <section>
         <SectionHead title="Kategorien Dezember" />
         <Group>
-          <li className="lab-pad"><Progress value={0.36} label="Wohnen" text="Wohnen 1’850 €" /></li>
-          <li className="lab-pad"><Progress value={0.18} label="Lebensmittel" text="Lebensmittel 912 €" /></li>
-          <li className="lab-pad"><Progress value={0.07} label="Mobilität" text="Mobilität 356 €" /></li>
+          {share('cat').map((c) => <li key={c.name} className="lab-pad"><Progress value={-c.value / total} label={c.name} text={<>{c.name} <Amount value={-c.value} unit="€" decimals={0} /></>} /></li>)}
         </Group>
       </section>
       <section>
-        <SectionHead title="Konten" count={3} />
+        <SectionHead title="Konten Dezember" />
         <Group>
-          <Row title="Privatkonto" subtitle="18 Buchungen" lead={<Initials name="Privatkonto" />} value={<Amount value={-2240} decimals={0} />} onClick={open} />
-          <Row title="Karte" subtitle="5 Buchungen" lead={<IconChip icon="card" color="neutral" />} value={<Amount value={-880.75} decimals={0} />} onClick={open} />
-          <Row title="Gemeinschaftskonto" subtitle="1 Buchung" lead={<Initials name="Gemeinschaftskonto" />} value={<Amount value={0} decimals={0} />} onClick={open} />
+          {share('account').map((a) => <Row key={a.name} title={a.name} subtitle={a.count === 1 ? '1 Buchung' : `${a.count} Buchungen`} lead={<IconChip icon={a.name === 'Karte' ? 'card' : 'landmark'} color="neutral" />} value={<Amount value={a.value} decimals={0} />} onClick={open} />)}
         </Group>
       </section>
     </>
   );
   const month = <>
-      <Tabs label="Sichten" value={tab} onChange={setTab} items={[{ id: 'alle', label: 'Alle', count: 128 }, { id: 'ein', label: 'Einnahmen' }, { id: 'aus', label: 'Ausgaben' }, { id: 'fix', label: 'Fixkosten' }, { id: 'steuer', label: 'Steuern' }, { id: 'plan', label: 'Plan' }]} />
-      <StatBand items={[{ label: 'Einnahmen', value: <Amount value={7400} decimals={0} />, tone: 'positive' }, { label: 'Ausgaben', value: <Amount value={-5120} decimals={0} />, tone: 'neutral' }, { label: 'Quote', value: '31 %', delta: '+4 %', deltaTone: 'positive' }]} />
-      <MonthHead title="Dezember 2026" count={24} side={<Amount value={-3120.75} unit="€" />} />
-      {wide ? (
-        <Table label="Buchungen Dezember" rowKey={(r) => r.id} onRow={open} rows={BOOKINGS} columns={[
-          { id: 'day', head: 'Datum', width: 'date', cell: (r) => r.day },
-          { id: 'title', head: 'Buchung', cell: (r) => r.title, wrap: true },
-          { id: 'cat', head: 'Kategorie', width: 'medium', drop: 2, cell: (r) => r.cat },
-          { id: 'account', head: 'Konto', width: 'short', drop: 1, cell: (r) => r.account },
-          { id: 'value', head: 'Betrag', num: true, width: 'amount', cell: (r) => <Amount value={r.value} unit="€" tone={r.value > 0 ? 'positive' : undefined} /> },
-        ]} />
-      ) : <>
-      <DayHead title="Montag, 1. Dezember" sum={<Amount value={-62.4} unit="€" />} />
-      <Group>
-        <Row title="Supermarkt Beispiel" subtitle={['Lebensmittel', 'Karte']} lead={<IconChip icon="cart" color={3} />} value={<Amount value={-42.1} />} meta="09:41" onClick={open} />
-        <Row title="Bahn" subtitle="Mobilität" lead={<IconChip icon="ticket" color={4} />} value={<Amount value={-20.3} />} onClick={open} />
-      </Group>
-      <DayHead title="Freitag, 28. November" sum={<Amount value={6200} unit="€" tone="positive" />} />
-      <Group>
-        <Row title="Lohn" subtitle="Acme AG" unread lead={<IconChip icon="wallet" color="accent" />} value={<Amount value={6200} tone="positive" />} meta="gestern" onClick={open} />
-        <Row title="Miete" subtitle="geplant" lead={<IconChip icon="calendar" outline color="neutral" />} value={<Amount value={-1850} />} meta="1. Jan." onClick={open} />
-      </Group>
-      </>}
-      <LongTail open={open} words={['Supermarkt', 'Tankstelle', 'Apotheke', 'Restaurant', 'Buchhandlung']} unit="€" icon="card" table={wide} />
+      <Tabs label="Sichten" value={tab} onChange={setTab} items={FINANCE_TABS.map((t) => ({ id: t.id, label: t.label, count: t.id === 'alle' ? BOOKINGS.length : undefined }))} />
+      <StatBand items={[{ label: 'Einnahmen Nov.', value: <Amount value={income} decimals={0} />, tone: 'positive' }, { label: 'Ausgaben Nov.', value: <Amount value={spent} decimals={0} />, tone: 'neutral' }, { label: 'Gespart', value: `${Math.round(((income + spent) / income) * 100)} %` }]} />
+      {months.map((m) => (
+        <section key={m.name}>
+          <MonthHead title={m.name} count={m.rows.length} side={<Amount value={sum(m.rows)} unit="€" tone={tone(sum(m.rows))} />} />
+          {wide ? (
+            <Table label={`Buchungen ${m.name}`} rowKey={(r) => r.id} onRow={open} rows={m.rows} columns={[
+              { id: 'day', head: 'Datum', width: 'date', cell: (r) => shortDay(r.date) },
+              { id: 'title', head: 'Buchung', cell: (r) => r.title, wrap: true },
+              { id: 'cat', head: 'Kategorie', width: 'medium', drop: 2, cell: (r) => r.cat },
+              { id: 'account', head: 'Konto', width: 'short', drop: 1, cell: (r) => r.account },
+              { id: 'value', head: 'Betrag', num: true, width: 'amount', cell: (r) => <Amount value={r.value} tone={tone(r.value)} /> },
+            ]} />
+          ) : groupBy(m.rows, (b) => dayName(b.date)).map((d) => (
+            <Fragment key={d.name}>
+              <DayHead title={d.name} sum={d.rows.length > 1 ? <Amount value={sum(d.rows)} /> : undefined} />
+              <Group>
+                {d.rows.map((b) => (
+                  <Row key={b.id} title={b.title} subtitle={[b.cat, b.account]} lead={<IconChip icon={CATEGORIES[b.cat]!.icon} color={CATEGORIES[b.cat]!.color} />}
+                    value={<Amount value={b.value} tone={tone(b.value)} />} meta={b.time} onClick={open}
+                    swipe={{ end: [{ label: 'Archiv', icon: 'archive', tone: 'neutral', onAction: () => toast('Archiviert', ARCHIVED) }] }} />
+                ))}
+              </Group>
+            </Fragment>
+          ))}
+        </section>
+      ))}
     </>;
   return side ? <PageLayout main={month} aside={side} /> : month;
 }
@@ -698,7 +711,7 @@ export function OmniList({ open }: ListProps) {
             swipe={{ start: [{ label: 'Gelesen', icon: 'mailOpen', tone: 'accent', onAction: () => toast('Gelesen') }], end: [{ label: 'Später', icon: 'clock', tone: 'warning', onAction: () => toast('Später') }, { label: 'Archiv', icon: 'archive', tone: 'neutral', onAction: () => toast('Archiviert', ARCHIVED) }] }} />
         ))}
       </Group>
-      <LongTail open={open} words={['Newsletter', 'Rechnung', 'Einladung', 'Bestellung', 'Termin']} icon="mail" neutral />
+      <LongTail open={open} words={['Newsletter', 'Rechnung', 'Einladung', 'Bestellung', 'Termin']} icon="mail" />
     </>
   );
   // From the split breakpoint the mail opens beside the list (wide split: list and reader about even)
@@ -724,7 +737,7 @@ export function OmniDetail({ titleRef, actions }: DetailProps) {
     <>
       <PageLayout variant="detail"
         main={<>
-          <Hero titleRef={titleRef} over="Aufgabe · Haushalt" title="Steuererklärung abgeben" sub="Frist Freitag, 12. Dezember" tags={<Status pill tone="warning" icon="clock">2 Tage</Status>} actions={actions} />
+          <Hero titleRef={titleRef} over="Aufgabe · Haushalt" title="Steuererklärung abgeben" sub="Frist Freitag, 11. Dezember" tags={<Status pill tone="warning" icon="clock">5 Tage</Status>} actions={actions} />
           <section>
             <SectionHead title="Wer" />
             <Segment label="Zuständig" value={who} onChange={setWho} options={[{ value: 'ich', label: 'Ich' }, { value: 'partner', label: 'Partner' }, { value: 'beide', label: 'Beide' }]} />
