@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/sheet/
 
-Status: Stable · since v1.23.0 · last changed v1.37.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.48.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Sheet, ListSheet } from './foundation/Design.js';
@@ -245,14 +245,15 @@ German search terms: Blatt, Auswahl, Liste, wählen, auswählen, mehrere.
 | `onClose` (required) | `() => void` |  | Called on ×, Escape, the scrim, a pick (single) or the done button; set `open` to false there. |
 | `title` (required) | `ReactNode` |  | The sheet's title (also the list's name). |
 | `closeLabel` (required) | `string` |  | The close button's name ("Schliessen"). |
-| `options` (required) | `ListOption[]` |  | The choices: value, label, and an optional muted count and hint line. |
-| `value` (required) | `string \| string[]` |  | The chosen value; with `multiple` the chosen values. |
-| `onChange` (required) | `(value: string \| string[]) => void` |  | Called with the picked value, or with `multiple` the new list of values. |
+| `options` (required) | `ListOption<T>[]` |  | The choices: value, label, and an optional muted count and hint line. |
+| `value` (required) | `T \| T[]` |  | The chosen value; with `multiple` the chosen values. |
+| `onChange` (required) | `(value: T \| T[]) => void` |  | Called with the picked value, or with `multiple` the new list of values. |
 | `multiple` | `boolean` |  | Several values can be chosen; a pick toggles and the sheet stays open. |
 | `doneLabel` | `string` |  | With `multiple`: the word of the done button in the foot ("Fertig"); without it no foot. |
 
 ## Changes
 
+- v1.48.0: `Sheet` from 744 px on is as high as its content (it always took 80 % of the window).
 - v1.37.0: `sheet`: `showSheet(…, { returnFocus })` and `useSheet`/`Sheet` `returnFocus` (an element or a ref): where the focus goes on close.
 - v1.23.0: `Sheet` renders its body only while open; a sheet that keeps its input takes `keepMounted`.
 - v1.23.0: Sheets: `Sheet` takes `lead` and `subtitle`; the foot has no band, no line until the body scrolls, one bottom space.

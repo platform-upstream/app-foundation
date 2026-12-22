@@ -94,7 +94,6 @@ host), keeps a platform stack behind it and uses `font-display: swap`:
     --brand-font-display: 'Bricolage Grotesque Variable', 'Manrope Variable', -apple-system, sans-serif;
     --brand-font-numeric: var(--brand-font-display);
     --brand-tracking: 0;
-    --ds-text-word-space: 0.06em;
   }
 }
 ```

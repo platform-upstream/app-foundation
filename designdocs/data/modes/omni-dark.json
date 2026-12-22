@@ -663,6 +663,10 @@
       }
     },
     "text": {
+      "word-space": {
+        "$value": "0.06em",
+        "$type": "string"
+      },
       "tracking": {
         "$value": "0em",
         "$type": "string"

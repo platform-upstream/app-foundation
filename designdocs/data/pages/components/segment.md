@@ -155,7 +155,7 @@ Marked on the example Segment. Values light / dark.
 
 | # | Part | Element | Tokens it reads |
 |---|---|---|---|
-| 1 | Track: The fill all options sit on | `.ds-segment` | `margin-top`: `--ds-group-gap`, `margin-top`: `--ds-space-12`, `min-height`: `--ds-control-lg`, `padding`: `--ds-segment-inset`, `border-radius`: `--ds-radius-segment`, `background`: `--ds-color-bg-fill`, `opacity`: `--ds-ratio-disabled`, `max-inline-size`: `--ds-segment-max`, `box-shadow`: `--ds-segment-track-ring` |
+| 1 | Track: The fill all options sit on | `.ds-segment` | `margin-top`: `--ds-group-gap`, `margin-top`: `--ds-space-12`, `min-height`: `--ds-control-lg`, `padding`: `--ds-segment-inset`, `border-radius`: `--ds-radius-segment`, `background`: `--ds-color-bg-fill`, `opacity`: `--ds-ratio-disabled`, `max-inline-size`: `--ds-segment-max`, `box-shadow`: `--ds-segment-track-ring`, `border`: `--ds-border-1` |
 | 2 | Thumb: The chosen option's plate; it slides to the next choice | `.ds-segment__thumb` | `top`: `--ds-segment-inset`, `bottom`: `--ds-segment-inset`, `left`: `--ds-segment-inset`, `width`: `--ds-seg-w`, `width`: `--ds-segment-inset`, `width`: `--ds-seg-n`, `transform`: `--ds-seg-x`, `transform`: `--ds-seg-i`, `border-radius`: `--ds-radius-segment`, `border-radius`: `--ds-segment-inset`, `background`: `--ds-segment-thumb`, `box-shadow`: `--ds-segment-ring`, `transition`: `--ds-duration-spatial`, `transition`: `--ds-ease-spatial` |
 | 3 | Option: One choice, 44 high as a target | `.ds-segment__option` | `z-index`: `--ds-z-raised`, `min-height`: `--ds-control-lg`, `min-height`: `--ds-segment-inset`, `padding`: `--ds-space-0`, `padding`: `--ds-space-12`, `border-radius`: `--ds-radius-segment`, `border-radius`: `--ds-segment-inset`, `font-size`: `--ds-type-14`, `font-weight`: `--ds-weight-medium`, `color`: `--ds-color-text-muted`, `inset`: `--ds-target`, `outline-offset`: `--ds-border-2`, `padding-inline`: `--ds-space-4`, `min-width`: `--ds-target`, `border-radius`: `--ds-radius-control` |
 
@@ -180,11 +180,13 @@ Component tokens:
 
 ### Segment
 
+Two to seven short options side by side with a sliding thumb: a view, a period or a short answer. Longer lists take `Select` or a `ListSheet`.
+
 German search terms: Umschalter, Auswahl, Zeitraum, Ansicht, Woche, Monat, Jahr, wählen, umschalten.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `options` (required) | `Array<{ value: T; label: ReactNode; count?: ReactNode; disabled?: boolean; testId?: string; icon?: IconLike }>` |  | `icon`: a symbol before the word (with `stacked` above it). |
+| `options` (required) | `Array<{ value: T; label: ReactNode; count?: ReactNode; disabled?: boolean; testId?: string; icon?: IconLike }>` |  | The options. `disabled` greys one out (not choosable); `testId` lands on its button as data-testid; `count`: a number after the label, muted ("Alle 2"), part of the option's name; `icon`: a symbol before the word (with `stacked` above it). |
 | `value` (required) | `T \| null` |  | null: nothing chosen yet (no thumb, no option pressed; a yes/no question still open). |
 | `onChange` (required) | `(value: T) => void` |  | Called with the chosen option's value; the view switches at once. |
 | `label` (required) | `string` |  | The group's name for screen readers ("Zeitraum"). |

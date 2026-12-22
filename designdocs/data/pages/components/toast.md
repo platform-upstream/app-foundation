@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/toast/
 
-Status: Stable · since v1.23.0 · last changed v1.32.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.48.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Toasts } from './foundation/Design.js';
@@ -81,7 +81,7 @@ dismiss();   // takes it away early
 ## When not to use
 
 - A state that lasts (offline, a sync error, a missing setting): `Banner` in the page.
-- A question before a step that cannot be undone: a `Sheet` with one action.
+- A question before a step that cannot be undone: `confirmSheet()`, or a `Sheet` when it needs more than a sentence.
 - Errors of a form field: the field's `error` text.
 - Progress: `busy` on the button, `KiPlace busy` or `Skeleton`; a toast only when it is done.
 
@@ -114,7 +114,7 @@ export default function Example() {
 
 ## Rules
 
-- NEVER `feedback.no-alert` No `alert()`, `confirm()` or `prompt()`: they block the page and cannot be styled. Report with `toast()`, ask in a `Sheet` (lint `design/no-alert`).
+- NEVER `feedback.no-alert` No `alert()`, `confirm()` or `prompt()`: they block the page and cannot be styled. Report with `toast()`, ask back with `confirmSheet()` (lint `design/no-alert`).
 - MUST `toast.module-only` Toasts come from `toast()` and render in the one `<Toasts>` region; never an own toast component or a fixed layer.
 - MUST `toast.once` `<Toasts>` is mounted once per app, with `label` in the app's language ("Mitteilungen").
 - SHOULD `toast.undo` A reversible delete runs at once and offers `undo` in its toast, instead of a confirmation before it.
@@ -190,7 +190,7 @@ export default function Example() {
 
 ### Toasts
 
-The toast module's region in this look.
+The toast module's region in this look, and the host of `confirmSheet`. Mount it once.
 
 German search terms: Meldung, Benachrichtigung, Rückmeldung, gespeichert, rückgängig, Fehler, Toast, Mitteilung, anzeigen.
 

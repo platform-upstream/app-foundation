@@ -9,7 +9,9 @@ Run all of these; each names the rule behind a finding (`forms.labels-on-top`, `
 and the rule's page explains it (`rules.json` or `get_guideline`).
 
 1. Lint and checks, all green:
-   - `node scripts/design-check.mjs` (raw colours, lengths, radii in app code)
+   - `node scripts/design-check.mjs` (raw colours, lengths, radii in app code; its
+     warnings are controls the module has: fix those in the code you touched). Never add to a
+     `design-baseline.json`; after a fix, `--write-baseline` shrinks it
    - ESLint with `scripts/eslint-design.mjs`, Stylelint with `scripts/stylelint-design.mjs`
    - the typecheck (`tsc --noEmit`)
    - `go tool frontend-registry check -target . -modules <the app's modules>` (registry files untouched)

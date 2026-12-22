@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/page-layout/
 
-Status: Stable · since v1.23.0 · last changed v1.47.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.48.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { PageLayout, SplitView, Stacks, Prose } from './foundation/Design.js';
@@ -251,7 +251,7 @@ German search terms: Seitenaufbau, Layout, Spalten, Seitenspalte, Übersicht.
 
 ### SplitView
 
-`panes` (a reader beside its list as in Mail): from the split on, list and detail are two columns as high as the window under the sticky edge, each with its own scroller, a hairline between them instead of the detail's card; the page above them (the title) scrolls away first. The list keeps its scroll position while entries open beside it, and per history entry like the shell's main (Back to the page brings the list back where it was, also when its rows come later); `listRef` reaches its scroller (to scroll the chosen entry into view). Below the split as without it.
+List and detail side by side from the split breakpoint; below it the list alone, or the detail alone when `detailOnly` (the app's route opened one entry). `narrow`: a 380 list and the detail (mail, documents); `wide`: 1fr to 1.12fr for rich rows (Omni inbox). `detailScroll`: from the split on, the detail scrolls in its own box (as high as the window below the sticky edge) beside a long list, for long reading views; `detailFoot` stays at its bottom (the actions on what is read). Below the split the detail is a page as before, the foot after it. `panes` (a reader beside its list as in Mail): from the split on, list and detail are two columns as high as the window under the sticky edge, each with its own scroller, a hairline between them instead of the detail's card; the page above them (the title) scrolls away first. The list keeps its scroll position while entries open beside it, and per history entry like the shell's main (Back to the page brings the list back where it was, also when its rows come later); `listRef` reaches its scroller (to scroll the chosen entry into view). Below the split as without it.
 
 German search terms: geteilt, Liste und Detail, Spalten, Postfach, nebeneinander.
 
@@ -282,6 +282,8 @@ German search terms: Spalten, Boxen, Raster, Kacheln, Layout.
 
 ### Prose
 
+Running text (a note, a help page) at the reading measure with the kit's heads, lists and links.
+
 German search terms: Text, Fließtext, Artikel, Lesetext, Absatz.
 
 | Prop | Type | Default | Description |
@@ -291,9 +293,9 @@ German search terms: Text, Fließtext, Artikel, Lesetext, Absatz.
 
 ## Changes
 
+- v1.48.0: `PageLayout`: on a tablet the sections of `aside` stand two and two under the main column if every child of `aside` is a `<section>`; `extra` stands beside the facts.
 - v1.27.0: `SplitView panes`: the list pane keeps its scroll position per history entry like the shell's main and restores it when the page comes back (Back), also while its rows still load (every frame for up to 1 s).
 - v1.25.0: `SplitView panes` and `listRef`: from 1024 list and detail as two full-height columns with their own scrollers and a hairline between them.
-- v1.23.0: `Stacks` (new): columns of sections balanced by height.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

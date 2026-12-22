@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/select/
 
-Status: Stable · since v1.23.0 · last changed v1.37.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.48.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Select, SelectField } from './foundation/Design.js';
@@ -210,6 +210,7 @@ German search terms: Auswahl, Kategorie, Konto, Liste, wählen, auswählen, Ausw
 | `help` | `ReactNode` |  | A sentence under the field that helps to fill it ("Komma oder Punkt, beides geht."). |
 | `error` | `ReactNode` |  | The error under the field, a sentence with the way out ("Bitte einen Betrag eingeben."); it replaces the help, marks the field invalid and is linked to it (aria-describedby). |
 | `className` | `string` |  | Classes on the field's frame (its width in a layout); never a look of its own. |
+| `name` | `string` |  | The field's name in a `Form`: its error by this name shows here. |
 | `value` | `ReactNode` |  | The chosen value: its option's value (with `options`) or the words to show. |
 | `options` | `readonly { value: string; label: ReactNode }[]` |  | The choices, when the field shows the chosen one's label by value. |
 | `placeholder` | `ReactNode` |  | Shown muted while nothing is chosen ("Kategorie wählen"). |

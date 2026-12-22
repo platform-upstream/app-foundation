@@ -185,7 +185,7 @@ German search terms: Knopf, Schaltfläche, Taste, Aktion, speichern, senden, lö
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `variant` | `ButtonVariant` | `'secondary'` | `primary` is the one main action of a region (at most one); `secondary` (default) the others; `quiet` without a frame; `danger` for a destructive confirmation; `ink`/`tinted` as the brand asks. |
-| `size` | `'compact' \| 'small'` |  | `compact`: the field height, for a button beside a field or in a head; `small`: a row's end. |
+| `size` | `'compact' \| 'small' \| 'sm'` |  | `compact`: the field height, for a button beside a field or in a head; `small`: a row's end. |
 | `block` | `boolean` |  | As wide as its box: only a sheet's or a phone's single main action, never on a desktop page. |
 | `icon` | `IconLike` |  | An icon name (icons.json) or element before the words. |
 | `busy` | `boolean` |  | While the action runs: a spinner instead of the icon, no second press, still focusable. |
@@ -195,11 +195,13 @@ Also takes the native <button> attributes.
 
 ### ButtonLink
 
+A link that looks like a `Button`: for an action that opens a page or an address. A press that changes something is a `Button`.
+
 German search terms: Knopf, Link, Verweis, öffnen, Schaltfläche.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `size` | `'compact' \| 'small'` |  | `compact`: the field height, for a button beside a field or in a head; `small`: a row's end. |
+| `size` | `'compact' \| 'small' \| 'sm'` |  | `compact`: the field height, for a button beside a field or in a head; `small`: a row's end. |
 | `variant` | `ButtonVariant` | `'secondary'` | `primary` is the one main action of a region (at most one); `secondary` (default) the others; `quiet` without a frame; `danger` for a destructive confirmation; `ink`/`tinted` as the brand asks. |
 | `block` | `boolean` |  | As wide as its box: only a sheet's or a phone's single main action, never on a desktop page. |
 | `icon` | `IconLike` |  | An icon name (icons.json) or element before the words. |
@@ -207,6 +209,8 @@ German search terms: Knopf, Link, Verweis, öffnen, Schaltfläche.
 Also takes the native <a> attributes.
 
 ### ButtonRow
+
+The buttons under a form or a text, the main one last: side by side from the tablet on, one under the other on a phone.
 
 German search terms: Knöpfe, Aktionen, Knopfreihe, nebeneinander.
 

@@ -705,7 +705,7 @@ export interface ProgressRingProps {
   label: string;
   /** The value in words for screen readers ("6’240 von 8’000"); default the percentage. */
   valueText?: string;
-  /** In the middle: the value, and in md and lg a short line under it (`<small>`). */
+  /** In the middle: the value, and in lg a short line under it (`<small>`, up to 10 characters). */
   children?: ReactNode;
   className?: string;
 }

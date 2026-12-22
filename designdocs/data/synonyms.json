@@ -55,6 +55,7 @@
         "pop up",
         "dialog",
         "dialogue",
+        "dialogfenster",
         "overlay",
         "bottom sheet",
         "drawer",
@@ -512,6 +513,7 @@
         "knopf",
         "knöpfe",
         "schaltfläche",
+        "schaltflächen",
         "cta",
         "primary action",
         "aktion"
@@ -538,8 +540,16 @@
     {
       "words": [
         "diagramm",
+        "diagramme",
+        "balkendiagramm",
+        "säulendiagramm",
+        "liniendiagramm",
         "chart",
         "charts",
+        "bar chart",
+        "line chart",
+        "graph",
+        "kurve",
         "grafik",
         "sparkline",
         "verlauf"
@@ -647,6 +657,253 @@
         "Layout",
         "PageLayout",
         "SplitView"
+      ]
+    },
+    {
+      "words": [
+        "bestätigen",
+        "bestätigung",
+        "bestätigungsdialog",
+        "confirm",
+        "confirmation",
+        "confirm dialog",
+        "confirm delete",
+        "delete confirmation",
+        "rückfrage",
+        "nachfragen",
+        "löschen bestätigen",
+        "wirklich löschen",
+        "are you sure"
+      ],
+      "means": [
+        "Sheet",
+        "ButtonRow",
+        "Toasts",
+        "Confirming"
+      ],
+      "note": "To ask back, call confirmSheet({ title, text, confirm: 'Löschen', danger: true }) from ./foundation/Design.js: it resolves to true or false in place of confirm() and needs <Toasts> in the page. What can be undone runs at once, with undo in a toast (get_guideline patterns/confirm)."
+    },
+    {
+      "words": [
+        "alert",
+        "prompt"
+      ],
+      "means": [
+        "Toasts",
+        "Banner",
+        "Sheet",
+        "Confirming"
+      ],
+      "note": "No alert(), confirm() or prompt(): report with toast(), ask back with confirmSheet(), ask for a value with a Field in a Sheet."
+    },
+    {
+      "words": [
+        "undo",
+        "rückgängig"
+      ],
+      "means": [
+        "Toasts",
+        "Confirming"
+      ]
+    },
+    {
+      "words": [
+        "swipe",
+        "swipe to delete",
+        "swipe action",
+        "wischen",
+        "wischgeste",
+        "wischen löschen"
+      ],
+      "means": [
+        "Row",
+        "Group"
+      ],
+      "note": "Swiping belongs to Row (its prop swipe); every swipe action also needs a visible or menu way."
+    },
+    {
+      "words": [
+        "upload",
+        "file upload",
+        "file input",
+        "datei hochladen",
+        "hochladen",
+        "dateiauswahl",
+        "datei auswählen",
+        "dropzone"
+      ],
+      "means": [
+        "Button",
+        "ActionTiles",
+        "Progress"
+      ],
+      "note": "The kit has no upload component: a Button that clicks an <input type=\"file\" hidden> (the lint rules allow it), Progress while it runs."
+    },
+    {
+      "words": [
+        "pagination",
+        "paginierung",
+        "seitenzahlen",
+        "blättern",
+        "load more",
+        "mehr laden"
+      ],
+      "means": [
+        "Button",
+        "SkeletonGroup",
+        "Lists"
+      ],
+      "note": "The kit has no page numbers: load more at the end of the list (a quiet Button, SkeletonGroup while it loads)."
+    },
+    {
+      "words": [
+        "rating",
+        "bewertung",
+        "sterne",
+        "star rating"
+      ],
+      "means": [
+        "Segment",
+        "ChoiceCards"
+      ],
+      "note": "The kit has no star rating: Segment or ChoiceCards for a choice of a few steps."
+    },
+    {
+      "words": [
+        "breadcrumb",
+        "breadcrumbs",
+        "brotkrumen"
+      ],
+      "means": [
+        "PageTopBar",
+        "TopBar",
+        "PageHead"
+      ],
+      "note": "The kit has no breadcrumbs: the back link of PageTopBar or PageHead (prop back) names the page above."
+    },
+    {
+      "words": [
+        "reiter",
+        "tab",
+        "registerkarte",
+        "registerkarten"
+      ],
+      "means": [
+        "Tabs",
+        "ViewSwitch",
+        "Segment"
+      ]
+    },
+    {
+      "words": [
+        "schieberegler",
+        "regler",
+        "range",
+        "range slider"
+      ],
+      "means": [
+        "Slider"
+      ]
+    },
+    {
+      "words": [
+        "anzahl",
+        "menge",
+        "quantity",
+        "plus minus",
+        "hochzählen"
+      ],
+      "means": [
+        "Stepper",
+        "NumberField"
+      ]
+    },
+    {
+      "words": [
+        "fortschritt",
+        "fortschrittsbalken",
+        "progress bar",
+        "progressbar",
+        "ladebalken"
+      ],
+      "means": [
+        "Progress",
+        "Skeleton"
+      ]
+    },
+    {
+      "words": [
+        "popover",
+        "kontextmenü",
+        "context menu",
+        "aktionsmenü",
+        "more menu",
+        "drei punkte",
+        "overflow menu"
+      ],
+      "means": [
+        "ContextMenu",
+        "InfoTip"
+      ]
+    },
+    {
+      "words": [
+        "mehrfachauswahl",
+        "multiselect",
+        "multi select"
+      ],
+      "means": [
+        "CheckboxGroupField",
+        "ListSheet",
+        "ChipRow"
+      ]
+    },
+    {
+      "words": [
+        "autocomplete",
+        "autovervollständigung",
+        "typeahead",
+        "vorschläge"
+      ],
+      "means": [
+        "ComboField",
+        "Search"
+      ]
+    },
+    {
+      "words": [
+        "karussell",
+        "carousel",
+        "slideshow"
+      ],
+      "means": [
+        "Shelf",
+        "MediaTile"
+      ]
+    },
+    {
+      "words": [
+        "link",
+        "links",
+        "verweis"
+      ],
+      "means": [
+        "TextAction",
+        "ButtonLink",
+        "Row"
+      ]
+    },
+    {
+      "words": [
+        "textarea",
+        "text area",
+        "mehrzeilig",
+        "notizfeld",
+        "kommentarfeld"
+      ],
+      "means": [
+        "TextArea",
+        "Field"
       ]
     }
   ]

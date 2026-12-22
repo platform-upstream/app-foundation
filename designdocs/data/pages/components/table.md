@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/table/
 
-Status: Stable · since v1.23.0 · last changed v1.38.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.48.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Table } from './foundation/Design.js';
@@ -150,6 +150,7 @@ German search terms: Tabelle, Spalten, Zeilen, Daten, Liste.
 | `rows` (required) | `R[]` |  | The data, one row each. |
 | `rowKey` (required) | `(row: R) => string` |  | A row's stable key. |
 | `label` (required) | `string` |  | The table's name for screen readers ("Buchungen"). |
+| `foot` | `Partial<Record<string, ReactNode>>` |  | A last row of sums that belongs to the columns: a cell per column id ("Total", an Amount). |
 | `onRow` | `(row: R) => void` |  | Called with the row on a click, Enter or Space; makes every row a Tab stop. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 

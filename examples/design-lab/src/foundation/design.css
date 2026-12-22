@@ -1191,7 +1191,7 @@
   @container ds-hero (width < 584px) {
     .ds-hero:has(> .ds-hero__actions) > * { grid-column: 1 / -1; }
     .ds-hero:has(> .ds-hero__actions) > :not(.ds-hero__actions) { grid-column: 1 / -1; }
-    .ds-hero:has(> .ds-hero__actions) > .ds-hero__actions { order: 1; grid-row: auto; justify-content: start; max-inline-size: none; margin-block: var(--ds-space-0); }
+    .ds-hero:has(> .ds-hero__actions) > .ds-hero__actions { order: 1; grid-row: auto; justify-content: start; max-inline-size: none; margin-block: var(--ds-space-8) var(--ds-space-0); }
   }
   /* A hero amount under the title is a figure in ink, not muted text */
   .ds-hero__sub > .ds-amount--hero { color: var(--ds-color-text); }

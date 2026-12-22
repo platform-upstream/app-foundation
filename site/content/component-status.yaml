@@ -113,3 +113,4 @@ FormTextProvider: {since: v1.37.0}
 CommandSheet: {since: v1.48.0}
 FileButton: {since: v1.48.0}
 DropHint: {since: v1.48.0}
+SkipLink: {since: v1.48.0}

@@ -175,12 +175,14 @@ try {
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(600);
     const fits = () => page.evaluate(() => [...document.querySelectorAll('.docs-marquee__track')].flatMap((track) => {
-      const items = [...track.children].map((li) => {
+      const shown = [...track.children].filter((li) => li.checkVisibility()); // a phone swipes one row without copies
+      const items = shown.map((li) => {
         const t = li.querySelector('.docs-thumb');
         const s = t?.style.transform.match(/scale\(([\d.]+)\)/)?.[1];
         return `${li.querySelector('.docs-mcard__name')?.textContent} ${s ? Number(s).toFixed(3) : 'unfitted'} ${t?.dataset.fit ?? ''}`.trim();
       });
       const half = items.length / 2;
+      if (!shown.some((li) => li.hasAttribute('data-copy'))) return items;
       return items.slice(0, half).map((x, i) => (x === items[half + i] ? x : `${x} (its copy: ${items[half + i]})`));
     }));
     const before = await fits();
@@ -203,7 +205,8 @@ try {
     if (process.env.SITE_BROWSER === 'required') problems.push(`device switch: ${msg}`); else console.log(`browser-check: ${msg}; device switch checked in Chromium only`);
   }
   if (!only.length || only.includes('components/button')) for (const [engine, b] of engines) {
-    for (const viewport of [{ width: 390, height: 844 }, { width: 744, height: 1133 }, { width: 1440, height: 900 }]) {
+    // (no switch on a phone: its reader holds one)
+    for (const viewport of [{ width: 744, height: 1133 }, { width: 1440, height: 900 }]) {
       const touch = viewport.width < 1000;
       const context = await b.newContext({ viewport, deviceScaleFactor: 1, hasTouch: touch, ...(engine === 'chromium' ? { isMobile: touch } : {}) });
       const page = await context.newPage();
@@ -381,6 +384,32 @@ try {
       visits++;
       await context.close();
     }
+  }
+  // A long guide on a phone: its chapters are folded but the first, a link into a folded one opens
+  // it, and Back finds the chapter open that the reader had opened
+  if (!only.length || only.includes('foundations/colour')) for (const [engine, b] of engines) {
+    const context = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, ...(engine === 'chromium' ? { isMobile: true } : {}) });
+    const page = await context.newPage();
+    const where = `${engine} 390 /foundations/colour`;
+    const open = () => page.evaluate(() => [...document.querySelectorAll('[data-docs-fold]')].map((e, i) => (e.dataset.open != null ? i : -1)).filter((i) => i >= 0).join(','));
+    await page.goto(urlOf('foundations/colour'), { waitUntil: 'networkidle' });
+    const folds = page.locator('[data-docs-fold]');
+    if ((await folds.count()) < 4 || (await open()) !== '0') problems.push(`${where}: chapters open at first: "${await open()}" (only the first should be)`);
+    await folds.nth(3).locator('button').first().click();
+    if ((await open()) !== '0,3') problems.push(`${where}: a tapped chapter does not open ("${await open()}")`);
+    await page.locator('.docs-pager__next').click();
+    await page.waitForFunction(() => document.querySelector('main h1')?.textContent !== 'Colour');
+    await page.waitForTimeout(400);
+    await page.goBack();
+    await page.waitForFunction(() => document.querySelector('main h1')?.textContent === 'Colour');
+    await page.waitForTimeout(400);
+    if ((await open()) !== '0,3') problems.push(`${where}: Back does not keep the opened chapter ("${await open()}")`);
+    await page.goto(`${urlOf('foundations/colour')}#dark-mode`, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(600);
+    const seen = await page.evaluate(() => { const e = document.getElementById('dark-mode'); const r = e?.getBoundingClientRect(); return !!r && r.top >= 0 && r.top < innerHeight && !!e.closest('[data-docs-fold]')?.hasAttribute('data-open'); });
+    if (!seen) problems.push(`${where}#dark-mode: the linked chapter is not open and in view`);
+    visits++;
+    await context.close();
   }
   // The search as a dialog with more results than fit (744 and 1024): the results end above the
   // dialog's bottom edge, so no cut row sits on the edge

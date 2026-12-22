@@ -144,7 +144,7 @@ German search terms: Schalter, umschalten, an, aus, ein, Modus, Ebene, aktiviere
 | `children` (required) | `ReactNode` |  | The words of what is switched ("Nur offene"). |
 | `icon` | `IconLike` |  | An icon name or element before the words. |
 | `floating` | `boolean` |  | Over a photo, canvas or map: an opaque raised button with a shadow. |
-| `size` | `'compact' \| 'small'` |  | `compact`: the field height; `small`: a row's end or a section head. |
+| `size` | `'compact' \| 'small' \| 'sm'` |  | `compact`: the field height; `small`: a row's end or a section head. |
 
 Also takes the native <button> attributes.
 

@@ -180,7 +180,7 @@ export default function Example() {
 
 ### SettingsPage
 
-The settings page's column. It marks its shell (`data-ds-page="form"`), so head and column stand together in the middle of a wide screen, as `.ds-page--form` does for a form page.
+The app's settings on one page (/settings), as iOS does: groups of rows under section heads, one column at the reading measure. Groups in this order: the person (photo, name, account), general (language, appearance), the app's own switches and choices, connections, pages below. The profile menu keeps at most two quick switches and one entry to this page. It marks its shell (`data-ds-page="form"`), so head and column stand together in the middle of a wide screen, as `.ds-page--form` does for a form page.
 
 German search terms: Einstellungen, Einstellungsseite, Optionen, Konfiguration.
 
@@ -213,13 +213,13 @@ German search terms: Einstellung, Option, Einstellungszeile, Zeile.
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` (required) | `ReactNode` |  | The setting's name, the row's title. |
-| `kind` (required) | `'switch'` |  | The row's control: switch, segment, choice (a list sheet) or link. |
+| `kind` (required) | `'switch' \| 'segment' \| 'choice' \| 'link'` |  | The row's control: switch, segment, choice (a list sheet) or link. |
 | `hint` | `ReactNode` |  | A muted sentence under the label (what the setting does); it wraps, never cut. |
 | `icon` | `IconLike` |  | An icon chip before the label. |
 | `checked` | `boolean` |  | kind switch: on or off. |
-| `onChange` | `(checked: boolean) => void` |  | Called with the new state (switch), the chosen value (segment, choice). |
-| `value` | `string` |  | The chosen value (segment, choice); with kind link the words at the end. |
-| `options` | `Array<{ value: string; label: ReactNode }>` |  | The values to choose from (segment: two or three short ones; choice: a list sheet's). |
+| `onChange` | `((checked: boolean) => void) \| ((value: string) => void)` |  | Called with the new state (switch), the chosen value (segment, choice). |
+| `value` | `string \| ReactNode` |  | The chosen value (segment, choice); with kind link the words at the end. |
+| `options` | `Array<{ value: string; label: ReactNode }> \| ListOption[]` |  | The values to choose from (segment: two or three short ones; choice: a list sheet's). |
 | `segmentLabel` | `string` |  | kind segment: the segment's name for screen readers. |
 | `closeLabel` | `string` |  | kind choice: the list sheet's close button name ("Schliessen"). |
 | `href` | `string` |  | kind link: the page's URL. |
