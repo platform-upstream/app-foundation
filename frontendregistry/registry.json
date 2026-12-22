@@ -61,7 +61,7 @@
       "requires": ["design"]
     },
     "design": {
-      "description": "The shared design language (look-bearing, handbook 0006): tokens in four levels (brand, base, semantic, component; light and dark), components in @layer design.components, React building blocks and shell (large title, glass tab capsule, more sheet, sidebar, AppInfo: the versions line and sheet \"Über diese App\" from /version), form controls on React Aria Components (DesignForm.tsx: date pickers, combo field, checkboxes; the calendar lazy; packages pinned here), the command palette (DesignCommand.tsx, on the logic of `palette`), choosing and dropping files (DesignFile.tsx), a kit page, design-check for app CI and phone-audit rules.",
+      "description": "The shared design language (look-bearing, handbook 0006): tokens in four levels (brand, base, semantic, component; light and dark), components in @layer design.components, React building blocks and shell (large title, glass tab capsule, more sheet, sidebar, AppInfo: the versions line and sheet \"Über diese App\" from /version), form controls on React Aria Components (DesignForm.tsx: date pickers, combo field, checkboxes; the calendar lazy; packages pinned here), the command palette (DesignCommand.tsx, on the logic of `palette`), choosing and dropping files (DesignFile.tsx), work of the AI to follow, approve and check (DesignAi.tsx), a kit page, design-check for app CI and phone-audit rules.",
       "requires": ["pwa-shell", "sheet", "toast", "motion", "touch", "scroll-edges", "palette", "phone-audit"],
       "packages": { "react-aria-components": "1.23.0", "@internationalized/date": "3.12.4" },
       "devPackages": { "@react-aria/optimize-locales-plugin": "2.1.1" }
@@ -132,6 +132,7 @@
     { "module": "design", "source": "sources/design/DesignCalendar.tsx", "target": "src/foundation/DesignCalendar.tsx" },
     { "module": "design", "source": "sources/design/DesignCommand.tsx", "target": "src/foundation/DesignCommand.tsx" },
     { "module": "design", "source": "sources/design/DesignFile.tsx", "target": "src/foundation/DesignFile.tsx" },
+    { "module": "design", "source": "sources/design/DesignAi.tsx", "target": "src/foundation/DesignAi.tsx" },
     { "module": "design", "source": "sources/design/DesignShell.tsx", "target": "src/foundation/DesignShell.tsx" },
     { "module": "design", "source": "sources/design/DesignKit.tsx", "target": "src/foundation/DesignKit.tsx" },
     { "module": "design", "source": "sources/design/app-info.ts", "target": "src/foundation/app-info.ts" },

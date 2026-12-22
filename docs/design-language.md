@@ -21,6 +21,7 @@ go tool frontend-registry check   -target . -modules design
 | `src/foundation/DesignShell.tsx` | top bar, large title, tab bar, more sheet, sidebar |
 | `src/foundation/DesignCommand.tsx` | the command palette (`CommandSheet`, `useCommandSheet`) on the logic of the module `palette`, which `design` installs with it |
 | `src/foundation/DesignFile.tsx` | choosing and dropping files (`FileButton`, `useFileDrop`, `DropHint`) |
+| `src/foundation/DesignAi.tsx` | work of the AI to follow, approve and check (`WorkPlan`, `ApprovalCard`, `ChangeList`) |
 | `src/foundation/DesignKit.tsx` | the kit page (every block, the app's palette, its contrast) |
 | `src/foundation/design-core.ts` | logic without React: brand API, contrast, amounts, swipe, placement |
 | `src/foundation/design-icons.ts` | the outline icon set |
@@ -264,7 +265,7 @@ Every class works without React; the React components render exactly that markup
 | Marks | `IconChip`, `Initials`, `Avatar`, `Badge`, `Status` (`pill`), `Stamp`, `Icon`, `CalendarLead`, `PageLead` | `.ds-ichip`, `.ds-initials`, `.ds-avatar`, `.ds-badge`, `.ds-status`, `.ds-stamp`, `.ds-datelead`, `.ds-pagelead` |
 | Input | `Button` (`variant="text"`), `ButtonRow`, `ButtonLink`, `TextAction` (`wrap`), `IconButton` + `CloseButton`, `SwitchButton` (a button that switches, `role="switch"`), `Field` (`action`), `NumberField` (numbers and amounts: `decimals`, `integer`, `invalidText`), `AddField` (`value`/`onChange`, `optimistic`), `Stepper`, `FieldRow`, `TextArea`, `Select` (native, `bare`), `SelectField`, `ChoiceCards` (pictures or an option `icon`; `compact` with a 12 px hint, `allowEmpty`), `ActionTiles` (one-tap entries, not a choice), `Slider`, `Disclosure` + `DisclosureGroup`, `Segment` (inline, `floating`, `stacked`, option `icon`), `ViewSwitch` (segment on a phone, text tabs beside the sidebar), `Search`, `ChipRow` (`wrap`, `single`) + `Chip`, `Tabs` | `.ds-btn`, `.ds-iconbtn`, `.ds-buttonrow`, `.ds-field`, `.ds-input`, `.ds-choices`, `.ds-fieldrow`, `.ds-segment`, `.ds-search`, `.ds-chips`, `.ds-tabs` |
 | Overlays | `Sheet` (`foot`: buttons stacked, or a `ButtonRow`), `ListSheet` (option `hint`), `ContextMenu` (`sections` with titles, `checked` entries), `Lightbox`, `InfoTip`, `Toasts`, `ActionBar` | `.ds-sheet`, `.ds-menu`, `.ds-popover`, `.ds-toasts`, `.ds-actionbar` |
-| AI and states | `KiPlace`, `SuggestCard`, `Banner` (a standing notice), `EmptyState`, `Skeleton`, `SkeletonGroup`, `Prose` | `.ds-ki`, `.ds-suggest`, `.ds-banner`, `.ds-empty`, `.ds-skel`, `.ds-footcol` (footer content on the column's edges) |
+| AI and states | `KiPlace`, `SuggestCard`, `WorkPlan`, `ApprovalCard`, `ChangeList`, `Banner` (a standing notice), `EmptyState`, `Skeleton`, `SkeletonGroup`, `Prose` | `.ds-ki`, `.ds-suggest`, `.ds-plan`, `.ds-approval`, `.ds-changes`, `.ds-banner`, `.ds-empty`, `.ds-skel`, `.ds-footcol` (footer content on the column's edges) |
 
 Rules the components keep:
 

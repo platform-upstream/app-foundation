@@ -31,7 +31,7 @@ function snippetWith({ SITE_URL, pages, coreRules, icons, fileOf = () => 'Design
     '',
     coreRules.trim(),
     '',
-    '### Components (`./foundation/Design.js`; shell parts from `./foundation/DesignShell.js`; React Aria controls from `./foundation/DesignForm.js`; the palette from `./foundation/DesignCommand.js`, files from `./foundation/DesignFile.js`)',
+    '### Components (`./foundation/Design.js`; shell parts from `./foundation/DesignShell.js`; React Aria controls from `./foundation/DesignForm.js`; the palette from `./foundation/DesignCommand.js`, files from `./foundation/DesignFile.js`, plans, approvals and change lists of the AI from `./foundation/DesignAi.js`)',
     '',
   ];
   for (const g of groups) {

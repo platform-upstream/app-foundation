@@ -114,3 +114,6 @@ CommandSheet: {since: v1.49.0}
 FileButton: {since: v1.49.0}
 DropHint: {since: v1.49.0}
 SkipLink: {since: v1.49.0}
+WorkPlan: {since: v1.50.0}
+ApprovalCard: {since: v1.50.0}
+ChangeList: {since: v1.50.0}

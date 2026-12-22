@@ -1,3 +1,32 @@
+# Migrating to v1.50.0
+
+## Work of the AI: plan, approval, many changes; extreme values and layers that turn round
+
+Nothing breaks; run `go tool frontend-registry sync` after the pin bump.
+
+New, in `DesignAi.tsx` (loaded only by pages that use it):
+
+- `WorkPlan`: a plan with all its steps before the start; the same card then shows how far it is, what
+  failed and the outcome, and folds away once it is done. `detail` of a step takes facts, a diff or a
+  button of its own; `status` replaces the state's words.
+- `ApprovalCard`: why, exactly what, until when. An approval that ran out (`expired`) is checked again
+  before it can be given.
+- `ChangeList` with `sureChanges(changes)`: many proposed values grouped by the new value; the unsure
+  ones stand apart at the end and are not chosen.
+- They show what the app hands them; the run, its clock and the words of another language (`text`) are
+  the app's. An app with an own list of steps can replace it: its states map to `open`, `running`,
+  `done`, `failed`, `skipped`.
+
+Seen at once, without a change in the app:
+
+- Toast, calendar and combobox list turn round where they are when they are closed while they open.
+  They move by transitions: a test that waits for the keyframes `ds-toast-in` or `ds-toast-out`
+  waits for the transition of `opacity` instead.
+- A word longer than its column breaks inside it in `Hero`, `SectionHead`, `SuggestCard` and
+  `EmptyState`; a wrapping chip is cut with an ellipsis. Such a word used to widen the page.
+- A change of light, dark or brand holds every colour transition for one frame (`data-recolor` on
+  `<html>`, set by `profile-theme.js`): nothing fades behind a page that has already changed.
+
 # Migrating to v1.49.0
 
 ## Rows, forms, gestures and page changes

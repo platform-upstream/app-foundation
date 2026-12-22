@@ -1380,6 +1380,62 @@
       "markdown": "https://platform-upstream.github.io/app-foundation/components/icon-button.md"
     },
     {
+      "name": "WorkPlan",
+      "group": "Feedback",
+      "summary": "A plan of the AI: proposed with all its steps, then the same card shows how far it is.",
+      "keywords": [
+        "Plan",
+        "Schritte",
+        "Arbeitsschritte",
+        "Ablauf",
+        "Fortschritt",
+        "Agent",
+        "KI",
+        "Aufgabe",
+        "läuft"
+      ],
+      "import": "import { WorkPlan } from './foundation/DesignAi.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/ai-work/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/ai-work.md"
+    },
+    {
+      "name": "ApprovalCard",
+      "group": "Feedback",
+      "summary": "One step that needs a yes: why it is asked, exactly what happens, and until when the yes holds.",
+      "keywords": [
+        "Freigabe",
+        "freigeben",
+        "bestätigen",
+        "genehmigen",
+        "ablehnen",
+        "abgelaufen",
+        "Zustimmung",
+        "KI"
+      ],
+      "import": "import { ApprovalCard } from './foundation/DesignAi.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/ai-work/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/ai-work.md"
+    },
+    {
+      "name": "ChangeList",
+      "group": "Feedback",
+      "summary": "Many changes of the AI to check at once, grouped by their new value; the unsure ones apart at the end. The button that takes them is the page's own (an `ActionBar`), with their number.",
+      "keywords": [
+        "Änderungen",
+        "Sammeländerung",
+        "mehrere",
+        "übernehmen",
+        "auswählen",
+        "vorher",
+        "nachher",
+        "Vorschläge",
+        "KI"
+      ],
+      "import": "import { ChangeList } from './foundation/DesignAi.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/ai-work/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/ai-work.md"
+    },
+    {
       "name": "FileButton",
       "group": "Inputs",
       "summary": "A button that opens the file dialog and hands over the files that fit. The same file can be chosen again (after an edit, after an error).",

@@ -1339,6 +1339,55 @@
       "url": "https://platform-upstream.github.io/app-foundation/patterns/whats-new/#rule-whats-new.internal"
     },
     {
+      "id": "ai-work.real-state",
+      "level": "MUST",
+      "text": "Every state follows the app's real run; a step is `done` only when its result is stored.",
+      "page": "components/ai-work",
+      "url": "https://platform-upstream.github.io/app-foundation/components/ai-work/#rule-ai-work.real-state"
+    },
+    {
+      "id": "ai-work.nothing-before-start",
+      "level": "MUST",
+      "text": "A `proposed` plan has done nothing yet; `foot` says so.",
+      "page": "components/ai-work",
+      "url": "https://platform-upstream.github.io/app-foundation/components/ai-work/#rule-ai-work.nothing-before-start"
+    },
+    {
+      "id": "ai-work.exact-facts",
+      "level": "MUST",
+      "text": "`facts` name what will really be done (when, how much, to whom), not a summary; a yes covers exactly these.",
+      "page": "components/ai-work",
+      "url": "https://platform-upstream.github.io/app-foundation/components/ai-work/#rule-ai-work.exact-facts"
+    },
+    {
+      "id": "ai-work.expired-checks",
+      "level": "MUST",
+      "text": "An `expired` approval is checked again before it can be given; the old yes is never reused.",
+      "page": "components/ai-work",
+      "url": "https://platform-upstream.github.io/app-foundation/components/ai-work/#rule-ai-work.expired-checks"
+    },
+    {
+      "id": "ai-work.unsure-open",
+      "level": "MUST",
+      "text": "Changes with `unsure` are not chosen beforehand: start with `sureChanges(changes)`.",
+      "page": "components/ai-work",
+      "url": "https://platform-upstream.github.io/app-foundation/components/ai-work/#rule-ai-work.unsure-open"
+    },
+    {
+      "id": "ai-work.problem-way-on",
+      "level": "SHOULD",
+      "text": "A failed step has a `problem` in one sentence and a way on: again, or leave it out.",
+      "page": "components/ai-work",
+      "url": "https://platform-upstream.github.io/app-foundation/components/ai-work/#rule-ai-work.problem-way-on"
+    },
+    {
+      "id": "ai-work.undo",
+      "level": "SHOULD",
+      "text": "After taking changes a `toast()` names their number and has undo.",
+      "page": "components/ai-work",
+      "url": "https://platform-upstream.github.io/app-foundation/components/ai-work/#rule-ai-work.undo"
+    },
+    {
       "id": "ai.busy-real",
       "level": "MUST",
       "text": "`KiPlace busy` follows the app's real state (a running job, an open run); never a timer that only looks busy.",

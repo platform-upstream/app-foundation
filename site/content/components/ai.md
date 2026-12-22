@@ -5,7 +5,7 @@ summary: Shows where the AI works and what it found, and offers one suggestion t
 blurb: Where the AI works and what it suggests.
 components: [KiPlace, SuggestCard]
 classes: [.ds-ki, .ds-suggest, .ds-on-tint]
-related: [components/banner, components/list, components/skeleton, components/button]
+related: [components/ai-work, components/banner, components/list, components/skeleton, components/button]
 ---
 
 AI work is visible in two places. `KiPlace` is a card or a pill that shows a light edge while the
@@ -24,7 +24,8 @@ one suggestion (a category, a folder): from what, to what, why, and the actions 
 
 - A plain wait for data: `Skeleton`; `KiPlace` is for work of the AI only.
 - A change the AI made already: say it in a `toast()` with undo, or in the entry's history.
-- Many suggestions at once: a list page of suggestions with a `SuggestCard` per entry, not a stack of cards on the overview.
+- Many suggestions of one kind at once: `ChangeList` on a page of its own, not a stack of cards on the overview.
+- Work in several steps, or one that needs a yes before it goes out: `WorkPlan`, `ApprovalCard`.
 
 <!-- example: ai/pill -->
 

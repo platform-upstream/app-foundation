@@ -22,6 +22,7 @@ import { LargeTitle } from './DesignShell.js';
 import { Bars, Legend, LineChart, ProgressRing, ShareBar, type ChartPoint, type SeriesColor } from './DesignChart.js';
 import { CommandSheet, useCommandSheet, type CommandGroup } from './DesignCommand.js';
 import { DropHint, FileButton, useFileDrop } from './DesignFile.js';
+import { ApprovalCard, ChangeList, WorkPlan, sureChanges, type Change, type PlanState, type PlanStep } from './DesignAi.js';
 
 const KINDS = [{ value: 'rechnung', label: 'Rechnung', count: 42 }, { value: 'vertrag', label: 'Vertrag', count: 7 }, { value: 'lohn', label: 'Lohnausweis', count: 12 }];
 
@@ -422,6 +423,38 @@ function FileSample() {
       </div>
       {names.length > 0 && <Group label="Gewählte Dateien">{names.map((n, i) => <Row key={`${n}-${i}`} title={n} lead={<IconChip icon="file" color="neutral" />} />)}</Group>}
       <DropHint show={over} title="Belege hier ablegen" text="PDF und Bilder" />
+    </>
+  );
+}
+
+const KIT_CHANGES: readonly Change[] = [
+  { id: 'a', title: 'Acme Markt', value: <Amount value={-84.6} />, from: 'Sonstiges', to: 'Lebensmittel', reason: '14 frühere Buchungen gleich' },
+  { id: 'b', title: 'Hofladen Beispiel', value: <Amount value={-31.2} />, from: 'Sonstiges', to: 'Lebensmittel', reason: '3 frühere Buchungen gleich' },
+  { id: 'c', title: 'Kartenzahlung 4711', value: <Amount value={-49} />, from: 'Sonstiges', to: 'Freizeit', reason: 'Nur der Betrag passt zu einem Abo', unsure: true },
+];
+
+/** A plan step by step, an approval and changes to check; each click shows the next state. */
+function AiWorkSamples() {
+  const [state, setState] = useState<PlanState>('running');
+  const [sent, setSent] = useState(false);
+  const [picked, setPicked] = useState(() => sureChanges(KIT_CHANGES));
+  const done = state === 'done';
+  const steps: PlanStep[] = [
+    { id: '1', title: 'Unterkünfte vergleichen', state: 'done', result: '3 Angebote' },
+    { id: '2', title: 'Packliste anpassen', state: done ? 'done' : state === 'failed' ? 'failed' : 'running', result: done ? '24 Dinge' : undefined, problem: state === 'failed' ? 'Die Liste ist gerade gesperrt.' : undefined },
+    { id: '3', title: 'Aufgaben anlegen', state: done ? 'done' : 'open', result: done ? '4 Aufgaben' : undefined },
+  ];
+  return (
+    <>
+      <H>KI-Plan, Freigabe, Änderungen</H>
+      <div className="ds-stack">
+        <WorkPlan level={3} title="Ferienwoche vorbereiten" note="Gebucht wird nichts." steps={steps} state={state} foot={done ? 'Alles erledigt' : 'Schritt 2 von 3'}
+          actions={done ? <Button onClick={() => setState('running')}>Von vorn</Button> : <><Button variant="text" onClick={() => setState('failed')}>Fehler zeigen</Button><Button variant="primary" onClick={() => setState('done')}>Fertig zeigen</Button></>} />
+        <ApprovalCard level={3} why="Die letzte Wartung ist 13 Monate her." title="Wartungstermin bestätigen?" facts={[{ label: 'Termin', value: 'Di, 12. Januar, 08:30' }, { label: 'Geht an', value: 'service@example.org' }]}
+          effect="Es geht eine E-Mail hinaus. Das lässt sich nicht zurückholen." state={sent ? 'done' : 'waiting'} outcome={{ text: sent ? 'Gesendet um 14:32.' : 'Gilt bis heute, 18:00.' }}
+          actions={sent ? undefined : <><Button>Ablehnen</Button><Button variant="primary" onClick={() => setSent(true)}>E-Mail senden</Button></>} />
+      </div>
+      <ChangeList changes={KIT_CHANGES} selected={picked} onChange={setPicked} />
     </>
   );
 }
@@ -874,6 +907,7 @@ export function DesignKit({ logo, title = 'Kit', titleRef, theme, onThemeChange,
             <KiPlace busy={busy} busyText="Antwort läuft …" pill>Frag nach einem Dokument</KiPlace>
             <SuggestCard kind="Vorschlag" from="Sonstiges" to="Versicherung" source="aus dem Absender" actions={<><Button variant="tinted" size="small">Übernehmen</Button><Button variant="quiet" size="small">Ändern</Button></>} />
           </div>
+          <AiWorkSamples />
         </Chapter>
 
         <Chapter id="inputs" title="Eingaben">

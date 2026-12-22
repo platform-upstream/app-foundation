@@ -118,3 +118,6 @@ AppInfoSheet: [Über diese App, Version, Build, Commit, Sitzung, Speicher, Cache
 CommandSheet: [Befehlspalette, Suche, Schnellsuche, springen, Cmd K, Strg K, Palette, Aktionen, zuletzt benutzt]
 FileButton: [Datei, hochladen, Upload, auswählen, Anhang, Import, Foto, PDF]
 DropHint: [ablegen, hineinziehen, Drag and Drop, Dateien ziehen, Ablagefläche]
+WorkPlan: [Plan, Schritte, Arbeitsschritte, Ablauf, Fortschritt, Agent, KI, Aufgabe, läuft]
+ApprovalCard: [Freigabe, freigeben, bestätigen, genehmigen, ablehnen, abgelaufen, Zustimmung, KI]
+ChangeList: [Änderungen, Sammeländerung, mehrere, übernehmen, auswählen, vorher, nachher, Vorschläge, KI]
