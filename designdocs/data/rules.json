@@ -606,7 +606,7 @@
     {
       "id": "apps.css-target",
       "level": "MUST",
-      "text": "Set `build.cssTarget: ['safari17.5', 'chrome123', 'firefox120']` in `vite.config.ts`.",
+      "text": "Set `build.cssTarget: ['safari17.5', 'chrome123', 'firefox128']` in `vite.config.ts`.",
       "page": "getting-started/apps",
       "url": "https://platform-upstream.github.io/app-foundation/getting-started/apps/#rule-apps.css-target"
     },
@@ -655,7 +655,7 @@
     {
       "id": "confirm.irreversible-sheet",
       "level": "MUST",
-      "text": "Ask once in a `Sheet` before an irreversible action: the title names the object, one sentence says what goes with it.",
+      "text": "Ask once with `confirmSheet()` (or a `Sheet`) before an irreversible action: the title names the object, one sentence says what goes with it.",
       "page": "patterns/confirm",
       "url": "https://platform-upstream.github.io/app-foundation/patterns/confirm/#rule-confirm.irreversible-sheet"
     },
@@ -1369,7 +1369,7 @@
     {
       "id": "ai.actions",
       "level": "SHOULD",
-      "text": "In `actions` the main action is `variant=\"primary\"`, the second `variant=\"text\"` (a tinted button would vanish on the tile), both `size=\"small\"`.",
+      "text": "In `actions` the main action is `variant=\"primary\"`, the second `variant=\"text\"` (one filled button per card), both `size=\"small\"`.",
       "page": "components/ai",
       "url": "https://platform-upstream.github.io/app-foundation/components/ai/#rule-ai.actions"
     },
@@ -1633,6 +1633,55 @@
       "url": "https://platform-upstream.github.io/app-foundation/components/button/#rule-button.icon-only"
     },
     {
+      "id": "chart.figure",
+      "level": "MUST",
+      "text": "With `onRead` the large figure above follows the finger, and its date takes the place of a line that is always there: nothing moves.",
+      "page": "components/chart",
+      "url": "https://platform-upstream.github.io/app-foundation/components/chart/#rule-chart.figure"
+    },
+    {
+      "id": "chart.gap",
+      "level": "MUST",
+      "text": "A missing value is `null`, never 0 and never left out: the line shows the gap.",
+      "page": "components/chart",
+      "url": "https://platform-upstream.github.io/app-foundation/components/chart/#rule-chart.gap"
+    },
+    {
+      "id": "chart.default-year",
+      "level": "MUST",
+      "text": "A period choice starts on one year; the last choice may be remembered.",
+      "page": "components/chart",
+      "url": "https://platform-upstream.github.io/app-foundation/components/chart/#rule-chart.default-year"
+    },
+    {
+      "id": "chart.same-days",
+      "level": "MUST",
+      "text": "Points of a longer period keep the days and values of the shorter one: only then a change of period zooms.",
+      "page": "components/chart",
+      "url": "https://platform-upstream.github.io/app-foundation/components/chart/#rule-chart.same-days"
+    },
+    {
+      "id": "chart.one-component",
+      "level": "SHOULD",
+      "text": "Keep the reading's state in a small component around figure and chart, so a drag redraws only those.",
+      "page": "components/chart",
+      "url": "https://platform-upstream.github.io/app-foundation/components/chart/#rule-chart.one-component"
+    },
+    {
+      "id": "chart.unit",
+      "level": "SHOULD",
+      "text": "`format` carries the unit; the scale stays without it.",
+      "page": "components/chart",
+      "url": "https://platform-upstream.github.io/app-foundation/components/chart/#rule-chart.unit"
+    },
+    {
+      "id": "chart.neighbours",
+      "level": "NEVER",
+      "text": "Data slots 3 and 4 never stand side by side in a `ShareBar` or in bar parts: too close to tell apart.",
+      "page": "components/chart",
+      "url": "https://platform-upstream.github.io/app-foundation/components/chart/#rule-chart.neighbours"
+    },
+    {
       "id": "charts.words",
       "level": "MUST",
       "text": "Every chart stands beside or under its value in words; the chart alone never carries a number.",
@@ -1820,6 +1869,34 @@
       "text": "Group options under short headings when there are more than about 15.",
       "page": "components/combo-field",
       "url": "https://platform-upstream.github.io/app-foundation/components/combo-field/#rule-combo.groups"
+    },
+    {
+      "id": "command.button",
+      "level": "MUST",
+      "text": "The palette also opens from a visible search button; ⌘K alone does not exist on a phone.",
+      "page": "components/command-sheet",
+      "url": "https://platform-upstream.github.io/app-foundation/components/command-sheet/#rule-command.button"
+    },
+    {
+      "id": "command.stable-ids",
+      "level": "MUST",
+      "text": "Every item has a stable `id` (\"page:/train\"), unique in the palette; the recent picks are kept by it.",
+      "page": "components/command-sheet",
+      "url": "https://platform-upstream.github.io/app-foundation/components/command-sheet/#rule-command.stable-ids"
+    },
+    {
+      "id": "command.aliases",
+      "level": "SHOULD",
+      "text": "Give pages the other words people type for them as `aliases`.",
+      "page": "components/command-sheet",
+      "url": "https://platform-upstream.github.io/app-foundation/components/command-sheet/#rule-command.aliases"
+    },
+    {
+      "id": "command.limit",
+      "level": "SHOULD",
+      "text": "Mark one-per-thing rows `typedOnly` and give long groups a `limit`, so the empty palette stays short.",
+      "page": "components/command-sheet",
+      "url": "https://platform-upstream.github.io/app-foundation/components/command-sheet/#rule-command.limit"
     },
     {
       "id": "context-menu.label",
@@ -2053,6 +2130,27 @@
       "url": "https://platform-upstream.github.io/app-foundation/components/field/#rule-field.add-optimistic"
     },
     {
+      "id": "files.button-first",
+      "level": "MUST",
+      "text": "Dropping is an extra: the same files can always be chosen with a button.",
+      "page": "components/file-button",
+      "url": "https://platform-upstream.github.io/app-foundation/components/file-button/#rule-files.button-first"
+    },
+    {
+      "id": "files.busy",
+      "level": "MUST",
+      "text": "Set `busy` on the button and `disabled` on the drop while an upload runs.",
+      "page": "components/file-button",
+      "url": "https://platform-upstream.github.io/app-foundation/components/file-button/#rule-files.busy"
+    },
+    {
+      "id": "files.accept",
+      "level": "SHOULD",
+      "text": "Give both the same `accept` and `multiple`.",
+      "page": "components/file-button",
+      "url": "https://platform-upstream.github.io/app-foundation/components/file-button/#rule-files.accept"
+    },
+    {
       "id": "form.errors-at-field",
       "level": "MUST",
       "text": "Errors stand under their field, by `name`; a toast only says how many (\"2 Felder brauchen noch eine Angabe.\").",
@@ -2121,6 +2219,13 @@
       "text": "The state goes in `tags` as a `Status pill`, never into the title.",
       "page": "components/hero",
       "url": "https://platform-upstream.github.io/app-foundation/components/hero/#rule-hero.state-tags"
+    },
+    {
+      "id": "hero.value",
+      "level": "SHOULD",
+      "text": "The one figure of the detail goes in `value`, not in the title and not in a `StatBand` of one.",
+      "page": "components/hero",
+      "url": "https://platform-upstream.github.io/app-foundation/components/hero/#rule-hero.value"
     },
     {
       "id": "hero.phone-actions",
@@ -2200,6 +2305,13 @@
       "url": "https://platform-upstream.github.io/app-foundation/components/icon-chip/#rule-icon-chip.one-kind"
     },
     {
+      "id": "icon-chip.one-weight",
+      "level": "SHOULD",
+      "text": "Filled or soft for a whole list, never both in one.",
+      "page": "components/icon-chip",
+      "url": "https://platform-upstream.github.io/app-foundation/components/icon-chip/#rule-icon-chip.one-weight"
+    },
+    {
       "id": "icon-chip.label",
       "level": "MUST",
       "text": "A lead that carries meaning not in the row's words (a date leaf, a planned outline) gets a `label`; otherwise it stays decorative.",
@@ -2226,6 +2338,13 @@
       "text": "Leave `size` out in rows (the lead column fits it); `md` (40) where a brand sets large chips, `sm` in a hero's over-line.",
       "page": "components/icon-chip",
       "url": "https://platform-upstream.github.io/app-foundation/components/icon-chip/#rule-icon-chip.size"
+    },
+    {
+      "id": "icon-chip.name-colour",
+      "level": "SHOULD",
+      "text": "A person's colour comes from `nameColor(name)`, so it is the same in every list and app; no app picks one by position.",
+      "page": "components/icon-chip",
+      "url": "https://platform-upstream.github.io/app-foundation/components/icon-chip/#rule-icon-chip.name-colour"
     },
     {
       "id": "icon-chip.text-long",
@@ -3392,7 +3511,7 @@
     {
       "id": "feedback.no-alert",
       "level": "NEVER",
-      "text": "No `alert()`, `confirm()` or `prompt()`: they block the page and cannot be styled. Report with `toast()`, ask in a `Sheet` (lint `design/no-alert`).",
+      "text": "No `alert()`, `confirm()` or `prompt()`: they block the page and cannot be styled. Report with `toast()`, ask back with `confirmSheet()` (lint `design/no-alert`).",
       "page": "components/toast",
       "url": "https://platform-upstream.github.io/app-foundation/components/toast/#rule-feedback.no-alert"
     },
@@ -3544,8 +3663,8 @@
       "id": "design/no-alert",
       "tool": "eslint",
       "level": "warn",
-      "message": "{{name}}() blocks the page: use a Sheet to confirm or toast() to report.",
-      "fix": "Sheet / toast()",
+      "message": "{{name}}() blocks the page and looks like the browser: use confirmSheet() to ask back, toast() to report.",
+      "fix": "await confirmSheet({ title, confirm }) / toast() / a Sheet with a Field for a prompt",
       "rules": [
         "feedback.no-alert"
       ]

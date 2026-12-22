@@ -104,7 +104,7 @@ for (const [stored, systemDark, want] of [
 ]) {
   const p = page({ stored, systemDark });
   assert.equal(p.theme(), want, JSON.stringify({ stored, systemDark }));
-  assert.equal(p.root.style.colorScheme, want);
+  assert.equal(p.root.style.colorScheme, want === 'light' ? 'light only' : want);
 }
 
 // An app's older key counts only while profile.theme is not set.
@@ -155,23 +155,23 @@ assert.equal(page({ matchMediaThrows: true }).theme(), 'light');
   assert.equal(synced.getAttribute('content'), '#0d0e11', 'a dark system paints the dark theme-color');
   assert.equal(p.listeners(), 1);
   p.system(false);
-  assert.equal(p.root.style.colorScheme, 'light');
+  assert.equal(p.root.style.colorScheme, 'light only');
   assert.equal(synced.getAttribute('content'), '#ffffff');
   p.switchTo('dark');
   assert.equal(p.listeners(), 0, 'light or dark do not follow the system');
   assert.equal(synced.getAttribute('content'), '#0d0e11');
   p.switchTo('light');
-  assert.equal(p.root.style.colorScheme, 'light');
+  assert.equal(p.root.style.colorScheme, 'light only');
 }
 
 // Whoever writes data-theme (a kit page, a test), color-scheme follows: one source.
 {
   const p = page({ stored: { 'profile.theme': 'light' } });
-  assert.equal(p.root.style.colorScheme, 'light');
+  assert.equal(p.root.style.colorScheme, 'light only');
   p.switchTo('dark');
   assert.equal(p.root.style.colorScheme, 'dark');
   p.switchTo('bogus');
-  assert.equal(p.root.style.colorScheme, 'light', 'unknown is light, as in the tokens');
+  assert.equal(p.root.style.colorScheme, 'light only', 'unknown is light, as in the tokens');
 }
 
 // data-query-key: a URL parameter overrides the stored choice for this page only.

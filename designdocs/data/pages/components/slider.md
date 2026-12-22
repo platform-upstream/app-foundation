@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/slider/
 
-Status: Stable · since v1.23.0 · last changed v1.44.2 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.49.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Slider } from './foundation/Design.js';
@@ -160,6 +160,7 @@ German search terms: Schieberegler, Regler, Wert, Bereich, Prozent, einstellen, 
 | `stepper` | `{ less: string; more: string }` |  | −/+ buttons for fine steps, with their spoken names. |
 | `disabled` | `boolean` |  | Shows the value but cannot be moved. |
 | `id` | `string` |  | The element's id (a label elsewhere, aria-controls, tests). |
+| `name` | `string` |  | The field's name in a `Form`: its error by this name shows here. |
 | `help` | `ReactNode` |  | A sentence under the field that helps to fill it ("Komma oder Punkt, beides geht."). |
 | `error` | `ReactNode` |  | The error under the field, a sentence with the way out ("Bitte einen Betrag eingeben."); it replaces the help, marks the field invalid and is linked to it (aria-describedby). |
 | `className` | `string` |  | Classes on the field's frame (its width in a layout); never a look of its own. |

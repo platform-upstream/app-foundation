@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppShell } from './foundation/AppShell.js';
 import { toast } from './foundation/toast.js';
-import { TopBar, LargeTitle, Logo, HeadButton, TabBar, MoreSheet, Sidebar, SidebarProfile, useLargeTitle, PageProvider, PageHead, PageTopBar, type TabItem, type MoreTile } from './foundation/DesignShell.js';
+import { TopBar, LargeTitle, Logo, HeadButton, TabBar, MoreSheet, Sidebar, SidebarProfile, SkipLink, useLargeTitle, usePageFocus, PageProvider, PageHead, PageTopBar, type TabItem, type MoreTile } from './foundation/DesignShell.js';
 import { lazyPage } from './foundation/lazyPage.js';
 import { AppInfo } from './foundation/DesignAppInfo.js';
 import { labVersionRoutes } from './version-routes.js';
@@ -14,7 +14,11 @@ import { FormScreen, SheetsScreen, StatesScreen } from './screens/situations.js'
 import { SettingsScreen } from './screens/settings.js';
 import { LabWhatsNewPage, LabWhatsNewRow } from './screens/whats-new-row.js';
 import { BenchList } from './screens/bench.js';
+import { Probe } from './screens/probe.js';
 import { LabVariants } from './screens/variants.js';
+import { useCommandSheet } from './foundation/DesignCommand.js';
+import { createShortcutHandler } from './foundation/shortcuts.js';
+import { GO_KEYS, LabCommand } from './screens/command.js';
 
 // The kit is its own chunk (pwa-shell lazyPage): once preloaded a switch to it renders at once
 let kitModule: typeof import('./foundation/DesignKit.js') | undefined;
@@ -78,6 +82,15 @@ export function App() {
   const { brand, route, go } = lab;
   // Load the kit's chunk after the first paint, so the tab switch to it does not wait
   useEffect(() => { const id = setTimeout(DesignKit.preload, 300); return () => clearTimeout(id); }, []);
+  // The search: ⌘K/Ctrl+K, "/" and the button at the top right; "g" then a letter jumps to a page
+  const palette = useCommandSheet({ slash: true });
+  useEffect(() => {
+    const handle = createShortcutHandler({ go: Object.fromEntries(Object.entries(GO_KEYS).map(([r, k]) => [k, () => go(r as Route)])) });
+    const down = (e: KeyboardEvent) => { if (handle(e)) e.preventDefault(); };
+    addEventListener('keydown', down);
+    return () => removeEventListener('keydown', down);
+  }, [go]);
+  const setTheme = useCallback((theme: typeof lab.theme) => lab.set({ theme }), [lab.set]);
   const [more, setMore] = useState(lab.more);
   // Browser back closes the More sheet (it has no history entry of its own)
   useEffect(() => {
@@ -94,6 +107,7 @@ export function App() {
   const logo = <Logo label={BRAND_NAMES[brand]}><Icon name={BRAND_LOGOS[brand]} /></Logo>;
   const open = useCallback(() => go('detail', 'push'), [go]);
   const title = routeTitle(brand, route);
+  usePageFocus(`${brand}/${route}`, `${title} · ${BRAND_NAMES[brand]}`);
   const isDetail = route === 'detail';
   const isForm = route === 'form' || route === 'controls';
   const current = isDetail ? 'list' : route;
@@ -137,8 +151,10 @@ export function App() {
   // The long list as one stable element: opening a sheet (state up here) re-renders the shell,
   // not the 1000 rows (perf: the sheet over the list paints in half the time)
   const benchList = useMemo(() => (bench ? <BenchList count={bench} open={open} /> : null), [bench, open]);
+  const probe = new URLSearchParams(location.search).get('probe');
   let body: ReactNode;
-  if (route === 'home') body = <Home open={open} />;
+  if (probe) body = <Probe kind={probe} />;
+  else if (route === 'home') body = <Home open={open} />;
   else if (route === 'list') body = benchList ?? <List open={open} />;
   // Desktop: the page's actions at the title block in the standard height (Hero), not at the window edge
   else if (route === 'detail') body = <Detail titleRef={heroRef} actions={desk ? detailActions : undefined} />;
@@ -153,8 +169,8 @@ export function App() {
   // The page head's actions: desktop text buttons (one kind per level; a form saves in its own
   // action row at the form's end), phone round head buttons
   const headActions = desk
-    ? (isForm || route === 'settings' ? undefined : <><Button variant="secondary" icon="search" onClick={() => toast('Suche')}>Suchen</Button><Button variant="primary" icon={NEW_ACTION[brand].icon} onClick={() => toast(NEW_ACTION[brand].label)}>{NEW_ACTION[brand].label}</Button></>)
-    : <>{brand === 'omni' && <HeadButton label="KI fragen" icon="sparkles" onClick={() => toast('KI fragen')} />}<HeadButton label="Suchen" icon="search" onClick={() => toast('Suche')} /><HeadButton label="Profil und Mehr" onClick={() => setMore(true)}><Avatar name="Sam Lee" /></HeadButton></>;
+    ? (isForm || route === 'settings' ? undefined : <><Button variant="secondary" icon="search" onClick={() => palette.show()}>Suchen</Button><Button variant="primary" icon={NEW_ACTION[brand].icon} onClick={() => toast(NEW_ACTION[brand].label)}>{NEW_ACTION[brand].label}</Button></>)
+    : <>{brand === 'omni' && <HeadButton label="KI fragen" icon="sparkles" onClick={() => toast('KI fragen')} />}<HeadButton label="Suchen" icon="search" onClick={() => palette.show()} /><HeadButton label="Profil und Mehr" onClick={() => setMore(true)}><Avatar name="Sam Lee" /></HeadButton></>;
   const content = route === 'kit' ? (
     <>
       {/* The round-2 alternatives in the kit's slot, right after the mode switch (URL only) */}
@@ -165,7 +181,7 @@ export function App() {
     </>
   ) : (
     <>
-      {!isDetail && !pageHead && <LargeTitle ref={titleRef} title={title} logo={logo} count={route === 'list' ? 24 : undefined} actions={headActions} />}
+      {!isDetail && !pageHead && <LargeTitle ref={titleRef} title={title} logo={logo} count={route === 'list' && brand !== 'finance' ? 24 : undefined} actions={headActions} />}
       {/* key: a brand switch starts each screen fresh (its own filters and tabs). */}
       <div className="ds-content" key={`${brand}-${route}`}>{pageHead && <PageHead title={title} logo={logo} actions={headActions} />}{body}</div>
     </>
@@ -174,6 +190,7 @@ export function App() {
   return (
     // The form route renders its own phone footer (PageFooter); the shell takes it from here
     <PageProvider>{({ footer }) => (<>
+      <SkipLink />
       <AppShell
         topBar={isDetail
           ? <TopBar mode="bar" title={title} titleFollows collapsed={past} back={{ label: routeTitle(brand, 'list'), onClick: () => (history.length > 1 ? history.back() : go('list')) }} actions={desk ? undefined : <HeadButton label="Teilen" icon="share" onClick={() => toast('Geteilt')} />} />
@@ -221,6 +238,7 @@ export function App() {
           {/* Last in the More sheet: the app's versions (AppInfo; labVersionRoutes) */}
           <AppInfo name={BRAND_NAMES[brand]} {...labVersionRoutes()} base="./" session={LAB_SESSION} push
             links={[{ label: 'Was ist neu', icon: 'gift', badge: { count: 1, label: 'Neues seit dem letzten Besuch', dot: true }, onSelect: () => toast('Was ist neu') }]} /></>} />
+      <LabCommand brand={brand} theme={lab.theme} sheet={palette.sheet} go={go} setTheme={setTheme} />
       <Toasts label="Meldungen" />
     </>)}</PageProvider>
   );

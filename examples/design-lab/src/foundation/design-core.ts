@@ -605,6 +605,8 @@ export function swipeRelease(
   if (!side) return { open: null, commit: null };
   const width = side === 'end' ? endWidth : startWidth;
   const dist = Math.abs(dx);
+  // Flicked back: the last movement counts, the row closes and nothing runs
+  if (Math.abs(velocity) > 0.5 && Math.sign(velocity) === -Math.sign(dx)) return { open: null, commit: null };
   if (rowWidth > 0 && dist > swipeCommitLine(width, rowWidth, commit)) return { open: null, commit: side };
   const flick = Math.abs(velocity) > 0.5 && Math.sign(velocity) === Math.sign(dx);
   return { open: dist > width / 2 || flick ? side : null, commit: null };

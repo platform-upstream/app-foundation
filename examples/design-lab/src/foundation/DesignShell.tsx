@@ -19,6 +19,7 @@ import { createContext, forwardRef, useCallback, useContext, useEffect, useLayou
 import { createPortal } from 'react-dom';
 import { NavBadge } from './NavBadge.js';
 import { useSlidingIndicator } from './motion.js';
+import { quietFocus } from './sheet.js';
 import { Avatar, Icon, Sheet, markAncestor, renderIcon, useBreakpoint, usePageHeading, type IconLike } from './Design.js';
 import { applyPresets } from './design-core.js';
 
@@ -31,6 +32,123 @@ function Anchor({ link, href, className, current, onClick, children }: { link?: 
   const ac = current ? ('page' as const) : undefined;
   if (link) return <>{link({ href, className, children, 'aria-current': ac, onClick })}</>;
   return <a href={href} className={className} aria-current={ac} onClick={onClick}>{children}</a>;
+}
+
+// ================================================================ Page changes
+
+export interface SkipLinkProps {
+  /** Its words (default "Zum Inhalt"). */
+  children?: ReactNode;
+  /** The id of what it goes to (default "main-content": AppShell's `mainProps={{ id: 'main-content', tabIndex: -1 }}`). */
+  target?: string;
+}
+
+/** The first stop of the Tab key: past the sidebar straight to the content. Seen only with the focus.
+ *  Before <AppShell>, never inside it. */
+export function SkipLink({ children = 'Zum Inhalt', target = 'main-content' }: SkipLinkProps) {
+  return (
+    <a className="ds-skip" href={`#${target}`} onClick={(e) => {
+      // Not through the address: a hash would be a page change for a router
+      e.preventDefault();
+      document.getElementById(target)?.focus();
+    }}>{children}</a>
+  );
+}
+
+/** A page change this soon after the browser's Back belongs to it. */
+const BACK_MS = 2000;
+const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])';
+interface FocusPlace { id: string; text: string; index: number }
+
+/** Where the focus stood, so that it can be found again in a page that was built anew. */
+function focusPlace(el: Element): FocusPlace | null {
+  const main = document.querySelector('.app-shell-main');
+  if (!main?.contains(el)) return null;
+  const same = [...main.querySelectorAll(FOCUSABLE)].filter((other) => other.textContent === el.textContent);
+  return { id: el.id, text: el.textContent ?? '', index: same.indexOf(el) };
+}
+function findPlace(place: FocusPlace): HTMLElement | null {
+  const main = document.querySelector('.app-shell-main');
+  const byId = place.id ? document.getElementById(place.id) : null;
+  if (byId && main?.contains(byId)) return byId;
+  const same = [...(main?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])].filter((el) => el.textContent === place.text);
+  return same[place.index] ?? null;
+}
+
+/**
+ * Keeps keyboard and screen reader in place when the page changes without a reload: forward the
+ * focus goes to the new page's heading, with the browser's Back to the row it was opened from. A
+ * page that takes the focus itself (a search field) and a pressed tab that stays keep it.
+ * `page` is the route (path); `title`, if given, becomes the document's title. Call it once, next
+ * to <AppShell>.
+ */
+export function usePageFocus(page: string, title?: string): void {
+  const places = useRef(new Map<string, FocusPlace>());
+  const now = useRef(page);
+  const back = useRef(-Infinity);
+  const keys = useRef(false);
+  const head = useRef<HTMLElement | null>(null);
+  useEffect(() => { if (title) document.title = title; }, [title]);
+  useEffect(() => {
+    const note = (e: Event) => {
+      keys.current = e.type === 'keydown' || (keys.current && e.type === 'focusin');
+      const el = e.target instanceof Element ? e.target.closest(FOCUSABLE) : null;
+      const place = el && focusPlace(el);
+      if (place) places.current.set(now.current, place);
+    };
+    const pop = () => { back.current = performance.now(); };
+    // A tap in Safari gives a button no focus: the press counts too
+    document.addEventListener('focusin', note);
+    document.addEventListener('pointerdown', note, true);
+    document.addEventListener('keydown', note, true);
+    window.addEventListener('popstate', pop, true);
+    return () => {
+      document.removeEventListener('focusin', note);
+      document.removeEventListener('pointerdown', note, true);
+      document.removeEventListener('keydown', note, true);
+      window.removeEventListener('popstate', pop, true);
+    };
+  }, []);
+  useEffect(() => {
+    if (now.current === page) return undefined;
+    now.current = page;
+    // The heading may be the same element with new words: focus put there by the last change moves on
+    const lost = () => !document.activeElement || document.activeElement === document.body || document.activeElement === head.current;
+    const give = (el: HTMLElement) => {
+      if (!keys.current) quietFocus(el);
+      el.focus({ preventScroll: true });
+    };
+    const heading = () => {
+      const h = document.querySelector<HTMLElement>('.app-shell h1');
+      if (!h) return;
+      if (!h.hasAttribute('tabindex')) h.tabIndex = -1;
+      if (document.activeElement === h) h.blur(); // focused anew, so the new words are read out
+      quietFocus(h);
+      h.focus({ preventScroll: true });
+      head.current = h;
+    };
+    // One tick later: a router may draw the page within `popstate`, before the listener above ran
+    let place: FocusPlace | undefined;
+    let waits = [0];
+    let timer = 0;
+    const look = (i: number) => {
+      timer = window.setTimeout(() => {
+        if (i === 0) {
+          place = performance.now() - back.current < BACK_MS ? places.current.get(page) : undefined;
+          back.current = -Infinity;
+          // The row may still be loading: a few looks, then the heading
+          if (place) waits = [0, 80, 200, 500];
+        }
+        if (!lost()) return;
+        const el = place && findPlace(place);
+        if (el) give(el);
+        else if (i + 1 < waits.length) look(i + 1);
+        else heading();
+      }, waits[i]);
+    };
+    look(0);
+    return () => window.clearTimeout(timer);
+  }, [page]);
 }
 
 // ================================================================ Header
@@ -185,6 +303,8 @@ function usePresets() {
   }, []);
 }
 
+/** The bar at the top of a phone or tablet page: back link, title and actions. `PageTopBar` fills
+ *  it from the `PageHead`. */
 export function TopBar({ title, collapsed = false, mode = 'large', titleFollows, back, actions, tools, link, className }: TopBarProps) {
   usePresets();
   const room = useTitleRoom();
@@ -326,6 +446,8 @@ function useTitleFit(): RefCallback<HTMLDivElement> {
   return setHead;
 }
 
+/** The page's large title with count, subtitle and actions; it scrolls away and the `TopBar`
+ *  shows it small. Most pages use `PageHead`. */
 export const LargeTitle = forwardRef<HTMLDivElement, LargeTitleProps>(function LargeTitle({ title, count, logo, subtitle, lead, actions, headingId, className }, ref) {
   const fit = useTitleFit();
   const Title = usePageHeading();
@@ -624,6 +746,8 @@ export interface TabBarProps {
   className?: string;
 }
 
+/** The tabs at the bottom of a phone: the app's three to five main pages, the last one can open
+ *  the `MoreSheet`. */
 export function TabBar({ label, items, current, more, onReselect, variant, link, className }: TabBarProps) {
   usePresets();
   const nav = useRef<HTMLElement>(null);
@@ -806,6 +930,8 @@ function fitTileLabels(list: HTMLElement): void {
   }
 }
 
+/** The sheet behind the More tab: tiles for the other pages, then the app's own rows and
+ *  `AppInfo`. */
 export function MoreSheet({ open, onClose, title, closeLabel, tiles, top, extra, children, columns, tall = true, link }: MoreSheetProps) {
   const style = columns ? ({ '--ds-tiles-columns': columns } as CSSProperties) : undefined;
   // The tile grid, fitted to its labels' longest words (fitTileLabels): on mount, on a resize,
@@ -920,6 +1046,8 @@ export interface SidebarProps {
   link?: LinkComponent;
 }
 
+/** The navigation beside the page from the desktop on: brand, main action, sections of pages and
+ *  the person at the foot. */
 export function Sidebar({ label, brand, primary, sections, foot, link }: SidebarProps) {
   usePresets();
   // The chosen entry's pill slides to the next one (a transform, no layout); a group folding
@@ -958,9 +1086,8 @@ export interface SidebarProfileProps {
 
 /** The profile row at the bottom of the sidebar (Sidebar `foot`): photo or initials, the name and a
  *  short line; opens the person's sheet (profile, appearance). On a desktop every other
- *  destination is a sidebar entry, so there is no More button. */
-/** The account line at the foot of the sidebar: avatar, name and a detail line ("Profile and display").
-    A top bar shows only the avatar; name and detail stay in the accessible name. */
+ *  destination is a sidebar entry, so there is no More button. A top bar
+ *  shows only the avatar; name and detail stay in the accessible name. */
 export function SidebarProfile({ name, photo, detail, onClick }: SidebarProfileProps) {
   return (
     <button type="button" className="ds-sidebar__profile" onClick={onClick}>

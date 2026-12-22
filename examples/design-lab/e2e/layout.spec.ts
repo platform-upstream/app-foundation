@@ -477,13 +477,12 @@ test.describe('top bar and detail head', () => {
         });
         // A short title: centred on the bar
         await page.evaluate(() => { document.querySelector('.ds-topbar__title')!.textContent = 'Kurz'; });
-        await page.waitForTimeout(100);
+        await expect.poll(async () => (await measure()).fill, `${brand}/${text}: a short title is centred`).toBe(false);
         const short = await measure();
-        expect(short.fill, `${brand}/${text}: a short title is centred`).toBe(false);
         expect(Math.abs((short.tl + short.tr) / 2 - short.mid)).toBeLessThanOrEqual(1);
         // A long one: from the end of Back to the actions, with an ellipsis
         await page.evaluate(() => { document.querySelector('.ds-topbar__title')!.textContent = 'Bericht November 2026 mit allen Konten, Karten und dem Depot'; });
-        await page.waitForTimeout(100);
+        await expect.poll(async () => { const m = await measure(); return m.cut && m.tl >= m.back && m.tr <= m.act; }, `${brand}/${text}: a long title fits between the buttons`).toBe(true);
         const long = await measure();
         expect(long.tl, `${brand}/${text}: title clear of Back`).toBeGreaterThanOrEqual(long.back);
         expect(long.tr, `${brand}/${text}: title clear of the actions`).toBeLessThanOrEqual(long.act);
@@ -1045,13 +1044,18 @@ test.describe('figures, tables and heads', () => {
       const seg = document.querySelector('.ds-figure__head .ds-segment--inline')!.getBoundingClientRect().right;
       // the rightmost head (account groups stand in columns on a wide screen)
       const head = Math.max(...[...document.querySelectorAll('.ds-layout__main .ds-section__end')].map((e) => e.getBoundingClientRect().right));
-      const spark = document.querySelector('.ds-spark')!.getBoundingClientRect();
-      const dot = document.querySelector('.ds-spark__dot')!;
-      const ring = parseFloat(getComputedStyle(dot).boxShadow.match(/0px 0px 0px ([\d.]+)px/)?.[1] ?? '0');
-      return { seg, head, spark: spark.right, dot: dot.getBoundingClientRect().right + ring };
+      return { seg, head };
     });
     if (width(info) >= 400) expect(Math.abs(r.seg - r.head), 'one right edge').toBeLessThanOrEqual(1.5); // a small phone stacks the period under the figure
-    expect(r.dot, 'end dot and ring inside the spark').toBeLessThanOrEqual(r.spark + 0.5);
+    await open(page, 'brand=finance&route=kit&theme=light');
+    const sparks = await page.evaluate(() => [...document.querySelectorAll('.ds-spark')].flatMap((el) => {
+      const dot = el.querySelector('.ds-spark__dot');
+      if (!dot || !el.checkVisibility()) return [];
+      const ring = parseFloat(getComputedStyle(dot).boxShadow.match(/0px 0px 0px ([\d.]+)px/)?.[1] ?? '0');
+      return [{ spark: el.getBoundingClientRect().right, dot: dot.getBoundingClientRect().right + ring }];
+    }));
+    expect(sparks.length).toBeGreaterThan(0);
+    for (const s of sparks) expect(s.dot, 'end dot and ring inside the spark').toBeLessThanOrEqual(s.spark + 0.5);
   });
 
   test('finance detail: the fold chevron after the title (title on the box edge), the side column from the title, the hero amount in ink', async ({ page }, info) => {
@@ -1071,7 +1075,7 @@ test.describe('figures, tables and heads', () => {
         hero: document.querySelector('.ds-hero')!.getBoundingClientRect().top,
         aside: document.querySelector('.ds-layout__aside')!.getBoundingClientRect(),
         main: document.querySelector('.ds-layout__main')!.getBoundingClientRect(),
-        amount: getComputedStyle(document.querySelector('.ds-hero__sub .ds-amount')!).color, ink,
+        amount: getComputedStyle(document.querySelector('.ds-hero__value .ds-amount')!).color, ink,
       };
     });
     expect(Math.abs(r.title - r.group), 'section title on the box edge').toBeLessThanOrEqual(1);

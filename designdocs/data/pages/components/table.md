@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/table/
 
-Status: Stable · since v1.23.0 · last changed v1.38.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.49.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Table } from './foundation/Design.js';
@@ -150,14 +150,15 @@ German search terms: Tabelle, Spalten, Zeilen, Daten, Liste.
 | `rows` (required) | `R[]` |  | The data, one row each. |
 | `rowKey` (required) | `(row: R) => string` |  | A row's stable key. |
 | `label` (required) | `string` |  | The table's name for screen readers ("Buchungen"). |
+| `foot` | `Partial<Record<string, ReactNode>>` |  | A last row of sums that belongs to the columns: a cell per column id ("Total", an Amount). |
 | `onRow` | `(row: R) => void` |  | Called with the row on a click, Enter or Space; makes every row a Tab stop. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Changes
 
+- v1.49.0: `Table onRow` does not fire for a click on a link, button or label inside the row.
 - v1.38.0: `Table`: never narrower than its kept columns plus `--ds-col-title-min` for the title; a narrower box scrolls sideways (before, a phone tore the title into single letters).
 - v1.32.0: `Table onRow`: rows are Tab stops (focus ring), Enter or Space opens.
-- v1.23.0: Wide tables: a `Table` wider than its box scrolls sideways in it (thin bar, fading end; `data-wide` from `useTableReach`, also exported for an app's own `.ds-table-wrap`); a table that fits keeps its head sticky to the page as before.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

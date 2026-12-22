@@ -1,16 +1,18 @@
 ---
 title: Hero
 group: Figures
-summary: The head of a detail page or a split's detail, with over-line, title, sub-line, tags, jumps and the detail's actions.
+summary: The head of a detail page or a split's detail, with over-line, title, figure, state and date, jumps and the detail's actions.
 blurb: The head of a detail page.
 components: [Hero, HeadingLevel]
-classes: [.ds-hero, .ds-hero__over, .ds-hero__title, .ds-hero__sub, .ds-hero__tags, .ds-hero__jumps, .ds-hero__actions]
+classes: [.ds-hero, .ds-hero__over, .ds-hero__title, .ds-hero__value, .ds-hero__line, .ds-hero__sub, .ds-hero__tags, .ds-hero__jumps, .ds-hero__actions]
 related: [components/key-value, components/status, components/amount, components/button, components/page-layout]
 ---
 
 `Hero` heads a detail: what kind of thing it is (`over`), its name (`title`, the page's `<h1>`),
-one line of when or how much (`sub`), its state (`tags`), links into its parts (`jumps`) and the
+its figure (`value`), one line of when (`sub`), its state (`tags`), links into its parts (`jumps`) and the
 detail's buttons (`actions`, on the right of the title in the head's control height).
+The head stays low, so the content starts high on a phone: `tags` and a `sub` of plain words share
+one line, under the `value` where there is one.
 Where a page is shown inside another (a preview, a page in a dialog), `HeadingLevel level={2}` or
 `{3}` around it makes the titles of `Hero` and `LargeTitle` an `<h2>`/`<h3>`; the look stays.
 
@@ -19,7 +21,7 @@ Where a page is shown inside another (a preview, a page in a dialog), `HeadingLe
 ## When to use
 
 - The top of a pushed detail page (a bill, a task, an account) and of the detail pane in a `SplitView`.
-- A balance or total as the main fact: `sub` with `Amount hero`.
+- A balance, a sum or a total as the main fact: `value` with an `Amount`.
 - The state of the thing: `tags` with a `Status pill` (or a `Stamp` for a stamp-like mark).
 - Links to sections of a long detail: `jumps` with `TextAction`s.
 
@@ -38,6 +40,7 @@ Where a page is shown inside another (a preview, a page in a dialog), `HeadingLe
 - MUST `hero.actions-primary` At most one `primary` button in `actions`; the others secondary.
 - SHOULD `hero.over` `over` says the kind and the source ("Rechnung · Energie Nord"), with a small `IconChip size="sm"` where the list showed one.
 - SHOULD `hero.state-tags` The state goes in `tags` as a `Status pill`, never into the title.
+- SHOULD `hero.value` The one figure of the detail goes in `value`, not in the title and not in a `StatBand` of one.
 - SHOULD `hero.phone-actions` On a phone, put the actions in an `ActionBar phoneOnly` in the page footer and keep `actions` for the desk breakpoint.
 - NEVER `hero.long-sub` No paragraph in `sub`: one line; longer text goes into the body.
 
@@ -68,5 +71,5 @@ The state in the title: the name gets longer and the urgency has no colour.
 
 - `over`: kind and source, parted by " · ".
 - `title`: the thing's name as in the list row, sentence case, no full stop.
-- `sub`: when or how much, starting lower case ("fällig am 4. Januar").
+- `sub`: when, starting lower case ("fällig am 4. Januar").
 - Status pill: one or two words ("offen", "2 Tage").

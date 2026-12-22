@@ -165,6 +165,8 @@ German search terms: Status, Zustand, Stand, offen, erledigt, aktiv, Farbe, Punk
 
 ### Stamp
 
+A framed mark over or beside a document's title ("Storniert", "Bezahlt"). A row's state is a `Status`.
+
 German search terms: Stempel, Marke, Etikett, Tag, Kennzeichnung.
 
 | Prop | Type | Default | Description |
@@ -173,6 +175,8 @@ German search terms: Stempel, Marke, Etikett, Tag, Kennzeichnung.
 | `tone` | `'accent' \| Tone` |  | The frame's and text's colour: accent, positive, negative, warning or neutral; default muted. |
 
 ### Badge
+
+A count or dot on an icon or beside a word (new, unread), with the words a screen reader says.
 
 German search terms: Zähler, Anzahl, Plakette, ungelesen, neu, Zahl.
 

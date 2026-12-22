@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/form/
 
-Status: Stable · since v1.37.0 · last changed v1.40.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.37.0 · last changed v1.49.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Form, FieldShell, FieldMessage, FormTextProvider } from './foundation/Design.js';
@@ -137,7 +137,7 @@ German search terms: Formular, speichern, prüfen, Validierung, Fehler, Pflichtf
 |---|---|---|---|
 | `onSubmit` (required) | `(event: FormEvent<HTMLFormElement>) => void` |  | Called only when nothing is invalid: no error from `validate`, none in a field. |
 | `validate` | `() => FormErrors \| null \| undefined` |  | The form's check (a zod schema through `formErrors`, or plain code): errors by field name. It runs on submit and, after a submit with errors, on every render: an error goes as soon as it is fixed. |
-| `errors` | `FormErrors` |  | Errors from elsewhere (the server), shown at once. |
+| `errors` | `FormErrors` |  | Errors from elsewhere (the server), shown at once. They inform, they never block: one goes when its field is changed (native inputs by `name`) and all go on the next submit, until the app passes a new `errors` object (keep it in state, not as a literal in the render). |
 | `onInvalid` | `(count: number) => void` |  | A submit found `count` invalid fields (the app reports it: a toast says how many). The first one has the focus on a desktop; on a touch screen it is scrolled into view without the keyboard coming up. |
 
 Also takes the native Form attributes.
@@ -182,6 +182,7 @@ German search terms: Texte, Sprache, Übersetzung, Wörter, Beschriftungen.
 
 ## Changes
 
+- v1.49.0: `Form`: errors in `errors` (from the server) no longer block the next submit; they show until the field changes, and again when the server answers with a new object.
 - v1.37.0: Controls review (2026-12-19): form controls on React Aria Components (behaviour, parsing and accessibility from the library, the look only from the module's tokens), a `Form` helper, and npm packages pinned by the registry.
 - v1.37.0: `Form`: `validate()` returns errors by field `name` (`formErrors(issues)` turns zod issues into that; zod is not a module dependency), `errors` from a server, `onInvalid(count)` for the toast.
 

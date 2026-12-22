@@ -3,8 +3,8 @@ title: App shell
 group: Shell
 summary: "The frame around every page: top bar and tab bar on a phone, sidebar on a desktop."
 blurb: The frame around every page.
-components: [TopBar, PageTopBar, LargeTitle, PageHead, PageProvider, PageFooter, Logo, HeadButton, TabBar, MoreSheet, Sidebar, SidebarProfile]
-classes: [.ds-topbar, .ds-largetitle, .ds-dock, .ds-tabbar, .ds-tab, .ds-sidebar, .ds-logo, .ds-headbtn]
+components: [TopBar, PageTopBar, LargeTitle, PageHead, PageProvider, PageFooter, Logo, HeadButton, TabBar, MoreSheet, Sidebar, SidebarProfile, SkipLink]
+classes: [.ds-topbar, .ds-largetitle, .ds-dock, .ds-tabbar, .ds-tab, .ds-sidebar, .ds-logo, .ds-headbtn, .ds-skip]
 related: [patterns/navigation, foundations/layout, components/page-layout, components/settings, components/sheet]
 ---
 
@@ -118,6 +118,7 @@ Seven tabs squeeze the labels and the targets; the person no longer sees the mai
 - `HeadButton` is 44 on touch (36 visible) with `label` as its name; `pressed` sets `aria-pressed`.
 - `Logo` is hidden from assistive technology unless it gets a `label`.
 - Collapsible sidebar groups are buttons with `aria-expanded` and remember their state per id.
+- `SkipLink` before `AppShell` is the first stop of the Tab key and leads past the sidebar to the content (`id="main-content"`, `tabIndex={-1}` on the main); it shows only with the focus.
 - Tab and sidebar marks move only with `prefers-reduced-motion: no-preference`.
 
 ## Keyboard

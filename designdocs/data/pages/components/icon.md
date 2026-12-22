@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/icon/
 
-Status: Stable · since v1.23.0 · last changed v1.23.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.49.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Icon } from './foundation/Design.js';
@@ -155,10 +155,11 @@ German search terms: Symbol, Piktogramm, Zeichen, Bildchen.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `name` (required) | `IconName \| string` |  | The icon's name: one of the built-in set, a glyph from `registerIcons`, or a key of `extra`. |
+| `name` (required) | `IconName \| (string & {})` |  | The icon's name: one of the built-in set, a glyph from `registerIcons`, or a key of `extra`. |
 | `className` | `string` |  | Extra classes (size and colour come from the surrounding component). |
 | `label` | `string` |  | Makes the icon an image with this name; without it the icon is decorative. |
 | `extra` | `Record<string, string>` |  | App-owned glyphs in the same format (SVG inner markup), looked up before the set. |
+| `size` | `'sm' \| 'md' \| 'lg' \| 'xl'` |  | 16, 18, 22 or 28; without it the surrounding component sizes the icon. |
 
 ## Related
 

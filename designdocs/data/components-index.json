@@ -18,7 +18,7 @@
     {
       "name": "Amount",
       "group": "Figures",
-      "summary": "Money and quantities in de-CH numbers, and a change shown as a coloured pill.",
+      "summary": "An amount or quantity in de-CH numbers: grouping, a real minus, fixed decimals, tabular digits and the unit beside it. `tone=\"auto\"` makes income green, `masked` hides the figure.",
       "keywords": [
         "Betrag",
         "Geldbetrag",
@@ -39,7 +39,7 @@
     {
       "name": "IconChip",
       "group": "Marks",
-      "summary": "The mark in a row's lead column: icon chip, logo, initials, avatar, date leaf or page preview.",
+      "summary": "The filled square in a row's lead: an icon, a letter or a logo on a colour of the kit. Decorative unless it has a `label`.",
       "keywords": [
         "Symbol",
         "Kategorie",
@@ -102,7 +102,7 @@
     {
       "name": "Initials",
       "group": "Marks",
-      "summary": "A person in a list: round, neutral, 40 (a colour through `fill`/`on` tokens if the app has one; a fill is drawn a shade darker so the letters keep AA).",
+      "summary": "A person or an account in a list: round, 40, neutral or in a soft `color`.",
       "keywords": [
         "Initialen",
         "Person",
@@ -179,7 +179,7 @@
     {
       "name": "Row",
       "group": "Lists",
-      "summary": "Rows in a calm box, each with lead, title and value, that open, check, toggle or choose.",
+      "summary": "One entry of a `Group`: lead, title, subtitle and a value or control at the end. The whole row opens (`href`, `onClick`), checks, toggles or chooses; `swipe` adds actions that also need a visible way.",
       "keywords": [
         "Zeile",
         "Eintrag",
@@ -197,7 +197,7 @@
     {
       "name": "SectionHead",
       "group": "Lists",
-      "summary": "The heading over a box of rows; MonthHead and DayHead part a long dated list by month and day.",
+      "summary": "The heading over a box of rows or a part of a page, with an optional count, total, info tip, action or fold.",
       "keywords": [
         "Abschnitt",
         "Überschrift",
@@ -213,7 +213,7 @@
     {
       "name": "MonthHead",
       "group": "Lists",
-      "summary": "The heading over a box of rows; MonthHead and DayHead part a long dated list by month and day.",
+      "summary": "The month over its rows in a long dated list, with the number of entries and the month's sum; `DayHead` parts the days in it.",
       "keywords": [
         "Monat",
         "Monatsüberschrift",
@@ -228,7 +228,7 @@
     {
       "name": "DayHead",
       "group": "Lists",
-      "summary": "The heading over a box of rows; MonthHead and DayHead part a long dated list by month and day.",
+      "summary": "The day over its rows in a long dated list, with the day's sum at the end.",
       "keywords": [
         "Tag",
         "Tagesüberschrift",
@@ -243,7 +243,7 @@
     {
       "name": "ChipRow",
       "group": "Selection",
-      "summary": "A row of pill buttons for filters, a single short choice or removable search words.",
+      "summary": "The row that holds `Chip`s: it scrolls sideways or wraps, and with `single` it is a radio group.",
       "keywords": [
         "Filter",
         "filtern",
@@ -259,7 +259,7 @@
     {
       "name": "Chip",
       "group": "Selection",
-      "summary": "A row of pill buttons for filters, a single short choice or removable search words.",
+      "summary": "A small button for a filter, a short choice or a removable search word, in a `ChipRow`. For actions use `Button`.",
       "keywords": [
         "Filter",
         "Tag",
@@ -292,7 +292,7 @@
     {
       "name": "Segment",
       "group": "Selection",
-      "summary": "Two to seven options side by side with a sliding thumb, for a view, period or short answer.",
+      "summary": "Two to seven short options side by side with a sliding thumb: a view, a period or a short answer. Longer lists take `Select` or a `ListSheet`.",
       "keywords": [
         "Umschalter",
         "Auswahl",
@@ -311,7 +311,7 @@
     {
       "name": "Search",
       "group": "Inputs",
-      "summary": "A search field over a list, with a clear button and an optional sticky mode.",
+      "summary": "The search field over a list, with a clear button; `sticky` keeps it under the top bar.",
       "keywords": [
         "Suche",
         "suchen",
@@ -414,7 +414,7 @@
     {
       "name": "TextArea",
       "group": "Inputs",
-      "summary": "A labelled text input with help or error text, an optional unit and an end button.",
+      "summary": "A labelled text field of several lines with help or error text, as `Field` for one line.",
       "keywords": [
         "Notiz",
         "Kommentar",
@@ -465,7 +465,7 @@
     {
       "name": "ChoiceCards",
       "group": "Selection",
-      "summary": "A choice of one option as tiles with a picture or icon, and one-tap template tiles.",
+      "summary": "A choice of one option as tiles with a picture or icon (a format, a symbol, a colour), for a choice that is easier seen than read.",
       "keywords": [
         "Auswahl",
         "Karten",
@@ -517,7 +517,7 @@
     {
       "name": "ButtonLink",
       "group": "Actions",
-      "summary": "Starts an action. One filled main action per region; everything else is secondary, quiet or a text button.",
+      "summary": "A link that looks like a `Button`: for an action that opens a page or an address. A press that changes something is a `Button`.",
       "keywords": [
         "Knopf",
         "Link",
@@ -564,7 +564,7 @@
     {
       "name": "ButtonRow",
       "group": "Actions",
-      "summary": "Starts an action. One filled main action per region; everything else is secondary, quiet or a text button.",
+      "summary": "The buttons under a form or a text, the main one last: side by side from the tablet on, one under the other on a phone.",
       "keywords": [
         "Knöpfe",
         "Aktionen",
@@ -627,7 +627,7 @@
     {
       "name": "Badge",
       "group": "Marks",
-      "summary": "Shows a state in its colour with words, a framed mark, or a count on an icon.",
+      "summary": "A count or dot on an icon or beside a word (new, unread), with the words a screen reader says.",
       "keywords": [
         "Zähler",
         "Anzahl",
@@ -661,7 +661,7 @@
     {
       "name": "Stamp",
       "group": "Marks",
-      "summary": "Shows a state in its colour with words, a framed mark, or a count on an icon.",
+      "summary": "A framed mark over or beside a document's title (\"Storniert\", \"Bezahlt\"). A row's state is a `Status`.",
       "keywords": [
         "Stempel",
         "Marke",
@@ -723,7 +723,7 @@
     {
       "name": "Progress",
       "group": "Figures",
-      "summary": "Small charts without axes: a course line, a row of tiny bars, a share of a whole.",
+      "summary": "A bar that fills up to a share of a whole (a budget, an import), with its name and an optional line above.",
       "keywords": [
         "Fortschritt",
         "Fortschrittsbalken",
@@ -757,7 +757,7 @@
     {
       "name": "EmptyState",
       "group": "Feedback",
-      "summary": "Fills a list or page that has nothing to show, says why and offers the next step.",
+      "summary": "Fills a list or page that has nothing to show: what is missing, how it comes and one next step.",
       "keywords": [
         "leer",
         "Leerzustand",
@@ -983,7 +983,7 @@
     {
       "name": "KiPlace",
       "group": "Feedback",
-      "summary": "Shows where the AI works and what it found, and offers one suggestion to take or change.",
+      "summary": "The place where the AI works on a page, a card or a slim pill: a light edge and a text while it runs, then its result. With `href` or `onClick` the whole card is the way in.",
       "keywords": [
         "KI",
         "künstliche Intelligenz",
@@ -998,7 +998,7 @@
     {
       "name": "SuggestCard",
       "group": "Feedback",
-      "summary": "Shows where the AI works and what it found, and offers one suggestion to take or change.",
+      "summary": "One suggestion of the AI, from the old to the new value with its source, to accept or reject.",
       "keywords": [
         "Vorschlag",
         "KI",
@@ -1029,7 +1029,7 @@
     {
       "name": "Hero",
       "group": "Figures",
-      "summary": "The head of a detail: over-line, title, sub-line, tags, jumps (links under it) and `actions` (the detail's buttons, on the right of the head in the head's control height; a split's detail has no page head of its own).",
+      "summary": "The head of a detail: over-line, title (it takes the focus after navigation), `value` (its figure), sub-line, tags, jumps (links under it) and `actions` (the detail's buttons, on the right of the head in the head's control height; a split's detail has no page head of its own).",
       "keywords": [
         "Kopf",
         "Kopfbereich",
@@ -1044,7 +1044,7 @@
     {
       "name": "Prose",
       "group": "Layout",
-      "summary": "The page's columns: overview with a side column, list beside detail, balanced boxes, running text.",
+      "summary": "Running text (a note, a help page) at the reading measure with the kit's heads, lists and links.",
       "keywords": [
         "Text",
         "Fließtext",
@@ -1059,7 +1059,7 @@
     {
       "name": "Toasts",
       "group": "Overlays",
-      "summary": "The toast module's region in this look.",
+      "summary": "The toast module's region in this look, and the host of `confirmSheet`. Mount it once.",
       "keywords": [
         "Meldung",
         "Benachrichtigung",
@@ -1185,7 +1185,7 @@
     {
       "name": "SplitView",
       "group": "Layout",
-      "summary": "`panes` (a reader beside its list as in Mail): from the split on, list and detail are two columns as high as the window under the sticky edge, each with its own scroller, a hairline between them instead of the detail's card; the page above them (the title) scrolls away first. The list keeps its scroll position while entries open beside it, and per history entry like the shell's main (Back to the page brings the list back where it was, also when its rows come later); `listRef` reaches its scroller (to scroll the chosen entry into view). Below the split as without it.",
+      "summary": "List and detail side by side from the split breakpoint; below it the list alone, or the detail alone when `detailOnly` (the app's route opened one entry). `narrow`: a 380 list and the detail (mail, documents); `wide`: 1fr to 1.12fr for rich rows (Omni inbox). `detailScroll`: from the split on, the detail scrolls in its own box (as high as the window below the sticky edge) beside a long list, for long reading views; `detailFoot` stays at its bottom (the actions on what is read). Below the split the detail is a page as before, the foot after it. `panes` (a reader beside its list as in Mail): from the split on, list and detail are two columns as high as the window under the sticky edge, each with its own scroller, a hairline between them instead of the detail's card; the page above them (the title) scrolls away first. The list keeps its scroll position while entries open beside it, and per history entry like the shell's main (Back to the page brings the list back where it was, also when its rows come later); `listRef` reaches its scroller (to scroll the chosen entry into view). Below the split as without it.",
       "keywords": [
         "geteilt",
         "Liste und Detail",
@@ -1310,7 +1310,7 @@
     {
       "name": "SettingsPage",
       "group": "Shell",
-      "summary": "The settings page's column. It marks its shell (`data-ds-page=\"form\"`), so head and column stand together in the middle of a wide screen, as `.ds-page--form` does for a form page.",
+      "summary": "The app's settings on one page (/settings), as iOS does: groups of rows under section heads, one column at the reading measure. Groups in this order: the person (photo, name, account), general (language, appearance), the app's own switches and choices, connections, pages below. The profile menu keeps at most two quick switches and one entry to this page. It marks its shell (`data-ds-page=\"form\"`), so head and column stand together in the middle of a wide screen, as `.ds-page--form` does for a form page.",
       "keywords": [
         "Einstellungen",
         "Einstellungsseite",
@@ -1380,177 +1380,37 @@
       "markdown": "https://platform-upstream.github.io/app-foundation/components/icon-button.md"
     },
     {
-      "name": "TopBar",
-      "group": "Shell",
-      "summary": "The frame around every page: top bar and tab bar on a phone, sidebar on a desktop.",
+      "name": "FileButton",
+      "group": "Inputs",
+      "summary": "A button that opens the file dialog and hands over the files that fit. The same file can be chosen again (after an edit, after an error).",
       "keywords": [
-        "Kopfleiste",
-        "Titelleiste",
-        "oben",
-        "Zurück",
-        "Navigation"
+        "Datei",
+        "hochladen",
+        "Upload",
+        "auswählen",
+        "Anhang",
+        "Import",
+        "Foto",
+        "PDF"
       ],
-      "import": "import { TopBar } from './foundation/DesignShell.js';",
-      "url": "https://platform-upstream.github.io/app-foundation/components/shell/",
-      "markdown": "https://platform-upstream.github.io/app-foundation/components/shell.md"
+      "import": "import { FileButton } from './foundation/DesignFile.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/file-button/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/file-button.md"
     },
     {
-      "name": "PageProvider",
-      "group": "Shell",
-      "summary": "For apps whose pages render their own head and foot (a route component draws its title and its phone action bar): wrap the AppShell in it. Head: `PageTopBar` in the topBar slot, `PageHead` in the page (title, back, `collapsed` go to the bar). Foot: render the AppShell from the function child and pass `footer` on; a page's `<PageFooter><ActionBar phoneOnly>…</ActionBar></PageFooter>` then lands in the shell's footer slot, which is open only while a page holds one. <PageProvider>{({ footer }) => <AppShell topBar={<PageTopBar />} footer={footer} …>…</AppShell>}</PageProvider>",
+      "name": "DropHint",
+      "group": "Inputs",
+      "summary": "The surface over the window while files are dragged over it, above open sheets too. It takes no pointer events, so the drag never enters or leaves because of it.",
       "keywords": [
-        "Seite",
-        "Kopf",
-        "Fuß",
-        "Rahmen"
+        "ablegen",
+        "hineinziehen",
+        "Drag and Drop",
+        "Dateien ziehen",
+        "Ablagefläche"
       ],
-      "import": "import { PageProvider } from './foundation/DesignShell.js';",
-      "url": "https://platform-upstream.github.io/app-foundation/components/shell/",
-      "markdown": "https://platform-upstream.github.io/app-foundation/components/shell.md"
-    },
-    {
-      "name": "PageFooter",
-      "group": "Shell",
-      "summary": "A page's foot (its phone ActionBar) in the shell's footer slot (PageProvider), as a direct child of the footer, so the module's footer rules apply. Without a provider it renders in place.",
-      "keywords": [
-        "Fuß",
-        "Fußleiste",
-        "unten",
-        "Aktionen"
-      ],
-      "import": "import { PageFooter } from './foundation/DesignShell.js';",
-      "url": "https://platform-upstream.github.io/app-foundation/components/shell/",
-      "markdown": "https://platform-upstream.github.io/app-foundation/components/shell.md"
-    },
-    {
-      "name": "PageHead",
-      "group": "Shell",
-      "summary": "A page's large title, rendered by the page itself: before its `.ds-content` or as the first child inside it (the head takes back the content's side padding, so both keep edge A). It follows the scroller like `useLargeTitle` and tells `PageTopBar` (through `PageProvider`) its title, back and whether it has collapsed. Without a provider it is a plain LargeTitle.",
-      "keywords": [
-        "Titel",
-        "Seitentitel",
-        "großer Titel",
-        "Überschrift"
-      ],
-      "import": "import { PageHead } from './foundation/DesignShell.js';",
-      "url": "https://platform-upstream.github.io/app-foundation/components/shell/",
-      "markdown": "https://platform-upstream.github.io/app-foundation/components/shell.md"
-    },
-    {
-      "name": "PageTopBar",
-      "group": "Shell",
-      "summary": "The shell's top bar for pages with a `PageHead`: title, back and `collapsed` come from the page; `title` and `back` given here are the fallback while no page has published.",
-      "keywords": [
-        "Kopfleiste",
-        "Titelleiste",
-        "Zurück",
-        "oben"
-      ],
-      "import": "import { PageTopBar } from './foundation/DesignShell.js';",
-      "url": "https://platform-upstream.github.io/app-foundation/components/shell/",
-      "markdown": "https://platform-upstream.github.io/app-foundation/components/shell.md"
-    },
-    {
-      "name": "Logo",
-      "group": "Shell",
-      "summary": "The app mark: a rounded square in the app colour (gradient to the partner) with a white glyph (an <svg> with fill=\"currentColor\", or an <img>).",
-      "keywords": [
-        "Logo",
-        "App-Symbol",
-        "Marke",
-        "Zeichen"
-      ],
-      "import": "import { Logo } from './foundation/DesignShell.js';",
-      "url": "https://platform-upstream.github.io/app-foundation/components/shell/",
-      "markdown": "https://platform-upstream.github.io/app-foundation/components/shell.md"
-    },
-    {
-      "name": "HeadButton",
-      "group": "Shell",
-      "summary": "A 44 header button (36 visible), flat.",
-      "keywords": [
-        "Kopfknopf",
-        "Knopf",
-        "oben",
-        "Kopfleiste"
-      ],
-      "import": "import { HeadButton } from './foundation/DesignShell.js';",
-      "url": "https://platform-upstream.github.io/app-foundation/components/shell/",
-      "markdown": "https://platform-upstream.github.io/app-foundation/components/shell.md"
-    },
-    {
-      "name": "TabBar",
-      "group": "Shell",
-      "summary": "The frame around every page: top bar and tab bar on a phone, sidebar on a desktop.",
-      "keywords": [
-        "Tableiste",
-        "Navigation",
-        "unten",
-        "Menü",
-        "Reiter",
-        "Hauptnavigation"
-      ],
-      "import": "import { TabBar } from './foundation/DesignShell.js';",
-      "url": "https://platform-upstream.github.io/app-foundation/components/shell/",
-      "markdown": "https://platform-upstream.github.io/app-foundation/components/shell.md"
-    },
-    {
-      "name": "MoreSheet",
-      "group": "Shell",
-      "summary": "The frame around every page: top bar and tab bar on a phone, sidebar on a desktop.",
-      "keywords": [
-        "Mehr",
-        "Menü",
-        "weitere Seiten",
-        "Navigation",
-        "Mehr-Blatt"
-      ],
-      "import": "import { MoreSheet } from './foundation/DesignShell.js';",
-      "url": "https://platform-upstream.github.io/app-foundation/components/shell/",
-      "markdown": "https://platform-upstream.github.io/app-foundation/components/shell.md"
-    },
-    {
-      "name": "Sidebar",
-      "group": "Shell",
-      "summary": "The frame around every page: top bar and tab bar on a phone, sidebar on a desktop.",
-      "keywords": [
-        "Seitenleiste",
-        "Navigation",
-        "Menü",
-        "links"
-      ],
-      "import": "import { Sidebar } from './foundation/DesignShell.js';",
-      "url": "https://platform-upstream.github.io/app-foundation/components/shell/",
-      "markdown": "https://platform-upstream.github.io/app-foundation/components/shell.md"
-    },
-    {
-      "name": "SidebarProfile",
-      "group": "Shell",
-      "summary": "The account line at the foot of the sidebar: avatar, name and a detail line (\"Profile and display\"). A top bar shows only the avatar; name and detail stay in the accessible name.",
-      "keywords": [
-        "Profil",
-        "Konto",
-        "Person",
-        "Abmelden",
-        "Seitenleiste"
-      ],
-      "import": "import { SidebarProfile } from './foundation/DesignShell.js';",
-      "url": "https://platform-upstream.github.io/app-foundation/components/shell/",
-      "markdown": "https://platform-upstream.github.io/app-foundation/components/shell.md"
-    },
-    {
-      "name": "LargeTitle",
-      "group": "Shell",
-      "summary": "The frame around every page: top bar and tab bar on a phone, sidebar on a desktop.",
-      "keywords": [
-        "großer Titel",
-        "Titel",
-        "Überschrift",
-        "Seitentitel"
-      ],
-      "import": "import { LargeTitle } from './foundation/DesignShell.js';",
-      "url": "https://platform-upstream.github.io/app-foundation/components/shell/",
-      "markdown": "https://platform-upstream.github.io/app-foundation/components/shell.md"
+      "import": "import { DropHint } from './foundation/DesignFile.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/file-button/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/file-button.md"
     },
     {
       "name": "CheckboxField",
@@ -1665,6 +1525,273 @@
       "markdown": "https://platform-upstream.github.io/app-foundation/components/combo-field.md"
     },
     {
+      "name": "Legend",
+      "group": "Figures",
+      "summary": "Which colour is which series: a mark and a name, optionally the value; with `onToggle` a switch each.",
+      "keywords": [
+        "Legende",
+        "Reihen",
+        "Farben",
+        "Serie",
+        "ausblenden"
+      ],
+      "import": "import { Legend } from './foundation/DesignChart.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/chart/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/chart.md"
+    },
+    {
+      "name": "LineChart",
+      "group": "Figures",
+      "summary": "A course over time to read values from: few round values on the right, calendar dates below, gaps where values are missing. A finger sideways, the mouse or the arrow keys show line, dot, date and value (`onRead`, or a line above the chart); up and down still scrolls. Another span of the same course (1 year to 5) zooms in 300 ms: each label moves with its value, so none is ever wrong.",
+      "keywords": [
+        "Verlauf",
+        "Diagramm",
+        "Kurve",
+        "Achse",
+        "ablesen",
+        "Zeitraum",
+        "Vermögen",
+        "Saldo"
+      ],
+      "import": "import { LineChart } from './foundation/DesignChart.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/chart/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/chart.md"
+    },
+    {
+      "name": "Bars",
+      "group": "Figures",
+      "summary": "Small columns, one per day, month or year, from a zero line: the last (or `picked`) one in full colour, its name and value in a line of fixed height above. Finger, mouse and arrow keys read the others.",
+      "keywords": [
+        "Säulen",
+        "Balken",
+        "Diagramm",
+        "je Tag",
+        "je Monat",
+        "Ziel"
+      ],
+      "import": "import { Bars } from './foundation/DesignChart.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/chart/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/chart.md"
+    },
+    {
+      "name": "ShareBar",
+      "group": "Figures",
+      "summary": "One whole in parts: a bar with small gaps and a legend with the shares (they add up to 100 %).",
+      "keywords": [
+        "Anteile",
+        "Verteilung",
+        "Balken",
+        "Prozent",
+        "Aufteilung"
+      ],
+      "import": "import { ShareBar } from './foundation/DesignChart.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/chart/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/chart.md"
+    },
+    {
+      "name": "ProgressRing",
+      "group": "Figures",
+      "summary": "A share as a ring with the value in its middle; `Progress` is the bar for a row.",
+      "keywords": [
+        "Ring",
+        "Fortschritt",
+        "Kreis",
+        "Ziel",
+        "Prozent"
+      ],
+      "import": "import { ProgressRing } from './foundation/DesignChart.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/chart/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/chart.md"
+    },
+    {
+      "name": "SkipLink",
+      "group": "Shell",
+      "summary": "The first stop of the Tab key: past the sidebar straight to the content. Seen only with the focus. Before <AppShell>, never inside it.",
+      "keywords": [
+        "Sprungmarke",
+        "überspringen",
+        "Inhalt",
+        "Tastatur",
+        "Fokus"
+      ],
+      "import": "import { SkipLink } from './foundation/DesignShell.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/shell/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/shell.md"
+    },
+    {
+      "name": "TopBar",
+      "group": "Shell",
+      "summary": "The bar at the top of a phone or tablet page: back link, title and actions. `PageTopBar` fills it from the `PageHead`.",
+      "keywords": [
+        "Kopfleiste",
+        "Titelleiste",
+        "oben",
+        "Zurück",
+        "Navigation"
+      ],
+      "import": "import { TopBar } from './foundation/DesignShell.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/shell/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/shell.md"
+    },
+    {
+      "name": "PageProvider",
+      "group": "Shell",
+      "summary": "For apps whose pages render their own head and foot (a route component draws its title and its phone action bar): wrap the AppShell in it. Head: `PageTopBar` in the topBar slot, `PageHead` in the page (title, back, `collapsed` go to the bar). Foot: render the AppShell from the function child and pass `footer` on; a page's `<PageFooter><ActionBar phoneOnly>…</ActionBar></PageFooter>` then lands in the shell's footer slot, which is open only while a page holds one. <PageProvider>{({ footer }) => <AppShell topBar={<PageTopBar />} footer={footer} …>…</AppShell>}</PageProvider>",
+      "keywords": [
+        "Seite",
+        "Kopf",
+        "Fuß",
+        "Rahmen"
+      ],
+      "import": "import { PageProvider } from './foundation/DesignShell.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/shell/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/shell.md"
+    },
+    {
+      "name": "PageFooter",
+      "group": "Shell",
+      "summary": "A page's foot (its phone ActionBar) in the shell's footer slot (PageProvider), as a direct child of the footer, so the module's footer rules apply. Without a provider it renders in place.",
+      "keywords": [
+        "Fuß",
+        "Fußleiste",
+        "unten",
+        "Aktionen"
+      ],
+      "import": "import { PageFooter } from './foundation/DesignShell.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/shell/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/shell.md"
+    },
+    {
+      "name": "PageHead",
+      "group": "Shell",
+      "summary": "A page's large title, rendered by the page itself: before its `.ds-content` or as the first child inside it (the head takes back the content's side padding, so both keep edge A). It follows the scroller like `useLargeTitle` and tells `PageTopBar` (through `PageProvider`) its title, back and whether it has collapsed. Without a provider it is a plain LargeTitle.",
+      "keywords": [
+        "Titel",
+        "Seitentitel",
+        "großer Titel",
+        "Überschrift"
+      ],
+      "import": "import { PageHead } from './foundation/DesignShell.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/shell/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/shell.md"
+    },
+    {
+      "name": "PageTopBar",
+      "group": "Shell",
+      "summary": "The shell's top bar for pages with a `PageHead`: title, back and `collapsed` come from the page; `title` and `back` given here are the fallback while no page has published.",
+      "keywords": [
+        "Kopfleiste",
+        "Titelleiste",
+        "Zurück",
+        "oben"
+      ],
+      "import": "import { PageTopBar } from './foundation/DesignShell.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/shell/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/shell.md"
+    },
+    {
+      "name": "Logo",
+      "group": "Shell",
+      "summary": "The app mark: a rounded square in the app colour (gradient to the partner) with a white glyph (an <svg> with fill=\"currentColor\", or an <img>).",
+      "keywords": [
+        "Logo",
+        "App-Symbol",
+        "Marke",
+        "Zeichen"
+      ],
+      "import": "import { Logo } from './foundation/DesignShell.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/shell/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/shell.md"
+    },
+    {
+      "name": "HeadButton",
+      "group": "Shell",
+      "summary": "A 44 header button (36 visible), flat.",
+      "keywords": [
+        "Kopfknopf",
+        "Knopf",
+        "oben",
+        "Kopfleiste"
+      ],
+      "import": "import { HeadButton } from './foundation/DesignShell.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/shell/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/shell.md"
+    },
+    {
+      "name": "TabBar",
+      "group": "Shell",
+      "summary": "The tabs at the bottom of a phone: the app's three to five main pages, the last one can open the `MoreSheet`.",
+      "keywords": [
+        "Tableiste",
+        "Navigation",
+        "unten",
+        "Menü",
+        "Reiter",
+        "Hauptnavigation"
+      ],
+      "import": "import { TabBar } from './foundation/DesignShell.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/shell/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/shell.md"
+    },
+    {
+      "name": "MoreSheet",
+      "group": "Shell",
+      "summary": "The sheet behind the More tab: tiles for the other pages, then the app's own rows and `AppInfo`.",
+      "keywords": [
+        "Mehr",
+        "Menü",
+        "weitere Seiten",
+        "Navigation",
+        "Mehr-Blatt"
+      ],
+      "import": "import { MoreSheet } from './foundation/DesignShell.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/shell/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/shell.md"
+    },
+    {
+      "name": "Sidebar",
+      "group": "Shell",
+      "summary": "The navigation beside the page from the desktop on: brand, main action, sections of pages and the person at the foot.",
+      "keywords": [
+        "Seitenleiste",
+        "Navigation",
+        "Menü",
+        "links"
+      ],
+      "import": "import { Sidebar } from './foundation/DesignShell.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/shell/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/shell.md"
+    },
+    {
+      "name": "SidebarProfile",
+      "group": "Shell",
+      "summary": "The profile row at the bottom of the sidebar (Sidebar `foot`): photo or initials, the name and a short line; opens the person's sheet (profile, appearance). On a desktop every other destination is a sidebar entry, so there is no More button. A top bar shows only the avatar; name and detail stay in the accessible name.",
+      "keywords": [
+        "Profil",
+        "Konto",
+        "Person",
+        "Abmelden",
+        "Seitenleiste"
+      ],
+      "import": "import { SidebarProfile } from './foundation/DesignShell.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/shell/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/shell.md"
+    },
+    {
+      "name": "LargeTitle",
+      "group": "Shell",
+      "summary": "The page's large title with count, subtitle and actions; it scrolls away and the `TopBar` shows it small. Most pages use `PageHead`.",
+      "keywords": [
+        "großer Titel",
+        "Titel",
+        "Überschrift",
+        "Seitentitel"
+      ],
+      "import": "import { LargeTitle } from './foundation/DesignShell.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/shell/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/shell.md"
+    },
+    {
       "name": "AppInfo",
       "group": "Shell",
       "summary": "The quiet line \"<App> 1.58.0 · Fundament v1.44.1\" that opens the sheet \"Über diese App\". Put it last in the More sheet (`extra`) or the profile menu (`foot`): there a tap closes the sheet or menu first and opens \"Über diese App\" on the top level; closing it returns the focus to the More tab or the profile button. It keeps its height while the version loads (a skeleton in the line), so nothing under or above it moves.",
@@ -1703,6 +1830,25 @@
       "import": "import { AppInfoSheet } from './foundation/DesignAppInfo.js';",
       "url": "https://platform-upstream.github.io/app-foundation/components/app-info/",
       "markdown": "https://platform-upstream.github.io/app-foundation/components/app-info.md"
+    },
+    {
+      "name": "CommandSheet",
+      "group": "Overlays",
+      "summary": "The command palette: one field for every page, action and content of the app. A tall sheet with the field on top on a phone, a dialog of one fixed height from 744, so nothing jumps while the matches change. The field is a combobox over a grouped list box: ↓ ↑ move (and wrap), Enter picks, Escape closes, and a screen reader hears the active row. Open it with `useCommandSheet`.",
+      "keywords": [
+        "Befehlspalette",
+        "Suche",
+        "Schnellsuche",
+        "springen",
+        "Cmd K",
+        "Strg K",
+        "Palette",
+        "Aktionen",
+        "zuletzt benutzt"
+      ],
+      "import": "import { CommandSheet } from './foundation/DesignCommand.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/command-sheet/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/command-sheet.md"
     }
   ]
 }

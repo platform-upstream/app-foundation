@@ -17,6 +17,7 @@ type attribute struct {
 	literal *string // the value if it is a string literal ("a", {'a'}, {`a`})
 	expr    string  // the source of a {…} value, without the braces
 	spread  bool
+	bare    bool // no value: <Button block>
 }
 
 type element struct {
@@ -68,6 +69,7 @@ type scanner struct {
 	iconProps []iconProp
 	calls     []call
 	depth     int
+	last      int // the last character of code before pos that is no space and no comment, or -1
 }
 
 const maxDepth = 400
@@ -107,20 +109,13 @@ func (s *scanner) code(untilBrace bool) {
 	s.depth++
 	defer func() { s.depth-- }()
 	braces := 0
+	s.last = s.pos - 1
 	for s.pos < len(s.src) {
+		if s.skipSpace(); s.pos >= len(s.src) {
+			return
+		}
 		c := s.src[s.pos]
 		switch {
-		case c == '/' && s.peek(1) == '/':
-			for s.pos < len(s.src) && s.src[s.pos] != '\n' {
-				s.pos++
-			}
-		case c == '/' && s.peek(1) == '*':
-			end := strings.Index(s.src[s.pos+2:], "*/")
-			if end < 0 {
-				s.pos = len(s.src)
-			} else {
-				s.pos += end + 4
-			}
 		case c == '\'' || c == '"':
 			start := s.pos
 			value := s.str(c)
@@ -129,6 +124,7 @@ func (s *scanner) code(untilBrace bool) {
 			}
 		case c == '`':
 			s.template()
+		case c == '/' && s.regexp():
 		case c == '{':
 			braces++
 			s.pos++
@@ -153,6 +149,7 @@ func (s *scanner) code(untilBrace bool) {
 		default:
 			s.pos++
 		}
+		s.last = s.pos - 1
 	}
 }
 
@@ -174,6 +171,25 @@ func (s *scanner) str(quote byte) string {
 		b.WriteByte(c)
 	}
 	return b.String()
+}
+
+var regexpRe = regexp.MustCompile(`^/(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n[])+/[a-z]*`)
+
+// regexp skips a regular expression at s.pos and reports whether one stands there: after an
+// operator, a bracket or a keyword (after a value the / divides). Its quotes open no string.
+func (s *scanner) regexp() bool {
+	if i := s.last; i >= 0 && strings.IndexByte("(,=:[!&|?{};+>", s.src[i]) < 0 {
+		j := i
+		for j >= 0 && isIdent(s.src[j]) {
+			j--
+		}
+		if !jsxKeywords[s.src[j+1:i+1]] {
+			return false
+		}
+	}
+	m := regexpRe.FindString(s.src[s.pos:])
+	s.pos += len(m)
+	return m != ""
 }
 
 func (s *scanner) template() {
@@ -222,6 +238,9 @@ func (s *scanner) maybeCall(start int, name string) {
 
 var jsxKeywords = map[string]bool{"return": true, "case": true, "default": true, "yield": true, "await": true, "else": true, "do": true, "in": true, "of": true, "typeof": true, "void": true}
 
+// typeParamRe matches the type parameters of an arrow function: <T,>(x: T) => …, <T extends X>(….
+var typeParamRe = regexp.MustCompile(`^<[A-Za-z]\w*(?:\s*,|\s+extends\b)`)
+
 // jsxStart reports whether the < at s.pos opens a JSX element rather than a comparison or a type
 // argument: a letter or > follows, and before it stands an operator, a bracket or a keyword.
 func (s *scanner) jsxStart() bool {
@@ -229,10 +248,10 @@ func (s *scanner) jsxStart() bool {
 	if !isLetter(next) && next != '>' {
 		return false
 	}
-	i := s.pos - 1
-	for i >= 0 && strings.IndexByte(" \t\r\n", s.src[i]) >= 0 {
-		i--
+	if typeParamRe.MatchString(s.src[s.pos:min(len(s.src), s.pos+80)]) {
+		return false
 	}
+	i := s.last // not the end of a comment between return and the element
 	if i < 0 {
 		return true
 	}
@@ -283,6 +302,7 @@ func (s *scanner) element(parent int) {
 		s.pos++
 	}
 	el.name = s.src[start:s.pos]
+	s.typeArguments()
 	index := len(s.elements)
 	s.elements = append(s.elements, el)
 	// attributes
@@ -317,7 +337,8 @@ func (s *scanner) element(parent int) {
 			}
 			a.name = s.src[nameStart:s.pos]
 			s.skipSpace()
-			if s.peek(0) == '=' {
+			a.bare = s.peek(0) != '='
+			if !a.bare {
 				s.pos++
 				s.skipSpace()
 				switch s.peek(0) {
@@ -335,11 +356,30 @@ func (s *scanner) element(parent int) {
 				}
 			}
 			el.attrs = append(el.attrs, a)
-		case c == '<':
-			// a type argument (<Select<string> …>) or broken input: skip it
-			s.pos++
 		default:
 			s.pos++
+		}
+	}
+}
+
+// typeArguments skips the type arguments after an element's name: <Table<Booking> label=…>.
+func (s *scanner) typeArguments() {
+	if s.peek(0) != '<' {
+		return
+	}
+	open := 0
+	for i := s.pos; i < len(s.src); i++ {
+		switch s.src[i] {
+		case '<':
+			open++
+		case '>':
+			if s.src[i-1] == '=' {
+				continue // the arrow of a function type
+			}
+			if open--; open == 0 {
+				s.pos = i + 1
+				return
+			}
 		}
 	}
 }

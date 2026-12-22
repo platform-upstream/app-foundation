@@ -72,7 +72,7 @@ The colours use `light-dark()`. Vite's default CSS target lowers it to a fallbac
 
 ```ts
 // vite.config.ts
-build: { cssTarget: ['safari17.5', 'chrome123', 'firefox120'] }
+build: { cssTarget: ['safari17.5', 'chrome123', 'firefox128'] }
 ```
 
 ## Brand file
@@ -167,6 +167,13 @@ has is never rebuilt in the app.
   weights, durations, z-index, glass, gradients, inline style values and Tailwind arbitrary
   classes. Options: `--root` (the app), `--dir` (default `src`, repeatable), `--allow <glob>`. A
   real exception carries `design-allow: <reason>` on the line or the one before.
+- The same run warns, without failing, about controls the module has: raw `<input>`, `<select>`,
+  `<button>`, `<dialog>`, `<table>`, `<Field type="date">`, `confirm()`, unknown icon names.
+  `--strict` (or `"designCheck": { "strict": true }` in `package.json`) makes them fail.
+- An app with old findings freezes them: `node scripts/design-check.mjs --write-baseline` writes
+  `design-baseline.json`; with `"designCheck": { "baseline": "design-baseline.json" }` only new
+  findings fail, usage rules included. Fixed ones are listed; `--write-baseline` again takes them
+  out and never adds new ones of a rule it knows.
 - `frontend-registry check` with the Dockerfile's module list, so a changed registry file fails
   the build.
 - The phone audit runs `designAudit()` from `e2e/foundation/design-audit.ts` (text floor, insets,
@@ -198,7 +205,7 @@ The full steps per release are in
 ## Rules
 
 - MUST `apps.import-order` Import the foundation CSS, then `design-tokens.css`, `design.css`, then `brand.css` and the app's own CSS, in that order.
-- MUST `apps.css-target` Set `build.cssTarget: ['safari17.5', 'chrome123', 'firefox120']` in `vite.config.ts`.
+- MUST `apps.css-target` Set `build.cssTarget: ['safari17.5', 'chrome123', 'firefox128']` in `vite.config.ts`.
 - MUST `apps.brand-layer` Keep raw colours and font names in `src/brand.css` only, wrapped in `@layer design.brand`.
 - MUST `apps.theme-head` Load `profile-theme.js` in `<head>` before any stylesheet and keep the theme-color meta with `data-light`, `data-dark` and `data-from="body"`.
 - MUST `apps.ci` Run `design-check` and `frontend-registry check` in CI and `designAudit()` in the phone audit.

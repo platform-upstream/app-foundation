@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/list/
 
-Status: Stable · since v1.23.0 · last changed v1.47.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.49.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Group, Row } from './foundation/Design.js';
@@ -304,7 +304,7 @@ Marked on the example Rows in a group. Values light / dark.
 
 | # | Part | Element | Tokens it reads |
 |---|---|---|---|
-| 1 | Group: The box around the rows (a list), its title above it | `.ds-group` | `border-radius`: `--ds-group-radius`, `background`: `--ds-group-bg`, `box-shadow`: `--ds-group-ring`, `padding-block`: `--ds-hover-inset`, `padding-block`: `--ds-hover-inset-block` |
+| 1 | Group: The box around the rows (a list), its title above it | `.ds-group` | `border-radius`: `--ds-group-radius`, `background`: `--ds-group-bg`, `box-shadow`: `--ds-group-ring`, `padding-block`: `--ds-hover-inset`, `padding-block`: `--ds-hover-inset-block`, `border`: `--ds-border-1` |
 | 2 | Lead: Icon chip, avatar or date in the 44 column | `.ds-row__lead` | `align-self`: `--ds-lead-align` |
 | 3 | Title: Up to 2 lines (3 below 360 px), then an ellipsis | `.ds-row__title` | `gap`: `--ds-space-6`, `font-size`: `--ds-type-16`, `line-height`: `--ds-leading-17`, `font-weight`: `--ds-row-title-weight` |
 | 4 | Subtitle: Muted second line | `.ds-row__subtitle` | `gap`: `--ds-space-6`, `margin-top`: `--ds-size-1`, `font-size`: `--ds-type-14`, `line-height`: `--ds-leading-14`, `font-weight`: `--ds-row-subtitle-weight`, `color`: `--ds-color-text-muted`, `-webkit-line-clamp`: `--ds-row-subtitle-lines` |
@@ -324,9 +324,12 @@ Component tokens:
 - `--ds-row-gap` = `12px`
 - `--ds-row-lead` = `44px`
 - `--ds-row-middle-width` = `180px`: Row middle: the column from the tablet on
+- `--ds-row-middle-end` = `96px`: Row middle: the least width of the value beside it, so the column starts at one place in every row
 - `--ds-row-middle-lines` = `2`: Row middle: lines before the ellipsis
 - `--ds-row-chevron` = `13px`
-- `--ds-row-value-min` = `7ch`
+- `--ds-row-value-min` = `0px`: right aligned figures need no reserve; it cost the title its width
+- `--ds-row-figure-align` = `start`: a figure beside title and subtitle sits on the title line, with or without a meta line (center: the middle of the row)
+- `--ds-row-part-min` = `48px`: a subtitle's last part steps aside below this instead of ending as "·…"
 - `--ds-row-title-lines` = `2`
 - `--ds-row-title-lines-wrap` = `3`
 - `--ds-row-end-max` = `50%`: an end column never takes more than half the row
@@ -365,6 +368,8 @@ German search terms: Liste, Gruppe, Box, Kasten, Einträge, Zeilen.
 
 ### Row
 
+One entry of a `Group`: lead, title, subtitle and a value or control at the end. The whole row opens (`href`, `onClick`), checks, toggles or chooses; `swipe` adds actions that also need a visible way.
+
 German search terms: Zeile, Eintrag, Listeneintrag, Liste, Buchung, Element, Häkchen, abhaken.
 
 | Prop | Type | Default | Description |
@@ -394,6 +399,7 @@ German search terms: Zeile, Eintrag, Listeneintrag, Liste, Buchung, Element, Hä
 | `middle` | `ReactNode` |  | A middle column from 744 on (a date, a person, a booking's purpose between the title and the value; up to two lines); hidden on a phone, where the subtitle carries it. With `metaLine` the middle and the end stand centred beside title and meta line. |
 | `actionsLast` | `boolean` |  | `actions` under `after` instead of above it (a text first, then what to do with it). |
 | `unread` | `boolean` |  | Bold title and a dot before it. |
+| `done` | `boolean \| 'strike'` |  | Finished without a check of its own (a read article, a past trip): the title steps back; 'strike' also strikes it through. With a check use `check` or `checkButton`. |
 | `selected` | `boolean` |  | The entry shown beside the list (SplitView): a ring on the entry, aria-current. |
 | `wrap` | `boolean` |  | Title over up to three lines. |
 | `size` | `'double' \| 'media' \| 'tall'` |  | `double`: two lines of text; `media`: a picture lead; `tall`: at least 72 high (`--ds-row-height-tall`). |
@@ -404,16 +410,17 @@ German search terms: Zeile, Eintrag, Listeneintrag, Liste, Buchung, Element, Hä
 | `swipe` | `{ start?: SwipeAction[]; end?: SwipeAction[] }` |  | Actions behind the row: `end` shows on a swipe to the left, `start` on a swipe to the right. A full swipe runs the first action of that side. |
 | `flush` | `boolean` |  | Separator from the row edge for this row. |
 | `more` | `boolean` |  | The "show all" row at the end of a shortened list: title in the link colour. |
-| `link` | `(props: { href: string; className: string; children: ReactNode }) => ReactNode` |  | A link component of the app's router (gets href, className, children). |
+| `link` | `(props: RowLinkProps) => ReactNode` |  | A link component of the app's router. Spread everything it gets onto the link: besides href, className and children also id, onClick, aria-current (`selected`) and target/rel (`external`). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 | `id` | `string` |  | The element's id (a label elsewhere, aria-controls, tests). |
 | `liProps` | `RowLiProps` |  | Attributes of the row's own `<li>`: a class and `data-*` (an entry's id), so keyboard navigation, a focus return or an animation finds the entry without `closest('li')`. The module's own classes stay; `ref`, `role` and children are the row's. |
 
 ## Changes
 
+- v1.49.0: `Row`: a figure beside title and subtitle sits on the title's line, with or without a `meta`; it was in the middle without one.
+- v1.49.0: `Row link`: a router's link gets `id`, `onClick`, `aria-current`, `target` and `rel` too.
 - v1.42.0: `Row`: a `value` of words ("Heute", "verbunden") takes the text face (`data-words`), not the brand's numeric one; figures and elements keep the numeric face.
 - v1.38.0: `Row` below 360 px: the title hyphenates (set `lang` on the page) instead of tearing a word, and the subtitle wraps like `subtitleWrap` instead of cutting its parts with an ellipsis.
-- v1.27.0: `Row checkButton` with `swipe`: the check slides with the row (it stayed and covered the start actions).
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

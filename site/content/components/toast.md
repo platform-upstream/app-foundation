@@ -49,7 +49,7 @@ dismiss();   // takes it away early
 ## When not to use
 
 - A state that lasts (offline, a sync error, a missing setting): `Banner` in the page.
-- A question before a step that cannot be undone: a `Sheet` with one action.
+- A question before a step that cannot be undone: `confirmSheet()`, or a `Sheet` when it needs more than a sentence.
 - Errors of a form field: the field's `error` text.
 - Progress: `busy` on the button, `KiPlace busy` or `Skeleton`; a toast only when it is done.
 
@@ -57,7 +57,7 @@ dismiss();   // takes it away early
 
 ## Rules
 
-- NEVER `feedback.no-alert` No `alert()`, `confirm()` or `prompt()`: they block the page and cannot be styled. Report with `toast()`, ask in a `Sheet` (lint `design/no-alert`).
+- NEVER `feedback.no-alert` No `alert()`, `confirm()` or `prompt()`: they block the page and cannot be styled. Report with `toast()`, ask back with `confirmSheet()` (lint `design/no-alert`).
 - MUST `toast.module-only` Toasts come from `toast()` and render in the one `<Toasts>` region; never an own toast component or a fixed layer.
 - MUST `toast.once` `<Toasts>` is mounted once per app, with `label` in the app's language ("Mitteilungen").
 - SHOULD `toast.undo` A reversible delete runs at once and offers `undo` in its toast, instead of a confirmation before it.

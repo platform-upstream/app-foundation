@@ -6,7 +6,18 @@ const firstSentence = (s, max = 110) => {
   return one.length > max ? `${one.slice(0, max - 1)}…` : one;
 };
 
-export function agentsSnippet({ SITE_URL, pages, coreRules, icons }) {
+/** The block for the apps' AGENTS.md. `fileOf(name)`: the module file a component comes from. The
+ *  summaries get shorter as components are added, so the block stays under 8 KB by itself. */
+export function agentsSnippet(input) {
+  let text = '';
+  for (const max of [70, 60, 50, 40, 30]) {
+    text = snippetWith(input, max);
+    if (Buffer.byteLength(text) < 8192) break;
+  }
+  return text;
+}
+
+function snippetWith({ SITE_URL, pages, coreRules, icons, fileOf = () => 'Design.tsx' }, max) {
   const comps = pages.filter((p) => p.section === 'components');
   const groups = [...new Set(comps.map((p) => p.data.group))];
   const lines = [
@@ -20,16 +31,23 @@ export function agentsSnippet({ SITE_URL, pages, coreRules, icons }) {
     '',
     coreRules.trim(),
     '',
-    '### Components (`./foundation/Design.js`; shell parts from `./foundation/DesignShell.js`; React Aria controls from `./foundation/DesignForm.js`)',
+    '### Components (`./foundation/Design.js`; shell parts from `./foundation/DesignShell.js`; React Aria controls from `./foundation/DesignForm.js`; the palette from `./foundation/DesignCommand.js`, files from `./foundation/DesignFile.js`)',
     '',
   ];
   for (const g of groups) {
     const items = comps.filter((p) => p.data.group === g).map((p) => {
       const names = p.data.components ?? [];
-      return `${names[0]}${names.length > 1 ? ` (+${names.slice(1).join(', ')})` : ''}: ${firstSentence(p.data.summary, 70)}`;
+      return `${names[0]}${names.length > 1 ? ` (+${names.slice(1).join(', ')})` : ''}: ${firstSentence(p.data.summary, max)}`;
     });
     lines.push(`- ${g}: ${items.join('; ')}.`);
   }
+  // The heading names the three large files; what comes from another one is said by name
+  const others = new Map();
+  for (const n of comps.flatMap((p) => p.data.components ?? [])) {
+    const file = fileOf(n);
+    if (!/^Design(?:Shell|Form)?\.tsx$/.test(file)) others.set(file, [...(others.get(file) ?? []), n]);
+  }
+  if (others.size) lines.push(`- Other files: ${[...others].map(([f, names]) => `${names.join(', ')} from \`./foundation/${f.replace(/\.tsx$/, '.js')}\``).join('; ')}.`);
   lines.push('', '### Icons', '', `\`icon\` takes one of: ${icons.map((i) => i.name).join(', ')}.`, '');
   lines.push('### Checks', '', '`node scripts/design-check.mjs` (CI), ESLint `scripts/eslint-design.mjs` and Stylelint `scripts/stylelint-design.mjs` (setup on the "For agents" page), the phone audit with `designAudit()`; screenshots at 390 and 1440, light and dark.', '');
   return lines.join('\n');
@@ -44,9 +62,10 @@ export function llmsTxt({ SITE_URL, pages, sections, components, skills = [] }) 
     'Quick start for agents:',
     '',
     '- Use the components; never write raw `<input>`, `<select>`, sheets or tabs of your own. Props and rules: the component page as `.md` or components.json.',
+    '- To ask back before what cannot be undone: `await confirmSheet({ title, confirm })`, never `confirm()`; to report: `toast()`, never `alert()`.',
     '- Look values only as tokens (`var(--ds-*)`); raw colours only in the app\'s `src/brand.css`. Token names and values: tokens-index.json (DTCG: tokens.json).',
     '- Icons only from icons.json (`icon="plus"`).',
-    '- UI text in German, concrete, numbers de-CH. Amounts and numbers: `NumberField` (a `number | null`, never `type="number"` or an own parser); dates: `<Field type="date">`.',
+    '- UI text in German, concrete, numbers de-CH. Amounts and numbers: `NumberField` (a `number | null`, never `type="number"` or an own parser); dates: `DatePicker`, or `DateField` without a calendar (`./foundation/DesignForm.js`), never `<Field type="date">`.',
     '- Check with `node scripts/design-check.mjs`, the ESLint/Stylelint configs of the module, or the MCP tool check_snippet.',
     '',
     'Common mistakes: a second filled button in a region; a full-width button on a desktop; a dark or tinted section in a page; a field beside another outside `FieldRow`; an own spinner instead of `busy`/`Skeleton`; a hex colour in a component; `type="number"` or a hand-written number parser instead of `NumberField`.',

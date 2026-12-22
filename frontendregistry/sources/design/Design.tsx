@@ -61,9 +61,10 @@ import {
   type Breakpoint,
   type ChartPalette,
 } from './design-core.js';
-import { createPortal } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import { useScrollEdges } from './scroll-edges.js';
 import { useScrollMemory } from './AppShell.js';
+import { dragVelocity } from './sheet.js';
 import { useSheet, useSheetDrag } from './useSheet.js';
 import { ToastRegion } from './ToastRegion.js';
 
@@ -74,13 +75,15 @@ type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
 export interface IconProps {
   /** The icon's name: one of the built-in set, a glyph from `registerIcons`, or a key of `extra`. */
-  name: IconName | string;
+  name: IconName | (string & {});
   /** Extra classes (size and colour come from the surrounding component). */
   className?: string;
   /** Makes the icon an image with this name; without it the icon is decorative. */
   label?: string;
   /** App-owned glyphs in the same format (SVG inner markup), looked up before the set. */
   extra?: Record<string, string>;
+  /** 16, 18, 22 or 28; without it the surrounding component sizes the icon. */
+  size?: 'sm' | 'md' | 'lg' | 'xl';
 }
 
 const registered: Record<string, string> = {};
@@ -92,7 +95,7 @@ export function registerIcons(glyphs: Record<string, string>): void {
 
 /** What an icon prop takes: a name (built-in or registered) or a ready element (an app's own SVG
  *  component); an element is rendered as it is. */
-export type IconLike = IconName | string | ReactElement;
+export type IconLike = IconName | (string & {}) | ReactElement;
 /** Renders an icon prop: a name as <Icon>, an element unchanged. */
 export function renderIcon(icon: IconLike | undefined, className?: string): ReactNode {
   if (icon == null || icon === '') return null;
@@ -102,12 +105,12 @@ export function renderIcon(icon: IconLike | undefined, className?: string): Reac
 
 /** A Lucide stroke icon (design-icons.ts) or a registered glyph. Markup is from the static set,
  *  never from data. An unknown name renders empty (and warns in development). */
-export function Icon({ name, className, label, extra }: IconProps) {
+export function Icon({ name, className, label, extra, size }: IconProps) {
   const inner = extra?.[name] ?? registered[name] ?? (ICONS as Record<string, string>)[name] ?? '';
   if (!inner && typeof console !== 'undefined' && (import.meta as { env?: { DEV?: boolean } }).env?.DEV) console.warn(`design: unknown icon "${name}" (registerIcons or a ReactElement)`);
   return (
     <svg
-      className={cx('ds-i', className)}
+      className={cx('ds-i', size && `ds-i--${size}`, className)}
       viewBox="0 0 24 24"
       focusable="false"
       role={label ? 'img' : undefined}
@@ -147,6 +150,8 @@ export interface AmountProps {
   children?: (text: string) => ReactNode;
 }
 
+/** An amount or quantity in de-CH numbers: grouping, a real minus, fixed decimals, tabular digits
+ *  and the unit beside it. `tone="auto"` makes income green, `masked` hides the figure. */
 export function Amount({ value, unit, unitFirst, tone, masked = false, alt, hero = false, decimals, signed, locale, className, children }: AmountProps) {
   const first = unitFirst ?? (typeof unit === 'string' && /^[A-Z]{3}$/.test(unit));
   const text = masked ? MASKED_AMOUNT : formatAmount(value, { decimals, signed, locale });
@@ -181,6 +186,8 @@ export interface IconChipProps {
   size?: 'sm' | 'md' | 'lg';
   /** A circle instead of the rounded square. */
   round?: boolean;
+  /** The colour thin, the glyph in its dark tone: for lists where many tiles stand under each other. */
+  soft?: boolean;
   /** Not yet there (planned): an outline instead of the fill. */
   outline?: boolean;
   /** A third party's logo (an <img> or <svg>) as the App Store shows app icons: the corner 22.5 %
@@ -199,11 +206,13 @@ export interface IconChipProps {
   extraIcons?: Record<string, string>;
 }
 
-export function IconChip({ icon, text, color, fill, on, size, round, outline, logo, logoFill, light, label, className, extraIcons }: IconChipProps) {
+/** The filled square in a row's lead: an icon, a letter or a logo on a colour of the kit.
+ *  Decorative unless it has a `label`. */
+export function IconChip({ icon, text, color, fill, on, size, round, soft, outline, logo, logoFill, light, label, className, extraIcons }: IconChipProps) {
   const style: Vars | undefined = fill ? { '--ds-ichip-bg': fill, ...(on ? { '--ds-ichip-fg': on } : {}) } : undefined;
   return (
     <span
-      className={cx('ds-ichip', size && `ds-ichip--${size}`, round && 'ds-ichip--round', outline && 'ds-ichip--outline', logo != null && 'ds-ichip--logo', className)}
+      className={cx('ds-ichip', size && `ds-ichip--${size}`, round && 'ds-ichip--round', soft && 'ds-ichip--soft', outline && 'ds-ichip--outline', logo != null && 'ds-ichip--logo', className)}
       data-color={color != null && !fill && !logo ? String(color) : undefined}
       data-fill={logo != null && logoFill ? '' : undefined}
       data-light={logo != null && (light ?? !logoFill) ? '' : undefined}
@@ -370,17 +379,26 @@ export function initialsOf(name: string): string {
 export interface InitialsProps {
   /** The person's name; the first letters of its first and last word are shown. */
   name: string;
-  /** The fill as a CSS colour token; drawn a shade darker so the letters keep AA. Default neutral. */
+  /** A soft colour; `nameColor(name)` gives a person the same one in every list. Default neutral. */
+  color?: ChipColor;
+  /** The fill as a CSS colour token instead of `color`; drawn a shade darker so the letters keep AA. */
   fill?: string;
   /** The letter colour on `fill` (a CSS colour). */
   on?: string;
   className?: string;
 }
 
-/** A person in a list: round, neutral, 40 (a colour through `fill`/`on` tokens if the app has one; a fill is drawn a shade darker so the letters keep AA). */
-export function Initials({ name, fill, on, className }: InitialsProps) {
+/** One of the first seven data colours for a name, always the same one (the eighth is grey). */
+export function nameColor(name: string): ChipColor {
+  let h = 0;
+  for (const c of name.trim().toLowerCase()) h = (h * 31 + c.codePointAt(0)!) >>> 0;
+  return ((h % 7) + 1) as ChipColor;
+}
+
+/** A person or an account in a list: round, 40, neutral or in a soft `color`. */
+export function Initials({ name, color, fill, on, className }: InitialsProps) {
   const style: Vars | undefined = fill ? { '--ds-initials-bg': fill, ...(on ? { '--ds-initials-fg': on } : {}) } : undefined;
-  return <span className={cx('ds-initials', fill && 'ds-initials--filled', className)} style={style} aria-hidden="true">{initialsOf(name)}</span>;
+  return <span className={cx('ds-initials', fill && 'ds-initials--filled', className)} data-color={fill ? undefined : color == null ? undefined : String(color)} style={style} aria-hidden="true">{initialsOf(name)}</span>;
 }
 
 export interface AvatarProps {
@@ -395,12 +413,14 @@ export interface AvatarProps {
 
 /** The signed-in person in the header: photo or initials in the container tone. */
 export function Avatar({ name, photo, large = false, className }: AvatarProps) {
-  const [broken, setBroken] = useState(false);
+  // The failure belongs to the address: a new photo gets its own try
+  const [broken, setBroken] = useState<string | null>(null);
+  const show = photo != null && photo !== '' && broken !== photo;
   return (
     // Initials as generated content: the header button's name ("Profile") is not contradicted by
     // visible text (axe label-content-name-mismatch).
-    <span className={cx('ds-avatar', large && 'ds-avatar--lg', className)} aria-hidden="true" data-initials={photo && !broken ? undefined : initialsOf(name)}>
-      {photo && !broken && <img src={photo} alt="" onError={() => setBroken(true)} />}
+    <span className={cx('ds-avatar', large && 'ds-avatar--lg', className)} aria-hidden="true" data-initials={show ? undefined : initialsOf(name)}>
+      {show && <img src={photo} alt="" onError={() => setBroken(photo)} />}
     </span>
   );
 }
@@ -448,8 +468,18 @@ export function Group({ children, flush, lead40, tall, foot, long, label, choice
     const value = next?.dataset.value;
     if (value != null) choice.onChange(value);
   } : undefined;
+  // One radio is always in the Tab order: the chosen one, else the first that can be chosen (a value
+  // whose option is gone, or an option disabled later, left the group without a stop)
+  const list = useRef<HTMLUListElement>(null);
+  useLayoutEffect(() => {
+    if (!choice || !list.current) return;
+    const radios = [...list.current.querySelectorAll<HTMLElement>('[role="radio"]')];
+    const enabled = radios.filter((el) => el.getAttribute('aria-disabled') !== 'true');
+    const stop = enabled.find((el) => el.getAttribute('aria-checked') === 'true') ?? enabled[0];
+    for (const el of radios) el.tabIndex = el === stop ? 0 : -1;
+  });
   return (
-    <ul className={cx('ds-group', flush && 'ds-group--flush', tall && 'ds-group--60', long && 'ds-group--long', className)} aria-label={choice?.label ?? label} role={choice ? 'radiogroup' : undefined} onKeyDown={onKeyDown} data-lead40={lead40 ? '' : undefined} data-media={long === 'media' ? '' : undefined}>
+    <ul ref={list} className={cx('ds-group', flush && 'ds-group--flush', tall && 'ds-group--60', long && 'ds-group--long', className)} aria-label={choice?.label ?? label} role={choice ? 'radiogroup' : undefined} onKeyDown={onKeyDown} data-lead40={lead40 ? '' : undefined} data-media={long === 'media' ? '' : undefined}>
       <GroupChoice.Provider value={choice ?? null}>{children}</GroupChoice.Provider>
       {foot != null && <li className="ds-group__foot" role={choice ? 'none' : undefined}>{foot}</li>}
     </ul>
@@ -543,6 +573,9 @@ export interface SwipeAction {
 
 export type Tone = 'positive' | 'negative' | 'warning' | 'neutral';
 
+/** What `Row link` hands to the app's link component. */
+export interface RowLinkProps { href: string; className: string; children: ReactNode; id?: string; onClick?: () => void; 'aria-current'?: 'page'; target?: string; rel?: string }
+
 export interface RowProps {
   /** The row's name, one line (it shortens with an ellipsis; `wrap` lets it wrap). */
   title: ReactNode;
@@ -610,6 +643,9 @@ export interface RowProps {
   actionsLast?: boolean;
   /** Bold title and a dot before it. */
   unread?: boolean;
+  /** Finished without a check of its own (a read article, a past trip): the title steps back;
+   *  'strike' also strikes it through. With a check use `check` or `checkButton`. */
+  done?: boolean | 'strike';
   /** The entry shown beside the list (SplitView): a ring on the entry, aria-current. */
   selected?: boolean;
   /** Title over up to three lines. */
@@ -634,8 +670,9 @@ export interface RowProps {
   flush?: boolean;
   /** The "show all" row at the end of a shortened list: title in the link colour. */
   more?: boolean;
-  /** A link component of the app's router (gets href, className, children). */
-  link?: (props: { href: string; className: string; children: ReactNode }) => ReactNode;
+  /** A link component of the app's router. Spread everything it gets onto the link: besides href,
+   *  className and children also id, onClick, aria-current (`selected`) and target/rel (`external`). */
+  link?: (props: RowLinkProps) => ReactNode;
   className?: string;
   id?: string;
   /** Attributes of the row's own `<li>` (F159): a class and `data-*` (an entry's id), so keyboard
@@ -668,8 +705,11 @@ function isWords(v: ReactNode): boolean {
   return typeof v === 'string' && /\p{L}{3}/u.test(v) && !/\d/.test(v);
 }
 
+/** One entry of a `Group`: lead, title, subtitle and a value or control at the end. The whole row
+ *  opens (`href`, `onClick`), checks, toggles or chooses; `swipe` adds actions that also need a
+ *  visible way. */
 export function Row(props: RowProps) {
-  const { title, subtitle, subtitleWrap, external, value, valueTone, meta, metaTone, href, unread, wrap, size, metaLine, expanded, actions, after, swipe, flush, more, link, className, id, endAction, check, toggle, selected, leadAlign, option, disabled, select, checkButton, tags, middle, actionsLast, liProps } = props;
+  const { title, subtitle, subtitleWrap, external, value, valueTone, meta, metaTone, href, unread, wrap, size, metaLine, expanded, actions, after, swipe, flush, more, link, className, id, endAction, check, toggle, selected, leadAlign, option, disabled, select, checkButton, tags, middle, actionsLast, liProps, done } = props;
   const choice = useContext(GroupChoice);
   const grid = metaLine != null && metaLine !== false;
   const radio = choice != null && option != null;
@@ -681,7 +721,7 @@ export function Row(props: RowProps) {
     : radio ? () => choice.onChange(option) : select ? () => select.onChange(!select.selected) : props.onClick;
   const chevron = !(external && href != null) && (props.chevron ?? more === true);
   const subtitleParts = Array.isArray(subtitle) ? subtitle.filter((p) => p != null && p !== '') : subtitle != null ? [subtitle] : [];
-  const rowClass = cx('ds-row', lead == null && 'ds-row--nolead', size && `ds-row--${size}`, grid && 'ds-row--grid', unread && 'ds-row--unread', more && 'ds-row--more', leadAlign === 'start' && 'ds-row--lead-start', (radio || select) && 'ds-row--pick', middle != null && 'ds-row--middle', className);
+  const rowClass = cx('ds-row', lead == null && 'ds-row--nolead', size && `ds-row--${size}`, grid && 'ds-row--grid', unread && 'ds-row--unread', done && 'ds-row--done', done === 'strike' && 'ds-row--strike', more && 'ds-row--more', leadAlign === 'start' && 'ds-row--lead-start', (radio || select) && 'ds-row--pick', value != null && end == null && !grid && subtitleParts.length > 0 && 'ds-row--figure', middle != null && 'ds-row--middle', className);
   const content = (
     <>
       {lead != null && <span className="ds-row__lead">{lead}</span>}
@@ -710,7 +750,7 @@ export function Row(props: RowProps) {
     </>
   );
   let row: ReactNode;
-  if (href != null && link) row = link({ href, className: rowClass, children: content });
+  if (href != null && link) row = link({ href, className: rowClass, children: content, id, onClick, 'aria-current': selected ? 'page' : undefined, target: external ? '_blank' : undefined, rel: external ? 'noopener noreferrer' : undefined });
   else if (href != null) row = <a href={href} className={rowClass} id={id} onClick={onClick} aria-current={selected ? 'true' : undefined} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>{content}</a>;
   else if (check || toggle) row = <button type="button" className={rowClass} id={id} role={check ? 'checkbox' : 'switch'} aria-checked={(check ?? toggle)!.checked} onClick={onClick}>{content}</button>;
   else if (radio) row = <button type="button" className={rowClass} id={id} role="radio" aria-checked={chosen} aria-disabled={disabled || undefined} tabIndex={chosen || (choice.value == null && !disabled) ? 0 : -1} data-value={option} onClick={disabled ? undefined : onClick}>{content}</button>;
@@ -780,7 +820,8 @@ export function useSwipe(ref: RefObject<HTMLLIElement | null>, swipe: RowProps['
     let decided: 'x' | 'y' | null = null;
     let offset = 0;
     let raw = 0;
-    let last = { x: 0, t: 0 };
+    // Places over time, for the speed at the end (dragVelocity: the last 100 ms, letting go included)
+    let samples: Array<{ t: number; y: number }> = [];
     let size = { startWidth: 0, endWidth: 0, rowWidth: 0 };
     // A mouse swipe ends in a click on the li (pointer capture): swallowed, the row does not open
     let swallowClick = false;
@@ -840,7 +881,7 @@ export function useSwipe(ref: RefObject<HTMLLIElement | null>, swipe: RowProps['
       if ((e.pointerType === 'mouse' && e.button !== 0) || (e.target as Element).closest('.ds-swipe__acts')) return;
       swallowClick = false;
       start = { x: e.clientX, y: e.clientY, t: e.timeStamp, id: e.pointerId, base: offset };
-      last = { x: e.clientX, t: e.timeStamp };
+      samples = [{ t: e.timeStamp, y: e.clientX }];
       decided = null;
     };
     const move = (e: PointerEvent) => {
@@ -865,13 +906,13 @@ export function useSwipe(ref: RefObject<HTMLLIElement | null>, swipe: RowProps['
       raw = start.base + dx;
       draw(swipeOffset(raw, size));
       flag('data-armed', swipeArmed(raw, size));
-      last = { x: e.clientX, t: e.timeStamp };
+      samples.push({ t: e.timeStamp, y: e.clientX });
+      if (samples.length > 20) samples.shift();
     };
     const up = (e: PointerEvent) => {
       if (!start || e.pointerId !== start.id) return;
       const wasX = decided === 'x';
-      const dt = Math.max(1, e.timeStamp - last.t);
-      const velocity = (e.clientX - last.x) / dt;
+      const velocity = dragVelocity([...samples, { t: e.timeStamp, y: e.clientX }]);
       start = null;
       li.removeAttribute('data-swiping');
       if (!wasX) return;
@@ -884,6 +925,14 @@ export function useSwipe(ref: RefObject<HTMLLIElement | null>, swipe: RowProps['
         return;
       }
       settle(result.open === 'end' ? -size.endWidth : result.open === 'start' ? size.startWidth : 0, velocity);
+    };
+    // The system took the finger (notification centre, a call): back to where the row was, nothing runs
+    const cancel = (e: PointerEvent) => {
+      if (!start || e.pointerId !== start.id) return;
+      const { base } = start;
+      start = null;
+      li.removeAttribute('data-swiping');
+      if (decided === 'x') settle(base);
     };
     const clickCapture = (e: MouseEvent) => {
       if (swallowClick) {
@@ -916,7 +965,7 @@ export function useSwipe(ref: RefObject<HTMLLIElement | null>, swipe: RowProps['
     li.addEventListener('pointerdown', down);
     li.addEventListener('pointermove', move);
     li.addEventListener('pointerup', up);
-    li.addEventListener('pointercancel', up);
+    li.addEventListener('pointercancel', cancel);
     li.addEventListener('click', clickCapture, true);
     li.addEventListener('dragstart', noDrag);
     return () => {
@@ -925,7 +974,7 @@ export function useSwipe(ref: RefObject<HTMLLIElement | null>, swipe: RowProps['
       li.removeEventListener('pointerdown', down);
       li.removeEventListener('pointermove', move);
       li.removeEventListener('pointerup', up);
-      li.removeEventListener('pointercancel', up);
+      li.removeEventListener('pointercancel', cancel);
       li.removeEventListener('click', clickCapture, true);
       document.removeEventListener('pointerdown', elsewhere, true);
       document.removeEventListener('scroll', scrolled, true);
@@ -972,6 +1021,8 @@ export interface SectionHeadProps {
   className?: string;
 }
 
+/** The heading over a box of rows or a part of a page, with an optional count, total, info tip,
+ *  action or fold. */
 export function SectionHead({ title, count, info, action, total, totalTone, fold, large, icon, status, hint, id, className }: SectionHeadProps) {
   const heading = (
     <>
@@ -1013,6 +1064,8 @@ export interface MonthHeadProps {
   className?: string;
 }
 
+/** The month over its rows in a long dated list, with the number of entries and the month's sum;
+ *  `DayHead` parts the days in it. */
 export function MonthHead({ title, count, side, className }: MonthHeadProps) {
   return (
     <div className={cx('ds-monthhead', className)}>
@@ -1031,6 +1084,7 @@ export interface DayHeadProps {
   className?: string;
 }
 
+/** The day over its rows in a long dated list, with the day's sum at the end. */
 export function DayHead({ title, sum, className }: DayHeadProps) {
   return (
     <h3 className={cx('ds-dayhead', className)}>
@@ -1059,6 +1113,8 @@ export interface ChipRowProps {
   className?: string;
 }
 
+/** The row that holds `Chip`s: it scrolls sideways or wraps, and with `single` it is a radio
+ *  group. */
 export function ChipRow({ label, children, wrap, single, className }: ChipRowProps) {
   const ref = useRef<HTMLDivElement>(null);
   useScrollEdges(ref);
@@ -1087,6 +1143,8 @@ export interface ChipProps {
   onClick?: () => void;
 }
 
+/** A small button for a filter, a short choice or a removable search word, in a `ChipRow`. For
+ *  actions use `Button`. */
 export function Chip({ children, selected, count, icon, menu, onRemove, removeLabel, onClick }: ChipProps) {
   const removable = onRemove != null;
   const radio = useContext(ChipSingle) && !removable && !menu;
@@ -1203,9 +1261,9 @@ export function Tabs({ items, value, onChange, label, idBase, link }: TabsProps)
 }
 
 export interface SegmentProps<T extends string> {
-  /** `disabled` greys one option out (not choosable); `testId` lands on its button as data-testid. */
-  /** `count`: a number after the label, muted ("Alle 2"); part of the option's name. */
-  /** `icon`: a symbol before the word (with `stacked` above it). */
+  /** The options. `disabled` greys one out (not choosable); `testId` lands on its button as
+   *  data-testid; `count`: a number after the label, muted ("Alle 2"), part of the option's name;
+   *  `icon`: a symbol before the word (with `stacked` above it). */
   options: Array<{ value: T; label: ReactNode; count?: ReactNode; disabled?: boolean; testId?: string; icon?: IconLike }>;
   /** null: nothing chosen yet (no thumb, no option pressed; a yes/no question still open). */
   value: T | null;
@@ -1261,6 +1319,8 @@ function queueSegment(el: HTMLElement, index: number): void {
   if (!segmentFrame) segmentFrame = requestAnimationFrame(flushSegments);
 }
 
+/** Two to seven short options side by side with a sliding thumb: a view, a period or a short
+ *  answer. Longer lists take `Select` or a `ListSheet`. */
 export function Segment<T extends string>({ options, value, onChange, label, small, inline, wide, disabled, floating, stacked, className }: SegmentProps<T>) {
   const found = options.findIndex((o) => o.value === value);
   const index = Math.max(0, found);
@@ -1311,6 +1371,7 @@ export interface SearchProps {
   inputProps?: InputHTMLAttributes<HTMLInputElement>;
 }
 
+/** The search field over a list, with a clear button; `sticky` keeps it under the top bar. */
 export function Search({ value, onChange, placeholder, clearLabel, cancelLabel, onCancel, sticky, onFocus, inputProps }: SearchProps) {
   const input = useRef<HTMLInputElement>(null);
   const [focused, setFocused] = useState(false);
@@ -1373,9 +1434,7 @@ export function FieldShell({ id, label, help, error, className, children }: Fiel
       <label className="ds-field__label" htmlFor={id} id={`${id}-label`}>{label}</label>
       {children}
       {help != null && !error && <p className="ds-field__help" id={`${id}-help`}>{help}</p>}
-      {error != null && error !== false && (
-        <p className="ds-field__error" id={`${id}-error`}><Icon name="alert" />{error}</p>
-      )}
+      {shown(error) && <p className="ds-field__error" id={`${id}-error`}><Icon name="alert" />{error}</p>}
     </div>
   );
 }
@@ -1444,7 +1503,7 @@ export function Field({ label, help, error: ownError, unit, action, className, i
   const fid = id ?? auto;
   const error = useFieldError(input.name, ownError);
   const described = joinIds(error ? `${fid}-error` : help ? `${fid}-help` : undefined, unit != null && `${fid}-unit`, input['aria-describedby']);
-  const own = { id: fid, 'aria-invalid': error ? true : undefined, ...input, 'aria-describedby': described };
+  const own = { id: fid, ...input, 'aria-invalid': input['aria-invalid'] ?? (error ? true : undefined), 'aria-describedby': described };
   const control = (
     <div className="ds-field__control">
       {input.type === 'number' ? <DecimalInput locale={locale} {...own} /> : <input {...own} />}
@@ -1506,10 +1565,16 @@ export function NumberField({ value, onChange, decimals = 0, locale = 'de-CH', i
     if (typed !== value) { setText(fmt(value)); setBad(false); }
   }
   // Text that is no number blocks a Form's (or a native form's) submit
+  const input = useRef<HTMLElement | null>(null);
   useLayoutEffect(() => {
     const el = document.getElementById(fid);
+    input.current = el;
     if (el instanceof HTMLInputElement) el.setCustomValidity(bad ? (typeof invalidText === 'string' ? invalidText : 'invalid') : '');
   }, [fid, bad, invalidText]);
+  // A reset button: text that was no number goes, the value shows again
+  const valueNow = useRef(value);
+  valueNow.current = value;
+  useFormReset(input, () => { setText(fmt(valueNow.current)); setBad(false); });
   return (
     <Field {...rest} id={fid} type="text" inputMode={integer ? 'numeric' : 'decimal'} autoComplete={rest.autoComplete ?? 'off'} value={text}
       error={error ?? (bad ? invalidText : undefined)} aria-invalid={error || bad ? true : undefined}
@@ -1618,13 +1683,14 @@ export function Stepper({ value, min = -Infinity, max = Infinity, step = 1, onCh
   );
 }
 
+/** A labelled text field of several lines with help or error text, as `Field` for one line. */
 export function TextArea({ label, help, error: ownError, className, id, ...area }: FieldFrame & TextareaHTMLAttributes<HTMLTextAreaElement>) {
   const auto = useId();
   const fid = id ?? auto;
   const error = useFieldError(area.name, ownError);
   return (
     <FieldShell id={fid} label={label} help={help} error={error} className={className}>
-      <textarea id={fid} aria-invalid={error ? true : undefined} aria-describedby={error ? `${fid}-error` : help ? `${fid}-help` : undefined} {...area} />
+      <textarea id={fid} {...area} aria-invalid={area['aria-invalid'] ?? (error ? true : undefined)} aria-describedby={joinIds(error ? `${fid}-error` : help ? `${fid}-help` : undefined, area['aria-describedby'])} />
     </FieldShell>
   );
 }
@@ -1646,7 +1712,7 @@ export function Select({ label, help, error: ownError, hideLabel, bare, classNam
   const error = useFieldError(select.name, ownError);
   const control = (
     <div className="ds-field__control ds-field__control--select">
-      <select id={fid} className="ds-input" aria-label={bare && typeof label === 'string' ? label : undefined} aria-invalid={error ? true : undefined} aria-describedby={!bare && error ? `${fid}-error` : !bare && help ? `${fid}-help` : undefined} {...select}>{children}</select>
+      <select id={fid} className="ds-input" aria-label={bare && typeof label === 'string' ? label : undefined} {...select} aria-invalid={select['aria-invalid'] ?? (error ? true : undefined)} aria-describedby={joinIds(!bare && error ? `${fid}-error` : !bare && help ? `${fid}-help` : undefined, select['aria-describedby'])}>{children}</select>
       <Icon name="chevD" className="ds-field__chev" />
     </div>
   );
@@ -1662,7 +1728,9 @@ export function Select({ label, help, error: ownError, hideLabel, bare, classNam
  *  sheet's) and `value` is the chosen key whose label shows ("Rechnung", never "rechnung"); without
  *  them `value` is what shows. The button's name is the label and the shown value ("Art,
  *  Rechnung"); help and error are linked to it. */
-export function SelectField({ label, value, options, placeholder, onOpen, help, error, className, id, disabled }: FieldFrame & {
+export function SelectField({ label, value, options, placeholder, onOpen, help, error: ownError, className, id, name, disabled }: FieldFrame & {
+  /** The field's name in a `Form`: its error by this name shows here. */
+  name?: string;
   /** The chosen value: its option's value (with `options`) or the words to show. */
   value?: ReactNode;
   /** The choices, when the field shows the chosen one's label by value. */
@@ -1678,14 +1746,15 @@ export function SelectField({ label, value, options, placeholder, onOpen, help, 
 }) {
   const auto = useId();
   const fid = id ?? auto;
-  const shown = options ? options.find((o) => o.value === value)?.label : value;
-  const empty = shown == null || shown === '';
+  const error = useFieldError(name, ownError);
+  const words = options ? options.find((o) => o.value === value)?.label : value;
+  const empty = words == null || words === '';
   return (
     <FieldShell id={fid} label={label} help={help} error={error} className={className}>
       <button id={fid} type="button" className="ds-field__select" aria-haspopup="dialog" disabled={disabled}
         aria-labelledby={`${fid}-label ${fid}-value`} aria-describedby={error ? `${fid}-error` : help != null ? `${fid}-help` : undefined} aria-invalid={error ? true : undefined}
         onClick={onOpen}>
-        <span id={`${fid}-value`} data-placeholder={empty ? '' : undefined}>{empty ? placeholder : shown}</span>
+        <span id={`${fid}-value`} data-placeholder={empty ? '' : undefined}>{empty ? placeholder : words}</span>
         <Icon name="chevD" />
       </button>
     </FieldShell>
@@ -1723,6 +1792,10 @@ export type ChoiceCardsProps<T extends string> = {
   /** Small tiles (64) with the word shown: four short choices ("2 Min", "1 Std") in a phone sheet;
    *  a hint there is 12 and may wrap (F137). */
   compact?: boolean;
+  /** The field's name in a `Form`: its error by this name shows under the tiles. */
+  name?: string;
+  /** The error under the tiles ("Bitte ein Format wählen."). */
+  error?: ReactNode;
   className?: string;
 } & (
   /** A second tap on the chosen tile clears the choice (value null): an optional answer. */
@@ -1746,6 +1819,8 @@ function isIconArt(art: ReactNode): boolean {
   return isValidElement(art) && art.type === Icon;
 }
 
+/** A choice of one option as tiles with a picture or icon (a format, a symbol, a colour), for a
+ *  choice that is easier seen than read. */
 export function ChoiceCards<T extends string>(props: ChoiceCardsProps<T>) {
   const { label, options, value, columns = 3, ratio, dense, compact, className } = props;
   const onChange = props.onChange as (value: T | null) => void;
@@ -1753,7 +1828,9 @@ export function ChoiceCards<T extends string>(props: ChoiceCardsProps<T>) {
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
   const enabled = options.map((o, i) => (o.disabled ? -1 : i)).filter((i) => i >= 0);
   const current = options.findIndex((o) => o.value === value);
-  const focusable = current >= 0 ? current : enabled[0] ?? 0;
+  const focusable = enabled.includes(current) ? current : enabled[0] ?? 0;
+  const id = useId();
+  const error = useFieldError(props.name, props.error);
   const move = (from: number, step: number) => {
     const at = enabled.indexOf(from);
     const next = enabled[(at + step + enabled.length) % enabled.length];
@@ -1763,8 +1840,8 @@ export function ChoiceCards<T extends string>(props: ChoiceCardsProps<T>) {
     refs.current[next]?.focus();
   };
   const style: Vars = { '--ds-choice-cols': columns, ...(ratio ? { '--ds-choice-ratio': ratio } : {}) };
-  return (
-    <div className={cx('ds-choices', dense && 'ds-choices--dense', compact && 'ds-choices--compact', className)} role="radiogroup" aria-label={label} style={style}>
+  const tiles = (
+    <div className={cx('ds-choices', dense && 'ds-choices--dense', compact && 'ds-choices--compact', className)} role="radiogroup" aria-label={label} aria-invalid={shown(error) || undefined} aria-describedby={shown(error) ? `${id}-error` : undefined} style={style}>
       {options.map((o, i) => (
         <button key={o.value} ref={(el) => { refs.current[i] = el; }} type="button" role="radio" className="ds-choice" aria-checked={o.value === value} disabled={o.disabled} tabIndex={i === focusable ? 0 : -1} data-value={o.value}
           onClick={() => tap(o.value)}
@@ -1780,6 +1857,7 @@ export function ChoiceCards<T extends string>(props: ChoiceCardsProps<T>) {
       ))}
     </div>
   );
+  return shown(error) ? <>{tiles}<FieldMessage id={id} error={error} /></> : tiles;
 }
 
 export interface SliderProps extends FieldFrame {
@@ -1808,6 +1886,8 @@ export interface SliderProps extends FieldFrame {
   /** Shows the value but cannot be moved. */
   disabled?: boolean;
   id?: string;
+  /** The field's name in a `Form`: its error by this name shows here. */
+  name?: string;
 }
 
 /** Commit after the keys or the −/+ buttons rest this long. */
@@ -1821,9 +1901,10 @@ export const SLIDER_HOLD_MS = 4000;
  * follows, so a save that answers later never jumps back. A tap on the track sets the value once;
  * on touch, a gesture the page takes for scrolling sets nothing.
  */
-export function Slider({ label, value, min, max, step = 1, onChange, onCommit, valueText, format, scale, mark, stepper, help, error, className, disabled, id }: SliderProps) {
+export function Slider({ label, value, min, max, step = 1, onChange, onCommit, valueText, format, scale, mark, stepper, help, error: ownError, className, disabled, id, name }: SliderProps) {
   const auto = useId();
   const fid = id ?? auto;
+  const error = useFieldError(name, ownError);
   const [draft, setDraft] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
   const live = useRef({ draft, value, onChange, onCommit });
@@ -1962,7 +2043,7 @@ export function Slider({ label, value, min, max, step = 1, onChange, onCommit, v
         )}
       </div>
       {help != null && !error && <p className="ds-field__help" id={`${fid}-help`}>{help}</p>}
-      {error != null && error !== false && <p className="ds-field__error" id={`${fid}-error`}><Icon name="alert" />{error}</p>}
+      {error != null && error !== false && error !== '' && <p className="ds-field__error" id={`${fid}-error`}><Icon name="alert" />{error}</p>}
     </div>
   );
 }
@@ -1979,7 +2060,7 @@ type ButtonOwn = {
    *  `quiet` without a frame; `danger` for a destructive confirmation; `ink`/`tinted` as the brand asks. */
   variant?: ButtonVariant;
   /** `compact`: the field height, for a button beside a field or in a head; `small`: a row's end. */
-  size?: 'compact' | 'small';
+  size?: 'compact' | 'small' | 'sm';
   /** As wide as its box: only a sheet's or a phone's single main action, never on a desktop page. */
   block?: boolean;
   /** An icon name (icons.json) or element before the words. */
@@ -1994,7 +2075,7 @@ type ButtonOwn = {
  *  busy ends; it stays focusable (aria-disabled) and is not dimmed. */
 export function Button({ variant = 'secondary', size, block, icon, busy, className, children, type = 'button', onClick, ...rest }: ButtonOwn & ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button type={type} className={cx('ds-btn', `ds-btn--${variant}`, size && `ds-btn--${size}`, block && 'ds-btn--block', (icon || busy) && children != null && 'ds-btn--lead', className)} aria-busy={busy || undefined} aria-disabled={busy || undefined} {...rest}
+    <button type={type} className={cx('ds-btn', `ds-btn--${variant}`, size && `ds-btn--${size === 'sm' ? 'small' : size}`, block && 'ds-btn--block', (icon || busy) && children != null && 'ds-btn--lead', className)} aria-busy={busy || undefined} aria-disabled={busy || undefined} {...rest}
       onClick={(e) => { if (busy) { e.preventDefault(); return; } onClick?.(e); }}>
       {busy ? <Icon name="loader" className="ds-spin" /> : renderIcon(icon)}
       {children}
@@ -2002,9 +2083,11 @@ export function Button({ variant = 'secondary', size, block, icon, busy, classNa
   );
 }
 
+/** A link that looks like a `Button`: for an action that opens a page or an address. A press that
+ *  changes something is a `Button`. */
 export function ButtonLink({ variant = 'secondary', size, block, icon, className, children, ...rest }: Omit<ButtonOwn, 'busy'> & AnchorHTMLAttributes<HTMLAnchorElement>) {
   return (
-    <a className={cx('ds-btn', `ds-btn--${variant}`, size && `ds-btn--${size}`, block && 'ds-btn--block', icon && children != null && 'ds-btn--lead', className)} {...rest}>
+    <a className={cx('ds-btn', `ds-btn--${variant}`, size && `ds-btn--${size === 'sm' ? 'small' : size}`, block && 'ds-btn--block', icon && children != null && 'ds-btn--lead', className)} {...rest}>
       {renderIcon(icon)}
       {children}
     </a>
@@ -2049,8 +2132,6 @@ export const TextAction = forwardRef<HTMLElement, TextActionProps>(function Text
   return <button ref={ref as Ref<HTMLButtonElement>} type={type} className={cls} onClick={onClick} {...rest}>{inner}</button>;
 });
 
-/** A form's actions in a row: on a phone they share the width, from the tablet on they are as wide
- *  as their words, at the end (`align="start"`: at the start). */
 /** A round icon button: 44 target, 36 visible (`size="sm"`: 32 visible), pressed state; for row
  *  ends, tool rows and floating controls. `label` is required (the accessible name). */
 export const IconButton = forwardRef<HTMLButtonElement, Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & {
@@ -2083,7 +2164,7 @@ export const IconButton = forwardRef<HTMLButtonElement, Omit<ButtonHTMLAttribute
  * canvas or a map (an opaque raised surface with a shadow, like Segment floating). For a setting in
  * a list use `Row toggle` or `SettingRow kind="switch"`.
  */
-export function SwitchButton({ checked, onChange, children, icon, floating, size, disabled, className, ...rest }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onChange' | 'role' | 'children'> & {
+export function SwitchButton({ checked, onChange, children, icon, floating, size, disabled, className, onClick, ...rest }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onChange' | 'role' | 'children'> & {
   /** On or off (role switch, aria-checked). */
   checked: boolean;
   /** Called with the new state on a press; the app stores it (it takes effect at once, no Save). */
@@ -2095,10 +2176,10 @@ export function SwitchButton({ checked, onChange, children, icon, floating, size
   /** Over a photo, canvas or map: an opaque raised button with a shadow. */
   floating?: boolean;
   /** `compact`: the field height; `small`: a row's end or a section head. */
-  size?: 'compact' | 'small';
+  size?: 'compact' | 'small' | 'sm';
 }) {
   return (
-    <button type="button" role="switch" aria-checked={checked} disabled={disabled} className={cx('ds-btn', 'ds-btn--secondary', 'ds-btn--switch', size && `ds-btn--${size}`, floating && 'ds-float', className)} onClick={() => onChange(!checked)} {...rest}>
+    <button type="button" role="switch" aria-checked={checked} disabled={disabled} className={cx('ds-btn', 'ds-btn--secondary', 'ds-btn--switch', size && `ds-btn--${size === 'sm' ? 'small' : size}`, floating && 'ds-float', className)} {...rest} onClick={(e) => { onClick?.(e); if (!e.defaultPrevented) onChange(!checked); }}>
       {renderIcon(icon)}
       <span className="ds-btn__label">{children}</span>
       <span className="ds-switch" aria-hidden="true"><span /></span>
@@ -2127,6 +2208,8 @@ export interface ButtonRowProps {
   className?: string;
 }
 
+/** The buttons under a form or a text, the main one last: side by side from the tablet on, one
+ *  under the other on a phone. */
 export function ButtonRow({ children, align = 'end', className }: ButtonRowProps) {
   return <div className={cx('ds-buttonrow', align === 'start' && 'ds-buttonrow--start', className)}>{children}</div>;
 }
@@ -2204,6 +2287,7 @@ export interface BadgeProps {
   tone?: 'accent' | 'neutral';
 }
 
+/** A count or dot on an icon or beside a word (new, unread), with the words a screen reader says. */
 export function Badge({ count, label, tone }: BadgeProps) {
   if (!(count > 0)) return null;
   return <span className={cx('ds-badge', tone && `ds-badge--${tone}`)} role="img" aria-label={label}>{count > 99 ? '99+' : count}</span>;
@@ -2233,6 +2317,8 @@ export interface StampProps {
   children: ReactNode;
 }
 
+/** A framed mark over or beside a document's title ("Storniert", "Bezahlt"). A row's state is a
+ *  `Status`. */
 export function Stamp({ tone, children }: StampProps) {
   return <span className="ds-stamp" data-tone={tone}>{children}</span>;
 }
@@ -2385,15 +2471,27 @@ export function Ticks({ values, tone, tall, picked, className }: TicksProps) {
   );
 }
 
+/** A data series' colour: a slot of the chart palette (1 to 8) or a tone. */
+export type SeriesColor = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | Tone;
+
+/** The token of a series colour, for a chart mark or its legend: `var(--ds-color-data-3)`. A tone
+ *  takes the palette's own positive, negative and grey; a warning the status colour. */
+export function seriesColor(color: SeriesColor): string {
+  const token = color === 'warning' ? '--ds-color-warning' : `--ds-color-data-${color === 'neutral' ? 'muted' : color}`;
+  return `var(${token})`;
+}
+
 export interface SparkProps {
-  /** The course, oldest first; fewer than two values render nothing. */
-  values: number[];
+  /** The course, oldest first; fewer than two values render nothing. null is a gap in the line. */
+  values: Array<number | null>;
   /** Fills the area under the line. */
   area?: boolean;
   /** Takes 0 into the scale and draws a dashed zero line when the values cross it. */
   zero?: boolean;
   /** A dot on the last value (default true). */
   dot?: boolean;
+  /** The line's colour: a data slot (1 to 8) or a tone; default the brand's series colour. */
+  color?: SeriesColor;
   /** Makes the line an image with this name; without it decorative (the value says it). */
   label?: string;
   className?: string;
@@ -2401,24 +2499,41 @@ export interface SparkProps {
 
 /** A small course line (and area) without axes; charts with axes stay the app's. The line is
  *  drawn in a stretched 100 × 100 box; the end dot is an element, so it stays round. */
-export function Spark({ values, area = false, zero = false, dot = true, label, className }: SparkProps) {
-  if (values.length < 2) return null;
-  const min = Math.min(...values, zero ? 0 : Infinity);
-  const max = Math.max(...values, zero ? 0 : -Infinity);
+export function Spark({ values, area = false, zero = false, dot = true, color, label, className }: SparkProps) {
+  const known = values.filter((v): v is number => v != null && Number.isFinite(v));
+  if (values.length < 2 || !known.length) return null;
+  const min = Math.min(...known, zero ? 0 : Infinity);
+  const max = Math.max(...known, zero ? 0 : -Infinity);
   const span = max - min || 1;
   const x = (i: number) => (i / (values.length - 1)) * 100;
   const y = (v: number) => 100 - ((v - min) / span) * 100;
-  const line = values.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(2)},${y(v).toFixed(2)}`).join('');
+  // One stretch of line per run between gaps; a value alone between two gaps is a point (round cap)
+  let line = '', fill = '', run = '', from = 0;
+  values.forEach((v, i) => {
+    const gap = v == null || !Number.isFinite(v);
+    if (!gap) {
+      if (!run) from = i;
+      run += `${run ? 'L' : 'M'}${x(i).toFixed(2)},${y(v).toFixed(2)}`;
+    }
+    if (run && (gap || i === values.length - 1)) {
+      const to = gap ? i - 1 : i;
+      line += to === from ? `${run}h0` : run;
+      if (to > from) fill += `${run}L${+x(to).toFixed(2)},100L${+x(from).toFixed(2)},100Z`;
+      run = '';
+    }
+  });
+  const last = values[values.length - 1];
   // left comes from the CSS: the line ends --ds-spark-end inside, the dot sits on that end
-  const end: Vars = { top: `${y(values[values.length - 1] ?? 0)}%` };
+  const end: Vars = { top: `${y(last ?? 0)}%` };
+  const style: Vars | undefined = color ? { color: seriesColor(color) } : undefined;
   return (
-    <span className={cx('ds-spark', className)} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
+    <span className={cx('ds-spark', className)} data-colored={color ? '' : undefined} style={style} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        {area && <path className="ds-spark__area" d={`${line}L100,100L0,100Z`} />}
+        {area && <path className="ds-spark__area" d={fill} />}
         {zero && min < 0 && max > 0 && <line className="ds-spark__zero" x1="0" x2="100" y1={y(0)} y2={y(0)} />}
         <path className="ds-spark__line" d={line} />
       </svg>
-      {dot && <span className="ds-spark__dot" style={end} />}
+      {dot && last != null && Number.isFinite(last) && <span className="ds-spark__dot" style={end} />}
     </span>
   );
 }
@@ -2439,6 +2554,8 @@ export interface ProgressProps {
   className?: string;
 }
 
+/** A bar that fills up to a share of a whole (a budget, an import), with its name and an optional
+ *  line above. */
 export function Progress({ value, max = 1, tone, thin, label, text, className }: ProgressProps) {
   const ratio = max > 0 ? Math.min(1, Math.max(0, value / max)) : 0;
   const style: Vars = { '--ds-progress': ratio };
@@ -2509,6 +2626,8 @@ export interface EmptyStateProps {
   action?: ReactNode;
 }
 
+/** Fills a list or page that has nothing to show: what is missing, how it comes and one next
+ *  step. */
 export function EmptyState({ icon = 'inbox', title, text, action }: EmptyStateProps) {
   return (
     <div className="ds-empty">
@@ -2555,6 +2674,33 @@ export function SkeletonGroup({ rows = 3, label }: SkeletonGroupProps) {
 }
 
 // ================================================================ Popover and context menu
+
+/**
+ * A finger that taps beside an open menu only closes it: the click that follows is swallowed, so
+ * the row under the finger does not open too. A mouse keeps the desktop's way (one click does both).
+ */
+function useTapAway(open: boolean, pop: RefObject<HTMLElement | null>, anchor: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    if (!open) return;
+    const down = (e: PointerEvent) => {
+      const at = e.target as Node | null;
+      if (e.pointerType === 'mouse' || pop.current?.contains(at) || anchor.current?.contains(at)) return;
+      const end = () => {
+        window.clearTimeout(timer);
+        document.removeEventListener('click', swallow, true);
+        document.removeEventListener('pointerdown', end, true);
+      };
+      const swallow = (c: MouseEvent) => { c.preventDefault(); c.stopPropagation(); end(); };
+      // No click follows a scroll or a long press
+      const timer = window.setTimeout(end, TAP_AWAY_MS);
+      document.addEventListener('click', swallow, true);
+      queueMicrotask(() => document.addEventListener('pointerdown', end, true));
+    };
+    document.addEventListener('pointerdown', down, true);
+    return () => document.removeEventListener('pointerdown', down, true);
+  }, [open, pop, anchor]);
+}
+const TAP_AWAY_MS = 700;
 
 function usePlacement(open: boolean, anchor: RefObject<HTMLElement | null>, pop: RefObject<HTMLElement | null>, align: 'start' | 'end', point?: { x: number; y: number } | null) {
   useLayoutEffect(() => {
@@ -2609,6 +2755,7 @@ export function InfoTip({ label, title, children }: InfoTipProps) {
     return () => p.removeEventListener('toggle', toggle);
   }, []);
   usePlacement(open, btn, pop, 'start');
+  useTapAway(open, pop, btn);
   // The button is the popover's invoker (popoverTarget), not a click handler: a second tap closes.
   // With onClick + togglePopover the light dismiss closed it on press and the click opened it again.
   return (
@@ -2709,6 +2856,7 @@ export function ContextMenu({ label, groups = [], sections, target, trigger, cla
     };
   }, [target, show]);
   usePlacement(open, btn, pop, 'end', point);
+  useTapAway(open, pop, btn);
   const close = () => {
     pop.current?.hidePopover();
     btn.current?.focus();
@@ -3020,9 +3168,9 @@ export function Sheet({ open, onClose, title, closeLabel, tall, children, foot, 
 }
 
 /** `hint`: a muted line under the label (what the option does), `count` a number at the end. */
-export interface ListOption { value: string; label: ReactNode; count?: ReactNode; hint?: ReactNode }
+export interface ListOption<T extends string = string> { value: T; label: ReactNode; count?: ReactNode; hint?: ReactNode }
 
-export interface ListSheetProps {
+export interface ListSheetProps<T extends string = string> {
   /** Shown or not; the app owns the state. */
   open: boolean;
   /** Called on ×, Escape, the scrim, a pick (single) or the done button; set `open` to false there. */
@@ -3032,11 +3180,11 @@ export interface ListSheetProps {
   /** The close button's name ("Schliessen"). */
   closeLabel: string;
   /** The choices: value, label, and an optional muted count and hint line. */
-  options: ListOption[];
+  options: ListOption<T>[];
   /** The chosen value; with `multiple` the chosen values. */
-  value: string | string[];
+  value: T | T[];
   /** Called with the picked value, or with `multiple` the new list of values. */
-  onChange: (value: string | string[]) => void;
+  onChange: (value: T | T[]) => void;
   /** Several values can be chosen; a pick toggles and the sheet stays open. */
   multiple?: boolean;
   /** With `multiple`: the word of the done button in the foot ("Fertig"); without it no foot. */
@@ -3044,10 +3192,10 @@ export interface ListSheetProps {
 }
 
 /** A choice as a sheet: one (closes on pick) or many (a done button in the foot). */
-export function ListSheet({ open, onClose, title, closeLabel, options, value, onChange, multiple, doneLabel }: ListSheetProps) {
+export function ListSheet<T extends string = string>({ open, onClose, title, closeLabel, options, value, onChange, multiple, doneLabel }: ListSheetProps<T>) {
   const titleId = useId();
-  const selected = new Set(Array.isArray(value) ? value : [value]);
-  const pick = (v: string) => {
+  const selected = new Set<T>(Array.isArray(value) ? value : [value]);
+  const pick = (v: T) => {
     if (!multiple) { onChange(v); onClose(); return; }
     const next = new Set(selected);
     if (next.has(v)) next.delete(v); else next.add(v);
@@ -3228,7 +3376,9 @@ export interface FormProps extends Omit<FormHTMLAttributes<HTMLFormElement>, 'on
    *  runs on submit and, after a submit with errors, on every render: an error goes as soon as it is
    *  fixed. */
   validate?: () => FormErrors | null | undefined;
-  /** Errors from elsewhere (the server), shown at once. */
+  /** Errors from elsewhere (the server), shown at once. They inform, they never block: one goes when
+   *  its field is changed (native inputs by `name`) and all go on the next submit, until the app
+   *  passes a new `errors` object (keep it in state, not as a literal in the render). */
   errors?: FormErrors;
   /** A submit found `count` invalid fields (the app reports it: a toast says how many). The first
    *  one has the focus on a desktop; on a touch screen it is scrolled into view without the
@@ -3247,14 +3397,24 @@ export function Form({ onSubmit, validate, errors, onInvalid, children, classNam
   const [attempted, setAttempted] = useState(false);
   const [report, setReport] = useState(0);
   const checked = attempted ? validate?.() ?? {} : {};
-  const merged: FormErrors = { ...errors, ...checked };
+  // Server errors already answered: `of` is the object they came in, a new object starts over
+  const [gone, setGone] = useState<{ of: FormErrors | undefined; names: ReadonlySet<string> | 'all' }>({ of: undefined, names: new Set() });
+  const answered = gone.of === errors ? gone.names : new Set<string>();
+  const server = Object.fromEntries(Object.entries(errors ?? {}).filter(([k]) => answered !== 'all' && !answered.has(k)));
+  const merged: FormErrors = { ...server, ...checked };
+  const named = useRef<string[]>([]);
   const invalid = useRef(onInvalid);
   invalid.current = onInvalid;
   useLayoutEffect(() => {
     const form = ref.current;
     if (!report || !form) return;
     const bad = invalidFields(form);
-    if (!bad.length) return;
+    if (!bad.length) {
+      // An error whose field does not show it (no `name`, or not in the form): never a silent submit
+      if ((import.meta as { env?: { DEV?: boolean } }).env?.DEV) console.warn(`design: Form has errors no field shows: ${named.current.join(', ')} (give the field this name)`);
+      invalid.current?.(named.current.length);
+      return;
+    }
     const first = bad[0]!;
     const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
     if (touch) first.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -3267,12 +3427,19 @@ export function Form({ onSubmit, validate, errors, onInvalid, children, classNam
         // A reset button (type="reset") starts over: no errors until the next submit; the fields
         // drop text they kept (useFormReset)
         onReset={(e) => { setAttempted(false); rest.onReset?.(e); }}
+        onChange={(e) => {
+          rest.onChange?.(e);
+          const name = (e.target as unknown as { name?: string }).name;
+          if (name && server[name] != null) setGone({ of: errors, names: new Set([...(answered === 'all' ? [] : answered), name]) });
+        }}
         onSubmit={(e) => {
           e.preventDefault();
           const found = validate?.() ?? {};
-          const named = Object.values({ ...errors, ...found }).some((v) => v != null && v !== false && v !== '');
+          named.current = Object.keys(found).filter((k) => shown(found[k]));
+          // Drawn at once: what is still marked invalid after this is not the server's old answer
+          if (errors) flushSync(() => setGone({ of: errors, names: 'all' }));
           setAttempted(true);
-          if (named || invalidFields(e.currentTarget).length) { setReport((n) => n + 1); return; }
+          if (named.current.length || invalidFields(e.currentTarget).length) { setReport((n) => n + 1); return; }
           onSubmit(e);
         }}>
         {children}
@@ -3520,6 +3687,8 @@ export interface KiPlaceProps {
   className?: string;
 }
 
+/** The place where the AI works on a page, a card or a slim pill: a light edge and a text while it
+ *  runs, then its result. With `href` or `onClick` the whole card is the way in. */
 export function KiPlace({ busy, busyText, children, icon = 'zap', href, onClick, pill, className }: KiPlaceProps) {
   const inner = (
     <>
@@ -3552,6 +3721,7 @@ export interface SuggestCardProps {
   className?: string;
 }
 
+/** One suggestion of the AI, from the old to the new value with its source, to accept or reject. */
 export function SuggestCard({ kind, unsure, from, to, source, actions, className }: SuggestCardProps) {
   return (
     <div className={cx('ds-suggest', className)}>
@@ -3591,7 +3761,10 @@ export interface HeroProps {
   title: ReactNode;
   /** The line under the title (often a hero Amount, or a date). */
   sub?: ReactNode;
-  /** A row of marks under it (Status, Stamp, chips). */
+  /** The detail's figure, 28 high under the title (an `Amount size` is not needed: the invoice's sum,
+   *  the balance). With it, `sub` and `tags` stand on one line under the figure. */
+  value?: ReactNode;
+  /** Marks (Status, Stamp, chips): on one line with a `sub` of plain words, else a row under it. */
   tags?: ReactNode;
   /** Links to the detail's parts or related pages, under the tags. */
   jumps?: ReactNode;
@@ -3602,34 +3775,111 @@ export interface HeroProps {
   className?: string;
 }
 
-/** The head of a pushed detail page; the title takes the focus after navigation (tabIndex -1). */
-/** The head of a detail: over-line, title, sub-line, tags, jumps (links under it) and `actions`
+/** The head of a detail: over-line, title (it takes the focus after navigation), `value` (its figure), sub-line, tags, jumps (links under it) and `actions`
  *  (the detail's buttons, on the right of the head in the head's control height; a split's detail
  *  has no page head of its own). */
-export function Hero({ over, title, sub, tags, jumps, actions, titleRef, className }: HeroProps) {
+export function Hero({ over, title, value, sub, tags, jumps, actions, titleRef, className }: HeroProps) {
   const Title = usePageHeading();
+  // State and date share a line; a `sub` with more than words (an amount, links) keeps its own
+  const oneLine = value != null || (typeof sub === 'string' && tags != null);
   return (
     <header className={cx('ds-hero', className)}>
       {over != null && <div className="ds-hero__over">{over}</div>}
       <Title ref={titleRef} className="ds-hero__title" tabIndex={-1}>{title}</Title>
-      {sub != null && <div className="ds-hero__sub">{sub}</div>}
-      {tags != null && <div className="ds-hero__tags">{tags}</div>}
+      {value != null && <div className="ds-hero__value">{value}</div>}
+      {oneLine ? (sub != null || tags != null) && <div className="ds-hero__line">{tags}{sub != null && <span>{sub}</span>}</div> : (
+        <>
+          {sub != null && <div className="ds-hero__sub">{sub}</div>}
+          {tags != null && <div className="ds-hero__tags">{tags}</div>}
+        </>
+      )}
       {jumps != null && <div className="ds-hero__jumps">{jumps}</div>}
       {actions != null && <div className="ds-hero__actions">{actions}</div>}
     </header>
   );
 }
 
+/** Running text (a note, a help page) at the reading measure with the kit's heads, lists and
+ *  links. */
 export function Prose({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={cx('ds-prose', className)}>{children}</div>;
 }
 
-/** The toast module's region in this look. */
+/** The toast module's region in this look, and the host of `confirmSheet`. Mount it once. */
 export function Toasts({ label }: {
   /** The region's name for screen readers, the app's word ("Mitteilungen"). */
   label: string;
 }) {
-  return <ToastRegion className="ds-toasts" toastClassName="ds-toast" label={label} />;
+  return <><ToastRegion className="ds-toasts" toastClassName="ds-toast" label={label} /><ConfirmHost /></>;
+}
+
+// ================================================================ Asking back
+
+export interface ConfirmOptions {
+  /** The question, with the thing's name ("„Strom Dezember“ löschen?"). */
+  title: ReactNode;
+  /** What happens then, in a sentence ("Der Beleg wird auch aus Paper entfernt."). */
+  text?: ReactNode;
+  /** The button that does it: the verb ("Löschen"), never "OK" or "Ja". */
+  confirm: string;
+  /** The way out (default "Abbrechen"); also the name of the × button. */
+  cancel?: string;
+  /** The action destroys something: the button is red. */
+  danger?: boolean;
+}
+
+interface ConfirmRequest extends ConfirmOptions { id: number; returnFocus: HTMLElement | null; settle: (yes: boolean) => void }
+let confirmQueue: readonly ConfirmRequest[] = [];
+let confirmSeq = 0;
+/** Where the last question gives the focus back, for one that follows it at once (its own button is gone then). */
+let confirmBack: { el: HTMLElement | null; settled: number } = { el: null, settled: 0 };
+const confirmListeners = new Set<() => void>();
+const NO_CONFIRMS: readonly ConfirmRequest[] = [];
+function setConfirms(next: readonly ConfirmRequest[]) { confirmQueue = next; for (const l of confirmListeners) l(); }
+function subscribeConfirms(l: () => void) { confirmListeners.add(l); return () => { confirmListeners.delete(l); }; }
+
+/** Asks back in the module's sheet and answers true or false: `if (!(await confirmSheet({ title:
+ *  '„Strom“ löschen?', confirm: 'Löschen', danger: true }))) return;` in place of `confirm()`.
+ *  Escape, ×, the scrim and Cancel answer false; a second question waits for the first. Only for
+ *  what cannot be undone (money, sending, deleting for good); else act and offer "Rückgängig" in a
+ *  toast. Needs `Toasts` in the page (it hosts the sheet); without it the browser asks. */
+export function confirmSheet(options: ConfirmOptions): Promise<boolean> {
+  if (confirmListeners.size === 0) {
+    const words = [options.title, options.text].filter((w) => typeof w === 'string').join('\n\n');
+    return Promise.resolve(typeof window !== 'undefined' && window.confirm(words || options.confirm));
+  }
+  return new Promise((resolve) => {
+    const id = ++confirmSeq;
+    const active = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
+    const follows = active ? active.closest('.ds-confirm') != null : confirmQueue.length > 0 || Date.now() - confirmBack.settled < 500;
+    const returnFocus = follows ? confirmBack.el : active;
+    confirmBack = { el: returnFocus, settled: 0 };
+    setConfirms([...confirmQueue, {
+      ...options, id, returnFocus,
+      settle: (yes) => { confirmBack.settled = Date.now(); setConfirms(confirmQueue.filter((r) => r.id !== id)); resolve(yes); },
+    }]);
+  });
+}
+
+function ConfirmHost() {
+  const queue = useSyncExternalStore(subscribeConfirms, () => confirmQueue, () => NO_CONFIRMS);
+  const current = queue[0];
+  // The last question stays in the sheet while it slides out
+  const [last, setLast] = useState<ConfirmRequest | undefined>(undefined);
+  if (current && current !== last) setLast(current);
+  if (!last) return null;
+  return <ConfirmSheet key={last.id} request={last} open={current === last} />;
+}
+
+function ConfirmSheet({ request: r, open }: { request: ConfirmRequest; open: boolean }) {
+  const back = useRef(r.returnFocus);
+  const cancel = r.cancel ?? 'Abbrechen';
+  return (
+    <Sheet open={open} onClose={() => r.settle(false)} title={r.title} closeLabel={cancel} returnFocus={back} className="ds-confirm"
+      foot={<ButtonRow><Button variant="secondary" onClick={() => r.settle(false)}>{cancel}</Button><Button variant={r.danger ? 'danger' : 'primary'} onClick={() => r.settle(true)}>{r.confirm}</Button></ButtonRow>}>
+      {r.text != null && <p className="ds-confirm__text">{r.text}</p>}
+    </Sheet>
+  );
 }
 
 // ================================================================ Leads drawn by the module
@@ -3819,8 +4069,6 @@ export function Figure({ label, tools, value, delta, children, className }: Figu
   );
 }
 
-/** Views of one page: a segment on a phone and an upright tablet, text tabs from the desk
- *  breakpoint (a segment wider than its words looks lost there). */
 /** A view of ViewSwitch: `id` (as Tabs) or `value` (as Segment's options), the same list either way. */
 export type ViewItem = { label: string; count?: ReactNode; href?: string } & ({ id: string; value?: never } | { value: string; id?: never });
 
@@ -3846,7 +4094,7 @@ export function ViewSwitch({ items, value, onChange, label, idBase, link }: View
   const bp = useBreakpoint();
   const views = items.map((i) => ({ id: i.id ?? i.value ?? '', label: i.label, count: i.count, href: i.href }));
   if (bp === 'phone' || bp === 'tablet') {
-    return <Segment label={label} value={value} onChange={onChange} options={views.map((i) => ({ value: i.id, label: i.label }))} wide={items.length > 4} />;
+    return <Segment label={label} value={value} onChange={onChange} options={views.map((i) => ({ value: i.id, label: i.label, count: i.count }))} wide={items.length > 4} />;
   }
   return <Tabs label={label} value={value} onChange={onChange} items={views} idBase={idBase} link={link} />;
 }
@@ -3903,15 +4151,23 @@ export interface TableProps<R> {
   rowKey: (row: R) => string;
   /** The table's name for screen readers ("Buchungen"). */
   label: string;
+  /** A last row of sums that belongs to the columns: a cell per column id ("Total", an Amount). */
+  foot?: Partial<Record<string, ReactNode>>;
   /** Called with the row on a click, Enter or Space; makes every row a Tab stop. */
   onRow?: (row: R) => void;
   className?: string;
 }
 
+/** A control inside a clickable row (a button, a link, a field) keeps its press to itself. */
+function inControl(target: EventTarget, row: Element): boolean {
+  const hit = target instanceof Element ? target.closest('a, button, input, select, textarea, label, [role="button"], [role="checkbox"], [role="switch"]') : null;
+  return hit != null && row.contains(hit);
+}
+
 /** A table in a box (wide screens; a phone shows the same data as rows). The head stays in view
  *  while the page scrolls; a wide table scrolls sideways in its box (useTableReach). With `onRow`
  *  every row is a stop of the Tab order: Enter or Space opens it as a click does. */
-export function Table<R>({ columns, rows, rowKey, label, onRow, className }: TableProps<R>) {
+export function Table<R>({ columns, rows, rowKey, label, foot, onRow, className }: TableProps<R>) {
   const wrap = useRef<HTMLDivElement>(null);
   useTableReach(wrap);
   // The narrowest the table gets: the kept columns' widths and --ds-col-title-min for each column
@@ -3927,12 +4183,13 @@ export function Table<R>({ columns, rows, rowKey, label, onRow, className }: Tab
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={rowKey(r)} data-clickable={onRow ? '' : undefined} tabIndex={onRow ? 0 : undefined} onClick={onRow ? () => onRow(r) : undefined}
+            <tr key={rowKey(r)} data-clickable={onRow ? '' : undefined} tabIndex={onRow ? 0 : undefined} onClick={onRow ? (e) => { if (!inControl(e.target, e.currentTarget)) onRow(r); } : undefined}
               onKeyDown={onRow ? (e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onRow(r); } } : undefined}>
               {columns.map((c) => <td key={c.id} data-num={c.num ? '' : undefined} data-drop={c.drop} className={c.wrap ? 'ds-table__wrap' : undefined}>{c.cell(r)}</td>)}
             </tr>
           ))}
         </tbody>
+        {foot && <tfoot><tr>{columns.map((c) => <td key={c.id} data-num={c.num ? '' : undefined} data-drop={c.drop}>{foot[c.id]}</td>)}</tr></tfoot>}
       </table>
     </div>
   );
@@ -3962,12 +4219,14 @@ export interface SplitViewProps {
 
 /** List and detail side by side from the split breakpoint; below it the list alone, or the detail
  *  alone when `detailOnly` (the app's route opened one entry). `narrow`: a 380 list and the detail
- *  (mail, documents); `wide`: 1fr to 1.12fr for rich rows (Omni inbox). */
-/** `detailScroll`: from the split on, the detail scrolls in its own box (as high as the window
+ *  (mail, documents); `wide`: 1fr to 1.12fr for rich rows (Omni inbox).
+ *
+ *  `detailScroll`: from the split on, the detail scrolls in its own box (as high as the window
  *  below the sticky edge) beside a long list, for long reading views; `detailFoot` stays at its
  *  bottom (the actions on what is read). Below the split the detail is a page as before, the foot
- *  after it. */
-/** `panes` (F135, a reader beside its list as in Mail): from the split on, list and detail are two
+ *  after it.
+ *
+ *  `panes` (F135, a reader beside its list as in Mail): from the split on, list and detail are two
  *  columns as high as the window under the sticky edge, each with its own scroller, a hairline
  *  between them instead of the detail's card; the page above them (the title) scrolls away first.
  *  The list keeps its scroll position while entries open beside it, and per history entry like the
@@ -4261,8 +4520,9 @@ export interface SettingsPageProps {
 /** The app's settings on one page (/settings), as iOS does: groups of rows under section heads,
  *  one column at the reading measure. Groups in this order: the person (photo, name, account),
  *  general (language, appearance), the app's own switches and choices, connections, pages below.
- *  The profile menu keeps at most two quick switches and one entry to this page. */
-/** The settings page's column. It marks its shell (`data-ds-page="form"`), so head and column
+ *  The profile menu keeps at most two quick switches and one entry to this page.
+ *
+ *  It marks its shell (`data-ds-page="form"`), so head and column
  *  stand together in the middle of a wide screen, as `.ds-page--form` does for a form page. */
 export function SettingsPage({ children, label, className }: SettingsPageProps) {
   const ref = useRef<HTMLDivElement>(null);

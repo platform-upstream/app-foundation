@@ -123,6 +123,8 @@ Marked on the example Nothing here yet, with the first step. Values light / dark
 
 ### EmptyState
 
+Fills a list or page that has nothing to show: what is missing, how it comes and one next step.
+
 German search terms: leer, Leerzustand, nichts, keine Einträge, keine Treffer, Platzhalter.
 
 | Prop | Type | Default | Description |

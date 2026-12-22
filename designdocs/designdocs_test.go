@@ -422,7 +422,7 @@ func TestCheckStructure(t *testing.T) {
 		{`<Field placeholder="Name" label="" />`, EmptyLabel},
 		{"<div style={{display:'flex', gap: 8}}><Field label=\"Vorname\" /><Field label=\"Nachname\" /></div>", FieldsOutsideRow},
 		{`<div className="grid cols-2"><Field label="Vorname" /><NumberField label="Betrag" value={null} onChange={f} /></div>`, FieldsOutsideRow},
-		{`<DatePicker label="Datum" />`, UnknownElement},
+		{`<DatPicker label="Datum" />`, UnknownElement},
 	}
 	for _, c := range cases {
 		r, err := Check(context.Background(), c.code, "tsx")

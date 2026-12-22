@@ -45,6 +45,7 @@ const (
 	UnknownImport    = "design-docs/unknown-component"
 	UnknownProp      = "design-docs/unknown-prop"
 	UnknownElement   = "design-docs/unknown-element"
+	UnknownValue     = "design-docs/unknown-value"
 	MissingProp      = "design-docs/missing-prop"
 	EmptyLabel       = "design-docs/empty-label"
 	FieldsOutsideRow = "design-docs/field-row"
@@ -240,32 +241,49 @@ func checkTSX(code string) ([]rawFinding, error) {
 }
 
 var (
-	importRe     = regexp.MustCompile(`(?s)\bimport\s+(type\s+)?\{([^}]*)\}\s*from\s*['"]([^'"]+)['"]`)
-	foundationRe = regexp.MustCompile(`(?:^|/)foundation/(Design|DesignShell|DesignKit)(?:\.js|\.jsx|\.ts|\.tsx)?$`)
+	importRe     = regexp.MustCompile(`(?s)\bimport\s+(type\s+|[A-Za-z_$][\w$]*\s*,\s*)?\{([^}]*)\}\s*from\s*['"]([^'"]+)['"]`)
+	importNameRe = regexp.MustCompile(`\bimport\s+(?:type\s+)?(?:\*\s*as\s+)?([A-Za-z_$][\w$]*)\s*(?:,\s*\{[^}]*\}\s*)?from\b`)
+	foundationRe = regexp.MustCompile(`(?:^|/)foundation/(Design(?:[A-Z]\w*)?)(?:\.js|\.jsx|\.ts|\.tsx)?$`)
 	exportRe     = regexp.MustCompile(`(?m)^export\s+(?:declare\s+)?(?:async\s+)?(?:function\*?|const|let|class|interface|type|enum)\s+([A-Za-z_$][\w$]*)`)
-	exportsOnce  sync.Once
-	exportsOf    map[string]map[string]bool
-	exportsErr   error
+	exportListRe = regexp.MustCompile(`(?m)^export\s+(?:type\s+)?\{([^}]*)\}`)
+	exportsOf    loaded[map[string]map[string]bool]
 )
 
-// moduleExports are the exported names of Design.tsx, DesignShell.tsx and DesignKit.tsx.
+// moduleExports are the exported names per component file of the module ("Design", "DesignForm" …),
+// read from the sources: every Design*.tsx the registry holds, so a new file needs no entry here.
 func moduleExports() (map[string]map[string]bool, error) {
-	exportsOnce.Do(func() {
-		exportsOf = map[string]map[string]bool{}
-		for _, file := range []string{"Design", "DesignShell", "DesignKit"} {
-			src, err := frontendregistry.DesignSource(file + ".tsx")
-			if err != nil {
-				exportsErr = err
-				return
-			}
-			names := map[string]bool{}
-			for _, m := range exportRe.FindAllSubmatch(src, -1) {
-				names[string(m[1])] = true
-			}
-			exportsOf[file] = names
+	return exportsOf.get(func() (map[string]map[string]bool, error) {
+		files, err := frontendregistry.DesignComponentFiles()
+		if err != nil {
+			return nil, err
 		}
+		out := map[string]map[string]bool{}
+		for _, file := range files {
+			src, err := frontendregistry.DesignSource(file)
+			if err != nil {
+				return nil, err
+			}
+			out[strings.TrimSuffix(file, ".tsx")] = exportedNames(string(src))
+		}
+		return out, nil
 	})
-	return exportsOf, exportsErr
+}
+
+// exportedNames are a TS source's named exports: declarations and `export { a, b as c }` lists. A
+// default export has no name to import.
+func exportedNames(src string) map[string]bool {
+	names := map[string]bool{}
+	for _, m := range exportRe.FindAllStringSubmatch(src, -1) {
+		names[m[1]] = true
+	}
+	for _, m := range exportListRe.FindAllStringSubmatch(src, -1) {
+		for _, part := range strings.Split(m[1], ",") {
+			if words := strings.Fields(part); len(words) > 0 && words[len(words)-1] != "default" {
+				names[words[len(words)-1]] = true
+			}
+		}
+	}
+	return names
 }
 
 // HTML attributes a component that passes on native attributes takes besides its own props.
@@ -282,8 +300,8 @@ func init() {
 	}
 }
 
-// checkDocs reports components imported from the module that it does not export and props the
-// documented components do not take.
+// checkDocs reports components imported from the module that it does not export, and props and prop
+// values the documented components do not take.
 func checkDocs(code string, s *scanner) ([]rawFinding, error) {
 	exports, err := moduleExports()
 	if err != nil {
@@ -293,9 +311,19 @@ func checkDocs(code string, s *scanner) ([]rawFinding, error) {
 	if err != nil {
 		return nil, err
 	}
+	declared, err := declaredTypes()
+	if err != nil {
+		return nil, err
+	}
 	components := map[string]Component{}
 	for _, c := range list {
 		components[c.Name] = c
+	}
+	known := map[string]bool{}
+	for _, names := range exports {
+		for n := range names {
+			known[n] = true
+		}
 	}
 	var out []rawFinding
 	local := map[string]string{} // local name → module export
@@ -320,21 +348,29 @@ func checkDocs(code string, s *scanner) ([]rawFinding, error) {
 			}
 			local[alias] = name
 			if !exports[module[1]][name] {
-				names := sortedKeys(exports[module[1]])
-				out = append(out, rawFinding{line: s.line(m[4] + strings.Index(code[m[4]:m[5]], name)), rule: UnknownImport, by: "docs",
-					message: fmt.Sprintf("%s is not exported by foundation/%s.", name, module[1]),
-					fix:     "did you mean " + strings.Join(Closest(name, names, 3), ", ") + "? (search_components lists the components)"})
+				message := fmt.Sprintf("%s is not exported by foundation/%s.", name, module[1])
+				if exports[module[1]] == nil {
+					message = fmt.Sprintf("foundation/%s is no file of the design module (%s).", module[1], strings.Join(sortedKeys(exports), ", "))
+				}
+				fix := "did you mean " + strings.Join(Closest(name, sortedKeys(known), 3), ", ") + "? (search_components lists the components)"
+				for _, file := range sortedKeys(exports) {
+					if exports[file][name] {
+						fix = fmt.Sprintf("import { %s } from './foundation/%s.js';", name, file)
+						break
+					}
+				}
+				out = append(out, rawFinding{line: s.line(m[4] + strings.Index(code[m[4]:m[5]], name)), rule: UnknownImport, by: "docs", message: message, fix: fix})
 			}
 		}
 	}
-	defined := map[string]bool{}
-	for _, m := range definedRe.FindAllStringSubmatch(code, -1) {
-		defined[m[1]] = true
+	// import X from, import X, { … } from, import * as X from
+	for _, m := range importNameRe.FindAllStringSubmatch(code, -1) {
+		foreign[m[1]] = true
 	}
-	known := map[string]bool{}
-	for _, names := range exports {
-		for n := range names {
-			known[n] = true
+	defined := map[string]bool{}
+	for _, re := range []*regexp.Regexp{definedRe, renamedRe} {
+		for _, m := range re.FindAllStringSubmatch(code, -1) {
+			defined[m[1]] = true
 		}
 	}
 	unknown := map[string]bool{}
@@ -346,6 +382,8 @@ func checkDocs(code string, s *scanner) ([]rawFinding, error) {
 		}
 		if real, ok := local[name]; ok {
 			name = real
+		} else if defined[name] {
+			continue // the snippet's own component of that name
 		}
 		// A capitalised tag that is neither the module's, imported nor defined in the snippet
 		if name != "" && name[0] >= 'A' && name[0] <= 'Z' && !strings.Contains(name, ".") && !known[name] && !defined[name] && !unknown[name] {
@@ -366,6 +404,22 @@ func checkDocs(code string, s *scanner) ([]rawFinding, error) {
 			fieldsIn[el.parent] = append(fieldsIn[el.parent], el)
 		}
 		c, ok := components[name]
+		if !ok && known[name] {
+			c = Component{Name: name} // new in the sources, not yet in the docs data: its values alone
+		}
+		for i := range el.attrs {
+			a := &el.attrs[i]
+			p := Prop{Name: a.name}
+			for _, x := range c.Props {
+				if x.Name == a.name {
+					p = x
+				}
+			}
+			if f, ok := checkValue(c, p, a); ok {
+				f.line = s.line(a.off)
+				out = append(out, f)
+			}
+		}
 		if !ok || len(c.Props) == 0 {
 			continue
 		}
@@ -374,18 +428,21 @@ func checkDocs(code string, s *scanner) ([]rawFinding, error) {
 			spread = spread || a.spread
 		}
 		for _, p := range c.Props {
-			if !p.Required || p.Name == "children" || spread || el.attr(p.Name) != nil {
+			if !p.Required || optional(c, p) || p.Name == "children" || spread || el.attr(p.Name) != nil {
 				continue
 			}
 			out = append(out, rawFinding{line: s.line(el.off), rule: MissingProp, by: "docs",
 				message: fmt.Sprintf("<%s> needs the prop %s (%s).", c.Name, p.Name, p.Type),
 				fix:     strings.TrimSuffix(strings.TrimSpace("add "+p.Name+": "+firstSentence(p.Description)), ":")})
 		}
-		props := map[string]bool{"key": true}
+		props := map[string]bool{"key": true, "ref": true}
 		var propNames []string
 		for _, p := range c.Props {
 			props[p.Name] = true
 			propNames = append(propNames, p.Name)
+		}
+		for name := range declared[c.Name] {
+			props[name] = true
 		}
 		native := c.Native != ""
 		for _, a := range el.attrs {
@@ -445,6 +502,8 @@ var fieldLike = map[string]bool{"Field": true, "NumberField": true, "SelectField
 
 var (
 	definedRe = regexp.MustCompile(`\b(?:function|const|let|var|class)\s+([A-Z][A-Za-z0-9_$]*)`)
+	// function A({ icon: Icon }): the component comes in as a prop
+	renamedRe = regexp.MustCompile(`[{,]\s*\w+\s*:\s*([A-Z][A-Za-z0-9_$]*)\s*[,}=]`)
 	layoutRe  = regexp.MustCompile(`display\s*:\s*['"]?(?:inline-)?(?:flex|grid)|\b(?:flex|grid|d-flex|row|columns|cols)\b|grid-template|gridTemplate`)
 )
 
@@ -576,10 +635,11 @@ func runDesignCheck(ctx context.Context, code, kind string) ([]rawFinding, strin
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	runErr := cmd.Run()
 	var results []struct {
-		File string `json:"file"`
-		Line int    `json:"line"`
-		Rule string `json:"rule"`
-		Text string `json:"text"`
+		File  string `json:"file"`
+		Line  int    `json:"line"`
+		Rule  string `json:"rule"`
+		Text  string `json:"text"`
+		Level string `json:"level"`
 	}
 	if err := json.Unmarshal(stdout.Bytes(), &results); err != nil {
 		var exit *exec.ExitError
@@ -591,7 +651,8 @@ func runDesignCheck(ctx context.Context, code, kind string) ([]rawFinding, strin
 	h := lookHints(script)
 	var out []rawFinding
 	for _, r := range results {
-		if !strings.HasPrefix(r.File, "src/snippet.") {
+		// Its usage rules (level "warn") are the lint rules the Go checks have reported
+		if !strings.HasPrefix(r.File, "src/snippet.") || r.Level == "warn" {
 			continue
 		}
 		rule, hint := "design/tokens-only", h[r.Rule]

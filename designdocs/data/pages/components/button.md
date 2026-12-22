@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/button/
 
-Status: Stable · since v1.23.0 · last changed v1.42.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.49.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Button, ButtonLink, ButtonRow, ActionBar } from './foundation/Design.js';
@@ -185,7 +185,7 @@ German search terms: Knopf, Schaltfläche, Taste, Aktion, speichern, senden, lö
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `variant` | `ButtonVariant` | `'secondary'` | `primary` is the one main action of a region (at most one); `secondary` (default) the others; `quiet` without a frame; `danger` for a destructive confirmation; `ink`/`tinted` as the brand asks. |
-| `size` | `'compact' \| 'small'` |  | `compact`: the field height, for a button beside a field or in a head; `small`: a row's end. |
+| `size` | `'compact' \| 'small' \| 'sm'` |  | `compact`: the field height, for a button beside a field or in a head; `small`: a row's end. |
 | `block` | `boolean` |  | As wide as its box: only a sheet's or a phone's single main action, never on a desktop page. |
 | `icon` | `IconLike` |  | An icon name (icons.json) or element before the words. |
 | `busy` | `boolean` |  | While the action runs: a spinner instead of the icon, no second press, still focusable. |
@@ -195,11 +195,13 @@ Also takes the native <button> attributes.
 
 ### ButtonLink
 
+A link that looks like a `Button`: for an action that opens a page or an address. A press that changes something is a `Button`.
+
 German search terms: Knopf, Link, Verweis, öffnen, Schaltfläche.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `size` | `'compact' \| 'small'` |  | `compact`: the field height, for a button beside a field or in a head; `small`: a row's end. |
+| `size` | `'compact' \| 'small' \| 'sm'` |  | `compact`: the field height, for a button beside a field or in a head; `small`: a row's end. |
 | `variant` | `ButtonVariant` | `'secondary'` | `primary` is the one main action of a region (at most one); `secondary` (default) the others; `quiet` without a frame; `danger` for a destructive confirmation; `ink`/`tinted` as the brand asks. |
 | `block` | `boolean` |  | As wide as its box: only a sheet's or a phone's single main action, never on a desktop page. |
 | `icon` | `IconLike` |  | An icon name (icons.json) or element before the words. |
@@ -207,6 +209,8 @@ German search terms: Knopf, Link, Verweis, öffnen, Schaltfläche.
 Also takes the native <a> attributes.
 
 ### ButtonRow
+
+The buttons under a form or a text, the main one last: side by side from the tablet on, one under the other on a phone.
 
 German search terms: Knöpfe, Aktionen, Knopfreihe, nebeneinander.
 
@@ -231,9 +235,9 @@ German search terms: Aktionsleiste, Fußleiste, Knöpfe, speichern, unten.
 
 ## Changes
 
+- v1.49.0: `ActionBar`: from 744 px on its buttons end on the edge of the content, not of the window.
 - v1.42.0: `Button` and `ButtonLink` with an icon and words get `ds-btn--lead`: the icon sits 4 px closer to the edge than the words' side (16 | 20).
 - v1.36.0: `ButtonRow`: buttons keep equal widths while their labels fit; a longer label is no longer clipped, the row wraps instead.
-- v1.32.0: `Button busy` is `aria-disabled` and ignores clicks (a form's submit too) until busy ends; it is not dimmed.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

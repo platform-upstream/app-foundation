@@ -92,7 +92,8 @@ func TestDesignComponentsUseTokensOnly(t *testing.T) {
 		"detail-2":    px("measure") + gutter + px("aside-detail-max"),
 		"detail-3":    px("measure") + 2*gutter + 2*px("aside-w"),
 		"hero":        px("col-title-min") + 24 + px("aside-w"), // gap: --ds-space-24 beside the sidebar
-		"stats":       4*px("stat-basis") + 3*24,                // StatBand: column gap 2 × --ds-space-12
+		"pair":        2*px("aside-extra-min") + gutter,
+		"stats":       4*px("stat-basis") + 3*24, // StatBand: column gap 2 × --ds-space-12
 	}
 	for _, m := range regexp.MustCompile(`--ds-cq-([\w-]+):\s*(\d+)px;`).FindAllStringSubmatch(tokens, -1) {
 		cq[m[2]] = true
@@ -175,8 +176,8 @@ func TestDesignVariablesDefined(t *testing.T) {
 	for _, m := range regexp.MustCompile(`(--(?:ds|brand)-[\w-]+)\s*:`).FindAllStringSubmatch(tokens, -1) {
 		defined[m[1]] = true
 	}
-	runtime := regexp.MustCompile(`^--ds-(seg-[inwx]|check-color|tick|progress|range|fill-to|swipe-[xwm]s?|ichip-bg|ichip-fg|initials-bg|initials-fg|monthhead-top|progress-color|tiles-columns|stacks|stack-col|stack-top|stack-span|skel-[hw]|stat-scale|inspector-block|lookpick-n|table-min|edge-fade-[\w-]+)$`)
-	files := []string{"components.css", "Design.tsx", "DesignShell.tsx", "DesignKit.tsx", "DesignAppInfo.tsx"}
+	runtime := regexp.MustCompile(`^--ds-(seg-[inwx]|check-color|tick|progress|range|fill-to|swipe-[xwm]s?|ichip-bg|ichip-fg|initials-bg|initials-fg|monthhead-top|progress-color|tiles-columns|stacks|stack-col|stack-top|stack-span|skel-[hw]|stat-scale|inspector-block|lookpick-n|table-min|chart-[xy]|chart-color|tile|tile-ink|chart-ground|bar|share|edge-fade-[\w-]+)$`)
+	files := []string{"components.css", "Design.tsx", "DesignShell.tsx", "DesignKit.tsx", "DesignAppInfo.tsx", "DesignChart.tsx", "DesignCommand.tsx", "DesignFile.tsx"}
 	used := regexp.MustCompile(`var\((--(?:ds|brand)-[\w-]+)`)
 	for _, file := range files {
 		source := readSource(t, "sources/design/"+file)
@@ -211,7 +212,7 @@ func TestDesignVariablesDefined(t *testing.T) {
 // The React files render the classes and read tokens; they never carry a look value of their own.
 func TestDesignReactHasNoLookValues(t *testing.T) {
 	look := regexp.MustCompile(`['"\x60]#[0-9a-fA-F]{3,8}['"\x60]|\d+px\b|\brgba?\(\s*\d|backdropFilter`)
-	for _, file := range []string{"Design.tsx", "DesignForm.tsx", "DesignCalendar.tsx", "DesignShell.tsx", "DesignKit.tsx", "DesignAppInfo.tsx"} {
+	for _, file := range []string{"Design.tsx", "DesignForm.tsx", "DesignCalendar.tsx", "DesignShell.tsx", "DesignKit.tsx", "DesignAppInfo.tsx", "DesignChart.tsx", "DesignCommand.tsx", "DesignFile.tsx"} {
 		source := readSource(t, "sources/design/"+file)
 		for i, line := range strings.Split(source, "\n") {
 			code := line
@@ -258,9 +259,9 @@ func TestDesignInstall(t *testing.T) {
 	}
 	for _, path := range []string{
 		"src/foundation/design-tokens.css", "src/foundation/design.css", "src/foundation/Design.tsx", "src/foundation/DesignShell.tsx",
-		"src/foundation/DesignKit.tsx", "src/foundation/DesignAppInfo.tsx", "src/foundation/app-info.ts", "src/foundation/design-core.ts", "src/foundation/design-icons.ts", "scripts/design-check.mjs", "scripts/design-codemod.mjs",
+		"src/foundation/DesignKit.tsx", "src/foundation/DesignChart.tsx", "src/foundation/chart-core.ts", "src/foundation/DesignAppInfo.tsx", "src/foundation/app-info.ts", "src/foundation/design-core.ts", "src/foundation/design-icons.ts", "scripts/design-check.mjs", "scripts/design-codemod.mjs",
 		"e2e/foundation/design-audit.ts", "src/foundation/AppShell.tsx", "src/foundation/useSheet.ts", "src/foundation/toast.ts",
-		"src/foundation/motion.ts", "src/foundation/scroll-edges.ts", "e2e/foundation/phone-audit.ts",
+		"src/foundation/motion.ts", "src/foundation/scroll-edges.ts", "src/foundation/DesignCommand.tsx", "src/foundation/DesignFile.tsx", "src/foundation/palette.ts", "src/foundation/shortcuts.ts", "e2e/foundation/phone-audit.ts",
 	} {
 		if _, err := os.Stat(filepath.Join(target, filepath.FromSlash(path))); err != nil {
 			t.Errorf("design install lacks %s: %v", path, err)

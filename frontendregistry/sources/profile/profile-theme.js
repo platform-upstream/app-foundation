@@ -131,7 +131,12 @@
 
   function paint() {
     var mode = effective();
-    if (root.style.colorScheme !== mode) root.style.colorScheme = mode;
+    // `light only`: Safari's Adaptive Dark Mode may recolour a page that is merely `light`. Browsers
+    // write the pair back in either order, so it is compared by its words.
+    var now = root.style.colorScheme;
+    if (mode === 'light') {
+      if (!/\blight\b/.test(now) || !/\bonly\b/.test(now) || /\bdark\b/.test(now)) root.style.colorScheme = 'light only';
+    } else if (now !== mode) root.style.colorScheme = mode;
     var metas = document.querySelectorAll('meta[name="theme-color"]');
     for (var i = 0; i < metas.length; i++) {
       var colour = metas[i].getAttribute('data-' + mode);

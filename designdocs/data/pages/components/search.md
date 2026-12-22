@@ -142,6 +142,8 @@ Component tokens:
 
 ### Search
 
+The search field over a list, with a clear button; `sticky` keeps it under the top bar.
+
 German search terms: Suche, suchen, Suchfeld, finden, filtern.
 
 | Prop | Type | Default | Description |

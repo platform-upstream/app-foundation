@@ -6541,6 +6541,20 @@
       "dark": "520px"
     },
     {
+      "name": "--ds-size-560",
+      "path": [
+        "ds",
+        "size",
+        "560"
+      ],
+      "level": 1,
+      "type": "dimension",
+      "description": "",
+      "raw": "560px",
+      "light": "560px",
+      "dark": "560px"
+    },
+    {
       "name": "--ds-size-640",
       "path": [
         "ds",
@@ -10936,11 +10950,11 @@
         "spring-spatial"
       ],
       "level": 1,
-      "type": null,
+      "type": "cubicBezier",
       "description": "",
-      "raw": "linear(0, 0.025, 0.087, 0.171, 0.264, 0.358, 0.45, 0.535, 0.612, 0.68, 0.739, 0.79, 0.833, 0.868, 0.897, 0.921, 0.94, 0.955, 0.967, 0.976, 0.984, 0.989, 0.993, 0.996, 1)",
-      "light": "linear(0, 0.025, 0.087, 0.171, 0.264, 0.358, 0.45, 0.535, 0.612, 0.68, 0.739, 0.79, 0.833, 0.868, 0.897, 0.921, 0.94, 0.955, 0.967, 0.976, 0.984, 0.989, 0.993, 0.996, 1)",
-      "dark": "linear(0, 0.025, 0.087, 0.171, 0.264, 0.358, 0.45, 0.535, 0.612, 0.68, 0.739, 0.79, 0.833, 0.868, 0.897, 0.921, 0.94, 0.955, 0.967, 0.976, 0.984, 0.989, 0.993, 0.996, 1)"
+      "raw": "cubic-bezier(0.24, 0.14, 0.21, 1)",
+      "light": "cubic-bezier(0.24, 0.14, 0.21, 1)",
+      "dark": "cubic-bezier(0.24, 0.14, 0.21, 1)"
     },
     {
       "name": "--ds-curve-spring-effects",
@@ -10950,11 +10964,11 @@
         "spring-effects"
       ],
       "level": 1,
-      "type": null,
+      "type": "cubicBezier",
       "description": "",
-      "raw": "linear(0, 0.049, 0.157, 0.284, 0.41, 0.525, 0.623, 0.705, 0.771, 0.824, 0.866, 0.898, 0.923, 0.942, 0.957, 0.968, 0.976, 0.982, 0.987, 0.99, 0.993, 0.995, 0.996, 0.997, 1)",
-      "light": "linear(0, 0.049, 0.157, 0.284, 0.41, 0.525, 0.623, 0.705, 0.771, 0.824, 0.866, 0.898, 0.923, 0.942, 0.957, 0.968, 0.976, 0.982, 0.987, 0.99, 0.993, 0.995, 0.996, 0.997, 1)",
-      "dark": "linear(0, 0.049, 0.157, 0.284, 0.41, 0.525, 0.623, 0.705, 0.771, 0.824, 0.866, 0.898, 0.923, 0.942, 0.957, 0.968, 0.976, 0.982, 0.987, 0.99, 0.993, 0.995, 0.996, 0.997, 1)"
+      "raw": "cubic-bezier(0.28, 0.39, 0.06, 1)",
+      "light": "cubic-bezier(0.28, 0.39, 0.06, 1)",
+      "dark": "cubic-bezier(0.28, 0.39, 0.06, 1)"
     },
     {
       "name": "--ds-curve-spring-lens",
@@ -10964,11 +10978,11 @@
         "spring-lens"
       ],
       "level": 1,
-      "type": null,
+      "type": "cubicBezier",
       "description": "",
-      "raw": "linear(0, 0.21 6%, 0.58 14%, 0.88 23%, 1.04 33%, 1.07 40%, 1.04 50%, 1.005 62%, 0.996 75%, 1)",
-      "light": "linear(0, 0.21 6%, 0.58 14%, 0.88 23%, 1.04 33%, 1.07 40%, 1.04 50%, 1.005 62%, 0.996 75%, 1)",
-      "dark": "linear(0, 0.21 6%, 0.58 14%, 0.88 23%, 1.04 33%, 1.07 40%, 1.04 50%, 1.005 62%, 0.996 75%, 1)"
+      "raw": "cubic-bezier(0.42, 1.62, 0.09, 0.86)",
+      "light": "cubic-bezier(0.42, 1.62, 0.09, 0.86)",
+      "dark": "cubic-bezier(0.42, 1.62, 0.09, 0.86)"
     },
     {
       "name": "--ds-ratio-press",
@@ -12750,6 +12764,26 @@
       "raw": "ui-monospace, 'SF Mono', Menlo, monospace",
       "light": "ui-monospace, 'SF Mono', Menlo, monospace",
       "dark": "ui-monospace, 'SF Mono', Menlo, monospace"
+    },
+    {
+      "name": "--ds-text-word-space",
+      "path": [
+        "ds",
+        "text",
+        "word-space"
+      ],
+      "level": 2,
+      "type": null,
+      "description": "room between words on top of the face's own: a face with a narrow space sets it (Manrope 0.06em)",
+      "raw": "0em",
+      "light": "0em",
+      "dark": "0em",
+      "brands": {
+        "omni": {
+          "light": "0.06em",
+          "dark": "0.06em"
+        }
+      }
     },
     {
       "name": "--ds-text-tracking",
@@ -20293,11 +20327,11 @@
         "spatial"
       ],
       "level": 2,
-      "type": null,
+      "type": "cubicBezier",
       "description": "",
       "raw": "var(--ds-curve-spring-spatial)",
-      "light": "linear(0, 0.025, 0.087, 0.171, 0.264, 0.358, 0.45, 0.535, 0.612, 0.68, 0.739, 0.79, 0.833, 0.868, 0.897, 0.921, 0.94, 0.955, 0.967, 0.976, 0.984, 0.989, 0.993, 0.996, 1)",
-      "dark": "linear(0, 0.025, 0.087, 0.171, 0.264, 0.358, 0.45, 0.535, 0.612, 0.68, 0.739, 0.79, 0.833, 0.868, 0.897, 0.921, 0.94, 0.955, 0.967, 0.976, 0.984, 0.989, 0.993, 0.996, 1)"
+      "light": "cubic-bezier(0.24, 0.14, 0.21, 1)",
+      "dark": "cubic-bezier(0.24, 0.14, 0.21, 1)"
     },
     {
       "name": "--ds-ease-effects",
@@ -20307,11 +20341,11 @@
         "effects"
       ],
       "level": 2,
-      "type": null,
+      "type": "cubicBezier",
       "description": "",
       "raw": "var(--ds-curve-spring-effects)",
-      "light": "linear(0, 0.049, 0.157, 0.284, 0.41, 0.525, 0.623, 0.705, 0.771, 0.824, 0.866, 0.898, 0.923, 0.942, 0.957, 0.968, 0.976, 0.982, 0.987, 0.99, 0.993, 0.995, 0.996, 0.997, 1)",
-      "dark": "linear(0, 0.049, 0.157, 0.284, 0.41, 0.525, 0.623, 0.705, 0.771, 0.824, 0.866, 0.898, 0.923, 0.942, 0.957, 0.968, 0.976, 0.982, 0.987, 0.99, 0.993, 0.995, 0.996, 0.997, 1)"
+      "light": "cubic-bezier(0.28, 0.39, 0.06, 1)",
+      "dark": "cubic-bezier(0.28, 0.39, 0.06, 1)"
     },
     {
       "name": "--ds-ease-lens",
@@ -20321,11 +20355,11 @@
         "lens"
       ],
       "level": 2,
-      "type": null,
+      "type": "cubicBezier",
       "description": "",
       "raw": "var(--ds-curve-spring-lens)",
-      "light": "linear(0, 0.21 6%, 0.58 14%, 0.88 23%, 1.04 33%, 1.07 40%, 1.04 50%, 1.005 62%, 0.996 75%, 1)",
-      "dark": "linear(0, 0.21 6%, 0.58 14%, 0.88 23%, 1.04 33%, 1.07 40%, 1.04 50%, 1.005 62%, 0.996 75%, 1)"
+      "light": "cubic-bezier(0.42, 1.62, 0.09, 0.86)",
+      "dark": "cubic-bezier(0.42, 1.62, 0.09, 0.86)"
     },
     {
       "name": "--ds-duration-instant",
@@ -22037,6 +22071,20 @@
       "dark": "2400px"
     },
     {
+      "name": "--ds-cq-pair",
+      "path": [
+        "ds",
+        "cq",
+        "pair"
+      ],
+      "level": 2,
+      "type": "dimension",
+      "description": "two boxes of 320 and more side by side (a tablet's side column)",
+      "raw": "660px",
+      "light": "660px",
+      "dark": "660px"
+    },
+    {
       "name": "--ds-cq-aside",
       "path": [
         "ds",
@@ -22526,6 +22574,20 @@
       "dark": "40px"
     },
     {
+      "name": "--ds-tint-ground",
+      "path": [
+        "ds",
+        "tint",
+        "ground"
+      ],
+      "level": 3,
+      "type": "number",
+      "description": "a soft tile (Initials, IconChip soft): the colour over the box",
+      "raw": "var(--ds-alpha-16)",
+      "light": "16%",
+      "dark": "16%"
+    },
+    {
       "name": "--ds-fill-text-shade",
       "path": [
         "ds",
@@ -22964,6 +23026,20 @@
       "dark": "180px"
     },
     {
+      "name": "--ds-row-middle-end",
+      "path": [
+        "ds",
+        "row",
+        "middle-end"
+      ],
+      "level": 3,
+      "type": "dimension",
+      "description": "Row middle: the least width of the value beside it, so the column starts at one place in every row",
+      "raw": "var(--ds-size-96)",
+      "light": "96px",
+      "dark": "96px"
+    },
+    {
       "name": "--ds-row-middle-lines",
       "path": [
         "ds",
@@ -22999,11 +23075,39 @@
         "value-min"
       ],
       "level": 3,
+      "type": "dimension",
+      "description": "right aligned figures need no reserve; it cost the title its width",
+      "raw": "var(--ds-size-0)",
+      "light": "0px",
+      "dark": "0px"
+    },
+    {
+      "name": "--ds-row-figure-align",
+      "path": [
+        "ds",
+        "row",
+        "figure-align"
+      ],
+      "level": 3,
       "type": null,
-      "description": "",
-      "raw": "7ch",
-      "light": "7ch",
-      "dark": "7ch"
+      "description": "a figure beside title and subtitle sits on the title line, with or without a meta line (center: the middle of the row)",
+      "raw": "start",
+      "light": "start",
+      "dark": "start"
+    },
+    {
+      "name": "--ds-row-part-min",
+      "path": [
+        "ds",
+        "row",
+        "part-min"
+      ],
+      "level": 3,
+      "type": "dimension",
+      "description": "a subtitle's last part steps aside below this instead of ending as \"·…\"",
+      "raw": "var(--ds-size-48)",
+      "light": "48px",
+      "dark": "48px"
     },
     {
       "name": "--ds-row-title-lines",
@@ -25185,6 +25289,104 @@
       "dark": "480px"
     },
     {
+      "name": "--ds-command-width",
+      "path": [
+        "ds",
+        "command",
+        "width"
+      ],
+      "level": 3,
+      "type": "dimension",
+      "description": "",
+      "raw": "var(--ds-size-640)",
+      "light": "640px",
+      "dark": "640px"
+    },
+    {
+      "name": "--ds-command-height",
+      "path": [
+        "ds",
+        "command",
+        "height"
+      ],
+      "level": 3,
+      "type": "dimension",
+      "description": "",
+      "raw": "var(--ds-size-560)",
+      "light": "560px",
+      "dark": "560px"
+    },
+    {
+      "name": "--ds-command-row",
+      "path": [
+        "ds",
+        "command",
+        "row"
+      ],
+      "level": 3,
+      "type": "dimension",
+      "description": "",
+      "raw": "var(--ds-size-44)",
+      "light": "44px",
+      "dark": "44px"
+    },
+    {
+      "name": "--ds-command-head",
+      "path": [
+        "ds",
+        "command",
+        "head"
+      ],
+      "level": 3,
+      "type": "dimension",
+      "description": "",
+      "raw": "var(--ds-size-56)",
+      "light": "56px",
+      "dark": "56px"
+    },
+    {
+      "name": "--ds-command-foot",
+      "path": [
+        "ds",
+        "command",
+        "foot"
+      ],
+      "level": 3,
+      "type": "dimension",
+      "description": "",
+      "raw": "var(--ds-size-40)",
+      "light": "40px",
+      "dark": "40px"
+    },
+    {
+      "name": "--ds-kbd-size",
+      "path": [
+        "ds",
+        "kbd",
+        "size"
+      ],
+      "level": 3,
+      "type": "dimension",
+      "description": "",
+      "raw": "var(--ds-size-22)",
+      "light": "22px",
+      "dark": "22px"
+    },
+    {
+      "name": "--ds-drophint-width",
+      "path": [
+        "ds",
+        "drophint",
+        "width"
+      ],
+      "level": 3,
+      "type": "dimension",
+      "description": "",
+      "raw": "var(--ds-size-420)",
+      "light": "420px",
+      "dark": "420px"
+    },
+    {
       "name": "--ds-content-max",
       "path": [
         "ds",
@@ -25276,6 +25478,20 @@
       "raw": "var(--ds-size-viewport)",
       "light": "100vw",
       "dark": "100vw"
+    },
+    {
+      "name": "--ds-aside-extra-min",
+      "path": [
+        "ds",
+        "aside",
+        "extra-min"
+      ],
+      "level": 3,
+      "type": "dimension",
+      "description": "a detail's third column: at least a phone's width",
+      "raw": "var(--ds-size-320)",
+      "light": "320px",
+      "dark": "320px"
     },
     {
       "name": "--ds-aside-detail-max",
@@ -26357,6 +26573,34 @@
       "dark": "3px"
     },
     {
+      "name": "--ds-hero-title-size",
+      "path": [
+        "ds",
+        "hero",
+        "title-size"
+      ],
+      "level": 3,
+      "type": "dimension",
+      "description": "a detail's title: as before v1.49, it wraps rarely and leaves the screen to the content",
+      "raw": "var(--ds-type-22)",
+      "light": "calc(22px * 1)",
+      "dark": "calc(22px * 1)"
+    },
+    {
+      "name": "--ds-hero-title-leading",
+      "path": [
+        "ds",
+        "hero",
+        "title-leading"
+      ],
+      "level": 3,
+      "type": "dimension",
+      "description": "",
+      "raw": "var(--ds-leading-22)",
+      "light": "calc(28px * 1)",
+      "dark": "calc(28px * 1)"
+    },
+    {
       "name": "--ds-spark-height",
       "path": [
         "ds",
@@ -26411,6 +26655,360 @@
       "raw": "calc(var(--ds-spark-dot) / 2 + var(--ds-border-2))",
       "light": "calc(6px / 2 + 2px)",
       "dark": "calc(6px / 2 + 2px)"
+    },
+    {
+      "name": "--ds-chart-height",
+      "path": [
+        "ds",
+        "chart",
+        "height"
+      ],
+      "level": 3,
+      "type": "dimension",
+      "description": "the plot of a LineChart; 240 from 900",
+      "raw": "var(--ds-size-180)",
+      "light": "180px",
+      "dark": "180px"
+    },
+    {
+      "name": "--ds-chart-height-desk",
+      "path": [
+        "ds",
+        "chart",
+        "height-desk"
+      ],
+      "level": 3,
+      "type": "dimension",
+      "description": "",
+      "raw": "var(--ds-size-240)",
+      "light": "240px",
+      "dark": "240px"
+    },
+    {
+      "name": "--ds-chart-stroke",
+      "path": [
+        "ds",
+        "chart",
+        "stroke"
+      ],
+      "level": 3,
+      "type": "number",
+      "description": "",
+      "raw": "var(--ds-stroke-medium)",
+      "light": "2",
+      "dark": "2"
+    },
+    {
+      "name": "--ds-chart-compare",
+      "path": [
+        "ds",
+        "chart",
+        "compare"
+      ],
+      "level": 3,
+      "type": "color",
+      "description": "",
+      "raw": "var(--ds-color-data-muted)",
+      "light": "#667383",
+      "dark": "#667383",
+      "brands": {
+        "finance": {
+          "light": "#667383",
+          "dark": "#667383"
+        },
+        "paper": {
+          "light": "#667383",
+          "dark": "#667383"
+        },
+        "omni": {
+          "light": "#667383",
+          "dark": "#667383"
+        },
+        "acme": {
+          "light": "#667383",
+          "dark": "#667383"
+        }
+      },
+      "contrast": {
+        "light": {
+          "page": 4.36,
+          "surface": 4.83
+        },
+        "dark": {
+          "page": 4.05,
+          "surface": 3.48
+        },
+        "finance:light": {
+          "page": 4.36,
+          "surface": 4.83
+        },
+        "finance:dark": {
+          "page": 4.05,
+          "surface": 3.48
+        },
+        "paper:light": {
+          "page": 4.28,
+          "surface": 4.83
+        },
+        "paper:dark": {
+          "page": 4.05,
+          "surface": 3.48
+        },
+        "omni:light": {
+          "page": 4.21,
+          "surface": 4.83
+        },
+        "omni:dark": {
+          "page": 3.26,
+          "surface": 2.7
+        },
+        "acme:light": {
+          "page": 4.36,
+          "surface": 4.83
+        },
+        "acme:dark": {
+          "page": 4.05,
+          "surface": 3.48
+        }
+      }
+    },
+    {
+      "name": "--ds-chart-dash",
+      "path": [
+        "ds",
+        "chart",
+        "dash"
+      ],
+      "level": 3,
+      "type": "dimension",
+      "description": "",
+      "raw": "var(--ds-size-5)",
+      "light": "5px",
+      "dark": "5px"
+    },
+    {
+      "name": "--ds-chart-dot",
+      "path": [
+        "ds",
+        "chart",
+        "dot"
+      ],
+      "level": 3,
+      "type": "dimension",
+      "description": "",
+      "raw": "var(--ds-size-8)",
+      "light": "8px",
+      "dark": "8px"
+    },
+    {
+      "name": "--ds-chart-dot-read",
+      "path": [
+        "ds",
+        "chart",
+        "dot-read"
+      ],
+      "level": 3,
+      "type": "dimension",
+      "description": "the point under the finger",
+      "raw": "var(--ds-size-10)",
+      "light": "10px",
+      "dark": "10px"
+    },
+    {
+      "name": "--ds-chart-after",
+      "path": [
+        "ds",
+        "chart",
+        "after"
+      ],
+      "level": 3,
+      "type": "number",
+      "description": "the course after the finger",
+      "raw": "var(--ds-alpha-40)",
+      "light": "40%",
+      "dark": "40%"
+    },
+    {
+      "name": "--ds-chart-table",
+      "path": [
+        "ds",
+        "chart",
+        "table"
+      ],
+      "level": 3,
+      "type": "dimension",
+      "description": "the open table scrolls from here",
+      "raw": "var(--ds-size-320)",
+      "light": "320px",
+      "dark": "320px"
+    },
+    {
+      "name": "--ds-bars-height",
+      "path": [
+        "ds",
+        "bars",
+        "height"
+      ],
+      "level": 3,
+      "type": "dimension",
+      "description": "",
+      "raw": "var(--ds-size-96)",
+      "light": "96px",
+      "dark": "96px"
+    },
+    {
+      "name": "--ds-bars-width",
+      "path": [
+        "ds",
+        "bars",
+        "width"
+      ],
+      "level": 3,
+      "type": "dimension",
+      "description": "a bar never wider",
+      "raw": "var(--ds-size-24)",
+      "light": "24px",
+      "dark": "24px"
+    },
+    {
+      "name": "--ds-bars-quiet",
+      "path": [
+        "ds",
+        "bars",
+        "quiet"
+      ],
+      "level": 3,
+      "type": "number",
+      "description": "the bars beside the read one",
+      "raw": "var(--ds-alpha-50)",
+      "light": "50%",
+      "dark": "50%"
+    },
+    {
+      "name": "--ds-share-height",
+      "path": [
+        "ds",
+        "share",
+        "height"
+      ],
+      "level": 3,
+      "type": "dimension",
+      "description": "",
+      "raw": "var(--ds-size-12)",
+      "light": "12px",
+      "dark": "12px"
+    },
+    {
+      "name": "--ds-legend-mark",
+      "path": [
+        "ds",
+        "legend",
+        "mark"
+      ],
+      "level": 3,
+      "type": "dimension",
+      "description": "",
+      "raw": "var(--ds-size-8)",
+      "light": "8px",
+      "dark": "8px"
+    },
+    {
+      "name": "--ds-legend-line",
+      "path": [
+        "ds",
+        "legend",
+        "line"
+      ],
+      "level": 3,
+      "type": "dimension",
+      "description": "",
+      "raw": "var(--ds-size-14)",
+      "light": "14px",
+      "dark": "14px"
+    },
+    {
+      "name": "--ds-ring-sm",
+      "path": [
+        "ds",
+        "ring",
+        "sm"
+      ],
+      "level": 3,
+      "type": "dimension",
+      "description": "",
+      "raw": "var(--ds-size-48)",
+      "light": "48px",
+      "dark": "48px"
+    },
+    {
+      "name": "--ds-ring-md",
+      "path": [
+        "ds",
+        "ring",
+        "md"
+      ],
+      "level": 3,
+      "type": "dimension",
+      "description": "",
+      "raw": "var(--ds-size-88)",
+      "light": "88px",
+      "dark": "88px"
+    },
+    {
+      "name": "--ds-ring-lg",
+      "path": [
+        "ds",
+        "ring",
+        "lg"
+      ],
+      "level": 3,
+      "type": "dimension",
+      "description": "",
+      "raw": "var(--ds-size-104)",
+      "light": "104px",
+      "dark": "104px"
+    },
+    {
+      "name": "--ds-ring-stroke-sm",
+      "path": [
+        "ds",
+        "ring",
+        "stroke-sm"
+      ],
+      "level": 3,
+      "type": "dimension",
+      "description": "",
+      "raw": "var(--ds-size-5)",
+      "light": "5px",
+      "dark": "5px"
+    },
+    {
+      "name": "--ds-ring-stroke-md",
+      "path": [
+        "ds",
+        "ring",
+        "stroke-md"
+      ],
+      "level": 3,
+      "type": "dimension",
+      "description": "",
+      "raw": "var(--ds-size-8)",
+      "light": "8px",
+      "dark": "8px"
+    },
+    {
+      "name": "--ds-ring-stroke-lg",
+      "path": [
+        "ds",
+        "ring",
+        "stroke-lg"
+      ],
+      "level": 3,
+      "type": "dimension",
+      "description": "",
+      "raw": "var(--ds-size-9)",
+      "light": "9px",
+      "dark": "9px"
     },
     {
       "name": "--ds-swatch-min",

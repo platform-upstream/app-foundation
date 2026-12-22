@@ -1,7 +1,7 @@
 // The landing page: a hero with a phone that runs through real screens (the template captures,
 // in the site's brand and theme) and live components floating around it, the brands, the
 // numbers, the components running past as live previews, the sections as tiles, the agent side
-// as an editor, the icons as a wall. Motion: CSS only (scroll-driven where the browser has it),
+// as an editor, the icons as a wall. Everything is there before it is scrolled to. Motion: CSS only,
 // none with reduced motion, and one button stops it; every moving part is transformed, nothing
 // shifts the layout. The home page has no sidebar: the menu button opens the pages.
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
@@ -68,33 +68,6 @@ function Floats() {
   );
 }
 
-/** A number that counts up once it scrolls into view (only if it starts out of view). */
-function Count({ to }: { to: number }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const [n, setN] = useState(to);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches || typeof IntersectionObserver === 'undefined') return;
-    if (el.getBoundingClientRect().top < innerHeight) return;
-    setN(0);
-    let raf = 0;
-    const io = new IntersectionObserver(([e]) => {
-      if (!e?.isIntersecting) return;
-      io.disconnect();
-      const t0 = performance.now();
-      const step = (t: number) => {
-        const p = Math.min(1, (t - t0) / 900);
-        setN(Math.round(to * (1 - (1 - p) ** 3)));
-        if (p < 1) raf = requestAnimationFrame(step);
-      };
-      raf = requestAnimationFrame(step);
-    }, { threshold: 0.9 });
-    io.observe(el);
-    return () => { io.disconnect(); cancelAnimationFrame(raf); };
-  }, [to]);
-  return <span ref={ref} className="docs-count" style={{ '--w': `${String(to).length}ch` } as CSSProperties}>{n}</span>;
-}
-
 /** The templates tile's screens, in the site's brand. */
 function TemplateScreens() {
   const brand = useBrandAfterMount();
@@ -106,7 +79,7 @@ function Tile({ id, art, size }: { id: string; art: ReactNode; size?: 'wide' | '
   const s = nav.sections.find((x) => x.id === id);
   if (!s) return null;
   return (
-    <li className="docs-tile docs-reveal" data-size={size} data-section={id}>
+    <li className="docs-tile" data-size={size} data-section={id}>
       <Link to={sectionHref(id)} className="docs-tile__link">
         <span className="docs-tile__art" aria-hidden="true">{art}</span>
         <span className="docs-tile__body">
@@ -224,19 +197,18 @@ export function Home() {
         </div>
       </section>
 
-      <section className="docs-numbers docs-reveal" aria-label="The system in numbers">
+      <section className="docs-numbers" aria-label="The system in numbers">
         <ul>
-          <li><Link to="components/"><span className="docs-numbers__n"><Count to={count('components')} /></span><span className="docs-numbers__l">components</span></Link></li>
-          <li><Link to="foundations/tokens/"><span className="docs-numbers__n"><Count to={meta.tokens} /></span><span className="docs-numbers__l">tokens</span></Link></li>
-          <li><Link to="foundations/icons/"><span className="docs-numbers__n"><Count to={meta.icons} /></span><span className="docs-numbers__l">icons</span></Link></li>
-          <li><Link to="getting-started/agents/"><span className="docs-numbers__n"><Count to={meta.rules} /></span><span className="docs-numbers__l">usage rules</span></Link></li>
+          <li><Link to="components/"><span className="docs-numbers__n">{count('components')}</span><span className="docs-numbers__l">components</span></Link></li>
+          <li><Link to="foundations/tokens/"><span className="docs-numbers__n">{meta.tokens}</span><span className="docs-numbers__l">tokens</span></Link></li>
+          <li><Link to="foundations/icons/"><span className="docs-numbers__n">{meta.icons}</span><span className="docs-numbers__l">icons</span></Link></li>
+          <li><Link to="getting-started/agents/"><span className="docs-numbers__n">{meta.rules}</span><span className="docs-numbers__l">usage rules</span></Link></li>
         </ul>
       </section>
 
       {thumbs.length > 0 && (
         <section className="docs-marquee-sec" aria-labelledby="live-title">
-          <div className="docs-home__head docs-reveal">
-            <p className="docs-home__eyebrow">Live components</p>
+          <div className="docs-home__head">
             <h2 id="live-title" className="docs-home__h2">Rendered live, in your brand.</h2>
             <p className="docs-home__sub">Real React on the tokens. Pick another brand above and every preview follows.</p>
           </div>
@@ -261,9 +233,8 @@ export function Home() {
       )}
 
       <section className="docs-explore" aria-labelledby="sections-title">
-        <div className="docs-home__head docs-reveal">
-          <p className="docs-home__eyebrow">Sections</p>
-            <h2 id="sections-title" className="docs-home__h2">From the first token to whole screens.</h2>
+        <div className="docs-home__head">
+          <h2 id="sections-title" className="docs-home__h2">From the first token to whole screens.</h2>
           <p className="docs-home__sub">{count('templates')} templates to copy, at phone and desktop width, built from the same parts.</p>
         </div>
         <ul className="docs-tiles">
@@ -278,9 +249,8 @@ export function Home() {
       </section>
 
       <section className="docs-agentsx" aria-labelledby="agents-title">
-        <div className="docs-agentsx__text docs-reveal">
-          <p className="docs-home__eyebrow">For agents</p>
-            <h2 id="agents-title" className="docs-home__h2">Your agent reads the same rules.</h2>
+        <div className="docs-agentsx__text">
+          <h2 id="agents-title" className="docs-home__h2">Your agent reads the same rules.</h2>
           <p className="docs-home__sub">Every page is Markdown. Components, tokens and icons are JSON. An MCP server finds the right part and checks the code against the rules.</p>
           <ul className="docs-agentsx__links">
             <li><a href={`${BASE}llms.txt`}><Icon name="file" />llms.txt</a></li>
@@ -289,7 +259,7 @@ export function Home() {
             <li><Link to="getting-started/agents/"><Icon name="cpu" />MCP server</Link></li>
           </ul>
         </div>
-        <figure className="docs-editor docs-reveal">
+        <figure className="docs-editor">
           <div className="docs-editor__bar" aria-hidden="true"><span /><span /><span /><span className="docs-editor__title">agent · design-mcp</span></div>
           <ol className="docs-editor__lines" aria-label="An agent using the MCP server">
             {AGENT_LINES.map((l, i) => (
@@ -304,8 +274,7 @@ export function Home() {
 
       {icons.length > 0 && (
         <section className="docs-iconwall" aria-labelledby="icons-title">
-          <div className="docs-home__head docs-reveal">
-            <p className="docs-home__eyebrow">Icons</p>
+          <div className="docs-home__head">
             <h2 id="icons-title" className="docs-home__h2">Find an icon in German or English.</h2>
             <p className="docs-home__sub">{meta.icons} glyphs on one grid. Tap one to copy its name.</p>
           </div>
@@ -327,7 +296,7 @@ export function Home() {
         </section>
       )}
 
-      <section className="docs-final docs-reveal" aria-labelledby="final-title">
+      <section className="docs-final" aria-labelledby="final-title">
         <h2 id="final-title">Start with one screen.</h2>
         <p className="docs-home__sub">Install the module, pick a template, keep your brand.</p>
         <Command text={INSTALL} label="Copy the install command" />

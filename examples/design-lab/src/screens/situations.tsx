@@ -149,6 +149,7 @@ export function FormScreen() {
           <Select bare label="Stockwerk" value={floor} onChange={(e) => setFloor(e.target.value)}><option value="alle">Alle Stockwerke</option><option value="eg">Erdgeschoss</option></Select>
           <Select bare label="Art" value={kind} onChange={(e) => setKind(e.target.value)}><option value="alle">Alle Arten</option><option value="foto">Fotos</option></Select>
         </div>
+        {/* design-allow: the bare control beside the bare selects, to compare their frames */}
         <textarea className="ds-input" aria-label="Nächster Schritt" placeholder="Nächster Schritt" rows={3} />
         <div className="ds-pane">
           <SectionHead title="Arbeitstage" />

@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/charts/
 
-Status: Stable · since v1.23.0 · last changed v1.25.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.49.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Spark, Ticks, Progress } from './foundation/Design.js';
@@ -38,7 +38,7 @@ export default function Example() {
 
 ## When not to use
 
-- A chart people read values from (axes, legend, tooltips): the app's own chart, coloured with `useChartPalette()`.
+- A chart people read values from: `LineChart` or `Bars`; anything more complex is the app's own chart, coloured with `useChartPalette()`.
 - A change as a number: `Trend`.
 - A wait of unknown length: a `busy` button or a `Skeleton`; `Progress` is for a share, not for loading.
 - Steps of a flow: a list or a `Segment`, not a progress bar.
@@ -147,10 +147,11 @@ German search terms: Verlauf, Kurve, Linie, Diagramm, Trend, Entwicklung.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `values` (required) | `number[]` |  | The course, oldest first; fewer than two values render nothing. |
+| `values` (required) | `Array<number \| null>` |  | The course, oldest first; fewer than two values render nothing. null is a gap in the line. |
 | `area` | `boolean` | `false` | Fills the area under the line. |
 | `zero` | `boolean` | `false` | Takes 0 into the scale and draws a dashed zero line when the values cross it. |
 | `dot` | `boolean` | `true` | A dot on the last value (default true). |
+| `color` | `SeriesColor` |  | The line's colour: a data slot (1 to 8) or a tone; default the brand's series colour. |
 | `label` | `string` |  | Makes the line an image with this name; without it decorative (the value says it). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
@@ -170,6 +171,8 @@ German search terms: Balken, Diagramm, Verlauf, Mini-Diagramm, Häufigkeit.
 
 ### Progress
 
+A bar that fills up to a share of a whole (a budget, an import), with its name and an optional line above.
+
 German search terms: Fortschritt, Fortschrittsbalken, Anteil, Prozent, Budget, verbraucht, Ladebalken.
 
 | Prop | Type | Default | Description |
@@ -184,6 +187,7 @@ German search terms: Fortschritt, Fortschrittsbalken, Anteil, Prozent, Budget, v
 
 ## Related
 
+- [Charts](https://platform-upstream.github.io/app-foundation/components/chart.md)
 - [Stat band and figure](https://platform-upstream.github.io/app-foundation/components/stat-band.md)
 - [Amount and trend](https://platform-upstream.github.io/app-foundation/components/amount.md)
 - [Colour](https://platform-upstream.github.io/app-foundation/foundations/colour.md)

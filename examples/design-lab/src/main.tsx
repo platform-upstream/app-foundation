@@ -33,6 +33,9 @@ if (!root) throw new Error('Missing #root element');
 
 // A link straight to the kit loads its chunk first (tests read the kit at once)
 if (new URLSearchParams(location.search).get('route') === 'kit') await loadKit();
+// Inter stands in for the system font on Linux (the test machines): there it is loaded before the
+// first paint, as a system font would be. Elsewhere nothing waits.
+if (/^Linux x86/.test(navigator.platform)) await document.fonts.load("16px 'Inter Variable'").catch(() => undefined);
 createRoot(root).render(
   <React.StrictMode>
     <App />

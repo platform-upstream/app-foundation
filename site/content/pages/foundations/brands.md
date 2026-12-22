@@ -99,8 +99,8 @@ host), keeps a platform stack behind it and uses `font-display: swap`:
 ```
 
 `--brand-font-display` sets titles and hero figures, `--brand-font-numeric` amounts (always
-tabular). A face drawn with its own spacing sets `--brand-tracking: 0`. Line heights stay the
-module's.
+tabular). A face drawn with its own spacing sets `--brand-tracking: 0`. One with a narrow space
+between words also sets `--ds-text-word-space` (Manrope `0.06em`). Line heights stay the module's.
 
 ## At run time: /brand.json
 

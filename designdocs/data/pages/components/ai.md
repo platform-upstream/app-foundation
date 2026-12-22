@@ -4,14 +4,14 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/ai/
 
-Status: Stable · since v1.23.0 · last changed v1.23.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.49.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { KiPlace, SuggestCard } from './foundation/Design.js';
 ```
 
 AI work is visible in two places. `KiPlace` is a card or a pill that shows a light edge while the
-AI works (`busy`) and the result or the way in when it is done. `SuggestCard` is a tinted tile with
+AI works (`busy`) and the result or the way in when it is done. `SuggestCard` is a neutral box with
 one suggestion (a category, a folder): from what, to what, why, and the actions to take or change it.
 
 **Example: KiPlace while the AI works and when it is done.** busy shows the light edge and busyText; done, the children stay as the way in. The button only toggles the demo state.
@@ -100,7 +100,7 @@ export default function Example() {
 - MUST `ai.person-decides` A suggestion changes nothing until the person takes it; `SuggestCard` always carries the action that takes it and one that changes it.
 - MUST `ai.unsure` A suggestion the AI is not sure of carries `unsure`.
 - SHOULD `ai.source` `source` says what the suggestion rests on ("2 Buchungen von Acme Reisen"), so the person can judge it.
-- SHOULD `ai.actions` In `actions` the main action is `variant="primary"`, the second `variant="text"` (a tinted button would vanish on the tile), both `size="small"`.
+- SHOULD `ai.actions` In `actions` the main action is `variant="primary"`, the second `variant="text"` (one filled button per card), both `size="small"`.
 - NEVER `ai.third-ground` No `SuggestCard` as a page ground or a column of its own: it is an accent inside a box or under a row.
 - NEVER `ai.sparkle-words` No "magisch", "smart" or "intelligent" in the words; say what the AI did.
 
@@ -123,6 +123,8 @@ export default function Example() {
 
 ### KiPlace
 
+The place where the AI works on a page, a card or a slim pill: a light edge and a text while it runs, then its result. With `href` or `onClick` the whole card is the way in.
+
 German search terms: KI, künstliche Intelligenz, Assistent, Vorschlag, automatisch.
 
 | Prop | Type | Default | Description |
@@ -138,6 +140,8 @@ German search terms: KI, künstliche Intelligenz, Assistent, Vorschlag, automati
 
 ### SuggestCard
 
+One suggestion of the AI, from the old to the new value with its source, to accept or reject.
+
 German search terms: Vorschlag, KI, Empfehlung, übernehmen, bestätigen.
 
 | Prop | Type | Default | Description |
@@ -149,6 +153,12 @@ German search terms: Vorschlag, KI, Empfehlung, übernehmen, bestätigen.
 | `from` | `ReactNode` |  | The current value, struck through before an arrow; absent for a new value. |
 | `source` | `ReactNode` |  | A muted line on where the suggestion comes from ("aus 3 ähnlichen Buchungen"). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
+
+## Changes
+
+- v1.49.0: `SuggestCard` is neutral: white on the page, the page tone in a box.
+
+All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 
 ## Related
 

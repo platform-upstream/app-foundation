@@ -200,6 +200,8 @@ export default function Example() {
 
 ### SectionHead
 
+The heading over a box of rows or a part of a page, with an optional count, total, info tip, action or fold.
+
 German search terms: Abschnitt, Überschrift, Titel, Kopf, Bereich, Anzahl.
 
 | Prop | Type | Default | Description |
@@ -220,6 +222,8 @@ German search terms: Abschnitt, Überschrift, Titel, Kopf, Bereich, Anzahl.
 
 ### MonthHead
 
+The month over its rows in a long dated list, with the number of entries and the month's sum; `DayHead` parts the days in it.
+
 German search terms: Monat, Monatsüberschrift, Datum, Zeitraum, gruppieren.
 
 | Prop | Type | Default | Description |
@@ -230,6 +234,8 @@ German search terms: Monat, Monatsüberschrift, Datum, Zeitraum, gruppieren.
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### DayHead
+
+The day over its rows in a long dated list, with the day's sum at the end.
 
 German search terms: Tag, Tagesüberschrift, Datum, heute, gestern.
 

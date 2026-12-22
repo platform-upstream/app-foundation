@@ -286,11 +286,13 @@ test('a long child never widens a .ds-stack; a wrapped row subtitle takes more l
       stackWidth: stack.firstElementChild!.getBoundingClientRect().width, contentWidth: content.getBoundingClientRect().width,
       subLines: sub.getBoundingClientRect().height / parseFloat(getComputedStyle(sub).lineHeight),
       segOpacity: getComputedStyle(seg).opacity,
+      maxLines: Number(getComputedStyle(sub).getPropertyValue('--ds-row-subtitle-lines')), // 3, below 360 px 5
     };
   });
   expect(r.stackWidth, 'the stack child keeps the content width').toBeLessThanOrEqual(r.contentWidth + 0.5);
-  expect(Math.round(r.subLines), 'subtitleWrap: up to three lines').toBeGreaterThanOrEqual(2);
-  expect(Math.round(r.subLines)).toBeLessThanOrEqual(3);
+  expect(Math.round(r.subLines), 'subtitleWrap: more than one line').toBeGreaterThanOrEqual(2);
+  expect(r.maxLines).toBeGreaterThanOrEqual(3);
+  expect(Math.round(r.subLines)).toBeLessThanOrEqual(r.maxLines);
   expect(parseFloat(r.segOpacity)).toBeLessThan(1);
 });
 

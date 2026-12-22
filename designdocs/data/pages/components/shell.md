@@ -4,10 +4,10 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/shell/
 
-Status: Stable · since v1.23.0 · last changed v1.44.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.49.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
-import { TopBar, PageTopBar, LargeTitle, PageHead, PageProvider, PageFooter, Logo, HeadButton, TabBar, MoreSheet, Sidebar, SidebarProfile } from './foundation/DesignShell.js';
+import { TopBar, PageTopBar, LargeTitle, PageHead, PageProvider, PageFooter, Logo, HeadButton, TabBar, MoreSheet, Sidebar, SidebarProfile, SkipLink } from './foundation/DesignShell.js';
 ```
 
 The shell is the part of the screen that stays while pages change. `DesignShell.tsx` draws it for
@@ -263,6 +263,7 @@ export default function Example() {
 - `HeadButton` is 44 on touch (36 visible) with `label` as its name; `pressed` sets `aria-pressed`.
 - `Logo` is hidden from assistive technology unless it gets a `label`.
 - Collapsible sidebar groups are buttons with `aria-expanded` and remember their state per id.
+- `SkipLink` before `AppShell` is the first stop of the Tab key and leads past the sidebar to the content (`id="main-content"`, `tabIndex={-1}` on the main); it shows only with the focus.
 - Tab and sidebar marks move only with `prefers-reduced-motion: no-preference`.
 
 ## Keyboard
@@ -283,6 +284,8 @@ export default function Example() {
 ## Props
 
 ### TopBar
+
+The bar at the top of a phone or tablet page: back link, title and actions. `PageTopBar` fills it from the `PageHead`.
 
 German search terms: Kopfleiste, Titelleiste, oben, Zurück, Navigation.
 
@@ -316,6 +319,8 @@ German search terms: Kopfleiste, Titelleiste, Zurück, oben.
 | `title` | `ReactNode` |  | The band's title while no page has published its own (default empty). |
 
 ### LargeTitle
+
+The page's large title with count, subtitle and actions; it scrolls away and the `TopBar` shows it small. Most pages use `PageHead`.
 
 German search terms: großer Titel, Titel, Überschrift, Seitentitel.
 
@@ -400,6 +405,8 @@ German search terms: Kopfknopf, Knopf, oben, Kopfleiste.
 
 ### TabBar
 
+The tabs at the bottom of a phone: the app's three to five main pages, the last one can open the `MoreSheet`.
+
 German search terms: Tableiste, Navigation, unten, Menü, Reiter, Hauptnavigation.
 
 | Prop | Type | Default | Description |
@@ -414,6 +421,8 @@ German search terms: Tableiste, Navigation, unten, Menü, Reiter, Hauptnavigatio
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### MoreSheet
+
+The sheet behind the More tab: tiles for the other pages, then the app's own rows and `AppInfo`.
 
 German search terms: Mehr, Menü, weitere Seiten, Navigation, Mehr-Blatt.
 
@@ -433,6 +442,8 @@ German search terms: Mehr, Menü, weitere Seiten, Navigation, Mehr-Blatt.
 
 ### Sidebar
 
+The navigation beside the page from the desktop on: brand, main action, sections of pages and the person at the foot.
+
 German search terms: Seitenleiste, Navigation, Menü, links.
 
 | Prop | Type | Default | Description |
@@ -446,7 +457,7 @@ German search terms: Seitenleiste, Navigation, Menü, links.
 
 ### SidebarProfile
 
-The account line at the foot of the sidebar: avatar, name and a detail line ("Profile and display"). A top bar shows only the avatar; name and detail stay in the accessible name.
+The profile row at the bottom of the sidebar (Sidebar `foot`): photo or initials, the name and a short line; opens the person's sheet (profile, appearance). On a desktop every other destination is a sidebar entry, so there is no More button. A top bar shows only the avatar; name and detail stay in the accessible name.
 
 German search terms: Profil, Konto, Person, Abmelden, Seitenleiste.
 
@@ -456,6 +467,17 @@ German search terms: Profil, Konto, Person, Abmelden, Seitenleiste.
 | `onClick` (required) | `() => void` |  | Called on a tap: opens the person's sheet. |
 | `photo` | `string` |  | URL of the person's photo (default the initials). |
 | `detail` | `ReactNode` |  | A short muted line under the name ("Profile and display"). |
+
+### SkipLink
+
+The first stop of the Tab key: past the sidebar straight to the content. Seen only with the focus. Before <AppShell>, never inside it.
+
+German search terms: Sprungmarke, überspringen, Inhalt, Tastatur, Fokus.
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `children` | `ReactNode` | `'Zum Inhalt'` | Its words (default "Zum Inhalt"). |
+| `target` | `string` | `'main-content'` | The id of what it goes to (default "main-content": AppShell's `mainProps={{ id: 'main-content', tabIndex: -1 }}`). |
 
 ## Changes
 

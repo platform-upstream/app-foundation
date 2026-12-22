@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/context-menu/
 
-Status: Stable · since v1.23.0 · last changed v1.24.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.49.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { ContextMenu } from './foundation/Design.js';
@@ -202,6 +202,7 @@ German search terms: Menü, Kontextmenü, Optionen, mehr, Punkte, langes Drücke
 
 ## Changes
 
+- v1.49.0: A finger beside an open `ContextMenu` or `InfoTip` only closes it (the row below opened too).
 - v1.24.0: `ContextMenu groups` is optional (`sections` with titles replaces it).
 - v1.24.0: `ContextMenu sections` (titled groups) and `MenuItem checked` (a choice inside the menu, `menuitemradio` with a check).
 

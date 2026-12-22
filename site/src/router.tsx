@@ -29,6 +29,9 @@ export function scrollToHash(hash: string) {
   // A target in a closed tab of the page: the page opens that tab first (DocPage listens)
   const panel = el.closest<HTMLElement>('[data-docs-panel]');
   if (panel?.hidden) flushSync(() => { panel.dispatchEvent(new CustomEvent('docs-reveal', { bubbles: true })); });
+  // A target in a guide's closed part (DocPage Fold, on a phone) opens that part
+  const fold = el.closest<HTMLElement>('[data-docs-fold]');
+  if (fold && !fold.hasAttribute('data-open')) flushSync(() => { fold.dispatchEvent(new CustomEvent('docs-reveal')); });
   // A target in a closed disclosure (the changelog's earlier releases) opens it
   const details = el.closest('details');
   if (details && !details.open) details.open = true;

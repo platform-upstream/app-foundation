@@ -101,7 +101,7 @@ test('the light image is unchanged: red, raised and fill keep their light values
     expect(got.slice(0, 3), brand).toEqual([red, red, 'rgb(255, 255, 255)']);
     expect(got[3], brand).toBe(brand === 'omni' ? 'rgb(239, 233, 223)' : 'rgba(118, 118, 128, 0.12)');
     // Green: the module's light inputs (no lab brand sets them)
-    expect(got.slice(4), brand).toEqual(['rgb(23, 115, 58)', 'rgb(67, 160, 71)']);
+    expect(got.slice(4), brand).toEqual(['rgb(23, 115, 58)', 'rgb(64, 157, 68)']);
   }
 });
 
@@ -113,9 +113,9 @@ test('stat band: a figure with a chart keeps its context under the chart over it
     const w = window as unknown as { __f178: Array<{ top: number; height: number; width: number }> | null };
     w.__f178 = null;
     const look = () => {
-      const els = [...document.querySelectorAll<HTMLElement>('[aria-label="Neu in v1.29"] .ds-stat[data-side] > .ds-stat__context')];
+      const els = [...document.querySelectorAll<HTMLElement>('[data-kit="f178"] .ds-stat[data-side] > .ds-stat__context')];
       if (els.length === 3 && els.every((e) => e.textContent)) {
-        const at = document.querySelector('[aria-label="Neu in v1.29"]')!.getBoundingClientRect().top;
+        const at = document.querySelector('[data-kit="f178"]')!.getBoundingClientRect().top;
         w.__f178 = els.map((e) => { const r = e.getBoundingClientRect(); return { top: Math.round(r.top - at), height: Math.round(r.height), width: Math.round(r.width) }; });
         return;
       }
@@ -124,7 +124,7 @@ test('stat band: a figure with a chart keeps its context under the chart over it
     requestAnimationFrame(look);
   });
   await open(page, 'brand=paper&route=kit&theme=light');
-  const band = page.locator('[aria-label="Neu in v1.29"] .ds-stats');
+  const band = page.locator('[data-kit="f178"] .ds-stats');
   await band.scrollIntoViewIfNeeded();
   await page.waitForTimeout(400);
   const stats = await band.locator('.ds-stat[data-side]').evaluateAll((els) => els.map((s) => {
@@ -152,7 +152,7 @@ test('stat band: a figure with a chart keeps its context under the chart over it
   const first = await page.evaluate(() => (window as unknown as { __f178: unknown }).__f178);
   const now = await band.locator('.ds-stat[data-side] > .ds-stat__context').evaluateAll((els) => {
     // Positions inside the section (the page scrolls in the shell's main on a phone, not the window)
-    const at = document.querySelector('[aria-label="Neu in v1.29"]')!.getBoundingClientRect().top;
+    const at = document.querySelector('[data-kit="f178"]')!.getBoundingClientRect().top;
     return els.map((e) => { const r = e.getBoundingClientRect(); return { top: Math.round(r.top - at), height: Math.round(r.height), width: Math.round(r.width) }; });
   });
   expect(first).toEqual(now);

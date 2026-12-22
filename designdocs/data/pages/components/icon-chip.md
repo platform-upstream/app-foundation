@@ -4,14 +4,14 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/icon-chip/
 
-Status: Stable · since v1.23.0 · last changed v1.47.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.49.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { IconChip, LogoTile, Initials, Avatar, CalendarLead, PageLead, LogoLead } from './foundation/Design.js';
 ```
 
 A row's lead tells at a glance what kind of entry it is. `IconChip` is a filled tile with an icon
-(or a short text) in a data colour; the other leads are drawn for one kind of thing: `LogoTile`
+(or a short text) in a data colour, or with `soft` the colour thin and the icon in its dark tone; the other leads are drawn for one kind of thing: `LogoTile`
 and `LogoLead` for third-party logos, `Initials` for a person, `CalendarLead` for a date,
 `PageLead` for a document. `Avatar` is the signed-in person in the header and profile.
 
@@ -44,10 +44,11 @@ export default function Example() {
 ## When to use
 
 - A category or kind (Lebensmittel, Wohnen, Rechnung): `IconChip icon color`; one colour slot per category, kept across the app.
+- Many tiles under each other (tasks, mails, an agenda): `IconChip soft`, so the titles lead and the colours only sort.
 - A planned entry that is not there yet: `IconChip outline`.
 - An app icon or a site's icon (from an icon route): `LogoTile src fill` for an app icon, without `fill` for a site's icon on white; `fallback` for a missing or failing picture.
 - A bank's or shop's logo of any shape: `LogoLead src` (one optical size for wide, tall and square logos).
-- A person or an organisation without a logo: `Initials name`.
+- A person or an organisation without a logo: `Initials name`; neutral by default, `color={nameColor(name)}` where people are told apart by it (mail, chat).
 - An appointment or due date: `CalendarLead month day label`.
 - A document: `PageLead` (drawn lines) or `PageLead src` with its thumbnail.
 - The signed-in person: `Avatar name photo` (`large` in the profile).
@@ -93,10 +94,27 @@ export default function Example() {
 }
 ```
 
-**Example: Avatar and initials.** Avatar is the signed-in person (photo or initials, large in the profile); Initials is a person in a list, with an optional fill token.
+**Example: Soft chips in a long list.** The colour thin and the icon in its dark tone, so the titles lead where many tiles stand under each other.
 
 ```tsx
-import { Avatar, Initials } from './foundation/Design.js';
+import { Group, IconChip, Row } from './foundation/Design.js';
+
+export default function Example() {
+  return (
+    <Group label="Agenda">
+      <Row title="Zahnarzt" subtitle={['Fr 09:30', 'Praxis Beispiel']} lead={<IconChip icon="heart" color={4} soft />} />
+      <Row title="Paket abholen" subtitle={['Fr 16:00', 'Post Beispielstrasse']} lead={<IconChip icon="basket" color={2} soft />} />
+      <Row title="Elternabend" subtitle={['Mo 19:00', 'Schule Beispiel']} lead={<IconChip icon="users" color={5} soft />} />
+      <Row title="Heizung entlüften" subtitle="Haus" lead={<IconChip icon="flame" color={3} soft />} />
+    </Group>
+  );
+}
+```
+
+**Example: Avatar and initials.** Avatar is the signed-in person (photo or initials, large in the profile); Initials is a person in a list, neutral or in the colour of the name.
+
+```tsx
+import { Avatar, Initials, nameColor } from './foundation/Design.js';
 
 const PHOTO = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72"><rect width="72" height="72" fill-opacity="0.12"/><circle cx="36" cy="28" r="13" fill-opacity="0.35"/><path d="M10 72c3-16 13-24 26-24s23 8 26 24z" fill-opacity="0.35"/></svg>')}`;
 
@@ -108,7 +126,8 @@ export default function Example() {
       <Avatar name="Anna Muster" large />
       <Avatar name="Anna Muster" photo={PHOTO} large />
       <Initials name="Ben Beispiel" />
-      <Initials name="Cleo Muster" fill="var(--ds-color-data-3)" on="var(--ds-color-data-3-on)" />
+      <Initials name="Anna Muster" color={nameColor('Anna Muster')} />
+      <Initials name="Cleo Muster" color={nameColor('Cleo Muster')} />
     </div>
   );
 }
@@ -118,10 +137,12 @@ export default function Example() {
 
 - MUST `icon-chip.filled` Chips are filled; `outline` only for something planned, not yet there.
 - MUST `icon-chip.one-kind` One kind of lead per list: all chips, all logos or all initials; a missing logo falls back with `LogoTile fallback` in the same size.
+- SHOULD `icon-chip.one-weight` Filled or soft for a whole list, never both in one.
 - MUST `icon-chip.label` A lead that carries meaning not in the row's words (a date leaf, a planned outline) gets a `label`; otherwise it stays decorative.
 - SHOULD `icon-chip.colour-slot` Colour by meaning: a data slot (`color={1…8}`) per category, `accent` for the app's own, `neutral` for a calm brand or unsorted entries; never a raw colour (`fill` takes a token).
 - SHOULD `icon-chip.logo-tile` Third-party logos go through `LogoTile` or `LogoLead`, never as an `<img>` in an own frame: the tile judges the ring and keeps one size and corner.
 - SHOULD `icon-chip.size` Leave `size` out in rows (the lead column fits it); `md` (40) where a brand sets large chips, `sm` in a hero's over-line.
+- SHOULD `icon-chip.name-colour` A person's colour comes from `nameColor(name)`, so it is the same in every list and app; no app picks one by position.
 - NEVER `icon-chip.text-long` No more than two characters in `text` (initials, a number).
 
 ## Do and don't
@@ -195,6 +216,8 @@ Component tokens:
 
 ### IconChip
 
+The filled square in a row's lead: an icon, a letter or a logo on a colour of the kit. Decorative unless it has a `label`.
+
 German search terms: Symbol, Kategorie, Art, Zeilensymbol, Kreis, Kachel.
 
 | Prop | Type | Default | Description |
@@ -206,6 +229,7 @@ German search terms: Symbol, Kategorie, Art, Zeilensymbol, Kreis, Kachel.
 | `on` | `string` |  | The icon or text colour on `fill` (a CSS colour); default: the text colour on accent. |
 | `size` | `'sm' \| 'md' \| 'lg'` |  | sm 22, md 40, lg 56; default 28 (40 under the "large" chip setting). |
 | `round` | `boolean` |  | A circle instead of the rounded square. |
+| `soft` | `boolean` |  | The colour thin, the glyph in its dark tone: for lists where many tiles stand under each other. |
 | `outline` | `boolean` |  | Not yet there (planned): an outline instead of the fill. |
 | `logo` | `ReactNode` |  | A third party's logo (an <img> or <svg>) as the App Store shows app icons: the corner 22.5 % of the edge, one size in every list. For a picture `LogoTile` judges the ring itself. |
 | `logoFill` | `boolean` |  | The logo fills the box to the edge (an app icon) instead of sitting at 64 % on white. |
@@ -233,14 +257,15 @@ German search terms: Logo, Markenzeichen, Firmenlogo, App-Symbol, Kachel.
 
 ### Initials
 
-A person in a list: round, neutral, 40 (a colour through `fill`/`on` tokens if the app has one; a fill is drawn a shade darker so the letters keep AA).
+A person or an account in a list: round, 40, neutral or in a soft `color`.
 
 German search terms: Initialen, Person, Kürzel, Kontakt, Name.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `name` (required) | `string` |  | The person's name; the first letters of its first and last word are shown. |
-| `fill` | `string` |  | The fill as a CSS colour token; drawn a shade darker so the letters keep AA. Default neutral. |
+| `color` | `ChipColor` |  | A soft colour; `nameColor(name)` gives a person the same one in every list. Default neutral. |
+| `fill` | `string` |  | The fill as a CSS colour token instead of `color`; drawn a shade darker so the letters keep AA. |
 | `on` | `string` |  | The letter colour on `fill` (a CSS colour). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
@@ -293,9 +318,9 @@ German search terms: Logo, Bank, Geschäft, Firma, Händler.
 
 ## Changes
 
+- v1.49.0: `IconChip soft`: the quiet tint for lists with many icons.
 - v1.44.2: Filled `Initials` with dark letters (`on`) on a light tint (a directory face) are shaded towards white instead of black, so the letters keep 4.5:1 (they fell to 4.0–4.2:1 in light mode since v1.33).
 - v1.33.0: `Initials` with a `fill`: the fill is drawn 16 % darker (`--ds-initials-shade`), so the 14 px letters keep 4.5:1 on every data colour (orange was 4.2:1).
-- v1.29.0: `IconChip text` (also `LogoTile fallback={{ text }}`): the letters are generated content (`data-text` on `.ds-ichip`, drawn by `::before`), as `Avatar`'s initials, no longer a text node.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

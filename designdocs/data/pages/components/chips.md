@@ -162,7 +162,7 @@ Marked on the example Filters, a menu chip and a removable word. Values light / 
 | # | Part | Element | Tokens it reads |
 |---|---|---|---|
 | 1 | Chip row: Scrolls sideways on a phone, wraps where it is asked to | `.ds-chips` | `gap`: `--ds-space-8`, `padding-inline`: `--ds-space-0` |
-| 2 | Chip: A filter: selected fills it in the app colour | `.ds-chip` | `min-height`: `--ds-target` |
+| 2 | Chip: A filter: selected fills it in the app colour | `.ds-chip` | `min-height`: `--ds-target`, `border`: `--ds-border-1` |
 | 3 | Count: Optional: how many entries the filter leaves | `.ds-chip__count` | `opacity`: `--ds-ratio-count`, `font-family`: `--ds-font-numeric` |
 
 Component tokens:
@@ -178,6 +178,8 @@ Component tokens:
 
 ### ChipRow
 
+The row that holds `Chip`s: it scrolls sideways or wraps, and with `single` it is a radio group.
+
 German search terms: Filter, filtern, Auswahl, Kategorien, Tags, Schlagworte.
 
 | Prop | Type | Default | Description |
@@ -189,6 +191,8 @@ German search terms: Filter, filtern, Auswahl, Kategorien, Tags, Schlagworte.
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### Chip
+
+A small button for a filter, a short choice or a removable search word, in a `ChipRow`. For actions use `Button`.
 
 German search terms: Filter, Tag, Schlagwort, Etikett, Auswahl, Kategorie, wählen.
 

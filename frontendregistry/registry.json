@@ -36,7 +36,7 @@
       "description": "Web Push: sw-push.js for the app's sw-app.js (checked payload, tag per subject, app badge, same-origin click that focuses before it navigates) and usePush/setAppBadge on the page."
     },
     "palette": {
-      "description": "Command palette logic without a look: rank (umlaut and accent folding, aliases, fuzzy), recent picks, isTypingTarget and a keyboard shortcut handler with typing, dialog, AltGr and IME guards."
+      "description": "Command palette logic without a look (the sheet for it is CommandSheet in `design`): rank (umlaut and accent folding, aliases, fuzzy), recent picks, isTypingTarget and a keyboard shortcut handler with typing, dialog, AltGr and IME guards."
     },
     "scroll-edges": {
       "description": "useScrollEdges marks a sideways scroller with data-more-start/end; .edge-fade fades those edges with a mask only (no colour)."
@@ -61,8 +61,8 @@
       "requires": ["design"]
     },
     "design": {
-      "description": "The shared design language (look-bearing, handbook 0006): tokens in four levels (brand, base, semantic, component; light and dark), components in @layer design.components, React building blocks and shell (large title, glass tab capsule, more sheet, sidebar, AppInfo: the versions line and sheet \"Über diese App\" from /version), form controls on React Aria Components (DesignForm.tsx: date pickers, combo field, checkboxes; the calendar lazy; packages pinned here), a kit page, design-check for app CI and phone-audit rules.",
-      "requires": ["pwa-shell", "sheet", "toast", "motion", "touch", "scroll-edges", "phone-audit"],
+      "description": "The shared design language (look-bearing, handbook 0006): tokens in four levels (brand, base, semantic, component; light and dark), components in @layer design.components, React building blocks and shell (large title, glass tab capsule, more sheet, sidebar, AppInfo: the versions line and sheet \"Über diese App\" from /version), form controls on React Aria Components (DesignForm.tsx: date pickers, combo field, checkboxes; the calendar lazy; packages pinned here), the command palette (DesignCommand.tsx, on the logic of `palette`), choosing and dropping files (DesignFile.tsx), a kit page, design-check for app CI and phone-audit rules.",
+      "requires": ["pwa-shell", "sheet", "toast", "motion", "touch", "scroll-edges", "palette", "phone-audit"],
       "packages": { "react-aria-components": "1.23.0", "@internationalized/date": "3.12.4" },
       "devPackages": { "@react-aria/optimize-locales-plugin": "2.1.1" }
     }
@@ -127,7 +127,11 @@
     { "module": "design", "source": "sources/design/icons.LICENSE.txt", "target": "src/foundation/design-icons.LICENSE.txt" },
     { "module": "design", "source": "sources/design/Design.tsx", "target": "src/foundation/Design.tsx" },
     { "module": "design", "source": "sources/design/DesignForm.tsx", "target": "src/foundation/DesignForm.tsx" },
+    { "module": "design", "source": "sources/design/DesignChart.tsx", "target": "src/foundation/DesignChart.tsx" },
+    { "module": "design", "source": "sources/design/chart-core.ts", "target": "src/foundation/chart-core.ts" },
     { "module": "design", "source": "sources/design/DesignCalendar.tsx", "target": "src/foundation/DesignCalendar.tsx" },
+    { "module": "design", "source": "sources/design/DesignCommand.tsx", "target": "src/foundation/DesignCommand.tsx" },
+    { "module": "design", "source": "sources/design/DesignFile.tsx", "target": "src/foundation/DesignFile.tsx" },
     { "module": "design", "source": "sources/design/DesignShell.tsx", "target": "src/foundation/DesignShell.tsx" },
     { "module": "design", "source": "sources/design/DesignKit.tsx", "target": "src/foundation/DesignKit.tsx" },
     { "module": "design", "source": "sources/design/app-info.ts", "target": "src/foundation/app-info.ts" },

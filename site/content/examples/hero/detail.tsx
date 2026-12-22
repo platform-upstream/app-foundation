@@ -1,5 +1,5 @@
 // title: The head of a detail
-// description: Over-line with its kind, title, sub-line, a state as a Status pill, and the detail's actions.
+// description: Over-line with its kind, title, the state and the date on one line, and the detail's actions.
 import { Button, Hero, IconChip, Status } from '@ds/Design';
 import { toast } from '@ds/toast';
 

@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/field/
 
-Status: Stable · since v1.23.0 · last changed v1.44.2 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.49.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Field, NumberField, FieldRow, TextArea, AddField } from './foundation/Design.js';
@@ -248,6 +248,8 @@ German search terms: Felder, nebeneinander, Formular, Zeile, Von bis, Datum.
 | `className` | `string` |  | Classes on the row (its place in a layout). |
 
 ### TextArea
+
+A labelled text field of several lines with help or error text, as `Field` for one line.
 
 German search terms: Notiz, Kommentar, Beschreibung, mehrzeilig, Text, eingeben, schreiben.
 

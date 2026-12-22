@@ -10,7 +10,7 @@ go tool frontend-registry install -target . -modules design
 go tool frontend-registry check   -target . -modules design
 ```
 
-`design` requires `pwa-shell`, `sheet`, `toast`, `motion`, `touch`, `scroll-edges` and
+`design` requires `pwa-shell`, `sheet`, `toast`, `motion`, `touch`, `scroll-edges`, `palette` and
 `phone-audit`; the installer adds them. Files in the app:
 
 | File | What |
@@ -19,6 +19,8 @@ go tool frontend-registry check   -target . -modules design
 | `src/foundation/design.css` | the components in `@layer design.components`, plain classes |
 | `src/foundation/Design.tsx` | React building blocks over those classes |
 | `src/foundation/DesignShell.tsx` | top bar, large title, tab bar, more sheet, sidebar |
+| `src/foundation/DesignCommand.tsx` | the command palette (`CommandSheet`, `useCommandSheet`) on the logic of the module `palette`, which `design` installs with it |
+| `src/foundation/DesignFile.tsx` | choosing and dropping files (`FileButton`, `useFileDrop`, `DropHint`) |
 | `src/foundation/DesignKit.tsx` | the kit page (every block, the app's palette, its contrast) |
 | `src/foundation/design-core.ts` | logic without React: brand API, contrast, amounts, swipe, placement |
 | `src/foundation/design-icons.ts` | the outline icon set |
@@ -48,8 +50,13 @@ a fallback that ignores `data-theme` on an element, so a dark preview inside a l
 stays light. Every app sets in `vite.config.ts`:
 
 ```ts
-build: { cssTarget: ['safari17.5', 'chrome123', 'firefox120'] }
+build: { cssTarget: ['safari17.5', 'chrome123', 'firefox128'] }
 ```
+
+Why these versions (MDN compatibility data, 2026-12-21): `light-dark()` needs Safari 17.5, Chrome 123
+and Firefox 120; `:has()` needs Firefox 121 and the menu's and info tip's `popover` Firefox 125, so 120
+was too low; 128 also has `@property`. `@starting-style` (Firefox 129) and `text-wrap: pretty` (no
+Firefox) stay extras that may be missing. Every place names the same list (`TestBuildTarget`).
 
 The lab's matrix checks the dark kit preview against the build.
 
@@ -114,6 +121,7 @@ and font names):
 | `--brand-head`, `--brand-nav`, `--brand-content-max` | `outside`, `side`, 1360 px | desktop presets (below) |
 | `--brand-font`, `--brand-font-display`, `--brand-font-numeric`, `--brand-font-adjust` | system stack | text, titles and hero figures, amounts (always tabular), `font-size-adjust` |
 | `--brand-tracking` | `-0.011em` | letter spacing of body text, fields and buttons (`--ds-text-tracking`): tight for SF and Inter; a face drawn with its own spacing sets `0` (Omni with Manrope, else words run together at 100 % zoom) |
+| `--ds-text-word-space` | `0em` | extra room between words for a face with a narrow space (Manrope `0.06em`) |
 | `--brand-logo-radius` | `min(22%, 10px)` | |
 | `--brand-tabbar-style` | `docked` | `docked` (default) or `capsule` (tab bar below) |
 | `--brand-data-1` … `-8`, `--brand-data-N-text` | the module's series hues | a chart series a brand moves because it sits too close to its own colour (Finance's blue against series 1); `-text` is the slot as text on page and box (≥ 4.5:1), dark text is derived |
@@ -252,7 +260,7 @@ Every class works without React; the React components render exactly that markup
 | Shell | `TopBar` (tools, actions), `LargeTitle`, `useLargeTitle`, `PageProvider` + `PageHead` + `PageTopBar` + `PageFooter` (a head and foot the page renders), `Logo`, `HeadButton`, `TabBar`, `MoreSheet`, `Sidebar` (item `count` or `dot`), `SidebarProfile` | `.ds-topbar`, `.ds-largetitle`, `.ds-dock` + `.ds-tabbar` + `.ds-tab`, `.ds-sidebar` |
 | Page | `PageLayout` (main, aside, start, `variant="detail"`), `SplitView` (narrow, wide, `detailScroll`, `detailFoot`, `panes`), `Stage` + `StageControls` + `Inspector` (a picture, map or canvas with floating controls and a non-modal detail panel; `lead`, `window`), `Stacks` (columns balanced by height), `Table` (column `width`), `useBreakpoint` | `.ds-layout`, `.ds-split`, `.ds-cols`, `.ds-table`, `.ds-form-col`, `.ds-measure`, `.ds-stack`, `.ds-flow` (block spacing of app blocks), `.ds-stage`, `.ds-inspector`, `.ds-desk-only`, `.ds-phone-only` |
 | Lists | `Group` (`foot`, `choice`: a radiogroup of `Row option`), `Row` (swipe, actions, after, more, `endAction`, `check`, `toggle`, `selected`, `option` + `disabled`, `select`, `checkButton` (`color`, `paused`, a mark without `onToggle`), `tags`, `middle`, `metaLine`, `actionsLast`), `SectionHead` (count, info, action, total, fold, `icon`, `status`, `hint`), `MonthHead`, `DayHead`, `KeyValue` (`dense`), `MediaTile` + `Shelf` + `TileGrid` | `.ds-group`, `.ds-row`, `.ds-section`, `.ds-monthhead`, `.ds-dayhead`, `.ds-kv`, `.ds-media`, `.ds-shelf`, `.ds-tilegrid` |
-| Figures | `Amount`, `StatBand` (`inline`, `loading`, figures with `href`/`onClick`/`context`/`icon`/`aside`/`action`/`wide`/`loading`), `Ticks`, `Figure` (label, inline period, value), `Spark`, `Progress`, `Hero`, `useChartPalette` (canvas charts) | `.ds-amount`, `.ds-stats`, `.ds-figure`, `.ds-spark`, `.ds-progress`, `.ds-hero` |
+| Figures | `Amount`, `StatBand` (`inline`, `loading`, figures with `href`/`onClick`/`context`/`icon`/`aside`/`action`/`wide`/`loading`), `Ticks`, `Figure` (label, inline period, value), `Spark`, `Progress`, `Hero`, `useChartPalette` (canvas charts); in `DesignChart.tsx` `LineChart` (axes, gaps, `compare`, `onRead`, `masked`), `Bars` (`goal`, `parts`, `onPick`), `ShareBar`, `Legend` (`onToggle`), `ProgressRing` | `.ds-amount`, `.ds-stats`, `.ds-figure`, `.ds-spark`, `.ds-progress`, `.ds-hero` |
 | Marks | `IconChip`, `Initials`, `Avatar`, `Badge`, `Status` (`pill`), `Stamp`, `Icon`, `CalendarLead`, `PageLead` | `.ds-ichip`, `.ds-initials`, `.ds-avatar`, `.ds-badge`, `.ds-status`, `.ds-stamp`, `.ds-datelead`, `.ds-pagelead` |
 | Input | `Button` (`variant="text"`), `ButtonRow`, `ButtonLink`, `TextAction` (`wrap`), `IconButton` + `CloseButton`, `SwitchButton` (a button that switches, `role="switch"`), `Field` (`action`), `NumberField` (numbers and amounts: `decimals`, `integer`, `invalidText`), `AddField` (`value`/`onChange`, `optimistic`), `Stepper`, `FieldRow`, `TextArea`, `Select` (native, `bare`), `SelectField`, `ChoiceCards` (pictures or an option `icon`; `compact` with a 12 px hint, `allowEmpty`), `ActionTiles` (one-tap entries, not a choice), `Slider`, `Disclosure` + `DisclosureGroup`, `Segment` (inline, `floating`, `stacked`, option `icon`), `ViewSwitch` (segment on a phone, text tabs beside the sidebar), `Search`, `ChipRow` (`wrap`, `single`) + `Chip`, `Tabs` | `.ds-btn`, `.ds-iconbtn`, `.ds-buttonrow`, `.ds-field`, `.ds-input`, `.ds-choices`, `.ds-fieldrow`, `.ds-segment`, `.ds-search`, `.ds-chips`, `.ds-tabs` |
 | Overlays | `Sheet` (`foot`: buttons stacked, or a `ButtonRow`), `ListSheet` (option `hint`), `ContextMenu` (`sections` with titles, `checked` entries), `Lightbox`, `InfoTip`, `Toasts`, `ActionBar` | `.ds-sheet`, `.ds-menu`, `.ds-popover`, `.ds-toasts`, `.ds-actionbar` |
@@ -303,6 +311,11 @@ Rules the components keep:
   one `aria-current="page"`, the same underline) instead of a tablist; pass `link` for the app's
   router link (`({ href, className, children, 'aria-current', onClick }) => <Link …/>`).
   `ViewSwitch` passes `href` and `link` on. The lab's `states` route shows it.
+- Charts to read values from (`DesignChart.tsx`, own SVG): `LineChart` for one course and a
+  comparison, `Bars` for sums per day or month. The finger reads sideways (`touch-action: pan-y`: up
+  and down scrolls), `onRead` moves the figure above; a missing value is `null`. Another period of the
+  same course zooms (`--ds-duration-slow`), labels move with their values; for that the longer period
+  keeps the shorter one's days. Slots 3 and 4 never stand side by side.
 - Charts on a canvas (ECharts): `useChartPalette()` gives `series` (data 1–8), `seriesText`,
   `other`, `accent`, `ink`, `inkMuted`, `line`, `surface`, `page`, `positive`, `negative` as hex
   and reads them again when mode or brand change; `chartPalette(scope)` and `toHex()` in
@@ -439,13 +452,13 @@ Rules the components keep:
 - Box in a box (a group, key-value or table in a panel or in a split detail): the inner box takes
   the page tone (`--ds-color-bg-nested`) with the box line, the same L* step as a box on the page,
   never a third tone.
-- At most two surface tones on a screen (page tone and box white); a tinted tile (AI suggestion)
-  is an accent inside a box, never a third ground. The collapsed header band is opaque in the page
+- At most two surface tones on a screen (page tone and box white). An AI suggestion follows it
+  too: white on the page, the page tone inside a box, the ordinary hairline; the brand colour is in
+  its icon and its main button. The collapsed header band is opaque in the page
   tone with a hairline (no glass, nothing shows through), like the docked tab bar.
 - Buttons on a tinted surface (`SuggestCard`, any `.ds-on-tint`): the main action filled in
   `--ds-color-primary` with its text colour (a tinted button would vanish in the tile), the second
-  a clear text button (`variant="text"`: ink, semibold, a 1 px line in the brand tone); the tile
-  itself has a 1 px line in the brand tone (`--ds-color-line-tint`). The matrix checks button to
+  a clear text button (`variant="text"`: ink, semibold, a 1 px line in the brand tone). The matrix checks button to
   tile ≥ 1.3:1 and text AA.
 - Forms: `FieldRow` puts fields side by side (columns from `--ds-fieldrow-min` 220, one under the
   other below that): label, field and help each sit on a row of their own (CSS subgrid), so the
@@ -903,6 +916,20 @@ a `var(--ds-*)` without a fallback that no scanned file defines (the module's `s
 included), such as `var(--ds-size-160)` where the scale has no 160; the browser drops the whole
 declaration without a word. The rule is off when no token file is among the scanned files. The rules are tested in
 `frontendregistry/testdata/design_check_test.mjs`.
+
+The usage rules of `eslint-design.mjs` that need no ESLint run in it too, with the same ids: raw
+`<input>`, `<select>`, `<textarea>`, `<button>`, `<dialog>`, `<table>`, `type="number"`,
+`<Field type="date">`, `alert()`/`confirm()`/`prompt()`, an unknown icon name, two main actions side
+by side, `position: fixed`. They warn and leave the exit code alone, so an app does not turn red by
+syncing the module; `--strict` or `package.json` `"designCheck": { "strict": true }` makes them fail.
+
+**Baseline.** `--write-baseline` freezes today's findings in `design-baseline.json` (`--baseline
+<file>`: another place). With `--baseline <file>` or `package.json` `"designCheck": { "baseline":
+"design-baseline.json" }` only findings beyond it fail, usage rules included. An entry is file, rule,
+text and count, no line number, so moved lines change nothing and a renamed file keeps its entries.
+Fixed findings are listed; `--write-baseline` again takes them out and takes in no new one of a rule
+the file knows. A rule that comes with a later module version warns until then. A missing or broken
+baseline ends with exit 2.
 
 Inside `min()`, `max()` and `clamp()` a zero keeps its unit (`0px` or `var(--ds-space-0)`): a bare
 `0` there makes the whole declaration invalid (a codemod that turns `min(0px, …)` into `min(0, …)`

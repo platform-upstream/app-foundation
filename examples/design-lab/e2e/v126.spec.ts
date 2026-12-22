@@ -11,11 +11,11 @@ async function open(page: Page, query: string) {
 }
 const width = (page: Page) => page.viewportSize()?.width ?? 0;
 const kit = (page: Page) => open(page, 'brand=paper&route=kit&theme=light');
-const section = (page: Page) => page.getByRole('region', { name: 'Neu in v1.26' });
+const sample = (page: Page, name: 'trend' | 'hint-switch' | 'narrow-stats') => page.locator(`[data-kit="${name}"]`);
 
 test('trend: good="down" swaps the colours, the app writes the amount, a context beside it (F146)', async ({ page }) => {
   await kit(page);
-  const pills = section(page).locator('.ds-trend');
+  const pills = sample(page, 'trend').locator('.ds-trend');
   await expect(pills).toHaveCount(3);
   const [rendite, kosten, schulden] = [pills.nth(0), pills.nth(1), pills.nth(2)];
   const bg = (l: typeof rendite) => l.evaluate((e) => getComputedStyle(e).backgroundColor);
@@ -27,8 +27,8 @@ test('trend: good="down" swaps the colours, the app writes the amount, a context
   await expect(kosten).toContainText('1’234 CHF');
   // debt down: green
   expect(await bg(schulden)).toBe(await tone('--ds-color-positive-soft'));
-  await expect(section(page).locator('.ds-trendline__context').nth(1)).toHaveText('ggü. 2025');
-  await expect(section(page).locator('.ds-trendline .ds-sr').nth(1)).toHaveText('Kosten: plus 1’234 CHF');
+  await expect(sample(page, 'trend').locator('.ds-trendline__context').nth(1)).toHaveText('ggü. 2025');
+  await expect(sample(page, 'trend').locator('.ds-trendline .ds-sr').nth(1)).toHaveText('Kosten: plus 1’234 CHF');
 });
 
 test('logo tiles: one size, the App Store corner, a ring only on light ones (F149)', async ({ page }) => {
@@ -61,7 +61,7 @@ test('logo tiles: one size, the App Store corner, a ring only on light ones (F14
 
 test('setting row: the hint wraps, never cut (F151)', async ({ page }) => {
   await kit(page);
-  const sub = section(page).locator('.ds-settings__group .ds-row__subtitle').first();
+  const sub = sample(page, 'hint-switch').locator('.ds-settings__group .ds-row__subtitle').first();
   await expect(sub).toHaveClass(/ds-row__subtitle--wrap/);
   // every line of the hint inside the row's text column, no nowrap (no ellipsis)
   const cut = await sub.evaluate((e) => {
@@ -79,8 +79,8 @@ test('setting row: the hint wraps, never cut (F151)', async ({ page }) => {
 
 test('stat band: a value too wide for its column shrinks, never runs over (F148)', async ({ page }) => {
   await kit(page);
-  await section(page).getByRole('button', { name: 'Daten zeigen' }).click();
-  const band = section(page).locator('.ds-kit-narrow .ds-stats');
+  await sample(page, 'narrow-stats').getByRole('button', { name: 'Daten zeigen' }).click();
+  const band = sample(page, 'narrow-stats').locator('.ds-kit-narrow .ds-stats');
   await expect(band).not.toHaveAttribute('aria-busy', 'true');
   await page.waitForTimeout(200);
   const r = await band.evaluate((dl) => [...dl.querySelectorAll<HTMLElement>('.ds-stat__num')].map((n) => ({ need: n.getBoundingClientRect().width, room: n.parentElement!.clientWidth, font: parseFloat(getComputedStyle(n).fontSize) })));
@@ -94,11 +94,11 @@ test('stat band: a value too wide for its column shrinks, never runs over (F148)
 
 test('stat band: loads in its final size, the columns do not follow the values (F155)', async ({ page }) => {
   await kit(page);
-  const band = section(page).locator('.ds-kit-narrow .ds-stats');
+  const band = sample(page, 'narrow-stats').locator('.ds-kit-narrow .ds-stats');
   await expect(band).toHaveAttribute('aria-busy', 'true');
   const shape = () => band.evaluate((dl) => ({ h: dl.getBoundingClientRect().height, cols: [...dl.children].map((c) => { const b = c.getBoundingClientRect(); return `${Math.round(b.left)}/${Math.round(b.top - dl.getBoundingClientRect().top)}/${Math.round(b.width)}`; }) }));
   const loading = await shape();
-  await section(page).getByRole('button', { name: 'Daten zeigen' }).click();
+  await sample(page, 'narrow-stats').getByRole('button', { name: 'Daten zeigen' }).click();
   await expect(band).not.toHaveAttribute('aria-busy', 'true');
   await page.waitForTimeout(200);
   const loaded = await shape();
@@ -121,7 +121,7 @@ test('stat band: up to three plain figures share a row on a phone (F155)', async
 
 test('inspector: resting content while nothing is chosen, two stops on a phone (F153)', async ({ page }) => {
   await kit(page);
-  const stage = section(page).getByRole('region', { name: 'Plan mit Panel' });
+  const stage = page.getByRole('region', { name: 'Plan mit Panel' });
   await stage.scrollIntoViewIfNeeded();
   const rest = stage.getByRole('complementary', { name: 'Übersicht' });
   await expect(rest).toBeVisible();
@@ -201,7 +201,7 @@ test('shell heights: a page that drops the footer writes 0 before its first pain
 
 test('trend at a row end: every line of the pill and its context ends flush with the row end', async ({ page }) => {
   await kit(page);
-  const lines = section(page).locator('.ds-row__end .ds-trendline');
+  const lines = sample(page, 'trend').locator('.ds-row__end .ds-trendline');
   await expect(lines).toHaveCount(2);
   for (const box of await lines.all()) {
     const gaps = await box.evaluate((el) => {

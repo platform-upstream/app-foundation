@@ -150,6 +150,8 @@ export default function Example() {
 
 ### Amount
 
+An amount or quantity in de-CH numbers: grouping, a real minus, fixed decimals, tabular digits and the unit beside it. `tone="auto"` makes income green, `masked` hides the figure.
+
 German search terms: Betrag, Geldbetrag, Summe, Preis, Zahl, Währung, Franken, Euro, Saldo, Kontostand, anzeigen.
 
 | Prop | Type | Default | Description |

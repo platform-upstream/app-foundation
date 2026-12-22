@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/switch-button/
 
-Status: Stable · since v1.24.0 · last changed v1.24.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.24.0 · last changed v1.49.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { SwitchButton } from './foundation/Design.js';
@@ -144,12 +144,13 @@ German search terms: Schalter, umschalten, an, aus, ein, Modus, Ebene, aktiviere
 | `children` (required) | `ReactNode` |  | The words of what is switched ("Nur offene"). |
 | `icon` | `IconLike` |  | An icon name or element before the words. |
 | `floating` | `boolean` |  | Over a photo, canvas or map: an opaque raised button with a shadow. |
-| `size` | `'compact' \| 'small'` |  | `compact`: the field height; `small`: a row's end or a section head. |
+| `size` | `'compact' \| 'small' \| 'sm'` |  | `compact`: the field height; `small`: a row's end or a section head. |
 
 Also takes the native <button> attributes.
 
 ## Changes
 
+- v1.49.0: `SwitchButton`: a passed `onClick` runs beside `onChange`; it replaced it.
 - v1.24.0: `SwitchButton`: a button that switches on and off (`role="switch"`, `aria-checked`, a small switch at its end, `floating` for a stage, `size`).
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md

@@ -9,7 +9,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { source } from './ts.mjs';
 
-const { checkCss, checkTs, checkShellHas, checkUndefinedTokens, definedTokens, scan, main } = await import(pathToFileURL(resolve(source('design/design-check.mjs'))).href);
+const { checkCss, checkTs, checkShellHas, checkUndefinedTokens, definedTokens, checkUsage, checkFixedLayer, compareBaseline, USAGE_RULES, HINTS, scan, main } = await import(pathToFileURL(resolve(source('design/design-check.mjs'))).href);
 const rules = (found) => found.map((f) => f.rule);
 
 // CSS: sizes, borders, outlines, transforms are lengths too.
@@ -174,6 +174,138 @@ for (const file of ['design/components.css', 'design/tokens.css', 'pwa-shell/she
   const moduleDefined = new Set();
   for (const file of ['design/tokens.css', 'design/components.css', 'design/Design.tsx', 'design/DesignShell.tsx', 'design/DesignKit.tsx']) definedTokens(readFileSync(source(file), 'utf8'), moduleDefined);
   for (const file of ['design/components.css']) assert.deepEqual(checkUndefinedTokens(readFileSync(source(file), 'utf8'), moduleDefined).map((f) => `${f.line}: ${f.text}`), [], `${file}: every token it reads is defined`);
+}
+
+// Usage rules (the ESLint rules that need no ESLint), one case per rule and what must pass.
+{
+  const usage = (code, options) => checkUsage(code, options).map((f) => `${f.line}:${f.rule}:${f.text}`);
+  const cases = {
+    'no-raw-input': ['<input />', '<input type={"checkbox"} />', 'const a = ok ? <input type="text" /> : null;'],
+    'no-raw-select': ['<select><option>a</option></select>'],
+    'no-raw-textarea': ['<textarea rows={3} />'],
+    'no-number-input': ['<input type="number" />', '<Field label="Betrag" type="number" />'],
+    'no-date-field': ['<Field label="Datum" type="date" />', "<Field\n  label={t('x')}\n  type='datetime-local'\n/>"],
+    'no-raw-button': ['<button onClick={() => { if (a < b) go(); }}>Los</button>', "const a = <p>Don't <button>x</button></p>;", 'return ( // a note on the sheet\n  <button />\n);'],
+    'no-raw-dialog': ['<dialog open />', '<Table<Booking> foot={<dialog />} columns={[]} />'],
+    'no-raw-table': ['<table><tbody /></table>'],
+    'icon-name': ["import { Icon } from './foundation/Design.js';\nconst a = <Icon name=\"nosuch\" />;", "import { Button as B } from '../foundation/Design';\nconst a = <B icon=\"nosuch\" />;"],
+    'one-primary': ['<ButtonRow><Button variant="primary">A</Button><Button variant="tinted">B</Button></ButtonRow>'],
+    'no-alert': ['if (!confirm("Sicher?")) return;', 'window.alert(x);', 'const a = <Button onClick={() => { if (window.confirm(t("x"))) del(); }}>x</Button>;', "ask({ confirm: 'Löschen' }); confirm('x');"],
+  };
+  const icons = new Set(['plus', 'trash']);
+  for (const [rule, list] of Object.entries(cases)) for (const code of list) assert.deepEqual(checkUsage(code, { icons }).map((f) => f.rule), [rule], code);
+  for (const id of USAGE_RULES) assert.ok(cases[id] || id === 'no-fixed-layer', `a case for ${id}`);
+  for (const code of [
+    '<input type="hidden" name="a" /><input type="file" />',
+    '<DatePicker label="Datum" value={null} onChange={f} />',
+    'const s = "<button>"; const html = `<table>${rows.join("")}</table>`; // <select>',
+    'const re = /["\'`<]/; const n = useRef<Field>(null); const f = <T,>(x: T) => x; const g = <T extends object>(x: T) => x;',
+    "if (!(await confirmSheet({ title: '„Strom“ löschen?', confirm: 'Löschen', danger: true }))) return;",
+    'obj.confirm(); api\n  .prompt("x"); const o = { alert(x) { return x; } }; class A { confirm(): void {} }',
+    "import { confirm } from './ask.js';\nif (await confirm('x')) go();",
+    'function C({ confirm }) { return confirm("x"); }',
+    'function f(confirm: (q: string) => boolean) { return confirm("x"); }',
+    '<div><ButtonRow><Button variant="primary">A</Button></ButtonRow><ButtonRow><Button variant="primary">B</Button></ButtonRow></div>',
+    "import { Icon, Button } from './foundation/Design.js';\nconst a = <><Button icon=\"plus\" /><Icon name=\"own\" extra={{ own: '<path/>' }} /></>;",
+    "import { Tile } from './tile.js';\nconst a = <Tile icon=\"nosuch\" />;",
+    '// design-allow: the kit has no week strip\n<button />',
+    '/* design-allow-file: a game */\nconst a = <button />;',
+  ]) assert.deepEqual(usage(code, { icons }), [], code);
+  assert.deepEqual(usage('const x = <button>(y);\nalert("x");', { jsx: false }), ['2:no-alert:alert()'], 'a .ts file has no JSX');
+  assert.deepEqual(checkFixedLayer('.a {\n  position: fixed;\n}\n/* position: fixed */\n/* design-allow: a camera layer */\n.b { position: fixed; }\n.c { background-position: fixed; }').map((f) => f.line), [2]);
+  // The ids are the lint rules' (rules.json and the docs know them), each with a hint
+  const { readFileSync } = await import('node:fs');
+  const lint = readFileSync(source('design/eslint-design.mjs'), 'utf8') + readFileSync(source('design/stylelint-design.mjs'), 'utf8');
+  for (const id of USAGE_RULES) { assert.ok(lint.includes(`'${id}': { level:`), `${id} is a lint rule`); assert.ok(HINTS[id], `${id} has a hint`); }
+}
+
+// Usage rules only warn; --strict and package.json "strict" make them fail. A baseline freezes what
+// is there: only new findings fail, moved lines change nothing, fixed ones are listed.
+{
+  const dir = mkdtempSync(join(tmpdir(), 'design-check-baseline-'));
+  const run = (...args) => { let text = ''; const code = main(['--root', dir, ...args], { write: (t) => { text += t; } }); return { code, text }; };
+  const file = join(dir, 'design-baseline.json');
+  const { readFileSync, renameSync } = await import('node:fs');
+  const read = () => JSON.parse(readFileSync(file, 'utf8'));
+  try {
+    mkdirSync(join(dir, 'src'));
+    writeFileSync(join(dir, 'src/a.tsx'), 'export const A = () => <button>x</button>;\n');
+    let r = run();
+    assert.equal(r.code, 0, 'a usage rule warns');
+    assert.match(r.text, /^design-check: ok\ndesign-check: 1 warning\(s\), they do not fail/);
+    assert.match(r.text, /src\/a\.tsx:1/);
+    assert.equal(JSON.parse(run('--json').text)[0].level, 'warn');
+    r = run('--strict');
+    assert.equal(r.code, 1);
+    assert.match(r.text, /^src\/a\.tsx:1: no-raw-button: <button>\ndesign-check: 1 finding\(s\)/);
+
+    writeFileSync(join(dir, 'src/a.css'), '.a { width: 6px; }\n.b { width: 6px; }\n.c { gap: 3px; }\n');
+    r = run('--baseline', file);
+    assert.equal(r.code, 2, 'a missing baseline is an error, not an empty one');
+    assert.match(r.text, /not found; create it with --write-baseline/);
+    r = run('--write-baseline');
+    assert.equal(r.code, 0);
+    assert.deepEqual(read().findings, { 'src/a.css': { 'raw length': { 'gap: 3px': 1, 'width: 6px': 2 } }, 'src/a.tsx': { 'no-raw-button': { '<button>': 1 } } });
+    r = run('--baseline', file);
+    assert.deepEqual([r.code, r.text], [0, 'design-check: ok (4 finding(s) in the baseline)\n']);
+
+    // package.json names it, so the app's CI line stays as it is
+    writeFileSync(join(dir, 'package.json'), JSON.stringify({ designCheck: { baseline: 'design-baseline.json' } }));
+    writeFileSync(join(dir, 'src/a.css'), '\n\n.new { color: var(--x); }\n.c { gap: 3px; }\n.b { width: 6px; }\n.a { width: 6px; }\n');
+    assert.equal(run().text, 'design-check: ok (4 finding(s) in the baseline)\n', 'moved and reordered lines');
+
+    // One more of a known one, a new one, a new usage finding: all fail
+    writeFileSync(join(dir, 'src/a.css'), '.a { width: 6px; }\n.b { width: 6px; }\n.d { width: 6px; }\n.c { gap: 5px; }\n');
+    writeFileSync(join(dir, 'src/a.tsx'), 'export const A = () => <><button>x</button><select /></>;\n');
+    r = run();
+    assert.equal(r.code, 1);
+    assert.match(r.text, /src\/a\.css:3: raw length: width: 6px \(3 here on lines 1, 2, 3; 2 in the baseline\)\n/);
+    assert.match(r.text, /src\/a\.css:4: raw length: gap: 5px\n/);
+    assert.match(r.text, /no-raw-select: <select>\n/);
+    assert.doesNotMatch(r.text, /no-raw-button/);
+    assert.match(r.text, /1 finding\(s\) of the baseline are fixed; take them out with --write-baseline:\n  src\/a\.css: raw length: gap: 3px\n/);
+    // Writing again shrinks it and never takes in what is new
+    r = run('--write-baseline');
+    assert.equal(r.code, 1);
+    assert.match(r.text, /1 fixed one\(s\) taken out\n  New findings are not taken in/);
+    assert.deepEqual(read().findings, { 'src/a.css': { 'raw length': { 'width: 6px': 2 } }, 'src/a.tsx': { 'no-raw-button': { '<button>': 1 } } });
+
+    // A renamed file keeps its entries; a directory that was not scanned keeps its own
+    writeFileSync(join(dir, 'src/a.tsx'), 'export const A = () => <button>x</button>;\n');
+    writeFileSync(join(dir, 'src/a.css'), '.a { width: 6px; }\n.b { width: 6px; }\n');
+    renameSync(join(dir, 'src/a.css'), join(dir, 'src/z.css'));
+    assert.equal(run().text, 'design-check: ok (3 finding(s) in the baseline)\n');
+    mkdirSync(join(dir, 'src/sub'));
+    assert.equal(run('--dir', 'src/sub', '--baseline', file).text, 'design-check: ok\n');
+    assert.equal(run('--write-baseline').code, 0);
+    assert.deepEqual(Object.keys(read().findings), ['src/a.tsx', 'src/z.css']);
+    // The same file from another root
+    { let text = ''; assert.equal(main(['--root', resolve(dir, '..'), '--dir', `${dir.split(/[\\/]/).pop()}/src`, '--baseline', file], { write: (t) => { text += t; } }), 0, text); }
+
+    // A rule that came after the baseline warns until the next --write-baseline
+    const old = read();
+    old.rules = old.rules.filter((id) => id !== 'no-raw-select');
+    writeFileSync(file, JSON.stringify(old));
+    writeFileSync(join(dir, 'src/a.tsx'), 'export const A = () => <><button>x</button><select /></>;\n');
+    r = run();
+    assert.equal(r.code, 0);
+    assert.match(r.text, /1 warning\(s\), they do not fail \(rules newer than the baseline/);
+    assert.equal(run('--strict').code, 1);
+    assert.equal(run('--write-baseline').code, 0);
+    assert.equal(read().findings['src/a.tsx']['no-raw-select']['<select>'], 1);
+    assert.equal(run('--strict').code, 0, 'strict with a baseline: known ones pass');
+
+    writeFileSync(file, '{');
+    assert.equal(run().code, 2, 'a broken baseline is an error');
+    assert.equal(run('--baseline').code, 2, 'no file name');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  // A gone file's entries go to a new file, not to one the baseline already knows
+  const b = { findings: { 'old.tsx': { r: { t: 1 } }, 'known.tsx': { r: { u: 1 } } } };
+  const f = (key, line) => ({ key, rule: 'r', text: 't', line });
+  const c = compareBaseline([f('known.tsx', 1), f('new.tsx', 2)], b, (k) => k === 'old.tsx');
+  assert.deepEqual(c.fresh.map((x) => x.key), ['known.tsx']);
 }
 
 console.log('design-check ok');

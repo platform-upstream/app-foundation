@@ -5,9 +5,10 @@
 Quick start for agents:
 
 - Use the components; never write raw `<input>`, `<select>`, sheets or tabs of your own. Props and rules: the component page as `.md` or components.json.
+- To ask back before what cannot be undone: `await confirmSheet({ title, confirm })`, never `confirm()`; to report: `toast()`, never `alert()`.
 - Look values only as tokens (`var(--ds-*)`); raw colours only in the app's `src/brand.css`. Token names and values: tokens-index.json (DTCG: tokens.json).
 - Icons only from icons.json (`icon="plus"`).
-- UI text in German, concrete, numbers de-CH. Amounts and numbers: `NumberField` (a `number | null`, never `type="number"` or an own parser); dates: `<Field type="date">`.
+- UI text in German, concrete, numbers de-CH. Amounts and numbers: `NumberField` (a `number | null`, never `type="number"` or an own parser); dates: `DatePicker`, or `DateField` without a calendar (`./foundation/DesignForm.js`), never `<Field type="date">`.
 - Check with `node scripts/design-check.mjs`, the ESLint/Stylelint configs of the module, or the MCP tool check_snippet.
 
 Common mistakes: a second filled button in a region; a full-width button on a desktop; a dark or tinted section in a page; a field beside another outside `FieldRow`; an own spinner instead of `busy`/`Skeleton`; a hex colour in a component; `type="number"` or a hand-written number parser instead of `NumberField`.
@@ -41,6 +42,7 @@ Common mistakes: a second filled button in a region; a full-width button on a de
 - [Amount field](https://platform-upstream.github.io/app-foundation/components/amount-field.md): A money amount typed on the decimal keypad, with an optional sign button and currency switch
 - [Date picker](https://platform-upstream.github.io/app-foundation/components/date-picker.md): A date typed in segments or picked in a calendar, with quick picks and a range variant
 - [Field](https://platform-upstream.github.io/app-foundation/components/field.md): A labelled text input with help or error text, an optional unit and an end button
+- [Files](https://platform-upstream.github.io/app-foundation/components/file-button.md): Choose files with a button or drop them anywhere in the window
 - [Form](https://platform-upstream.github.io/app-foundation/components/form.md): A form that shows each error under its field and leads to the first error on submit
 - [Search](https://platform-upstream.github.io/app-foundation/components/search.md): A search field over a list, with a clear button and an optional sticky mode
 - [Select](https://platform-upstream.github.io/app-foundation/components/select.md): A choice of one value from a list, as a native select or a button that opens a list sheet
@@ -59,12 +61,14 @@ Common mistakes: a second filled button in a region; a full-width button on a de
 - [Section head](https://platform-upstream.github.io/app-foundation/components/section-head.md): The heading over a box of rows
 - [Table](https://platform-upstream.github.io/app-foundation/components/table.md): Rows of the same columns on a wide screen, with a sticky head and columns that drop when narrow
 - [Amount and trend](https://platform-upstream.github.io/app-foundation/components/amount.md): Money and quantities in de-CH numbers, and a change shown as a coloured pill
-- [Hero](https://platform-upstream.github.io/app-foundation/components/hero.md): The head of a detail page or a split's detail, with over-line, title, sub-line, tags, jumps and the detail's actions
+- [Charts](https://platform-upstream.github.io/app-foundation/components/chart.md): Charts people read values from
+- [Hero](https://platform-upstream.github.io/app-foundation/components/hero.md): The head of a detail page or a split's detail, with over-line, title, figure, state and date, jumps and the detail's actions
 - [Small charts](https://platform-upstream.github.io/app-foundation/components/charts.md): Small charts without axes
 - [Stat band and figure](https://platform-upstream.github.io/app-foundation/components/stat-band.md): A few key figures side by side under a page head, each with period, value and change
 - [Icon](https://platform-upstream.github.io/app-foundation/components/icon.md): A stroke icon by name, sized and coloured by the slot it stands in
 - [Icon chip and leads](https://platform-upstream.github.io/app-foundation/components/icon-chip.md): The mark in a row's lead column
 - [Status, stamp and badge](https://platform-upstream.github.io/app-foundation/components/status.md): Shows a state in its colour with words, a framed mark, or a count on an icon
+- [Command palette](https://platform-upstream.github.io/app-foundation/components/command-sheet.md): One field that finds pages, runs actions and searches the app's content
 - [Context menu](https://platform-upstream.github.io/app-foundation/components/context-menu.md): A menu of actions for one entry, opened from a ⋯ button, long press or right click
 - [Info tip](https://platform-upstream.github.io/app-foundation/components/info-tip.md): A small i button that opens a short explanation in a popover, instead of a sentence on the page
 - [Lightbox](https://platform-upstream.github.io/app-foundation/components/lightbox.md): Shows one picture large over the page in a modal dialog, with a caption and a close button
@@ -130,7 +134,7 @@ Install with `npx skills add https://platform-upstream.github.io/app-foundation`
 ## Data
 
 - [components-index.json](https://platform-upstream.github.io/app-foundation/components-index.json): start here to find a component: one line each (name, group, summary, German keywords, import, page .md); about 8k tokens
-- [components.json](https://platform-upstream.github.io/app-foundation/components.json): the full data of all 107 components (import, props with type, default and description, rules, examples); large, prefer the index and the page .md
+- [components.json](https://platform-upstream.github.io/app-foundation/components.json): the full data of all 116 components (import, props with type, default and description, rules, examples); large, prefer the index and the page .md
 - [synonyms.json](https://platform-upstream.github.io/app-foundation/synonyms.json): everyday words (English, German: checkbox, Dropdown, Fehlermeldung, Abstand …) and the kit's names for them
 - [tokens-index.json](https://platform-upstream.github.io/app-foundation/tokens-index.json): every token with resolved light/dark values per brand and preset, contrast of colours
 - [tokens.json](https://platform-upstream.github.io/app-foundation/tokens.json): DTCG 2025.10, light defaults; [resolver.json](https://platform-upstream.github.io/app-foundation/resolver.json) with one override set per mode (dark, brands)

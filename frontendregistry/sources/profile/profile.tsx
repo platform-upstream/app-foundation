@@ -842,9 +842,9 @@ export function ProfileSettings({ sections = [], account: own = [], children, di
   const person = profile ? (() => {
     const shown = profile.actor ? { name: profile.actor.name, photo: '' } : profile;
     const sub = profile.actor ? t('profile.actingFor', { name: profile.name }) : t(`profile.role.${profile.role}`);
-    return <Row title={<b>{shown.name}</b>} subtitle={[sub, profile.actor ? '' : profile.email]} lead={<DsAvatar name={shown.name} photo={shown.photo || undefined} large />} href={directory} external={directory != null && /^https?:/.test(directory)} />;
+    return <Row title={<b>{shown.name}</b>} subtitle={[sub, profile.actor ? '' : profile.email]} lead={<DsAvatar name={shown.name} photo={shown.photo || undefined} large />} href={directory} external={directory != null && /^https?:/.test(directory)} className="pf-person-row" />;
   })() : error ? null : (
-    <Row title={<span className="pf-skel" />} subtitle={<span className="pf-skel pf-skel--short" />} lead={<span className="ds-avatar ds-avatar--lg pf-skel-avatar" />} className="pf-loading-row" />
+    <Row title={<span className="pf-skel" />} subtitle={[<span className="pf-skel pf-skel--short" />, <span className="pf-skel" />]} lead={<span className="ds-avatar ds-avatar--lg pf-skel-avatar" />} className="pf-person-row" />
   );
   return (
     <SettingsPage label={t('profile.settings')}>

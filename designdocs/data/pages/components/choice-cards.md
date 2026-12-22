@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/choice-cards/
 
-Status: Stable · since v1.23.0 · last changed v1.32.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.49.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { ChoiceCards, ActionTiles } from './foundation/Design.js';
@@ -163,6 +163,8 @@ export default function Example() {
 
 ### ChoiceCards
 
+A choice of one option as tiles with a picture or icon (a format, a symbol, a colour), for a choice that is easier seen than read.
+
 German search terms: Auswahl, Karten, Kacheln, Option, Variante, wählen.
 
 | Prop | Type | Default | Description |
@@ -170,13 +172,15 @@ German search terms: Auswahl, Karten, Kacheln, Option, Variante, wählen.
 | `label` (required) | `string` |  | The radio group's name for screen readers ("Format"). |
 | `options` (required) | `ChoiceCard<T>[]` |  | The tiles: value, picture (`art`) or `icon`, label, an optional hint, disabled. |
 | `value` (required) | `T \| null` |  | The chosen tile's value; null while nothing is chosen. |
-| `allowEmpty` (required) | `true` |  | A second tap on the chosen tile clears the choice (value null): an optional answer. |
-| `onChange` (required) | `(value: T \| null) => void` |  | Called with the tapped tile's value, or null when the chosen tile is tapped again. |
+| `onChange` (required) | `((value: T \| null) => void) \| ((value: T) => void)` |  | Called with the tapped tile's value, or null when the chosen tile is tapped again. |
 | `columns` | `2 \| 3 \| 4` | `3` | Tiles per row (default 3); ignored with `dense`. |
 | `ratio` | `number` |  | The picture's width to height (default 1, square; 16 / 9 for a wide preview). |
 | `dense` | `boolean` |  | Many small pictures, the word read out only (48 a tile). |
 | `compact` | `boolean` |  | Small tiles (64) with the word shown: four short choices ("2 Min", "1 Std") in a phone sheet; a hint there is 12 and may wrap. |
+| `name` | `string` |  | The field's name in a `Form`: its error by this name shows under the tiles. |
+| `error` | `ReactNode` |  | The error under the tiles ("Bitte ein Format wählen."). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
+| `allowEmpty` | `true \| false` |  | A second tap on the chosen tile clears the choice (value null): an optional answer. |
 
 ### ActionTiles
 

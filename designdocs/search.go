@@ -1,6 +1,7 @@
 package designdocs
 
 import (
+	"slices"
 	"sort"
 	"strings"
 	"unicode"
@@ -63,28 +64,67 @@ type Match struct {
 type Synonym struct {
 	Words []string `json:"words"`
 	Means []string `json:"means"`
+	// Note says what the names alone do not: a function that does it (confirmSheet), or that the
+	// kit has no such part and what to use.
+	Note string `json:"note,omitempty"`
 }
 
-var synonyms loaded[map[string][]string]
+var (
+	synonyms    loaded[map[string][]string]
+	synonymList loaded[[]Synonym]
+)
+
+func synonymEntries() ([]Synonym, error) {
+	return synonymList.get(func() ([]Synonym, error) {
+		file, err := readJSON[struct {
+			Synonyms []Synonym `json:"synonyms"`
+		}]("synonyms.json")
+		return file.Synonyms, err
+	})
+}
+
+func synonymTable(list []Synonym) map[string][]string {
+	table := map[string][]string{}
+	for _, s := range list {
+		for _, w := range s.Words {
+			f := Fold(w)
+			table[f] = append(table[f], s.Means...)
+		}
+	}
+	return table
+}
 
 // Synonyms is the table as folded phrase → what it means.
 func Synonyms() (map[string][]string, error) {
 	return synonyms.get(func() (map[string][]string, error) {
-		file, err := readJSON[struct {
-			Synonyms []Synonym `json:"synonyms"`
-		}]("synonyms.json")
-		if err != nil {
-			return nil, err
+		list, err := synonymEntries()
+		return synonymTable(list), err
+	})
+}
+
+// SynonymNotes are the notes of the synonym table for the words and phrases of query.
+func SynonymNotes(query string) ([]string, error) {
+	list, err := synonymEntries()
+	return notesFor(query, list), err
+}
+
+func notesFor(query string, list []Synonym) []string {
+	table := map[string][]string{} // phrase → notes; phrases without one still join their words
+	for _, s := range list {
+		for _, w := range s.Words {
+			f := Fold(w)
+			table[f] = append(table[f], s.Note)
 		}
-		table := map[string][]string{}
-		for _, s := range file.Synonyms {
-			for _, w := range s.Words {
-				f := Fold(w)
-				table[f] = append(table[f], s.Means...)
+	}
+	var out []string
+	for _, u := range units(Fold(query), table) {
+		for _, n := range u.means {
+			if n != "" && !slices.Contains(out, n) {
+				out = append(out, n)
 			}
 		}
-		return table, nil
-	})
+	}
+	return out
 }
 
 // unit is a part of a query: a word, or a phrase of the synonym table, with what it means.
@@ -128,6 +168,10 @@ func Rank(query string, candidates []Candidate, limit int) []Match {
 		return nil
 	}
 	table, _ := Synonyms() // without the table: plain matching
+	return rank(q, candidates, limit, table)
+}
+
+func rank(q string, candidates []Candidate, limit int, table map[string][]string) []Match {
 	parts := units(q, table)
 	var matches []Match
 	for i, c := range candidates {
@@ -294,11 +338,15 @@ func SearchComponents(query string, limit int) ([]Component, error) {
 	if err != nil {
 		return nil, err
 	}
+	return pick(list, Rank(query, componentCandidates(list), limit)), nil
+}
+
+func componentCandidates(list []Component) []Candidate {
 	candidates := make([]Candidate, len(list))
 	for i, c := range list {
 		candidates[i] = Candidate{Name: c.Name, Aliases: append([]string{c.Group, pageName(c.Page)}, c.Keywords...), Summary: c.Summary}
 	}
-	return pick(list, Rank(query, candidates, limit)), nil
+	return candidates
 }
 
 // SearchIcons ranks the icons by query over name and the English and German keywords.

@@ -55,7 +55,7 @@ export function ToastRegion({ className, toastClassName, label, children }: Toas
   const said = useRef(0);
   const [spoken, setSpoken] = useState<{ status?: Toast; alert?: Toast }>({});
   if (shown !== toasts) {
-    const gone = shown.filter((old) => !toasts.some((now) => now.id === old.id));
+    const gone = shown.filter((old) => !toasts.some((now) => now.slot === old.slot));
     setShown(toasts);
     if (gone.length) setLeaving((current) => [...current, ...gone]);
     const fresh = toasts.filter((t) => t.id > said.current);
@@ -82,7 +82,7 @@ export function ToastRegion({ className, toastClassName, label, children }: Toas
       live = false;
     };
   }, [leaving]);
-  const all = [...toasts, ...leaving].sort((a, b) => a.id - b.id);
+  const all = [...toasts, ...leaving].sort((a, b) => a.slot - b.slot);
 
   // The element's own attributes (React renders only into it)
   useLayoutEffect(() => {
@@ -109,7 +109,7 @@ export function ToastRegion({ className, toastClassName, label, children }: Toas
       {all.map((toast) => {
         const gone = !toasts.includes(toast);
         return (
-        <div key={toast.id} aria-hidden={gone || undefined} inert={gone || undefined}
+        <div key={toast.slot} aria-hidden={gone || undefined} inert={gone || undefined}
           data-tone={toast.tone} data-toast-id={toast.id} data-role={toast.role} data-leaving={gone ? '' : undefined} className={toastClassName}>
           {children ? (
             children(toast)

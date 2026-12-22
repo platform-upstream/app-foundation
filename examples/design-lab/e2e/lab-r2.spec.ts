@@ -162,9 +162,9 @@ test.describe('forms, details, navigation', () => {
 
   test('a status is a tinted pill, not a stamp (Paper detail)', async ({ page }) => {
     await open(page, 'brand=paper&route=detail&theme=light');
-    await expect(page.locator('.ds-hero__tags .ds-status')).toHaveText('offen');
-    await expect(page.locator('.ds-hero__tags .ds-status--pill')).toHaveCount(1);
-    await expect(page.locator('.ds-hero__tags .ds-stamp')).toHaveCount(0);
+    await expect(page.locator('.ds-hero__line .ds-status')).toHaveText('offen');
+    await expect(page.locator('.ds-hero__line .ds-status--pill')).toHaveCount(1);
+    await expect(page.locator('.ds-hero__line .ds-stamp')).toHaveCount(0);
   });
 
   test('pages from the More sheet mark More as the active tab', async ({ page }, info) => {

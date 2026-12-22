@@ -9,7 +9,7 @@ import { DEVICE_ICON, DEVICES, DeviceFrame, type Device } from './DeviceFrame';
 import { copyText } from './copy';
 import { shortCode } from './codeBreak';
 import { BASE, groupId, meta, nav, sectionSlugs, type ComponentProps, type ExampleData, type PageData, type PageStatus, type PairHalf } from './data';
-import { Link, SCROLL_RESTORED, useLinkCapture, useRouter } from './router';
+import { Link, SCROLL_RESTORED, scrollToHash, useLinkCapture, useRouter } from './router';
 import { Widget } from './widgets';
 import { Playground } from './Playground';
 import { Anatomy } from './Anatomy';
@@ -485,6 +485,41 @@ function Chunk({ page, html, skip }: { page: PageData; html: string; skip?: stri
   return <>{parts}</>;
 }
 
+/** Which parts of a guide the reader has opened or closed (page and part), kept while they stay on the
+ *  site: after Back the page is as tall as it was left. */
+const folds = new Map<string, boolean>();
+/** A guide with this many parts folds them on a phone. */
+const FOLD_FROM = 4;
+
+/** One part of a guide: its heading and what follows. From the tablet on it always shows; on a phone
+ *  (site.css .docs-fold) the heading opens and closes it, so a long page starts as a list of its parts. */
+function Fold({ page, id, html, first }: { page: PageData; id: string; html: string; first: boolean }) {
+  const key = `${page.slug}#${id}`;
+  const [open, setOpen] = useState(() => folds.get(key) ?? first);
+  const ref = useRef<HTMLElement>(null);
+  const set = useCallback((v: boolean) => { folds.set(key, v); setOpen(v); }, [key]);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const reveal = () => set(true);
+    el.addEventListener('docs-reveal', reveal);
+    return () => el.removeEventListener('docs-reveal', reveal);
+  }, [set]);
+  const end = html.indexOf('</h2>') + '</h2>'.length;
+  const rules = (html.match(/class="docs-rule"/g) ?? []).length;
+  const title = page.toc.find((t) => t.id === id)?.title ?? id;
+  return (
+    <section className="docs-fold" data-docs-fold="" data-open={open ? '' : undefined} ref={ref}>
+      <div className="docs-fold__head">
+        <Html html={html.slice(0, end)} className="docs-prose" />
+        {rules > 0 && <span className="docs-fold__n" aria-hidden="true">{rules}</span>}
+        <button type="button" className="docs-fold__btn" aria-expanded={open} aria-controls={`part-${id}`} aria-label={title} onClick={() => set(!open)}><Icon name="chevD" /></button>
+      </div>
+      <div className="docs-fold__body" id={`part-${id}`}><Chunk page={page} html={html.slice(end)} /></div>
+    </section>
+  );
+}
+
 /** The first example of the page when it stands before any h2: the page's hero. */
 function heroOf(page: PageData): string | null {
   const intro = splitAtH2(page.html)[0]!.html;
@@ -599,7 +634,7 @@ function OnPage({ toc, at }: { toc: { id: string; title: string }[]; at: string 
   const jump = (id: string) => {
     const el = document.getElementById(id);
     if (!el) return;
-    el.scrollIntoView({ block: 'start' });
+    scrollToHash(id);
     history.replaceState(history.state, '', `#${id}`);
     // The keyboard continues in the section, not back at the top of the article
     if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
@@ -879,15 +914,19 @@ export function DocPage() {
             {(() => {
               // A guide's first example stays at the top; its import (if any) goes under the intro
               const [intro, ...rest] = chunks;
+              const fold = rest.length >= FOLD_FROM;
+              const part = (c: (typeof chunks)[number], i: number) => (fold && c.id != null
+                ? <Fold key={`${page.slug}#${c.id}`} page={page} id={c.id} html={c.html} first={c === rest[0]} />
+                : <Chunk key={`${c.id}-${i}`} page={page} html={c.html} />);
               return (
                 <>
                   {intro && <Chunk page={page} html={intro.html} />}
                   {importBlock}
-                  {(earlierAt < 0 ? rest : chunks.slice(1, earlierAt)).map((c, i) => <Chunk key={`${c.id}-${i}`} page={page} html={c.html} />)}
+                  {(earlierAt < 0 ? rest : chunks.slice(1, earlierAt)).map(part)}
                   {earlierAt >= 0 && (
                     <details className="docs-earlier" id="earlier-releases">
                       <summary><Icon name="chevR" className="docs-earlier__chev" />Earlier releases<span className="docs-earlier__n">{chunks.length - earlierAt}</span></summary>
-                      {chunks.slice(earlierAt).map((c, i) => <Chunk key={`${c.id}-${i}`} page={page} html={c.html} />)}
+                      {chunks.slice(earlierAt).map(part)}
                     </details>
                   )}
                 </>
