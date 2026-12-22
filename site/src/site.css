@@ -728,11 +728,21 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 /* The page under the circle stands still: its loops would paint the whole new picture in every frame */
 :root[data-vt='reveal'] .ds-ki__edge::before, :root[data-vt='reveal'] :is(.ds-spin, .ds-loading .ds-i, .docs-phone__slide, .docs-float, .docs-marquee__track, .docs-art--motion span, .docs-vease__x, .docs-vease__y, .docs-vease__ball) { animation-play-state: paused !important; }
 :root[data-vt='reveal']::view-transition-new(root) { animation: docs-reveal 620ms var(--ds-ease-spatial) both; }
-/* WebKit repaints the whole page for every step of a clip-path: there the old look fades out over the
-   new one, which the compositor does alone (reveal.ts sets data-vt-fade) */
-:root[data-vt='reveal'][data-vt-fade]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-:root[data-vt='reveal'][data-vt-fade]::view-transition-old(root) { z-index: 1; animation: docs-look-out 260ms var(--ds-ease-standard) both; mix-blend-mode: normal; }
-@keyframes docs-look-out { to { opacity: 0; } }
+/* WebKit: a round box around the new picture that scales up (reveal.ts, growDisc). The picture has the
+   window's size and place whatever the box does; both scale around the control. */
+:root[data-vt-disc='old'] { view-transition-name: look-old; }
+:root[data-vt-disc='new'] { view-transition-name: look-new; }
+::view-transition-group(look-old), ::view-transition-group(look-new) { animation: none; }
+::view-transition-old(look-old), ::view-transition-new(look-new) { animation: none; mix-blend-mode: normal; }
+::view-transition-group(look-new) { z-index: 1; }
+::view-transition-image-pair(look-new) { inset: auto; left: calc(var(--reveal-x) - var(--reveal-r)); top: calc(var(--reveal-y) - var(--reveal-r)); width: calc(2 * var(--reveal-r)); height: calc(2 * var(--reveal-r)); border-radius: 50%; overflow: hidden; transform: scale(0); }
+::view-transition-new(look-new) { inset: auto; left: calc(var(--reveal-r) - var(--reveal-x)); top: calc(var(--reveal-r) - var(--reveal-y)); width: 100vw; height: auto; transform-origin: var(--reveal-x) var(--reveal-y); }
+/* The control that was touched, on top of the circle: the sun turns into the moon while it grows */
+[data-vt-key] { view-transition-name: docs-look-key !important; }
+::view-transition-group(docs-look-key) { z-index: 2; animation: none; }
+::view-transition-old(docs-look-key) { display: none; }
+::view-transition-new(docs-look-key) { animation: none; mix-blend-mode: normal; }
+:root[data-recolor] [data-vt-key] :is(.docs-theme__core, .docs-theme__bite) { transition-property: r, cx, cy !important; }
 @keyframes docs-reveal { from { clip-path: circle(0 at var(--reveal-x) var(--reveal-y)); } to { clip-path: circle(var(--reveal-r) at var(--reveal-x) var(--reveal-y)); } }
 
 /* Numbers: each one links to what it counts */

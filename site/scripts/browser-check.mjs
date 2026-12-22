@@ -226,6 +226,24 @@ try {
     const msg = `no WebKit for Playwright (${String(err.message ?? err).split('\n')[0]})`;
     if (process.env.SITE_BROWSER === 'required') problems.push(`device switch: ${msg}`); else console.log(`browser-check: ${msg}; device switch checked in Chromium only`);
   }
+  // WebKit draws the circle of a change of look with two transforms (reveal.ts growDisc), also on a scrolled page
+  if (!only.length || only.includes('')) for (const [engine, b] of engines) {
+    if (engine !== 'webkit') continue;
+    const context = await b.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    await page.goto(urlOf(''), { waitUntil: 'networkidle' });
+    for (const what of ['.docs-theme', '.docs-brandcard[data-brand-card="omni"]']) {
+      await page.locator(what).filter({ visible: true }).first().click();
+      const grown = await page.waitForFunction(() => {
+        const on = document.getAnimations().filter((x) => x.effect?.pseudoElement?.includes('(look-new)') && x.effect.getKeyframes().some((k) => k.transform?.startsWith('scale(')));
+        return on.length || null;
+      }, null, { polling: 'raf', timeout: 5000 }).then((h) => h.jsonValue(), () => 0);
+      if (grown !== 2) problems.push(`webkit 390 /: no circle on ${what} (${grown} of its 2 movements)`);
+      await page.waitForFunction(() => !document.documentElement.dataset.vt && !document.querySelector('[data-vt-key]'));
+    }
+    visits++;
+    await context.close();
+  }
   if (!only.length || only.includes('components/button')) for (const [engine, b] of engines) {
     // (no switch on a phone: its reader holds one)
     for (const viewport of [{ width: 744, height: 1133 }, { width: 1440, height: 900 }]) {

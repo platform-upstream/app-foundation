@@ -100,7 +100,7 @@ function SideNav({ current }: { current: string }) {
 function ThemeToggle({ theme, onChange }: { theme: Theme; onChange: (t: Theme) => void }) {
   const dark = theme === 'dark';
   return (
-    <button type="button" className="docs-theme" aria-label={dark ? 'Light mode' : 'Dark mode'} title={dark ? 'Light mode' : 'Dark mode'} onClick={(e) => revealChange(pointOf(e), () => onChange(dark ? 'light' : 'dark'))}>
+    <button type="button" className="docs-theme" aria-label={dark ? 'Light mode' : 'Dark mode'} title={dark ? 'Light mode' : 'Dark mode'} onClick={(e) => revealChange(pointOf(e), () => onChange(dark ? 'light' : 'dark'), undefined, e.currentTarget)}>
       <svg viewBox="0 0 24 24" aria-hidden="true" className="docs-theme__glyph">
         <mask id="docs-theme-mask"><rect width="24" height="24" fill="#fff" /><circle className="docs-theme__bite" cx="25" cy="3" r="8" fill="#000" /></mask>
         <circle className="docs-theme__core" cx="12" cy="12" r="5" mask="url(#docs-theme-mask)" fill="currentColor" />
