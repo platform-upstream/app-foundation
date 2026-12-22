@@ -26581,7 +26581,7 @@
       ],
       "level": 3,
       "type": "dimension",
-      "description": "a detail's title: as before v1.48, it wraps rarely and leaves the screen to the content",
+      "description": "a detail's title: as before v1.49, it wraps rarely and leaves the screen to the content",
       "raw": "var(--ds-type-22)",
       "light": "calc(22px * 1)",
       "dark": "calc(22px * 1)"

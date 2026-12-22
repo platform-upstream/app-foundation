@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"encoding/json"
+	"log/slog"
 	"net/http"
 	"os"
 	"runtime"
@@ -10,6 +11,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/platform-upstream/app-foundation/access"
 )
 
 // Environment variables that carry the release into the process. A platform's chart sets them
@@ -152,8 +155,8 @@ const (
 	FactNumber = "number" // a number, written with the locale's grouping
 )
 
-// Fact is one fact an app adds to /version (VersionFacts): its schema version, its last
-// successful fetch, the database's size. Label is the app's words in its language ("Schema",
+// Fact is one fact an app reports to its signed-in people (AppVersion): its schema version, its
+// last successful fetch, the database's size. Label is the app's words in its language ("Schema",
 // "Letzter Abruf"); Value is a string in the format of Kind.
 type Fact struct {
 	Label string `json:"label"`
@@ -161,32 +164,33 @@ type Fact struct {
 	Kind  string `json:"kind,omitempty"`
 }
 
-// FactsTimeout bounds one request's VersionFacts functions together; a function still running
+// FactsTimeout bounds one AppVersion request's fact functions together; a function still running
 // then is left out of that answer.
 const FactsTimeout = 2 * time.Second
 
 var versionExtras struct {
 	sync.Mutex
-	facts    []func(context.Context) []Fact
 	whatsNew string
 }
 
-// VersionFacts adds facts to every /version answer, in the order added, after the BuildInfo
-// (field "facts"). Each function gets the request's context, bounded by FactsTimeout; a function
-// that panics or overruns adds nothing. /version stays public (it sits in front of
-// authentication): add only facts that name no person, host, path, secret or setting.
-// Call it at start-up; it is safe from any goroutine.
+var versionFactsWarning sync.Once
+
+// VersionFacts used to add facts to the public /version. It publishes nothing any more: facts
+// are only served by AppVersion, behind the sign-in. It stays so that an app that calls it still
+// builds, drops the functions without calling them and logs one warning.
+//
+// Deprecated: pass the functions to AppVersion, mounted at GET /api/version behind the app's
+// access check.
 func VersionFacts(facts ...func(ctx context.Context) []Fact) {
-	versionExtras.Lock()
-	defer versionExtras.Unlock()
-	for _, f := range facts {
-		if f != nil {
-			versionExtras.facts = append(versionExtras.facts, f)
-		}
+	if len(facts) == 0 {
+		return
 	}
+	versionFactsWarning.Do(func() {
+		slog.Warn("server.VersionFacts serves nothing: /version is public; mount server.AppVersion(facts...) at GET /api/version behind the sign-in")
+	})
 }
 
-// VersionWhatsNew sets the URL of the app's "what's new" document that /version reports as
+// VersionWhatsNew sets the URL of the app's "what's new" document that the build reports as
 // "whatsNew" (over APP_WHATS_NEW); "" falls back to the environment again.
 func VersionWhatsNew(url string) {
 	versionExtras.Lock()
@@ -194,13 +198,14 @@ func VersionWhatsNew(url string) {
 	versionExtras.whatsNew = strings.TrimSpace(url)
 }
 
-// versionBody is the /version JSON: the BuildInfo fields with the app's facts after them.
-type versionBody struct {
+// appVersionBody is AppVersion's JSON: the BuildInfo fields with the app's facts after them. The
+// public Version writes a BuildInfo, which has no field for facts.
+type appVersionBody struct {
 	BuildInfo
 	Facts []Fact `json:"facts,omitempty"`
 }
 
-// collectFacts runs every VersionFacts function concurrently and returns their facts in the
+// collectFacts runs every fact function concurrently and returns their facts in the
 // order the functions were added; a function that panics or is still running at the deadline
 // contributes nothing.
 func collectFacts(ctx context.Context, fns []func(context.Context) []Fact) []Fact {
@@ -211,6 +216,9 @@ func collectFacts(ctx context.Context, fns []func(context.Context) []Fact) []Fac
 	defer cancel()
 	results := make([]chan []Fact, len(fns))
 	for i, fn := range fns {
+		if fn == nil {
+			continue
+		}
 		results[i] = make(chan []Fact, 1)
 		go func(out chan<- []Fact) {
 			defer func() {
@@ -223,6 +231,9 @@ func collectFacts(ctx context.Context, fns []func(context.Context) []Fact) []Fac
 	}
 	var facts []Fact
 	for _, result := range results {
+		if result == nil {
+			continue
+		}
 		var got []Fact
 		select {
 		case got = <-result:
@@ -242,34 +253,64 @@ func collectFacts(ctx context.Context, fns []func(context.Context) []Fact) []Fac
 	return facts
 }
 
-// Version returns the /version endpoint: 200 with the process's BuildInfo as JSON (read once
-// when the handler is built) and the facts of VersionFacts (read on every request). It names no
-// host, path, person or setting, so it can sit with the probes in front of authentication; a
-// platform's CI, the AppInfo sheet of the frontend module design and anyone checking a release
-// read it.
+// currentBuild is the process's build with the "what's new" URL set by now.
+func currentBuild(info BuildInfo) BuildInfo {
+	versionExtras.Lock()
+	defer versionExtras.Unlock()
+	if versionExtras.whatsNew != "" {
+		info.WhatsNew = versionExtras.whatsNew
+	}
+	return info
+}
+
+// Version returns the public /version endpoint: 200 with the process's BuildInfo as JSON (read
+// once when the handler is built) and nothing else. It answers without a sign-in, so it carries
+// the build only: no fact of the app, host, path, person or setting. What an app tells its
+// signed-in people goes on AppVersion. A platform's CI, the AppInfo sheet of the frontend module
+// design and anyone checking a release read it.
 func Version() http.Handler {
 	info := ReadBuildInfo()
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		versionExtras.Lock()
-		fns := append([]func(context.Context) []Fact(nil), versionExtras.facts...)
-		whatsNew := versionExtras.whatsNew
-		versionExtras.Unlock()
-		body := versionBody{BuildInfo: info}
-		if whatsNew != "" {
-			body.WhatsNew = whatsNew
-		}
-		body.Facts = collectFacts(r.Context(), fns)
-		data, _ := json.Marshal(body)
-		w.Header().Set("Cache-Control", "no-store")
-		w.Header().Set("Content-Type", "application/json; charset=utf-8")
-		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write(append(data, '\n'))
+		writeVersion(w, http.StatusOK, currentBuild(info))
 	})
+}
+
+// AppVersion returns the signed-in counterpart of Version: the BuildInfo and, in the field
+// "facts", what the given functions report, in their order. Mount it on the API behind the app's
+// access check; AppInfo reads it there:
+//
+//	api.Handle("GET /api/version", server.AppVersion(sqlite.SchemaFact(db.DB, "Schema")))
+//
+// It fails closed: a request without a verified caller in its context (access.CallerFrom, put
+// there by access.Authenticator.Middleware) gets 401 and no function runs, so mounting it in front
+// of the sign-in by mistake publishes nothing.
+//
+// Each function gets the request's context, bounded by FactsTimeout; one that panics, overruns or
+// is nil adds nothing. The handler serves exactly the functions it was given: an app with a demo
+// mode beside its real data mounts one per data set, each with that data's facts. Facts are for
+// everyone who may open the app: no secret, and no person's data the others may not see.
+func AppVersion(facts ...func(ctx context.Context) []Fact) http.Handler {
+	info := ReadBuildInfo()
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if _, ok := access.CallerFrom(r.Context()); !ok {
+			writeVersion(w, http.StatusUnauthorized, map[string]string{"error": "Sign-in required."})
+			return
+		}
+		writeVersion(w, http.StatusOK, appVersionBody{BuildInfo: currentBuild(info), Facts: collectFacts(r.Context(), facts)})
+	})
+}
+
+func writeVersion(w http.ResponseWriter, status int, body any) {
+	data, _ := json.Marshal(body)
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(status)
+	_, _ = w.Write(append(data, '\n'))
 }
 
 // Probes registers the three public probe routes on mux: GET /healthz (Health), GET /readyz
 // (Ready with readyChecks) and GET /version (Version). Register them before the routes behind
-// authentication (README, "Composition").
+// authentication (README, "Composition"); AppVersion is not among them, it belongs behind it.
 func Probes(mux *http.ServeMux, readyChecks ...func(context.Context) error) {
 	mux.Handle("GET /healthz", Health())
 	mux.Handle("GET /readyz", Ready(readyChecks...))

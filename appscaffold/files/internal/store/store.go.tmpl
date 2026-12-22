@@ -51,7 +51,7 @@ func (s *Store) Close() error { return s.db.Close() }
 // Ping reports whether the database answers; it backs the readiness probe (/readyz).
 func (s *Store) Ping(ctx context.Context) error { return s.db.PingContext(ctx) }
 
-// Schema is the highest applied migration (/version's "Schema" fact).
+// Schema is the highest applied migration (the "Schema" fact on /api/version).
 func (s *Store) Schema(ctx context.Context) (int, error) { return sqlite.SchemaVersion(ctx, s.db) }
 
 // Notes returns the person's notes, newest first.

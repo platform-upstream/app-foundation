@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/list/
 
-Status: Stable · since v1.23.0 · last changed v1.48.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.49.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Group, Row } from './foundation/Design.js';
@@ -417,8 +417,8 @@ German search terms: Zeile, Eintrag, Listeneintrag, Liste, Buchung, Element, Hä
 
 ## Changes
 
-- v1.48.0: `Row`: a figure beside title and subtitle sits on the title's line, with or without a `meta`; it was in the middle without one.
-- v1.48.0: `Row link`: a router's link gets `id`, `onClick`, `aria-current`, `target` and `rel` too.
+- v1.49.0: `Row`: a figure beside title and subtitle sits on the title's line, with or without a `meta`; it was in the middle without one.
+- v1.49.0: `Row link`: a router's link gets `id`, `onClick`, `aria-current`, `target` and `rel` too.
 - v1.42.0: `Row`: a `value` of words ("Heute", "verbunden") takes the text face (`data-words`), not the brand's numeric one; figures and elements keep the numeric face.
 - v1.38.0: `Row` below 360 px: the title hyphenates (set `lang` on the page) instead of tearing a word, and the subtitle wraps like `subtitleWrap` instead of cutting its parts with an ellipsis.
 

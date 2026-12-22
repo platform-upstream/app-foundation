@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/ai/
 
-Status: Stable · since v1.23.0 · last changed v1.48.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.49.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { KiPlace, SuggestCard } from './foundation/Design.js';
@@ -156,7 +156,7 @@ German search terms: Vorschlag, KI, Empfehlung, übernehmen, bestätigen.
 
 ## Changes
 
-- v1.48.0: `SuggestCard` is neutral: white on the page, the page tone in a box.
+- v1.49.0: `SuggestCard` is neutral: white on the page, the page tone in a box.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

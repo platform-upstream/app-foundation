@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/sheet/
 
-Status: Stable · since v1.23.0 · last changed v1.48.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.49.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Sheet, ListSheet } from './foundation/Design.js';
@@ -253,7 +253,7 @@ German search terms: Blatt, Auswahl, Liste, wählen, auswählen, mehrere.
 
 ## Changes
 
-- v1.48.0: `Sheet` from 744 px on is as high as its content (it always took 80 % of the window).
+- v1.49.0: `Sheet` from 744 px on is as high as its content (it always took 80 % of the window).
 - v1.37.0: `sheet`: `showSheet(…, { returnFocus })` and `useSheet`/`Sheet` `returnFocus` (an element or a ref): where the focus goes on close.
 - v1.23.0: `Sheet` renders its body only while open; a sheet that keeps its input takes `keepMounted`.
 - v1.23.0: Sheets: `Sheet` takes `lead` and `subtitle`; the foot has no band, no line until the body scrolls, one bottom space.

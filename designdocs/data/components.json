@@ -16,7 +16,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.48.0",
+      "changed": "v1.49.0",
       "import": "import { Icon } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -217,7 +217,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.48.0",
+      "changed": "v1.49.0",
       "import": "import { IconChip } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -588,7 +588,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.48.0",
+      "changed": "v1.49.0",
       "import": "import { Initials } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -998,7 +998,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.48.0",
+      "changed": "v1.49.0",
       "import": "import { Row } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -2109,7 +2109,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.48.0",
+      "changed": "v1.49.0",
       "import": "import { Field } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -2199,7 +2199,7 @@
       ],
       "status": "beta",
       "since": "v1.32.0",
-      "changed": "v1.48.0",
+      "changed": "v1.49.0",
       "import": "import { NumberField } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -2693,7 +2693,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.48.0",
+      "changed": "v1.49.0",
       "import": "import { SelectField } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -2805,7 +2805,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.48.0",
+      "changed": "v1.49.0",
       "import": "import { ChoiceCards } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -2927,7 +2927,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.48.0",
+      "changed": "v1.49.0",
       "import": "import { Slider } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -3937,7 +3937,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.48.0",
+      "changed": "v1.49.0",
       "import": "import { Spark } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -4333,7 +4333,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.48.0",
+      "changed": "v1.49.0",
       "import": "import { InfoTip } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -4390,7 +4390,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.48.0",
+      "changed": "v1.49.0",
       "import": "import { ContextMenu } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -4708,7 +4708,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.48.0",
+      "changed": "v1.49.0",
       "import": "import { Sheet } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -4844,7 +4844,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.48.0",
+      "changed": "v1.49.0",
       "import": "import { ListSheet } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -4991,7 +4991,7 @@
       ],
       "status": "stable",
       "since": "v1.37.0",
-      "changed": "v1.48.0",
+      "changed": "v1.49.0",
       "import": "import { Form } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -5390,7 +5390,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.48.0",
+      "changed": "v1.49.0",
       "import": "import { SuggestCard } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -5524,7 +5524,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.48.0",
+      "changed": "v1.49.0",
       "import": "import { Hero } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -5678,7 +5678,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.48.0",
+      "changed": "v1.49.0",
       "import": "import { Toasts } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -6138,7 +6138,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.48.0",
+      "changed": "v1.49.0",
       "import": "import { Table } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -6695,7 +6695,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.48.0",
+      "changed": "v1.49.0",
       "import": "import { PageLayout } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -7272,8 +7272,8 @@
         "PDF"
       ],
       "status": "stable",
-      "since": "v1.48.0",
-      "changed": "v1.48.0",
+      "since": "v1.49.0",
+      "changed": "v1.49.0",
       "import": "import { FileButton } from './foundation/DesignFile.js';",
       "source": "frontendregistry/sources/design/DesignFile.tsx",
       "props": [
@@ -7387,8 +7387,8 @@
         "Ablagefläche"
       ],
       "status": "stable",
-      "since": "v1.48.0",
-      "changed": "v1.48.0",
+      "since": "v1.49.0",
+      "changed": "v1.49.0",
       "import": "import { DropHint } from './foundation/DesignFile.js';",
       "source": "frontendregistry/sources/design/DesignFile.tsx",
       "props": [
@@ -8286,8 +8286,8 @@
         "ausblenden"
       ],
       "status": "stable",
-      "since": "v1.48.0",
-      "changed": "v1.48.0",
+      "since": "v1.49.0",
+      "changed": "v1.49.0",
       "import": "import { Legend } from './foundation/DesignChart.js';",
       "source": "frontendregistry/sources/design/DesignChart.tsx",
       "props": [
@@ -8357,8 +8357,8 @@
         "Saldo"
       ],
       "status": "stable",
-      "since": "v1.48.0",
-      "changed": "v1.48.0",
+      "since": "v1.49.0",
+      "changed": "v1.49.0",
       "import": "import { LineChart } from './foundation/DesignChart.js';",
       "source": "frontendregistry/sources/design/DesignChart.tsx",
       "props": [
@@ -8512,8 +8512,8 @@
         "Ziel"
       ],
       "status": "stable",
-      "since": "v1.48.0",
-      "changed": "v1.48.0",
+      "since": "v1.49.0",
+      "changed": "v1.49.0",
       "import": "import { Bars } from './foundation/DesignChart.js';",
       "source": "frontendregistry/sources/design/DesignChart.tsx",
       "props": [
@@ -8624,8 +8624,8 @@
         "Aufteilung"
       ],
       "status": "stable",
-      "since": "v1.48.0",
-      "changed": "v1.48.0",
+      "since": "v1.49.0",
+      "changed": "v1.49.0",
       "import": "import { ShareBar } from './foundation/DesignChart.js';",
       "source": "frontendregistry/sources/design/DesignChart.tsx",
       "props": [
@@ -8694,8 +8694,8 @@
         "Prozent"
       ],
       "status": "stable",
-      "since": "v1.48.0",
-      "changed": "v1.48.0",
+      "since": "v1.49.0",
+      "changed": "v1.49.0",
       "import": "import { ProgressRing } from './foundation/DesignChart.js';",
       "source": "frontendregistry/sources/design/DesignChart.tsx",
       "props": [
@@ -8785,8 +8785,8 @@
         "Fokus"
       ],
       "status": "stable",
-      "since": "v1.48.0",
-      "changed": "v1.48.0",
+      "since": "v1.49.0",
+      "changed": "v1.49.0",
       "import": "import { SkipLink } from './foundation/DesignShell.js';",
       "source": "frontendregistry/sources/design/DesignShell.tsx",
       "props": [
@@ -9838,7 +9838,7 @@
       ],
       "status": "stable",
       "since": "v1.46.0",
-      "changed": "v1.47.0",
+      "changed": "v1.48.0",
       "import": "import { AppInfo } from './foundation/DesignAppInfo.js';",
       "source": "frontendregistry/sources/design/DesignAppInfo.tsx",
       "props": [
@@ -9854,7 +9854,21 @@
           "type": "string",
           "required": false,
           "default": "'/version'",
-          "description": "Where the server's version is read (default `/version`, app-foundation server.Version)."
+          "description": "Where the build is read (default the public `/version`, app-foundation server.Version)."
+        },
+        {
+          "name": "factsEndpoint",
+          "type": "string | null",
+          "required": false,
+          "default": "'/api/version'",
+          "description": "Where the app's facts are read, once the sheet opens (default `/api/version`, behind the sign-in: app-foundation server.AppVersion). A missing or refused route hides the section; facts in the answer of another `endpoint` are never shown. `null`: the app has none, ask nothing."
+        },
+        {
+          "name": "headers",
+          "type": "VersionHeaders",
+          "required": false,
+          "default": null,
+          "description": "The headers the app adds to its own requests, sent with both reads: the one that picks the demo data (`demo ? { 'X-App-Dataset': 'demo' } : undefined`), so demo mode shows no fact of the real data. An app that picks it by a parameter puts it into `factsEndpoint` (`/api/version?demo=1`)."
         },
         {
           "name": "base",
@@ -9868,7 +9882,7 @@
           "type": "VersionInfo | null",
           "required": false,
           "default": null,
-          "description": "The version given instead of fetched (docs, tests, a server-rendered page); `null` shows the loading state."
+          "description": "The version (with its facts) given instead of fetched (docs, tests, a server-rendered page); `null` shows the loading state."
         },
         {
           "name": "build",
@@ -9937,7 +9951,9 @@
       "native": null,
       "rules": [
         "appinfo.last",
-        "appinfo.facts-public",
+        "appinfo.version-public",
+        "appinfo.facts-signed-in",
+        "appinfo.demo",
         "appinfo.session",
         "appinfo.whats-new",
         "appinfo.own-version"
@@ -9968,7 +9984,7 @@
       ],
       "status": "stable",
       "since": "v1.47.0",
-      "changed": "v1.47.0",
+      "changed": "v1.48.0",
       "import": "import { AppInfoSheet } from './foundation/DesignAppInfo.js';",
       "source": "frontendregistry/sources/design/DesignAppInfo.tsx",
       "props": [
@@ -10019,14 +10035,28 @@
           "type": "VersionInfo | null",
           "required": false,
           "default": null,
-          "description": "The version given instead of fetched (docs, tests, a server-rendered page); `null` shows the loading state."
+          "description": "The version (with its facts) given instead of fetched (docs, tests, a server-rendered page); `null` shows the loading state."
         },
         {
           "name": "endpoint",
           "type": "string",
           "required": false,
           "default": "'/version'",
-          "description": "Where the server's version is read (default `/version`, app-foundation server.Version)."
+          "description": "Where the build is read (default the public `/version`, app-foundation server.Version)."
+        },
+        {
+          "name": "factsEndpoint",
+          "type": "string | null",
+          "required": false,
+          "default": "'/api/version'",
+          "description": "Where the app's facts are read, once the sheet opens (default `/api/version`, behind the sign-in: app-foundation server.AppVersion). A missing or refused route hides the section; facts in the answer of another `endpoint` are never shown. `null`: the app has none, ask nothing."
+        },
+        {
+          "name": "headers",
+          "type": "VersionHeaders",
+          "required": false,
+          "default": null,
+          "description": "The headers the app adds to its own requests, sent with both reads: the one that picks the demo data (`demo ? { 'X-App-Dataset': 'demo' } : undefined`), so demo mode shows no fact of the real data. An app that picks it by a parameter puts it into `factsEndpoint` (`/api/version?demo=1`)."
         },
         {
           "name": "base",
@@ -10088,7 +10118,9 @@
       "native": null,
       "rules": [
         "appinfo.last",
-        "appinfo.facts-public",
+        "appinfo.version-public",
+        "appinfo.facts-signed-in",
+        "appinfo.demo",
         "appinfo.session",
         "appinfo.whats-new",
         "appinfo.own-version"
@@ -10116,8 +10148,8 @@
         "zuletzt benutzt"
       ],
       "status": "stable",
-      "since": "v1.48.0",
-      "changed": "v1.48.0",
+      "since": "v1.49.0",
+      "changed": "v1.49.0",
       "import": "import { CommandSheet } from './foundation/DesignCommand.js';",
       "source": "frontendregistry/sources/design/DesignCommand.tsx",
       "props": [

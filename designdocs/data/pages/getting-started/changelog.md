@@ -11,7 +11,7 @@ page lists the releases that changed it under "Changes".
 Releases follow SemVer: a minor release adds and fixes without breaking, a major one breaks and
 says how to move. Apps pin a release in `go.mod` and sync with `go tool frontend-registry sync`.
 
-## v1.48.0
+## v1.49.0
 
 ### Rows, forms, gestures and page changes
 
@@ -52,6 +52,21 @@ says how to move. Apps pin a release in `go.mod` and sync with `go tool frontend
 - `profile`: the person row of the settings shows role and address on a line each.
 - `/_kit` is ordered by what a block is for, with links to its chapters. Tests that look for "Neu in v1.…" there need another anchor.
 - Build target: set `cssTarget` to `['safari17.5', 'chrome123', 'firefox128']`.
+
+## v1.48.0
+
+### App facts leave the public /version; AppInfo reads them behind the sign-in
+
+- `/version` answers without a sign-in, so it now carries the build only. Nothing breaks: an app that only bumps the pin (and runs `go tool frontend-registry sync`) keeps its versions line and sheet; the section "Daten" is gone until the app mounts the new route.
+- `server.Version` (`/version`): `version`, `commit`, `foundation`, `go`, `built`, `started`, `platform`, `repo`, `whatsNew`, never `facts`.
+- `server.VersionFacts` is deprecated and serves nothing: it still compiles, never calls the functions and logs one warning. Move its arguments to the new handler, on the app's API behind the access check: `// before, in main.go: server.VersionFacts(sqlite.SchemaFact(db.DB, "Schema")) api.Handle("GET /api/version", server.AppVersion(sqlite.SchemaFact(db.DB, "Schema")))` `server.AppVersion(facts...)` answers the build plus `facts`, `Cache-Control: no-store`. It needs the caller that `access.Authenticator.Middleware` puts into the request (`access.CallerFrom`) and answers 401 without one, before any function runs. An app that verifies requests itself (`Identify`) hands the caller on with `access.NewContext`. Labels in the reader's language: build the facts per request, `func(w, r) { server.AppVersion(factsIn(lang(r))).ServeHTTP(w, r) }`.
+- `AppInfo`, `AppInfoSheet`: the build comes from `endpoint` (`/version`), the facts from the new `factsEndpoint` (default `/api/version`), asked for when the sheet opens. A missing or refused route hides the section. An app without facts passes `factsEndpoint={null}` and nothing is asked (otherwise the browser's console notes the 404). `endpoint="/api/version"` keeps working: both come from one request.
+- Demo mode: pass what the app's other requests carry, `headers={demo ? { 'X-App-Dataset': 'demo' }: undefined}` (or a parameter in `factsEndpoint`). Answers are kept per route and headers. On the server the demo's API mounts its own `server.AppVersion` with the demo's facts.
+- Apps from the scaffold: copy `facts` and the route from `internal/api/api.go`, drop the `server.VersionFacts` block in `main.go`; `main_test.go` checks both routes.
+
+### ProfileMenu: an accent badge on the initials stands out
+
+- Nothing to do. On an avatar without a photo (the initials on the app colour) an accent dot or count takes the initials' colour with a ring in the avatar's; it had the avatar's own colour before. With a photo, and with `tone: 'danger'`, it is as it was.
 
 ## v1.47.1
 

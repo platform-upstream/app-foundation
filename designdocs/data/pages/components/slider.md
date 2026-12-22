@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/slider/
 
-Status: Stable · since v1.23.0 · last changed v1.48.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.49.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Slider } from './foundation/Design.js';

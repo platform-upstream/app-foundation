@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/page-layout/
 
-Status: Stable · since v1.23.0 · last changed v1.48.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.49.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { PageLayout, SplitView, Stacks, Prose } from './foundation/Design.js';
@@ -293,7 +293,7 @@ German search terms: Text, Fließtext, Artikel, Lesetext, Absatz.
 
 ## Changes
 
-- v1.48.0: `PageLayout`: on a tablet the sections of `aside` stand two and two under the main column if every child of `aside` is a `<section>`; `extra` stands beside the facts.
+- v1.49.0: `PageLayout`: on a tablet the sections of `aside` stand two and two under the main column if every child of `aside` is a `<section>`; `extra` stands beside the facts.
 - v1.27.0: `SplitView panes`: the list pane keeps its scroll position per history entry like the shell's main and restores it when the page comes back (Back), also while its rows still load (every frame for up to 1 s).
 - v1.25.0: `SplitView panes` and `listRef`: from 1024 list and detail as two full-height columns with their own scrollers and a hairline between them.
 

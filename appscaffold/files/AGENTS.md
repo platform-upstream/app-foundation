@@ -37,9 +37,12 @@ owner `local`.
   downward only. `web/src/foundation/` is registry-owned (`go tool frontend-registry check`); do
   not edit it, `sync` after an app-foundation bump and review the diff.
 - Every app shows `AppInfo` (design module, `./foundation/DesignAppInfo.js`) last in its More sheet
-  or profile menu: versions from `/version`, session, push, storage, "Kopieren" for bug reports.
-  The app's own facts go on `/version` through `server.VersionFacts` in `main.go` (the schema is
-  there already).
+  or profile menu: versions, session, push, storage, "Kopieren" for bug reports.
+- `/version` is public (no session, anyone on the internet): the build only, never a fact of the
+  app. The app's own facts (schema, last fetch, sizes) go on `GET /api/version`
+  (`server.AppVersion(a.facts)` in `internal/api`, behind Access), where AppInfo reads them. A demo
+  mode mounts its own `server.AppVersion` with the demo's facts, and AppInfo gets the demo header
+  through `headers`.
 - General UI rules (shell, page titles, look, numbers): shared memory `ui`
   (`~/.agents/memory/ui.md`). App look here: palette, fonts, language.
 

@@ -2139,7 +2139,7 @@ html.docs-frame-doc[data-phone] .ds-dock[data-style='docked'] { padding-block-en
 @media (max-width: 359px) { .docs-anatomy__stage .docs-preview__inner { padding-inline: 24px; } }
 .docs-table td a { padding-block: var(--ds-space-4); } /* a link alone in a cell: a 24 px target (WCAG 2.5.8) without a taller row */
 
-/* ------------------------------------------------------------------ shorter pages (v1.48)
+/* ------------------------------------------------------------------ shorter pages (v1.49)
    A page shows what it is for on the first screen and never hides content until it is scrolled to. */
 
 /* A guide's parts (DocPage Fold): headings with their text from the tablet on; on a phone a list of

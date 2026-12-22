@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/hero/
 
-Status: Stable · since v1.23.0 · last changed v1.48.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.49.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Hero, HeadingLevel } from './foundation/Design.js';
@@ -158,8 +158,8 @@ German search terms: Überschrift, Ebene, h1, h2, Vorschau, Gliederung.
 
 ## Changes
 
-- v1.48.0: `Hero`: less room between its lines and under it; `tags` and a plain `sub` share one line.
-- v1.48.0: `Hero value` (the page's figure, 28), `Row done` (`true` or `'strike'`), `Table foot`, `Icon size` (sm, md, lg, xl), `ListSheet` typed by its options.
+- v1.49.0: `Hero`: less room between its lines and under it; `tags` and a plain `sub` share one line.
+- v1.49.0: `Hero value` (the page's figure, 28), `Row done` (`true` or `'strike'`), `Table foot`, `Icon size` (sm, md, lg, xl), `ListSheet` typed by its options.
 - v1.33.0: New `HeadingLevel level={2|3|4}`: `Hero` and `LargeTitle` inside render `<h2>`… instead of `<h1>` (a page shown inside another page); the look stays.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md

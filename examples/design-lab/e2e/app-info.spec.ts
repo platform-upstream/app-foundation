@@ -4,6 +4,9 @@
 // - a tap opens "Über diese App" with versions, commit link, session, push, facts and the device;
 // - "Kopieren" puts the plain text on the clipboard;
 // - a newer build on the server shows "Neue Version bereit" with "Neu laden";
+// - the facts come from the signed-in route alone: not from /version, not when that route is
+//   missing, refused or answers a page; asked for only when the sheet opens;
+// - demo mode sends the app's header with both reads and shows the demo's facts, never the real ones;
 // - "Cache leeren" asks first.
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 
@@ -131,6 +134,62 @@ test.describe('AppInfo', () => {
     expect(after.h, 'the line keeps its height').toBeCloseTo(before.h, 0);
     expect(after.top, 'the line stays where it was').toBeCloseTo(before.top, 0);
     expect(after.people, 'the rows above stay').toBeCloseTo(before.people, 0);
+  });
+
+  test('the facts come from the signed-in route, asked for when the sheet opens', async ({ page }, info) => {
+    test.skip(!once(info), 'one phone, one desktop');
+    const asked: string[] = [];
+    page.on('request', (r) => { if (r.url().endsWith('version.json')) asked.push(new URL(r.url()).pathname); });
+    // Facts on the public answer (an older server) are not shown either
+    await page.route((url) => url.pathname === '/version.json', async (route) => {
+      const res = await route.fetch();
+      return route.fulfill({ response: res, json: { ...(await res.json()), facts: [{ label: 'Öffentlich', value: 'nein' }] } });
+    });
+    await openMore(page);
+    await expect(page.locator('dialog.ds-sheet[open] .ds-appinfo')).toHaveText('Paper 1.58.0 · Fundament v1.45.0');
+    expect(asked).toEqual(['/version.json']);
+    await page.locator('dialog.ds-sheet[open] .ds-appinfo').click();
+    const sheet = page.locator('dialog.ds-appinfo-sheet[open]');
+    await expect(sheet.getByRole('region', { name: 'Daten' }).locator('.ds-kv__row')).toHaveCount(3);
+    await expect(sheet).not.toContainText('Öffentlich');
+    expect(asked).toEqual(['/version.json', '/api/version.json']);
+  });
+
+  for (const [name, answer] of Object.entries({
+    refused: { status: 401, json: { error: 'Sign-in required.', facts: [{ label: 'Schema', value: '42' }] } },
+    missing: { status: 404, json: { error: 'Not found.' } },
+    'a page instead': { status: 200, contentType: 'text/html', body: '<!doctype html><title>Sign in</title>' },
+  })) {
+    test(`facts route ${name}: no section, the rest stands`, async ({ page }, info) => {
+      test.skip(!once(info), 'one phone, one desktop');
+      await page.route('**/api/version.json', (route) => route.fulfill(answer));
+      await openMore(page);
+      const answered = page.waitForResponse('**/api/version.json');
+      await page.locator('dialog.ds-sheet[open] .ds-appinfo').click();
+      await answered;
+      const sheet = page.locator('dialog.ds-appinfo-sheet[open]');
+      await expect(sheet.locator('.ds-kv__value').first()).toHaveText('1.58.0');
+      await expect(sheet.getByRole('region', { name: 'Dieses Gerät' })).toBeVisible();
+      await expect(sheet.getByRole('region', { name: 'Daten' })).toHaveCount(0);
+      await expect(sheet.locator('.ds-banner')).toHaveCount(0);
+    });
+  }
+
+  test('demo mode: both reads carry the header, only the demo facts show', async ({ page }, info) => {
+    test.skip(!once(info), 'one phone, one desktop');
+    const seen: Record<string, string | undefined> = {};
+    await page.route('**/version.json', async (route) => {
+      const dataset = route.request().headers()['x-lab-dataset'];
+      const path = new URL(route.request().url()).pathname;
+      seen[path] = dataset;
+      if (path !== '/api/version.json') return route.continue();
+      return route.fulfill({ json: { version: '1.58.0', facts: [{ label: 'Schema', value: dataset === 'demo' ? '7' : '42', kind: 'number' }] } });
+    });
+    await openMore(page, 'brand=paper&route=home&theme=light&data=demo');
+    await page.locator('dialog.ds-sheet[open] .ds-appinfo').click();
+    const facts = page.locator('dialog.ds-appinfo-sheet[open]').getByRole('region', { name: 'Daten' });
+    await expect(facts.locator('.ds-kv__value')).toHaveText(['7']);
+    expect(seen).toEqual({ '/version.json': 'demo', '/api/version.json': 'demo' });
   });
 
   test('"Cache leeren" asks before it clears', async ({ page }, info) => {

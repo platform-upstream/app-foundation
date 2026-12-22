@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/shell/
 
-Status: Stable · since v1.23.0 · last changed v1.48.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.49.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { TopBar, PageTopBar, LargeTitle, PageHead, PageProvider, PageFooter, Logo, HeadButton, TabBar, MoreSheet, Sidebar, SidebarProfile, SkipLink } from './foundation/DesignShell.js';
@@ -117,6 +117,8 @@ import { PageProvider, PageTopBar, PageHead, PageFooter, TabBar, Sidebar, Sideba
 - An app without a More tab shows what is new on the profile button: `ProfileMenu badge` takes the
   same `ShellBadge`, drawn as at a tab; there a count is accent too unless `tone: 'danger'` is set,
   and its `label` follows the button's name ("Menü: Sam Lee, Neues seit dem letzten Besuch").
+  On the initials (no photo; the avatar is the app colour) an accent badge is drawn the other way
+  round, in the initials' colour with a ring of the avatar's, so it keeps 3:1 against the avatar.
 - A sheet opened from inside the More sheet or the profile menu (`AppInfo` in `extra` or
   `ProfileMenu foot`) never opens inside it: the menu closes first and the sheet opens on the top
   level; closing it returns the focus to the More tab or the profile button. An app's own row

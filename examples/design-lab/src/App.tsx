@@ -6,6 +6,7 @@ import { toast } from './foundation/toast.js';
 import { TopBar, LargeTitle, Logo, HeadButton, TabBar, MoreSheet, Sidebar, SidebarProfile, SkipLink, useLargeTitle, usePageFocus, PageProvider, PageHead, PageTopBar, type TabItem, type MoreTile } from './foundation/DesignShell.js';
 import { lazyPage } from './foundation/lazyPage.js';
 import { AppInfo } from './foundation/DesignAppInfo.js';
+import { labVersionRoutes } from './version-routes.js';
 import { Group, Row, SectionHead, Button, Initials, Icon, Segment, Avatar, ActionBar, Toasts, useBreakpoint } from './foundation/Design.js';
 import { BRAND_NAMES, BRAND_LOGOS, ROUTES, SCREEN_NAMES, routeTitle, routeIcon, useLab, type BrandId, type Route } from './lab.js';
 import { PaperHome, PaperList, PaperDetail, FinanceHome, FinanceList, FinanceDetail, OmniHome, OmniList, OmniDetail, AcmeHome, AcmeList, AcmeDetail, type HeroRef } from './screens/brands.js';
@@ -234,8 +235,8 @@ export function App() {
           </div>
         </>)}
         extra={<><SectionHead title="Personen" /><Group><Row title="Sam Lee" lead={<Initials name="Sam Lee" />} value="3" /><Row title="Kim Muster" lead={<Initials name="Kim Muster" />} value="4" /><Row title="Alex Beispiel" lead={<Initials name="Alex Beispiel" />} value="4" /></Group>
-          {/* Last in the More sheet: the app's versions (AppInfo, /version; here public/version.json) */}
-          <AppInfo name={BRAND_NAMES[brand]} endpoint="version.json" base="./" session={LAB_SESSION} push
+          {/* Last in the More sheet: the app's versions (AppInfo; labVersionRoutes) */}
+          <AppInfo name={BRAND_NAMES[brand]} {...labVersionRoutes()} base="./" session={LAB_SESSION} push
             links={[{ label: 'Was ist neu', icon: 'gift', badge: { count: 1, label: 'Neues seit dem letzten Besuch', dot: true }, onSelect: () => toast('Was ist neu') }]} /></>} />
       <LabCommand brand={brand} theme={lab.theme} sheet={palette.sheet} go={go} setTheme={setTheme} />
       <Toasts label="Meldungen" />

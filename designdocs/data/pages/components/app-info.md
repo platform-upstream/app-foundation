@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/app-info/
 
-Status: Stable · since v1.46.0 · last changed v1.47.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.46.0 · last changed v1.48.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { AppInfo, AppInfoSheet } from './foundation/DesignAppInfo.js';
@@ -15,7 +15,7 @@ menu: "Paper 1.58.0 · Fundament v1.45.0", muted, a target high. A tap opens the
 App" with what a bug report needs: the app's and the foundation's versions, Go, the commit (linked
 to its page), when the build was made and since when it is live, the platform, whether a newer build
 is live ("Neu laden"), who is signed in and until when, whether push is on, the app's own facts from
-the server, the device's storage with "Cache leeren", the app's links (what's new) and "Kopieren",
+the signed-in route, the device's storage with "Cache leeren", the app's links (what's new) and "Kopieren",
 which puts all of it as plain text on the clipboard.
 
 **Example: The versions line at the end of the More sheet.** AppInfo is the last thing in the More sheet's extra: one quiet line "Paper 1.58.0 · Fundament v1.45.0", a target high. A tap opens "Über diese App". In an app it reads /version itself; here the version is given.
@@ -50,7 +50,7 @@ export default function Example() {
 }
 ```
 
-**Example: "Über diese App".** Versions, the commit linked to its page, build and live time, the platform, the session and push, the app's own facts from the server, the device's storage with "Cache leeren", the app's links (what's new, with a dot) and "Kopieren" for a bug report. A newer build on the server shows "Neue Version bereit" with "Neu laden" on top.
+**Example: "Über diese App".** Versions, the commit linked to its page, build and live time, the platform, the session and push, the app's own facts from the signed-in route, the device's storage with "Cache leeren", the app's links (what's new, with a dot) and "Kopieren" for a bug report. A newer build on the server shows "Neue Version bereit" with "Neu laden" on top.
 
 ```tsx
 import { useState } from 'react';
@@ -82,18 +82,34 @@ export default function Example() {
 
 ## Setup
 
-The server side is app-foundation's `server.Version` (`/version`, registered by `server.Probes`); it
-reports version, commit, foundation, Go, build time (`vcs.time` or `APP_BUILT`), process start, the
-platform (`APP_PLATFORM`, else `PLATFORM_BRAND`) and the repository (`APP_REPO`, else a github.com
-module path). The app adds its own facts there:
+### What belongs on which route
+
+`/version` answers without a sign-in, to anyone on the internet. It carries the build and nothing
+else. What the app says about its own data is on a second route behind the sign-in.
+
+| Route | Who can read it | What it carries |
+|---|---|---|
+| `GET /version` (`server.Version`, registered by `server.Probes`) | anyone, no sign-in | version, commit, foundation, Go, build time, process start, platform, repository, `whatsNew` |
+| `GET /api/version` (`server.AppVersion`, mounted by the app) | signed-in people | the same, plus the app's facts: schema, database size, last fetch, counts |
+
+The build comes from `vcs.time` or `APP_BUILT`, `APP_PLATFORM` (else `PLATFORM_BRAND`) and
+`APP_REPO` (else a github.com module path). The app mounts the second route on its API, behind the
+access check every other API route has:
 
 ```go
-server.VersionFacts(sqlite.SchemaFact(db.DB, "Schema"))
-server.VersionFacts(func(ctx context.Context) []server.Fact {
-    return []server.Fact{{Label: "Letzter Abruf", Value: lastFetch.Format(time.RFC3339), Kind: server.FactTime}}
-})
-server.VersionWhatsNew("/whats-new.json") // or APP_WHATS_NEW; reported as "whatsNew"
+api.Handle("GET /api/version", server.AppVersion(
+    sqlite.SchemaFact(db.DB, "Schema"),
+    func(ctx context.Context) []server.Fact {
+        return []server.Fact{{Label: "Letzter Abruf", Value: lastFetch.Format(time.RFC3339), Kind: server.FactTime}}
+    },
+))
+server.VersionWhatsNew("/whats-new.json") // or APP_WHATS_NEW; reported as "whatsNew" on both
 ```
+
+`server.AppVersion` needs the verified caller that `access`'s middleware puts into the request; without one it
+answers 401 and reads no fact, so a route mounted in front of the sign-in by mistake publishes
+nothing. `server.VersionFacts` from v1.46 serves nothing any more. An app without the second route
+works: the sheet leaves the section "Daten" out.
 
 In the More sheet (or `ProfileMenu foot`), last:
 
@@ -112,6 +128,13 @@ const push = usePush();
 </>} />
 ```
 
+- The build is read from `/version` (`endpoint`), the facts from `/api/version` (`factsEndpoint`) when
+  the sheet opens. A missing or refused facts route hides the section "Daten"; facts in the answer of
+  `/version` are never shown. An app that has none passes `factsEndpoint={null}` and nothing is asked.
+- An app with a demo mode passes the header its other requests carry, and the sheet shows the demo's
+  facts, never those of the real data: `headers={demo ? { 'X-App-Dataset': 'demo' } : undefined}`.
+  With a parameter instead of a header: `factsEndpoint={demo ? '/api/version?demo=1' : '/api/version'}`.
+  On the server each data set has its own `server.AppVersion` with its own facts.
 - `/version` is read once per page and shared: the More sheet mounts its content on each opening and
   the line shows the last answer at once (refreshed at most once a minute).
 - A newer build is found the way the pwa module finds it: the app's shell (`base`, default `/`) is
@@ -153,7 +176,9 @@ export default function Example() {
 ## Rules
 
 - MUST `appinfo.last` Every app shows `AppInfo` at the end of its More sheet (`extra`) or profile menu (`ProfileMenu foot`); nothing comes after it.
-- MUST `appinfo.facts-public` Facts added with `server.VersionFacts` name no person, host, path, secret or setting: `/version` is public, in front of authentication.
+- NEVER `appinfo.version-public` No fact of the app on `/version`: it is public, in front of authentication, and carries the build only.
+- MUST `appinfo.facts-signed-in` The app's facts go on `GET /api/version` (`server.AppVersion`) behind the app's access check; they hold no secret and no person's data.
+- MUST `appinfo.demo` An app with a demo mode gives `AppInfo` the demo header or parameter of its other requests (`headers`, `factsEndpoint`).
 - SHOULD `appinfo.session` Pass `session` from the profile module (name, `sessionExpires`) and `push` from the push module where the app has them.
 - SHOULD `appinfo.whats-new` "Was ist neu" and other ways on go in `links` (with a dot while something is unread), never as a second line beside AppInfo.
 - NEVER `appinfo.own-version` No version text of the app's own (a footer, a settings row with the build): AppInfo is the one place.
@@ -191,9 +216,11 @@ German search terms: Version, Versionsnummer, Über diese App, App-Info, Build, 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `name` (required) | `string` |  | The app's name as people know it ("Paper"); first word of the line and the copied text. |
-| `endpoint` | `string` | `'/version'` | Where the server's version is read (default `/version`, app-foundation server.Version). |
+| `endpoint` | `string` | `'/version'` | Where the build is read (default the public `/version`, app-foundation server.Version). |
+| `factsEndpoint` | `string \| null` | `'/api/version'` | Where the app's facts are read, once the sheet opens (default `/api/version`, behind the sign-in: app-foundation server.AppVersion). A missing or refused route hides the section; facts in the answer of another `endpoint` are never shown. `null`: the app has none, ask nothing. |
+| `headers` | `VersionHeaders` |  | The headers the app adds to its own requests, sent with both reads: the one that picks the demo data (`demo ? { 'X-App-Dataset': 'demo' } : undefined`), so demo mode shows no fact of the real data. An app that picks it by a parameter puts it into `factsEndpoint` (`/api/version?demo=1`). |
 | `base` | `string` |  | Where the app is served (default `/`): its shell is fetched there to see whether a newer build is live. |
-| `info` | `VersionInfo \| null` |  | The version given instead of fetched (docs, tests, a server-rendered page); `null` shows the loading state. |
+| `info` | `VersionInfo \| null` |  | The version (with its facts) given instead of fetched (docs, tests, a server-rendered page); `null` shows the loading state. |
 | `build` | `ClientBuild` |  | The build this page runs, when the app knows it (Vite `define` of its version or commit). A newer build is also found without it (the shell's entry module changed). |
 | `updateAvailable` | `boolean` |  | Decides "Neue Version bereit" instead of the checks (docs, tests): true shows it, false never; left out, the shell and `build` are compared with the server. |
 | `session` | `AppInfoSession` |  | The signed-in person and the session's end (profile module). Left out: no session section. |
@@ -218,8 +245,10 @@ German search terms: Über diese App, Version, Build, Commit, Sitzung, Speicher,
 | `failed` | `boolean` |  | The version could not be read (the sheet says so; facts of the device still show). |
 | `returnFocus` | `RefObject<HTMLElement \| null>` |  | Where the focus goes when the sheet closes (default: what had it when the sheet opened). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
-| `info` | `VersionInfo \| null` |  | The version given instead of fetched (docs, tests, a server-rendered page); `null` shows the loading state. |
-| `endpoint` | `string` | `'/version'` | Where the server's version is read (default `/version`, app-foundation server.Version). |
+| `info` | `VersionInfo \| null` |  | The version (with its facts) given instead of fetched (docs, tests, a server-rendered page); `null` shows the loading state. |
+| `endpoint` | `string` | `'/version'` | Where the build is read (default the public `/version`, app-foundation server.Version). |
+| `factsEndpoint` | `string \| null` | `'/api/version'` | Where the app's facts are read, once the sheet opens (default `/api/version`, behind the sign-in: app-foundation server.AppVersion). A missing or refused route hides the section; facts in the answer of another `endpoint` are never shown. `null`: the app has none, ask nothing. |
+| `headers` | `VersionHeaders` |  | The headers the app adds to its own requests, sent with both reads: the one that picks the demo data (`demo ? { 'X-App-Dataset': 'demo' } : undefined`), so demo mode shows no fact of the real data. An app that picks it by a parameter puts it into `factsEndpoint` (`/api/version?demo=1`). |
 | `base` | `string` | `'/'` | Where the app is served (default `/`): its shell is fetched there to see whether a newer build is live. |
 | `build` | `ClientBuild` |  | The build this page runs, when the app knows it (Vite `define` of its version or commit). A newer build is also found without it (the shell's entry module changed). |
 | `updateAvailable` | `boolean` |  | Decides "Neue Version bereit" instead of the checks (docs, tests): true shows it, false never; left out, the shell and `build` are compared with the server. |
@@ -228,6 +257,12 @@ German search terms: Über diese App, Version, Build, Commit, Sitzung, Speicher,
 | `links` | `AppInfoLink[]` | `[]` | The app's own rows above the details ("Was ist neu", with a dot while something is unread). |
 | `text` | `Partial<AppInfoText>` |  | The words (default German); an app with English passes `APP_INFO_TEXT_EN` or its own. |
 | `locale` | `string` | `'de-CH'` | Dates and numbers (default de-CH). |
+
+## Changes
+
+- v1.48.0: `AppInfo`, `AppInfoSheet`: the build comes from `endpoint` (`/version`), the facts from the new `factsEndpoint` (default `/api/version`), asked for when the sheet opens.
+
+All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 
 ## Related
 

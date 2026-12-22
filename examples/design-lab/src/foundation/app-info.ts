@@ -1,11 +1,11 @@
 // "About this app" without React (app-foundation registry module `design`; AppInfo in
 // DesignAppInfo.tsx). Registry-owned: do not edit in an application; `frontend-registry check`
-// fails on any change. Reads the server's /version (app-foundation server.Version), finds out
-// whether the build on this device is older than the server's, measures the device's storage,
+// fails on any change. Reads the server's public /version (app-foundation server.Version) and the
+// app's facts from the signed-in /api/version (server.AppVersion), finds out whether the build on this device is older than the server's, measures the device's storage,
 // clears the app's caches and writes everything as plain text for a bug report. Pure functions
 // first; the DOM helpers say so.
 
-/** One fact the app adds on the server (server.VersionFacts): its schema version, its last
+/** One fact the app reports to its signed-in people (server.AppVersion, /api/version): its schema version, its last
  *  successful fetch, the database's size. `kind` says how the value is written: `time` RFC 3339,
  *  `bytes` a whole number of bytes, `number` a number; empty or anything else plain text. */
 export interface AppFact {
@@ -14,7 +14,8 @@ export interface AppFact {
   kind?: string;
 }
 
-/** What /version answers (server.BuildInfo and the app's facts); an unknown field is ''. */
+/** What /version answers (server.BuildInfo), and the app's facts where the answer is the signed-in
+ *  route's; an unknown field is ''. */
 export interface VersionInfo {
   /** The app's release ("1.58.0"). */
   version: string;
@@ -34,11 +35,22 @@ export interface VersionInfo {
   repo: string;
   /** The URL of the app's "what's new" document, when the app has one. */
   whatsNew: string;
-  /** The app's own facts (server.VersionFacts). */
+  /** The app's own facts (server.AppVersion, the signed-in route); [] from the public /version. */
   facts: AppFact[];
 }
 
 const str = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
+
+/** The facts of a server.AppVersion body; [] when it has none or is something else. */
+export function parseFacts(body: unknown): AppFact[] {
+  const facts = body != null && typeof body === 'object' ? (body as { facts?: unknown }).facts : null;
+  if (!Array.isArray(facts)) return [];
+  return facts.flatMap((f): AppFact[] => {
+    if (f == null || typeof f !== 'object') return [];
+    const { label, value, kind } = f as Record<string, unknown>;
+    return str(label) ? [{ label: str(label), value: str(value), kind: str(kind) || undefined }] : [];
+  });
+}
 
 /** A /version body as VersionInfo; null when it is not an object with at least a version or a
  *  commit (an HTML error page, a proxy's answer). */
@@ -48,23 +60,33 @@ export function parseVersion(body: unknown): VersionInfo | null {
   const info: VersionInfo = {
     version: str(b.version), commit: str(b.commit), foundation: str(b.foundation), go: str(b.go),
     built: str(b.built), started: str(b.started), platform: str(b.platform), repo: str(b.repo), whatsNew: str(b.whatsNew),
-    facts: Array.isArray(b.facts)
-      ? b.facts.flatMap((f): AppFact[] => {
-        if (f == null || typeof f !== 'object') return [];
-        const { label, value, kind } = f as Record<string, unknown>;
-        return str(label) ? [{ label: str(label), value: str(value), kind: str(kind) || undefined }] : [];
-      })
-      : [],
+    facts: parseFacts(b),
   };
   return info.version || info.commit ? info : null;
 }
 
+/** Request headers the app adds to its own requests (the one that picks the demo data). */
+export type VersionHeaders = Readonly<Record<string, string>>;
+
+/** Which answer a request gets: its URL and the added headers. Answers are kept per key, so one
+ *  data set's facts never stand in for another's. */
+export function versionKey(endpoint: string, headers?: VersionHeaders): string {
+  const added = Object.entries(headers ?? {}).map(([k, v]) => [k.toLowerCase(), v] as const).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  return JSON.stringify([endpoint, added]);
+}
+
+/** Fetches a version route's JSON (no cache, same origin, with the app's headers); rejects on a
+ *  network error, a refusal, a missing route or an answer that is not JSON. */
+export async function fetchVersionBody(endpoint: string, headers?: VersionHeaders, signal?: AbortSignal): Promise<unknown> {
+  const res = await fetch(endpoint, { cache: 'no-store', credentials: 'same-origin', headers: { ...headers, Accept: 'application/json' }, signal });
+  if (!res.ok) throw new Error(`${endpoint}: ${res.status}`);
+  return res.json();
+}
+
 /** Fetches /version (no cache, same origin); rejects on a network error or an answer that is not
  *  a version. */
-export async function fetchVersion(endpoint = '/version', signal?: AbortSignal): Promise<VersionInfo> {
-  const res = await fetch(endpoint, { cache: 'no-store', credentials: 'same-origin', headers: { Accept: 'application/json' }, signal });
-  if (!res.ok) throw new Error(`${endpoint}: ${res.status}`);
-  const info = parseVersion(await res.json());
+export async function fetchVersion(endpoint = '/version', signal?: AbortSignal, headers?: VersionHeaders): Promise<VersionInfo> {
+  const info = parseVersion(await fetchVersionBody(endpoint, headers, signal));
   if (!info) throw new Error(`${endpoint}: not a version`);
   return info;
 }

@@ -39,7 +39,7 @@ chart's `cfTeamDomain` is empty and required, set by the deployment wrapper. `-o
   with `helm.sh/resource-policy: keep`, read-only root filesystem, UID 65532, readiness on
   `/readyz` (database ping), liveness on `/healthz`, `APP_VERSION`/`APP_COMMIT` from the chart for `/version`, Access values (`cfTeamDomain`, `cfAccessAud`,
   `cfAccessServiceTokens`).
-- Routes: security headers → `/healthz`, `/readyz`, `/version` (`server.Probes`) → `web.PublicFiles` (`/pwa/` without a session) →
+- Routes: security headers → `/healthz`, `/readyz`, `/version` (`server.Probes`; public, so the build only, the app's facts are on `GET /api/version`) → `web.PublicFiles` (`/pwa/` without a session) →
   Access middleware → `/api/` (same-origin mutations) and the SPA.
 - Migrations are additive, because old and new pod overlap during a release.
 - Phone-ready UI (handbook ADR 0005): `touch.css`, `motion.css`, `sheet.css` and `toast.css` are

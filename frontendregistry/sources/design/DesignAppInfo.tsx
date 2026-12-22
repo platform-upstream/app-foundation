@@ -3,22 +3,23 @@
 // A quiet line at the end of the More sheet or the profile menu ("Paper 1.58.0 · Fundament
 // v1.44.1") that opens the sheet "Über diese App": versions, commit, build and live time, the
 // platform, whether a newer build is live, the session, push, the device's storage with "Cache
-// leeren", the app's own facts from the server (server.VersionFacts), the app's links (what's new)
-// and "Kopieren" for a bug report. The logic is in app-info.ts.
+// leeren", the app's own facts, the app's links (what's new) and "Kopieren" for a bug report. The
+// build comes from the public /version (server.Version), the facts only from the signed-in
+// /api/version (server.AppVersion). The logic is in app-info.ts.
 //
 //   <MoreSheet … extra={<>…<AppInfo name="Paper" session={{ name: profile?.name }} /></>} />
-import { useCallback, useEffect, useMemo, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type RefObject } from 'react';
 import { NavBadge } from './NavBadge.js';
 import { toast } from './toast.js';
 import { Banner, Button, Group, IconChip, KeyValue, Row, SectionHead, Sheet, Skeleton, TextAction, type IconLike, type KeyValueItem } from './Design.js';
 import { shellBadgeTone, useSheetHost, type ShellBadge } from './DesignShell.js';
 import {
-  buildDiffers, clearAppCaches, commitUrl, copyText, fetchVersion, formatBytes, formatDateTime, formatFact, newerBuildLive,
-  plainText, plainVersion, readDeviceStorage, shortCommit, taggedVersion,
-  type ClientBuild, type DeviceStorage, type InfoLine, type VersionInfo,
+  buildDiffers, clearAppCaches, commitUrl, copyText, fetchVersionBody, formatBytes, formatDateTime, formatFact, newerBuildLive,
+  parseFacts, parseVersion, plainText, plainVersion, readDeviceStorage, shortCommit, taggedVersion, versionKey,
+  type AppFact, type ClientBuild, type DeviceStorage, type InfoLine, type VersionHeaders, type VersionInfo,
 } from './app-info.js';
 
-export type { AppFact, ClientBuild, VersionInfo } from './app-info.js';
+export type { AppFact, ClientBuild, VersionHeaders, VersionInfo } from './app-info.js';
 
 /** The words of AppInfo; `APP_INFO_TEXT_DE` (default) and `APP_INFO_TEXT_EN`, or the app's own
  *  through `text`. `{version}` in `updateDetail` is replaced. */
@@ -113,13 +114,23 @@ export interface AppInfoSession {
 export interface AppInfoProps {
   /** The app's name as people know it ("Paper"); first word of the line and the copied text. */
   name: string;
-  /** Where the server's version is read (default `/version`, app-foundation server.Version). */
+  /** Where the build is read (default the public `/version`, app-foundation server.Version). */
   endpoint?: string;
+  /** Where the app's facts are read, once the sheet opens (default `/api/version`, behind the
+   *  sign-in: app-foundation server.AppVersion). A missing or refused route hides the section;
+   *  facts in the answer of another `endpoint` are never shown. `null`: the app has none, ask
+   *  nothing. */
+  factsEndpoint?: string | null;
+  /** The headers the app adds to its own requests, sent with both reads: the one that picks the
+   *  demo data (`demo ? { 'X-App-Dataset': 'demo' } : undefined`), so demo mode shows no fact of
+   *  the real data. An app that picks it by a parameter puts it into `factsEndpoint`
+   *  (`/api/version?demo=1`). */
+  headers?: VersionHeaders;
   /** Where the app is served (default `/`): its shell is fetched there to see whether a newer
    *  build is live. */
   base?: string;
-  /** The version given instead of fetched (docs, tests, a server-rendered page); `null` shows the
-   *  loading state. */
+  /** The version (with its facts) given instead of fetched (docs, tests, a server-rendered page);
+   *  `null` shows the loading state. */
   info?: VersionInfo | null;
   /** The build this page runs, when the app knows it (Vite `define` of its version or commit). A
    *  newer build is also found without it (the shell's entry module changed). */
@@ -144,36 +155,57 @@ export interface AppInfoProps {
   className?: string;
 }
 
-// One read of /version per endpoint, shared by every AppInfo (the More sheet mounts its content on
-// each opening: the line shows the last answer at once and refreshes it in the background)
-const versions = new Map<string, { info: VersionInfo | null; at: number; pending?: Promise<VersionInfo> }>();
+// One read per route and headers (versionKey), shared by every AppInfo (the More sheet mounts its
+// content on each opening: the line shows the last answer at once and refreshes it in the
+// background). The demo's answer and the real one are two entries.
+interface Answer { body: unknown; failed: boolean; at: number; pending: boolean }
+const answers = new Map<string, Answer>();
+const listeners = new Set<() => void>();
 const FRESH_MS = 60_000;
 
-function loadVersion(endpoint: string): Promise<VersionInfo> {
-  const seen = versions.get(endpoint);
-  if (seen?.pending) return seen.pending;
-  const pending = fetchVersion(endpoint).then(
-    (info) => { versions.set(endpoint, { info, at: Date.now() }); return info; },
-    (error: unknown) => { versions.set(endpoint, { info: seen?.info ?? null, at: Date.now() }); throw error; },
-  );
-  versions.set(endpoint, { info: seen?.info ?? null, at: seen?.at ?? 0, pending });
-  return pending;
+function setAnswer(key: string, answer: Answer) {
+  answers.set(key, answer);
+  for (const l of listeners) l();
 }
 
-/** The server's version: the last answer at once, then a fresh one (at most once a minute). */
-function useVersion(endpoint: string, given: VersionInfo | null | undefined): { info: VersionInfo | null; failed: boolean } {
-  const [info, setInfo] = useState<VersionInfo | null>(() => (given !== undefined ? given : versions.get(endpoint)?.info ?? null));
-  const [failed, setFailed] = useState(false);
+/** Reads a route unless its last answer is under a minute old or on its way. */
+function ask(endpoint: string, headers: VersionHeaders | undefined) {
+  const key = versionKey(endpoint, headers);
+  const seen = answers.get(key);
+  if (seen && (seen.pending || Date.now() - seen.at < FRESH_MS)) return;
+  setAnswer(key, { body: seen?.body ?? null, failed: seen?.failed ?? false, at: seen?.at ?? 0, pending: true });
+  fetchVersionBody(endpoint, headers).then((body) => {
+    if (body == null || typeof body !== 'object') throw new Error(`${endpoint}: not a version`);
+    setAnswer(key, { body, failed: false, at: Date.now(), pending: false });
+  }).catch(() => setAnswer(key, { body: seen?.body ?? null, failed: true, at: Date.now(), pending: false }));
+}
+
+const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
+
+/** The last answer of a route for these headers; asks for it (again) while `active`. */
+function useAnswer(endpoint: string | null, headers: VersionHeaders | undefined, active: boolean): Answer | undefined {
+  const key = endpoint == null ? '' : versionKey(endpoint, headers);
+  const answer = useSyncExternalStore(subscribe, () => answers.get(key), () => undefined);
   useEffect(() => {
-    if (given !== undefined) { setInfo(given); return undefined; }
-    let alive = true;
-    const seen = versions.get(endpoint);
-    if (seen?.info) setInfo(seen.info);
-    if (seen && Date.now() - seen.at < FRESH_MS && !seen.pending) { if (!seen.info) setFailed(true); return undefined; }
-    loadVersion(endpoint).then((v) => { if (alive) { setInfo(v); setFailed(false); } }, () => { if (alive) setFailed(true); });
-    return () => { alive = false; };
-  }, [endpoint, given]);
-  return { info, failed };
+    if (active && endpoint != null) ask(endpoint, headers);
+    // key stands for endpoint and headers
+  }, [key, active]);
+  return answer;
+}
+
+/** The server's build: the last answer at once, then a fresh one (at most once a minute). */
+function useVersion(endpoint: string, headers: VersionHeaders | undefined, given: VersionInfo | null | undefined): { info: VersionInfo | null; failed: boolean } {
+  const answer = useAnswer(endpoint, headers, given === undefined);
+  const info = useMemo(() => parseVersion(answer?.body), [answer?.body]);
+  if (given !== undefined) return { info: given, failed: false };
+  return { info, failed: answer != null && (answer.failed || (!answer.pending && !info)) };
+}
+
+/** The app's facts from the signed-in route, read while `active`; none when the route is missing
+ *  or refused, also when it answered before (the session ended). */
+function useFacts(endpoint: string | null, headers: VersionHeaders | undefined, active: boolean): AppFact[] {
+  const answer = useAnswer(endpoint, headers, active);
+  return useMemo(() => (answer && !answer.failed ? parseFacts(answer.body) : []), [answer]);
 }
 
 /** The quiet line "<App> 1.58.0 · Fundament v1.44.1" that opens the sheet "Über diese App". Put it
@@ -182,16 +214,19 @@ function useVersion(endpoint: string, given: VersionInfo | null | undefined): { 
  *  More tab or the profile button. It keeps its height while the
  *  version loads (a skeleton in the line), so nothing under or above it moves. */
 export function AppInfo(props: AppInfoProps) {
-  const { name, endpoint = '/version', info: given, text: own, defaultOpen = false, className, ...rest } = props;
+  const { name, endpoint = '/version', factsEndpoint = '/api/version', headers, info: given, text: own, defaultOpen = false, className, ...rest } = props;
   const t = useMemo(() => ({ ...APP_INFO_TEXT_DE, ...own }), [own]);
-  const { info, failed } = useVersion(endpoint, given);
+  const { info, failed } = useVersion(endpoint, headers, given);
   const [open, setOpen] = useState(defaultOpen);
   // In a menu or sheet (ProfileMenu foot, MoreSheet extra) the menu closes first and the sheet
   // opens on the top level, never inside it (useSheetHost)
   const host = useSheetHost();
+  const routes = { endpoint, factsEndpoint, headers };
   const show = () => {
+    // Asked for with the tap, so the facts are there when the sheet has come in
+    if (given === undefined && factsEndpoint != null) ask(factsEndpoint, headers);
     if (!host) { setOpen(true); return; }
-    host.handOff((returnFocus) => <HandedAppInfo {...rest} name={name} endpoint={endpoint} info={given} text={own} returnFocus={returnFocus} />);
+    host.handOff((returnFocus) => <HandedAppInfo {...rest} {...routes} name={name} info={given} text={own} returnFocus={returnFocus} />);
   };
   const line = info ? [
     `${name} ${plainVersion(info.version) || shortCommit(info.commit)}`.trim(),
@@ -203,7 +238,7 @@ export function AppInfo(props: AppInfoProps) {
         aria-label={`${t.title}: ${line}`} data-loading={!info && !failed ? '' : undefined} onClick={show}>
         {info || failed ? <span className="ds-appinfo__text">{line}</span> : <><span className="ds-appinfo__text ds-appinfo__name">{name}</span><Skeleton width="9rem" /></>}
       </button>
-      {!host && <AppInfoSheet {...rest} name={name} endpoint={endpoint} text={own} info={info} failed={failed} open={open} onClose={() => setOpen(false)} />}
+      {!host && <AppInfoSheet {...rest} {...routes} name={name} text={own} info={given} open={open} onClose={() => setOpen(false)} />}
     </>
   );
 }
@@ -227,10 +262,13 @@ export interface AppInfoSheetProps extends Omit<AppInfoProps, 'defaultOpen'> {
 
 /** The sheet "Über diese App" on its own, for an app that opens it from a row of its own (a
  *  settings page). AppInfo renders it with its line. */
-export function AppInfoSheet({ open, onClose, name, endpoint = '/version', base = '/', info: given, failed: givenFailed, build, updateAvailable, session, push, links = [], text: own, locale = 'de-CH', className, returnFocus }: AppInfoSheetProps) {
+export function AppInfoSheet({ open, onClose, name, endpoint = '/version', factsEndpoint = '/api/version', headers, base = '/', info: given, failed: givenFailed, build, updateAvailable, session, push, links = [], text: own, locale = 'de-CH', className, returnFocus }: AppInfoSheetProps) {
   const t = useMemo(() => ({ ...APP_INFO_TEXT_DE, ...own }), [own]);
-  const loaded = useVersion(endpoint, given);
-  const info = given ?? loaded.info;
+  const loaded = useVersion(endpoint, headers, given);
+  const info = loaded.info;
+  // Never the facts of the build's answer: only the signed-in route's (or the ones given)
+  const read = useFacts(factsEndpoint, headers, open && given === undefined);
+  const facts = given === undefined ? read : given?.facts ?? [];
   const failed = givenFailed ?? loaded.failed;
   const [newer, setNewer] = useState(false);
   const [storage, setStorage] = useState<DeviceStorage | null>(null);
@@ -264,7 +302,7 @@ export function AppInfoSheet({ open, onClose, name, endpoint = '/version', base 
     ...(session?.expires ? [{ label: t.sessionUntil, value: formatDateTime(session.expires, locale) || '–' }] : []),
     ...(push != null ? [{ label: t.push, value: push ? t.on : t.off }] : []),
   ];
-  const factItems: KeyValueItem[] = (info?.facts ?? []).map((f) => ({ label: f.label, value: formatFact(f, locale) || '–' }));
+  const factItems: KeyValueItem[] = facts.map((f) => ({ label: f.label, value: formatFact(f, locale) || '–' }));
   const deviceItems: KeyValueItem[] = [
     { label: t.storage, value: storage ? (storage.usage != null ? formatBytes(storage.usage, locale) : '–') : wait },
     { label: t.cacheEntries, value: storage ? (storage.cacheEntries != null ? `${new Intl.NumberFormat(locale).format(storage.cacheEntries)} ${storage.cacheEntries === 1 ? t.file : t.files}` : '–') : wait },
@@ -276,7 +314,7 @@ export function AppInfoSheet({ open, onClose, name, endpoint = '/version', base 
       [t.commit, info?.commit ?? ''], [t.built, info ? fmt(info.built) : ''], [t.started, info ? fmt(info.started) : ''],
       [t.platform, info?.platform ?? ''],
       ...(update ? [[t.update, info ? plainVersion(info.version) : ''] as InfoLine] : []),
-      ...(info?.facts ?? []).map((f): InfoLine => [f.label, formatFact(f, locale)]),
+      ...facts.map((f): InfoLine => [f.label, formatFact(f, locale)]),
       ...sessionItems.map((it): InfoLine => [String(it.label), String(it.value)]),
       [t.storage, storage?.usage != null ? formatBytes(storage.usage, locale) : ''],
       [t.cacheEntries, storage?.cacheEntries != null ? String(storage.cacheEntries) : ''],

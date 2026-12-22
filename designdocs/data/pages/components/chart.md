@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/chart/
 
-Status: Stable · since v1.48.0 · last changed v1.48.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.49.0 · last changed v1.49.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { LineChart, Bars, ShareBar, Legend, ProgressRing } from './foundation/DesignChart.js';
@@ -201,7 +201,7 @@ German search terms: Ring, Fortschritt, Kreis, Ziel, Prozent.
 
 ## Changes
 
-- v1.48.0: `LineChart` and `Spark` with `area`: the area fades out towards the bottom.
+- v1.49.0: `LineChart` and `Spark` with `area`: the area fades out towards the bottom.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

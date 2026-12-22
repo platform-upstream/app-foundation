@@ -1,4 +1,4 @@
-// Fundament v1.48.0 ("Klasse", 2026-12-21): the code review's faults and the row, head and sheet fixes.
+// Fundament v1.49.0 ("Klasse", 2026-12-21): the code review's faults and the row, head and sheet fixes.
 import { expect, test, type Page } from '@playwright/test';
 
 const devices = ['desktop-chromium-1440', 'iphone-402'];

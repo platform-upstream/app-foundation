@@ -29,9 +29,9 @@ func SchemaVersion(ctx context.Context, db *sql.DB) (int, error) {
 	return int(version.Int64), nil
 }
 
-// SchemaFact reports the database's schema version (SchemaVersion) on /version under the app's
-// label ("Schema"): server.VersionFacts(sqlite.SchemaFact(db.DB, "Schema")). A failed read adds
-// nothing.
+// SchemaFact reports the database's schema version (SchemaVersion) under the app's label
+// ("Schema") on the signed-in route: server.AppVersion(sqlite.SchemaFact(db.DB, "Schema")). A
+// failed read adds nothing.
 func SchemaFact(db *sql.DB, label string) func(context.Context) []server.Fact {
 	return func(ctx context.Context) []server.Fact {
 		version, err := SchemaVersion(ctx, db)

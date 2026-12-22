@@ -1032,7 +1032,7 @@
     --ds-ticks-height-tall: var(--ds-size-30);
     --ds-tick-width: var(--ds-size-3);
     --ds-tick-min: var(--ds-size-3);              /* a zero bar still shows as a stub */
-    --ds-hero-title-size: var(--ds-type-22);       /* a detail's title: as before v1.48, it wraps rarely and leaves the screen to the content */
+    --ds-hero-title-size: var(--ds-type-22);       /* a detail's title: as before v1.49, it wraps rarely and leaves the screen to the content */
     --ds-hero-title-leading: var(--ds-leading-22);
     --ds-spark-height: var(--ds-size-32);
     --ds-spark-stroke: var(--ds-stroke-medium);

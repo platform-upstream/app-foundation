@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/form/
 
-Status: Stable · since v1.37.0 · last changed v1.48.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.37.0 · last changed v1.49.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Form, FieldShell, FieldMessage, FormTextProvider } from './foundation/Design.js';
@@ -182,7 +182,7 @@ German search terms: Texte, Sprache, Übersetzung, Wörter, Beschriftungen.
 
 ## Changes
 
-- v1.48.0: `Form`: errors in `errors` (from the server) no longer block the next submit; they show until the field changes, and again when the server answers with a new object.
+- v1.49.0: `Form`: errors in `errors` (from the server) no longer block the next submit; they show until the field changes, and again when the server answers with a new object.
 - v1.37.0: Controls review (2026-12-19): form controls on React Aria Components (behaviour, parsing and accessibility from the library, the look only from the module's tokens), a `Form` helper, and npm packages pinned by the registry.
 - v1.37.0: `Form`: `validate()` returns errors by field `name` (`formErrors(issues)` turns zod issues into that; zod is not a module dependency), `errors` from a server, `onInvalid(count)` for the toast.
 

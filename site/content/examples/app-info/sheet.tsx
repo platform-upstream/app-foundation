@@ -1,5 +1,5 @@
 // title: "Über diese App"
-// description: Versions, the commit linked to its page, build and live time, the platform, the session and push, the app's own facts from the server, the device's storage with "Cache leeren", the app's links (what's new, with a dot) and "Kopieren" for a bug report. A newer build on the server shows "Neue Version bereit" with "Neu laden" on top.
+// description: Versions, the commit linked to its page, build and live time, the platform, the session and push, the app's own facts from the signed-in route, the device's storage with "Cache leeren", the app's links (what's new, with a dot) and "Kopieren" for a bug report. A newer build on the server shows "Neue Version bereit" with "Neu laden" on top.
 import { useState } from 'react';
 import { Button } from '@ds/Design';
 import { AppInfoSheet } from '@ds/DesignAppInfo';

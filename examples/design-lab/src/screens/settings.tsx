@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { toast } from '../foundation/toast.js';
 import { SettingsGroup, SettingRow } from '../foundation/Design.js';
 import { AppInfo } from '../foundation/DesignAppInfo.js';
+import { labVersionRoutes } from '../version-routes.js';
 import type { ShellBadge } from '../foundation/DesignShell.js';
 import { ProfileProvider, ProfileMenu, ProfileSettings, type Messages } from '../foundation/profile.js';
 
@@ -65,7 +66,7 @@ export function SettingsScreen({ onSettings }: { onSettings: () => void }) {
           ]}
           logoutHref={direct ? false : '#abgemeldet'} badge={badge}
           // Last in the menu: the versions line; a tap closes the menu and opens "Über diese App"
-          foot={direct ? undefined : <AppInfo name={name} endpoint="version.json" base="./" session={{ name: 'Sam Lee', email: 'sam@example.org' }}
+          foot={direct ? undefined : <AppInfo name={name} {...labVersionRoutes()} base="./" session={{ name: 'Sam Lee', email: 'sam@example.org' }}
             links={[{ label: 'Was ist neu', icon: 'gift', badge, onSelect: () => toast('Was ist neu') }]} />} />
       </div>
       <ProfileSettings directory="https://directory.example.org/me" account={account}

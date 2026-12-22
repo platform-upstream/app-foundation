@@ -1,4 +1,4 @@
-// Fundament v1.48.0: gestures that can be turned round, nothing lost by a stray tap, the focus after a page change.
+// Fundament v1.49.0: gestures that can be turned round, nothing lost by a stray tap, the focus after a page change.
 // The finger is synthetic (PointerEvents), so the same path runs in WebKit and Chromium.
 import { expect, test, type Page } from '@playwright/test';
 

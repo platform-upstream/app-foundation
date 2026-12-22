@@ -1,4 +1,4 @@
-// Fundament v1.48.0: charts to read values from (DesignChart.tsx) on the Finance screens and in the kit.
+// Fundament v1.49.0: charts to read values from (DesignChart.tsx) on the Finance screens and in the kit.
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 declare const process: { env: Record<string, string | undefined> }; // Node, without @types/node

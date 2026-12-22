@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/icon-chip/
 
-Status: Stable · since v1.23.0 · last changed v1.48.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.49.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { IconChip, LogoTile, Initials, Avatar, CalendarLead, PageLead, LogoLead } from './foundation/Design.js';
@@ -318,7 +318,7 @@ German search terms: Logo, Bank, Geschäft, Firma, Händler.
 
 ## Changes
 
-- v1.48.0: `IconChip soft`: the quiet tint for lists with many icons.
+- v1.49.0: `IconChip soft`: the quiet tint for lists with many icons.
 - v1.44.2: Filled `Initials` with dark letters (`on`) on a light tint (a directory face) are shaded towards white instead of black, so the letters keep 4.5:1 (they fell to 4.0–4.2:1 in light mode since v1.33).
 - v1.33.0: `Initials` with a `fill`: the fill is drawn 16 % darker (`--ds-initials-shade`), so the 14 px letters keep 4.5:1 on every data colour (orange was 4.2:1).
 
