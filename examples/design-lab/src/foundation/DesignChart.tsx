@@ -65,6 +65,7 @@ function useReading({ count, indexAt, rest, onChange, onTap }: {
     setIndex(i);
     change.current?.(i);
   }, []);
+  const kind = useRef('');
   const measure = () => {
     const r = surface.current?.getBoundingClientRect();
     if (r) box.current = { left: r.left, width: r.width || 1 };
@@ -105,6 +106,7 @@ function useReading({ count, indexAt, rest, onChange, onTap }: {
     onPointerEnter: measure,
     onPointerDown: (e: ReactPointerEvent) => {
       measure();
+      kind.current = e.pointerType;
       if (e.pointerType !== 'touch') return;
       if (gesture.current) { gesture.current.off = true; return; } // a second finger: a pinch, no reading
       const x = e.clientX;
@@ -127,11 +129,14 @@ function useReading({ count, indexAt, rest, onChange, onTap }: {
       read(at(e.clientX));
     },
     onPointerUp: (e: ReactPointerEvent) => end(e, true),
-    onPointerCancel: (e: ReactPointerEvent) => end(e, false),
+    onPointerCancel: (e: ReactPointerEvent) => { kind.current = ''; end(e, false); },
     onPointerLeave: (e: ReactPointerEvent) => { if (e.pointerType !== 'touch') read(null); },
     onContextMenu: (e: { preventDefault: () => void }) => { if (gesture.current) e.preventDefault(); },
-    onClick: (e: { clientX: number; detail: number; nativeEvent: MouseEvent }) => {
-      if (onTap && (e.nativeEvent as PointerEvent).pointerType !== 'touch') onTap(at(e.clientX));
+    // A finger's tap was read as it lifted (a click knows its pointer only from Safari 18.2 on)
+    onClick: (e: { clientX: number }) => {
+      const finger = kind.current === 'touch';
+      kind.current = '';
+      if (onTap && !finger) onTap(at(e.clientX));
     },
     onBlur: () => read(null),
     onKeyDown: (e: ReactKeyboardEvent) => {
@@ -293,31 +298,32 @@ interface Plot {
   view: ChartView;
   y: Array<{ v: number; text: string }>;
   x: TimeTick[];
+  /** Its labels, which hang on the width and the format too. */
   sig: string;
 }
 
 function plotOf(main: TimePoint[], other: TimePoint[], { zero, scale, ticks }: { zero: boolean; scale: (v: number, step: number) => string; ticks: (x0: number, x1: number) => TimeTick[] }): Plot {
   const marks = main.filter((p): p is { t: number; v: number } => p.v != null);
-  let lo = Infinity, hi = -Infinity, x0 = Infinity, x1 = -Infinity, hash = 0;
+  let lo = Infinity, hi = -Infinity, x0 = Infinity, x1 = -Infinity;
   for (const series of [main, other]) {
     for (const { t, v } of series) {
       if (t < x0) x0 = t;
       if (t > x1) x1 = t;
       if (v != null) { if (v < lo) lo = v; if (v > hi) hi = v; }
-      hash = (hash * 31 + t / 1000 + (v ?? 7) * 17) % 9007199254;
     }
-    hash = (hash * 31 + series.length) % 9007199254;
   }
   if (!marks.length) return { main, other, marks, view: { x0: 0, x1: 1, y0: 0, y1: 1 }, y: [], x: [], sig: 'empty' };
   const s = valueScale(lo, hi, zero);
   const step = s.ticks.length > 1 ? s.ticks[1]! - s.ticks[0]! : Math.abs(s.ticks[0] ?? 1);
   const y = s.ticks.map((v) => ({ v, text: scale(v, step) }));
   const x = ticks(x0, x1);
-  return { main, other, marks, view: { x0, x1, y0: s.y0, y1: s.y1 }, y, x, sig: `${hash}|${y.map((k) => k.text)}|${x.map((k) => k.text)}` };
+  return { main, other, marks, view: { x0, x1, y0: s.y0, y1: s.y1 }, y, x, sig: `${y.map((k) => k.text)}|${x.map((k) => k.text)}` };
 }
 
 const lerp = (a: ChartView, b: ChartView, p: number): ChartView => ({ x0: a.x0 + (b.x0 - a.x0) * p, x1: a.x1 + (b.x1 - a.x1) * p, y0: a.y0 + (b.y0 - a.y0) * p, y1: a.y1 + (b.y1 - a.y1) * p });
 const sameView = (a: ChartView, b: ChartView) => a.x0 === b.x0 && a.x1 === b.x1 && a.y0 === b.y0 && a.y1 === b.y1;
+const sameSeries = (a: TimePoint[], b: TimePoint[]) => a.length === b.length && a.every((p, i) => p.t === b[i]!.t && p.v === b[i]!.v);
+const samePlot = (a: Plot, b: Plot) => a === b || (a.sig === b.sig && sameView(a.view, b.view) && sameSeries(a.main, b.main) && sameSeries(a.other, b.other));
 const flat = (v: ChartView) => v.x0 === v.x1;
 const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const longest = (texts: string[], start = '') => texts.reduce((a, b) => (b.length > a.length ? b : a), start);
@@ -362,7 +368,7 @@ export function LineChart({
   // hands over a new array or formatter on every render does not start a change.
   const [stage, setStage] = useState<{ plot: Plot; from: Plot | null; how: 'zoom' | 'fade' | null; widest: string }>(() => ({ plot: fresh, from: null, how: null, widest: longest(fresh.y.map((k) => k.text)) }));
   let { plot } = stage;
-  if (fresh.sig !== plot.sig) {
+  if (!samePlot(fresh, plot)) {
     const same = sameStory(plot.main, fresh.main) && (plot.other.length ? sameStory(plot.other, fresh.other) : !fresh.other.length);
     const how = !plot.marks.length || !fresh.marks.length || calm() ? null
       : same && !flat(plot.view) && !flat(fresh.view) ? (sameView(plot.view, fresh.view) ? null : 'zoom') : 'fade';
@@ -398,26 +404,18 @@ export function LineChart({
   const runs = useMemo(() => ({ main: thinRuns(chartRuns(plot.main)), other: thinRuns(chartRuns(plot.other)) }), [plot]);
   const rest = useMemo(() => ({ main: chartPaths(runs.main, view, { step, area }), other: chartPaths(runs.other, view, { step }) }), [runs, view, step, area]);
   const shown = useRef(view);
-  const drawn = useRef(plot.sig);
+  const drawn = useRef(plot);
   useLayoutEffect(() => {
     const el = root.current, box = plotRef.current;
-    if (!el || !box || drawn.current === plot.sig) { shown.current = view; return undefined; }
-    drawn.current = plot.sig;
+    if (!el || !box || drawn.current === plot) { shown.current = view; return undefined; }
+    drawn.current = plot;
     read(null); // a reading belongs to the course it was taken from
     const css = getComputedStyle(el);
     const ms = (name: string) => { const v = css.getPropertyValue(name).trim(); return parseFloat(v) * (v.endsWith('ms') ? 1 : 1000) || 0; };
     const easing = css.getPropertyValue('--ds-ease-standard').trim() || 'ease-out';
-    if (how === 'fade') {
-      shown.current = view;
-      const fade = box.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: ms('--ds-duration-release'), easing });
-      return () => fade?.cancel();
-    }
-    if (how !== 'zoom' || !from || !box.animate) { shown.current = view; return undefined; }
-    const start = shown.current; // where an interrupted zoom stands, not where it wanted to go
-    const way = { main: thinRuns(chartRuns(joinSeries(from.main, plot.main))), other: thinRuns(chartRuns(joinSeries(from.other, plot.other))) };
     const path = (name: string) => box.querySelector<SVGPathElement>(`.ds-chart__${name}`);
     const line = path('line'), fill = path('area'), dashed = path('compare');
-    const draw = (v: ChartView, r: typeof way) => {
+    const draw = (v: ChartView, r: typeof runs) => {
       const a = chartPaths(r.main, v, { step, area });
       line?.setAttribute('d', a.line);
       fill?.setAttribute('d', a.area);
@@ -425,6 +423,14 @@ export function LineChart({
       placeMarks(el, v);
       shown.current = v;
     };
+    if (how === 'fade') {
+      draw(view, runs); // a zoom cut short left its last frame, which React does not know of
+      const fade = box.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: ms('--ds-duration-release'), easing });
+      return () => fade?.cancel();
+    }
+    if (how !== 'zoom' || !from || !box.animate) { draw(view, runs); return undefined; }
+    const start = shown.current; // where an interrupted zoom stands, not where it wanted to go
+    const way = { main: thinRuns(chartRuns(joinSeries(from.main, plot.main))), other: thinRuns(chartRuns(joinSeries(from.other, plot.other))) };
     // An empty animation is the clock: it knows the token's easing and stops with the page's timeline
     const clock = box.animate([], { duration: ms('--ds-duration-slow'), easing });
     let frame = 0;
@@ -446,7 +452,7 @@ export function LineChart({
     return () => { cancelAnimationFrame(frame); clock.onfinish = null; clock.cancel(); el.removeAttribute('data-moving'); };
     // A change of plot only: the other values belong to the same render
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [plot.sig]);
+  }, [plot]);
 
   const fadeId = useId();
   // Everything that does not follow the finger, so a drag redraws only the cursor

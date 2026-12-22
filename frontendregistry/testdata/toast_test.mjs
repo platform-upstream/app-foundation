@@ -71,6 +71,19 @@ archive(4);
 assert.equal(t.getToasts()[0].text, 'Archiviert', 'a new group starts at one');
 t.clearToasts();
 
+// One of a group without its own undo keeps the others' undo; an `action` never runs the earlier ones.
+back.length = 0;
+archive(5);
+t.toast('Archiviert', { group: { key: 'archive', text: (count) => `${count} archiviert` } });
+archive(6);
+t.getToasts()[0].action.run();
+assert.deepEqual(back, [6, 5]);
+const opened = [];
+for (const n of [1, 2, 3]) t.toast('Neu', { action: { label: 'Öffnen', run: () => opened.push(n) }, group: { key: 'new', text: (count) => `${count} neu` } });
+t.getToasts()[0].action.run();
+assert.deepEqual(opened, [3]);
+t.clearToasts();
+
 // Pause holds the remaining time and resumes it.
 t.toast('pausiert', { ms: 150 });
 await sleep(50);

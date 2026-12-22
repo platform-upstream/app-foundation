@@ -9,11 +9,18 @@ async function finger(page: Page, selector: string, steps: Step[], nth = 0) {
   await page.locator(selector).nth(nth).evaluate(async (el, steps) => {
     const r = el.getBoundingClientRect();
     const x0 = r.left + r.width / 2, y0 = r.top + r.height / 2;
-    const send = (type: string, x: number, y: number) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: x0 + x, clientY: y0 + y }));
+    // The finger has its own clock (16 ms a step, or `wait`): its speed must not depend on how busy the machine is
+    let t = performance.now();
+    const send = (type: string, x: number, y: number) => {
+      const event = new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: x0 + x, clientY: y0 + y });
+      Object.defineProperty(event, 'timeStamp', { value: t });
+      el.dispatchEvent(event);
+    };
     let x = 0, y = 0;
     send('pointerdown', 0, 0);
     for (const s of steps) {
       await new Promise((done) => (s.wait ? setTimeout(done, s.wait) : requestAnimationFrame(done)));
+      t += s.wait ?? 16;
       x = s.x ?? x; y = s.y ?? y;
       send(s.end ?? 'pointermove', x, y);
     }

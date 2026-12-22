@@ -16,6 +16,10 @@ Seen at once, without a change in the app (refresh your picture tests):
   on the edge of its fields.
 - `PageLayout`: on a tablet the sections of `aside` stand two and two under the main column if every
   child of `aside` is a `<section>`; `extra` stands beside the facts. As a third column it gets 320.
+- `ActionBar`: from 744 px on its buttons end on the edge of the content, not of the window.
+- `ViewSwitch` shows a view's `count` on a phone too: the button's name is then "Alle 2".
+- `color-scheme` is `light only` in light (no browser darkens the page by force): a test that
+  expects exactly `light` changes.
 - Text size large: titles and subtitles of rows wrap instead of being cut.
 - `SuggestCard` is neutral: white on the page, the page tone in a box. Its icon and main button keep
   the brand colour.
@@ -27,7 +31,8 @@ Behaviour that was wrong:
 - `Form`: errors in `errors` (from the server) no longer block the next submit; they show until the
   field changes, and again when the server answers with a new object. An error whose name has no
   field reaches `onInvalid` (and warns in dev). `NumberField`, `SelectField`, `Slider` and
-  `ChoiceCards` take `name` and show their error.
+  `ChoiceCards` take `name` and show their error. (`SelectField` and `ChoiceCards` are buttons and
+  send no `change`: their server error stays until the next submit or a new `errors` object.)
 - `Row link`: a router's link gets `id`, `onClick`, `aria-current`, `target` and `rel` too. An app
   that set them itself can stop.
 - Swipe actions: a swipe the system breaks off (a call, the notification centre) runs nothing; a
@@ -36,6 +41,8 @@ Behaviour that was wrong:
   it still opens it leaves from where it is. `ds-sheet-out` of your own? Start it at
   `var(--sheet-from, none)`.
 - A finger beside an open `ContextMenu` or `InfoTip` only closes it (the row below opened too).
+- `Table onRow` does not fire for a click on a link, button or label inside the row.
+- `SwitchButton`: a passed `onClick` runs beside `onChange`; it replaced it.
 
 New, each worth a look in every app:
 

@@ -69,7 +69,7 @@ export function configureToasts(values: Partial<ToastConfig>): void {
 
 interface Entry {
   toast: Toast;
-  group?: { key: string; count: number; run?: () => void };
+  group?: { key: string; count: number; undo?: () => void };
   remaining: number;
   started: number;
   timer?: ReturnType<typeof setTimeout>;
@@ -104,16 +104,14 @@ export function toast(text: string, options: ToastOptions = {}): () => void {
   const id = next++;
   const tone = options.tone ?? 'info';
   const dismiss = () => dismissToast(id);
-  let given = options.action ?? (options.undo ? { label: config.undoLabel, run: options.undo } : undefined);
   const before = options.group && entries.find((entry) => entry.group?.key === options.group?.key);
   const count = (before?.group?.count ?? 0) + 1;
   if (options.group && count > 1) text = options.group.text(count);
-  if (given && before?.group?.run) {
-    const { label, run } = given;
-    const earlier = before.group.run;
-    given = { label, run: () => { run(); earlier(); } };
-  }
-  const { run } = given ?? {};
+  // One undo for the whole group, the latest first; a toast without one keeps the others' undo
+  const { undo: own } = options;
+  const earlier = before?.group?.undo;
+  const undo = own && earlier ? () => { own(); earlier(); } : own ?? earlier;
+  const given = options.action ?? (undo && { label: config.undoLabel, run: undo });
   const action = given && {
     label: given.label,
     run: () => {
@@ -124,7 +122,7 @@ export function toast(text: string, options: ToastOptions = {}): () => void {
   const ms = options.ms ?? (action ? config.actionMs : tone === 'error' ? config.errorMs : config.ms);
   const entry: Entry = {
     toast: { id, slot: before?.toast.slot ?? id, text, detail: options.detail, tone, action, role: tone === 'error' ? 'alert' : 'status', dismiss },
-    group: options.group && { key: options.group.key, count, run },
+    group: options.group && { key: options.group.key, count, undo },
     remaining: ms,
     started: 0,
   };
@@ -285,7 +283,7 @@ export function toastRegion(region: HTMLElement, { followModals = true }: { foll
   let swipe: { id: number; x: number; y: number; axis: 'x' | 'y' | null; el: HTMLElement; samples: Array<{ t: number; d: number }> } | null = null;
   const swipeDown = (event: PointerEvent) => {
     const el = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-toast-id]') : null;
-    if (event.pointerType === 'mouse' || swipe || !el || !region.contains(el)) return;
+    if (event.pointerType === 'mouse' || swipe?.el.isConnected || !el || !region.contains(el)) return;
     swipe = { id: event.pointerId, x: event.clientX, y: event.clientY, axis: null, el, samples: [] };
   };
   /** The way it has gone; towards the middle of the screen it stays put. */

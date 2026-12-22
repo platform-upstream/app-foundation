@@ -644,7 +644,7 @@
   .ds-row__subtitle > span, .ds-row__meta-line > span { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
   /* The last part takes what is left; with less than --ds-row-part-min it wraps out of the one line
      (clipped) with its dot, so a subtitle never ends in "·…" */
-  .ds-row__subtitle { flex-wrap: wrap; align-content: start; max-height: var(--ds-leading-14); }
+  .ds-row__subtitle:has(> span + span) { flex-wrap: wrap; align-content: start; max-height: var(--ds-leading-14); }
   .ds-row__subtitle > span:last-child:not(:first-child) { flex: 1 1 var(--ds-row-part-min); min-width: 0; max-width: max-content; }
   .ds-row__subtitle > span + span::before, .ds-row__meta-line > span + span::before { content: '·'; margin-right: var(--ds-space-6); }
   .ds-row__meta-line > span:last-child:not(:first-child) { flex: 0 1 auto; min-width: 0; }

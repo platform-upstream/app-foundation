@@ -253,6 +253,8 @@ test('form: a phone shows the first invalid field and the error toast leaves the
   await expect(toastOf(page, /Felder brauchen noch eine Angabe/)).toBeVisible();
   await expect(page.getByText('Bitte eine Kategorie wählen.')).toBeVisible();
   await expect(page.getByText('Bitte bestätigen, dass der Beleg vollständig ist.')).toBeVisible();
+  // Where it comes to rest, not on its way in
+  await page.locator('[data-toast-id]').first().evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined))));
   const toast = await page.locator('[data-toast-id]').filter({ hasText: /Angabe/ }).first().boundingBox();
   const button = await save(page).boundingBox();
   if (toast && button) {

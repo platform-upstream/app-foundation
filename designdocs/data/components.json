@@ -3239,7 +3239,7 @@
       ],
       "status": "stable",
       "since": "v1.24.0",
-      "changed": "v1.24.0",
+      "changed": "v1.49.0",
       "import": "import { SwitchButton } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -3480,7 +3480,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.23.0",
+      "changed": "v1.49.0",
       "import": "import { ActionBar } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -6060,7 +6060,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.23.0",
+      "changed": "v1.49.0",
       "import": "import { ViewSwitch } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [

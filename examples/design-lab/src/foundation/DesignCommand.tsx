@@ -300,6 +300,8 @@ function CommandBody({ onClose, groups, search, searchMin = 2, busy, onQueryChan
     else if (e.key === 'End' && !query) next = last;
     else if (e.key === 'Enter') {
       e.preventDefault();
+      // Results still shown for the words before: Enter takes one only if it was chosen
+      if (asks && answered !== words && at < 0 && entries[active]?.key.startsWith('s')) return;
       // A real click on the row, so a link behaves like a link (⌘/Ctrl+Enter: a new tab)
       const row = active >= 0 ? document.getElementById(optionId(active)) : null;
       row?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window, metaKey: e.metaKey, ctrlKey: e.ctrlKey, shiftKey: e.shiftKey }));

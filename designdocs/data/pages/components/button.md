@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/button/
 
-Status: Stable · since v1.23.0 · last changed v1.42.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.49.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Button, ButtonLink, ButtonRow, ActionBar } from './foundation/Design.js';
@@ -235,9 +235,9 @@ German search terms: Aktionsleiste, Fußleiste, Knöpfe, speichern, unten.
 
 ## Changes
 
+- v1.49.0: `ActionBar`: from 744 px on its buttons end on the edge of the content, not of the window.
 - v1.42.0: `Button` and `ButtonLink` with an icon and words get `ds-btn--lead`: the icon sits 4 px closer to the edge than the words' side (16 | 20).
 - v1.36.0: `ButtonRow`: buttons keep equal widths while their labels fit; a longer label is no longer clipped, the row wraps instead.
-- v1.32.0: `Button busy` is `aria-disabled` and ignores clicks (a form's submit too) until busy ends; it is not dimmed.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

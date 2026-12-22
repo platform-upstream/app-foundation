@@ -477,13 +477,12 @@ test.describe('top bar and detail head', () => {
         });
         // A short title: centred on the bar
         await page.evaluate(() => { document.querySelector('.ds-topbar__title')!.textContent = 'Kurz'; });
-        await page.waitForTimeout(100);
+        await expect.poll(async () => (await measure()).fill, `${brand}/${text}: a short title is centred`).toBe(false);
         const short = await measure();
-        expect(short.fill, `${brand}/${text}: a short title is centred`).toBe(false);
         expect(Math.abs((short.tl + short.tr) / 2 - short.mid)).toBeLessThanOrEqual(1);
         // A long one: from the end of Back to the actions, with an ellipsis
         await page.evaluate(() => { document.querySelector('.ds-topbar__title')!.textContent = 'Bericht November 2026 mit allen Konten, Karten und dem Depot'; });
-        await page.waitForTimeout(100);
+        await expect.poll(async () => { const m = await measure(); return m.cut && m.tl >= m.back && m.tr <= m.act; }, `${brand}/${text}: a long title fits between the buttons`).toBe(true);
         const long = await measure();
         expect(long.tl, `${brand}/${text}: title clear of Back`).toBeGreaterThanOrEqual(long.back);
         expect(long.tr, `${brand}/${text}: title clear of the actions`).toBeLessThanOrEqual(long.act);

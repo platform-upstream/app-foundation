@@ -3831,6 +3831,8 @@ export interface ConfirmOptions {
 interface ConfirmRequest extends ConfirmOptions { id: number; returnFocus: HTMLElement | null; settle: (yes: boolean) => void }
 let confirmQueue: readonly ConfirmRequest[] = [];
 let confirmSeq = 0;
+/** Where the last question gives the focus back, for one that follows it at once (its own button is gone then). */
+let confirmBack: { el: HTMLElement | null; settled: number } = { el: null, settled: 0 };
 const confirmListeners = new Set<() => void>();
 const NO_CONFIRMS: readonly ConfirmRequest[] = [];
 function setConfirms(next: readonly ConfirmRequest[]) { confirmQueue = next; for (const l of confirmListeners) l(); }
@@ -3848,10 +3850,13 @@ export function confirmSheet(options: ConfirmOptions): Promise<boolean> {
   }
   return new Promise((resolve) => {
     const id = ++confirmSeq;
-    const active = document.activeElement;
+    const active = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
+    const follows = active ? active.closest('.ds-confirm') != null : confirmQueue.length > 0 || Date.now() - confirmBack.settled < 500;
+    const returnFocus = follows ? confirmBack.el : active;
+    confirmBack = { el: returnFocus, settled: 0 };
     setConfirms([...confirmQueue, {
-      ...options, id, returnFocus: active instanceof HTMLElement && active !== document.body ? active : null,
-      settle: (yes) => { setConfirms(confirmQueue.filter((r) => r.id !== id)); resolve(yes); },
+      ...options, id, returnFocus,
+      settle: (yes) => { confirmBack.settled = Date.now(); setConfirms(confirmQueue.filter((r) => r.id !== id)); resolve(yes); },
     }]);
   });
 }
