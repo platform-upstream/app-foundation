@@ -85,8 +85,8 @@ export function Playground({ data, comp }: { data: PlaygroundData; comp: Compone
             if (c.kind === 'text') return <Field key={c.prop} label={label} value={v == null ? '' : String(v)} onChange={(e) => set(c.prop, e.target.value)} autoComplete="off" />;
             const opts = (c.optional ? ['', ...c.options] : c.options).map((o) => ({ value: String(o), label: o === '' ? 'default' : String(o) }));
             const pick = (x: string) => set(c.prop, x === '' ? null : typeof c.options[0] === 'number' && /^\d+$/.test(x) ? Number(x) : x);
-            // A segment while its words fit the control column (280 on a desktop, 288 at 320); more words take a select
-            return opts.length <= 4 && opts.reduce((n, o) => n + o.label.length, 0) <= 22
+            // A segment while its longest word fits an equal part of the control column (280 on a desktop, 288 at 320), else a select
+            return opts.length <= 4 && opts.length * Math.max(...opts.map((o) => o.label.length)) <= 24
               ? <div key={c.prop} className="docs-playground__seg"><span className="docs-playground__label">{c.prop}</span><Segment small label={c.prop} value={v == null ? '' : String(v)} onChange={pick} options={opts} /></div>
               : <Select key={c.prop} label={c.prop} value={v == null ? '' : String(v)} onChange={(e) => pick(e.target.value)}>{opts.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</Select>;
           })}
