@@ -1300,13 +1300,13 @@ test.describe('behaviour', () => {
         const t = document.querySelector('.ds-toast[data-leaving]');
         if (!t) return;
         mo.disconnect();
-        res({ name: getComputedStyle(t).animationName, running: t.getAnimations().length, hidden: t.getAttribute('aria-hidden') });
+        res({ name: t.getAnimations().map((a) => (a as CSSTransition).transitionProperty).sort().join(), running: t.getAnimations().length, hidden: t.getAttribute('aria-hidden') });
       });
       mo.observe(document.body, { subtree: true, childList: true, attributes: true });
       setTimeout(() => res(null), 8000);
     }));
     expect(leaving, 'a dismissed toast stays for its exit').not.toBeNull();
-    expect(leaving!.name, 'fading').toBe('ds-toast-out');
+    expect(leaving!.name, 'fading').toBe('opacity,transform');
     expect(leaving!.running).toBeGreaterThan(0);
     expect(leaving!.hidden).toBe('true');
     await expect(page.locator('.ds-toast')).toHaveCount(0, { timeout: 3000 });
