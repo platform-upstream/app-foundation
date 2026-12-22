@@ -1,6 +1,7 @@
 // A small router for a static site: every page is a prerendered HTML file; in the browser links
 // inside the site load the next page's data and swap the content without a reload (history API).
 // Hash links scroll; the back button restores the scroll position of the entry.
+import { webkit } from './reveal';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type AnchorHTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { BASE, loadPage, sectionTitle, type Loaded } from './data';
@@ -45,8 +46,6 @@ export const SCROLL_RESTORED = 'docs-scroll-restored';
 
 let fadeTimer: ReturnType<typeof setTimeout> | undefined;
 const canTransition = () => !matchMedia('(prefers-reduced-motion: reduce)').matches && document.visibilityState === 'visible';
-/** WebKit (Safari, every browser on iOS): its view transitions stall the page change (snapshots). */
-const webkit = () => /AppleWebKit/.test(navigator.userAgent) && !/Chrome\/|Chromium\//.test(navigator.userAgent);
 
 /** Waits until an open sheet has slid out (at most 400 ms); its close starts in the same click. */
 async function sheetsClosed() {
@@ -75,6 +74,7 @@ export function RouterProvider({ initial, loaded: initialLoaded, children }: { i
     const loading = loadPage(route.slug);
     // A sheet the link was in (the menu, the search) leaves first: a view transition would show it
     // sliding out under the fading page
+    // WebKit's view transitions stall the page change (snapshots)
     const transition = motion && !webkit() && 'startViewTransition' in document;
     if (transition) await sheetsClosed();
     if (n !== seq.current) return;

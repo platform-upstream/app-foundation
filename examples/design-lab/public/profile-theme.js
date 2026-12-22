@@ -156,20 +156,35 @@
     }
   }
 
+  // Light, dark or another brand is one change of the whole page. For its frame <html data-recolor>
+  // switches off the colour transitions of buttons, chips and boxes (design: components.css), else
+  // they fade behind a page that has already changed, each one a repaint per frame.
+  var recolors = 0;
+  function recolor() {
+    if (typeof requestAnimationFrame !== 'function') return;
+    var run = ++recolors;
+    root.setAttribute('data-recolor', '');
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { if (run === recolors) root.removeAttribute('data-recolor'); });
+    });
+  }
+
   // "system" follows the system live; light and dark do not listen.
   function listen() {
     var want = root.getAttribute('data-theme') === 'system' ? systemQuery() : null;
     if (want === media) return;
-    if (media && media.removeEventListener) media.removeEventListener('change', paint);
+    if (media && media.removeEventListener) media.removeEventListener('change', follow);
     media = want;
-    if (media && media.addEventListener) media.addEventListener('change', paint);
+    if (media && media.addEventListener) media.addEventListener('change', follow);
   }
+
+  function follow() { recolor(); paint(); }
 
   try {
     paint();
     listen();
     if (typeof MutationObserver === 'function') {
-      new MutationObserver(function () { listen(); paint(); }).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-brand'] });
+      new MutationObserver(function () { recolor(); listen(); paint(); }).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-brand'] });
     }
     // The styles apply after this script: once more for data-from.
     if (typeof addEventListener === 'function') {

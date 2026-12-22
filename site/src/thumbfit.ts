@@ -10,6 +10,7 @@
 // change, so nothing shifts the page; with scripts on, a preview shows once it is fitted
 // (data-fit), so its content does not jump from the prerendered size to the fitted one.
 import { useEffect, type RefObject } from 'react';
+import { LOOK_DONE } from './reveal';
 
 /** The free edge around a preview, in stage pixels. */
 const INSET = 16;
@@ -236,7 +237,7 @@ export function useThumbFit(root: RefObject<HTMLElement | null>, key?: unknown) 
     const el = root.current;
     if (!el) return;
     let raf = 0, width = innerWidth;
-    const run = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { for (const t of el.querySelectorAll<HTMLElement>('.docs-thumb')) fit(t); for (const a of el.querySelectorAll<HTMLElement>(ART)) fitArt(a); }); };
+    const run = () => { if (document.documentElement.dataset.vt === 'reveal') return; cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { for (const t of el.querySelectorAll<HTMLElement>('.docs-thumb')) fit(t); for (const a of el.querySelectorAll<HTMLElement>(ART)) fitArt(a); }); };
     const onResize = () => { if (innerWidth !== width) { width = innerWidth; run(); } };
     void document.fonts?.ready.then(run);
     run();
@@ -244,10 +245,18 @@ export function useThumbFit(root: RefObject<HTMLElement | null>, key?: unknown) 
     // A picture that arrives late changes its preview's size
     el.addEventListener('load', run, true);
     // A brand brings its own fonts and radii: fit again once they are in
-    const mo = new MutationObserver(() => { run(); void document.fonts?.ready.then(run); });
+    // While the circle of the change grows (reveal.ts) only what is in sight is fitted, at once, so
+    // the new picture has it right; the rest waits until the circle is through
+    const changing = () => document.documentElement.dataset.vt === 'reveal';
+    const mo = new MutationObserver(() => {
+      if (!changing()) { run(); void document.fonts?.ready.then(run); return; }
+      const seen = [...el.querySelectorAll<HTMLElement>('.docs-thumb')].filter((t) => { const r = (t.parentElement ?? t).getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; });
+      for (const t of seen) fit(t);
+    });
+    addEventListener(LOOK_DONE, run);
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-brand'] });
     // A face that arrives after the fit (one the brand's previews use first) changes their size
     document.fonts?.addEventListener('loadingdone', run);
-    return () => { cancelAnimationFrame(raf); removeEventListener('resize', onResize); el.removeEventListener('load', run, true); mo.disconnect(); document.fonts?.removeEventListener('loadingdone', run); };
+    return () => { cancelAnimationFrame(raf); removeEventListener('resize', onResize); el.removeEventListener('load', run, true); mo.disconnect(); removeEventListener(LOOK_DONE, run); document.fonts?.removeEventListener('loadingdone', run); };
   }, [root, key]);
 }

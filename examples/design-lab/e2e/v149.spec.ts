@@ -117,3 +117,18 @@ test('sheet and tablet edges: title and fields share an edge, a field after a da
   const edges = await page.evaluate(() => [document.querySelector('.ds-actionbar__buttons')!.lastElementChild!.getBoundingClientRect().right, document.querySelector('.ds-content .ds-group')!.getBoundingClientRect().right]);
   expect(Math.abs(edges[0]! - edges[1]!)).toBeLessThanOrEqual(1);
 });
+
+test('light to dark is one change: no colour, border or shadow fades behind the page, and transitions are back after it', async ({ page }) => {
+  for (const route of ['home', 'form', 'kit']) {
+    await page.goto(`./?brand=finance&route=${route}&theme=light`);
+    await page.waitForSelector('.ds-content');
+    const running = await page.evaluate(async () => {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      await Promise.resolve(); // profile-theme.js follows the attribute
+      return document.getAnimations().flatMap((a) => (a instanceof CSSTransition && /color|shadow|border|background|fill|stroke/.test(a.transitionProperty) ? [a.transitionProperty] : []));
+    });
+    expect(running, route).toEqual([]);
+    await expect(page.locator('html')).not.toHaveAttribute('data-recolor');
+  }
+});

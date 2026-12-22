@@ -70,7 +70,9 @@ function page({ stored = {}, systemDark = false, storage = 'ok', legacyKey, quer
     constructor(fn) { this.fn = fn; }
     observe(target, options) { observer = { fn: this.fn, target, options }; }
   }
+  const frames = [];
   const context = {
+    requestAnimationFrame: (fn) => frames.push(fn),
     document, window, localStorage, MutationObserver,
     location: { search },
     URLSearchParams,
@@ -84,6 +86,7 @@ function page({ stored = {}, systemDark = false, storage = 'ok', legacyKey, quer
     // What profile.tsx does later: set data-theme, the observer repaints.
     switchTo(theme) { root.setAttribute('data-theme', theme); observer.fn([]); },
     observer: () => observer,
+    frame() { for (const fn of frames.splice(0)) fn(); },
     // The system turns dark or light: listeners on the media query run.
     system(dark) { systemDark = dark; for (const fn of media.listeners) fn(); },
     listeners: () => media.listeners.size,
@@ -172,6 +175,21 @@ assert.equal(page({ matchMediaThrows: true }).theme(), 'light');
   assert.equal(p.root.style.colorScheme, 'dark');
   p.switchTo('bogus');
   assert.equal(p.root.style.colorScheme, 'light only', 'unknown is light, as in the tokens');
+}
+
+// A change of the look holds colour transitions for its frame (data-recolor), not the first paint;
+// a second change right after it starts the frame again.
+{
+  const p = page({ stored: { 'profile.theme': 'light' } });
+  assert.equal(p.root.has('data-recolor'), false, 'the first paint changes nothing');
+  p.switchTo('dark');
+  assert.equal(p.root.has('data-recolor'), true);
+  p.frame();
+  p.switchTo('light');
+  p.frame();
+  assert.equal(p.root.has('data-recolor'), true, 'the second change holds it on');
+  p.frame();
+  assert.equal(p.root.has('data-recolor'), false);
 }
 
 // data-query-key: a URL parameter overrides the stored choice for this page only.

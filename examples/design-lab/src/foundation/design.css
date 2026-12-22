@@ -1553,6 +1553,11 @@
   .ds-btn:is(.ds-btn--quiet, .ds-btn--danger-quiet):active, .ds-textaction:active, .ds-back:active, .ds-search__cancel:active { background: var(--ds-color-bg-pressed); }
   :is(.ds-back, .ds-capsule, .ds-search__cancel) { position: relative; }
 
+  /* Light, dark or another brand changes the page as one (profile-theme.js sets data-recolor for that
+     frame): only movement keeps its transition, no colour, shadow or border fades behind the rest.
+     The :not() only lifts it over every rule of the module. */
+  :root[data-recolor]:not(#ds-never) *, :root[data-recolor]:not(#ds-never) *::before, :root[data-recolor]:not(#ds-never) *::after { transition-property: transform, translate, scale, rotate, opacity; }
+
   /* Page changes in a view transition (motion viewTransition, or the app's own): the shell stays.
      While a transition runs, the fixed shell parts get names of their own (only then: a standing
      name makes them a stacking context, motion.css rule 5), so they leave the root snapshot. Their

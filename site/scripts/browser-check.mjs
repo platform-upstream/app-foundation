@@ -197,6 +197,28 @@ try {
     visits++;
     await context.close();
   }
+  // A change of theme or brand: the circle grows over a page that stands still (reveal.ts). Colours that
+  // fade and loops that run in the new picture are painted in every frame of it
+  if (!only.length || only.includes('')) for (const slug of ['', 'components']) for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    const context = await browser.newContext({ viewport });
+    const page = await context.newPage();
+    await page.goto(urlOf(slug), { waitUntil: 'networkidle' });
+    for (const what of ['.docs-theme', '.docs-brandcard[data-brand-card="omni"], .docs-header [data-brand-id="omni"]']) {
+      const control = page.locator(what).filter({ visible: true }).first();
+      if (!(await control.count())) continue;
+      await control.click();
+      const moving = await page.waitForFunction(() => {
+        const all = document.getAnimations();
+        if (!all.some((a) => a.animationName === 'docs-reveal')) return null;
+        return all.filter((a) => a.playState === 'running' && !a.effect.pseudoElement?.startsWith('::view-transition') && (/color|shadow|border|background/.test(a.transitionProperty ?? '') || a.effect.getComputedTiming().iterations === Infinity))
+          .map((a) => a.transitionProperty ?? a.animationName);
+      }, null, { polling: 'raf', timeout: 5000 }).then((h) => h.jsonValue(), () => ['no circle']);
+      if (moving.length) problems.push(`${viewport.width} /${slug}: ${moving.length} still moving under a change of look: ${[...new Set(moving)].join(', ')}`);
+      await page.waitForFunction(() => !document.documentElement.dataset.vt && !('recolor' in document.documentElement.dataset));
+    }
+    visits++;
+    await context.close();
+  }
   // A switch to a device: the device grows up from the switch, then the page brings its top out
   // from under the header (16 px below it)
   const engines = [['chromium', browser]];
