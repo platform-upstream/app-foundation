@@ -318,7 +318,12 @@ test('swipe: a full swipe follows the finger, the first action takes the width, 
   expect(at.x).toBeGreaterThan(w * 0.8);
   expect(at.act).toBeGreaterThan(w * 0.8);
   await watchActs(page);
-  await li.evaluate((e, x) => e.querySelector('.ds-row')!.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 11, pointerType: 'touch', clientX: x, clientY: 0, isPrimary: true })), w);
+  // Let go where the finger is (`finger` starts at 10 % of the row): beside the sidebar the row does not
+  // start at 0, and a release further left is a flick back, which rightly runs nothing
+  await li.evaluate((e, dx) => {
+    const r = e.getBoundingClientRect();
+    e.querySelector('.ds-row')!.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 11, pointerType: 'touch', clientX: r.left + r.width * 0.1 + dx, clientY: r.top + r.height / 2, isPrimary: true }));
+  }, w * 0.85);
   await expect(check).toHaveAttribute('aria-checked', 'true');
   await expect(li).not.toHaveAttribute('data-settling', '', { timeout: 1000 });
   await expect(check).toHaveAttribute('aria-checked', 'true');

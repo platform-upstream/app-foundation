@@ -1321,7 +1321,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.24.0",
+      "changed": "v1.50.0",
       "import": "import { SectionHead } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -4171,7 +4171,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.36.0",
+      "changed": "v1.50.0",
       "import": "import { EmptyState } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -5390,7 +5390,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.49.0",
+      "changed": "v1.50.0",
       "import": "import { SuggestCard } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -5524,7 +5524,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.49.0",
+      "changed": "v1.50.0",
       "import": "import { Hero } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [

@@ -192,6 +192,14 @@ German search terms: Änderungen, Sammeländerung, mehrere, übernehmen, auswäh
 | `text` | `ChangeListText` | `CHANGE_LIST_TEXT_DE` | The words in another language (default `CHANGE_LIST_TEXT_DE`). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
+## Changes
+
+- v1.50.0: `WorkPlan`: a plan with all its steps before the start; the same card then shows how far it is, what failed and the outcome, and folds away once it is done.
+- v1.50.0: `ApprovalCard`: why, exactly what, until when.
+- v1.50.0: `ChangeList` with `sureChanges(changes)`: many proposed values grouped by the new value; the unsure ones stand apart at the end and are not chosen.
+
+All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
+
 ## Related
 
 - [AI places](https://platform-upstream.github.io/app-foundation/components/ai.md)
