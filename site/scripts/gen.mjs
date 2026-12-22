@@ -649,6 +649,8 @@ writeJson('search.json', { entries: search, synonyms });
 const git = (args) => { try { return execFileSync('git', args, { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } };
 const commit = git(['rev-parse', 'HEAD']);
 const describe = git(['describe', '--tags', '--match', 'v*']);
-const version = { release: /^(v\d+\.\d+\.\d+)/.exec(describe)?.[1] ?? latestRelease, describe: describe || latestRelease, commit, short: commit.slice(0, 7), date: git(['show', '-s', '--format=%cs', 'HEAD']) };
+// A push to main builds the site before CI has tagged it: the newest heading of MIGRATING.md is that release
+const newer = (tag, heading) => (tag && tag.localeCompare(heading, 'en', { numeric: true }) > 0 ? tag : heading);
+const version = { release: newer(/^(v\d+\.\d+\.\d+)/.exec(describe)?.[1], latestRelease), describe: describe || latestRelease, commit, short: commit.slice(0, 7), date: git(['show', '-s', '--format=%cs', 'HEAD']) };
 writeJson('meta.json', { version, latestRelease, siteUrl: SITE_URL, components: components.length, tokens: tokens.index.length, icons: icons.length, rules: rules.length, lint: lintRules.length });
 console.log(`gen: ${pages.length} pages, ${Object.keys(examples).length} examples, ${components.length}/${Object.keys(props).length} components, ${tokens.index.length} tokens, ${icons.length} icons, ${rules.length} rules${problems.length ? `, ${problems.length} content problem(s)` : ''}`);
