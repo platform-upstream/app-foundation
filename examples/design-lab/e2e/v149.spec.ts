@@ -112,6 +112,8 @@ test('sheet and tablet edges: title and fields share an edge, a field after a da
   if (m.gap != null) expect(m.gap).toBeCloseTo(16, 0);
   await page.setViewportSize({ width: 820, height: 1180 });
   await page.goto('./?brand=finance&route=detail');
+  await page.waitForSelector('.ds-actionbar__buttons');
+  await page.waitForSelector('.ds-content .ds-group');
   const edges = await page.evaluate(() => [document.querySelector('.ds-actionbar__buttons')!.lastElementChild!.getBoundingClientRect().right, document.querySelector('.ds-content .ds-group')!.getBoundingClientRect().right]);
   expect(Math.abs(edges[0]! - edges[1]!)).toBeLessThanOrEqual(1);
 });

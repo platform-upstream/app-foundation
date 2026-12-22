@@ -214,11 +214,14 @@ test('phone: the field stays above the keyboard, targets are 44, nothing is wide
   await open(page);
   await show(page);
   // What the keyboard module publishes with the keyboard up (no emulator has one)
-  await page.evaluate(() => { const r = document.documentElement; r.classList.add('keyboard-open'); r.style.setProperty('--keyboard-inset', '336px'); r.style.setProperty('--keyboard-viewport-height', '538px'); });
-  await expect.poll(async () => { const b = (await dialog(page).boundingBox())!; return Math.round(b.y + b.height); }).toBe(538);
+  // At rest: the palette grows a little on its way in
+  await page.waitForFunction(() => document.querySelector('dialog.ds-command')!.getAnimations().length === 0);
+  const top = page.viewportSize()!.height - 336;
+  await page.evaluate((top) => { const r = document.documentElement; r.classList.add('keyboard-open'); r.style.setProperty('--keyboard-inset', '336px'); r.style.setProperty('--keyboard-viewport-height', `${top}px`); }, top);
+  await expect.poll(async () => { const b = (await dialog(page).boundingBox())!; return Math.round(b.y + b.height); }).toBe(top);
   const input = (await field(page).boundingBox())!;
   expect(input.y).toBeGreaterThan(0);
-  expect(input.y + input.height).toBeLessThan(538);
+  expect(input.y + input.height).toBeLessThan(top);
   const small = await dialog(page).locator('[role="option"], button').evaluateAll((els) => els.filter((e) => { const b = e.getBoundingClientRect(); return b.width > 0 && (b.height < 44 || b.width < 44); }).map((e) => e.textContent));
   expect(small).toEqual([]);
   expect(await dialog(page).evaluate((d) => d.scrollWidth - d.clientWidth)).toBe(0);

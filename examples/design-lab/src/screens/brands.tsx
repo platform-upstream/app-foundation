@@ -154,7 +154,7 @@ export function PaperHome({ open }: ListProps) {
         <section>
           <SectionHead title="Verträge" count={2} />
           <Group>
-            <Row title="Mobilfunk Beispiel" subtitle="verlängert sich am 1. März" lead={<IconChip icon="send" color={6} />} value={<Amount value={-29} unit="CHF" />} onClick={open} />
+            <Row title="Mobilfunk Beispiel" subtitle="läuft bis 1. März" lead={<IconChip icon="send" color={6} />} value={<Amount value={-29} unit="CHF" />} onClick={open} />
             <Row title="Streaming Beispiel" subtitle="monatlich kündbar" lead={<IconChip icon="tv" color={5} />} value={<Amount value={-12.9} unit="CHF" />} onClick={open} />
           </Group>
         </section>
