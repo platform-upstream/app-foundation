@@ -10150,7 +10150,7 @@
       ],
       "status": "stable",
       "since": "v1.46.0",
-      "changed": "v1.48.0",
+      "changed": "v1.50.1",
       "import": "import { AppInfo } from './foundation/DesignAppInfo.js';",
       "source": "frontendregistry/sources/design/DesignAppInfo.tsx",
       "props": [
@@ -10296,7 +10296,7 @@
       ],
       "status": "stable",
       "since": "v1.47.0",
-      "changed": "v1.48.0",
+      "changed": "v1.50.1",
       "import": "import { AppInfoSheet } from './foundation/DesignAppInfo.js';",
       "source": "frontendregistry/sources/design/DesignAppInfo.tsx",
       "props": [

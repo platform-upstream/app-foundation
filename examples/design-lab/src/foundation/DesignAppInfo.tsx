@@ -97,7 +97,7 @@ export interface AppInfoLink {
   /** A count or dot at the row's end, as on a More tile (ShellBadge: a dot is accent, a count red
    *  unless `tone` is set). */
   badge?: ShellBadge;
-  /** Runs on a tap; the sheet stays open (close it there when the link leaves it). */
+  /** Runs on a tap, after the sheet has started to close: the app shows its page or sheet. */
   onSelect: () => void;
 }
 
@@ -344,7 +344,7 @@ export function AppInfoSheet({ open, onClose, name, endpoint = '/version', facts
           {links.length > 0 && (
             <Group>
               {links.map((l) => (
-                <Row key={l.label} title={l.label} lead={<IconChip icon={l.icon ?? 'info'} />} chevron onClick={l.onSelect}
+                <Row key={l.label} title={l.label} lead={<IconChip icon={l.icon ?? 'info'} />} chevron onClick={() => { onClose(); l.onSelect(); }}
                   end={l.badge ? <span className="ds-appinfo__end"><NavBadge className="ds-appinfo__badge" count={l.badge.count} label={l.badge.label} dot={l.badge.dot} tone={shellBadgeTone(l.badge)} /></span> : undefined} />
               ))}
             </Group>

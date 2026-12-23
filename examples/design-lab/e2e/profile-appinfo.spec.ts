@@ -111,6 +111,15 @@ test.describe('AppInfo from the profile menu', () => {
     }
   });
 
+  test('a link closes the sheet and runs; the profile button works right after', async ({ page }) => {
+    const { button, sheet } = await openProfileAppInfo(page);
+    await sheet.getByRole('button', { name: /^Was ist neu/ }).click();
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    await expect(page.locator('.ds-toast')).toContainText('Was ist neu');
+    await button.click();
+    await expect(page.locator('dialog.pf-menu[open]')).toBeVisible();
+  });
+
   test('"Cache leeren" asks on top of the sheet; closing it leaves the sheet', async ({ page }) => {
     const { sheet } = await openProfileAppInfo(page);
     await sheet.getByRole('button', { name: 'Cache leeren' }).click();

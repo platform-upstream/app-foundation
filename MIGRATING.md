@@ -1,3 +1,13 @@
+# Migrating to v1.50.1
+
+## A link in "Über diese App" closes the sheet
+
+Nothing to do; run `go tool frontend-registry sync` after the pin bump.
+
+- `AppInfo`, `AppInfoSheet`: a tap on one of `links` closes the sheet, then runs `onSelect`. Opened
+  from a menu the sheet lies on the top level, where the app could not close it: it stayed in front of
+  the page the link had opened. A `key` or state that an app used to close the sheet can go.
+
 # Migrating to v1.50.0
 
 ## Work of the AI: plan, approval, many changes; extreme values and layers that turn round

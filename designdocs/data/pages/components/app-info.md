@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/app-info/
 
-Status: Stable · since v1.46.0 · last changed v1.48.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.46.0 · last changed v1.50.1 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { AppInfo, AppInfoSheet } from './foundation/DesignAppInfo.js';
@@ -260,6 +260,7 @@ German search terms: Über diese App, Version, Build, Commit, Sitzung, Speicher,
 
 ## Changes
 
+- v1.50.1: `AppInfo`, `AppInfoSheet`: a tap on one of `links` closes the sheet, then runs `onSelect`.
 - v1.48.0: `AppInfo`, `AppInfoSheet`: the build comes from `endpoint` (`/version`), the facts from the new `factsEndpoint` (default `/api/version`), asked for when the sheet opens.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
