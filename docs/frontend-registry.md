@@ -543,30 +543,43 @@ links such as `href="#feed"` and geometry outside a style object pass. The rules
 
 ## What's new: `whats-new`
 
-What changed in an app, without a popup (owner's variant B, 2026-12-20): an accent dot on the More
-tab, a row "Neu in <App>" at the top of the More sheet and a history page. Built from the design
+What changed in an app: after an update a card per real new function opens by itself (a small
+animated picture, a title, one sentence), an accent dot sits on the More tab, a row "Neu in <App>"
+at the top of the More sheet, and a history page shows every update to watch again. Built from the design
 module (it requires `design`); the text comes from the platform CI, which writes `whats-new.json`
 from the app's commits (the platform's CI step: filtered, summarised by a model,
 checked, one entry per week or per release) and ships it in the image, served as `/whats-new.json`
 (`web.Handler` gives it `no-store`; a missing file is a 404 and reads as no entries).
 
 ```tsx
-import { useWhatsNew, WhatsNewPage, WhatsNewRow, WHATS_NEW_ICON } from './foundation/WhatsNew.js';
+import { useWhatsNew, WhatsNewCards, WhatsNewPage, WhatsNewRow, WHATS_NEW_ICON } from './foundation/WhatsNew.js';
 import './foundation/whats-new.css';
 
 const wn = useWhatsNew({ app: 'touren', name: 'Touren' });   // once in the shell
 <TabBar … more={{ label: 'Mehr', icon: 'grid', onClick: openMore, badge: wn.badge }} />
 <MoreSheet … top={<WhatsNewRow state={wn} onOpen={() => { closeMore(); go('neu'); }} />} />
 <Sidebar … sections={[{ id: 'main', items: [ …, { id: 'neu', label: wn.text.title, icon: WHATS_NEW_ICON, dot: wn.dot, … } ] }]} />
+<WhatsNewCards state={wn} />   // once in the shell; opens by itself
 // the page, under the app's large title wn.text.title ("Neuigkeiten")
 <WhatsNewPage state={wn} />
 // AppInfo (when it is there): links={[wn.link(() => go('neu'))]}
 ```
 
 - The file: `{ version: 1, language, cursor, entries: [{ id, date, version?, rev, title, features:
-  [{ icon, title, text, from }], fixes: [{ text, from }], edited?, commits }] }`, newest first.
+  [{ icon, title, text, scene?, labels?, from }], fixes: [{ text, from }], edited?, commits }] }`, newest first.
   `parseWhatsNew` drops a broken entry or line, never the whole file. `icon` is a name of the
   design module's icon set.
+- Cards: only a feature with a `scene` has one. `scene` names a picture of `WHATS_NEW_SCENES`
+  (WhatsNewScenes.tsx: `line`, `steps`, `folder`, `forecast` …, drawn in the app's colours, light
+  and dark) or one the app passes in `scenes={{ name: ({ labels, icon }) => … }}`; `labels` are up to
+  five short words inside it. The CI gives a scene to real new functions alone; small things stand in
+  the history as rows. Cards and pictures are a lazy chunk and never part of the app's start.
+- When they open: about a second after the app was opened, or come back to after ten minutes, at
+  most five, at most once a day, each card once per device (`whats-new-cards:<app>`, by its commits, so
+  a week the CI writes again does not repeat). Never over an open sheet or a field in use, and not when
+  the person has already begun; the next opening tries again. `hold` keeps them back (a child's
+  area, a camera), `auto={false}` turns them off; a browser driven by a test (`navigator.webdriver`)
+  never opens them unless `auto` is set. Closing them marks everything seen.
 - Seen: per device in localStorage (`whats-new:<app>`, entry id → rev). A week that grows gets a
   higher `rev` from the CI and counts as new again. Only entries with features light the dot; a
   device's first visit counts entries older than 14 days as seen. Opening `WhatsNewPage` marks
@@ -576,7 +589,8 @@ const wn = useWhatsNew({ app: 'touren', name: 'Touren' });   // once in the shel
   subtitle in the row, so nothing moves), `error` only when nothing came (an empty state with
   "Erneut versuchen").
 - The page: one section per entry (label "Woche 51" or "Version 1.4" and the de-CH date, a 22 px
-  title, the features as rows with an accent icon chip and one sentence, the fixes in a closed
+  title, the features with a card as previews (a tap opens the cards there, "Nochmal ansehen" from the
+  first), the others as rows with an accent icon chip and one sentence, the fixes in a closed
   disclosure, open when there are only fixes), a timeline rail from 744 px. Colour only in the
   chips, the dot and the pill. Copy in de and en (`language`, default the file's; `text` overrides
   single strings).

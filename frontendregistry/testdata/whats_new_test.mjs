@@ -32,7 +32,8 @@ assert.equal(doc.entries[0].features.length, 1, 'a broken feature line is droppe
 assert.deepEqual(doc.entries[0].fixes, [{ text: 'Fix' }]);
 assert.deepEqual(doc.entries[1].fixes, [{ text: 'Fix als Text' }], 'a fix may be a plain string');
 assert.equal(doc.entries[1].rev, 1, 'rev defaults to 1');
-assert.equal(doc.entries[0].features[0].from, undefined, 'sources are not kept for the page');
+assert.deepEqual(doc.entries[1].features[0].from, ['1'], 'the commits tell a card shown from a new one');
+assert.equal(doc.entries[0].features[0].scene, undefined, 'no picture, no card');
 
 // Seen
 const now = new Date('2026-12-20T10:00:00Z');
@@ -42,7 +43,8 @@ assert.deepEqual(m.unseenOf(doc, first).map((e) => e.id), ['2026-W51', '2026-W50
 const all = m.markAllSeen(doc);
 assert.deepEqual(m.unseenOf(doc, all), []);
 assert.deepEqual(m.unseenOf(doc, { seen: { ...all.seen, '2026-W51': 2 } }).map((e) => e.id), ['2026-W51'], 'a grown week is new again');
-assert.deepEqual(m.markAllSeen({ ...doc, entries: doc.entries.slice(0, 1) }).seen, { '2026-W51': 3 }, 'ids no longer in the file are dropped');
+assert.deepEqual(m.markAllSeen({ ...doc, entries: doc.entries.slice(1) }, all).seen, all.seen, 'a window with an older file forgets nothing');
+assert.equal(m.markAllSeen(doc, { seen: { '2026-W51': 9 } }).seen['2026-W51'], 9, 'the higher rev stays');
 
 // Storage
 const mem = new Map();
@@ -71,4 +73,35 @@ assert.equal(m.badgeLabel(2, t), '2 Updates mit Neuerungen');
 assert.equal(m.fixesSummary(3, t), '3 kleine Korrekturen');
 assert.equal(m.fill(t.newIn, { app: 'Touren' }), 'Neu in Touren');
 assert.equal(m.whatsNewText('de', { title: 'Was ist neu' }).title, 'Was ist neu');
+// Cards: only features with a picture, never twice, once a day, at most five
+const cardDoc = (entries) => m.parseWhatsNew({ version: 1, language: 'de', entries });
+const feature = (title, from, scene) => ({ icon: 'zap', title, text: 'x', from, ...(scene ? { scene, labels: ['Eins', 2, 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs'] } : {}) });
+const monday = cardDoc([{ id: '2026-W51', date: '2026-12-14', title: 'T', features: [feature('A', ['aaa'], 'steps'), feature('Klein', ['bbb'])], fixes: [] }]);
+assert.deepEqual(monday.entries[0].features[0].labels, ['Eins', 'Zwei', 'Drei', 'Vier', 'Fünf'], 'at most five words, only words');
+const none = { seen: {} };
+const at = (d) => new Date(2026, 11, d, 9);
+let due = m.dueCards(monday, none, { keys: [] }, at(14));
+assert.deepEqual(due.map((c) => c.feature.title), ['A'], 'a small thing gets no card');
+let shown = m.markShown(m.cardsOf(monday.entries), { keys: [] }, m.localDay(at(14)));
+assert.deepEqual(shown, { keys: ['aaa'], day: '2026-12-14' });
+const wednesday = cardDoc([{ id: '2026-W51', date: '2026-12-16', rev: 2, title: 'T', features: [feature('A, neu benannt', ['aaa'], 'steps'), feature('C', ['ccc'], 'chat')], fixes: [] }]);
+assert.deepEqual(m.dueCards(wednesday, none, shown, at(14)), [], 'nothing a second time on the same day');
+assert.deepEqual(m.dueCards(wednesday, none, shown, at(16)).map((c) => c.feature.title), ['C'], 'a week written again shows only what is new');
+assert.deepEqual(m.dueCards(wednesday, m.markAllSeen(wednesday), m.markShown(m.cardsOf(wednesday.entries), { keys: [] }), at(16)), [], 'read in the history: no cards');
+assert.deepEqual(m.dueCards(wednesday, m.markAllSeen(wednesday), { keys: [] }, new Date(2027, 2, 1, 9)).map((c) => c.feature.title), ['A, neu benannt', 'C'], 'the first time: the newest cards whatever their age');
+const point = (n) => ({ icon: 'zap', lead: `P${n}`, text: 'dazu' });
+const bullets = (points, scene = 'list') => cardDoc([{ id: 'v3', date: '2026-12-16', title: 'T', features: [{ ...feature('P', ['p'], scene), points }], fixes: [] }]).entries[0].features[0].points;
+assert.deepEqual(bullets([point(1), { icon: 'zap', lead: 'x' }, point(2), point(3), point(4), point(5)]).map((p) => p.lead), ['P1', 'P2', 'P3', 'P4'], 'at most four bullets, only complete ones');
+assert.equal(bullets([point(1)]), undefined, 'one bullet is none: the sentence stands');
+assert.equal(bullets([point(1), point(2)], ''), undefined, 'bullets belong to a card');
+const many = cardDoc([{ id: 'v2', date: '2026-12-16', title: 'T', features: ['a', 'b', 'c', 'd'].map((k) => feature(k, [k], 'list')), fixes: [] }, { id: 'v1', date: '2026-12-15', title: 'T', features: ['e', 'f'].map((k) => feature(k, [], 'list')), fixes: [] }]);
+assert.deepEqual(m.dueCards(many, none, { keys: [] }, at(16)).map((c) => c.feature.title), ['a', 'b', 'c', 'd', 'e'], 'newest first, at most five');
+assert.deepEqual(m.markShown(m.cardsOf(many.entries), shown).day, '2026-12-14', 'reading the history keeps the day');
+assert.ok(m.markShown(m.cardsOf(many.entries), shown).keys.includes('v1/f'), 'a line without commits is known by entry and title');
+assert.ok(m.markShown(m.cardsOf(many.entries), shown).keys.includes('aaa'), 'what was shown before stays shown');
+assert.deepEqual(m.loadShown('touren', storage), { keys: [] });
+assert.equal(m.saveShown('touren', shown, storage), true);
+assert.deepEqual(m.loadShown('touren', storage), shown);
+assert.equal(m.saveShown('touren', shown, { setItem: () => { throw new Error('quota'); } }), false, 'not stored: nothing may open by itself');
+assert.equal(m.saveShown('touren', shown, undefined), false);
 console.log('ok');

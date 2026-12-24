@@ -1,5 +1,5 @@
 // "What's new" in an app (app-foundation registry module `whats-new`): the file format of
-// /whats-new.json, its parser, the per-device "seen" record and the copy (de, en). No React; the
+// /whats-new.json, its parser, the per-device records (seen, cards shown) and the copy (de, en). No React; the
 // hook and the history page are in WhatsNew.tsx. Registry-owned: do not edit in an application.
 //
 // The file is written by the platform's CI (commits since the cursor → filtered → summarised by a
@@ -8,12 +8,31 @@
 
 export type WhatsNewLanguage = 'de' | 'en';
 
+/** The built-in pictures (WhatsNewScenes.tsx), one per kind of feature. */
+export const WHATS_NEW_SCENES = [
+  'line', 'bars', 'waterfall', 'flow', 'forecast', 'parts', 'list', 'reorder', 'steps', 'search', 'filter', 'folder',
+  'document', 'unlock', 'photo', 'calendar', 'notice', 'chat', 'refresh', 'colors', 'profile', 'columns', 'route',
+  'slider', 'compare', 'sound', 'scan', 'meters', 'together',
+] as const;
+export type WhatsNewScene = (typeof WHATS_NEW_SCENES)[number];
+
+/** One bullet of a card: an icon, one or two bold words and the words that carry on from them. */
+export interface WhatsNewPoint { icon: string; lead: string; text: string }
+
 /** One new feature: an icon of the design module's set, a noun phrase and one sentence of use. */
 export interface WhatsNewFeature {
   icon: string;
   title: string;
   text: string;
-  /** Short hashes of the commits the line comes from (the CI's check; not shown). */
+  /** The picture of its card: a name of WHATS_NEW_SCENES or of the app's own `scenes`. Only a
+   *  feature worth a card carries one; without it the line stands in the history alone. */
+  scene?: string;
+  /** Up to five short words of the app inside the picture. */
+  labels?: string[];
+  /** Two to four bullets under the card's title (best three); without them the card shows `text`. */
+  points?: WhatsNewPoint[];
+  /** Short hashes of the commits the line comes from (the CI's check; not shown). They also tell a
+   *  card this device has shown from a new one when the CI rewrites a week. */
   from?: string[];
 }
 
@@ -54,6 +73,10 @@ export interface WhatsNewDoc {
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const str = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';
+const pointsOf = (v: unknown): WhatsNewPoint[] => (Array.isArray(v) ? v : [])
+  .filter((p): p is WhatsNewPoint => !!p && typeof p === 'object' && str(p.icon) && str(p.lead) && str(p.text))
+  .slice(0, 4).map(({ icon, lead, text }) => ({ icon, lead, text }));
+const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter(str) : []);
 
 /**
  * Reads /whats-new.json leniently: a broken entry or line is dropped, never the whole file; null
@@ -72,7 +95,16 @@ export function parseWhatsNew(raw: unknown): WhatsNewDoc | null {
     const features = (Array.isArray(r.features) ? r.features : [])
       .filter((f): f is Record<string, unknown> => !!f && typeof f === 'object')
       .filter((f) => str(f.icon) && str(f.title) && str(f.text))
-      .map((f) => ({ icon: f.icon as string, title: f.title as string, text: f.text as string }));
+      .map((f) => {
+        const labels = strings(f.labels).slice(0, 5);
+        const points = pointsOf(f.points);
+        const from = strings(f.from);
+        return {
+          icon: f.icon as string, title: f.title as string, text: f.text as string,
+          ...(str(f.scene) ? { scene: f.scene, ...(labels.length ? { labels } : {}), ...(points.length > 1 ? { points } : {}) } : {}),
+          ...(from.length ? { from } : {}),
+        };
+      });
     const fixes = (Array.isArray(r.fixes) ? r.fixes : [])
       .map((f) => (typeof f === 'string' ? { text: f } : f && typeof f === 'object' ? { text: (f as Record<string, unknown>).text } : null))
       .filter((f): f is WhatsNewFix => !!f && str(f.text));
@@ -117,9 +149,15 @@ export function unseenOf(doc: WhatsNewDoc, record: WhatsNewSeen): WhatsNewEntry[
   return doc.entries.filter((e) => e.features.length > 0 && (record.seen[e.id] ?? 0) < (e.rev ?? 1));
 }
 
-/** The record with every entry of the file seen; ids no longer in the file are dropped. */
-export function markAllSeen(doc: WhatsNewDoc): WhatsNewSeen {
-  return { seen: Object.fromEntries(doc.entries.map((e) => [e.id, e.rev ?? 1])) };
+/** How much a record keeps: the newest marks, far more than a file holds (90 days). */
+const KEPT = 400;
+
+/** The record with every entry of the file seen as well. What `before` knows stays: a window that
+ *  still holds an older file must not make a newer entry new again. */
+export function markAllSeen(doc: WhatsNewDoc, before?: WhatsNewSeen | null): WhatsNewSeen {
+  const seen = { ...before?.seen };
+  for (const e of doc.entries) seen[e.id] = Math.max(seen[e.id] ?? 0, e.rev ?? 1);
+  return { seen: Object.fromEntries(Object.entries(seen).slice(-KEPT)) };
 }
 
 /** The localStorage key of an app's record. */
@@ -149,6 +187,72 @@ export function saveSeen(app: string, record: WhatsNewSeen, storage: Pick<Storag
   }
 }
 
+// ---------------------------------------------------------------- cards
+
+/** One card of the overlay: a feature with a picture, and its entry. */
+export interface WhatsNewCard { entry: WhatsNewEntry; feature: WhatsNewFeature }
+
+/** At most this many cards open by themselves; the rest is in the history. */
+export const MAX_CARDS = 5;
+
+/** The features of these entries that have a card, in their order. */
+export function cardsOf(entries: WhatsNewEntry[]): WhatsNewCard[] {
+  return entries.flatMap((entry) => entry.features.filter((f) => f.scene).map((feature) => ({ entry, feature })));
+}
+
+/** What this device has shown by itself: the cards' keys and the day of the last time. */
+export interface WhatsNewShown { keys: string[]; day?: string }
+
+/** The keys of a card: its commits, or entry and title for a line written by hand. A week the CI
+ *  writes again keeps its commits, so a card shown on Monday does not come again on Wednesday. */
+export function cardKeys({ entry, feature }: WhatsNewCard): string[] {
+  return feature.from?.length ? feature.from : [`${entry.id}/${feature.title}`];
+}
+
+/** The local day as `YYYY-MM-DD`. */
+export const localDay = (now: Date = new Date()): string => `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+/**
+ * The cards that may open by themselves now: of entries this device has not seen, none it has
+ * shown before, nothing a second time on the same day. A device that has never shown a card gets
+ * the newest ones whatever their age: the first time introduces what the app has learnt lately.
+ */
+export function dueCards(doc: WhatsNewDoc, seen: WhatsNewSeen, shown: WhatsNewShown, now: Date = new Date()): WhatsNewCard[] {
+  if (shown.day === localDay(now)) return [];
+  const known = new Set(shown.keys);
+  const first = !shown.day && !shown.keys.length;
+  return cardsOf(first ? doc.entries : unseenOf(doc, seen)).filter((c) => !cardKeys(c).some((k) => known.has(k))).slice(0, MAX_CARDS);
+}
+
+/** The record once these cards have been shown (or the history read); `day` only when they opened
+ *  by themselves. */
+export function markShown(cards: WhatsNewCard[], shown: WhatsNewShown, day = shown.day): WhatsNewShown {
+  return { keys: [...new Set([...shown.keys, ...cards.flatMap(cardKeys)])].slice(-KEPT), ...(day ? { day } : {}) };
+}
+
+/** The localStorage key of the cards this device has shown. */
+export const cardsKey = (app: string) => `whats-new-cards:${app}`;
+
+export function loadShown(app: string, storage: Pick<Storage, 'getItem'> | undefined = globalThis.localStorage): WhatsNewShown {
+  try {
+    const v = JSON.parse(storage?.getItem(cardsKey(app)) ?? 'null') as { keys?: unknown; day?: unknown } | null;
+    return { keys: strings(v?.keys), ...(str(v?.day) ? { day: v.day } : {}) };
+  } catch {
+    return { keys: [] };
+  }
+}
+
+/** Stores it; false without storage: then nothing opens by itself, or it would on every visit. */
+export function saveShown(app: string, shown: WhatsNewShown, storage: Pick<Storage, 'setItem'> | undefined = globalThis.localStorage): boolean {
+  try {
+    if (!storage) return false;
+    storage.setItem(cardsKey(app), JSON.stringify(shown));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // ---------------------------------------------------------------- copy
 
 const DE = {
@@ -170,6 +274,11 @@ const DE = {
   emptyTitle: 'Noch keine Neuigkeiten',
   emptyText: 'Nach dem nächsten Update steht hier, was neu ist.',
   end: 'Neuigkeiten der letzten 90 Tage',
+  next: 'Weiter',
+  done: 'Fertig',
+  close: 'Schliessen',
+  again: 'Nochmal ansehen',
+  position: '{n} von {total}',
 };
 
 export type WhatsNewText = typeof DE;
@@ -193,6 +302,11 @@ const EN: WhatsNewText = {
   emptyTitle: 'Nothing new yet',
   emptyText: 'After the next update, this page shows what is new.',
   end: 'Updates of the last 90 days',
+  next: 'Next',
+  done: 'Done',
+  close: 'Close',
+  again: 'Watch again',
+  position: '{n} of {total}',
 };
 
 /** The two languages' copy, for tests. */

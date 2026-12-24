@@ -12,7 +12,7 @@ import { BRAND_NAMES, BRAND_LOGOS, ROUTES, SCREEN_NAMES, routeTitle, routeIcon, 
 import { PaperHome, PaperList, PaperDetail, FinanceHome, FinanceList, FinanceDetail, OmniHome, OmniList, OmniDetail, AcmeHome, AcmeList, AcmeDetail, type HeroRef } from './screens/brands.js';
 import { FormScreen, SheetsScreen, StatesScreen } from './screens/situations.js';
 import { SettingsScreen } from './screens/settings.js';
-import { LabWhatsNewPage, LabWhatsNewRow } from './screens/whats-new-row.js';
+import { LabWhatsNewCards, LabWhatsNewLive, LabWhatsNewPage, LabWhatsNewRow, LabWhatsNewScenes } from './screens/whats-new-row.js';
 import { BenchList } from './screens/bench.js';
 import { Probe } from './screens/probe.js';
 import { LabVariants } from './screens/variants.js';
@@ -165,6 +165,11 @@ export function App() {
   else if (route === 'settings') body = <SettingsScreen onSettings={() => go('settings')} />;
   // ?wn=page: the whats-new module's history page in place of the route's content
   if (wn === 'page') body = <LabWhatsNewPage name={BRAND_NAMES[brand]} />;
+  // ?wn=scenes: every picture of its cards; ?wn=cards: the cards over the route
+  if (wn === 'scenes') body = <LabWhatsNewScenes />;
+  if (wn === 'cards') body = <>{body}<LabWhatsNewCards name={BRAND_NAMES[brand]} /></>;
+  // ?wn=live: the module with the file and this device's record
+  if (wn === 'live') body = <>{body}<LabWhatsNewLive name={BRAND_NAMES[brand]} /></>;
 
   // The page head's actions: desktop text buttons (one kind per level; a form saves in its own
   // action row at the form's end), phone round head buttons

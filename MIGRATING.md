@@ -1,3 +1,31 @@
+# Migrating to v1.51.0
+
+## What's new: cards after an update
+
+Nothing breaks; run `go tool frontend-registry sync` after the pin bump. An app with `whats-new` adds
+one line to its shell:
+
+```tsx
+<WhatsNewCards state={wn} />   // from './foundation/WhatsNew.js', beside the More sheet
+```
+
+- After an update a card per real new function opens by itself, with a small animated picture (a white
+  window on one of five colours, the same in every app), a title and two to four bullets; at most five, once a day, never over an open sheet, a field in use or a person who has
+  begun. `hold` keeps them back where they would disturb (a child's area, a camera)
+  and takes open ones away.
+- `/whats-new.json`: a feature may carry `scene` (a name of `WHATS_NEW_SCENES`, or of the app's own
+  `scenes`) and `labels` (up to five words in the picture). Without a scene nothing opens; old files stay
+  valid; a name the app's copy does not know shows the feature's icon. An update a device has already seen
+  counts as new again when its `rev` goes up; a card it has shown by itself does not come again.
+- `points` beside `scene`: two to four bullets `{ "icon", "lead", "text" }`, the lead bold, together about
+  38 characters (one line on a phone); without them the card shows the feature's `text`.
+- The first time a device opens the app with the cards, they introduce its newest features of any age.
+- `WhatsNewPage` shows those features as previews, with "Nochmal ansehen".
+- A browser driven by a test never opens the cards (`navigator.webdriver`); set `auto` to test them.
+- The module has two more files, `WhatsNewCards.tsx` and `WhatsNewScenes.tsx`: a lazy chunk of their own.
+- `sheet`: a dialog closed and shown again at once stays open and keeps its lock (the late `close` event of
+  the first showing cleared the second).
+
 # Migrating to v1.50.2
 
 ## The service worker answers before it has stored a file

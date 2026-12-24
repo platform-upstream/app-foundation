@@ -1,23 +1,33 @@
 ---
 title: What's new
-summary: After an update nothing pops up; an accent dot on More and a row at the top of the More sheet lead to a history of updates, each with up to four features and the fixes folded.
-blurb: A dot, a row, a history page; no popup.
+summary: After an update a card per real new function opens once, with a small animated picture; a dot, a row and a history page lead back to it.
+blurb: Cards after an update and a history.
 order: 12
 related: [patterns/onboarding, components/shell, components/list, components/disclosure, components/status]
 ---
 
-What changed in an app shows without interrupting: the registry module `whats-new` puts an accent
-dot on the More tab (or a More tile, the sidebar entry) while an update with new features is
+What changed in an app shows once and stays within reach. After an update with a real new function
+the registry module `whats-new` opens cards: one function each, a white window with a simplified cut-out of the app
+on a strong colour, a small calm animation in it, a title and two to four bullets. It also puts an accent dot on the More tab (or a More tile, the sidebar entry) while an update with new features is
 unseen on this device, a row "Neu in <App>" at the top of the More sheet, and the page
 "Neuigkeiten" with the history. The text comes from the platform's CI (the app's commits,
 filtered, summarised, checked) as `/whats-new.json`; the module reads it, the app writes nothing.
+
+<!-- example: patterns-whats-new/card -->
+
+The picture plays once when its card arrives and then stands still. It uses one of five fixed
+colours, the same in every app, neighbours never the same; button and dots keep the app's accent.
+Each bullet (`points` in the file) has its own icon, one or two bold words and the words that
+carry on from them; without bullets the card shows the feature's sentence. Pictures are drawn for kinds of
+features (a course over time, a plan with steps, a folder, a search, a forecast …) and carry words of
+the app; they show no real data.
 
 <!-- example: patterns-whats-new/more-row -->
 
 ## The history page
 
 One section per update, newest first: a muted line with the week or version and the date, a
-title of a few words, the features as rows with an accent icon chip, a noun-phrase title and one
+title of a few words, the features that had a card as previews to watch again, the others as rows with an accent icon chip, a noun-phrase title and one
 sentence, and the fixes in a closed disclosure. An update new to this device carries "Neu" while
 the page is open; opening the page counts everything as seen. From 744 px a timeline rail with a
 dot per update stands beside the sections.
@@ -26,11 +36,14 @@ dot per update stands beside the sections.
 
 ## Rules
 
-- MUST `whats-new.no-popup` Nothing opens by itself after an update: the dot and the row are the only signs.
+- MUST `whats-new.cards-earned` A card is for a new function or a new view the person did not have; moved, renamed or corrected things stand in the history only.
+- MUST `whats-new.cards-once` Cards open at most once a day, at most five, each once per device, and never over an open sheet, a field in use or a person who has begun.
+- MUST `whats-new.cards-calm` A picture plays once, moves by transform and opacity, lies straight in its window and is complete without motion.
+- MUST `whats-new.card-points` A card has two to four bullets, best three, each one line on a phone (about 38 characters) with an icon of its own.
 - MUST `whats-new.dot-accent` The dot is accent (new, nothing wrong), never the red count; fix-only updates light no dot.
 - MUST `whats-new.true` Every line says what the person sees or can do now, in the app's own words; no invented numbers, no filler, no exclamation marks.
 - SHOULD `whats-new.four` At most four features per update, the most noticeable first; small things go to the fixes or nowhere.
-- SHOULD `whats-new.first-visit` A device's first visit marks updates older than 14 days as seen: a new person is not greeted by the whole history.
+- SHOULD `whats-new.first-visit` A device's first visit marks updates older than 14 days as seen: no dot for the whole history. The cards alone introduce the newest features of any age the first time, at most five.
 - NEVER `whats-new.internal` No tests, refactors, dependency updates or agent notes in the text.
 
 ## Do and don't
@@ -45,6 +58,7 @@ A noun phrase that names the thing and one sentence with the place in the app.
 
 ## Accessibility
 
+- The cards are a modal dialog named "Neu in <App>"; arrow keys turn them, Escape closes, the position is announced. The pictures are decoration: title and bullets say everything.
 - The dot's spoken text is part of the tab's name ("1 Update mit Neuerungen").
 - Each update is a region named by its title; the features are a list named "Neuerungen".
 - The app gives: the app's name, the page title (`state.text.title`) and the route.

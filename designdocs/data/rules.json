@@ -1297,11 +1297,32 @@
       "url": "https://platform-upstream.github.io/app-foundation/patterns/validation/#rule-validation.no-code"
     },
     {
-      "id": "whats-new.no-popup",
+      "id": "whats-new.cards-earned",
       "level": "MUST",
-      "text": "Nothing opens by itself after an update: the dot and the row are the only signs.",
+      "text": "A card is for a new function or a new view the person did not have; moved, renamed or corrected things stand in the history only.",
       "page": "patterns/whats-new",
-      "url": "https://platform-upstream.github.io/app-foundation/patterns/whats-new/#rule-whats-new.no-popup"
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/whats-new/#rule-whats-new.cards-earned"
+    },
+    {
+      "id": "whats-new.cards-once",
+      "level": "MUST",
+      "text": "Cards open at most once a day, at most five, each once per device, and never over an open sheet, a field in use or a person who has begun.",
+      "page": "patterns/whats-new",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/whats-new/#rule-whats-new.cards-once"
+    },
+    {
+      "id": "whats-new.cards-calm",
+      "level": "MUST",
+      "text": "A picture plays once, moves by transform and opacity, lies straight in its window and is complete without motion.",
+      "page": "patterns/whats-new",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/whats-new/#rule-whats-new.cards-calm"
+    },
+    {
+      "id": "whats-new.card-points",
+      "level": "MUST",
+      "text": "A card has two to four bullets, best three, each one line on a phone (about 38 characters) with an icon of its own.",
+      "page": "patterns/whats-new",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/whats-new/#rule-whats-new.card-points"
     },
     {
       "id": "whats-new.dot-accent",
@@ -1327,7 +1348,7 @@
     {
       "id": "whats-new.first-visit",
       "level": "SHOULD",
-      "text": "A device's first visit marks updates older than 14 days as seen: a new person is not greeted by the whole history.",
+      "text": "A device's first visit marks updates older than 14 days as seen: no dot for the whole history. The cards alone introduce the newest features of any age the first time, at most five.",
       "page": "patterns/whats-new",
       "url": "https://platform-upstream.github.io/app-foundation/patterns/whats-new/#rule-whats-new.first-visit"
     },

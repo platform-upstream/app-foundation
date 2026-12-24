@@ -134,6 +134,8 @@ export function showSheet(dialog: HTMLDialogElement, options: SheetOptions = {})
     if (!inside) requestClose();
   };
   const onClosed = () => {
+    // The event comes later than close(): one of an earlier showing, the dialog is open again
+    if (dialog.open) return;
     cleanup();
     // Closed from inside (a form with method=dialog): tell the app, whose state still says open.
     if (!hiding && options.onClose) options.onClose();
