@@ -11,6 +11,14 @@ page lists the releases that changed it under "Changes".
 Releases follow SemVer: a minor release adds and fixes without breaking, a major one breaks and
 says how to move. Apps pin a release in `go.mod` and sync with `go tool frontend-registry sync`.
 
+## v1.53.0
+
+### What's new: the picture plays through at once, sentences instead of steps
+
+- A slide's picture pops in and tells its story in under two seconds, rests, and repeats every six seconds, three times in all. Before it moved in step with three numbered lines, which took four seconds and asked to be read along.
+- `/whats-new.json`: `more` (one or two sentences after `text`) replaces `steps` and `points`. Both are now ignored: an old file stays valid and shows its `text`. Write `more` for the slides that should say more than one sentence.
+- Pictures of an app (`whats-new-scenes.tsx`) stay as they are. Run `go tool frontend-registry sync` after the pin bump.
+
 ## v1.52.0
 
 ### What's new: a walk-through with steps, and the app's own pictures

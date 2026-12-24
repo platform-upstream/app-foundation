@@ -2,7 +2,7 @@
 // - it opens over the page: an overview with a tile per topic, then a slide per feature; "Weiter" and
 //   "Zurück" walk, "Fertig" closes for good;
 // - the picture keeps its size from slide to slide, nothing leaves the window, the words need no scrolling;
-// - picture and steps run together, a tap on a step takes the picture there and lets it rest;
+// - the picture plays through in about two seconds and rests, the words are all there at once;
 // - swipe position, dots and buttons agree; Escape closes; a preview opens at its card;
 // - a person who has begun is left alone; reduced motion shows the finished picture.
 import { expect, test, type Page } from '@playwright/test';
@@ -52,19 +52,20 @@ test.describe('WhatsNewCards', () => {
     await expect(dialog(page)).toHaveCount(0);
   });
 
-  test('picture and steps run together, a tap on a step goes there', async ({ page }) => {
+  test('the picture plays through at once, the words do not wait for it', async ({ page }) => {
     await open(page);
     await dialog(page).locator('.wn-tile').nth(1).click();
-    await still(page, 2);
+    await expect(dot(page, 2)).toHaveAttribute('aria-current', 'true');
     const card = dialog(page).locator('.wn-card').nth(2);
-    const step = (n: number) => card.locator('.wn-step').nth(n);
-    await expect(step(0)).toHaveAttribute('data-on', '');
-    await expect(step(1)).toHaveAttribute('data-on', '', { timeout: 4000 });
-    await expect(card.locator('.wn-scene')).toHaveAttribute('data-p', '1');
-    await step(0).click();
-    await expect(card.locator('.wn-scene')).toHaveAttribute('data-p', '0');
+    const scene = card.locator('.wn-scene');
+    const words = await card.locator('.wn-card__text').innerText();
+    expect(words).toContain('Rückgängig');
+    await expect(scene, 'finished soon').toHaveAttribute('data-p', '2', { timeout: 3000 });
     await page.waitForTimeout(2500);
-    await expect(card.locator('.wn-scene'), 'it rests where the person took it').toHaveAttribute('data-p', '0');
+    await expect(scene, 'and rests there').toHaveAttribute('data-p', '2');
+    await expect(scene.locator('.wn-pic')).toHaveCSS('opacity', '1');
+    await expect(scene, 'then it runs again').toHaveAttribute('data-p', '0', { timeout: 5000 });
+    expect(await card.locator('.wn-card__text').innerText()).toBe(words);
     await dialog(page).locator('.wn-back').click();
     await expect(dot(page, 1)).toHaveAttribute('aria-current', 'true');
   });

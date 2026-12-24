@@ -42,8 +42,8 @@ func TestWhatsNewModule(t *testing.T) {
 		}
 	}
 	for _, m := range regexp.MustCompile(`@container[^{]*\{`).FindAllString(css, -1) {
-		if !regexp.MustCompile(`^@container \((min-height: 760px|max-height: 640px)\) \{$`).MatchString(m) {
-			t.Errorf("whats-new.css: container condition %q, only the height of the walk-through (760px, 640px) is asked for", m)
+		if !regexp.MustCompile(`^@container \(max-height: 640px\) \{$`).MatchString(m) {
+			t.Errorf("whats-new.css: container condition %q, only the height of the walk-through (640px) is asked for", m)
 		}
 	}
 	body := regexp.MustCompile(`@(media|container)[^{]*\{`).ReplaceAllString(css, "{")

@@ -1,39 +1,36 @@
 # What's new
 
-> After an update a walk-through opens once, a slide per real new function with a small animated copy of the app and three steps; a dot, a row and a history page lead back to it.
+> After an update a walk-through opens once, a slide per real new function with a small animated copy of the app and a few sentences; a dot, a row and a history page lead back to it.
 
 Source: https://platform-upstream.github.io/app-foundation/patterns/whats-new/
 
 What changed in an app shows once and stays within reach. After an update with a real new function
 the registry module `whats-new` opens a walk-through: an overview with a tile per topic, then a slide per
-function with a small animated copy of the app's screen on a light wash of the app's colour, a title and three
-numbered steps that light up along with the picture. A phone gives it the whole screen, a tablet or desktop a dialog. It also puts an accent dot on the More tab (or a More tile, the sidebar entry) while an update with new features is
+function with a small animated copy of the app's screen on a light wash of the app's colour, a title and
+two or three sentences. A phone gives it the whole screen, a tablet or desktop a dialog. It also puts an accent dot on the More tab (or a More tile, the sidebar entry) while an update with new features is
 unseen on this device, a row "Neu in <App>" at the top of the More sheet, and the page
 "Neuigkeiten" with the history. The text comes from the platform's CI (the app's commits,
 filtered, summarised, checked) as `/whats-new.json`; the module reads it, the app writes nothing.
 
-**Example: A slide after an update.** One new function: a title and three steps that light up along with its picture.
+**Example: A slide after an update.** One new function: a title, what it is and where, then what one has from it.
 
 ```tsx
 import { Button } from './foundation/Design.js';
-
-const STEPS = ['Du öffnest den Plan einer Tour', 'Jeder Schritt zeigt seinen Stand', 'Ein Fehler nennt gleich die Ursache'];
 
 export default function Example() {
   return (
     <section style={{ display: 'grid', gap: 'var(--ds-space-16)' }} aria-label="Neu in Touren">
       <h2 style={{ margin: 0 }}>Schritte beim Planen</h2>
-      <ol style={{ display: 'grid', gap: 'var(--ds-space-12)', margin: 0, paddingInlineStart: 'var(--ds-space-20)', color: 'var(--ds-color-text-muted)' }}>
-        {STEPS.map((s, n) => <li key={s} style={n === 0 ? { color: 'var(--ds-color-text)' } : undefined}>{s}</li>)}
-      </ol>
+      <p style={{ margin: 0, color: 'var(--ds-color-text-muted)' }}>Der Plan einer Tour zeigt jeden Schritt mit seinem Stand. Klappt einer nicht, steht der Grund gleich darunter.</p>
       <Button variant="ink" block>Weiter</Button>
     </section>
   );
 }
 ```
 
-Picture and steps run together in three moments: what one does, what happens, what one has from it. They
-run three times and rest at the end; a tap on a step takes the picture there and lets it rest a little. The app
+The picture pops in on the resting wash and plays through in under two seconds: what one does, what happens,
+what one has from it. It then rests, runs three times in all, a round every six seconds, and stays finished. The
+words are all there from the start and never wait for it. The app
 draws its own pictures from the parts of `WhatsNewKit` (cards, words, bars, tags, marks, a finger, strokes that
 draw themselves), three to five per update, a simplified copy of the real place with its real labels and made-up
 names and numbers. For a feature without a picture of its own the module brings general ones (a course over time, a
@@ -89,8 +86,8 @@ export default function Example() {
 
 - MUST `whats-new.cards-earned` A card is for a new function or a new view the person did not have; moved, renamed or corrected things stand in the history only.
 - MUST `whats-new.cards-once` Cards open at most once a day, at most five, each once per device, and never over an open sheet, a field in use or a person who has begun.
-- MUST `whats-new.cards-calm` A picture lies straight, moves only with its steps, comes to rest and is complete without motion; no moment of it looks empty.
-- MUST `whats-new.card-steps` A slide has three steps, one line each on a phone (about 42 characters), and each one says what the picture shows in that moment.
+- MUST `whats-new.cards-calm` A picture lies straight, shows its finished state within about two seconds, comes to rest and is complete without motion; no moment of it looks empty.
+- MUST `whats-new.card-words` The words of a slide are two or three plain sentences, whole from the start: what it is and where, then what one has from it. Nobody has to follow words and picture at the same time.
 - MUST `whats-new.picture-made-up` A picture copies the app's real place and labels; names and numbers in it are made up.
 - MUST `whats-new.dot-accent` The dot is accent (new, nothing wrong), never the red count; fix-only updates light no dot.
 - MUST `whats-new.true` Every line says what the person sees or can do now, in the app's own words; no invented numbers, no filler, no exclamation marks.
@@ -130,7 +127,7 @@ export default function Example() {
 
 ## Accessibility
 
-- The walk-through is a modal dialog named "Neu in <App>"; arrow keys turn the slides, Escape closes, the position is announced, slides out of view are inert. The pictures are decoration: title and steps say everything.
+- The walk-through is a modal dialog named "Neu in <App>"; arrow keys turn the slides, Escape closes, the position is announced, slides out of view are inert. The pictures are decoration: title and text say everything.
 - The dot's spoken text is part of the tab's name ("1 Update mit Neuerungen").
 - Each update is a region named by its title; the features are a list named "Neuerungen".
 - The app gives: the app's name, the page title (`state.text.title`) and the route.

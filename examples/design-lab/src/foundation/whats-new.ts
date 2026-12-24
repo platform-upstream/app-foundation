@@ -17,7 +17,6 @@ export const WHATS_NEW_SCENES = [
 export type WhatsNewScene = (typeof WHATS_NEW_SCENES)[number];
 
 /** One bullet of a card: an icon, one or two bold words and the words that carry on from them. */
-export interface WhatsNewPoint { icon: string; lead: string; text: string }
 
 /** One new feature: an icon of the design module's set, a noun phrase and one sentence of use. */
 export interface WhatsNewFeature {
@@ -31,11 +30,8 @@ export interface WhatsNewFeature {
   labels?: string[];
   /** The feature in one word, under its icon on the overview ("Depot"); default the title. */
   short?: string;
-  /** Three short sentences that run along with the picture: what one does, what happens, what one
-   *  has from it. Without them the card takes its points, then its sentence. */
-  steps?: string[];
-  /** Two to four bullets: the steps of a card that has none of its own. */
-  points?: WhatsNewPoint[];
+  /** One or two more sentences for the card, after `text`: what happens there, what one has from it. */
+  more?: string;
   /** Short hashes of the commits the line comes from (the CI's check; not shown). They also tell a
    *  card this device has shown from a new one when the CI rewrites a week. */
   from?: string[];
@@ -81,14 +77,8 @@ export interface WhatsNewDoc {
   cursor?: string;
 }
 
-/** The moments of a picture, and the steps beside it. */
-export const STEPS = 3;
-
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const str = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';
-const pointsOf = (v: unknown): WhatsNewPoint[] => (Array.isArray(v) ? v : [])
-  .filter((p): p is WhatsNewPoint => !!p && typeof p === 'object' && str(p.icon) && str(p.lead) && str(p.text))
-  .slice(0, 4).map(({ icon, lead, text }) => ({ icon, lead, text }));
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter(str) : []);
 
 /**
@@ -110,12 +100,10 @@ export function parseWhatsNew(raw: unknown): WhatsNewDoc | null {
       .filter((f) => str(f.icon) && str(f.title) && str(f.text))
       .map((f) => {
         const labels = strings(f.labels).slice(0, 5);
-        const points = pointsOf(f.points);
         const from = strings(f.from);
-        const steps = strings(f.steps).slice(0, STEPS);
         return {
           icon: f.icon as string, title: f.title as string, text: f.text as string,
-          ...(str(f.scene) ? { scene: f.scene, ...(labels.length ? { labels } : {}), ...(points.length > 1 ? { points } : {}), ...(steps.length > 1 ? { steps } : {}), ...(str(f.short) ? { short: f.short } : {}) } : {}),
+          ...(str(f.scene) ? { scene: f.scene, ...(labels.length ? { labels } : {}), ...(str(f.more) ? { more: f.more } : {}), ...(str(f.short) ? { short: f.short } : {}) } : {}),
           ...(from.length ? { from } : {}),
         };
       });
@@ -213,14 +201,6 @@ export const MAX_CARDS = 5;
 /** The features of these entries that have a card, in their order. */
 export function cardsOf(entries: WhatsNewEntry[]): WhatsNewCard[] {
   return entries.flatMap((entry) => entry.features.filter((f) => f.scene).map((feature) => ({ entry, feature })));
-}
-
-/** The sentences that run along with a card's picture: its own steps, else its points, else its one
- *  sentence. */
-export function stepsOf(feature: WhatsNewFeature): string[] {
-  if (feature.steps?.length) return feature.steps;
-  if (feature.points?.length) return feature.points.slice(0, STEPS).map((p) => `${p.lead} ${p.text}`);
-  return [feature.text];
 }
 
 /** The overview's own sentence when it was written for exactly these cards. */

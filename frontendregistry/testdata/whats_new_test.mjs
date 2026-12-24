@@ -89,11 +89,6 @@ assert.deepEqual(m.dueCards(wednesday, none, shown, at(14)), [], 'nothing a seco
 assert.deepEqual(m.dueCards(wednesday, none, shown, at(16)).map((c) => c.feature.title), ['C'], 'a week written again shows only what is new');
 assert.deepEqual(m.dueCards(wednesday, m.markAllSeen(wednesday), m.markShown(m.cardsOf(wednesday.entries), { keys: [] }), at(16)), [], 'read in the history: no cards');
 assert.deepEqual(m.dueCards(wednesday, m.markAllSeen(wednesday), { keys: [] }, new Date(2027, 2, 1, 9)).map((c) => c.feature.title), ['A, neu benannt', 'C'], 'the first time: the newest cards whatever their age');
-const point = (n) => ({ icon: 'zap', lead: `P${n}`, text: 'dazu' });
-const bullets = (points, scene = 'list') => cardDoc([{ id: 'v3', date: '2026-12-16', title: 'T', features: [{ ...feature('P', ['p'], scene), points }], fixes: [] }]).entries[0].features[0].points;
-assert.deepEqual(bullets([point(1), { icon: 'zap', lead: 'x' }, point(2), point(3), point(4), point(5)]).map((p) => p.lead), ['P1', 'P2', 'P3', 'P4'], 'at most four bullets, only complete ones');
-assert.equal(bullets([point(1)]), undefined, 'one bullet is none: the sentence stands');
-assert.equal(bullets([point(1), point(2)], ''), undefined, 'bullets belong to a card');
 const many = cardDoc([{ id: 'v2', date: '2026-12-16', title: 'T', features: ['a', 'b', 'c', 'd'].map((k) => feature(k, [k], 'list')), fixes: [] }, { id: 'v1', date: '2026-12-15', title: 'T', features: ['e', 'f'].map((k) => feature(k, [], 'list')), fixes: [] }]);
 assert.deepEqual(m.dueCards(many, none, { keys: [] }, at(16)).map((c) => c.feature.title), ['a', 'b', 'c', 'd', 'e'], 'newest first, at most five');
 assert.deepEqual(m.markShown(m.cardsOf(many.entries), shown).day, '2026-12-14', 'reading the history keeps the day');
@@ -104,11 +99,10 @@ assert.equal(m.saveShown('touren', shown, storage), true);
 assert.deepEqual(m.loadShown('touren', storage), shown);
 assert.equal(m.saveShown('touren', shown, { setItem: () => { throw new Error('quota'); } }), false, 'not stored: nothing may open by itself');
 assert.equal(m.saveShown('touren', shown, undefined), false);
-// The steps beside a picture: its own, else the points, else the sentence
+// The word on the tile and the sentences after the first
 const walk = (more) => cardDoc([{ id: 'v4', date: '2026-12-16', title: 'T', features: [{ ...feature('S', ['s'], 'list'), ...more }], fixes: [] }]).entries[0].features[0];
-assert.deepEqual(m.stepsOf(walk({ steps: ['Eins', 2, 'Zwei', 'Drei', 'Vier'], points: [point(1), point(2)] })), ['Eins', 'Zwei', 'Drei'], 'three steps at most');
-assert.deepEqual(m.stepsOf(walk({ steps: ['Allein'], points: [point(1), point(2), point(3), point(4)] })), ['P1 dazu', 'P2 dazu', 'P3 dazu'], 'one step is none: the points');
-assert.deepEqual(m.stepsOf(walk({})), ['x'], 'the sentence');
+assert.equal(walk({ more: 'Mehr dazu.' }).more, 'Mehr dazu.');
+assert.equal('more' in walk({ more: ['x'], steps: ['Eins', 'Zwei', 'Drei'] }), false, 'only a text; the steps of older files are left out');
 assert.equal(walk({ short: 'Depot' }).short, 'Depot');
 assert.equal(m.countLabel(3, t), 'Drei Dinge sind neu');
 assert.equal(m.countLabel(9, t), '9 Dinge sind neu');

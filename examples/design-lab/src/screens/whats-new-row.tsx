@@ -18,9 +18,9 @@ const OLDER: WhatsNewEntry[] = [
   {
     id: '2026-W50', date: '2026-12-11', title: 'Suche über alle Ablagen',
     features: [
-      { icon: 'search', title: 'Eine Suche für alles', text: 'Belege, Verträge und Notizen in einer Liste.', points: [{ icon: 'file', lead: 'Belege', text: 'und Verträge in einer Liste' }, { icon: 'pencil', lead: 'Notizen', text: 'werden mitgelesen' }, { icon: 'clock', lead: 'Zuletzt gesucht', text: 'steht gleich bereit' }], scene: 'search', short: 'Suche', labels: ['Mietvertrag', 'Mietvertrag 2024', 'Nebenkosten', 'Notiz Hausverwaltung'] },
-      { icon: 'folder', title: 'Verschieben in einen Ordner', text: 'Neben dem Ort eines Belegs wählst du einen anderen Ordner.', points: [{ icon: 'folder', lead: 'Ordner wählen', text: 'direkt am Beleg' }, { icon: 'refresh', lead: 'Rückgängig', text: 'mit einem Tipp' }], scene: 'move', short: 'Ordner', steps: ['Du tippst beim Beleg auf den Ordner', 'Alle Ordner stehen zur Wahl', 'Der Beleg liegt sofort im neuen Ordner'] },
-      { icon: 'listChecks', title: 'Schritte im Ablauf', text: 'Ein Ablauf zeigt jeden Schritt, seinen Stand und bei einem Fehler, was schiefging.', points: [{ icon: 'check', lead: 'Stand', text: 'zu jedem Schritt' }, { icon: 'alert', lead: 'Fehler', text: 'mit ihrer Ursache' }, { icon: 'refresh', lead: 'Neustart', text: 'ab dem Schritt, der fehlschlug' }], scene: 'plan', short: 'Ablauf', steps: ['Erledigte Schritte haben einen Haken', 'Ein Fehler nennt seine Ursache', 'Danach läuft der Rest weiter'] },
+      { icon: 'search', title: 'Eine Suche für alles', text: 'Belege, Verträge und Notizen in einer Liste.', scene: 'search', short: 'Suche', labels: ['Mietvertrag', 'Mietvertrag 2024', 'Nebenkosten', 'Notiz Hausverwaltung'] },
+      { icon: 'folder', title: 'Verschieben in einen Ordner', text: 'Neben dem Ort eines Belegs wählst du einen anderen Ordner.', scene: 'move', short: 'Ordner', more: 'Der Beleg liegt sofort dort, und „Rückgängig“ holt ihn wieder zurück.' },
+      { icon: 'listChecks', title: 'Schritte im Ablauf', text: 'Ein Ablauf zeigt jeden Schritt, seinen Stand und bei einem Fehler, was schiefging.', scene: 'plan', short: 'Ablauf', more: 'Ist der Fehler behoben, läuft der Rest von dort weiter.' },
       { icon: 'bell', title: 'Erinnerung vor Fristen', text: 'Drei Tage vorher eine Mitteilung.' },
     ],
     fixes: [{ text: 'Lange Namen werden nicht mehr abgeschnitten.' }, { text: 'Fotos drehen sich richtig.' }],

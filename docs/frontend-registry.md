@@ -544,7 +544,7 @@ links such as `href="#feed"` and geometry outside a style object pass. The rules
 ## What's new: `whats-new`
 
 What changed in an app: after an update a walk-through opens by itself (an overview, then a slide
-per real new function: a small animated copy of the app's screen and three steps that run along), an accent dot sits on the More tab, a row "Neu in <App>"
+per real new function: a small animated copy of the app's screen and a few sentences), an accent dot sits on the More tab, a row "Neu in <App>"
 at the top of the More sheet, and a history page shows every update to watch again. Built from the design
 module (it requires `design`); the text comes from the platform CI, which writes `whats-new.json`
 from the app's commits (the platform's CI step: filtered, summarised by a model,
@@ -567,11 +567,11 @@ const newsScenes = () => import('./whats-new-scenes.js');   // the app's own pic
 ```
 
 - The file: `{ version: 1, language, cursor, intro?, entries: [{ id, date, version?, rev, title, features:
-  [{ icon, title, text, scene?, short?, steps?, labels?, from }], fixes: [{ text, from }], edited?, commits }] }`, newest first.
+  [{ icon, title, text, scene?, short?, more?, labels?, from }], fixes: [{ text, from }], edited?, commits }] }`, newest first.
   `parseWhatsNew` drops a broken entry or line, never the whole file. `icon` is a name of the
   design module's icon set.
-- Slides: only a feature with a `scene` has one. `short` is its word on the overview's tile, `steps` the
-  three short sentences beside the picture (without them its `points`, then its `text`). `intro: { text,
+- Slides: only a feature with a `scene` has one. `short` is its word on the overview's tile, `more` one or
+  two sentences that follow its `text` under the picture. `intro: { text,
   cards }` is the overview's own sentence, shown only when exactly the cards with these titles are. The CI
   gives a scene to real new functions alone; small things stand in the history as rows.
 - Pictures: `scene` names one of the app's own (`scenes`, below) or a general one of `WHATS_NEW_SCENES`
@@ -579,9 +579,9 @@ const newsScenes = () => import('./whats-new-scenes.js');   // the app's own pic
   All of it is a lazy chunk and never part of the app's start.
 - An app's own pictures are a file `whats-new-scenes.tsx` with a default export of `WhatsNewOwnScenes`, drawn
   from the parts in `WhatsNewKit.tsx` (`Paper`, `Bunch`, `Shape`, `Words`, `Tag`, `Sign`, `Mark`, `Toggle`,
-  `Finger`, `Drawing` with `Stroke` and `Area`) on 330 × 216 units. A picture has three moments, one per
-  step: a place, size or colour may be `[a, b, c]` and moves in between, `in={1}` appears with the second
-  step, `out={2}` leaves with the third. The last moment is also the still preview in the history. Colours
+  `Finger`, `Drawing` with `Stroke` and `Area`) on 330 × 216 units. A picture has three moments that
+  follow each other within two seconds: a place, size or colour may be `[a, b, c]` and moves in between, `in={1}` appears with the second,
+  `out={2}` leaves with the third. The last moment is also the still preview in the history. Colours
   are roles (`accent`, `soft`, `good`, `teal` …), names and numbers are made up.
 
 ```tsx

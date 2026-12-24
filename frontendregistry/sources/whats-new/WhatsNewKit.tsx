@@ -1,7 +1,7 @@
 // The parts of a "What's new" picture (app-foundation registry module `whats-new`): an app draws a
 // small copy of its own screen from them, one per feature worth it, and passes the pictures as
 // `scenes` (a file of its own, loaded with the cards only). A picture is 330 units wide and 216 high
-// and has three moments (0, 1, 2) that run along with the three steps beside it. Every place is
+// and has three moments (0, 1, 2) that tell what the feature does in under two seconds. Every place is
 // given in units; a value of three is one per moment and moves in between, `in` and `out` say from
 // which moment a part is there or gone. Colours are roles of the design module, so light, dark and
 // every brand fit. Registry-owned: do not edit in an application.

@@ -1,15 +1,14 @@
 // The walk-through of "What's new" (app-foundation registry module `whats-new`): an overview with a
 // tile per topic, then one slide per feature: a small copy of the app's screen (the app's own `scenes`,
-// WhatsNewKit.tsx, or a general one, WhatsNewScenes.tsx) on a light wash of the app's colour, and three
-// numbered steps that run along with it; a tap on a step takes the picture there. Swipe, arrow keys, dots,
-// "Zurück" and "Weiter", "Fertig" on the last. The whole screen on a phone, a dialog from the tablet on.
+// WhatsNewKit.tsx, or a general one, WhatsNewScenes.tsx) on a light wash of the app's colour that plays
+// through in about two seconds, and a few sentences that are all there at once. Swipe, arrow keys, dots, "Zurück" and "Weiter", "Fertig" on the last. The whole screen on a phone, a dialog from the tablet on.
 // Loaded on demand by WhatsNew.tsx, never with the app's start. Registry-owned: do not edit in an application.
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Button, CloseButton, Icon } from './Design.js';
 import { useSheet, useSheetDrag } from './useSheet.js';
 import type { Moment } from './WhatsNewKit.js';
 import { WhatsNewSceneView, type WhatsNewOwnScenes } from './WhatsNewScenes.js';
-import { countLabel, entryDate, fill, stepsOf, type WhatsNewCard, type WhatsNewLanguage, type WhatsNewText } from './whats-new.js';
+import { countLabel, entryDate, fill, type WhatsNewCard, type WhatsNewLanguage, type WhatsNewText } from './whats-new.js';
 
 export { WhatsNewSceneView };
 
@@ -18,8 +17,9 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ARRIVAL = 240;
 /** A second tap this soon after the first still means the first one. */
 const TURN = 400;
-/** One moment of a picture, long enough to read its step (whats-new.css: --wn-beat). */
-const BEAT = 1900;
+/** How long a picture shows its first and second moment, rests at its last and takes to fade before it
+ *  runs again: the whole story in under two seconds, a round in six (whats-new.css: --wn-beat). */
+const STAGES = [480, 780, 4500, 240] as const;
 /** The picture runs this often, then it rests at its end. */
 const ROUNDS = 3;
 
@@ -28,29 +28,23 @@ function appIcon(): string | undefined {
   return document.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"]')?.href || document.querySelector<HTMLLinkElement>('link[rel~="icon"]')?.href || undefined;
 }
 
-interface Playing { slide: number; p: Moment; run: number; rounds: number; hold: number }
+interface Shown { slide: number; stage: number; run: number }
+interface Playing extends Shown { rounds: number; left?: Shown }
 
-/** The moments of the slide in view: 0, 1, 2 (twice as long), again; `go` takes it to one and lets it rest there a little. */
-function useMoments(slide: number, ready: boolean): [Playing, (p: Moment) => void] {
+/** The picture of the slide in view: its moments 0, 1 and 2 in quick succession, a rest, a fade (stage 3), again. */
+function useMoments(slide: number, ready: boolean): Playing {
   const calm = reduced();
-  const start = (at: number, run: number): Playing => ({ slide: at, p: calm ? 2 : 0, run, rounds: ROUNDS, hold: 0 });
+  const start = (at: number, run: number, left?: Shown): Playing => ({ slide: at, stage: calm ? 2 : 0, run, rounds: ROUNDS, left });
   const [now, set] = useState<Playing>(() => start(slide, 0));
-  // Another slide starts from its first moment, in the same render
-  if (now.slide !== slide) set(start(slide, now.run + 1));
+  // Another slide starts from its first moment, in the same render; the one left fades as it stood
+  if (now.slide !== slide) set(start(slide, now.run + 1, now));
+  const { stage, rounds } = now;
   useEffect(() => {
-    if (!ready || calm) return undefined;
-    const id = setInterval(() => {
-      if (document.visibilityState !== 'visible') return;
-      set((s) => {
-        if (s.hold > 0) return { ...s, hold: s.hold - 1 };
-        if (s.p < 2) return { ...s, p: (s.p + 1) as Moment, hold: s.p === 1 ? 1 : 0 };
-        return s.rounds > 1 ? { ...s, p: 0, run: s.run + 1, rounds: s.rounds - 1 } : s;
-      });
-    }, BEAT);
-    return () => clearInterval(id);
-  }, [slide, ready, calm]);
-  const go = useCallback((p: Moment) => set((s) => ({ ...s, p, run: s.run + 1, hold: 2 })), []);
-  return [now, go];
+    if (!ready || calm || (stage === 2 && rounds <= 1)) return undefined;
+    const id = setTimeout(() => set((s) => (s.stage < 3 ? { ...s, stage: s.stage + 1 } : { ...s, stage: 0, run: s.run + 1, rounds: s.rounds - 1 })), STAGES[stage]);
+    return () => clearTimeout(id);
+  }, [slide, ready, calm, stage, rounds]);
+  return now;
 }
 
 export interface WhatsNewOverlayProps {
@@ -106,7 +100,7 @@ export default function WhatsNewOverlay({ cards, start: card, intro, language = 
     const id = setTimeout(() => setArrived(true), reduced() ? 0 : ARRIVAL);
     return () => clearTimeout(id);
   }, [start]);
-  const [playing, jump] = useMoments(at, arrived && open);
+  const playing = useMoments(at, arrived && open);
   const show = useRef(onShown);
   show.current = onShown;
   useEffect(() => { const c = cards[at - lead]; if (arrived && c) show.current?.(c); }, [arrived, at, cards, lead]);
@@ -174,21 +168,14 @@ export default function WhatsNewOverlay({ cards, start: card, intro, language = 
           const { entry, feature } = c;
           const n = k + lead;
           const on = n === at;
-          const steps = stepsOf(feature);
+          const seen = on ? playing : playing.left?.slide === n ? playing.left : undefined;
           return (
             <article key={`${entry.id}/${feature.title}`} className="wn-card" inert={!on}>
-              <WhatsNewSceneView scene={feature.scene!} labels={feature.labels} icon={feature.icon} scenes={scenes} p={on ? playing.p : reduced() ? 2 : 0} run={on ? playing.run : -1} wait={!on || !arrived} />
+              <WhatsNewSceneView scene={feature.scene!} labels={feature.labels} icon={feature.icon} scenes={scenes} p={seen ? Math.min(seen.stage, 2) as Moment : reduced() ? 2 : 0} run={seen ? seen.run : -1} wait={!on || !arrived || playing.stage > 2} />
               <div className="wn-card__text">
                 {over(c, n)}
                 <h2>{feature.title}</h2>
-                {steps.length > 1 && <p className="wn-card__lead">{feature.text}</p>}
-                {steps.length > 1 ? (
-                  <ol className="wn-steps">
-                    {steps.map((s, i) => (
-                      <li key={s}><button type="button" className="wn-step" data-on={on && i === Math.min(playing.p, steps.length - 1) ? '' : undefined} onClick={() => jump(i as Moment)}><b aria-hidden="true">{i + 1}</b><span>{s}</span></button></li>
-                    ))}
-                  </ol>
-                ) : <p>{steps[0]}</p>}
+                <p>{feature.text}{feature.more ? ` ${feature.more}` : ''}</p>
               </div>
             </article>
           );

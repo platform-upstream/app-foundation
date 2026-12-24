@@ -375,7 +375,7 @@ export interface WhatsNewSceneViewProps {
   p?: Moment;
   /** A general scene moves while this is set, from moment `p` at the time `run` changed; undefined: a still picture. */
   run?: number;
-  /** Holds the first moment (the card is on its way in). */
+  /** Out of sight: the card is on its way in, or the picture is about to run again. */
   wait?: boolean;
   scenes?: WhatsNewOwnScenes;
 }
@@ -390,7 +390,7 @@ export function WhatsNewSceneView({ scene, labels = [], icon, p = 2, run, wait, 
   return (
     <div className="wn-scene" data-scene={scene} data-play={play} data-p={p} aria-hidden="true">
       <div className="wn-stage"><div className="wn-pic">
-        {Own ? <Safe instead={plain}><MomentContext value={p}><Picture draw={Own} p={p} labels={labels} icon={icon} /></MomentContext></Safe>
+        {Own ? <Safe key={run} instead={plain}><MomentContext value={p}><Picture draw={Own} p={p} labels={labels} icon={icon} /></MomentContext></Safe>
           : Drawn ? <Safe key={run} instead={plain}><Run from={p} last={LAST[scene as WhatsNewScene]}><Picture draw={Drawn} labels={labels} icon={icon} /></Run></Safe>
             : plain}
       </div></div>

@@ -70,7 +70,7 @@
       radial-gradient(45% 60% at 88% 8%, color-mix(in srgb, var(--ds-color-data-6) var(--ds-alpha-20), transparent), transparent 70%),
       color-mix(in oklab, var(--wn-wash) var(--ds-alpha-6), light-dark(var(--ds-gray-50), var(--ds-color-bg-page)));
   }
-  .wn-cards__sky, .wn-card { --wn-stage-h: 48cqh; }
+  .wn-cards__sky, .wn-card { --wn-stage-h: min(52cqh, calc(100cqh - var(--ds-size-320) - var(--ds-size-22))); }
   .wn-cards__sky { position: absolute; inset: 0 0 auto; height: var(--wn-stage-h); border-bottom: var(--ds-border-hair) solid var(--ds-color-line); }
   .wn-cards__head {
     position: absolute; z-index: var(--ds-z-above); inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between;
@@ -100,24 +100,10 @@
     letter-spacing: var(--ds-tracking-title); text-wrap: balance;
   }
   .wn-card__text > p:not(.wn-card__over) { max-width: 60ch; margin: var(--ds-space-8) 0 0; font-size: var(--ds-type-17); line-height: var(--ds-leading-prose); color: var(--ds-color-text-muted); text-wrap: pretty; }
-  /* Where to find it: on a screen with room for it above the steps */
-  .wn-card__text > .wn-card__lead { display: none; font-size: var(--ds-type-16); line-height: var(--ds-leading-16); }
-  @container (min-height: 760px) { .wn-card__text > .wn-card__lead { display: block; } }
   @container (max-height: 640px) {
     .wn-cards__sky, .wn-card { --wn-stage-h: 41cqh; }
     .wn-cards__later { display: none; }
   }
-  .wn-steps { display: grid; margin: var(--ds-space-8) 0 0; padding: 0; list-style: none; }
-  .wn-step {
-    display: grid; grid-template-columns: var(--ds-size-26) minmax(0, 1fr); gap: var(--ds-space-12); align-items: center; width: 100%; min-height: var(--ds-size-44);
-    padding: var(--ds-space-4) 0; border: 0; background: none; font: inherit; font-size: var(--ds-type-16); line-height: var(--ds-leading-16); text-align: start; color: var(--ds-color-text-muted); cursor: pointer;
-  }
-  .wn-step b {
-    display: grid; place-items: center; width: var(--ds-size-26); height: var(--ds-size-26); border-radius: var(--ds-radius-full);
-    font-size: var(--ds-type-14); font-weight: var(--ds-weight-bold); background: color-mix(in srgb, var(--ds-color-text) var(--ds-alpha-8), transparent);
-  }
-  .wn-step[data-on] { color: var(--ds-color-text); }
-  .wn-step[data-on] b { background: var(--ds-color-accent); color: var(--ds-color-text-on-accent); }
   .wn-cards__foot {
     flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-8);
     padding: var(--ds-space-8) var(--wn-pad) max(var(--ds-space-16), env(safe-area-inset-bottom, var(--ds-size-0)));
@@ -259,19 +245,26 @@
      transform, opacity and clip-path move; --i is the part's turn, spread over the two beats up to
      the last moment; a picture started from a later moment has the parts before it in place. */
   @media (prefers-reduced-motion: no-preference) {
-    .wn-scene { --wn-beat: calc(1900 * var(--ds-ms-1)); }
+    .wn-scene { --wn-beat: calc(640 * var(--ds-ms-1)); }
+    .wn-scene[data-play='wait'] .wn-a { animation-play-state: paused; }
+    /* The wash stays, the picture pops in on it, part after part, and fades before it runs again */
+    .wn-card .wn-pic { transition: opacity var(--ds-ms-210) ease-out; }
+    .wn-card .wn-scene[data-play='wait'] .wn-pic { opacity: 0; }
+    .wn-card .wn-scene[data-play='run'] .wn-pic > .wnk { animation: wnk-in var(--ds-ms-500) var(--ds-ease-standard) calc(var(--wn-n, 0) * var(--ds-ms-60) * 1.5) backwards; }
+    .wn-pic > .wnk:nth-child(2) { --wn-n: 1; }
+    .wn-pic > .wnk:nth-child(3) { --wn-n: 2; }
+    .wn-pic > .wnk:nth-child(4) { --wn-n: 3; }
+    .wn-pic > .wnk:nth-child(n + 5) { --wn-n: 4; }
     .wn-scene[data-play] .wn-a {
       transform-box: fill-box; transform-origin: center;
       animation: var(--wn-k) var(--wn-t, var(--ds-duration-fade-out)) var(--wn-e, var(--ds-ease-standard)) calc((var(--i, 0) / var(--wn-last) * 2.1 - var(--wn-from)) * var(--wn-beat)) both;
     }
-    .wn-scene[data-play='wait'] .wn-a { animation-play-state: paused; }
     .wn-card .wnk { transition: translate var(--ds-ms-600) var(--ds-ease-standard), width var(--ds-ms-600) var(--ds-ease-standard), height var(--ds-ms-600) var(--ds-ease-standard), opacity var(--ds-ms-300) ease-out, transform var(--ds-ms-500) var(--ds-ease-standard), background-color var(--ds-ms-300), color var(--ds-ms-300), font-size var(--ds-ms-500) var(--ds-ease-standard); }
     .wn-card .wnk-toggle > i, .wn-card .wnk-toggle > i::before { transition: translate var(--ds-ms-300) var(--ds-ease-standard), background-color var(--ds-ms-300); }
     .wn-card .wnk-stroke { transition: stroke-dashoffset var(--ds-ms-800) ease-in-out, opacity var(--ds-ms-60); }
     .wn-card .wnk-stroke[data-gone] { transition: opacity var(--ds-ms-210); }
     .wn-card :is(.wnk-dash, .wnk-area) { transition: opacity var(--ds-ms-500) ease-out; }
     .wn-card .wnk-finger > i { animation: wn-tap var(--ds-ms-800) var(--ds-ease-standard) var(--ds-ms-210) both; }
-    .wn-step, .wn-step b { transition: color var(--ds-ms-300), background-color var(--ds-ms-300); }
     dialog.wn-cards .wn-tiles > li { animation: wn-tile var(--ds-ms-500) var(--ds-ease-standard) calc(var(--ds-ms-150) + var(--wn-n, 0) * var(--ds-ms-60) * 1.5) both; }
     .wn-tiles > li:nth-child(2) { --wn-n: 1; }
     .wn-tiles > li:nth-child(3) { --wn-n: 2; }
@@ -321,6 +314,7 @@
   @keyframes wn-zoom { from { transform: scale(0.84); } }
   @keyframes wn-turn { to { transform: rotate(1turn); } }
   @keyframes wn-scan { 0% { opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; transform: translateY(calc(124 * var(--ds-size-1))); } 100% { opacity: 0; transform: translateY(calc(124 * var(--ds-size-1))); } }
+  @keyframes wnk-in { from { opacity: 0; transform: translateY(calc(10 * var(--wn-u))) scale(0.96); } }
   @keyframes wn-tile { from { opacity: 0; transform: translateY(var(--ds-size-10)) scale(0.95); } }
 
   @media (min-width: 744px) {
