@@ -57,7 +57,7 @@
       "description": "Playwright phone audit at 375x667 and 390x844 (touch; ACCEPTANCE_VIEWPORTS adds iPad 820/1180 and desktops 1440/1920/2560 with a mouse): sideways pan, text and number overflow, 44px targets, 16px fields, 14px text, axe, autofocus, refetch layout shift, reduced motion, platform rules; perf-audit.ts: ways at 4x CPU against a budget (first paint, long tasks, full style recalculations, DOM size)."
     },
     "whats-new": {
-      "description": "What's new in an app: useWhatsNew loads /whats-new.json (written by the platform CI from commits), knows per device in localStorage what is unseen and gives an accent dot for TabBar more, a MoreTile, a sidebar entry or AppInfo links; WhatsNewRow for the top of the More sheet; WhatsNewCards, the overlay after an update (one card per feature that has a picture, at most five, at most once a day; cards and the drawn, animated scenes are a lazy chunk); WhatsNewPage, the history (label, date, title, previews to watch again, other features with icon chip and one sentence, fixes folded; de/en copy).",
+      "description": "What's new in an app: useWhatsNew loads /whats-new.json (written by the platform CI from commits), knows per device in localStorage what is unseen and gives an accent dot for TabBar more, a MoreTile, a sidebar entry or AppInfo links; WhatsNewRow for the top of the More sheet; WhatsNewCards, the walk-through after an update (an overview with a tile per topic, then a slide per feature that has a picture, at most five, at most once a day; the picture runs in three moments along with three numbered steps; the app draws its own pictures from the parts in WhatsNewKit, general ones stand in; all of it a lazy chunk); WhatsNewPage, the history (label, date, title, previews to watch again, other features with icon chip and one sentence, fixes folded; de/en copy).",
       "requires": ["design"]
     },
     "design": {
@@ -120,6 +120,7 @@
     { "module": "whats-new", "source": "sources/whats-new/whats-new.ts", "target": "src/foundation/whats-new.ts" },
     { "module": "whats-new", "source": "sources/whats-new/WhatsNew.tsx", "target": "src/foundation/WhatsNew.tsx" },
     { "module": "whats-new", "source": "sources/whats-new/WhatsNewCards.tsx", "target": "src/foundation/WhatsNewCards.tsx" },
+    { "module": "whats-new", "source": "sources/whats-new/WhatsNewKit.tsx", "target": "src/foundation/WhatsNewKit.tsx" },
     { "module": "whats-new", "source": "sources/whats-new/WhatsNewScenes.tsx", "target": "src/foundation/WhatsNewScenes.tsx" },
     { "module": "whats-new", "source": "sources/whats-new/whats-new.css", "target": "src/foundation/whats-new.css" },
     { "module": "design", "source": "sources/design/tokens.css", "target": "src/foundation/design-tokens.css" },

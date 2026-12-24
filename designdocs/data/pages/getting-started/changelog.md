@@ -11,6 +11,17 @@ page lists the releases that changed it under "Changes".
 Releases follow SemVer: a minor release adds and fixes without breaking, a major one breaks and
 says how to move. Apps pin a release in `go.mod` and sync with `go tool frontend-registry sync`.
 
+## v1.52.0
+
+### What's new: a walk-through with steps, and the app's own pictures
+
+- Nothing breaks for an app that passes no `scenes`; run `go tool frontend-registry sync` after the pin bump.
+- The cards after an update are now a walk-through: an overview with a tile per topic, then a slide per new function with a picture on a light wash of the app's colour and three numbered steps that run along with it. The whole screen on a phone, a dialog from the tablet on.
+- `/whats-new.json`: beside `scene` a feature may carry `short` (its word on the tile) and `steps` (three short sentences, one line each on a phone, about 42 characters); the file may carry `intro: { "text", "cards" }`, the overview's sentence for exactly these titles. Old files stay valid: without `steps` a slide shows its `points`, then its `text`.
+- An app draws its own pictures from the new file `WhatsNewKit.tsx`, three moments each, in a file of its own that loads with the cards only. `scenes` of `WhatsNewCards` and `WhatsNewPage` is now a function that loads it (before: the pictures themselves, as SVG); pass the same constant to both: `const newsScenes = () => import('./whats-new-scenes.js'); // default export: WhatsNewOwnScenes <WhatsNewCards state={wn} scenes={newsScenes} /> <WhatsNewPage state={wn} scenes={newsScenes} />`
+- The general pictures stand on a white card in the app's colour; the five fixed colours (`whatsNewTones`) are gone.
+- Every device sees the newest slides once more: what it has shown is now kept under `whats-new-steps:<app>`.
+
 ## v1.51.1
 
 ### What's new: the history no longer blocks Chromium; the cards compile under `noImplicitOverride`

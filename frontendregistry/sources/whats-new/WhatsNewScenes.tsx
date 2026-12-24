@@ -1,16 +1,15 @@
-// The small animated pictures of the "What's new" cards (app-foundation registry module
-// `whats-new`): one drawn scene per kind of feature (a chart, a plan, a folder …), each a simplified
-// cut-out of an app in the same white window on a colour of its own, light and dark, with up to
-// five words of the app in it. Loaded with the cards and the history page only. The end state is the
-// plain markup, whats-new.css animates towards it, so a still picture, reduced motion and print need
-// nothing. Registry-owned: do not edit in an application; an app's own picture goes in through
-// `scenes` of WhatsNewCards and WhatsNewPage.
-import { Component, type CSSProperties, type ReactNode } from 'react';
+// The general pictures of the "What's new" cards (app-foundation registry module `whats-new`): one
+// drawn scene per kind of feature (a chart, a plan, a folder …) on a white card, with up to five
+// words of the app in it, for a feature the app has drawn no picture of its own for (WhatsNewKit.tsx).
+// Loaded with the cards and the history page only. The end state is the plain markup, whats-new.css
+// animates towards it, so a still picture, reduced motion and print need nothing. Registry-owned: do
+// not edit in an application; an app's own pictures go in through `scenes` of WhatsNewCards and WhatsNewPage.
+import { Component, useState, type CSSProperties, type ReactNode } from 'react';
 import { Icon } from './Design.js';
+import { MomentContext, type Moment, type WhatsNewSceneProps } from './WhatsNewKit.js';
 import type { WhatsNewScene } from './whats-new.js';
 
-/** What a scene gets: up to five short words of the app and the feature's icon. */
-export interface WhatsNewSceneProps { labels: string[]; icon: string }
+type DrawnProps = Omit<WhatsNewSceneProps, 'p'>;
 
 // ---------------------------------------------------------------- parts
 // A scene draws SVG into the window: 280 units wide, 200 high; the window's edge lies 20 units
@@ -72,7 +71,7 @@ const ring = (k: number, seg: number[]) => {
 
 // ---------------------------------------------------------------- scenes
 
-const SCENES: Record<WhatsNewScene, (p: WhatsNewSceneProps) => ReactNode> = {
+const SCENES: Record<WhatsNewScene, (p: DrawnProps) => ReactNode> = {
   // A line that draws itself, its last value marked
   line: ({ labels: [a, b] }) => (
     <>
@@ -357,47 +356,60 @@ const SCENES: Record<WhatsNewScene, (p: WhatsNewSceneProps) => ReactNode> = {
   ),
 };
 
-// ---------------------------------------------------------------- colours
-
-/** The five colours of the pictures, the same in every app: 1 indigo, 2 blue, 3 orange, 4 teal, 5 rose. */
-export type WhatsNewTone = 1 | 2 | 3 | 4 | 5;
-const TONES: Record<WhatsNewScene, WhatsNewTone> = {
-  line: 2, bars: 4, waterfall: 3, flow: 1, forecast: 2, parts: 1, list: 2, reorder: 3, steps: 4, search: 2, filter: 1, folder: 3,
-  document: 2, unlock: 1, photo: 4, calendar: 5, notice: 5, chat: 1, refresh: 2, colors: 5, profile: 1, columns: 2, route: 4,
-  slider: 4, compare: 3, sound: 5, scan: 3, meters: 1, together: 3,
-};
-/** Each picture's colour; neighbours never share one. */
-export function whatsNewTones(scenes: (string | undefined)[]): WhatsNewTone[] {
-  const out: WhatsNewTone[] = [];
-  for (const s of scenes) {
-    const own = (s && Object.hasOwn(TONES, s) ? TONES[s as WhatsNewScene] : 2);
-    out.push(own === out.at(-1) ? ((own % 5) + 1) as WhatsNewTone : own);
-  }
-  return out;
-}
-
-/** An app's own pictures by name, drawn into the same window (SVG, 280 × 200 units); a name of the built-in set replaces that scene. */
+/** An app's own pictures by the name in the file's `scene`, drawn from the parts of WhatsNewKit.tsx on
+ *  330 × 216 units; a name of the built-in set replaces that scene. */
 export type WhatsNewOwnScenes = Record<string, (p: WhatsNewSceneProps) => ReactNode>;
 
-/**
- * One scene. `play`: undefined shows the finished picture (a preview), `false` holds the first
- * moment, `true` runs it once.
- */
-export function WhatsNewSceneView({ scene, labels = [], icon, play, tone, scenes }: { scene: string; labels?: string[]; icon: string; play?: boolean; tone?: WhatsNewTone; scenes?: WhatsNewOwnScenes }) {
-  const own = (from: WhatsNewOwnScenes | undefined) => (from && Object.hasOwn(from, scene) ? from[scene] : undefined);
-  const Drawn = own(scenes) ?? own(SCENES as WhatsNewOwnScenes);
-  const plain = <Plain icon={icon} />;
+/** The last turn (`i`) of each general scene: its parts spread over the picture's three moments. */
+const LAST: Record<WhatsNewScene, number> = {
+  line: 19, bars: 11, waterfall: 13, flow: 16, forecast: 11, parts: 15, list: 9, reorder: 7, steps: 26, search: 14, filter: 12, folder: 18,
+  document: 17, unlock: 18, photo: 16, calendar: 13, notice: 5, chat: 18, refresh: 15, colors: 12, profile: 9, columns: 17, route: 20, slider: 5,
+  compare: 16, sound: 20, scan: 18, meters: 9, together: 17,
+};
+
+export interface WhatsNewSceneViewProps {
+  scene: string;
+  labels?: string[];
+  icon: string;
+  /** The moment shown (default the last: the finished picture). */
+  p?: Moment;
+  /** A general scene moves while this is set, from moment `p` at the time `run` changed; undefined: a still picture. */
+  run?: number;
+  /** Holds the first moment (the card is on its way in). */
+  wait?: boolean;
+  scenes?: WhatsNewOwnScenes;
+}
+
+/** One picture on the stage: the app's own, a general one, or the feature's icon. */
+export function WhatsNewSceneView({ scene, labels = [], icon, p = 2, run, wait, scenes }: WhatsNewSceneViewProps) {
+  const own = <T,>(from: Record<string, T> | undefined) => (from && Object.hasOwn(from, scene) ? from[scene] : undefined);
+  const Own = own(scenes);
+  const Drawn = Own ? undefined : own(SCENES as Record<string, (p: DrawnProps) => ReactNode>);
+  const play = run === undefined ? undefined : wait ? 'wait' : 'run';
+  const plain = <General><Plain icon={icon} /></General>;
   return (
-    <div className="wn-scene" data-scene={scene} data-tone={tone ?? whatsNewTones([scene])[0]} data-play={play === undefined ? undefined : play ? 'run' : 'wait'} aria-hidden="true">
-      <div className="wn-stage"><div className="wn-window"><svg viewBox="0 0 280 200">{Drawn ? <Safe instead={plain}><Picture draw={Drawn} labels={labels} icon={icon} /></Safe> : plain}</svg></div></div>
+    <div className="wn-scene" data-scene={scene} data-play={play} data-p={p} aria-hidden="true">
+      <div className="wn-stage"><div className="wn-pic">
+        {Own ? <Safe instead={plain}><MomentContext value={p}><Picture draw={Own} p={p} labels={labels} icon={icon} /></MomentContext></Safe>
+          : Drawn ? <Safe key={run} instead={plain}><Run from={p} last={LAST[scene as WhatsNewScene]}><Picture draw={Drawn} labels={labels} icon={icon} /></Run></Safe>
+            : plain}
+      </div></div>
     </div>
   );
 }
+// Drawn as an element of its own, so that a scene that throws is caught inside the picture
+const Picture = <P extends object>({ draw, ...props }: P & { draw: (p: P) => ReactNode }) => draw(props as unknown as P);
 
-const Picture = ({ draw, ...props }: WhatsNewSceneProps & { draw: (p: WhatsNewSceneProps) => ReactNode }) => draw(props);
+/** The white card a general scene is drawn on. */
+const General = ({ children, style }: { children: ReactNode; style?: CSSProperties }) => <div className="wnk wnk-paper wn-general" style={style}><svg viewBox="0 0 280 200">{children}</svg></div>;
+/** Remembers the moment it was started from: the parts of the moments before are in place at once. */
+function Run({ from, last, children }: { from: Moment; last: number; children: ReactNode }) {
+  const [start] = useState(from);
+  return <General style={vars({ '--wn-from': start, '--wn-last': last })}>{children}</General>;
+}
 
-/** For a name this copy cannot draw (a file newer than the app's module): the feature's icon. */
-const Plain = ({ icon }: { icon: string }) => <><Box x={88} y={34} w={104} h={104} r={30} t="tone" /><I n={icon} x={116} y={62} s={48} t="on" /></>;
+/** Without a picture: the feature's icon, large. */
+const Plain = ({ icon }: { icon: string }) => <><Box x={88} y={48} w={104} h={104} r={30} t="tone" /><I n={icon} x={116} y={76} s={48} t="on" /></>;
 
 /** A picture that throws takes itself away, never the app around it. */
 class Safe extends Component<{ instead: ReactNode; children: ReactNode }, { failed: boolean }> {

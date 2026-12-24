@@ -1313,16 +1313,23 @@
     {
       "id": "whats-new.cards-calm",
       "level": "MUST",
-      "text": "A picture plays once, moves by transform and opacity, lies straight in its window and is complete without motion.",
+      "text": "A picture lies straight, moves only with its steps, comes to rest and is complete without motion; no moment of it looks empty.",
       "page": "patterns/whats-new",
       "url": "https://platform-upstream.github.io/app-foundation/patterns/whats-new/#rule-whats-new.cards-calm"
     },
     {
-      "id": "whats-new.card-points",
+      "id": "whats-new.card-steps",
       "level": "MUST",
-      "text": "A card has two to four bullets, best three, each one line on a phone (about 38 characters) with an icon of its own.",
+      "text": "A slide has three steps, one line each on a phone (about 42 characters), and each one says what the picture shows in that moment.",
       "page": "patterns/whats-new",
-      "url": "https://platform-upstream.github.io/app-foundation/patterns/whats-new/#rule-whats-new.card-points"
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/whats-new/#rule-whats-new.card-steps"
+    },
+    {
+      "id": "whats-new.picture-made-up",
+      "level": "MUST",
+      "text": "A picture copies the app's real place and labels; names and numbers in it are made up.",
+      "page": "patterns/whats-new",
+      "url": "https://platform-upstream.github.io/app-foundation/patterns/whats-new/#rule-whats-new.picture-made-up"
     },
     {
       "id": "whats-new.dot-accent",

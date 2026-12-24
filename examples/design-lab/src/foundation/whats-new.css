@@ -45,86 +45,168 @@
   }
   /* The picture fills its box out of the flow: inside it, Chromium measured the nested grids and the
      size container again on every level, and one layout of the history took seconds */
-  .wn-thumb__scene { display: block; position: relative; aspect-ratio: 8 / 5; background: var(--ds-color-line); }
-  .wn-thumb .wn-scene { position: absolute; inset: 0; padding-top: var(--ds-space-16); }
+  .wn-thumb__scene { display: block; position: relative; aspect-ratio: 8 / 5; }
+  .wn-thumb .wn-scene { position: absolute; inset: 0; padding: var(--ds-space-8) 0; }
   .wn-strip[data-one] .wn-thumb__scene { aspect-ratio: 2 / 1; }
   .wn-thumb__title { padding: var(--ds-space-12) var(--ds-space-16) 0; font-size: var(--ds-type-17); line-height: var(--ds-leading-17); font-weight: var(--ds-weight-semibold); text-wrap: balance; }
   .wn-thumb__text { padding: var(--ds-space-4) var(--ds-space-16) 0; font-size: var(--ds-type-14); line-height: var(--ds-leading-14); color: var(--ds-color-text-muted); text-wrap: pretty; }
   .wn-again { display: flex; margin-left: calc(-1 * var(--ds-btn-pad, var(--ds-space-12))); }
 
-  /* ---- Cards: a floating card on a phone, a centred one from the tablet on ---- */
+  /* ---- The walk-through: the whole screen on a phone, a dialog over the blurred app from the tablet
+     on. A light wash of the app's colour behind the picture, the words under it ---- */
   dialog.wn-cards {
-    --wn-radius: var(--ds-size-36);
-    inset: auto var(--ds-space-8) max(var(--ds-space-8), calc(env(safe-area-inset-bottom, var(--ds-size-0)) - var(--ds-space-12)));
-    width: auto; max-width: none; height: min(calc(var(--ds-size-640) - var(--ds-space-24)), calc(100% - env(safe-area-inset-top, var(--ds-size-0)) - var(--ds-space-48))); max-height: none;
-    overflow: hidden; border-radius: var(--wn-radius); background: var(--ds-color-bg-surface); color: var(--ds-color-text);
-    font-family: var(--ds-font); box-shadow: var(--ds-shadow-floating);
+    --wn-pad: var(--ds-space-20);
+    inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; overflow: hidden; container-type: size;
+    border-radius: 0; background: var(--ds-color-bg-surface); color: var(--ds-color-text); font-family: var(--ds-font);
   }
   dialog.wn-cards[open] { display: flex; flex-direction: column; }
   dialog.wn-cards::after { content: none; }
   dialog.wn-cards::backdrop { background: color-mix(in srgb, var(--ds-gray-1000) var(--ds-alpha-50), transparent); }
+  .wn-cards__sky, .wn-thumb__scene {
+    --wn-wash: light-dark(var(--ds-color-accent), color-mix(in oklab, var(--ds-color-accent), var(--ds-gray-0) var(--ds-alpha-10)));
+    background:
+      radial-gradient(60% 80% at 12% 8%, color-mix(in srgb, var(--wn-wash) var(--ds-alpha-24), transparent), transparent 70%),
+      radial-gradient(50% 70% at 92% 92%, color-mix(in srgb, var(--ds-color-data-4) var(--ds-alpha-20), transparent), transparent 70%),
+      radial-gradient(45% 60% at 88% 8%, color-mix(in srgb, var(--ds-color-data-6) var(--ds-alpha-20), transparent), transparent 70%),
+      color-mix(in oklab, var(--wn-wash) var(--ds-alpha-6), light-dark(var(--ds-gray-50), var(--ds-color-bg-page)));
+  }
+  .wn-cards__sky, .wn-card { --wn-stage-h: 48cqh; }
+  .wn-cards__sky { position: absolute; inset: 0 0 auto; height: var(--wn-stage-h); border-bottom: var(--ds-border-hair) solid var(--ds-color-line); }
   .wn-cards__head {
     position: absolute; z-index: var(--ds-z-above); inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between;
-    gap: var(--ds-space-12); padding: var(--ds-space-12) var(--ds-space-12) 0 var(--ds-space-24);
+    gap: var(--ds-space-12); padding: calc(env(safe-area-inset-top, var(--ds-size-0)) + var(--ds-space-8)) var(--ds-space-8) 0 var(--ds-space-16);
   }
   .wn-cards__app {
-    display: flex; align-items: center; gap: var(--ds-space-8); min-width: 0; font-size: var(--ds-type-16); line-height: var(--ds-leading-16);
-    font-weight: var(--ds-weight-semibold);
+    display: flex; align-items: center; gap: var(--ds-space-8); min-width: 0; height: var(--ds-size-34); padding: 0 var(--ds-size-14) 0 var(--ds-space-8);
+    border-radius: var(--ds-radius-full); background: color-mix(in srgb, var(--ds-color-bg-raised) var(--ds-alpha-86), transparent); box-shadow: var(--ds-shadow-quiet);
+    font-size: var(--ds-type-14); line-height: var(--ds-leading-14); font-weight: var(--ds-weight-semibold); color: var(--ds-color-text-accent);
   }
   .wn-cards__app > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .wn-cards__app img { flex: none; width: var(--ds-size-28); height: var(--ds-size-28); border-radius: var(--ds-size-7); }
-  .wn-cards__app .ds-i { flex: none; width: var(--ds-size-22); height: var(--ds-size-22); }
-  .wn-cards__head { color: var(--ds-gray-0); }
-  .wn-cards__head .ds-closebtn { flex: none; color: var(--ds-gray-0); background: color-mix(in srgb, var(--ds-gray-0) var(--ds-alpha-20), transparent); }
-  /* Every card takes the text height of the longest one (subgrid): the pictures keep their size */
+  .wn-cards__app img { flex: none; width: var(--ds-size-22); height: var(--ds-size-22); border-radius: var(--ds-size-6); }
+  .wn-cards__app .ds-i { flex: none; width: var(--ds-size-20); height: var(--ds-size-20); }
+  .wn-cards__head .ds-closebtn { flex: none; }
   .wn-cards__pager {
-    display: grid; grid-auto-flow: column; grid-auto-columns: 100%; grid-template-rows: minmax(0, 1fr) auto; flex: 1; min-height: 0;
+    position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 100%; grid-template-rows: minmax(0, 1fr); flex: 1; min-height: 0;
     overflow: auto hidden; overscroll-behavior: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
   }
   .wn-cards__pager:focus { outline: none; }
   .wn-cards__pager::-webkit-scrollbar { display: none; }
-  .wn-card { display: grid; grid-row: span 2; grid-template-rows: subgrid; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
-  .wn-card > .wn-scene { padding-top: var(--ds-size-60); }
-  .wn-card__text { padding: var(--ds-space-24) var(--ds-space-24) var(--ds-space-4); }
+  .wn-card { display: grid; grid-template: var(--wn-stage-h) minmax(0, 1fr) / minmax(0, 1fr); min-width: 0; min-height: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+  .wn-card > .wn-scene { padding: calc(env(safe-area-inset-top, var(--ds-size-0)) + var(--ds-size-52)) 0 var(--ds-space-12); }
+  .wn-card__text { min-width: 0; overflow: hidden auto; padding: var(--ds-space-16) var(--wn-pad) 0; }
+  .wn-card__over { margin: 0; font-size: var(--ds-type-14); line-height: var(--ds-leading-14); font-weight: var(--ds-weight-semibold); color: var(--ds-color-text-muted); font-variant-numeric: tabular-nums; }
   .wn-card__text h2 {
-    margin: 0; font-family: var(--ds-font-display); font-size: var(--ds-type-28); line-height: var(--ds-leading-28); font-weight: var(--ds-weight-bold);
+    margin: var(--ds-space-4) 0 0; font-family: var(--ds-font-display); font-size: var(--ds-type-22); line-height: var(--ds-leading-22); font-weight: var(--ds-weight-bold);
     letter-spacing: var(--ds-tracking-title); text-wrap: balance;
   }
-  .wn-card__text p { margin: var(--ds-space-8) 0 0; font-size: var(--ds-type-17); line-height: var(--ds-leading-17); color: var(--ds-color-text-muted); text-wrap: pretty; }
-  .wn-card__text ul { display: grid; gap: var(--ds-space-12); margin: var(--ds-space-16) 0 0; padding: 0; list-style: none; }
-  .wn-card__text li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--ds-space-12); font-size: var(--ds-type-16); line-height: var(--ds-leading-16); color: var(--ds-color-text-muted); }
-  .wn-card__text li .ds-i { width: var(--ds-size-22); height: var(--ds-size-22); color: var(--wn-tone-text); }
-  .wn-card__text li > span { text-wrap: balance; }
-  .wn-card__text b { font-weight: var(--ds-weight-semibold); color: var(--ds-color-text); }
-  .wn-cards__foot { flex: none; padding: var(--ds-space-12) var(--ds-space-24) var(--ds-space-24); }
-  .wn-cards__foot .ds-btn { width: 100%; min-height: var(--ds-size-52); border-radius: calc(var(--wn-radius) - var(--ds-space-20)); font-size: var(--ds-type-17); }
-  .wn-cards__dots { display: flex; justify-content: center; gap: var(--ds-space-6); margin-bottom: var(--ds-space-16); }
-  .wn-cards__dots i { width: var(--ds-size-7); height: var(--ds-size-7); border-radius: var(--ds-radius-full); background: color-mix(in srgb, var(--ds-color-text) var(--ds-alpha-16), transparent); }
-  .wn-cards__dots i[data-on] { width: var(--ds-size-22); background: var(--ds-color-indicator); }
+  .wn-card__text > p:not(.wn-card__over) { max-width: 60ch; margin: var(--ds-space-8) 0 0; font-size: var(--ds-type-17); line-height: var(--ds-leading-prose); color: var(--ds-color-text-muted); text-wrap: pretty; }
+  /* Where to find it: on a screen with room for it above the steps */
+  .wn-card__text > .wn-card__lead { display: none; font-size: var(--ds-type-16); line-height: var(--ds-leading-16); }
+  @container (min-height: 760px) { .wn-card__text > .wn-card__lead { display: block; } }
+  @container (max-height: 640px) {
+    .wn-cards__sky, .wn-card { --wn-stage-h: 41cqh; }
+    .wn-cards__later { display: none; }
+  }
+  .wn-steps { display: grid; margin: var(--ds-space-8) 0 0; padding: 0; list-style: none; }
+  .wn-step {
+    display: grid; grid-template-columns: var(--ds-size-26) minmax(0, 1fr); gap: var(--ds-space-12); align-items: center; width: 100%; min-height: var(--ds-size-44);
+    padding: var(--ds-space-4) 0; border: 0; background: none; font: inherit; font-size: var(--ds-type-16); line-height: var(--ds-leading-16); text-align: start; color: var(--ds-color-text-muted); cursor: pointer;
+  }
+  .wn-step b {
+    display: grid; place-items: center; width: var(--ds-size-26); height: var(--ds-size-26); border-radius: var(--ds-radius-full);
+    font-size: var(--ds-type-14); font-weight: var(--ds-weight-bold); background: color-mix(in srgb, var(--ds-color-text) var(--ds-alpha-8), transparent);
+  }
+  .wn-step[data-on] { color: var(--ds-color-text); }
+  .wn-step[data-on] b { background: var(--ds-color-accent); color: var(--ds-color-text-on-accent); }
+  .wn-cards__foot {
+    flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-8);
+    padding: var(--ds-space-8) var(--wn-pad) max(var(--ds-space-16), env(safe-area-inset-bottom, var(--ds-size-0)));
+  }
+  .wn-cards__foot .ds-btn { min-height: var(--ds-size-44); }
+  .wn-cards__foot .wn-go { margin-left: auto; }
+  .wn-cards__foot .wn-back + .wn-go { margin-left: 0; }
+  .wn-cards__dots { display: flex; flex: 1; min-width: 0; margin-left: calc(-1 * var(--ds-space-4)); }
+  .wn-cards__dots button { display: grid; place-items: center; height: var(--ds-size-44); padding: 0 var(--ds-space-4); border: 0; background: none; cursor: pointer; }
+  .wn-cards__dots button::before { content: ''; width: var(--ds-size-8); height: var(--ds-size-8); border-radius: var(--ds-radius-full); background: color-mix(in srgb, var(--ds-color-text) var(--ds-alpha-20), transparent); }
+  .wn-cards__dots button[aria-current]::before { width: var(--ds-size-26); background: var(--ds-color-indicator); }
+  .wn-cards__later { flex: 1 0 100%; margin: 0; padding-top: var(--ds-space-8); border-top: var(--ds-border-hair) solid var(--ds-color-line); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); color: var(--ds-color-text-muted); }
 
-  /* ---- Pictures: a white window of 320 units (its drawing 280 wide) on a colour of its own, the
-     same five colours in every app; the window's foot runs off the picture ---- */
-  .wn-scene, .wn-card { --wn-hue: var(--ds-hue-data-1); --wn-deep: var(--ds-hue-data-1-text); --wn-tone-text: light-dark(var(--wn-deep), color-mix(in oklab, var(--wn-hue), var(--ds-gray-0) var(--ds-alpha-30))); }
-  .wn-scene[data-tone='1'], .wn-card[data-tone='1'] { --wn-hue: var(--ds-hue-data-5); --wn-deep: var(--ds-hue-data-5-text); }
-  .wn-scene[data-tone='3'], .wn-card[data-tone='3'] { --wn-hue: var(--ds-hue-data-3); --wn-deep: var(--ds-hue-data-3-text); }
-  .wn-scene[data-tone='4'], .wn-card[data-tone='4'] { --wn-hue: var(--ds-hue-data-6); --wn-deep: var(--ds-hue-data-6-text); }
-  .wn-scene[data-tone='5'], .wn-card[data-tone='5'] { --wn-hue: var(--ds-hue-data-4); --wn-deep: var(--ds-hue-data-4-text); }
+  /* ---- The stage: 330 × 216 units, --wn-u is one of them; everything on it is given in units, so a
+     picture is the same drawing on a phone, in the dialog and as a small preview ---- */
   .wn-scene {
+    --wn-hue: var(--ds-color-accent);
     --wn-paper: light-dark(var(--ds-gray-0), color-mix(in oklab, var(--ds-color-bg-raised), var(--ds-gray-0) var(--ds-alpha-4)));
     --wn-tone: light-dark(var(--wn-hue), color-mix(in oklab, var(--wn-hue), var(--ds-gray-0) var(--ds-alpha-10)));
     --wn-mid: color-mix(in oklab, var(--wn-hue) var(--ds-alpha-40), var(--wn-paper));
     --wn-soft: color-mix(in oklab, var(--wn-hue) var(--ds-alpha-16), var(--wn-paper));
-    display: grid; box-sizing: border-box; width: 100%; height: 100%; min-height: 0; overflow: hidden;
-    background: linear-gradient(170deg, var(--wn-deep) 20%, color-mix(in oklab, var(--wn-hue), var(--ds-gray-0) var(--ds-alpha-13)));
+    --wn-c-ink: var(--ds-color-text); --wn-c-muted: var(--ds-color-text-muted); --wn-c-paper: var(--wn-paper); --wn-c-on: var(--ds-color-text-on-accent); --wn-c-link: var(--ds-color-text-accent);
+    --wn-c-faint: color-mix(in srgb, var(--ds-color-text) var(--ds-alpha-8), var(--wn-paper));
+    --wn-c-line: color-mix(in srgb, var(--ds-color-text) var(--ds-alpha-16), var(--wn-paper));
+    --wn-c-accent: var(--wn-tone); --wn-c-mid: var(--wn-mid); --wn-c-soft: var(--wn-soft);
+    --wn-c-good: var(--ds-color-positive); --wn-c-bad: var(--ds-color-negative); --wn-c-warn: var(--ds-color-text-warning);
+    --wn-c-blue: var(--ds-hue-data-1); --wn-c-green: var(--ds-hue-data-2); --wn-c-orange: var(--ds-hue-data-3); --wn-c-rose: var(--ds-hue-data-4);
+    --wn-c-violet: var(--ds-hue-data-5); --wn-c-teal: var(--ds-hue-data-6); --wn-c-ochre: var(--ds-hue-data-7);
+    display: grid; box-sizing: border-box; width: 100%; height: 100%; min-width: 0; min-height: 0;
   }
-  .wn-stage { container-type: size; display: grid; align-items: safe end; justify-items: center; min-height: 0; font-family: var(--ds-font); user-select: none; -webkit-user-select: none; }
-  /* As wide as its height allows: 212 of the window's 260 units show, fewer beside a long text on a small phone */
-  .wn-window {
-    --wn-w: min(86cqw, max(150cqh, 60cqw)); box-sizing: border-box; width: var(--wn-w); aspect-ratio: 320 / 260; margin-bottom: calc(var(--wn-w) * -0.15); overflow: hidden;
-    padding: calc(var(--wn-w) / 16); border-radius: calc(var(--wn-w) / 13); background: var(--wn-paper);
-    box-shadow: 0 var(--ds-size-14) var(--ds-size-36) color-mix(in srgb, var(--ds-gray-1000) var(--ds-alpha-24), transparent);
+  .wn-stage {
+    container-type: size; display: grid; place-items: center; min-width: 0; min-height: 0; overflow: hidden; font-family: var(--ds-font); user-select: none; -webkit-user-select: none;
   }
-  .wn-window > svg { display: block; width: 100%; aspect-ratio: 7 / 5; overflow: visible; }
+  .wn-pic, .wn-tiles { --wn-u: min(100cqw / 350, 100cqh / 224, var(--ds-size-5) / 4); }
+  .wn-pic { position: relative; width: calc(330 * var(--wn-u)); height: calc(216 * var(--wn-u)); color: var(--ds-color-text); line-height: 1.3; }
+  .wn-tiles { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: calc(10 * var(--wn-u)); width: calc(330 * var(--wn-u)); height: 100%; margin: 0; padding: 0; list-style: none; }
+  .wn-tiles[data-count='4'] { width: calc(280 * var(--wn-u)); }
+  .wn-tile {
+    display: grid; place-content: center; justify-items: center; gap: calc(9 * var(--wn-u)); width: calc(100 * var(--wn-u)); height: calc(100 * var(--wn-u)); padding: calc(4 * var(--wn-u));
+    border: 0; border-radius: calc(14 * var(--wn-u)); background: var(--wn-paper); box-shadow: var(--ds-shadow-medium); color: var(--ds-color-text);
+    font: inherit; font-size: calc(13 * var(--wn-u)); line-height: var(--ds-leading-snug); font-weight: var(--ds-weight-medium); text-align: center; cursor: pointer;
+  }
+  .wn-tiles[data-count='4'] .wn-tile { width: calc(130 * var(--wn-u)); }
+  .wn-tile .ds-i { width: calc(42 * var(--wn-u)); height: calc(42 * var(--wn-u)); box-sizing: border-box; padding: calc(10 * var(--wn-u)); border-radius: calc(12 * var(--wn-u)); color: var(--ds-color-text-accent); background: color-mix(in oklab, var(--wn-hue) var(--ds-alpha-12), var(--wn-paper)); }
+  .wn-tile > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+
+  /* ---- The parts an app draws its pictures from (WhatsNewKit.tsx) ---- */
+  /* `late` is an inline delay: without a transition of its own (reduced motion) a part must not wait. */
+  .wnk { position: absolute; left: 0; top: 0; box-sizing: border-box; transition-property: none; }
+  .wnk[data-gone] { opacity: 0; transform: translateY(calc(8 * var(--wn-u))) scale(0.97); }
+  .wnk-paper { box-shadow: var(--ds-shadow-medium); }
+  .wnk-lift { box-shadow: var(--ds-shadow-thumb); }
+  .wnk-words { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  /* Only words with a width are cut: a box as wide as its text would shave the last letter. */
+  .wnk-cut { overflow: hidden; text-overflow: ellipsis; }
+  .wnk-wrap { white-space: normal; text-wrap: pretty; }
+  .wnk-tag {
+    display: flex; align-items: center; gap: calc(4 * var(--wn-u)); padding: calc(4 * var(--wn-u)) calc(9 * var(--wn-u)); border-radius: var(--ds-radius-full); white-space: nowrap;
+    font-size: calc(11 * var(--wn-u)); font-weight: var(--ds-weight-semibold); box-shadow: var(--ds-shadow-quiet);
+    --wn-tag: var(--wn-c-accent); color: var(--wn-tag-text, var(--wn-tag)); background: color-mix(in oklab, var(--wn-tag) var(--ds-alpha-13), var(--wn-paper));
+  }
+  .wnk-tag .ds-i { width: calc(13 * var(--wn-u)); height: calc(13 * var(--wn-u)); }
+  .wnk-tag--accent { --wn-tag-text: var(--ds-color-text-accent); }
+  .wnk-tag--good { --wn-tag: var(--wn-c-good); }
+  .wnk-tag--bad { --wn-tag: var(--wn-c-bad); }
+  .wnk-tag--warn { --wn-tag: var(--wn-c-warn); }
+  .wnk-tag--solid { color: var(--ds-color-text-on-accent); background: var(--ds-color-accent); }
+  .wnk-tag--plain { color: var(--ds-color-text); background: var(--wn-paper); }
+  .wnk-sign > .ds-i { display: block; width: 100%; height: 100%; }
+  .wnk-mark { border-radius: var(--ds-radius-full); background: var(--wn-paper); box-shadow: inset 0 0 0 calc(2 * var(--wn-u)) var(--wn-c-line); }
+  .wnk-mark--done { background: var(--wn-c-good); box-shadow: none; }
+  .wnk-mark--fail { background: var(--wn-c-bad); box-shadow: none; }
+  .wnk-mark--busy { box-shadow: inset 0 0 0 calc(2 * var(--wn-u)) var(--wn-c-accent); }
+  .wnk-mark svg { display: block; fill: none; stroke: var(--wn-paper); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .wnk-toggle { border-radius: var(--ds-radius-full); }
+  .wnk-toggle > i { display: block; height: 100%; box-sizing: border-box; padding: calc(2 * var(--wn-u)); border-radius: inherit; background: var(--wn-c-line); }
+  .wnk-toggle > i::before { content: ''; display: block; height: 100%; aspect-ratio: 1; border-radius: inherit; background: var(--ds-gray-0); box-shadow: var(--ds-shadow-thumb); }
+  .wnk-toggle > i[data-on] { background: var(--wn-c-accent); }
+  .wnk-toggle > i[data-on]::before { translate: calc(14 * var(--wn-u)); }
+  .wnk-finger > i { position: absolute; inset: calc(-13 * var(--wn-u)); border-radius: var(--ds-radius-full); opacity: 0; background: color-mix(in srgb, var(--ds-gray-1000) var(--ds-alpha-24), transparent); box-shadow: 0 0 0 calc(2 * var(--wn-u)) var(--ds-gray-0); }
+  .wnk-drawing > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .wnk-stroke, .wnk-dash { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .wnk-stroke { stroke-dasharray: 1 2; }
+  .wnk-stroke[data-gone] { stroke-dashoffset: 1.001; opacity: 0; }
+  .wnk-dash[data-gone] { opacity: 0; }
+
+  /* ---- The general pictures: SVG of 280 × 200 units on a white card, for a feature without a picture of its own ---- */
+  .wn-general { left: calc(15 * var(--wn-u)); top: calc(5 * var(--wn-u)); width: calc(300 * var(--wn-u)); height: calc(206 * var(--wn-u)); padding: calc(14 * var(--wn-u)) calc(16 * var(--wn-u)); overflow: hidden; border-radius: calc(14 * var(--wn-u)); background: var(--wn-paper); }
+  .wn-general > svg { display: block; width: 100%; overflow: visible; }
   .wn-f-ink { fill: var(--ds-color-text); }
   .wn-f-muted { fill: color-mix(in srgb, var(--ds-color-text) var(--ds-alpha-60), var(--wn-paper)); }
   .wn-f-faint { fill: color-mix(in srgb, var(--ds-color-text) var(--ds-alpha-8), var(--wn-paper)); }
@@ -133,7 +215,7 @@
   .wn-f-soft { fill: var(--wn-soft); }
   .wn-f-on, .wn-f-white { fill: var(--ds-gray-0); }
   .wn-f-paper { fill: var(--wn-paper); }
-  text.wn-f-tone { fill: var(--wn-tone-text); }
+  text.wn-f-tone { fill: var(--ds-color-text-accent); }
   .wn-half { opacity: 0.5; }
   .wn-line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .wn-butt { stroke-linecap: butt; }
@@ -160,9 +242,9 @@
   .wn-sky { fill: var(--wn-soft); }
   .wn-ridge--1 { fill: var(--wn-mid); }
   .wn-ridge--2 { fill: color-mix(in oklab, var(--wn-hue) var(--ds-alpha-70), var(--wn-paper)); }
-  .wn-ridge--3 { fill: var(--wn-deep); }
+  .wn-ridge--3 { fill: var(--wn-hue); }
   .wn-c-tone { color: var(--wn-tone); }
-  .wn-c-on { color: var(--ds-gray-0); }
+  .wn-c-on { color: var(--ds-color-text-on-accent); }
   .wn-c-muted { color: color-mix(in srgb, var(--ds-color-text) var(--ds-alpha-60), var(--wn-paper)); }
   .wn-i { overflow: visible; }
   .wn-i .ds-i { width: 100%; height: 100%; stroke: currentColor; }
@@ -174,13 +256,27 @@
   .wn-t-clock { font-size: var(--ds-size-44); font-weight: var(--ds-weight-semibold); letter-spacing: var(--ds-tracking-title); }
 
   /* The markup is the last moment; a scene that waits or runs starts its parts from here. Only
-     transform, opacity and clip-path move; --i is the part's turn in steps of 60 ms. */
+     transform, opacity and clip-path move; --i is the part's turn, spread over the two beats up to
+     the last moment; a picture started from a later moment has the parts before it in place. */
   @media (prefers-reduced-motion: no-preference) {
+    .wn-scene { --wn-beat: calc(1900 * var(--ds-ms-1)); }
     .wn-scene[data-play] .wn-a {
       transform-box: fill-box; transform-origin: center;
-      animation: var(--wn-k) var(--wn-t, var(--ds-duration-fade-out)) var(--wn-e, var(--ds-ease-standard)) calc(var(--i, 0) * var(--ds-ms-60)) both;
+      animation: var(--wn-k) var(--wn-t, var(--ds-duration-fade-out)) var(--wn-e, var(--ds-ease-standard)) calc((var(--i, 0) / var(--wn-last) * 2.1 - var(--wn-from)) * var(--wn-beat)) both;
     }
     .wn-scene[data-play='wait'] .wn-a { animation-play-state: paused; }
+    .wn-card .wnk { transition: translate var(--ds-ms-600) var(--ds-ease-standard), width var(--ds-ms-600) var(--ds-ease-standard), height var(--ds-ms-600) var(--ds-ease-standard), opacity var(--ds-ms-300) ease-out, transform var(--ds-ms-500) var(--ds-ease-standard), background-color var(--ds-ms-300), color var(--ds-ms-300), font-size var(--ds-ms-500) var(--ds-ease-standard); }
+    .wn-card .wnk-toggle > i, .wn-card .wnk-toggle > i::before { transition: translate var(--ds-ms-300) var(--ds-ease-standard), background-color var(--ds-ms-300); }
+    .wn-card .wnk-stroke { transition: stroke-dashoffset var(--ds-ms-800) ease-in-out, opacity var(--ds-ms-60); }
+    .wn-card .wnk-stroke[data-gone] { transition: opacity var(--ds-ms-210); }
+    .wn-card :is(.wnk-dash, .wnk-area) { transition: opacity var(--ds-ms-500) ease-out; }
+    .wn-card .wnk-finger > i { animation: wn-tap var(--ds-ms-800) var(--ds-ease-standard) var(--ds-ms-210) both; }
+    .wn-step, .wn-step b { transition: color var(--ds-ms-300), background-color var(--ds-ms-300); }
+    dialog.wn-cards .wn-tiles > li { animation: wn-tile var(--ds-ms-500) var(--ds-ease-standard) calc(var(--ds-ms-150) + var(--wn-n, 0) * var(--ds-ms-60) * 1.5) both; }
+    .wn-tiles > li:nth-child(2) { --wn-n: 1; }
+    .wn-tiles > li:nth-child(3) { --wn-n: 2; }
+    .wn-tiles > li:nth-child(4) { --wn-n: 3; }
+    .wn-tiles > li:nth-child(5) { --wn-n: 4; }
     .wn-scene .wn-a-rise { --wn-k: wn-rise; }
     .wn-scene .wn-a-fade { --wn-k: wn-fade; --wn-t: calc(1.4 * var(--ds-duration-slow)); --wn-e: ease-out; }
     .wn-scene .wn-a-pop { --wn-k: wn-pop; --wn-t: calc(1.4 * var(--ds-duration-slow)); }
@@ -199,15 +295,7 @@
     .wn-scene .wn-a-zoom { --wn-k: wn-zoom; --wn-t: calc(4 * var(--ds-duration-slow)); }
     .wn-scene .wn-a-turn { --wn-k: wn-turn; --wn-t: calc(3 * var(--ds-duration-slow)); }
     .wn-scene .wn-a-scan { --wn-k: wn-scan; --wn-t: calc(3 * var(--ds-duration-slow)); --wn-e: ease-in-out; }
-    /* The window slides up, the bullets follow one after the other */
-    .wn-scene[data-play] .wn-window { animation: wn-window var(--ds-ms-600) var(--ds-ease-standard) both; }
-    .wn-card[data-play] li { animation: wn-line var(--ds-ms-500) var(--ds-ease-standard) calc(var(--ds-ms-120) * var(--wn-n, 1)) both; }
-    .wn-card li:nth-child(2) { --wn-n: 2; }
-    .wn-card li:nth-child(3) { --wn-n: 3; }
-    .wn-card li:nth-child(4) { --wn-n: 4; }
-    .wn-card[data-play='wait'] :is(li, .wn-window) { animation-play-state: paused; }
-    .wn-scene[data-play='wait'] .wn-window { animation-play-state: paused; }
-    .wn-cards__dots i { transition: width var(--ds-duration-slow) var(--ds-ease-standard), background-color var(--ds-duration-slow) var(--ds-ease-standard); }
+    .wn-cards__dots button::before { transition: width var(--ds-duration-slow) var(--ds-ease-standard), background-color var(--ds-duration-slow) var(--ds-ease-standard); }
     dialog.wn-cards[open] { animation: wn-card-in var(--ds-duration-fade-out) var(--ds-ease-standard); }
     dialog.wn-cards[open]::backdrop { animation: ds-fade var(--ds-duration-sheet) var(--ds-ease-standard); }
     dialog.wn-cards[open][data-closing] { animation: wn-card-out var(--ds-duration-spatial) var(--ds-ease-exit) forwards; }
@@ -216,8 +304,8 @@
   @media (prefers-reduced-motion: reduce) {
     .wn-a-scan { opacity: 0; }
   }
-  @keyframes wn-card-in { from { transform: translateY(calc(100% + var(--ds-space-24))); } }
-  @keyframes wn-card-out { to { transform: translateY(calc(100% + var(--ds-size-40))); } }
+  @keyframes wn-card-in { from { transform: translateY(100%); } }
+  @keyframes wn-card-out { to { transform: translateY(100%); } }
   @keyframes wn-card-open { from { opacity: 0; transform: translateY(var(--ds-size-24)) scale(0.97); } }
   @keyframes wn-card-close { to { opacity: 0; transform: scale(0.98); } }
   @keyframes wn-rise { from { opacity: 0; transform: translateY(var(--ds-size-24)) scale(0.985); } }
@@ -233,8 +321,7 @@
   @keyframes wn-zoom { from { transform: scale(0.84); } }
   @keyframes wn-turn { to { transform: rotate(1turn); } }
   @keyframes wn-scan { 0% { opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; transform: translateY(calc(124 * var(--ds-size-1))); } 100% { opacity: 0; transform: translateY(calc(124 * var(--ds-size-1))); } }
-  @keyframes wn-window { from { transform: translateY(var(--ds-size-36)); } }
-  @keyframes wn-line { from { opacity: 0; transform: translateY(var(--ds-size-10)); } }
+  @keyframes wn-tile { from { opacity: 0; transform: translateY(var(--ds-size-10)) scale(0.95); } }
 
   @media (min-width: 744px) {
     .wn-entry { grid-template-columns: var(--ds-size-20) minmax(0, 1fr); gap: var(--ds-space-12); }
@@ -253,17 +340,24 @@
     .wn-strip { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(var(--ds-size-240), 1fr)); margin-inline: 0; padding-inline: 0; overflow: visible; }
     .wn-strip[data-one] { grid-template-columns: minmax(0, var(--ds-size-420)); }
     .wn-strip[data-one] .wn-thumb__scene { aspect-ratio: 8 / 5; }
-    dialog.wn-cards { inset: 0; margin: auto; width: var(--ds-size-480); height: min(var(--ds-size-640), calc(100% - 2 * var(--ds-space-24))); }
+    dialog.wn-cards {
+      --wn-pad: var(--ds-size-28);
+      inset: 0; margin: auto; width: var(--ds-size-720); height: min(calc(var(--ds-size-640) + var(--ds-size-20)), calc(100% - 2 * var(--ds-space-24))); border-radius: var(--ds-radius-max); box-shadow: var(--ds-shadow-floating);
+    }
+    .wn-cards__sky, .wn-card { --wn-stage-h: calc(var(--ds-size-320) - var(--ds-size-4)); }
+    dialog.wn-cards::backdrop { backdrop-filter: blur(var(--ds-size-3)); }
+    .wn-card__text h2 { font-size: var(--ds-type-28); line-height: var(--ds-leading-28); }
   }
   /* A phone on its side: the picture beside the words */
   @media (max-height: 480px) {
-    dialog.wn-cards { inset: 0; margin: auto; width: min(var(--ds-size-720), calc(100% - 2 * var(--ds-space-24))); height: calc(100% - 2 * var(--ds-space-12)); }
-    .wn-cards__pager { grid-template-rows: minmax(0, 1fr); }
-    .wn-cards__head .ds-closebtn { color: var(--ds-color-text); background: color-mix(in srgb, var(--ds-color-text) var(--ds-alpha-8), transparent); }
-    .wn-card { grid-row: auto; grid-template: minmax(0, 1fr) / 45% minmax(0, 1fr); }
-    .wn-card__text { box-sizing: border-box; max-height: 100%; overflow-y: auto; padding-block: var(--ds-size-56) var(--ds-size-96); }
-    .wn-cards__foot { position: absolute; inset: auto 0 0 45%; }
-    .wn-cards__dots { margin-bottom: var(--ds-space-12); }
+    dialog.wn-cards { inset: 0; margin: 0; width: 100%; height: 100%; border-radius: 0; }
+    .wn-cards__sky { inset: 0 auto 0 0; width: 48%; height: 100%; border: 0; }
+    .wn-cards__pager { padding-left: env(safe-area-inset-left, var(--ds-size-0)); }
+    .wn-card { grid-template: minmax(0, 1fr) / 48% minmax(0, 1fr); }
+    .wn-card__text { padding: var(--ds-size-56) var(--ds-space-24) var(--ds-size-60); }
+    .wn-card__text h2 { font-size: var(--ds-type-22); line-height: var(--ds-leading-22); }
+    .wn-cards__foot { position: absolute; inset: auto 0 0 48%; padding: var(--ds-space-4) var(--ds-space-24) var(--ds-space-8); background: var(--ds-color-bg-surface); }
+    .wn-cards__later { display: none; }
   }
   @media (min-width: 744px) and (prefers-reduced-motion: no-preference) {
     dialog.wn-cards[open] { animation-name: wn-card-open; }

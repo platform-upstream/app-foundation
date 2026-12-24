@@ -1,7 +1,7 @@
 // "What's new" in an app (app-foundation registry module `whats-new`): useWhatsNew (loads
 // /whats-new.json, knows what this device has not seen, gives the dot for the More tab, a More
-// tile or a sidebar entry), WhatsNewCards (the overlay with a card per feature that opens by itself
-// after an update), WhatsNewRow (the row at the top of the More sheet) and WhatsNewPage (the
+// tile or a sidebar entry), WhatsNewCards (the walk-through that opens by itself after an
+// update: an overview, then a slide per feature), WhatsNewRow (the row at the top of the More sheet) and WhatsNewPage (the
 // history, every update to watch again). Cards and pictures are a chunk of their own. Built from the design module's parts; its few classes are in whats-new.css.
 // Registry-owned: do not edit in an application.
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
@@ -10,8 +10,8 @@ import type { ShellBadge } from './DesignShell.js';
 import { NavBadge } from './NavBadge.js';
 import type { WhatsNewOwnScenes } from './WhatsNewScenes.js';
 import {
-  badgeLabel, cardsOf, dueCards, entryDate, entryLabel, firstVisit, fill, fixesSummary, loadSeen, loadShown, localDay, markAllSeen, markShown, parseWhatsNew, saveSeen, saveShown, unseenOf, whatsNewText,
-  type WhatsNewCard, type WhatsNewDoc, type WhatsNewEntry, type WhatsNewLanguage, type WhatsNewSeen, type WhatsNewText,
+  badgeLabel, cardsOf, dueCards, entryDate, entryLabel, firstVisit, fill, fixesSummary, introFor, loadSeen, loadShown, localDay, markAllSeen, markShown, parseWhatsNew, saveSeen, saveShown, unseenOf, whatsNewText,
+  type WhatsNewCard, type WhatsNewDoc, type WhatsNewEntry, type WhatsNewIntro, type WhatsNewLanguage, type WhatsNewSeen, type WhatsNewText,
 } from './whats-new.js';
 
 /** The icon of "What's new" in the More sheet, a tile or the sidebar. */
@@ -124,6 +124,8 @@ export interface WhatsNewState {
   badge: ShellBadge | undefined;
   /** The dot for a SidebarItem `dot`. */
   dot: { label: string; tone: 'accent' } | undefined;
+  /** The overview's sentence, written for certain cards. */
+  intro?: WhatsNewIntro;
   /** The app's name as passed. */
   name: string;
   language: WhatsNewLanguage;
@@ -159,6 +161,7 @@ export function useWhatsNew({ app, name, url = '/whats-new.json', language, text
   return {
     status: s.status,
     entries,
+    ...(s.doc?.intro ? { intro: s.doc.intro } : {}),
     unseen,
     hasNew: unseen.length > 0,
     badge,
@@ -176,23 +179,29 @@ export function useWhatsNew({ app, name, url = '/whats-new.json', language, text
 
 // ---------------------------------------------------------------- cards
 
-type CardsModule = typeof import('./WhatsNewCards.js');
+/** The app's own pictures, a file of its own loaded with the cards: `() => import('./news-scenes.js')`
+ *  (its default export: the pictures by name). A constant, outside the component. */
+export type WhatsNewSceneFile = () => Promise<{ default: WhatsNewOwnScenes }>;
+
+type CardsModule = typeof import('./WhatsNewCards.js') & { own?: WhatsNewOwnScenes };
 let cardsModule: CardsModule | undefined;
-/** Cards and pictures, their own chunk; undefined when it does not come (offline, an old build). */
-const loadCards = () => (cardsModule ? Promise.resolve(cardsModule) : import('./WhatsNewCards.js').then((m) => (cardsModule = m), () => undefined));
+/** Cards and pictures, their own chunks; undefined when they do not come (offline, an old build).
+ */
+const loadCards = (file?: WhatsNewSceneFile): Promise<CardsModule | undefined> => (cardsModule ? Promise.resolve(cardsModule)
+  : Promise.all([import('./WhatsNewCards.js'), file?.().then((m) => m.default)]).then(([m, own]) => (cardsModule = { ...m, own }), () => undefined));
 
 /** The chunk once it is here; asked for again when the connection or the person comes back. */
-function useCardsModule(wanted: boolean, asked?: unknown): CardsModule | undefined {
+function useCardsModule(wanted: boolean, file?: WhatsNewSceneFile, asked?: unknown): CardsModule | undefined {
   const [mod, setMod] = useState(cardsModule);
   useEffect(() => {
     if (!wanted || mod) return undefined;
     let live = true;
-    const load = () => { if (document.visibilityState === 'visible') void loadCards().then((m) => { if (live && m) setMod(m); }); };
+    const load = () => { if (document.visibilityState === 'visible') void loadCards(file).then((m) => { if (live && m) setMod(m); }); };
     load();
     addEventListener('online', load);
     document.addEventListener('visibilitychange', load);
     return () => { live = false; removeEventListener('online', load); document.removeEventListener('visibilitychange', load); };
-  }, [wanted, mod, asked]);
+  }, [wanted, mod, file, asked]);
   return mod;
 }
 
@@ -219,8 +228,8 @@ export interface WhatsNewCardsProps {
   hold?: boolean;
   /** Whether they open by themselves; default yes, but not in a browser driven by a test. */
   auto?: boolean;
-  /** The app's own pictures by the name in the file's `scene`. */
-  scenes?: WhatsNewOwnScenes;
+  /** The app's own pictures by the name in the file's `scene` (WhatsNewKit.tsx). */
+  scenes?: WhatsNewSceneFile;
 }
 
 /**
@@ -265,7 +274,7 @@ export function WhatsNewCards({ state, icon, hold = false, auto, scenes }: Whats
     const id = setTimeout(() => {
       if (document.visibilityState !== 'visible') { missed.current = true; return; }
       if (busy.current || !atRest() || !takeDue().length) return;
-      void loadCards().then((m) => {
+      void loadCards(scenes).then((m) => {
         if (document.visibilityState !== 'visible') missed.current = true;
         if (!m || !live || missed.current || busy.current || !atRest()) return;
         const due = takeDue();
@@ -273,10 +282,10 @@ export function WhatsNewCards({ state, icon, hold = false, auto, scenes }: Whats
       });
     }, CALM);
     return () => { live = false; clearTimeout(id); };
-  }, [on, hold, status, entries, takeDue, visit]);
+  }, [on, hold, status, entries, takeDue, visit, scenes]);
   const Overlay = cardsModule?.default;
   if (!cards || !Overlay) return null;
-  return <Overlay cards={cards} name={state.name} text={state.text} icon={icon} scenes={scenes} onShown={showCard} onClosed={() => { setCards(null); markSeen(); }} />;
+  return <Overlay cards={cards} intro={introFor(cards, state.intro)} name={state.name} language={state.language} text={state.text} icon={icon} scenes={cardsModule?.own} onShown={showCard} onClosed={() => { setCards(null); markSeen(); }} />;
 }
 
 export interface WhatsNewRowProps {
@@ -320,7 +329,7 @@ export interface WhatsNewPageProps {
   /** The app's icon on the cards, as for WhatsNewCards. */
   icon?: ReactNode;
   /** The app's own pictures, as for WhatsNewCards. */
-  scenes?: WhatsNewOwnScenes;
+  scenes?: WhatsNewSceneFile;
 }
 
 /**
@@ -336,8 +345,8 @@ export interface WhatsNewPageProps {
 export function WhatsNewPage({ state, limit, icon, scenes }: WhatsNewPageProps) {
   const { text, status, markSeen } = state;
   const shown = limit ? state.entries.slice(0, limit) : state.entries;
-  const [again, setAgain] = useState<{ cards: WhatsNewCard[]; start: number } | null>(null);
-  const mod = useCardsModule(cardsOf(shown).length > 0, again);
+  const [again, setAgain] = useState<{ cards: WhatsNewCard[]; start?: number } | null>(null);
+  const mod = useCardsModule(cardsOf(shown).length > 0, scenes, again);
   const Overlay = mod?.default;
   // What was new when the page opened keeps its mark until the page is left.
   const fresh = useRef<Set<string> | null>(null);
@@ -368,25 +377,24 @@ export function WhatsNewPage({ state, limit, icon, scenes }: WhatsNewPageProps) 
   return (
     <PageLayout main={(
       <div className="wn-page">
-        {shown.map((e) => <WhatsNewEntryView key={e.id} entry={e} fresh={fresh.current?.has(e.id) ?? false} state={state} mod={mod} scenes={scenes} onWatch={(cards, start) => setAgain({ cards, start })} />)}
+        {shown.map((e) => <WhatsNewEntryView key={e.id} entry={e} fresh={fresh.current?.has(e.id) ?? false} state={state} mod={mod} onWatch={(cards, start) => setAgain({ cards, start })} />)}
         {!limit && <p className="wn-page__end">{text.end}</p>}
-        {again && Overlay && <Overlay cards={again.cards} start={again.start} name={state.name} text={text} icon={icon} scenes={scenes} onClosed={() => setAgain(null)} />}
+        {again && Overlay && <Overlay cards={again.cards} start={again.start} again intro={introFor(again.cards, state.intro)} name={state.name} language={state.language} text={text} icon={icon} scenes={mod?.own} onClosed={() => setAgain(null)} />}
       </div>
     )} />
   );
 }
 
 interface EntryViewProps {
-  entry: WhatsNewEntry; fresh: boolean; state: WhatsNewState; mod: CardsModule | undefined; scenes?: WhatsNewOwnScenes;
-  onWatch: (cards: WhatsNewCard[], start: number) => void;
+  entry: WhatsNewEntry; fresh: boolean; state: WhatsNewState; mod: CardsModule | undefined;
+  onWatch: (cards: WhatsNewCard[], start?: number) => void;
 }
 
-function WhatsNewEntryView({ entry, fresh, state, mod, scenes, onWatch }: EntryViewProps) {
+function WhatsNewEntryView({ entry, fresh, state, mod, onWatch }: EntryViewProps) {
   const { text } = state;
   const cards = cardsOf([entry]);
   const rows = entry.features.filter((f) => !f.scene);
   const Scene = mod?.WhatsNewSceneView;
-  const tones = mod?.whatsNewTones(cards.map((c) => c.feature.scene));
   const id = `wn-${entry.id.replace(/[^\w-]/g, '')}`;
   return (
     <section className="wn-entry" aria-labelledby={id}>
@@ -403,14 +411,14 @@ function WhatsNewEntryView({ entry, fresh, state, mod, scenes, onWatch }: EntryV
               {cards.map(({ feature: f }, n) => (
                 <li key={f.title}>
                   <button type="button" className="wn-thumb" onClick={() => onWatch(cards, n)}>
-                    <span className="wn-thumb__scene">{Scene && <Scene scene={f.scene!} labels={f.labels} icon={f.icon} tone={tones?.[n]} scenes={scenes} />}</span>
+                    <span className="wn-thumb__scene">{Scene && <Scene scene={f.scene!} labels={f.labels} icon={f.icon} scenes={mod?.own} />}</span>
                     <span className="wn-thumb__title">{f.title}</span>
                     <span className="wn-thumb__text">{f.text}</span>
                   </button>
                 </li>
               ))}
             </ul>
-            <div className="wn-again"><Button variant="quiet" icon="refresh" onClick={() => onWatch(cards, 0)}>{text.again}</Button></div>
+            <div className="wn-again"><Button variant="quiet" icon="refresh" onClick={() => onWatch(cards)}>{text.again}</Button></div>
           </>
         )}
         {rows.length > 0 && (

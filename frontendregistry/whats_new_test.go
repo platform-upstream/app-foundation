@@ -23,7 +23,7 @@ func TestWhatsNewModule(t *testing.T) {
 	if err := registry.Install(target, "whats-new"); err != nil {
 		t.Fatal(err)
 	}
-	for _, name := range []string{"src/foundation/whats-new.ts", "src/foundation/WhatsNew.tsx", "src/foundation/WhatsNewCards.tsx", "src/foundation/WhatsNewScenes.tsx", "src/foundation/whats-new.css"} {
+	for _, name := range []string{"src/foundation/whats-new.ts", "src/foundation/WhatsNew.tsx", "src/foundation/WhatsNewCards.tsx", "src/foundation/WhatsNewScenes.tsx", "src/foundation/WhatsNewKit.tsx", "src/foundation/whats-new.css"} {
 		if _, err := os.Stat(filepath.Join(target, filepath.FromSlash(name))); err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}
@@ -41,7 +41,12 @@ func TestWhatsNewModule(t *testing.T) {
 			t.Errorf("whats-new.css: media condition %q, only the tablet breakpoint (744px), a phone on its side (480px high) and reduced motion are used", m)
 		}
 	}
-	body := regexp.MustCompile(`@media[^{]*\{`).ReplaceAllString(css, "{")
+	for _, m := range regexp.MustCompile(`@container[^{]*\{`).FindAllString(css, -1) {
+		if !regexp.MustCompile(`^@container \((min-height: 760px|max-height: 640px)\) \{$`).MatchString(m) {
+			t.Errorf("whats-new.css: container condition %q, only the height of the walk-through (760px, 640px) is asked for", m)
+		}
+	}
+	body := regexp.MustCompile(`@(media|container)[^{]*\{`).ReplaceAllString(css, "{")
 	for _, check := range []struct{ name, pattern string }{
 		{"length", `(?:^|[^\w.-])\d*\.?\d+(px|rem|em|vw|vh|ms|s)\b`},
 		{"hex colour", `#[0-9a-fA-F]{3,8}\b`},

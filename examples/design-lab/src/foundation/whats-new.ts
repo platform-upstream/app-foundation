@@ -29,7 +29,12 @@ export interface WhatsNewFeature {
   scene?: string;
   /** Up to five short words of the app inside the picture. */
   labels?: string[];
-  /** Two to four bullets under the card's title (best three); without them the card shows `text`. */
+  /** The feature in one word, under its icon on the overview ("Depot"); default the title. */
+  short?: string;
+  /** Three short sentences that run along with the picture: what one does, what happens, what one
+   *  has from it. Without them the card takes its points, then its sentence. */
+  steps?: string[];
+  /** Two to four bullets: the steps of a card that has none of its own. */
   points?: WhatsNewPoint[];
   /** Short hashes of the commits the line comes from (the CI's check; not shown). They also tell a
    *  card this device has shown from a new one when the CI rewrites a week. */
@@ -61,15 +66,23 @@ export interface WhatsNewEntry {
   commits?: string[];
 }
 
+export interface WhatsNewIntro { text: string; cards: string[] }
+
 export interface WhatsNewDoc {
   version: 1;
   /** The app's UI language; the copy around the entries follows it unless the app says otherwise. */
   language: WhatsNewLanguage;
   /** Newest first. */
   entries: WhatsNewEntry[];
+  /** The sentence of the overview, written for exactly these cards (their titles); any other set of
+   *  cards gets the general one. */
+  intro?: WhatsNewIntro;
   /** The last commit the CI has looked at (not shown). */
   cursor?: string;
 }
+
+/** The moments of a picture, and the steps beside it. */
+export const STEPS = 3;
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const str = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';
@@ -99,9 +112,10 @@ export function parseWhatsNew(raw: unknown): WhatsNewDoc | null {
         const labels = strings(f.labels).slice(0, 5);
         const points = pointsOf(f.points);
         const from = strings(f.from);
+        const steps = strings(f.steps).slice(0, STEPS);
         return {
           icon: f.icon as string, title: f.title as string, text: f.text as string,
-          ...(str(f.scene) ? { scene: f.scene, ...(labels.length ? { labels } : {}), ...(points.length > 1 ? { points } : {}) } : {}),
+          ...(str(f.scene) ? { scene: f.scene, ...(labels.length ? { labels } : {}), ...(points.length > 1 ? { points } : {}), ...(steps.length > 1 ? { steps } : {}), ...(str(f.short) ? { short: f.short } : {}) } : {}),
           ...(from.length ? { from } : {}),
         };
       });
@@ -120,7 +134,8 @@ export function parseWhatsNew(raw: unknown): WhatsNewDoc | null {
     });
   }
   entries.sort((a, b) => (a.date === b.date ? b.id.localeCompare(a.id) : b.date.localeCompare(a.date)));
-  return { version: 1, language: doc.language === 'en' ? 'en' : 'de', entries };
+  const intro = doc.intro && typeof doc.intro === 'object' ? doc.intro as Record<string, unknown> : {};
+  return { version: 1, language: doc.language === 'en' ? 'en' : 'de', entries, ...(str(intro.text) && strings(intro.cards).length ? { intro: { text: intro.text, cards: strings(intro.cards) } } : {}) };
 }
 
 /** The record of seen entries on this device: entry id → the rev seen. */
@@ -200,6 +215,20 @@ export function cardsOf(entries: WhatsNewEntry[]): WhatsNewCard[] {
   return entries.flatMap((entry) => entry.features.filter((f) => f.scene).map((feature) => ({ entry, feature })));
 }
 
+/** The sentences that run along with a card's picture: its own steps, else its points, else its one
+ *  sentence. */
+export function stepsOf(feature: WhatsNewFeature): string[] {
+  if (feature.steps?.length) return feature.steps;
+  if (feature.points?.length) return feature.points.slice(0, STEPS).map((p) => `${p.lead} ${p.text}`);
+  return [feature.text];
+}
+
+/** The overview's own sentence when it was written for exactly these cards. */
+export function introFor(cards: WhatsNewCard[], intro: WhatsNewIntro | undefined): string | undefined {
+  const titles = new Set(cards.map((c) => c.feature.title));
+  return intro && intro.cards.length === titles.size && intro.cards.every((t) => titles.has(t)) ? intro.text : undefined;
+}
+
 /** What this device has shown by itself: the cards' keys and the day of the last time. */
 export interface WhatsNewShown { keys: string[]; day?: string }
 
@@ -230,8 +259,9 @@ export function markShown(cards: WhatsNewCard[], shown: WhatsNewShown, day = sho
   return { keys: [...new Set([...shown.keys, ...cards.flatMap(cardKeys)])].slice(-KEPT), ...(day ? { day } : {}) };
 }
 
-/** The localStorage key of the cards this device has shown. */
-export const cardsKey = (app: string) => `whats-new-cards:${app}`;
+/** The localStorage key of the cards this device has shown. Named after the walk-through with steps:
+ *  a device that knew only the plain cards of before (`whats-new-cards:`) sees the newest ones once more. */
+export const cardsKey = (app: string) => `whats-new-steps:${app}`;
 
 export function loadShown(app: string, storage: Pick<Storage, 'getItem'> | undefined = globalThis.localStorage): WhatsNewShown {
   try {
@@ -275,10 +305,16 @@ const DE = {
   emptyText: 'Nach dem nächsten Update steht hier, was neu ist.',
   end: 'Neuigkeiten der letzten 90 Tage',
   next: 'Weiter',
+  back: 'Zurück',
   done: 'Fertig',
   close: 'Schliessen',
   again: 'Nochmal ansehen',
   position: '{n} von {total}',
+  slide: 'Folie {n}',
+  count: '{n} Dinge sind neu',
+  counts: '|Eine Sache ist neu|Zwei Dinge sind neu|Drei Dinge sind neu|Vier Dinge sind neu|Fünf Dinge sind neu',
+  intro: 'Tippe auf ein Thema oder geh mit „Weiter“ eins nach dem anderen durch.',
+  later: 'Jederzeit wieder unter „Neuigkeiten“.',
 };
 
 export type WhatsNewText = typeof DE;
@@ -303,10 +339,16 @@ const EN: WhatsNewText = {
   emptyText: 'After the next update, this page shows what is new.',
   end: 'Updates of the last 90 days',
   next: 'Next',
+  back: 'Back',
   done: 'Done',
   close: 'Close',
   again: 'Watch again',
   position: '{n} of {total}',
+  slide: 'Slide {n}',
+  count: '{n} things are new',
+  counts: '|One thing is new|Two things are new|Three things are new|Four things are new|Five things are new',
+  intro: 'Tap a topic, or go through them one by one with “Next”.',
+  later: 'Here again any time under “What\'s new”.',
 };
 
 /** The two languages' copy, for tests. */
@@ -347,6 +389,11 @@ export function entryDate(date: string, lang: WhatsNewLanguage, now: Date = new 
 /** The spoken text of the dot ("2 Updates mit Neuerungen"). */
 export function badgeLabel(count: number, text: WhatsNewText): string {
   return count === 1 ? text.badgeOne : fill(text.badgeMany, { n: count });
+}
+
+/** "Drei Dinge sind neu". */
+export function countLabel(count: number, text: WhatsNewText): string {
+  return text.counts.split('|')[count] || fill(text.count, { n: count });
 }
 
 /** "3 kleine Korrekturen". */

@@ -543,8 +543,8 @@ links such as `href="#feed"` and geometry outside a style object pass. The rules
 
 ## What's new: `whats-new`
 
-What changed in an app: after an update a card per real new function opens by itself (a small
-animated picture, a title, one sentence), an accent dot sits on the More tab, a row "Neu in <App>"
+What changed in an app: after an update a walk-through opens by itself (an overview, then a slide
+per real new function: a small animated copy of the app's screen and three steps that run along), an accent dot sits on the More tab, a row "Neu in <App>"
 at the top of the More sheet, and a history page shows every update to watch again. Built from the design
 module (it requires `design`); the text comes from the platform CI, which writes `whats-new.json`
 from the app's commits (the platform's CI step: filtered, summarised by a model,
@@ -559,23 +559,46 @@ const wn = useWhatsNew({ app: 'touren', name: 'Touren' });   // once in the shel
 <TabBar … more={{ label: 'Mehr', icon: 'grid', onClick: openMore, badge: wn.badge }} />
 <MoreSheet … top={<WhatsNewRow state={wn} onOpen={() => { closeMore(); go('neu'); }} />} />
 <Sidebar … sections={[{ id: 'main', items: [ …, { id: 'neu', label: wn.text.title, icon: WHATS_NEW_ICON, dot: wn.dot, … } ] }]} />
-<WhatsNewCards state={wn} />   // once in the shell; opens by itself
+const newsScenes = () => import('./whats-new-scenes.js');   // the app's own pictures, a constant
+<WhatsNewCards state={wn} scenes={newsScenes} />   // once in the shell; opens by itself
 // the page, under the app's large title wn.text.title ("Neuigkeiten")
-<WhatsNewPage state={wn} />
+<WhatsNewPage state={wn} scenes={newsScenes} />
 // AppInfo (when it is there): links={[wn.link(() => go('neu'))]}
 ```
 
-- The file: `{ version: 1, language, cursor, entries: [{ id, date, version?, rev, title, features:
-  [{ icon, title, text, scene?, labels?, from }], fixes: [{ text, from }], edited?, commits }] }`, newest first.
+- The file: `{ version: 1, language, cursor, intro?, entries: [{ id, date, version?, rev, title, features:
+  [{ icon, title, text, scene?, short?, steps?, labels?, from }], fixes: [{ text, from }], edited?, commits }] }`, newest first.
   `parseWhatsNew` drops a broken entry or line, never the whole file. `icon` is a name of the
   design module's icon set.
-- Cards: only a feature with a `scene` has one. `scene` names a picture of `WHATS_NEW_SCENES`
-  (WhatsNewScenes.tsx: `line`, `steps`, `folder`, `forecast` …, drawn in the app's colours, light
-  and dark) or one the app passes in `scenes={{ name: ({ labels, icon }) => … }}`; `labels` are up to
-  five short words inside it. The CI gives a scene to real new functions alone; small things stand in
-  the history as rows. Cards and pictures are a lazy chunk and never part of the app's start.
+- Slides: only a feature with a `scene` has one. `short` is its word on the overview's tile, `steps` the
+  three short sentences beside the picture (without them its `points`, then its `text`). `intro: { text,
+  cards }` is the overview's own sentence, shown only when exactly the cards with these titles are. The CI
+  gives a scene to real new functions alone; small things stand in the history as rows.
+- Pictures: `scene` names one of the app's own (`scenes`, below) or a general one of `WHATS_NEW_SCENES`
+  (WhatsNewScenes.tsx: `line`, `steps`, `folder`, `forecast` …; `labels` are up to five words inside it).
+  All of it is a lazy chunk and never part of the app's start.
+- An app's own pictures are a file `whats-new-scenes.tsx` with a default export of `WhatsNewOwnScenes`, drawn
+  from the parts in `WhatsNewKit.tsx` (`Paper`, `Bunch`, `Shape`, `Words`, `Tag`, `Sign`, `Mark`, `Toggle`,
+  `Finger`, `Drawing` with `Stroke` and `Area`) on 330 × 216 units. A picture has three moments, one per
+  step: a place, size or colour may be `[a, b, c]` and moves in between, `in={1}` appears with the second
+  step, `out={2}` leaves with the third. The last moment is also the still preview in the history. Colours
+  are roles (`accent`, `soft`, `good`, `teal` …), names and numbers are made up.
+
+```tsx
+const scenes: WhatsNewOwnScenes = {
+  move: () => (
+    <Paper x={15} y={5} w={300} h={206}>
+      <Words x={16} y={14} b>Ordner wählen</Words>
+      <Shape x={8} y={[42, 42, 126]} w={284} h={38} r={9} c="soft" in={1} />
+      <Tag x={16} y={172} tone="good" in={2}>Abgelegt in Wohnen</Tag>
+    </Paper>
+  ),
+};
+export default scenes;
+```
+
 - When they open: about a second after the app was opened, or come back to after ten minutes, at
-  most five, at most once a day, each card once per device (`whats-new-cards:<app>`, by its commits, so
+  most five, at most once a day, each card once per device (`whats-new-steps:<app>`, by its commits, so
   a week the CI writes again does not repeat). Never over an open sheet or a field in use, and not when
   the person has already begun; the next opening tries again. `hold` keeps them back (a child's
   area, a camera), `auto={false}` turns them off; a browser driven by a test (`navigator.webdriver`)

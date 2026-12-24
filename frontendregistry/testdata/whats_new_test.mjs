@@ -104,4 +104,21 @@ assert.equal(m.saveShown('touren', shown, storage), true);
 assert.deepEqual(m.loadShown('touren', storage), shown);
 assert.equal(m.saveShown('touren', shown, { setItem: () => { throw new Error('quota'); } }), false, 'not stored: nothing may open by itself');
 assert.equal(m.saveShown('touren', shown, undefined), false);
+// The steps beside a picture: its own, else the points, else the sentence
+const walk = (more) => cardDoc([{ id: 'v4', date: '2026-12-16', title: 'T', features: [{ ...feature('S', ['s'], 'list'), ...more }], fixes: [] }]).entries[0].features[0];
+assert.deepEqual(m.stepsOf(walk({ steps: ['Eins', 2, 'Zwei', 'Drei', 'Vier'], points: [point(1), point(2)] })), ['Eins', 'Zwei', 'Drei'], 'three steps at most');
+assert.deepEqual(m.stepsOf(walk({ steps: ['Allein'], points: [point(1), point(2), point(3), point(4)] })), ['P1 dazu', 'P2 dazu', 'P3 dazu'], 'one step is none: the points');
+assert.deepEqual(m.stepsOf(walk({})), ['x'], 'the sentence');
+assert.equal(walk({ short: 'Depot' }).short, 'Depot');
+assert.equal(m.countLabel(3, t), 'Drei Dinge sind neu');
+assert.equal(m.countLabel(9, t), '9 Dinge sind neu');
+assert.equal(m.countLabel(1, m.whatsNewText('en')), 'One thing is new');
+// The overview's own sentence stands only for the cards it was written for
+const said = m.parseWhatsNew({ version: 1, language: 'de', intro: { text: 'Beides neu.', cards: ['a', 'b'] }, entries: [{ id: 'v5', date: '2026-12-16', title: 'T', features: ['a', 'b', 'c'].map((k) => feature(k, [k], 'list')), fixes: [] }] });
+const three = m.cardsOf(said.entries);
+assert.equal(m.introFor(three.slice(0, 2), said.intro), 'Beides neu.');
+assert.equal(m.introFor(three, said.intro), undefined);
+assert.equal(m.introFor(three.slice(1), said.intro), undefined);
+assert.equal(many.intro, undefined);
+assert.equal(m.cardsKey('touren'), 'whats-new-steps:touren', 'a key of its own: who saw the plain cards sees the walk-through once');
 console.log('ok');

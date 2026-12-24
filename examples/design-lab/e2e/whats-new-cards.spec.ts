@@ -1,7 +1,9 @@
-// The cards of the whats-new module (lab ?wn=cards opens them by themselves, ?wn=page previews):
-// - they open over the page, one feature per card; "Weiter" walks, "Fertig" closes for good;
-// - the picture and the text keep their size from card to card, nothing leaves the card;
-// - swipe position, dots and button agree; Escape closes; a preview opens at its card;
+// The walk-through of the whats-new module (lab ?wn=cards opens it by itself, ?wn=page previews):
+// - it opens over the page: an overview with a tile per topic, then a slide per feature; "Weiter" and
+//   "Zurück" walk, "Fertig" closes for good;
+// - the picture keeps its size from slide to slide, nothing leaves the window, the words need no scrolling;
+// - picture and steps run together, a tap on a step takes the picture there and lets it rest;
+// - swipe position, dots and buttons agree; Escape closes; a preview opens at its card;
 // - a person who has begun is left alone; reduced motion shows the finished picture.
 import { expect, test, type Page } from '@playwright/test';
 
@@ -9,38 +11,62 @@ const open = async (page: Page, wn = 'cards', extra = '') => {
   await page.goto(`./?brand=paper&route=home&theme=light&wn=${wn}${extra}`);
 };
 const dialog = (page: Page) => page.locator('dialog.wn-cards');
+const dot = (page: Page, n: number) => dialog(page).locator('.wn-cards__dots button').nth(n);
+const still = (page: Page, n: number) => expect.poll(() => dialog(page).locator('.wn-card').nth(n).evaluate((el) => Math.abs(el.getBoundingClientRect().left - el.parentElement!.getBoundingClientRect().left))).toBeLessThan(1);
 
 test.describe('WhatsNewCards', () => {
-  test('one card per feature, the same frame on each, closed at the end', async ({ page }) => {
+  test('an overview and a slide per feature, the same frame on each, closed at the end', async ({ page }) => {
     await open(page);
     await expect(dialog(page)).toBeVisible();
     const cards = dialog(page).locator('.wn-card');
-    await expect(cards).toHaveCount(3);
+    await expect(cards).toHaveCount(4);
+    await expect(dialog(page).locator('.wn-tile')).toHaveText(['Suche', 'Ordner', 'Ablauf']);
     await page.evaluate(() => Promise.all(document.querySelector('dialog.wn-cards')!.getAnimations().map((a) => a.finished)));
     const go = dialog(page).locator('.wn-go');
     const frames: string[] = [];
-    for (let n = 0; n < 3; n++) {
-      await expect(dialog(page).locator('.wn-cards__dots i').nth(n)).toHaveAttribute('data-on', '');
-      await expect(cards.nth(n)).not.toHaveAttribute('aria-hidden');
-      await expect(cards.nth(n).locator('.wn-scene')).toHaveAttribute('data-play', 'run');
-      await expect.poll(() => cards.nth(n).evaluate((el) => Math.abs(el.getBoundingClientRect().left - el.parentElement!.getBoundingClientRect().left))).toBeLessThan(1);
+    const small = page.viewportSize()!.height < 640;
+    for (let n = 0; n < 4; n++) {
+      await expect(dot(page, n)).toHaveAttribute('aria-current', 'true');
+      await expect(cards.nth(n)).not.toHaveAttribute('inert');
+      await still(page, n);
       const m = await cards.nth(n).evaluate((el) => {
         const d = el.closest('dialog')!.getBoundingClientRect();
         const s = el.querySelector('.wn-scene')!.getBoundingClientRect();
-        const p = el.querySelector('.wn-card__text ul')!.getBoundingClientRect();
+        const w = el.querySelector('.wn-card__text')!;
         const b = el.closest('dialog')!.querySelector('.wn-go')!.getBoundingClientRect();
-        return { scene: `${Math.round(s.width)}x${Math.round(s.height)}`, sceneHeight: s.height, textAbove: p.bottom <= b.top, inside: d.top >= 0 && d.bottom <= innerHeight + 0.5 && b.bottom < d.bottom, wide: b.width / d.width };
+        const pic = el.querySelector('.wn-pic, .wn-tiles')!.getBoundingClientRect();
+        return { scene: `${Math.round(s.width)}x${Math.round(s.height)}`, pic: pic.width, within: pic.left >= s.left - 0.5 && pic.right <= s.right + 0.5, more: w.scrollHeight - w.clientHeight, wide: w.scrollWidth - w.clientWidth, inside: d.top >= 0 && d.bottom <= innerHeight + 0.5 && b.bottom < d.bottom && b.right < d.right };
       });
       frames.push(m.scene);
-      expect(m.sceneHeight, 'room for the picture').toBeGreaterThan(150);
-      expect(m.textAbove, 'the text ends above the button').toBe(true);
-      expect(m.inside, 'the card stays in the window').toBe(true);
-      expect(m.wide, 'the button spans the card').toBeGreaterThan(0.8);
-      await expect(go).toHaveText(n < 2 ? 'Weiter' : 'Fertig');
+      expect(m.pic, 'room for the picture').toBeGreaterThan(240);
+      expect(m.within, 'the picture stays on its stage').toBe(true);
+      expect(m.wide, 'nothing runs out sideways').toBeLessThanOrEqual(0);
+      if (!small) expect(m.more, 'the words need no scrolling').toBeLessThanOrEqual(0);
+      expect(m.inside, 'the walk-through stays in the window').toBe(true);
+      await expect(go).toHaveText(n < 3 ? 'Weiter' : 'Fertig');
+      await expect(dialog(page).locator('.wn-back')).toHaveCount(n ? 1 : 0);
+      await page.waitForTimeout(420); // a second tap at once would count as the first
       await go.click();
     }
     expect(new Set(frames).size, `the picture keeps its size: ${frames}`).toBe(1);
     await expect(dialog(page)).toHaveCount(0);
+  });
+
+  test('picture and steps run together, a tap on a step goes there', async ({ page }) => {
+    await open(page);
+    await dialog(page).locator('.wn-tile').nth(1).click();
+    await still(page, 2);
+    const card = dialog(page).locator('.wn-card').nth(2);
+    const step = (n: number) => card.locator('.wn-step').nth(n);
+    await expect(step(0)).toHaveAttribute('data-on', '');
+    await expect(step(1)).toHaveAttribute('data-on', '', { timeout: 4000 });
+    await expect(card.locator('.wn-scene')).toHaveAttribute('data-p', '1');
+    await step(0).click();
+    await expect(card.locator('.wn-scene')).toHaveAttribute('data-p', '0');
+    await page.waitForTimeout(2500);
+    await expect(card.locator('.wn-scene'), 'it rests where the person took it').toHaveAttribute('data-p', '0');
+    await dialog(page).locator('.wn-back').click();
+    await expect(dot(page, 1)).toHaveAttribute('aria-current', 'true');
   });
 
   test('Escape closes', async ({ page }) => {
@@ -62,10 +88,10 @@ test.describe('WhatsNewCards', () => {
   test('a preview in the history opens at its card', async ({ page }) => {
     await open(page, 'page');
     const thumb = page.locator('.wn-thumb').nth(1);
-    await expect(thumb.locator('.wn-window').first()).toBeVisible();
+    await expect(thumb.locator('.wn-pic').first()).toBeVisible();
     await thumb.click();
-    await expect(dialog(page).locator('.wn-cards__dots i').nth(1)).toHaveAttribute('data-on', '');
-    await expect(dialog(page).locator('.wn-card').nth(1)).toBeInViewport({ ratio: 0.9 });
+    await expect(dot(page, 2)).toHaveAttribute('aria-current', 'true');
+    await expect(dialog(page).locator('.wn-card').nth(2)).toBeInViewport({ ratio: 0.9 });
     await dialog(page).getByRole('button', { name: 'Schliessen' }).click();
     await expect(dialog(page)).toHaveCount(0);
   });
@@ -75,15 +101,16 @@ test.describe('WhatsNewCards', () => {
     await open(page);
     await expect(dialog(page)).toBeVisible();
     expect(await dialog(page).evaluate((d) => d.getAnimations({ subtree: true }).length)).toBe(0);
-    await expect(dialog(page).locator('.wn-card').first().locator('.wn-window')).toHaveCSS('opacity', '1');
+    await dialog(page).locator('.wn-tile').nth(1).click();
+    await still(page, 2);
+    await expect(dialog(page).locator('.wn-card').nth(2).locator('.wn-scene')).toHaveAttribute('data-p', '2');
+    expect(await dialog(page).evaluate((d) => d.getAnimations({ subtree: true }).length)).toBe(0);
   });
 
-  test('a double tap on the way to the last card does not close it', async ({ page }) => {
+  test('a double tap on the way to the last slide does not close it', async ({ page }) => {
     await open(page);
     const go = dialog(page).locator('.wn-go');
-    await go.click();
-    await expect(dialog(page).locator('.wn-card').nth(1).locator('.wn-scene')).toHaveAttribute('data-play', 'run');
-    await page.waitForTimeout(700);
+    for (const n of [1, 2]) { await go.click(); await still(page, n); await page.waitForTimeout(450); }
     await go.evaluate((b: HTMLElement) => { b.click(); setTimeout(() => b.click(), 250); });
     await page.waitForTimeout(900);
     await expect(go).toHaveText('Fertig');
@@ -97,7 +124,7 @@ test.describe('WhatsNewCards on a device', () => {
   const feature = (title: string, scene: string) => ({ icon: 'folder', title, text: 'Ein Satz dazu.', scene, from: [title] });
   const entry = (id: string, ago: number, ...features: unknown[]) => ({ id, date: day(ago), title: id, features, fixes: [] });
   const file = (page: Page, entries: unknown[] | null) => page.route('**/whats-new.json', (r) => (entries ? r.fulfill({ json: { version: 1, language: 'de', entries } }) : r.fulfill({ status: 404, body: '' })));
-  const record = (page: Page) => page.evaluate(() => [localStorage.getItem('whats-new:lab'), localStorage.getItem('whats-new-cards:lab')]);
+  const record = (page: Page) => page.evaluate(() => [localStorage.getItem('whats-new:lab'), localStorage.getItem('whats-new-steps:lab')]);
 
   test('an app without a file leaves no record; the first file introduces its cards whatever their age', async ({ page }) => {
     await file(page, null);
@@ -107,13 +134,13 @@ test.describe('WhatsNewCards on a device', () => {
     await page.unrouteAll();
     await file(page, [entry('v2', 1, feature('Neu', 'folder')), entry('v1', 60, feature('Alt', 'steps'))]);
     await open(page, 'live');
-    await expect(dialog(page).locator('.wn-card h2')).toHaveText(['Neu', 'Alt']);
+    await expect(dialog(page).locator('.wn-card h2')).toHaveText(['Zwei Dinge sind neu', 'Neu', 'Alt']);
   });
 
   test('a second visit shows only what is new', async ({ page }) => {
     await file(page, [entry('v2', 1, feature('Neu', 'folder')), entry('v1', 60, feature('Alt', 'steps'))]);
     await page.addInitScript(() => {
-      localStorage.setItem('whats-new-cards:lab', JSON.stringify({ keys: ['x'], day: '2020-01-01' }));
+      localStorage.setItem('whats-new-steps:lab', JSON.stringify({ keys: ['x'], day: '2020-01-01' }));
     });
     await open(page, 'live');
     await expect(dialog(page).locator('.wn-card h2')).toHaveText(['Neu']);
@@ -122,12 +149,13 @@ test.describe('WhatsNewCards on a device', () => {
   test('a reload half way keeps the unseen cards, a name nobody draws gets the icon', async ({ page }) => {
     await file(page, [entry('v2', 1, feature('Eins', 'constructor'), feature('Zwei', 'folder'))]);
     await open(page, 'live');
-    await expect(dialog(page).locator('.wn-scene').first().locator('.wn-i')).toBeVisible();
+    await dialog(page).locator('.wn-tile').first().click();
+    await expect(dialog(page).locator('.wn-card').nth(1).locator('.wn-i')).toBeVisible();
     await expect.poll(async () => JSON.parse((await record(page))[1] ?? '{}').keys).toEqual(['Eins']);
     await page.reload();
     await page.waitForTimeout(1800);
     await expect(dialog(page)).toHaveCount(0);
-    await page.evaluate(() => localStorage.setItem('whats-new-cards:lab', JSON.stringify({ keys: ['Eins'], day: '2020-01-01' })));
+    await page.evaluate(() => localStorage.setItem('whats-new-steps:lab', JSON.stringify({ keys: ['Eins'], day: '2020-01-01' })));
     await page.reload();
     await expect(dialog(page).locator('.wn-card h2')).toHaveText(['Zwei']);
   });
@@ -138,7 +166,7 @@ test.describe('WhatsNewCards on a device', () => {
     const scenes = ['steps', 'folder', 'search', 'steps', 'folder'];
     await file(page, [1, 2, 3].map((v) => entry(`v${v}`, v, ...scenes.map((s, n) => feature(`Karte ${v}.${n}`, s)))));
     await open(page, 'live', '&page');
-    await expect(page.locator('.wn-thumb .wn-window')).toHaveCount(15);
+    await expect(page.locator('.wn-thumb .wn-pic')).toHaveCount(15);
     const relayout = (button: string) => page.evaluate((sel) => {
       const el = document.querySelector<HTMLElement>(sel)!;
       el.style.paddingTop = '3px';
@@ -148,7 +176,7 @@ test.describe('WhatsNewCards on a device', () => {
     }, button);
     expect(await relayout('.wn-again button'), 'ms for one layout of the history').toBeLessThan(400);
     await page.locator('.wn-again button').first().click();
-    await expect(dialog(page).locator('.wn-card')).toHaveCount(5);
+    await expect(dialog(page).locator('.wn-card')).toHaveCount(6);
     expect(await relayout('.wn-go'), 'ms for one layout of the cards').toBeLessThan(400);
   });
 
