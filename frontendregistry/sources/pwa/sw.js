@@ -67,27 +67,32 @@ function offline() {
   });
 }
 
-async function navigate(request) {
+// Stores beside the answer: the page gets the bytes as they arrive (progress, time limits), and a
+// full disk or a broken download costs the cache entry, never the answer.
+function keep(event, cache, key, response) {
+  const copy = response.clone();
+  event.waitUntil(cache.put(key, copy).then(() => trim(cache)).catch(() => {}));
+}
+
+async function navigate(event) {
   const cache = await caches.open(CACHE);
   try {
-    const response = await fetch(request);
-    if (storable(response, true)) await cache.put(SHELL, response.clone());
+    const response = await fetch(event.request);
+    if (storable(response, true)) keep(event, cache, SHELL, response);
     return response;
   } catch {
     return (await cache.match(SHELL)) || offline();
   }
 }
 
-async function asset(request) {
+async function asset(event) {
+  const request = event.request;
   const cache = await caches.open(CACHE);
   const cached = await cache.match(request);
   if (cached) return cached;
   try {
     const response = await fetch(request);
-    if (storable(response, false)) {
-      await cache.put(request, response.clone());
-      await trim(cache);
-    }
+    if (storable(response, false)) keep(event, cache, request, response);
     return response;
   } catch {
     return offline();
@@ -98,6 +103,6 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
   if (url.origin !== location.origin || request.method !== 'GET' || excluded(url)) return;
-  if (request.mode === 'navigate') event.respondWith(navigate(request));
-  else if (url.pathname.includes('/assets/')) event.respondWith(asset(request));
+  if (request.mode === 'navigate') event.respondWith(navigate(event));
+  else if (url.pathname.includes('/assets/')) event.respondWith(asset(event));
 });

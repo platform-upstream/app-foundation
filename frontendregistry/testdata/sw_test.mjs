@@ -12,7 +12,7 @@ function worker({ query = '', importScripts = () => { throw new Error('404'); },
   const listeners = {};
   const key = (request) => (typeof request === 'string' ? request : request.url);
   const cache = (entries) => ({
-    async put(request, response) { entries.delete(key(request)); entries.set(key(request), response); },
+    async put(request, response) { await state.put?.(); entries.delete(key(request)); entries.set(key(request), response); },
     async match(request) { return entries.get(key(request)); },
     async keys() { return [...entries.keys()].map((url) => ({ url })); },
     async delete(request) { return entries.delete(key(request)); },
@@ -22,7 +22,7 @@ function worker({ query = '', importScripts = () => { throw new Error('404'); },
     async keys() { return [...stores.keys()]; },
     async delete(name) { return stores.delete(name); },
   };
-  const state = { fetches: [], network: null, imported: [] };
+  const state = { fetches: [], network: null, imported: [], put: null };
   const self = {
     location: { href: SCOPE + 'sw.js' + query },
     registration: { scope: SCOPE },
@@ -44,10 +44,14 @@ function worker({ query = '', importScripts = () => { throw new Error('404'); },
   const dispatch = (type, event) => { for (const fn of listeners[type] || []) fn(event); return event; };
   return {
     state, stores,
-    async fetch(path, { mode = 'cors', method = 'GET', origin = ORIGIN } = {}) {
+    async fetch(path, { mode = 'cors', method = 'GET', origin = ORIGIN, settle = true } = {}) {
       let result;
-      dispatch('fetch', { request: { url: origin + path, method, mode }, respondWith(p) { result = p; } });
-      return result === undefined ? undefined : await result;
+      const waits = [];
+      dispatch('fetch', { request: { url: origin + path, method, mode }, respondWith(p) { result = p; }, waitUntil(p) { waits.push(p); } });
+      if (result === undefined) return undefined;
+      const answer = await result;
+      if (settle) await Promise.all(waits);
+      return answer;
     },
     async activate() {
       let wait;
@@ -149,6 +153,18 @@ const encodedScope = encodeURIComponent(SCOPE);
   assert.equal(store().size, 65);
   assert.ok(store().has(SCOPE), 'shell trimmed');
   assert.ok(store().has(`${ORIGIN}/assets/chunk-79.js`) && !store().has(`${ORIGIN}/assets/chunk-0.js`));
+}
+
+// The answer does not wait for the cache, and a failed write (full disk) does not turn it into a 503.
+{
+  const w = worker();
+  w.state.network = (request) => response(request.url);
+  w.state.put = () => new Promise(() => {});
+  assert.equal((await w.fetch('/assets/big.bin', { settle: false })).status, 200, 'waited for the cache');
+  assert.equal((await w.fetch('/', { mode: 'navigate', settle: false })).status, 200, 'waited for the cache');
+  w.state.put = async () => { throw new Error('QuotaExceededError'); };
+  assert.equal((await w.fetch('/assets/big.bin')).status, 200, 'failed write');
+  assert.equal((await w.fetch('/', { mode: 'navigate' })).status, 200, 'failed write');
 }
 
 // Activation drops this scope's older caches (earlier versions and names), not other scopes'.

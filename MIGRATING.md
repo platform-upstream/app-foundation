@@ -1,3 +1,14 @@
+# Migrating to v1.50.2
+
+## The service worker answers before it has stored a file
+
+Copy the new `public/sw.js` (a template file, `sync` leaves it alone).
+
+- Files under `/assets/` and the shell reach the page as they arrive; storing them runs beside it.
+  Before, `fetch()` answered only once the whole file was in the cache: a progress bar stood still
+  and a time limit between chunks cut off large files on a slow line.
+- A failed write to the cache (full disk) no longer turns a good answer into "offline".
+
 # Migrating to v1.50.1
 
 ## A link in "Über diese App" closes the sheet

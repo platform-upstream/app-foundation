@@ -11,6 +11,14 @@ page lists the releases that changed it under "Changes".
 Releases follow SemVer: a minor release adds and fixes without breaking, a major one breaks and
 says how to move. Apps pin a release in `go.mod` and sync with `go tool frontend-registry sync`.
 
+## v1.50.2
+
+### The service worker answers before it has stored a file
+
+- Copy the new `public/sw.js` (a template file, `sync` leaves it alone).
+- Files under `/assets/` and the shell reach the page as they arrive; storing them runs beside it. Before, `fetch()` answered only once the whole file was in the cache: a progress bar stood still and a time limit between chunks cut off large files on a slow line.
+- A failed write to the cache (full disk) no longer turns a good answer into "offline".
+
 ## v1.50.1
 
 ### A link in "Über diese App" closes the sheet
