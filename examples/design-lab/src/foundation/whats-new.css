@@ -43,8 +43,10 @@
     border-radius: var(--ds-size-20); background: var(--ds-color-bg-surface); color: var(--ds-color-text); text-align: left;
     box-shadow: inset 0 0 0 var(--ds-border-hair) var(--ds-color-line);
   }
-  .wn-thumb__scene { display: block; aspect-ratio: 8 / 5; background: var(--ds-color-line); }
-  .wn-thumb .wn-scene { padding-top: var(--ds-space-16); }
+  /* The picture fills its box out of the flow: inside it, Chromium measured the nested grids and the
+     size container again on every level, and one layout of the history took seconds */
+  .wn-thumb__scene { display: block; position: relative; aspect-ratio: 8 / 5; background: var(--ds-color-line); }
+  .wn-thumb .wn-scene { position: absolute; inset: 0; padding-top: var(--ds-space-16); }
   .wn-strip[data-one] .wn-thumb__scene { aspect-ratio: 2 / 1; }
   .wn-thumb__title { padding: var(--ds-space-12) var(--ds-space-16) 0; font-size: var(--ds-type-17); line-height: var(--ds-leading-17); font-weight: var(--ds-weight-semibold); text-wrap: balance; }
   .wn-thumb__text { padding: var(--ds-space-4) var(--ds-space-16) 0; font-size: var(--ds-type-14); line-height: var(--ds-leading-14); color: var(--ds-color-text-muted); text-wrap: pretty; }

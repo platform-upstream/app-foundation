@@ -401,7 +401,7 @@ const Plain = ({ icon }: { icon: string }) => <><Box x={88} y={34} w={104} h={10
 
 /** A picture that throws takes itself away, never the app around it. */
 class Safe extends Component<{ instead: ReactNode; children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
+  override state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
-  render() { return this.state.failed ? this.props.instead : this.props.children; }
+  override render() { return this.state.failed ? this.props.instead : this.props.children; }
 }

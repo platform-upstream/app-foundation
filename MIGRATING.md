@@ -1,3 +1,13 @@
+# Migrating to v1.51.1
+
+## What's new: the history no longer blocks Chromium; the cards compile under `noImplicitOverride`
+
+Take this version instead of v1.51.0: pin bump and `go tool frontend-registry sync`, nothing else.
+
+- `whats-new.css`: with previews on the page, one layout of the history took seconds in Chromium (a
+  pressed button, a resize). The preview's picture now lies out of the flow; it looks the same.
+- `WhatsNewScenes.tsx` did not compile in an app whose tsconfig sets `noImplicitOverride`.
+
 # Migrating to v1.51.0
 
 ## What's new: cards after an update

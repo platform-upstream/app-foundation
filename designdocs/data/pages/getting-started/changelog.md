@@ -11,6 +11,14 @@ page lists the releases that changed it under "Changes".
 Releases follow SemVer: a minor release adds and fixes without breaking, a major one breaks and
 says how to move. Apps pin a release in `go.mod` and sync with `go tool frontend-registry sync`.
 
+## v1.51.1
+
+### What's new: the history no longer blocks Chromium; the cards compile under `noImplicitOverride`
+
+- Take this version instead of v1.51.0: pin bump and `go tool frontend-registry sync`, nothing else.
+- `whats-new.css`: with previews on the page, one layout of the history took seconds in Chromium (a pressed button, a resize). The preview's picture now lies out of the flow; it looks the same.
+- `WhatsNewScenes.tsx` did not compile in an app whose tsconfig sets `noImplicitOverride`.
+
 ## v1.51.0
 
 ### What's new: cards after an update

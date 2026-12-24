@@ -132,6 +132,26 @@ test.describe('WhatsNewCards on a device', () => {
     await expect(dialog(page).locator('.wn-card h2')).toHaveText(['Zwei']);
   });
 
+  // Chromium laid the previews out again and again (aspect-ratio around nested grids and a size
+  // container): one pressed button on the history took seconds, WebKit was never slow.
+  test('the history and its cards lay out at once', async ({ page }) => {
+    const scenes = ['steps', 'folder', 'search', 'steps', 'folder'];
+    await file(page, [1, 2, 3].map((v) => entry(`v${v}`, v, ...scenes.map((s, n) => feature(`Karte ${v}.${n}`, s)))));
+    await open(page, 'live', '&page');
+    await expect(page.locator('.wn-thumb .wn-window')).toHaveCount(15);
+    const relayout = (button: string) => page.evaluate((sel) => {
+      const el = document.querySelector<HTMLElement>(sel)!;
+      el.style.paddingTop = '3px';
+      const from = performance.now();
+      void document.body.offsetHeight;
+      return performance.now() - from;
+    }, button);
+    expect(await relayout('.wn-again button'), 'ms for one layout of the history').toBeLessThan(400);
+    await page.locator('.wn-again button').first().click();
+    await expect(dialog(page).locator('.wn-card')).toHaveCount(5);
+    expect(await relayout('.wn-go'), 'ms for one layout of the cards').toBeLessThan(400);
+  });
+
   test('hold takes open cards away', async ({ page }) => {
     await file(page, [entry('v2', 1, feature('Eins', 'steps'), feature('Zwei', 'folder'))]);
     await open(page, 'live');
