@@ -201,8 +201,8 @@ German search terms: Knopf, Link, Verweis, öffnen, Schaltfläche.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `size` | `'compact' \| 'small' \| 'sm'` |  | `compact`: the field height, for a button beside a field or in a head; `small`: a row's end. |
 | `variant` | `ButtonVariant` | `'secondary'` | `primary` is the one main action of a region (at most one); `secondary` (default) the others; `quiet` without a frame; `danger` for a destructive confirmation; `ink`/`tinted` as the brand asks. |
+| `size` | `'compact' \| 'small' \| 'sm'` |  | `compact`: the field height, for a button beside a field or in a head; `small`: a row's end. |
 | `block` | `boolean` |  | As wide as its box: only a sheet's or a phone's single main action, never on a desktop page. |
 | `icon` | `IconLike` |  | An icon name (icons.json) or element before the words. |
 

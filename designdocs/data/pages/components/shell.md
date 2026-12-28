@@ -309,13 +309,13 @@ German search terms: Kopfleiste, Titelleiste, Zurück, oben.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
-| `link` | `LinkComponent` |  | The router's link component for Back with an href (default a plain <a>). |
 | `mode` | `'large' \| 'bar'` |  | "bar": a detail page; the bar is always there, the title follows the hero (`titleFollows`). "large" hides the whole bar, Back included, until the title collapses: a sub-page with `back` takes "bar". |
 | `titleFollows` | `boolean` |  | In bar mode: hide the title until `collapsed` (the hero title scrolled away). |
 | `back` | `{ label: string; href?: string; onClick?: () => void; phoneOnly?: boolean }` |  | Back with the previous page's name. `phoneOnly`: only below 900 (a page that is a sidebar entry on a desktop, such as the settings: there the sidebar is the way back). |
 | `actions` | `ReactNode` |  | Header buttons (HeadButton, avatar). On a page with a large title they belong to LargeTitle. |
 | `tools` | `ReactNode` |  | Wide screens: tools in the band (period, currency, "as of"). |
+| `link` | `LinkComponent` |  | The router's link component for Back with an href (default a plain <a>). |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 | `title` | `ReactNode` |  | The band's title while no page has published its own (default empty). |
 
 ### LargeTitle

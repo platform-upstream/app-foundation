@@ -67,9 +67,9 @@ test('German search terms: every component has some, and the site search finds b
   }
 });
 
-// ESLint rules (RuleTester with the TypeScript parser)
+// ESLint rules (RuleTester with a TypeScript parser)
 const { RuleTester } = await import('eslint');
-const tsParser = (await import('@typescript-eslint/parser')).default;
+const tsParser = (await import('./lib/oxc-eslint-parser.mjs')).default;
 const plugin = (await import(join(design, 'eslint-design.mjs'))).default;
 const tester = new RuleTester({ languageOptions: { parser: tsParser, parserOptions: { ecmaFeatures: { jsx: true } } } });
 const cases = {
@@ -93,6 +93,14 @@ for (const [id, c] of Object.entries(cases)) {
     });
   });
 }
+
+test('the ESLint parser reads TypeScript syntax, places reports and refuses broken code', async () => {
+  const { Linter } = await import('eslint');
+  const lint = (code) => new Linter().verify(code, [{ files: ['**/*.tsx'], languageOptions: { parser: tsParser }, plugins: { design: plugin }, rules: { 'design/no-raw-button': 'error', 'design/no-alert': 'error' } }], { filename: 'src/x.tsx' }).map((m) => [m.ruleId, m.line, m.column]);
+  assert.deepEqual(lint('type A = { b?: string };\nconst f = <T,>(a: T) => a as unknown as A;\n// eslint-disable-next-line design/no-alert\nalert(f<number>(1)!.b);\nconst c = <p>ä😀<button /></p>;\nalert(c satisfies object);'),
+    [['design/no-raw-button', 5, 17], ['design/no-alert', 6, 1]]);
+  assert.deepEqual(lint('const a = 1;\nconst = 2;'), [[null, 2, 7]]);
+});
 
 // Stylelint needs Node 22.22+ (the CI image has Node 20): skipped there, run on the Pages build
 const [major, minor] = process.versions.node.split('.').map(Number);

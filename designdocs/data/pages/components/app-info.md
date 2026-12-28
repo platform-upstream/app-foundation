@@ -244,12 +244,11 @@ German search terms: Über diese App, Version, Build, Commit, Sitzung, Speicher,
 | `name` (required) | `string` |  | The app's name as people know it ("Paper"); first word of the line and the copied text. |
 | `failed` | `boolean` |  | The version could not be read (the sheet says so; facts of the device still show). |
 | `returnFocus` | `RefObject<HTMLElement \| null>` |  | Where the focus goes when the sheet closes (default: what had it when the sheet opened). |
-| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
-| `info` | `VersionInfo \| null` |  | The version (with its facts) given instead of fetched (docs, tests, a server-rendered page); `null` shows the loading state. |
 | `endpoint` | `string` | `'/version'` | Where the build is read (default the public `/version`, app-foundation server.Version). |
 | `factsEndpoint` | `string \| null` | `'/api/version'` | Where the app's facts are read, once the sheet opens (default `/api/version`, behind the sign-in: app-foundation server.AppVersion). A missing or refused route hides the section; facts in the answer of another `endpoint` are never shown. `null`: the app has none, ask nothing. |
 | `headers` | `VersionHeaders` |  | The headers the app adds to its own requests, sent with both reads: the one that picks the demo data (`demo ? { 'X-App-Dataset': 'demo' } : undefined`), so demo mode shows no fact of the real data. An app that picks it by a parameter puts it into `factsEndpoint` (`/api/version?demo=1`). |
 | `base` | `string` | `'/'` | Where the app is served (default `/`): its shell is fetched there to see whether a newer build is live. |
+| `info` | `VersionInfo \| null` |  | The version (with its facts) given instead of fetched (docs, tests, a server-rendered page); `null` shows the loading state. |
 | `build` | `ClientBuild` |  | The build this page runs, when the app knows it (Vite `define` of its version or commit). A newer build is also found without it (the shell's entry module changed). |
 | `updateAvailable` | `boolean` |  | Decides "Neue Version bereit" instead of the checks (docs, tests): true shows it, false never; left out, the shell and `build` are compared with the server. |
 | `session` | `AppInfoSession` |  | The signed-in person and the session's end (profile module). Left out: no session section. |
@@ -257,6 +256,7 @@ German search terms: Über diese App, Version, Build, Commit, Sitzung, Speicher,
 | `links` | `AppInfoLink[]` | `[]` | The app's own rows above the details ("Was ist neu", with a dot while something is unread). |
 | `text` | `Partial<AppInfoText>` |  | The words (default German); an app with English passes `APP_INFO_TEXT_EN` or its own. |
 | `locale` | `string` | `'de-CH'` | Dates and numbers (default de-CH). |
+| `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ## Changes
 

@@ -3178,18 +3178,18 @@
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
         {
-          "name": "size",
-          "type": "'compact' | 'small' | 'sm'",
-          "required": false,
-          "default": null,
-          "description": "`compact`: the field height, for a button beside a field or in a head; `small`: a row's end."
-        },
-        {
           "name": "variant",
           "type": "ButtonVariant",
           "required": false,
           "default": "'secondary'",
           "description": "`primary` is the one main action of a region (at most one); `secondary` (default) the others; `quiet` without a frame; `danger` for a destructive confirmation; `ink`/`tinted` as the brand asks."
+        },
+        {
+          "name": "size",
+          "type": "'compact' | 'small' | 'sm'",
+          "required": false,
+          "default": null,
+          "description": "`compact`: the field height, for a button beside a field or in a head; `small`: a row's end."
         },
         {
           "name": "block",
@@ -3219,6 +3219,191 @@
         "button.icon-only"
       ],
       "examples": []
+    },
+    {
+      "name": "TextAction",
+      "page": "components/text-action",
+      "url": "https://platform-upstream.github.io/app-foundation/components/text-action/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/text-action.md",
+      "group": "Actions",
+      "summary": "A text button in the brand colour (a link with `href`). Takes a button's attributes (disabled, type=\"submit\", form, aria-*) and a ref (an anchor for a sheet or a menu): any element ref (`useRef<HTMLButtonElement>()` too).",
+      "keywords": [
+        "Textknopf",
+        "Link",
+        "Verweis",
+        "mehr anzeigen",
+        "alle anzeigen",
+        "Aktion"
+      ],
+      "status": "stable",
+      "since": "v1.23.0",
+      "changed": "v1.24.0",
+      "import": "import { TextAction } from './foundation/Design.js';",
+      "source": "frontendregistry/sources/design/Design.tsx",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "default": null,
+          "description": "The words: what happens (\"Alle zeigen\")."
+        },
+        {
+          "name": "icon",
+          "type": "IconLike",
+          "required": false,
+          "default": null,
+          "description": "An icon name or element before the words."
+        },
+        {
+          "name": "muted",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "The muted text colour instead of the brand colour (a secondary action)."
+        },
+        {
+          "name": "inline",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "In a line of text: without the small optical shift at its start."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Makes it a link (an <a>) to this URL; without it a button."
+        },
+        {
+          "name": "wrap",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Long words (an address, a file name) wrap at their spaces instead of shortening; the target stays 44 high (in a KeyValue value it wraps by itself)."
+        },
+        {
+          "name": "external",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "With `href`: opens in a new tab (target=_blank, rel=noopener noreferrer) with a small arrow after the words."
+        },
+        {
+          "name": "target",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "With `href`: the link's target; default _blank with `external`."
+        },
+        {
+          "name": "rel",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "With `href`: the link's rel; default noopener noreferrer with `external`."
+        }
+      ],
+      "native": "native <button> attributes",
+      "rules": [
+        "text-action.verb",
+        "text-action.href",
+        "text-action.external",
+        "text-action.muted",
+        "text-action.line-only",
+        "text-action.main",
+        "text-action.own-gap"
+      ],
+      "examples": [
+        "text-action/places",
+        "text-action/row-actions"
+      ]
+    },
+    {
+      "name": "IconButton",
+      "page": "components/icon-button",
+      "url": "https://platform-upstream.github.io/app-foundation/components/icon-button/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/icon-button.md",
+      "group": "Actions",
+      "summary": "A round icon button: 44 target, 36 visible (`size=\"sm\"`: 32 visible), pressed state; for row ends, tool rows and floating controls. `label` is required (the accessible name).",
+      "keywords": [
+        "Symbolknopf",
+        "Knopf",
+        "Symbol",
+        "Aktion",
+        "runder Knopf"
+      ],
+      "status": "stable",
+      "since": "v1.23.0",
+      "changed": "v1.33.0",
+      "import": "import { IconButton } from './foundation/Design.js';",
+      "source": "frontendregistry/sources/design/Design.tsx",
+      "props": [
+        {
+          "name": "icon",
+          "type": "IconLike",
+          "required": true,
+          "default": null,
+          "description": "The symbol: an icon name (icons.json) or an element."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "The action's word, required and never empty: the accessible name and the tooltip (\"Löschen\")."
+        },
+        {
+          "name": "tone",
+          "type": "'neutral' | 'accent' | 'negative'",
+          "required": false,
+          "default": null,
+          "description": "The symbol's colour: `accent` for the app's own action, `negative` for a destructive one."
+        },
+        {
+          "name": "pressed",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "A toggle's state (aria-pressed): shown as a filled circle while on."
+        },
+        {
+          "name": "filled",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "A filled circle at rest (a floating control over a picture or map)."
+        },
+        {
+          "name": "size",
+          "type": "'sm'",
+          "required": false,
+          "default": null,
+          "description": "`sm`: 32 visible, the target stays 44 (dense rows, a field's end)."
+        }
+      ],
+      "native": "native <button> attributes",
+      "rules": [
+        "icon-button.label",
+        "icon-button.known-icon",
+        "icon-button.pressed",
+        "icon-button.tone",
+        "icon-button.close",
+        "icon-button.no-words",
+        "icon-button.one-size"
+      ],
+      "examples": [
+        "icon-button/tones",
+        "icon-button/pressed"
+      ]
     },
     {
       "name": "SwitchButton",
@@ -7070,191 +7255,6 @@
       ]
     },
     {
-      "name": "TextAction",
-      "page": "components/text-action",
-      "url": "https://platform-upstream.github.io/app-foundation/components/text-action/",
-      "markdown": "https://platform-upstream.github.io/app-foundation/components/text-action.md",
-      "group": "Actions",
-      "summary": "A text button in the brand colour (a link with `href`). Takes a button's attributes (disabled, type=\"submit\", form, aria-*) and a ref (an anchor for a sheet or a menu): any element ref (`useRef<HTMLButtonElement>()` too).",
-      "keywords": [
-        "Textknopf",
-        "Link",
-        "Verweis",
-        "mehr anzeigen",
-        "alle anzeigen",
-        "Aktion"
-      ],
-      "status": "stable",
-      "since": "v1.23.0",
-      "changed": "v1.24.0",
-      "import": "import { TextAction } from './foundation/Design.js';",
-      "source": "frontendregistry/sources/design/Design.tsx",
-      "props": [
-        {
-          "name": "children",
-          "type": "ReactNode",
-          "required": true,
-          "default": null,
-          "description": "The words: what happens (\"Alle zeigen\")."
-        },
-        {
-          "name": "icon",
-          "type": "IconLike",
-          "required": false,
-          "default": null,
-          "description": "An icon name or element before the words."
-        },
-        {
-          "name": "muted",
-          "type": "boolean",
-          "required": false,
-          "default": null,
-          "description": "The muted text colour instead of the brand colour (a secondary action)."
-        },
-        {
-          "name": "inline",
-          "type": "boolean",
-          "required": false,
-          "default": null,
-          "description": "In a line of text: without the small optical shift at its start."
-        },
-        {
-          "name": "className",
-          "type": "string",
-          "required": false,
-          "default": null,
-          "description": "Classes on the outer element (its place in a layout), never a look of its own."
-        },
-        {
-          "name": "href",
-          "type": "string",
-          "required": false,
-          "default": null,
-          "description": "Makes it a link (an <a>) to this URL; without it a button."
-        },
-        {
-          "name": "wrap",
-          "type": "boolean",
-          "required": false,
-          "default": null,
-          "description": "Long words (an address, a file name) wrap at their spaces instead of shortening; the target stays 44 high (in a KeyValue value it wraps by itself)."
-        },
-        {
-          "name": "external",
-          "type": "boolean",
-          "required": false,
-          "default": null,
-          "description": "With `href`: opens in a new tab (target=_blank, rel=noopener noreferrer) with a small arrow after the words."
-        },
-        {
-          "name": "target",
-          "type": "string",
-          "required": false,
-          "default": null,
-          "description": "With `href`: the link's target; default _blank with `external`."
-        },
-        {
-          "name": "rel",
-          "type": "string",
-          "required": false,
-          "default": null,
-          "description": "With `href`: the link's rel; default noopener noreferrer with `external`."
-        }
-      ],
-      "native": "native <button> attributes",
-      "rules": [
-        "text-action.verb",
-        "text-action.href",
-        "text-action.external",
-        "text-action.muted",
-        "text-action.line-only",
-        "text-action.main",
-        "text-action.own-gap"
-      ],
-      "examples": [
-        "text-action/places",
-        "text-action/row-actions"
-      ]
-    },
-    {
-      "name": "IconButton",
-      "page": "components/icon-button",
-      "url": "https://platform-upstream.github.io/app-foundation/components/icon-button/",
-      "markdown": "https://platform-upstream.github.io/app-foundation/components/icon-button.md",
-      "group": "Actions",
-      "summary": "A round icon button: 44 target, 36 visible (`size=\"sm\"`: 32 visible), pressed state; for row ends, tool rows and floating controls. `label` is required (the accessible name).",
-      "keywords": [
-        "Symbolknopf",
-        "Knopf",
-        "Symbol",
-        "Aktion",
-        "runder Knopf"
-      ],
-      "status": "stable",
-      "since": "v1.23.0",
-      "changed": "v1.33.0",
-      "import": "import { IconButton } from './foundation/Design.js';",
-      "source": "frontendregistry/sources/design/Design.tsx",
-      "props": [
-        {
-          "name": "icon",
-          "type": "IconLike",
-          "required": true,
-          "default": null,
-          "description": "The symbol: an icon name (icons.json) or an element."
-        },
-        {
-          "name": "label",
-          "type": "string",
-          "required": true,
-          "default": null,
-          "description": "The action's word, required and never empty: the accessible name and the tooltip (\"Löschen\")."
-        },
-        {
-          "name": "tone",
-          "type": "'neutral' | 'accent' | 'negative'",
-          "required": false,
-          "default": null,
-          "description": "The symbol's colour: `accent` for the app's own action, `negative` for a destructive one."
-        },
-        {
-          "name": "pressed",
-          "type": "boolean",
-          "required": false,
-          "default": null,
-          "description": "A toggle's state (aria-pressed): shown as a filled circle while on."
-        },
-        {
-          "name": "filled",
-          "type": "boolean",
-          "required": false,
-          "default": null,
-          "description": "A filled circle at rest (a floating control over a picture or map)."
-        },
-        {
-          "name": "size",
-          "type": "'sm'",
-          "required": false,
-          "default": null,
-          "description": "`sm`: 32 visible, the target stays 44 (dense rows, a field's end)."
-        }
-      ],
-      "native": "native <button> attributes",
-      "rules": [
-        "icon-button.label",
-        "icon-button.known-icon",
-        "icon-button.pressed",
-        "icon-button.tone",
-        "icon-button.close",
-        "icon-button.no-words",
-        "icon-button.one-size"
-      ],
-      "examples": [
-        "icon-button/tones",
-        "icon-button/pressed"
-      ]
-    },
-    {
       "name": "WorkPlan",
       "page": "components/ai-work",
       "url": "https://platform-upstream.github.io/app-foundation/components/ai-work/",
@@ -9236,6 +9236,100 @@
       ]
     },
     {
+      "name": "LargeTitle",
+      "page": "components/shell",
+      "url": "https://platform-upstream.github.io/app-foundation/components/shell/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/shell.md",
+      "group": "Shell",
+      "summary": "The page's large title with count, subtitle and actions; it scrolls away and the `TopBar` shows it small. Most pages use `PageHead`.",
+      "keywords": [
+        "großer Titel",
+        "Titel",
+        "Überschrift",
+        "Seitentitel"
+      ],
+      "status": "stable",
+      "since": "v1.23.0",
+      "changed": "v1.33.0",
+      "import": "import { LargeTitle } from './foundation/DesignShell.js';",
+      "source": "frontendregistry/sources/design/DesignShell.tsx",
+      "props": [
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "default": null,
+          "description": "The page title, the page's heading (h1 unless a HeadingLevel says otherwise)."
+        },
+        {
+          "name": "count",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "A muted number after the title (how many entries the page lists)."
+        },
+        {
+          "name": "logo",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "The app logo (Logo) before the title; hidden on wide screens (the sidebar shows it)."
+        },
+        {
+          "name": "subtitle",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "A muted line under the title (a period, a status)."
+        },
+        {
+          "name": "lead",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "A sentence or two that explain the page, under the title (16, a reading measure, 8 below it)."
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Header buttons at the end of the title line (HeadButton, avatar)."
+        },
+        {
+          "name": "headingId",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Focus target after navigation."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
+        }
+      ],
+      "native": null,
+      "rules": [
+        "shell.slots",
+        "shell.one-title",
+        "shell.labels",
+        "shell.viewport",
+        "shell.tabs-few",
+        "shell.page-head",
+        "shell.badge-tone",
+        "shell.tile-labels",
+        "shell.dot",
+        "shell.logo-link",
+        "shell.both-kinds"
+      ],
+      "examples": [
+        "shell/large-title"
+      ]
+    },
+    {
       "name": "PageProvider",
       "page": "components/shell",
       "url": "https://platform-upstream.github.io/app-foundation/components/shell/",
@@ -9447,20 +9541,6 @@
       "source": "frontendregistry/sources/design/DesignShell.tsx",
       "props": [
         {
-          "name": "className",
-          "type": "string",
-          "required": false,
-          "default": null,
-          "description": "Classes on the outer element (its place in a layout), never a look of its own."
-        },
-        {
-          "name": "link",
-          "type": "LinkComponent",
-          "required": false,
-          "default": null,
-          "description": "The router's link component for Back with an href (default a plain <a>)."
-        },
-        {
           "name": "mode",
           "type": "'large' | 'bar'",
           "required": false,
@@ -9494,6 +9574,20 @@
           "required": false,
           "default": null,
           "description": "Wide screens: tools in the band (period, currency, \"as of\")."
+        },
+        {
+          "name": "link",
+          "type": "LinkComponent",
+          "required": false,
+          "default": null,
+          "description": "The router's link component for Back with an href (default a plain <a>)."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         },
         {
           "name": "title",
@@ -10035,100 +10129,6 @@
       ]
     },
     {
-      "name": "LargeTitle",
-      "page": "components/shell",
-      "url": "https://platform-upstream.github.io/app-foundation/components/shell/",
-      "markdown": "https://platform-upstream.github.io/app-foundation/components/shell.md",
-      "group": "Shell",
-      "summary": "The page's large title with count, subtitle and actions; it scrolls away and the `TopBar` shows it small. Most pages use `PageHead`.",
-      "keywords": [
-        "großer Titel",
-        "Titel",
-        "Überschrift",
-        "Seitentitel"
-      ],
-      "status": "stable",
-      "since": "v1.23.0",
-      "changed": "v1.33.0",
-      "import": "import { LargeTitle } from './foundation/DesignShell.js';",
-      "source": "frontendregistry/sources/design/DesignShell.tsx",
-      "props": [
-        {
-          "name": "title",
-          "type": "ReactNode",
-          "required": true,
-          "default": null,
-          "description": "The page title, the page's heading (h1 unless a HeadingLevel says otherwise)."
-        },
-        {
-          "name": "count",
-          "type": "ReactNode",
-          "required": false,
-          "default": null,
-          "description": "A muted number after the title (how many entries the page lists)."
-        },
-        {
-          "name": "logo",
-          "type": "ReactNode",
-          "required": false,
-          "default": null,
-          "description": "The app logo (Logo) before the title; hidden on wide screens (the sidebar shows it)."
-        },
-        {
-          "name": "subtitle",
-          "type": "ReactNode",
-          "required": false,
-          "default": null,
-          "description": "A muted line under the title (a period, a status)."
-        },
-        {
-          "name": "lead",
-          "type": "ReactNode",
-          "required": false,
-          "default": null,
-          "description": "A sentence or two that explain the page, under the title (16, a reading measure, 8 below it)."
-        },
-        {
-          "name": "actions",
-          "type": "ReactNode",
-          "required": false,
-          "default": null,
-          "description": "Header buttons at the end of the title line (HeadButton, avatar)."
-        },
-        {
-          "name": "headingId",
-          "type": "string",
-          "required": false,
-          "default": null,
-          "description": "Focus target after navigation."
-        },
-        {
-          "name": "className",
-          "type": "string",
-          "required": false,
-          "default": null,
-          "description": "Classes on the outer element (its place in a layout), never a look of its own."
-        }
-      ],
-      "native": null,
-      "rules": [
-        "shell.slots",
-        "shell.one-title",
-        "shell.labels",
-        "shell.viewport",
-        "shell.tabs-few",
-        "shell.page-head",
-        "shell.badge-tone",
-        "shell.tile-labels",
-        "shell.dot",
-        "shell.logo-link",
-        "shell.both-kinds"
-      ],
-      "examples": [
-        "shell/large-title"
-      ]
-    },
-    {
       "name": "AppInfo",
       "page": "components/app-info",
       "url": "https://platform-upstream.github.io/app-foundation/components/app-info/",
@@ -10336,20 +10336,6 @@
           "description": "Where the focus goes when the sheet closes (default: what had it when the sheet opened)."
         },
         {
-          "name": "className",
-          "type": "string",
-          "required": false,
-          "default": null,
-          "description": "Classes on the outer element (its place in a layout), never a look of its own."
-        },
-        {
-          "name": "info",
-          "type": "VersionInfo | null",
-          "required": false,
-          "default": null,
-          "description": "The version (with its facts) given instead of fetched (docs, tests, a server-rendered page); `null` shows the loading state."
-        },
-        {
           "name": "endpoint",
           "type": "string",
           "required": false,
@@ -10376,6 +10362,13 @@
           "required": false,
           "default": "'/'",
           "description": "Where the app is served (default `/`): its shell is fetched there to see whether a newer build is live."
+        },
+        {
+          "name": "info",
+          "type": "VersionInfo | null",
+          "required": false,
+          "default": null,
+          "description": "The version (with its facts) given instead of fetched (docs, tests, a server-rendered page); `null` shows the loading state."
         },
         {
           "name": "build",
@@ -10425,6 +10418,13 @@
           "required": false,
           "default": "'de-CH'",
           "description": "Dates and numbers (default de-CH)."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Classes on the outer element (its place in a layout), never a look of its own."
         }
       ],
       "native": null,

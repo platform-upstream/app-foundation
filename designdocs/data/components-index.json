@@ -530,6 +530,37 @@
       "markdown": "https://platform-upstream.github.io/app-foundation/components/button.md"
     },
     {
+      "name": "TextAction",
+      "group": "Actions",
+      "summary": "A text button in the brand colour (a link with `href`). Takes a button's attributes (disabled, type=\"submit\", form, aria-*) and a ref (an anchor for a sheet or a menu): any element ref (`useRef<HTMLButtonElement>()` too).",
+      "keywords": [
+        "Textknopf",
+        "Link",
+        "Verweis",
+        "mehr anzeigen",
+        "alle anzeigen",
+        "Aktion"
+      ],
+      "import": "import { TextAction } from './foundation/Design.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/text-action/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/text-action.md"
+    },
+    {
+      "name": "IconButton",
+      "group": "Actions",
+      "summary": "A round icon button: 44 target, 36 visible (`size=\"sm\"`: 32 visible), pressed state; for row ends, tool rows and floating controls. `label` is required (the accessible name).",
+      "keywords": [
+        "Symbolknopf",
+        "Knopf",
+        "Symbol",
+        "Aktion",
+        "runder Knopf"
+      ],
+      "import": "import { IconButton } from './foundation/Design.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/icon-button/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/icon-button.md"
+    },
+    {
       "name": "SwitchButton",
       "group": "Actions",
       "summary": "A button that switches something on or off (a layer, a mode on a stage: \"Möbliert\", \"Leitungen\"): `role=\"switch\"` with `aria-checked`, the switch drawn at its end, the whole surface the target. The state reads from the switch, never from the button's variant alone. `floating`: on a photo, a canvas or a map (an opaque raised surface with a shadow, like Segment floating). For a setting in a list use `Row toggle` or `SettingRow kind=\"switch\"`.",
@@ -1349,37 +1380,6 @@
       "markdown": "https://platform-upstream.github.io/app-foundation/components/settings.md"
     },
     {
-      "name": "TextAction",
-      "group": "Actions",
-      "summary": "A text button in the brand colour (a link with `href`). Takes a button's attributes (disabled, type=\"submit\", form, aria-*) and a ref (an anchor for a sheet or a menu): any element ref (`useRef<HTMLButtonElement>()` too).",
-      "keywords": [
-        "Textknopf",
-        "Link",
-        "Verweis",
-        "mehr anzeigen",
-        "alle anzeigen",
-        "Aktion"
-      ],
-      "import": "import { TextAction } from './foundation/Design.js';",
-      "url": "https://platform-upstream.github.io/app-foundation/components/text-action/",
-      "markdown": "https://platform-upstream.github.io/app-foundation/components/text-action.md"
-    },
-    {
-      "name": "IconButton",
-      "group": "Actions",
-      "summary": "A round icon button: 44 target, 36 visible (`size=\"sm\"`: 32 visible), pressed state; for row ends, tool rows and floating controls. `label` is required (the accessible name).",
-      "keywords": [
-        "Symbolknopf",
-        "Knopf",
-        "Symbol",
-        "Aktion",
-        "runder Knopf"
-      ],
-      "import": "import { IconButton } from './foundation/Design.js';",
-      "url": "https://platform-upstream.github.io/app-foundation/components/icon-button/",
-      "markdown": "https://platform-upstream.github.io/app-foundation/components/icon-button.md"
-    },
-    {
       "name": "WorkPlan",
       "group": "Feedback",
       "summary": "A plan of the AI: proposed with all its steps, then the same card shows how far it is.",
@@ -1690,6 +1690,20 @@
       "markdown": "https://platform-upstream.github.io/app-foundation/components/shell.md"
     },
     {
+      "name": "LargeTitle",
+      "group": "Shell",
+      "summary": "The page's large title with count, subtitle and actions; it scrolls away and the `TopBar` shows it small. Most pages use `PageHead`.",
+      "keywords": [
+        "großer Titel",
+        "Titel",
+        "Überschrift",
+        "Seitentitel"
+      ],
+      "import": "import { LargeTitle } from './foundation/DesignShell.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/shell/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/shell.md"
+    },
+    {
       "name": "PageProvider",
       "group": "Shell",
       "summary": "For apps whose pages render their own head and foot (a route component draws its title and its phone action bar): wrap the AppShell in it. Head: `PageTopBar` in the topBar slot, `PageHead` in the page (title, back, `collapsed` go to the bar). Foot: render the AppShell from the function child and pass `footer` on; a page's `<PageFooter><ActionBar phoneOnly>…</ActionBar></PageFooter>` then lands in the shell's footer slot, which is open only while a page holds one. <PageProvider>{({ footer }) => <AppShell topBar={<PageTopBar />} footer={footer} …>…</AppShell>}</PageProvider>",
@@ -1830,20 +1844,6 @@
         "Seitenleiste"
       ],
       "import": "import { SidebarProfile } from './foundation/DesignShell.js';",
-      "url": "https://platform-upstream.github.io/app-foundation/components/shell/",
-      "markdown": "https://platform-upstream.github.io/app-foundation/components/shell.md"
-    },
-    {
-      "name": "LargeTitle",
-      "group": "Shell",
-      "summary": "The page's large title with count, subtitle and actions; it scrolls away and the `TopBar` shows it small. Most pages use `PageHead`.",
-      "keywords": [
-        "großer Titel",
-        "Titel",
-        "Überschrift",
-        "Seitentitel"
-      ],
-      "import": "import { LargeTitle } from './foundation/DesignShell.js';",
       "url": "https://platform-upstream.github.io/app-foundation/components/shell/",
       "markdown": "https://platform-upstream.github.io/app-foundation/components/shell.md"
     },
