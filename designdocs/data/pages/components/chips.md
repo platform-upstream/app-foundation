@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/chips/
 
-Status: Stable · since v1.23.0 · last changed v1.23.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.54.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { ChipRow, Chip } from './foundation/Design.js';
@@ -81,12 +81,32 @@ export default function Example() {
 }
 ```
 
+**Example: Days of the week.** Equal columns on one line for a few very short words.
+
+```tsx
+import { useState } from 'react';
+import { Chip, ChipRow } from './foundation/Design.js';
+
+const DAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+
+export default function Example() {
+  const [days, setDays] = useState<string[]>(['Mo', 'Do']);
+  const toggle = (day: string) => setDays(days.includes(day) ? days.filter((d) => d !== day) : [...days, day]);
+  return (
+    <ChipRow label="Wochentage" equal>
+      {DAYS.map((day) => <Chip key={day} selected={days.includes(day)} onClick={() => toggle(day)}>{day}</Chip>)}
+    </ChipRow>
+  );
+}
+```
+
 ## Rules
 
 - MUST `chips.label` Every `ChipRow` has a `label` ("Filter", "Grösse"); it names the group or radiogroup.
 - MUST `chips.single` A one-of choice is a `ChipRow single` (a radiogroup), not toggle chips where the app unselects the others.
 - MUST `chips.remove-label` A removable chip has a `removeLabel` that names what goes ("Suchwort 2024 entfernen"); it is the chip's spoken name.
 - SHOULD `chips.wrap` Inside a box (sheet, group, pane) use `wrap`; on the page leave it out, so the row scrolls and bleeds to the edge.
+- SHOULD `chips.equal` `equal` (one line of equal columns) only for up to seven words of two or three letters that belong side by side, such as the days of the week. Seven of them are 44 px wide from a screen of 375 px on, a little less at 320 px.
 - SHOULD `chips.instant` A chip filters at once; no Apply button for a chip row on the page.
 - SHOULD `chips.count` A number goes in `count`, not in the word.
 - NEVER `chips.own` No own pill buttons for filters: `ChipRow` and `Chip` (they keep the text edge and the 44 target).
@@ -188,6 +208,7 @@ German search terms: Filter, filtern, Auswahl, Kategorien, Tags, Schlagworte.
 | `children` (required) | `ReactNode` |  | The chips. |
 | `wrap` | `boolean` |  | Breaks into lines inside its box (a sheet, a group) instead of one scrolling line that bleeds to the page edge. |
 | `single` | `boolean` |  | A radio group: one chip chosen, `Chip selected` becomes aria-checked. |
+| `equal` | `boolean` |  | One line of equal columns over the whole width, for up to seven very short words that belong side by side (Mo to So). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### Chip
@@ -209,6 +230,7 @@ German search terms: Filter, Tag, Schlagwort, Etikett, Auswahl, Kategorie, wähl
 
 ## Changes
 
+- v1.54.0: `ChipRow equal`: one line of equal columns, for the days of the week.
 - v1.23.0: `ChipRow wrap` (breaks into lines in its box, no fade, no bleed) and `ChipRow single` (radio group; `Chip selected` becomes `aria-checked`).
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md

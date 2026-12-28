@@ -22,13 +22,15 @@ one box with lines between them.
 
 ## When not to use
 
-- A list of things that each open their own page: `Group` with `Row`s.
+- A list of things that each open their own page: `Group` with `Row`s; one that folds (a day with its tasks) is a `Disclosure flush` around the `Group`.
 - A short explanation of one word or figure: `InfoTip`.
 - A task with its own actions or a form: `Sheet`.
 - Hiding a whole list section: `SectionHead fold`.
 - Content the person needs to do the task on the page: show it, do not hide it.
 
 <!-- example: disclosure/group -->
+
+<!-- example: disclosure/flush -->
 
 <!-- example: disclosure/controlled -->
 
@@ -39,7 +41,7 @@ one box with lines between them.
 - MUST `disclosure.level` `level` follows the page's heading order: 3 (the default) under a section head, 2 when it stands directly under the page title.
 - SHOULD `disclosure.icon-consistent` In a group either every disclosure has an `icon` or none.
 - SHOULD `disclosure.controlled` Use `open` with `onToggle` only when the app must open it from elsewhere or remember it; otherwise leave the state to the disclosure (`defaultOpen`).
-- NEVER `disclosure.nested` No disclosure inside a disclosure, and no `Group` box inside its body.
+- NEVER `disclosure.nested` No disclosure inside a disclosure, and no `Group` box inside its body; with `flush` the rows of one `Group` stand directly in the box.
 
 ## Do and don't
 

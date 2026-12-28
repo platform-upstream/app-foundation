@@ -802,6 +802,20 @@
       "markdown": "https://platform-upstream.github.io/app-foundation/components/empty-state.md"
     },
     {
+      "name": "PullIndicator",
+      "group": "Feedback",
+      "summary": "The sign of pull to refresh, first thing in the shell's main: a ring that closes with the finger and turns while the refresh runs. Takes no room at rest.",
+      "keywords": [
+        "Aktualisieren",
+        "herunterziehen",
+        "neu laden",
+        "Ziehen"
+      ],
+      "import": "import { PullIndicator } from './foundation/Design.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/pull-to-refresh/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/pull-to-refresh.md"
+    },
+    {
       "name": "Skeleton",
       "group": "Feedback",
       "summary": "Grey shapes while nothing is there yet. Where an old picture exists, keep it instead.",
@@ -1465,6 +1479,21 @@
         "Ablagefläche"
       ],
       "import": "import { DropHint } from './foundation/DesignFile.js';",
+      "url": "https://platform-upstream.github.io/app-foundation/components/file-button/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/file-button.md"
+    },
+    {
+      "name": "CropSheet",
+      "group": "Inputs",
+      "summary": "Choosing the square part of a picture (a profile picture): drag it, pinch or use the slider.",
+      "keywords": [
+        "Ausschnitt",
+        "zuschneiden",
+        "Profilbild",
+        "Foto",
+        "Bild"
+      ],
+      "import": "import { CropSheet } from './foundation/DesignFile.js';",
       "url": "https://platform-upstream.github.io/app-foundation/components/file-button/",
       "markdown": "https://platform-upstream.github.io/app-foundation/components/file-button.md"
     },

@@ -61,6 +61,8 @@ test('Back restores the scroll position of the list (+-4 px)', async ({ page }) 
   await page.waitForTimeout(100);
   const before = await main(page).evaluate((el) => el.scrollTop);
   expect(before).toBeGreaterThan(2000);
+  // Written with the next frame, which a busy machine draws late
+  await expect.poll(() => page.evaluate(() => Object.values(JSON.parse(sessionStorage.getItem('ds-scroll') ?? '{}')))).toContain(Math.round(before));
   // Into a detail (a pushed entry) and back
   await page.evaluate(() => {
     const row = [...document.querySelectorAll<HTMLElement>('.app-shell-main .ds-row')].find((r) => { const b = r.getBoundingClientRect(); return b.top > 150 && b.bottom < innerHeight - 150; });

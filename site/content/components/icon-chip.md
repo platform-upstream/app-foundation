@@ -25,7 +25,7 @@ and `LogoLead` for third-party logos, `Initials` for a person, `CalendarLead` fo
 - A person or an organisation without a logo: `Initials name`; neutral by default, `color={nameColor(name)}` where people are told apart by it (mail, chat).
 - An appointment or due date: `CalendarLead month day label`.
 - A document: `PageLead` (drawn lines) or `PageLead src` with its thumbnail.
-- The signed-in person: `Avatar name photo` (`large` in the profile).
+- The signed-in person: `Avatar name photo` (`large` in the profile, `color` for the person's own colour).
 
 ## When not to use
 

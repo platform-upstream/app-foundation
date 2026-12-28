@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/disclosure/
 
-Status: Stable · since v1.23.0 · last changed v1.47.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.54.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Disclosure, DisclosureGroup } from './foundation/Design.js';
@@ -36,7 +36,7 @@ export default function Example() {
 
 ## When not to use
 
-- A list of things that each open their own page: `Group` with `Row`s.
+- A list of things that each open their own page: `Group` with `Row`s; one that folds (a day with its tasks) is a `Disclosure flush` around the `Group`.
 - A short explanation of one word or figure: `InfoTip`.
 - A task with its own actions or a form: `Sheet`.
 - Hiding a whole list section: `SectionHead fold`.
@@ -60,6 +60,23 @@ export default function Example() {
         <p>Jeweils am ersten Werktag des Monats.</p>
       </Disclosure>
     </DisclosureGroup>
+  );
+}
+```
+
+**Example: A list that folds.** With flush the rows of a Group stand directly in the box, edge to edge.
+
+```tsx
+import { Disclosure, Group, Row } from './foundation/Design.js';
+
+export default function Example() {
+  return (
+    <Disclosure title="Montag" summary="2 Aufgaben" flush defaultOpen>
+      <Group label="Montag">
+        <Row title="Fenster putzen" subtitle="Wohnzimmer" onClick={() => undefined} />
+        <Row title="Herd reinigen" subtitle="Küche" onClick={() => undefined} />
+      </Group>
+    </Disclosure>
   );
 }
 ```
@@ -92,7 +109,7 @@ export default function Example() {
 - MUST `disclosure.level` `level` follows the page's heading order: 3 (the default) under a section head, 2 when it stands directly under the page title.
 - SHOULD `disclosure.icon-consistent` In a group either every disclosure has an `icon` or none.
 - SHOULD `disclosure.controlled` Use `open` with `onToggle` only when the app must open it from elsewhere or remember it; otherwise leave the state to the disclosure (`defaultOpen`).
-- NEVER `disclosure.nested` No disclosure inside a disclosure, and no `Group` box inside its body.
+- NEVER `disclosure.nested` No disclosure inside a disclosure, and no `Group` box inside its body; with `flush` the rows of one `Group` stand directly in the box.
 
 ## Do and don't
 
@@ -162,6 +179,7 @@ German search terms: aufklappen, ausklappen, zuklappen, Akkordeon, Details, mehr
 | `defaultOpen` | `boolean` |  | Uncontrolled: open on first render. |
 | `onToggle` | `(open: boolean) => void` |  | Called with the new state when the head is pressed. |
 | `level` | `2 \| 3 \| 4` | `3` | The heading level of its head (default 3). |
+| `flush` | `boolean` |  | The content is a `Group` whose rows stand directly in this box, edge to edge, without a box of their own (a day with its tasks). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 | `id` | `string` |  | The element's id (a label elsewhere, aria-controls, tests). |
 
@@ -179,6 +197,7 @@ German search terms: aufklappen, Akkordeon, Gruppe, Details.
 
 ## Changes
 
+- v1.54.0: `Disclosure flush`: the rows of a `Group` stand directly in the box that folds (no box in a box).
 - v1.47.0: `Disclosure icon` takes an `<IconChip …/>` element as the lead itself (it was wrapped in a second chip unless it carried the class `ds-ichip`).
 - v1.23.0: `Disclosure` (new): a box that opens in place.
 

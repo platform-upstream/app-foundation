@@ -32,12 +32,15 @@ A `Chip` is a toggle (`selected`), a choice in a `single` row, a filter that ope
 
 <!-- example: chips/single -->
 
+<!-- example: chips/equal -->
+
 ## Rules
 
 - MUST `chips.label` Every `ChipRow` has a `label` ("Filter", "Grösse"); it names the group or radiogroup.
 - MUST `chips.single` A one-of choice is a `ChipRow single` (a radiogroup), not toggle chips where the app unselects the others.
 - MUST `chips.remove-label` A removable chip has a `removeLabel` that names what goes ("Suchwort 2024 entfernen"); it is the chip's spoken name.
 - SHOULD `chips.wrap` Inside a box (sheet, group, pane) use `wrap`; on the page leave it out, so the row scrolls and bleeds to the edge.
+- SHOULD `chips.equal` `equal` (one line of equal columns) only for up to seven words of two or three letters that belong side by side, such as the days of the week. Seven of them are 44 px wide from a screen of 375 px on, a little less at 320 px.
 - SHOULD `chips.instant` A chip filters at once; no Apply button for a chip row on the page.
 - SHOULD `chips.count` A number goes in `count`, not in the word.
 - NEVER `chips.own` No own pill buttons for filters: `ChipRow` and `Chip` (they keep the text edge and the 44 target).

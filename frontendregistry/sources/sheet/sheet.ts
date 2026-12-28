@@ -93,6 +93,20 @@ const shown = new WeakMap<HTMLDialogElement, () => void>();
 /** A sheet sliding out (hide ran, the exit animation plays): calling this closes it now. */
 const reopen = new WeakMap<HTMLDialogElement, () => void>();
 
+/** The sheet that began to slide out last: one opened in the same breath takes its place. */
+let left: { dialog: HTMLDialogElement; at: number; fresh: boolean } | null = null;
+/** How long after a sheet began to close another one still takes its place (ms): the same state
+ *  change of the app, never a second tap. A slow device gets two frames, however long they take
+ *  (at most SWAP_LIMIT_MS: a page in the background draws none). */
+const SWAP_MS = 50;
+const SWAP_LIMIT_MS = 1000;
+
+function leaves(dialog: HTMLDialogElement): void {
+  const mine = { dialog, at: performance.now(), fresh: true };
+  left = mine;
+  requestAnimationFrame(() => requestAnimationFrame(() => { mine.fresh = false; }));
+}
+
 /** The sheets opened with showSheet, oldest first; the last one is on top. */
 export function openSheets(): readonly HTMLDialogElement[] {
   return stack;
@@ -106,6 +120,10 @@ export function openSheets(): readonly HTMLDialogElement[] {
  * `initialFocus` or the first `[data-autofocus]` inside takes it. On close the focus returns to
  * the element that had it before, if it is still in the page. While the soft keyboard is up the
  * sheet sits on it and a focused field inside is scrolled into view (watchKeyboard).
+ *
+ * One sheet after another (a list hands over to a detail): when `dialog` opens in the same moment
+ * another one began to close, that one closes at once and `dialog` carries `data-swap`, so the
+ * app's CSS can leave out the slide and keep the scrim still instead of flashing the page.
  */
 export function showSheet(dialog: HTMLDialogElement, options: SheetOptions = {}): () => void {
   const existing = shown.get(dialog);
@@ -115,6 +133,11 @@ export function showSheet(dialog: HTMLDialogElement, options: SheetOptions = {})
     if (!leaving) return existing;
     leaving();
   }
+  const swap = left !== null && left.dialog !== dialog && performance.now() - left.at < (left.fresh ? SWAP_LIMIT_MS : SWAP_MS);
+  // Closed before the focus is read: the opener of the first sheet becomes the one of this
+  if (left && swap) reopen.get(left.dialog)?.();
+  left = null;
+  dialog.toggleAttribute('data-swap', swap);
 
   const active = document.activeElement;
   const opener = options.returnFocus ?? (active instanceof HTMLElement && active !== document.body ? active : null);
@@ -172,6 +195,7 @@ export function showSheet(dialog: HTMLDialogElement, options: SheetOptions = {})
     if (done) return;
     done = true;
     shown.delete(dialog);
+    dialog.removeAttribute('data-swap');
     dialog.removeEventListener('cancel', onCancel);
     dialog.removeEventListener('click', onClick);
     dialog.removeEventListener('close', onClosed);
@@ -207,6 +231,9 @@ export function showSheet(dialog: HTMLDialogElement, options: SheetOptions = {})
       if (dialog.open) dialog.close();
       cleanup();
     };
+    // Taken out of the page while open (another key, another component): there is nothing to slide,
+    // but a sheet that opens with it takes its place
+    if (!dialog.isConnected) leaves(dialog);
     // Dragged out already (sheet.css's slide), or no animations: closed at once
     if (!dialog.open || typeof dialog.getAnimations !== 'function' || dialog.style.getPropertyValue('--sheet-drag')) { finish(); return; }
     leaving = true;
@@ -227,6 +254,7 @@ export function showSheet(dialog: HTMLDialogElement, options: SheetOptions = {})
     function done2() {
       clearTimeout(stall); reopen.delete(dialog); dialog.inert = false; leaving = false; finish();
     }
+    leaves(dialog);
     reopen.set(dialog, () => { for (const a of running) a.cancel(); done2(); });
     void Promise.allSettled(running.map((a) => a.finished)).then(done2);
   }

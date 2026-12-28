@@ -62,6 +62,7 @@ import {
   type ChartPalette,
 } from './design-core.js';
 import { createPortal, flushSync } from 'react-dom';
+import { prefersReducedMotion } from './motion.js';
 import { useScrollEdges } from './scroll-edges.js';
 import { useScrollMemory } from './AppShell.js';
 import { dragVelocity } from './sheet.js';
@@ -408,18 +409,21 @@ export interface AvatarProps {
   photo?: string;
   /** 72 instead of 36 (a profile page's head). */
   large?: boolean;
+  /** The initials' soft colour, the same as `Initials color` (the person's own, or
+   *  `nameColor(name)`); default the app's accent. */
+  color?: ChipColor;
   className?: string;
 }
 
 /** The signed-in person in the header: photo or initials in the container tone. */
-export function Avatar({ name, photo, large = false, className }: AvatarProps) {
+export function Avatar({ name, photo, large = false, color, className }: AvatarProps) {
   // The failure belongs to the address: a new photo gets its own try
   const [broken, setBroken] = useState<string | null>(null);
   const show = photo != null && photo !== '' && broken !== photo;
   return (
     // Initials as generated content: the header button's name ("Profile") is not contradicted by
     // visible text (axe label-content-name-mismatch).
-    <span className={cx('ds-avatar', large && 'ds-avatar--lg', className)} aria-hidden="true" data-initials={show ? undefined : initialsOf(name)}>
+    <span className={cx('ds-avatar', large && 'ds-avatar--lg', className)} aria-hidden="true" data-color={color == null ? undefined : String(color)} data-initials={show ? undefined : initialsOf(name)}>
       {show && <img src={photo} alt="" onError={() => setBroken(photo)} />}
     </span>
   );
@@ -449,13 +453,56 @@ export interface GroupProps {
   /** The rows are a single choice (a radio group): each `Row option` is a radio with a check at
    *  its end; arrow keys move and choose, as in a native radio group. `label` names the group. */
   choice?: { value: string | null; onChange: (value: string) => void; label: string };
+  /** Rows that change their place glide there instead of jumping (a checked task goes to the end,
+   *  a new one comes in between). Needs stable keys on the rows; not together with `long`. */
+  glide?: boolean;
   className?: string;
+}
+
+/** Rows that got another place in the list start where they stood and glide to their new one. */
+function useGlide(list: RefObject<HTMLUListElement | null>, on: boolean): void {
+  const before = useRef<Map<HTMLElement, number> | null>(null);
+  useLayoutEffect(() => {
+    const ul = list.current;
+    if (!on || !ul) { before.current = null; return; }
+    const rows = [...ul.children].filter((el): el is HTMLElement => el instanceof HTMLElement);
+    const was = before.current;
+    const now = new Map(rows.map((el) => [el, el.offsetTop]));
+    before.current = now;
+    if (!was || prefersReducedMotion()) return;
+    // Only when the rows themselves changed: one that grows in place moves nothing by itself
+    const old = [...was.keys()];
+    if (old.length === rows.length && old.every((el, i) => el === rows[i])) return;
+    const style = getComputedStyle(ul);
+    const duration = Number.parseFloat(style.getPropertyValue('--ds-duration-slow')) || 0;
+    const easing = style.getPropertyValue('--ds-ease-standard').trim() || 'ease';
+    const top = ul.getBoundingClientRect().top + ul.clientTop;
+    const moves = rows.flatMap((el) => {
+      const from = was.get(el);
+      const to = now.get(el)!;
+      if (from == null) return [];
+      // Still gliding from the last change: on from where it is seen
+      const running = el.getAnimations().some((a) => a.id === 'ds-glide');
+      const seen = running ? el.getBoundingClientRect().top - top - to : 0;
+      const delta = from + seen - to;
+      return Math.abs(delta) < 1 ? [] : [{ el, delta }];
+    });
+    const furthest = Math.max(0, ...moves.map((m) => Math.abs(m.delta)));
+    for (const { el, delta } of moves) {
+      for (const a of el.getAnimations()) if (a.id === 'ds-glide') a.cancel();
+      // The one that travels passes over the others
+      const travels = Math.abs(delta) === furthest;
+      el.toggleAttribute('data-gliding', travels);
+      const glide = el.animate([{ translate: `0 ${delta}px` }, { translate: '0 0' }], { duration, easing, id: 'ds-glide' });
+      if (travels) glide.onfinish = () => el.removeAttribute('data-gliding');
+    }
+  });
 }
 
 const GroupChoice = createContext<GroupProps['choice'] | null>(null);
 
 /** A calm surface of rows (a <ul>; Row renders the <li>). Nothing in a group is a card again. */
-export function Group({ children, flush, lead40, tall, foot, long, label, choice, className }: GroupProps) {
+export function Group({ children, flush, lead40, tall, foot, long, label, choice, glide, className }: GroupProps) {
   const onKeyDown = choice ? (e: ReactKeyboardEvent<HTMLUListElement>) => {
     const step = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
     if (!step) return;
@@ -471,6 +518,7 @@ export function Group({ children, flush, lead40, tall, foot, long, label, choice
   // One radio is always in the Tab order: the chosen one, else the first that can be chosen (a value
   // whose option is gone, or an option disabled later, left the group without a stop)
   const list = useRef<HTMLUListElement>(null);
+  useGlide(list, Boolean(glide));
   useLayoutEffect(() => {
     if (!choice || !list.current) return;
     const radios = [...list.current.querySelectorAll<HTMLElement>('[role="radio"]')];
@@ -501,6 +549,9 @@ export interface DisclosureProps {
   onToggle?: (open: boolean) => void;
   /** The heading level of its head (default 3). */
   level?: 2 | 3 | 4;
+  /** The content is a `Group` whose rows stand directly in this box, edge to edge, without a box
+   *  of their own (a day with its tasks). */
+  flush?: boolean;
   children: ReactNode;
   className?: string;
   id?: string;
@@ -512,7 +563,7 @@ export interface DisclosureProps {
  * with separators. The head's hover surface keeps the box's air and radius rule (6 inside, the
  * radius concentric); a closed box alone takes the hover tone as a whole.
  */
-export function Disclosure({ title, summary, icon, open, defaultOpen, onToggle, level = 3, children, className, id }: DisclosureProps) {
+export function Disclosure({ title, summary, icon, open, defaultOpen, onToggle, level = 3, flush, children, className, id }: DisclosureProps) {
   const auto = useId();
   const did = id ?? auto;
   const [own, setOwn] = useState(Boolean(defaultOpen));
@@ -521,7 +572,7 @@ export function Disclosure({ title, summary, icon, open, defaultOpen, onToggle, 
   // An IconChip passed as the icon is the lead itself (never a chip inside a chip)
   const lead = icon == null ? null : isValidElement(icon) && (icon.type === IconChip || (icon.props as { className?: string }).className?.includes('ds-ichip')) ? icon : <IconChip icon={icon} />;
   return (
-    <section className={cx('ds-disclosure', className)} data-open={isOpen ? '' : undefined}>
+    <section className={cx('ds-disclosure', flush && 'ds-disclosure--flush', className)} data-open={isOpen ? '' : undefined}>
       <H className="ds-disclosure__h">
         <button
           type="button"
@@ -1110,17 +1161,21 @@ export interface ChipRowProps {
   wrap?: boolean;
   /** A radio group: one chip chosen, `Chip selected` becomes aria-checked. */
   single?: boolean;
+  /** One line of equal columns over the whole width, for up to seven very short words that belong
+   *  side by side (Mo to So). */
+  equal?: boolean;
   className?: string;
 }
 
 /** The row that holds `Chip`s: it scrolls sideways or wraps, and with `single` it is a radio
  *  group. */
-export function ChipRow({ label, children, wrap, single, className }: ChipRowProps) {
+export function ChipRow({ label, children, wrap: wrapProp, single, equal, className }: ChipRowProps) {
+  const wrap = wrapProp || equal;
   const ref = useRef<HTMLDivElement>(null);
   useScrollEdges(ref);
   return (
     <div className={cx('ds-chips-wrap', wrap && 'ds-chips-wrap--wrap')}>
-      <div ref={ref} className={cx('ds-chips', !wrap && 'edge-fade', wrap && 'ds-chips--wrap', className)} role={single ? 'radiogroup' : 'group'} aria-label={label} data-single={single ? '' : undefined}><ChipSingle.Provider value={!!single}>{children}</ChipSingle.Provider></div>
+      <div ref={ref} className={cx('ds-chips', !wrap && 'edge-fade', wrap && 'ds-chips--wrap', equal && 'ds-chips--equal', className)} role={single ? 'radiogroup' : 'group'} aria-label={label} data-single={single ? '' : undefined}><ChipSingle.Provider value={!!single}>{children}</ChipSingle.Provider></div>
     </div>
   );
 }
@@ -2618,6 +2673,8 @@ export function KeyValue({ items, label, dense, className }: KeyValueProps) {
 export interface EmptyStateProps {
   /** The large muted icon on top (default inbox). */
   icon?: IconLike;
+  /** A picture instead of the icon (the app's own drawing, an `<svg>` or `<img>`), at most 200 wide. */
+  art?: ReactNode;
   /** A short bold line above the text ("Noch keine Belege"). */
   title?: ReactNode;
   /** What is missing and how it comes, a sentence. */
@@ -2628,13 +2685,43 @@ export interface EmptyStateProps {
 
 /** Fills a list or page that has nothing to show: what is missing, how it comes and one next
  *  step. */
-export function EmptyState({ icon = 'inbox', title, text, action }: EmptyStateProps) {
+export function EmptyState({ icon = 'inbox', art, title, text, action }: EmptyStateProps) {
   return (
     <div className="ds-empty">
-      {renderIcon(icon)}
+      {art != null ? <div className="ds-empty__art" aria-hidden="true">{art}</div> : renderIcon(icon)}
       {title != null && <p className="ds-empty__title">{title}</p>}
       <p className="ds-empty__text">{text}</p>
       {action}
+    </div>
+  );
+}
+
+export interface PullIndicatorProps {
+  /** How far it is pulled in px (from `usePullToRefresh`). */
+  pull: number;
+  /** Letting go refreshes (from `usePullToRefresh`). */
+  ready: boolean;
+  /** The refresh runs (from `usePullToRefresh`). */
+  busy: boolean;
+  /** The app's words for the three states ("Ziehen zum Aktualisieren", "Loslassen zum
+   *  Aktualisieren", "Aktualisiere"). */
+  labels: { pull: string; ready: string; busy: string };
+  /** The pull at which `ready` comes, when the app sets its own `trigger` (default 72). */
+  trigger?: number;
+}
+
+/** The sign of pull to refresh, first thing in the shell's main: a ring that closes with the
+ *  finger and turns while the refresh runs. Takes no room at rest. */
+export function PullIndicator({ pull, ready, busy, labels, trigger = 72 }: PullIndicatorProps) {
+  if (pull <= 0 && !busy) return null;
+  const share = busy ? 28 : ready ? 100 : Math.min(100, (pull / trigger) * 100);
+  return (
+    <div className="ds-pull" role="status" style={{ height: pull }} data-busy={busy ? '' : undefined}>
+      <svg viewBox="0 0 28 28" aria-hidden="true">
+        <circle cx="14" cy="14" r="11" className="ds-pull__track" />
+        <circle cx="14" cy="14" r="11" pathLength="100" strokeDasharray={`${share} 100`} transform="rotate(-90 14 14)" />
+      </svg>
+      <span className="ds-sr">{busy ? labels.busy : ready ? labels.ready : labels.pull}</span>
     </div>
   );
 }
@@ -3109,7 +3196,7 @@ export interface SheetProps {
 
 /** The sheet on the sheet module's <dialog> (focus, scroll lock, Escape, drag to close); opaque,
  *  glass with data-ds-sheet="glass". */
-export function Sheet({ open, onClose, title, closeLabel, tall, children, foot, lead, subtitle, keepMounted, id, titleId: titleIdProp, returnFocus, className }: SheetProps) {
+export function Sheet({ open, onClose, title: titleNow, closeLabel, tall, children: childrenNow, foot: footNow, lead: leadNow, subtitle: subtitleNow, keepMounted, id, titleId: titleIdProp, returnFocus, className }: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
   // The content lives while the sheet is open and until the <dialog> has closed
   const [shown, setShown] = useState(open);
@@ -3123,6 +3210,13 @@ export function Sheet({ open, onClose, title, closeLabel, tall, children, foot, 
     return () => dialog.removeEventListener('close', closed);
   }, [open]);
   const live = keepMounted || open || shown;
+  // While it slides out it shows what it showed: the app has often cleared the entry it was about
+  // by then, and an emptied or changed sheet would jump on its way down
+  const now = { title: titleNow, children: childrenNow, foot: footNow, lead: leadNow, subtitle: subtitleNow };
+  const kept = useRef(now);
+  const leaving = !open && shown;
+  useLayoutEffect(() => { if (!leaving) kept.current = now; });
+  const { title, children, foot, lead, subtitle } = leaving ? kept.current : now;
   const body = useRef<HTMLDivElement>(null);
   const ownTitleId = useId();
   const titleId = titleIdProp ?? ownTitleId;
@@ -3806,11 +3900,20 @@ export function Prose({ children, className }: { children: ReactNode; className?
 }
 
 /** The toast module's region in this look, and the host of `confirmSheet`. Mount it once. */
-export function Toasts({ label }: {
+export function Toasts({ label, icons }: {
   /** The region's name for screen readers, the app's word ("Mitteilungen"). */
   label: string;
+  /** A mark before the text: a check, for an error or a warning an alert. */
+  icons?: boolean;
 }) {
-  return <><ToastRegion className="ds-toasts" toastClassName="ds-toast" label={label} /><ConfirmHost /></>;
+  const marked = (t: { tone: string; text: string; detail?: string; action?: { label: string; run: () => void } }) => (
+    <>
+      <span className="ds-toast__text"><Icon name={t.tone === 'error' || t.tone === 'warning' ? 'alert' : 'check'} size="md" />{t.text}</span>
+      {t.detail && <small>{t.detail}</small>}
+      {t.action && <button type="button" onClick={t.action.run}>{t.action.label}</button>}
+    </>
+  );
+  return <><ToastRegion className="ds-toasts" toastClassName="ds-toast" label={label}>{icons ? marked : undefined}</ToastRegion><ConfirmHost /></>;
 }
 
 // ================================================================ Asking back

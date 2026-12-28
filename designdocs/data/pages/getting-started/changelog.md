@@ -11,6 +11,31 @@ page lists the releases that changed it under "Changes".
 Releases follow SemVer: a minor release adds and fixes without breaking, a major one breaks and
 says how to move. Apps pin a release in `go.mod` and sync with `go tool frontend-registry sync`.
 
+## v1.54.0
+
+### Sheets: one after another without a flash, and none that changes on its way out
+
+- Nothing breaks; run `go tool frontend-registry sync` after the pin bump.
+- A sheet that opens in the moment another one closes (a list hands over to a detail) takes its place: a short fade, the scrim stands still. Before, both slid and the page flashed up between them. Your own CSS or a wrapper against that can go. A look of your own for `sheet` without `design` reads `data-swap` on the new `<dialog>`.
+- `Sheet` keeps title, body and foot while it slides out, so an app may clear the entry at once.
+
+### Back, then a tab at once
+
+- `pwa-shell`: Back restores the old scroll position for up to a second. A tab tapped within that second no longer opens in the middle of its page.
+- A page opened in the very frame of a scroll no longer loses the position Back returns to, and a slow device gets more than a second to build the page before the position is given up.
+
+### Lists, chips and small parts
+
+- `Disclosure flush`: the rows of a `Group` stand directly in the box that folds (no box in a box).
+- `Group glide`: rows that change their place glide there (a checked task goes to the end). Off by default.
+- `ChipRow equal`: one line of equal columns, for the days of the week.
+- `HeadButton filled`: the accent ground for the page's one main action. `Avatar color`: the person's own colour.
+- `EmptyState art`: the app's own picture in place of the icon.
+- `CropSheet` (`DesignFile.tsx`): the person chooses the square part of a picture (drag, pinch, slider).
+- `TabBar filled`: a soft fill in the active tab's icon. `Toasts icons`: a mark before the message. Both off by default.
+- `Row endAction`: a button of the app's own is no longer covered by the row (a press went nowhere).
+- `PullIndicator` shows what `usePullToRefresh` returns, and the class `ds-busybar` places `BusyBar` at the top of the screen. An app that drew its own ring or line can drop it.
+
 ## v1.53.0
 
 ### What's new: the picture plays through at once, sentences instead of steps

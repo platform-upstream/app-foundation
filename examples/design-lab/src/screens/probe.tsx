@@ -1,4 +1,4 @@
-// ?probe=form|rows (and extreme|interrupt, extreme.tsx; ai, ai.tsx): the cases of the 2026-12 code review, for e2e/v148.spec.ts (no demo screen)
+// ?probe=form|rows (and extreme|interrupt, extreme.tsx; ai, ai.tsx; handover, handover.tsx): the cases of the 2026-12 code review, for e2e/v148.spec.ts (no demo screen)
 import { useState } from 'react';
 import {
   Avatar, Button, ChoiceCards, Form, Group, Icon, IconButton, NumberField, Row, SelectField, Slider, Table, ViewSwitch,
@@ -7,10 +7,12 @@ import {
 import { Field } from '../foundation/Design.js';
 import { Ai } from './ai.js';
 import { Extreme, Interrupt } from './extreme.js';
+import { Handover } from './handover.js';
 
 export function Probe({ kind }: { kind: string }) {
   if (kind === 'extreme') return <Extreme />;
   if (kind === 'ai') return <Ai />;
+  if (kind === 'handover') return <Handover />;
   if (kind === 'interrupt') return <Interrupt />;
   return kind === 'form' ? <Forms /> : <Rows />;
 }

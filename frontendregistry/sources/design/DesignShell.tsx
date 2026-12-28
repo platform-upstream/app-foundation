@@ -620,6 +620,8 @@ export interface HeadButtonProps {
   href?: string;
   /** A toggle's state (aria-pressed); buttons only. */
   pressed?: boolean;
+  /** A round accent ground under the icon, for the page's one main action (add). */
+  filled?: boolean;
   /** A count or dot on the icon, with its words for a screen reader (ShellBadge: a dot is accent,
    *  a count red unless `tone` says otherwise). */
   badge?: ShellBadge;
@@ -628,7 +630,8 @@ export interface HeadButtonProps {
 }
 
 /** A 44 header button (36 visible), flat. */
-export function HeadButton({ label, icon, children, onClick, href, pressed, badge, link }: HeadButtonProps) {
+export function HeadButton({ label, icon, children, onClick, href, pressed, filled, badge, link }: HeadButtonProps) {
+  const className = cx('ds-headbtn', filled && 'ds-headbtn--filled');
   const inner = (
     <span className="nav-badge-anchor">
       {children ?? renderIcon(icon)}
@@ -636,11 +639,11 @@ export function HeadButton({ label, icon, children, onClick, href, pressed, badg
     </span>
   );
   if (href != null) {
-    return link ? <>{link({ href, className: 'ds-headbtn', children: <><span className="ds-sr">{label}</span>{inner}</>, onClick })}</> : (
-      <a className="ds-headbtn" href={href} aria-label={label} onClick={onClick}>{inner}</a>
+    return link ? <>{link({ href, className, children: <><span className="ds-sr">{label}</span>{inner}</>, onClick })}</> : (
+      <a className={className} href={href} aria-label={label} onClick={onClick}>{inner}</a>
     );
   }
-  return <button type="button" className="ds-headbtn" aria-label={label} aria-pressed={pressed} onClick={onClick}>{inner}</button>;
+  return <button type="button" className={className} aria-label={label} aria-pressed={pressed} onClick={onClick}>{inner}</button>;
 }
 
 // ================================================================ Badge at a nav icon
@@ -741,6 +744,9 @@ export interface TabBarProps {
   /** docked (opaque, full width, a mark over the active icon; the standard) or capsule (floating
    *  glass, kept for old apps). Without it the tokens decide (--ds-tabbar-style). */
   variant?: TabBarStyle;
+  /** The active tab's icon gets a soft fill of its own colour, so it stands out by more than its
+   *  colour. For icons that enclose an area (a house, a calendar, a book). */
+  filled?: boolean;
   /** The router's link component for the tabs (default a plain <a>). */
   link?: LinkComponent;
   className?: string;
@@ -748,7 +754,7 @@ export interface TabBarProps {
 
 /** The tabs at the bottom of a phone: the app's three to five main pages, the last one can open
  *  the `MoreSheet`. */
-export function TabBar({ label, items, current, more, onReselect, variant, link, className }: TabBarProps) {
+export function TabBar({ label, items, current, more, onReselect, variant, filled, link, className }: TabBarProps) {
   usePresets();
   const nav = useRef<HTMLElement>(null);
   const bar = useRef<HTMLDivElement>(null);
@@ -794,7 +800,7 @@ export function TabBar({ label, items, current, more, onReselect, variant, link,
   };
   return (
     <nav ref={nav} className={cx('ds-dock', className)} data-style={barStyle} aria-label={label}>
-      <div ref={bar} className="ds-tabbar" data-tabs={items.length + (more ? 1 : 0)} data-lens={hasLens ? '' : undefined} data-mark={markX != null ? '' : undefined}>
+      <div ref={bar} className="ds-tabbar" data-filled={filled ? '' : undefined} data-tabs={items.length + (more ? 1 : 0)} data-lens={hasLens ? '' : undefined} data-mark={markX != null ? '' : undefined}>
         {hasLens && <span className="ds-tabbar__lens" style={style} data-instant={instant ? '' : undefined} aria-hidden="true" />}
         {markX != null && !activeAccent && <span className="ds-tabbar__mark" style={{ transform: `translateX(${markX}px)` }} data-instant={instant ? '' : undefined} aria-hidden="true" />}
         {items.map(tab)}

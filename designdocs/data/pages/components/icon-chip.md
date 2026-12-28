@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/icon-chip/
 
-Status: Stable · since v1.23.0 · last changed v1.49.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.54.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { IconChip, LogoTile, Initials, Avatar, CalendarLead, PageLead, LogoLead } from './foundation/Design.js';
@@ -51,7 +51,7 @@ export default function Example() {
 - A person or an organisation without a logo: `Initials name`; neutral by default, `color={nameColor(name)}` where people are told apart by it (mail, chat).
 - An appointment or due date: `CalendarLead month day label`.
 - A document: `PageLead` (drawn lines) or `PageLead src` with its thumbnail.
-- The signed-in person: `Avatar name photo` (`large` in the profile).
+- The signed-in person: `Avatar name photo` (`large` in the profile, `color` for the person's own colour).
 
 ## When not to use
 
@@ -280,6 +280,7 @@ German search terms: Profilbild, Profilfoto, Person, Konto, Benutzer, Foto.
 | `name` (required) | `string` |  | The person's name: its initials stand in while there is no photo or it fails to load. |
 | `photo` | `string` |  | The photo's URL. |
 | `large` | `boolean` | `false` | 72 instead of 36 (a profile page's head). |
+| `color` | `ChipColor` |  | The initials' soft colour, the same as `Initials color` (the person's own, or `nameColor(name)`); default the app's accent. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### CalendarLead

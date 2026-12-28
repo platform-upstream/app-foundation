@@ -97,6 +97,7 @@ import { PageProvider, PageTopBar, PageHead, PageFooter, TabBar, Sidebar, Sideba
 - SHOULD `shell.badge-tone` A badge for new or unread items keeps the accent dot (the default) or a count; red (`tone: 'danger'`, a count's default) is for errors, warnings and overdue items.
 - SHOULD `shell.tile-labels` More tile labels are one or two short words ("Einstellungen", not "Benachrichtigungen"): a word wider than its tile shrinks every label and may cost a column.
 - SHOULD `shell.dot` A "look here" mark on a sidebar entry is `dot` (with a spoken label), not a dot drawn into the icon; a number is `count`.
+- SHOULD `shell.filled` At most one `HeadButton filled` per head, for the page's main action (add).
 - NEVER `shell.logo-link` `Logo` is no link and no button.
 - NEVER `shell.both-kinds` The page head holds round head buttons (phone) or text buttons (desktop), never both.
 

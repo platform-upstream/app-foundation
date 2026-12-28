@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/empty-state/
 
-Status: Stable · since v1.23.0 · last changed v1.50.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.54.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { EmptyState } from './foundation/Design.js';
@@ -68,6 +68,7 @@ export default function Example() {
 - MUST `empty-state.not-loading` An empty state shows only when the data has come and is empty; while it loads the place shows a skeleton.
 - SHOULD `empty-state.one-action` At most one action, a `Button` (`tinted` or `secondary`) that leads out of the empty state; no `primary` when the page head already has one.
 - SHOULD `empty-state.icon` The `icon` fits the reason: `inbox` for done, `search` for no result, `alert` for an error; the default is `inbox`.
+- SHOULD `empty-state.art` `art` (the app's own drawing, at most 200 wide) in place of the icon only where the empty state fills a page; not in a list among others.
 - SHOULD `empty-state.title` A `title` of two or three words when the empty state fills a page; a small empty list can go without.
 - NEVER `empty-state.blame` No "Keine Daten" alone, no error codes, no blame ("Du hast noch nichts …").
 
@@ -131,11 +132,13 @@ German search terms: leer, Leerzustand, nichts, keine Einträge, keine Treffer, 
 |---|---|---|---|
 | `text` (required) | `ReactNode` |  | What is missing and how it comes, a sentence. |
 | `icon` | `IconLike` | `'inbox'` | The large muted icon on top (default inbox). |
+| `art` | `ReactNode` |  | A picture instead of the icon (the app's own drawing, an `<svg>` or `<img>`), at most 200 wide. |
 | `title` | `ReactNode` |  | A short bold line above the text ("Noch keine Belege"). |
 | `action` | `ReactNode` |  | One button under the text (the way out: add, import). |
 
 ## Changes
 
+- v1.54.0: `EmptyState art`: the app's own picture in place of the icon.
 - v1.36.0: `EmptyState` and other texts on `--ds-text-measure`: the measure is 36ch (was 30ch), fewer lines with a single word.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md

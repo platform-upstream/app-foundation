@@ -40,6 +40,13 @@ sheet at the large stop (92 % of the screen). The body renders only while the sh
 that keeps its input between openings sets `keepMounted`. A line under the head and over the foot
 shows only while the body scrolls under them.
 
+## One sheet after another
+
+A sheet that hands over to another (a list to a detail) closes in the same state change in which the
+next one opens: `onClick={() => setSheet('detail')}`. The module then swaps the content with a short
+fade and leaves the scrim still. While a sheet slides out it keeps what it showed, so the app may
+clear the entry at once.
+
 ## Rules
 
 - MUST `sheet.module-only` Every modal layer is `Sheet`, `ListSheet`, `MoreSheet` or `Lightbox`; never an own `<dialog>`, a `position: fixed` layer or a modal library (lint `design/no-raw-dialog`).

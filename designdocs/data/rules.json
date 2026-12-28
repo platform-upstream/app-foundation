@@ -1850,6 +1850,13 @@
       "url": "https://platform-upstream.github.io/app-foundation/components/chips/#rule-chips.wrap"
     },
     {
+      "id": "chips.equal",
+      "level": "SHOULD",
+      "text": "`equal` (one line of equal columns) only for up to seven words of two or three letters that belong side by side, such as the days of the week. Seven of them are 44 px wide from a screen of 375 px on, a little less at 320 px.",
+      "page": "components/chips",
+      "url": "https://platform-upstream.github.io/app-foundation/components/chips/#rule-chips.equal"
+    },
+    {
       "id": "chips.instant",
       "level": "SHOULD",
       "text": "A chip filters at once; no Apply button for a chip row on the page.",
@@ -2097,7 +2104,7 @@
     {
       "id": "disclosure.nested",
       "level": "NEVER",
-      "text": "No disclosure inside a disclosure, and no `Group` box inside its body.",
+      "text": "No disclosure inside a disclosure, and no `Group` box inside its body; with `flush` the rows of one `Group` stand directly in the box.",
       "page": "components/disclosure",
       "url": "https://platform-upstream.github.io/app-foundation/components/disclosure/#rule-disclosure.nested"
     },
@@ -2128,6 +2135,13 @@
       "text": "The `icon` fits the reason: `inbox` for done, `search` for no result, `alert` for an error; the default is `inbox`.",
       "page": "components/empty-state",
       "url": "https://platform-upstream.github.io/app-foundation/components/empty-state/#rule-empty-state.icon"
+    },
+    {
+      "id": "empty-state.art",
+      "level": "SHOULD",
+      "text": "`art` (the app's own drawing, at most 200 wide) in place of the icon only where the empty state fills a page; not in a list among others.",
+      "page": "components/empty-state",
+      "url": "https://platform-upstream.github.io/app-foundation/components/empty-state/#rule-empty-state.art"
     },
     {
       "id": "empty-state.title",
@@ -2219,6 +2233,13 @@
       "text": "Set `busy` on the button and `disabled` on the drop while an upload runs.",
       "page": "components/file-button",
       "url": "https://platform-upstream.github.io/app-foundation/components/file-button/#rule-files.busy"
+    },
+    {
+      "id": "files.crop",
+      "level": "SHOULD",
+      "text": "A picture that is shown as a square or a circle goes through `CropSheet`; do not cut out the middle unasked.",
+      "page": "components/file-button",
+      "url": "https://platform-upstream.github.io/app-foundation/components/file-button/#rule-files.crop"
     },
     {
       "id": "files.accept",
@@ -2662,6 +2683,13 @@
       "url": "https://platform-upstream.github.io/app-foundation/components/list/#rule-list.long"
     },
     {
+      "id": "list.glide",
+      "level": "SHOULD",
+      "text": "Set `Group glide` where a tap changes the order (a checked task goes to the end), so the eye can follow the row; the rows need stable keys, and it is not for `long` lists.",
+      "page": "components/list",
+      "url": "https://platform-upstream.github.io/app-foundation/components/list/#rule-list.glide"
+    },
+    {
       "id": "list.check-for-option",
       "level": "NEVER",
       "text": "No `check` for a setting: a checked title is struck through and reads as done. Use `toggle`.",
@@ -2758,6 +2786,27 @@
       "text": "No own grid, flex or `gap` around the module's blocks: they space themselves by sibling margins (`--ds-group-gap`, `--ds-gutter`).",
       "page": "components/page-layout",
       "url": "https://platform-upstream.github.io/app-foundation/components/page-layout/#rule-page-layout.own-grid"
+    },
+    {
+      "id": "pull-to-refresh.keep",
+      "level": "MUST",
+      "text": "While it refreshes the old data stays on screen and usable.",
+      "page": "components/pull-to-refresh",
+      "url": "https://platform-upstream.github.io/app-foundation/components/pull-to-refresh/#rule-pull-to-refresh.keep"
+    },
+    {
+      "id": "pull-to-refresh.labels",
+      "level": "MUST",
+      "text": "`labels` names all three states in the app's language; the ring alone says nothing to a screen reader.",
+      "page": "components/pull-to-refresh",
+      "url": "https://platform-upstream.github.io/app-foundation/components/pull-to-refresh/#rule-pull-to-refresh.labels"
+    },
+    {
+      "id": "pull-to-refresh.quiet",
+      "level": "SHOULD",
+      "text": "No toast after a refresh that worked; say something only when it failed.",
+      "page": "components/pull-to-refresh",
+      "url": "https://platform-upstream.github.io/app-foundation/components/pull-to-refresh/#rule-pull-to-refresh.quiet"
     },
     {
       "id": "search.placeholder",
@@ -3115,6 +3164,13 @@
       "text": "A \"look here\" mark on a sidebar entry is `dot` (with a spoken label), not a dot drawn into the icon; a number is `count`.",
       "page": "components/shell",
       "url": "https://platform-upstream.github.io/app-foundation/components/shell/#rule-shell.dot"
+    },
+    {
+      "id": "shell.filled",
+      "level": "SHOULD",
+      "text": "At most one `HeadButton filled` per head, for the page's main action (add).",
+      "page": "components/shell",
+      "url": "https://platform-upstream.github.io/app-foundation/components/shell/#rule-shell.filled"
     },
     {
       "id": "shell.logo-link",

@@ -662,7 +662,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.29.0",
+      "changed": "v1.54.0",
       "import": "import { Avatar } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -686,6 +686,13 @@
           "required": false,
           "default": "false",
           "description": "72 instead of 36 (a profile page's head)."
+        },
+        {
+          "name": "color",
+          "type": "ChipColor",
+          "required": false,
+          "default": null,
+          "description": "The initials' soft colour, the same as `Initials color` (the person's own, or `nameColor(name)`); default the app's accent."
         },
         {
           "name": "className",
@@ -728,7 +735,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.25.0",
+      "changed": "v1.54.0",
       "import": "import { Group } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -790,6 +797,13 @@
           "description": "The rows are a single choice (a radio group): each `Row option` is a radio with a check at its end; arrow keys move and choose, as in a native radio group. `label` names the group."
         },
         {
+          "name": "glide",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Rows that change their place glide there instead of jumping (a checked task goes to the end, a new one comes in between). Needs stable keys on the rows; not together with `long`."
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -807,6 +821,7 @@
         "list.subtitle-array",
         "list.amount-value",
         "list.long",
+        "list.glide",
         "list.check-for-option"
       ],
       "examples": [
@@ -835,7 +850,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.47.0",
+      "changed": "v1.54.0",
       "import": "import { Disclosure } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -896,6 +911,13 @@
           "description": "The heading level of its head (default 3)."
         },
         {
+          "name": "flush",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "The content is a `Group` whose rows stand directly in this box, edge to edge, without a box of their own (a day with its tasks)."
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -922,6 +944,7 @@
       "examples": [
         "disclosure/basic",
         "disclosure/group",
+        "disclosure/flush",
         "disclosure/controlled"
       ]
     },
@@ -998,7 +1021,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.49.0",
+      "changed": "v1.54.0",
       "import": "import { Row } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -1293,6 +1316,7 @@
         "list.subtitle-array",
         "list.amount-value",
         "list.long",
+        "list.glide",
         "list.check-for-option"
       ],
       "examples": [
@@ -1569,7 +1593,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.23.0",
+      "changed": "v1.54.0",
       "import": "import { ChipRow } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -1602,6 +1626,13 @@
           "description": "A radio group: one chip chosen, `Chip selected` becomes aria-checked."
         },
         {
+          "name": "equal",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "One line of equal columns over the whole width, for up to seven very short words that belong side by side (Mo to So)."
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -1615,13 +1646,15 @@
         "chips.single",
         "chips.remove-label",
         "chips.wrap",
+        "chips.equal",
         "chips.instant",
         "chips.count",
         "chips.own"
       ],
       "examples": [
         "chips/filters",
-        "chips/single"
+        "chips/single",
+        "chips/equal"
       ]
     },
     {
@@ -1709,13 +1742,15 @@
         "chips.single",
         "chips.remove-label",
         "chips.wrap",
+        "chips.equal",
         "chips.instant",
         "chips.count",
         "chips.own"
       ],
       "examples": [
         "chips/filters",
-        "chips/single"
+        "chips/single",
+        "chips/equal"
       ]
     },
     {
@@ -4356,7 +4391,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.50.0",
+      "changed": "v1.54.0",
       "import": "import { EmptyState } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -4373,6 +4408,13 @@
           "required": false,
           "default": "'inbox'",
           "description": "The large muted icon on top (default inbox)."
+        },
+        {
+          "name": "art",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "A picture instead of the icon (the app's own drawing, an `<svg>` or `<img>`), at most 200 wide."
         },
         {
           "name": "title",
@@ -4395,6 +4437,7 @@
         "empty-state.not-loading",
         "empty-state.one-action",
         "empty-state.icon",
+        "empty-state.art",
         "empty-state.title",
         "empty-state.blame"
       ],
@@ -4402,6 +4445,71 @@
         "empty-state/first-use",
         "empty-state/search",
         "empty-state/error"
+      ]
+    },
+    {
+      "name": "PullIndicator",
+      "page": "components/pull-to-refresh",
+      "url": "https://platform-upstream.github.io/app-foundation/components/pull-to-refresh/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/pull-to-refresh.md",
+      "group": "Feedback",
+      "summary": "The sign of pull to refresh, first thing in the shell's main: a ring that closes with the finger and turns while the refresh runs. Takes no room at rest.",
+      "keywords": [
+        "Aktualisieren",
+        "herunterziehen",
+        "neu laden",
+        "Ziehen"
+      ],
+      "status": "stable",
+      "since": "v1.54.0",
+      "changed": "v1.54.0",
+      "import": "import { PullIndicator } from './foundation/Design.js';",
+      "source": "frontendregistry/sources/design/Design.tsx",
+      "props": [
+        {
+          "name": "pull",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "How far it is pulled in px (from `usePullToRefresh`)."
+        },
+        {
+          "name": "ready",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "Letting go refreshes (from `usePullToRefresh`)."
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "The refresh runs (from `usePullToRefresh`)."
+        },
+        {
+          "name": "labels",
+          "type": "{ pull: string; ready: string; busy: string }",
+          "required": true,
+          "default": null,
+          "description": "The app's words for the three states (\"Ziehen zum Aktualisieren\", \"Loslassen zum Aktualisieren\", \"Aktualisiere\")."
+        },
+        {
+          "name": "trigger",
+          "type": "number",
+          "required": false,
+          "default": "72",
+          "description": "The pull at which `ready` comes, when the app sets its own `trigger` (default 72)."
+        }
+      ],
+      "native": null,
+      "rules": [
+        "pull-to-refresh.keep",
+        "pull-to-refresh.labels",
+        "pull-to-refresh.quiet"
+      ],
+      "examples": [
+        "pull-to-refresh/states"
       ]
     },
     {
@@ -4893,7 +5001,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.49.0",
+      "changed": "v1.54.0",
       "import": "import { Sheet } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -5863,7 +5971,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.49.0",
+      "changed": "v1.54.0",
       "import": "import { Toasts } from './foundation/Design.js';",
       "source": "frontendregistry/sources/design/Design.tsx",
       "props": [
@@ -5873,6 +5981,13 @@
           "required": true,
           "default": null,
           "description": "The region's name for screen readers, the app's word (\"Mitteilungen\")."
+        },
+        {
+          "name": "icons",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "A mark before the text: a check, for an error or a warning an alert."
         }
       ],
       "native": null,
@@ -7678,6 +7793,7 @@
       "rules": [
         "files.button-first",
         "files.busy",
+        "files.crop",
         "files.accept"
       ],
       "examples": [
@@ -7737,11 +7853,91 @@
       "rules": [
         "files.button-first",
         "files.busy",
+        "files.crop",
         "files.accept"
       ],
       "examples": [
         "files/button"
       ]
+    },
+    {
+      "name": "CropSheet",
+      "page": "components/file-button",
+      "url": "https://platform-upstream.github.io/app-foundation/components/file-button/",
+      "markdown": "https://platform-upstream.github.io/app-foundation/components/file-button.md",
+      "group": "Inputs",
+      "summary": "Choosing the square part of a picture (a profile picture): drag it, pinch or use the slider.",
+      "keywords": [
+        "Ausschnitt",
+        "zuschneiden",
+        "Profilbild",
+        "Foto",
+        "Bild"
+      ],
+      "status": "stable",
+      "since": "v1.54.0",
+      "changed": "v1.54.0",
+      "import": "import { CropSheet } from './foundation/DesignFile.js';",
+      "source": "frontendregistry/sources/design/DesignFile.tsx",
+      "props": [
+        {
+          "name": "file",
+          "type": "File | null",
+          "required": true,
+          "default": null,
+          "description": "The chosen picture; the sheet is open while there is one."
+        },
+        {
+          "name": "onClose",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": "Closed without a choice. Set `file` to null there."
+        },
+        {
+          "name": "onCrop",
+          "type": "(picture: Blob) => void",
+          "required": true,
+          "default": null,
+          "description": "The chosen square as a JPEG. Set `file` to null there."
+        },
+        {
+          "name": "onError",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": "The picture cannot be read (a damaged file, a format the browser does not know)."
+        },
+        {
+          "name": "labels",
+          "type": "{ title: string; close: string; apply: string; zoom: string; area: string }",
+          "required": true,
+          "default": null,
+          "description": "The app's words."
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "required": false,
+          "default": "512",
+          "description": "The side of the result in px (default 512)."
+        },
+        {
+          "name": "round",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Shows the round face a profile picture gets; the result stays a square."
+        }
+      ],
+      "native": null,
+      "rules": [
+        "files.button-first",
+        "files.busy",
+        "files.crop",
+        "files.accept"
+      ],
+      "examples": []
     },
     {
       "name": "CheckboxField",
@@ -9128,6 +9324,7 @@
         "shell.badge-tone",
         "shell.tile-labels",
         "shell.dot",
+        "shell.filled",
         "shell.logo-link",
         "shell.both-kinds"
       ],
@@ -9228,6 +9425,7 @@
         "shell.badge-tone",
         "shell.tile-labels",
         "shell.dot",
+        "shell.filled",
         "shell.logo-link",
         "shell.both-kinds"
       ],
@@ -9322,6 +9520,7 @@
         "shell.badge-tone",
         "shell.tile-labels",
         "shell.dot",
+        "shell.filled",
         "shell.logo-link",
         "shell.both-kinds"
       ],
@@ -9367,6 +9566,7 @@
         "shell.badge-tone",
         "shell.tile-labels",
         "shell.dot",
+        "shell.filled",
         "shell.logo-link",
         "shell.both-kinds"
       ],
@@ -9410,6 +9610,7 @@
         "shell.badge-tone",
         "shell.tile-labels",
         "shell.dot",
+        "shell.filled",
         "shell.logo-link",
         "shell.both-kinds"
       ],
@@ -9516,6 +9717,7 @@
         "shell.badge-tone",
         "shell.tile-labels",
         "shell.dot",
+        "shell.filled",
         "shell.logo-link",
         "shell.both-kinds"
       ],
@@ -9608,6 +9810,7 @@
         "shell.badge-tone",
         "shell.tile-labels",
         "shell.dot",
+        "shell.filled",
         "shell.logo-link",
         "shell.both-kinds"
       ],
@@ -9665,6 +9868,7 @@
         "shell.badge-tone",
         "shell.tile-labels",
         "shell.dot",
+        "shell.filled",
         "shell.logo-link",
         "shell.both-kinds"
       ],
@@ -9688,7 +9892,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.44.0",
+      "changed": "v1.54.0",
       "import": "import { HeadButton } from './foundation/DesignShell.js';",
       "source": "frontendregistry/sources/design/DesignShell.tsx",
       "props": [
@@ -9735,6 +9939,13 @@
           "description": "A toggle's state (aria-pressed); buttons only."
         },
         {
+          "name": "filled",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "A round accent ground under the icon, for the page's one main action (add)."
+        },
+        {
           "name": "badge",
           "type": "ShellBadge",
           "required": false,
@@ -9760,6 +9971,7 @@
         "shell.badge-tone",
         "shell.tile-labels",
         "shell.dot",
+        "shell.filled",
         "shell.logo-link",
         "shell.both-kinds"
       ],
@@ -9785,7 +9997,7 @@
       ],
       "status": "stable",
       "since": "v1.23.0",
-      "changed": "v1.44.0",
+      "changed": "v1.54.0",
       "import": "import { TabBar } from './foundation/DesignShell.js';",
       "source": "frontendregistry/sources/design/DesignShell.tsx",
       "props": [
@@ -9832,6 +10044,13 @@
           "description": "docked (opaque, full width, a mark over the active icon; the standard) or capsule (floating glass, kept for old apps). Without it the tokens decide (--ds-tabbar-style)."
         },
         {
+          "name": "filled",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "The active tab's icon gets a soft fill of its own colour, so it stands out by more than its colour. For icons that enclose an area (a house, a calendar, a book)."
+        },
+        {
           "name": "link",
           "type": "LinkComponent",
           "required": false,
@@ -9857,6 +10076,7 @@
         "shell.badge-tone",
         "shell.tile-labels",
         "shell.dot",
+        "shell.filled",
         "shell.logo-link",
         "shell.both-kinds"
       ],
@@ -9974,6 +10194,7 @@
         "shell.badge-tone",
         "shell.tile-labels",
         "shell.dot",
+        "shell.filled",
         "shell.logo-link",
         "shell.both-kinds"
       ],
@@ -10054,6 +10275,7 @@
         "shell.badge-tone",
         "shell.tile-labels",
         "shell.dot",
+        "shell.filled",
         "shell.logo-link",
         "shell.both-kinds"
       ],
@@ -10121,6 +10343,7 @@
         "shell.badge-tone",
         "shell.tile-labels",
         "shell.dot",
+        "shell.filled",
         "shell.logo-link",
         "shell.both-kinds"
       ],

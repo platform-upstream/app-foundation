@@ -213,6 +213,11 @@
   .ds-headbtn:active { background: var(--ds-color-bg-pressed); }
   .ds-headbtn[aria-pressed='true'] { color: var(--ds-color-text-accent); }
   .ds-headbtn .ds-avatar { pointer-events: none; }
+  /* The page's main action: the 36 ground in the 44 button */
+  .ds-headbtn--filled { isolation: isolate; color: var(--ds-color-text-on-primary); }
+  .ds-headbtn--filled::after { content: ''; position: absolute; inset: calc((var(--ds-headbtn-size) - var(--ds-size-36)) / 2); z-index: var(--ds-z-behind); border-radius: var(--ds-radius-round); background: var(--ds-color-primary); }
+  .ds-headbtn.ds-headbtn--filled:is(:hover, :active) { background: none; }
+  .ds-headbtn--filled:is(:hover, :active)::after { background: var(--ds-color-accent-hover); }
   .ds-avatar { display: grid; place-items: center; flex: none; width: var(--ds-avatar-size); height: var(--ds-avatar-size); overflow: hidden; border-radius: var(--ds-radius-round); background: var(--ds-color-accent-soft); color: var(--ds-color-text-accent); font-size: var(--ds-type-14); font-weight: var(--ds-weight-semibold); letter-spacing: var(--ds-tracking-none); }
   .ds-avatar img { width: 100%; height: 100%; object-fit: cover; }
   .ds-avatar[data-initials]::before { content: attr(data-initials); }
@@ -268,6 +273,7 @@
   .ds-tab { position: relative; z-index: var(--ds-z-raised); display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: var(--ds-size-1); min-width: 0; padding-inline: var(--ds-tab-pad-inline); border-radius: var(--ds-tabbar-radius); color: var(--ds-tab-ink); text-decoration: none; -webkit-tap-highlight-color: transparent; }
   .ds-tab__icon { position: relative; display: grid; place-items: center; color: var(--ds-tab-ink); }
   .ds-tab .ds-i { width: var(--ds-tab-icon); height: var(--ds-tab-icon); }
+  .ds-tabbar[data-filled] .ds-tab:is([aria-current='page'], [data-active]) .ds-i { fill: color-mix(in srgb, currentColor var(--ds-alpha-24), transparent); }
   .ds-tab__label { max-width: 100%; overflow: hidden; font-size: var(--ds-tab-label); line-height: var(--ds-leading-tight); font-weight: var(--ds-tab-label-weight); letter-spacing: var(--ds-tracking-label); white-space: nowrap; text-overflow: ellipsis; }
   .ds-tab:is([aria-current], [data-active]) .ds-tab__label { color: var(--ds-tab-label-active); font-weight: var(--ds-tab-label-weight-active); }
   /* The chosen label turns bold without moving its neighbours: every label reserves its bold
@@ -428,6 +434,9 @@
   @media (prefers-reduced-motion: no-preference) {
     dialog.ds-sheet[open] { animation: ds-sheet-in var(--ds-duration-sheet) var(--ds-ease-standard); }
     dialog.ds-sheet[open]::backdrop { animation: ds-fade var(--ds-duration-sheet) var(--ds-ease-standard); }
+    /* One sheet takes the place of another (sheet.ts): a short fade, the scrim stands */
+    dialog.ds-sheet[open][data-swap] { animation: ds-sheet-swap var(--ds-duration-effects) var(--ds-ease-standard); }
+    dialog.ds-sheet[open][data-swap]::backdrop { animation: none; }
     /* Closing (sheet.ts sets data-closing and closes when this ends): out the way it came, faster */
     dialog.ds-sheet[open][data-closing] { animation: ds-sheet-out var(--ds-duration-spatial) var(--ds-ease-exit) forwards; }
     dialog.ds-sheet[open][data-closing]::backdrop { animation: ds-fade-out var(--ds-duration-spatial) var(--ds-ease-exit) forwards; }
@@ -436,6 +445,7 @@
   @keyframes ds-sheet-out { from { transform: var(--sheet-from, none); } to { transform: translateY(calc(100% + var(--ds-sheet-gap))); } }
   @keyframes ds-fade-out { from { opacity: var(--sheet-from-fade, 1); } to { opacity: 0; } }
   @keyframes ds-sheet-in { from { transform: translateY(calc(100% + var(--ds-sheet-gap))); } }
+  @keyframes ds-sheet-swap { from { opacity: var(--ds-alpha-55); } }
   @keyframes ds-fade { from { opacity: 0; } }
   /* While a sheet is open the bars lie under the scrim: their blur would not show (at most three glass layers) */
   html[data-sheet-open] :is(.ds-tabbar, .ds-topbar__band) { -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -592,6 +602,9 @@
   .ds-disclosure__clip { min-height: 0; overflow: hidden; pointer-events: none; padding: var(--ds-space-0) max(var(--ds-space-0), var(--ds-box-reach-side) - var(--ds-row-pad)) var(--ds-box-reach); margin: var(--ds-space-0) min(var(--ds-space-0), var(--ds-row-pad) - var(--ds-box-reach-side)) calc(-1 * var(--ds-box-reach)); }
   /* The clip's room hangs over what follows the box: only its content takes taps */
   .ds-disclosure__body { pointer-events: auto; padding: var(--ds-row-pad); box-shadow: inset 0 var(--ds-border-box) 0 var(--ds-color-line); }
+  /* flush: the rows of a Group stand directly in this box */
+  .ds-disclosure--flush > .ds-disclosure__panel > .ds-disclosure__clip > .ds-disclosure__body { padding: var(--ds-space-0); }
+  .ds-disclosure--flush .ds-disclosure__body > .ds-group { border-radius: var(--ds-radius-0); background: none; box-shadow: none; }
   .ds-disclosure:not([data-open]) > .ds-disclosure__panel { visibility: hidden; }
   .ds-disclosure__body > :first-child { margin-top: var(--ds-space-0); }
   .ds-disclosure__body > :last-child { margin-bottom: var(--ds-space-0); }
@@ -696,6 +709,8 @@
   .ds-li--action > .ds-row { grid-column: 1; grid-row: 1; padding-right: var(--ds-space-0); }
   .ds-li--action > .ds-row-after { grid-column: 1 / -1; }
   .ds-row__action { grid-column: 2; grid-row: 1; display: flex; align-items: center; gap: var(--ds-action-gap); padding: var(--ds-space-0) var(--ds-row-pad) var(--ds-space-0) var(--ds-row-gap); }
+  /* Above the action's own ::before (the larger target), which would take the press of an app's own button */
+  :where(.ds-row__action) > * { position: relative; }
   .ds-row__action > .ds-btn { min-height: var(--ds-control-sm); padding: var(--ds-space-0) var(--ds-space-12); font-size: var(--ds-type-14); }
   /* Under a row: an action line (two or more text actions, 4 under the subtitle, starting on the
      text edge, 12 above the row and 12 under the line) or a slot (a suggestion) */
@@ -892,6 +907,9 @@
   .ds-chip { display: flex; flex: none; align-items: center; min-height: var(--ds-target); }
   /* Wrapping chips: one longer than the row shortens instead of widening the page */
   .ds-chips--wrap .ds-chip { max-width: 100%; }
+  /* Equal columns on one line (the days of the week) */
+  .ds-chips.ds-chips--equal { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--ds-space-4); }
+  .ds-chips--equal .ds-chip__pill { flex: 1; min-width: var(--ds-space-0); padding-inline: var(--ds-space-0); }
   .ds-chips--wrap .ds-chip__pill > span:not(.ds-chip__count) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .ds-chip__pill { display: flex; align-items: center; justify-content: center; gap: var(--ds-space-6); min-width: var(--ds-target); min-height: var(--ds-chip-height); padding: var(--ds-space-4) var(--ds-space-12); border-radius: var(--ds-chip-radius); background: var(--ds-chip-bg); color: var(--ds-color-text); box-shadow: inset 0 0 0 var(--ds-border-1) var(--ds-chip-ring); font-size: var(--ds-type-16); font-weight: var(--ds-weight-medium); letter-spacing: var(--ds-tracking-none); white-space: nowrap; }
   .ds-chip__pill .ds-i { width: var(--ds-icon-sm); height: var(--ds-icon-sm); stroke-width: var(--ds-stroke-firm); }
@@ -1130,9 +1148,29 @@
   .ds-empty { display: flex; flex-direction: column; align-items: center; padding: var(--ds-space-32) var(--ds-space-24) var(--ds-space-24); text-align: center; }
   .ds-empty > .ds-i { width: var(--ds-icon-empty); height: var(--ds-icon-empty); color: var(--ds-color-text-subtle); stroke-width: var(--ds-stroke-light); }
   .ds-empty > * { max-width: 100%; }
+  .ds-empty__art { width: var(--ds-size-200); }
+  .ds-empty__art > :is(svg, img) { display: block; width: 100%; height: auto; }
   .ds-empty__title { margin: var(--ds-space-12) var(--ds-space-0) var(--ds-space-0); font-weight: var(--ds-weight-semibold); }
   .ds-empty__text { max-width: var(--ds-text-measure); margin: var(--ds-space-12) var(--ds-space-0) var(--ds-space-16); color: var(--ds-color-text-muted); text-wrap: balance; }
   .ds-empty__title + .ds-empty__text { margin-top: var(--ds-space-4); }
+
+  /* Choosing the part of a picture (CropSheet) */
+  .ds-crop { position: relative; overflow: hidden; width: 100%; max-width: var(--ds-size-320); aspect-ratio: 1; margin: var(--ds-space-0) auto var(--ds-space-16); border-radius: var(--ds-radius-surface); background: var(--ds-color-bg-nested); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+  .ds-crop:focus-visible { outline: var(--ds-border-2) solid var(--ds-color-focus); outline-offset: var(--ds-border-2); }
+  .ds-crop > img { position: absolute; left: 50%; top: 50%; max-width: none; pointer-events: none; -webkit-user-drag: none; }
+  .ds-crop--round::after { content: ''; position: absolute; inset: 0; border-radius: var(--ds-radius-round); box-shadow: 0 0 0 var(--ds-size-320) color-mix(in srgb, var(--ds-color-bg-surface) var(--ds-alpha-70), transparent); pointer-events: none; }
+
+  /* Pull to refresh (PullIndicator): a ring in the room the finger opens */
+  .ds-pull { display: grid; flex: none; place-items: center; overflow: hidden; color: var(--ds-color-accent); }
+  .ds-pull svg { width: var(--ds-size-28); height: var(--ds-size-28); fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+  .ds-pull__track { opacity: var(--ds-alpha-20); }
+  /* The look of the module `busy`'s BusyBar: a thin accent line along the top of the screen */
+  .ds-busybar { position: fixed; inset: 0 0 auto; z-index: var(--ds-z-overlay); height: var(--ds-progress-thin); color: var(--ds-color-accent); --busy-bar-duration: var(--ds-ms-3200); --busy-fade: var(--ds-duration-fast); }
+  @media (prefers-reduced-motion: no-preference) {
+    .ds-pull[data-busy] svg { animation: ds-spin var(--ds-duration-spin) linear infinite; }
+  }
+  /* Group glide: the row that travels passes over the others */
+  .ds-group > li[data-gliding] { position: relative; z-index: var(--ds-z-above); background: var(--ds-group-bg); }
   /* Skeleton: the old picture stays where there is one; else grey lines in the final shape */
   .ds-skel { display: block; height: var(--ds-skel-h, var(--ds-leading-16)); border-radius: var(--ds-radius-control); background: var(--ds-color-bg-skeleton); }
   .ds-skel--text { height: var(--ds-type-14); width: var(--ds-skel-w, 60%); }
@@ -1154,6 +1192,10 @@
   .ds-toast > span { flex: 1; min-width: 0; }
   /* A detail line under the text (ToastRegion renders it as <small>), the action beside both */
   .ds-toast > small { display: none; }
+  .ds-toast__text { display: flex; align-items: center; gap: var(--ds-space-12); }
+  .ds-toast__text > .ds-i { flex: none; color: var(--ds-color-text-accent); }
+  .ds-toast[data-tone='success'] .ds-toast__text > .ds-i { color: var(--ds-color-positive); }
+  .ds-toast:is([data-tone='error'], [data-tone='warning']) .ds-toast__text > .ds-i { color: inherit; }
   .ds-toast:has(> small) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--ds-space-12); }
   .ds-toast:has(> small) > span { grid-column: 1; }
   .ds-toast:has(> small) > small { display: block; grid-column: 1; color: var(--ds-color-text-muted); font-size: var(--ds-type-14); font-weight: var(--ds-weight-regular); line-height: var(--ds-leading-14); }
@@ -2556,16 +2598,16 @@
   /* ================= v1.49: soft tiles, the area of a chart ================= */
   /* A soft tile: the data colour thin over the box, the sign in its text tone. People get theirs from
      their name, so a face keeps its colour in every list. */
-  :is(.ds-initials, .ds-ichip--soft)[data-color='1'] { --ds-tile: var(--ds-color-data-1); --ds-tile-ink: var(--ds-color-data-1-text); }
-  :is(.ds-initials, .ds-ichip--soft)[data-color='2'] { --ds-tile: var(--ds-color-data-2); --ds-tile-ink: var(--ds-color-data-2-text); }
-  :is(.ds-initials, .ds-ichip--soft)[data-color='3'] { --ds-tile: var(--ds-color-data-3); --ds-tile-ink: var(--ds-color-data-3-text); }
-  :is(.ds-initials, .ds-ichip--soft)[data-color='4'] { --ds-tile: var(--ds-color-data-4); --ds-tile-ink: var(--ds-color-data-4-text); }
-  :is(.ds-initials, .ds-ichip--soft)[data-color='5'] { --ds-tile: var(--ds-color-data-5); --ds-tile-ink: var(--ds-color-data-5-text); }
-  :is(.ds-initials, .ds-ichip--soft)[data-color='6'] { --ds-tile: var(--ds-color-data-6); --ds-tile-ink: var(--ds-color-data-6-text); }
-  :is(.ds-initials, .ds-ichip--soft)[data-color='7'] { --ds-tile: var(--ds-color-data-7); --ds-tile-ink: var(--ds-color-data-7-text); }
-  :is(.ds-initials, .ds-ichip--soft)[data-color='8'] { --ds-tile: var(--ds-color-data-8); --ds-tile-ink: var(--ds-color-data-8-text); }
-  :is(.ds-initials, .ds-ichip--soft)[data-color='accent'] { --ds-tile: var(--ds-color-accent); --ds-tile-ink: var(--ds-color-text-accent); }
-  :is(.ds-initials, .ds-ichip--soft)[data-color]:not([data-color='neutral']) {
+  :is(.ds-initials, .ds-avatar, .ds-ichip--soft)[data-color='1'] { --ds-tile: var(--ds-color-data-1); --ds-tile-ink: var(--ds-color-data-1-text); }
+  :is(.ds-initials, .ds-avatar, .ds-ichip--soft)[data-color='2'] { --ds-tile: var(--ds-color-data-2); --ds-tile-ink: var(--ds-color-data-2-text); }
+  :is(.ds-initials, .ds-avatar, .ds-ichip--soft)[data-color='3'] { --ds-tile: var(--ds-color-data-3); --ds-tile-ink: var(--ds-color-data-3-text); }
+  :is(.ds-initials, .ds-avatar, .ds-ichip--soft)[data-color='4'] { --ds-tile: var(--ds-color-data-4); --ds-tile-ink: var(--ds-color-data-4-text); }
+  :is(.ds-initials, .ds-avatar, .ds-ichip--soft)[data-color='5'] { --ds-tile: var(--ds-color-data-5); --ds-tile-ink: var(--ds-color-data-5-text); }
+  :is(.ds-initials, .ds-avatar, .ds-ichip--soft)[data-color='6'] { --ds-tile: var(--ds-color-data-6); --ds-tile-ink: var(--ds-color-data-6-text); }
+  :is(.ds-initials, .ds-avatar, .ds-ichip--soft)[data-color='7'] { --ds-tile: var(--ds-color-data-7); --ds-tile-ink: var(--ds-color-data-7-text); }
+  :is(.ds-initials, .ds-avatar, .ds-ichip--soft)[data-color='8'] { --ds-tile: var(--ds-color-data-8); --ds-tile-ink: var(--ds-color-data-8-text); }
+  :is(.ds-initials, .ds-avatar, .ds-ichip--soft)[data-color='accent'] { --ds-tile: var(--ds-color-accent); --ds-tile-ink: var(--ds-color-text-accent); }
+  :is(.ds-initials, .ds-avatar, .ds-ichip--soft)[data-color]:not([data-color='neutral']) {
     background: color-mix(in oklab, var(--ds-tile) var(--ds-tint-ground), var(--ds-color-bg-surface));
     color: color-mix(in oklab, var(--ds-tile-ink), var(--ds-color-text) var(--ds-alpha-24));
   }

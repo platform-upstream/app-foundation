@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/toast/
 
-Status: Stable · since v1.23.0 · last changed v1.49.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.54.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Toasts } from './foundation/Design.js';
@@ -197,6 +197,7 @@ German search terms: Meldung, Benachrichtigung, Rückmeldung, gespeichert, rück
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` (required) | `string` |  | The region's name for screen readers, the app's word ("Mitteilungen"). |
+| `icons` | `boolean` |  | A mark before the text: a check, for an error or a warning an alert. |
 
 ## Changes
 

@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/sheet/
 
-Status: Stable · since v1.23.0 · last changed v1.49.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.54.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Sheet, ListSheet } from './foundation/Design.js';
@@ -132,6 +132,13 @@ sheet at the large stop (92 % of the screen). The body renders only while the sh
 that keeps its input between openings sets `keepMounted`. A line under the head and over the foot
 shows only while the body scrolls under them.
 
+## One sheet after another
+
+A sheet that hands over to another (a list to a detail) closes in the same state change in which the
+next one opens: `onClick={() => setSheet('detail')}`. The module then swaps the content with a short
+fade and leaves the scrim still. While a sheet slides out it keeps what it showed, so the app may
+clear the entry at once.
+
 ## Rules
 
 - MUST `sheet.module-only` Every modal layer is `Sheet`, `ListSheet`, `MoreSheet` or `Lightbox`; never an own `<dialog>`, a `position: fixed` layer or a modal library (lint `design/no-raw-dialog`).
@@ -253,12 +260,9 @@ German search terms: Blatt, Auswahl, Liste, wählen, auswählen, mehrere.
 
 ## Changes
 
+- v1.54.0: `Sheet` keeps title, body and foot while it slides out, so an app may clear the entry at once.
 - v1.49.0: `Sheet` from 744 px on is as high as its content (it always took 80 % of the window).
 - v1.37.0: `sheet`: `showSheet(…, { returnFocus })` and `useSheet`/`Sheet` `returnFocus` (an element or a ref): where the focus goes on close.
-- v1.23.0: `Sheet` renders its body only while open; a sheet that keeps its input takes `keepMounted`.
-- v1.23.0: Sheets: `Sheet` takes `lead` and `subtitle`; the foot has no band, no line until the body scrolls, one bottom space.
-- v1.23.0: `Sheet` renders its body and foot only while open (and until the `<dialog>` has closed): a form in a sheet starts fresh on each opening, a page no longer builds all its sheets up front.
-- v1.23.0: `ListSheet` names its list box by the sheet title (axe `aria-input-field-name`); `Sheet titleId` takes an own id for the title.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

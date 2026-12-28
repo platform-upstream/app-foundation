@@ -1,10 +1,11 @@
-// Choosing and dropping files (app-foundation registry module `design`): FileButton, useFileDrop
-// and DropHint. They hand over the files and say which ones do not fit; reading, uploading and
+// Choosing and dropping files (app-foundation registry module `design`): FileButton, useFileDrop,
+// DropHint and CropSheet (the part of a picture). They hand over the files and say which ones do
+// not fit; reading, uploading and
 // showing progress stay in the app. A file of its own: only pages that take files load it.
 // Registry-owned: do not edit in an application; `frontend-registry check` fails on any change.
-import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Button, IconChip, type ButtonVariant, type IconLike } from './Design.js';
+import { Button, IconChip, Sheet, Slider, type ButtonVariant, type IconLike } from './Design.js';
 import { toast } from './toast.js';
 
 /** Why a file was not taken: its type is not in `accept`, only one file is allowed, or it is a folder. */
@@ -222,4 +223,110 @@ export function DropHint({ show, title, text, icon = 'upload' }: DropHintProps) 
       </div>
     </div>
   ), document.body);
+}
+
+/** Where the middle of the crop lies (shares of the square's side, 0 = the picture's middle) and how
+ *  far it is zoomed in (1 = the shorter side fills the square). */
+export interface CropView { x: number; y: number; zoom: number }
+export const CROP_ZOOM_MAX = 4;
+
+/** Keeps a view inside the picture: no empty edge in the square. */
+export function clampCrop({ x, y, zoom }: CropView, width: number, height: number): CropView {
+  const z = Math.min(CROP_ZOOM_MAX, Math.max(1, zoom));
+  const short = Math.min(width, height);
+  const room = (side: number) => Math.max(0, ((side / short) * z - 1) / 2);
+  const within = (v: number, max: number) => Math.min(max, Math.max(-max, v)) || 0;
+  return { x: within(x, room(width)), y: within(y, room(height)), zoom: z };
+}
+
+/** The square of a view in the picture's own pixels. */
+export function cropArea({ x, y, zoom }: CropView, width: number, height: number): { left: number; top: number; side: number } {
+  const side = Math.min(width, height) / zoom;
+  return { left: width / 2 - x * side - side / 2, top: height / 2 - y * side - side / 2, side };
+}
+
+export interface CropSheetProps {
+  /** The chosen picture; the sheet is open while there is one. */
+  file: File | null;
+  /** Closed without a choice. Set `file` to null there. */
+  onClose: () => void;
+  /** The chosen square as a JPEG. Set `file` to null there. */
+  onCrop: (picture: Blob) => void;
+  /** The picture cannot be read (a damaged file, a format the browser does not know). */
+  onError: () => void;
+  /** The app's words. */
+  labels: { title: string; close: string; apply: string; zoom: string; area: string };
+  /** The side of the result in px (default 512). */
+  size?: number;
+  /** Shows the round face a profile picture gets; the result stays a square. */
+  round?: boolean;
+}
+
+/** Choosing the square part of a picture (a profile picture): drag it, pinch or use the slider. */
+export function CropSheet({ file, onClose, onCrop, onError, labels, size = 512, round }: CropSheetProps) {
+  const [source, setSource] = useState<string>();
+  const [natural, setNatural] = useState<{ width: number; height: number } | null>(null);
+  const [view, setView] = useState<CropView>({ x: 0, y: 0, zoom: 1 });
+  const image = useRef<HTMLImageElement>(null);
+  const fingers = useRef(new Map<number, { x: number; y: number }>());
+  useEffect(() => {
+    if (!file) return undefined;
+    const url = URL.createObjectURL(file);
+    setSource(url); setNatural(null); setView({ x: 0, y: 0, zoom: 1 });
+    fingers.current.clear();
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+  const move = (change: (v: CropView) => CropView) => { if (natural) setView((v) => clampCrop(change(v), natural.width, natural.height)); };
+  const zoomTo = (v: CropView, zoom: number): CropView => {
+    const z = Math.min(CROP_ZOOM_MAX, Math.max(1, zoom));
+    return { x: (v.x * z) / v.zoom, y: (v.y * z) / v.zoom, zoom: z }; // the middle stays the middle
+  };
+  const down = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  };
+  const drag = (e: PointerEvent<HTMLDivElement>) => {
+    const from = fingers.current.get(e.pointerId);
+    if (!from) return;
+    const to = { x: e.clientX, y: e.clientY };
+    const side = e.currentTarget.clientWidth;
+    const other = [...fingers.current].find(([id]) => id !== e.pointerId)?.[1];
+    fingers.current.set(e.pointerId, to);
+    const share = other ? 2 : 1; // two fingers move their middle
+    const spread = other ? Math.hypot(to.x - other.x, to.y - other.y) / Math.max(1, Math.hypot(from.x - other.x, from.y - other.y)) : 1;
+    move((v) => { const z = zoomTo(v, v.zoom * spread); return { ...z, x: z.x + (to.x - from.x) / side / share, y: z.y + (to.y - from.y) / side / share }; });
+  };
+  const up = (e: PointerEvent<HTMLDivElement>) => { fingers.current.delete(e.pointerId); };
+  const keys = (e: KeyboardEvent) => {
+    const [x, y] = ({ ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] } as Record<string, [number, number]>)[e.key] ?? [0, 0];
+    if (!x && !y) return;
+    e.preventDefault();
+    move((v) => ({ ...v, x: v.x + x * 0.05, y: v.y + y * 0.05 }));
+  };
+  const apply = () => {
+    const pen = Object.assign(document.createElement('canvas'), { width: size, height: size }).getContext('2d');
+    if (!pen || !image.current || !natural) return;
+    const { left, top, side } = cropArea(view, natural.width, natural.height);
+    pen.fillStyle = 'white'; // a transparent picture gets paper, not black
+    pen.fillRect(0, 0, size, size);
+    pen.imageSmoothingQuality = 'high';
+    pen.drawImage(image.current, left, top, side, side, 0, 0, size, size);
+    pen.canvas.toBlob((blob) => (blob ? onCrop(blob) : onError()), 'image/jpeg', 0.88);
+  };
+  const short = natural ? Math.min(natural.width, natural.height) : 1;
+  return (
+    <Sheet open={file != null} onClose={onClose} title={labels.title} closeLabel={labels.close} foot={<Button variant="primary" block disabled={!natural} onClick={apply}>{labels.apply}</Button>}>
+      <div className={`ds-crop${round ? ' ds-crop--round' : ''}`} role="group" aria-label={labels.area} tabIndex={0} data-sheet-no-drag="" onPointerDown={down} onPointerMove={drag} onPointerUp={up} onPointerCancel={up} onKeyDown={keys}>
+        {source && (
+          <img ref={image} src={source} alt="" draggable={false} onError={onError}
+            onLoad={(e) => setNatural({ width: e.currentTarget.naturalWidth, height: e.currentTarget.naturalHeight })}
+            style={natural
+              ? { width: `${(natural.width / short) * view.zoom * 100}%`, height: `${(natural.height / short) * view.zoom * 100}%`, transform: 'translate(-50%, -50%)', marginLeft: `${view.x * 100}%`, marginTop: `${view.y * 100}%` }
+              : { visibility: 'hidden' }} />
+        )}
+      </div>
+      <Slider label={labels.zoom} value={view.zoom} min={1} max={CROP_ZOOM_MAX} step={0.1} format={(v) => `${v.toLocaleString(undefined, { maximumFractionDigits: 1 })}×`} onChange={(zoom) => move((v) => zoomTo(v, zoom))} />
+    </Sheet>
+  );
 }

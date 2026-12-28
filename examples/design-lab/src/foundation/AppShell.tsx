@@ -100,11 +100,18 @@ const SCROLL_STORE = 'ds-scroll';
 let scrollSeq = 0;
 let replacePatched = false;
 
+/** The key the current history entry already has. */
+function storedKey(): string | undefined {
+  const state: unknown = history.state;
+  const own = state && typeof state === 'object' ? (state as Record<string, unknown>)[SCROLL_KEY] : undefined;
+  return typeof own === 'string' ? own : undefined;
+}
+
 /** The current history entry's key (written into history.state on first use). */
 function entryKey(): string {
   const state: unknown = history.state;
-  const own = state && typeof state === 'object' ? (state as Record<string, unknown>)[SCROLL_KEY] : undefined;
-  if (typeof own === 'string') return own;
+  const own = storedKey();
+  if (own !== undefined) return own;
   const key = `${Date.now().toString(36)}.${(scrollSeq++).toString(36)}`;
   if (state == null || typeof state === 'object') {
     try { history.replaceState({ ...(state as object | null), [SCROLL_KEY]: key }, ''); } catch { /* a frozen or cross-origin state: no memory */ }
@@ -112,8 +119,12 @@ function entryKey(): string {
   return key;
 }
 
-/** A router that replaces the state of the same entry keeps the entry's key. */
-function patchReplaceState(): void {
+/** Positions noted by a scroll event but not written yet, one per scroller. */
+const pendingSaves = new Set<() => void>();
+
+/** A router that replaces the state of the same entry keeps the entry's key; one that pushes writes
+ *  a position still waiting for its frame first, while the entry it belongs to is the current one. */
+function patchHistory(): void {
   if (replacePatched) return;
   replacePatched = true;
   const replace = history.replaceState.bind(history);
@@ -122,6 +133,11 @@ function patchReplaceState(): void {
     const key = current && typeof current === 'object' ? (current as Record<string, unknown>)[SCROLL_KEY] : undefined;
     if (typeof key === 'string' && (data == null || (typeof data === 'object' && !(SCROLL_KEY in (data as object))))) data = { ...(data as object | null), [SCROLL_KEY]: key };
     replace(data, unused, url);
+  };
+  const push = history.pushState.bind(history);
+  history.pushState = (data: unknown, unused: string, url?: string | URL | null) => {
+    for (const save of [...pendingSaves]) save();
+    push(data, unused, url);
   };
 }
 
@@ -136,9 +152,10 @@ function readStore(): Record<string, number> {
 
 /**
  * Keeps the scroll position of the shell's <main> per history entry (key in history.state, kept in
- * sessionStorage for a reload) and restores it on Back/Forward: every frame for up to 1 s, as soon
- * as the new content is tall enough, until the user scrolls, taps or types. A push keeps whatever
- * the application does (a tab with an address does not jump to the top). Router-neutral: it only
+ * sessionStorage for a reload) and restores it on Back/Forward: every frame for up to 1 s (and at
+ * least 30 frames: a slow device needs longer to build the page), as soon
+ * as the new content is tall enough, until the user scrolls, taps or types, or another entry is
+ * shown. A push keeps whatever the application does (a tab with an address does not jump to the top). Router-neutral: it only
  * reads popstate and history.state.
  *
  * `name` (F162): another scroller of a page (a split's list pane, `SplitView panes`) under its own
@@ -149,14 +166,19 @@ export function useScrollMemory(ref: RefObject<HTMLElement | null>, enabled = tr
   useEffect(() => {
     const main = ref.current;
     if (!enabled || !main || typeof history === 'undefined') return undefined;
-    patchReplaceState();
+    patchHistory();
     const store = readStore();
     const key = () => (name ? `${entryKey()}:${name}` : entryKey());
     let frame = 0;
     let saveFrame = 0;
     let restoring = 0;
-    const save = () => {
+    const drop = () => {
+      if (saveFrame) cancelAnimationFrame(saveFrame);
       saveFrame = 0;
+      pendingSaves.delete(save);
+    };
+    const save = () => {
+      drop();
       store[key()] = Math.round(main.scrollTop);
       const keys = Object.keys(store);
       for (const old of keys.slice(0, Math.max(0, keys.length - 200))) delete store[old];
@@ -164,7 +186,9 @@ export function useScrollMemory(ref: RefObject<HTMLElement | null>, enabled = tr
     };
     const onScroll = () => {
       if (restoring) return;
-      if (!saveFrame) saveFrame = requestAnimationFrame(save);
+      if (saveFrame) return;
+      pendingSaves.add(save);
+      saveFrame = requestAnimationFrame(save);
     };
     const stop = () => {
       if (frame) cancelAnimationFrame(frame);
@@ -174,16 +198,23 @@ export function useScrollMemory(ref: RefObject<HTMLElement | null>, enabled = tr
     const restore = (target: number) => {
       stop();
       const start = performance.now();
+      let frames = 0;
+      const entry = entryKey();
+      const href = location.href;
       restoring = 1;
       const tick = () => {
+        // Another entry by now (a tab tapped right after Back): its position is not this one's
+        const at = storedKey();
+        if (at !== entry && (at !== undefined || location.href !== href)) { stop(); return; }
         const max = main.scrollHeight - main.clientHeight;
         if (Math.abs(main.scrollTop - target) > 1 && max >= target - 1) main.scrollTop = target;
-        if (performance.now() - start < 1000) frame = requestAnimationFrame(tick);
+        if (performance.now() - start < 1000 || ++frames < 30) frame = requestAnimationFrame(tick);
         else { stop(); save(); }
       };
       frame = requestAnimationFrame(tick);
     };
     const onPop = () => {
+      drop(); // the position of the entry that was left, not of this one
       const target = store[key()];
       if (typeof target === 'number') restore(target);
     };
@@ -198,7 +229,7 @@ export function useScrollMemory(ref: RefObject<HTMLElement | null>, enabled = tr
     for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const) main.addEventListener(type, onUser, { passive: true });
     return () => {
       stop();
-      if (saveFrame) cancelAnimationFrame(saveFrame);
+      drop();
       main.removeEventListener('scroll', onScroll);
       removeEventListener('popstate', onPop);
       for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const) main.removeEventListener(type, onUser);

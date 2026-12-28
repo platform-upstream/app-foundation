@@ -4,16 +4,17 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/file-button/
 
-Status: Stable · since v1.49.0 · last changed v1.49.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.49.0 · last changed v1.54.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
-import { FileButton, DropHint } from './foundation/DesignFile.js';
+import { FileButton, DropHint, CropSheet } from './foundation/DesignFile.js';
 ```
 
 `FileButton` opens the file dialog, `useFileDrop` takes files dropped anywhere in the window and
 `DropHint` shows where they go (`./foundation/DesignFile.js`). Both hand over only files that fit
 `accept`; the others are named in an error toast, or go to `onReject`. Reading and uploading stay in
-the app.
+the app. `CropSheet` lets the person choose the square part of a picture (a profile picture) and
+hands over a JPEG.
 
 **Example: Choose or drop files.** The button opens the file dialog; files dropped anywhere in the window go the same way.
 
@@ -50,6 +51,7 @@ export default function Example() {
 
 - MUST `files.button-first` Dropping is an extra: the same files can always be chosen with a button.
 - MUST `files.busy` Set `busy` on the button and `disabled` on the drop while an upload runs.
+- SHOULD `files.crop` A picture that is shown as a square or a circle goes through `CropSheet`; do not cut out the middle unasked.
 - SHOULD `files.accept` Give both the same `accept` and `multiple`.
 
 ## Accessibility
@@ -103,6 +105,28 @@ German search terms: ablegen, hineinziehen, Drag and Drop, Dateien ziehen, Ablag
 | `title` (required) | `ReactNode` |  | What to do ("Dokumente hier ablegen"). |
 | `text` | `ReactNode` |  | A line under it: what fits, what happens then ("PDF und Fotos, Paper liest sie"). |
 | `icon` | `IconLike` | `'upload'` | The icon (default an upload arrow). |
+
+### CropSheet
+
+Choosing the square part of a picture (a profile picture): drag it, pinch or use the slider.
+
+German search terms: Ausschnitt, zuschneiden, Profilbild, Foto, Bild.
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `file` (required) | `File \| null` |  | The chosen picture; the sheet is open while there is one. |
+| `onClose` (required) | `() => void` |  | Closed without a choice. Set `file` to null there. |
+| `onCrop` (required) | `(picture: Blob) => void` |  | The chosen square as a JPEG. Set `file` to null there. |
+| `onError` (required) | `() => void` |  | The picture cannot be read (a damaged file, a format the browser does not know). |
+| `labels` (required) | `{ title: string; close: string; apply: string; zoom: string; area: string }` |  | The app's words. |
+| `size` | `number` | `512` | The side of the result in px (default 512). |
+| `round` | `boolean` |  | Shows the round face a profile picture gets; the result stays a square. |
+
+## Changes
+
+- v1.54.0: `CropSheet` (`DesignFile.tsx`): the person chooses the square part of a picture (drag, pinch, slider).
+
+All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 
 ## Related
 

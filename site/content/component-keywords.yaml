@@ -54,6 +54,8 @@ Progress: [Fortschritt, Fortschrittsbalken, Anteil, Prozent, Budget, verbraucht,
 KeyValue: [Fakten, Eigenschaften, Details, Angaben, Schlüssel, Wert, Liste]
 EmptyState: [leer, Leerzustand, nichts, keine Einträge, keine Treffer, Platzhalter]
 Skeleton: [Laden, lädt, Platzhalter, Ladezustand, warten]
+PullIndicator: [Aktualisieren, herunterziehen, neu laden, Ziehen]
+CropSheet: [Ausschnitt, zuschneiden, Profilbild, Foto, Bild]
 SkeletonGroup: [Laden, lädt, Liste, Platzhalter, warten]
 InfoTip: [Info, Hilfe, Erklärung, Hinweis, Tooltip, Fragezeichen]
 ContextMenu: [Menü, Kontextmenü, Optionen, mehr, Punkte, langes Drücken]

@@ -44,6 +44,8 @@ Progress: {since: v1.23.0}
 KeyValue: {since: v1.23.0}
 EmptyState: {since: v1.23.0}
 Skeleton: {since: v1.23.0}
+PullIndicator: {since: v1.54.0}
+CropSheet: {since: v1.54.0}
 SkeletonGroup: {since: v1.23.0}
 InfoTip: {since: v1.23.0}
 ContextMenu: {since: v1.23.0}

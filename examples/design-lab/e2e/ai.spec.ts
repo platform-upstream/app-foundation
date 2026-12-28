@@ -17,6 +17,7 @@ const chip = (page: Page, name: string) => page.locator('.ds-chip', { hasText: n
 for (const [brand, theme] of [['omni', 'light'], ['finance', 'dark']] as const) {
   test(`every state passes the audits (${brand}, ${theme})`, async ({ page }, info) => {
     test.skip(!['iphone-402', 'iphone-320', 'ipad-820-portrait', 'desktop-chromium-1440'].includes(info.project.name), 'four widths tell');
+    test.setTimeout(180_000); // a full audit per state: close to a minute on a free machine
     await open(page, `brand=${brand}&theme=${theme}`);
     const found: string[] = [];
     for (let i = 0; i < ASK.length; i++) {

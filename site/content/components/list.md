@@ -51,6 +51,7 @@ end, and one way to act: open (`href`, `onClick`), check, toggle, choose or sele
 - SHOULD `list.subtitle-array` Pass a subtitle of several parts as an array (`['12.12.', 'Energie Nord']`): the module joins them with " · " and shortens only the last.
 - SHOULD `list.amount-value` Put money in `value` as an `Amount`, and a date or due note in `meta` with `metaTone` when it is late or near.
 - SHOULD `list.long` Set `Group long` only for lists of 50 rows and more; a short list gains nothing.
+- SHOULD `list.glide` Set `Group glide` where a tap changes the order (a checked task goes to the end), so the eye can follow the row; the rows need stable keys, and it is not for `long` lists.
 - NEVER `list.check-for-option` No `check` for a setting: a checked title is struck through and reads as done. Use `toggle`.
 
 ## Do and don't

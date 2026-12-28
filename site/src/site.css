@@ -726,7 +726,7 @@ body { margin: 0; background: var(--ds-color-bg-page); color: var(--ds-color-tex
 :root[data-vt='reveal']::view-transition-old(root) { animation: none; }
 :root[data-recolor] *, :root[data-recolor] ::before, :root[data-recolor] ::after { transition-property: transform, translate, scale, rotate, opacity !important; }
 /* The page under the circle stands still: its loops would paint the whole new picture in every frame */
-:root[data-vt='reveal'] .ds-ki__edge::before, :root[data-vt='reveal'] :is(.ds-spin, .ds-loading .ds-i, .docs-phone__slide, .docs-float, .docs-marquee__track, .docs-art--motion span, .docs-vease__x, .docs-vease__y, .docs-vease__ball) { animation-play-state: paused !important; }
+:root[data-vt='reveal'] .ds-ki__edge::before, :root[data-vt='reveal'] :is(.ds-spin, .ds-loading .ds-i, .ds-pull svg, .docs-phone__slide, .docs-float, .docs-marquee__track, .docs-art--motion span, .docs-vease__x, .docs-vease__y, .docs-vease__ball) { animation-play-state: paused !important; }
 :root[data-vt='reveal']::view-transition-new(root) { animation: docs-reveal 620ms var(--ds-ease-spatial) both; }
 /* WebKit: a round box around the new picture that scales up (reveal.ts, growDisc). The picture has the
    window's size and place whatever the box does; both scale around the control. */

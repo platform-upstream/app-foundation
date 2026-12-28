@@ -36,6 +36,7 @@ an optional action. It tells the person why nothing is there and how to get some
 - MUST `empty-state.not-loading` An empty state shows only when the data has come and is empty; while it loads the place shows a skeleton.
 - SHOULD `empty-state.one-action` At most one action, a `Button` (`tinted` or `secondary`) that leads out of the empty state; no `primary` when the page head already has one.
 - SHOULD `empty-state.icon` The `icon` fits the reason: `inbox` for done, `search` for no result, `alert` for an error; the default is `inbox`.
+- SHOULD `empty-state.art` `art` (the app's own drawing, at most 200 wide) in place of the icon only where the empty state fills a page; not in a list among others.
 - SHOULD `empty-state.title` A `title` of two or three words when the empty state fills a page; a small empty list can go without.
 - NEVER `empty-state.blame` No "Keine Daten" alone, no error codes, no blame ("Du hast noch nichts …").
 

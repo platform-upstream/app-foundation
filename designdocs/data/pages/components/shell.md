@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/shell/
 
-Status: Stable · since v1.23.0 · last changed v1.49.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.54.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { TopBar, PageTopBar, LargeTitle, PageHead, PageProvider, PageFooter, Logo, HeadButton, TabBar, MoreSheet, Sidebar, SidebarProfile, SkipLink } from './foundation/DesignShell.js';
@@ -213,6 +213,7 @@ export default function Example() {
 - SHOULD `shell.badge-tone` A badge for new or unread items keeps the accent dot (the default) or a count; red (`tone: 'danger'`, a count's default) is for errors, warnings and overdue items.
 - SHOULD `shell.tile-labels` More tile labels are one or two short words ("Einstellungen", not "Benachrichtigungen"): a word wider than its tile shrinks every label and may cost a column.
 - SHOULD `shell.dot` A "look here" mark on a sidebar entry is `dot` (with a spoken label), not a dot drawn into the icon; a number is `count`.
+- SHOULD `shell.filled` At most one `HeadButton filled` per head, for the page's main action (add).
 - NEVER `shell.logo-link` `Logo` is no link and no button.
 - NEVER `shell.both-kinds` The page head holds round head buttons (phone) or text buttons (desktop), never both.
 
@@ -400,6 +401,7 @@ German search terms: Kopfknopf, Knopf, oben, Kopfleiste.
 | `onClick` | `() => void` |  | Called on a tap; with `href`, called as the link is followed. |
 | `href` | `string` |  | Makes it a link to this address instead of a button. |
 | `pressed` | `boolean` |  | A toggle's state (aria-pressed); buttons only. |
+| `filled` | `boolean` |  | A round accent ground under the icon, for the page's one main action (add). |
 | `badge` | `ShellBadge` |  | A count or dot on the icon, with its words for a screen reader (ShellBadge: a dot is accent, a count red unless `tone` says otherwise). |
 | `link` | `LinkComponent` |  | The router's link component for the links here (default a plain <a>). |
 
@@ -417,6 +419,7 @@ German search terms: Tableiste, Navigation, unten, Menü, Reiter, Hauptnavigatio
 | `more` | `{ label: string; icon?: IconLike; onClick: () => void; active?: boolean; badge?: ShellBadge }` |  | The More tab (opens MoreSheet); leave out when More opens from the avatar. `badge` sums up what is new under More (ShellBadge: a dot is accent, a count red unless `tone` is set). |
 | `onReselect` | `(id: string) => void` |  | A tap on the tab that is already active (scroll to top, back to the list root). |
 | `variant` | `TabBarStyle` |  | docked (opaque, full width, a mark over the active icon; the standard) or capsule (floating glass, kept for old apps). Without it the tokens decide (--ds-tabbar-style). |
+| `filled` | `boolean` |  | The active tab's icon gets a soft fill of its own colour, so it stands out by more than its colour. For icons that enclose an area (a house, a calendar, a book). |
 | `link` | `LinkComponent` |  | The router's link component for the tabs (default a plain <a>). |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
@@ -481,10 +484,11 @@ German search terms: Sprungmarke, überspringen, Inhalt, Tastatur, Fokus.
 
 ## Changes
 
+- v1.54.0: `HeadButton filled`: the accent ground for the page's one main action.
+- v1.54.0: `TabBar filled`: a soft fill in the active tab's icon.
 - v1.44.0: `TabBar` (`items[].badge`, `more.badge`), `MoreSheet` (`tiles[].badge`) and `HeadButton` (`badge`) take one badge type, `ShellBadge`: `{ count, label, dot?, tone? }` with `tone: 'accent' | 'danger'`.
 - v1.44.0: `MoreSheet` tile labels never break inside a word (no `hyphens: auto`, no `break-word`; `text-wrap: balance`, whole words on up to two lines).
 - v1.29.0: `LargeTitle`: while the app loads (before the person's first pointer, key or history input) a head is fitted in its layout effect, before the first paint.
-- v1.26.0: `LargeTitle` fits its title in the frame's animation callbacks instead of the layout effect (still before the first paint, the frame's own layout); a head without logo and buttons reads no layout.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 

@@ -425,11 +425,7 @@ const main = useRef<HTMLElement>(null);
 const { pull, ready, busy } = usePullToRefresh(main, () => queryClient.refetchQueries({ type: 'active' }));
 
 <AppShell mainProps={{ ref: main }} …>
-  {(pull > 0 || busy) && (
-    <div className="ptr" role="status" style={{ height: pull }} data-ready={ready || undefined}>
-      {busy ? <Spinner label="Aktualisiere" /> : <ArrowDown style={{ rotate: `${pull * 2}deg` }} />}
-    </div>
-  )}
+  <PullIndicator pull={pull} ready={ready} busy={busy} labels={{ pull: 'Ziehen zum Aktualisieren', ready: 'Loslassen zum Aktualisieren', busy: 'Aktualisiere' }} />
   …
 </AppShell>
 ```

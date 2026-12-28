@@ -4,7 +4,7 @@
 
 Source: https://platform-upstream.github.io/app-foundation/components/list/
 
-Status: Stable · since v1.23.0 · last changed v1.49.0 · accessibility: axe-core on every build, no manual screen reader review yet.
+Status: Stable · since v1.23.0 · last changed v1.54.0 · accessibility: axe-core on every build, no manual screen reader review yet.
 
 ```tsx
 import { Group, Row } from './foundation/Design.js';
@@ -234,6 +234,7 @@ export default function Example() {
 - SHOULD `list.subtitle-array` Pass a subtitle of several parts as an array (`['12.12.', 'Energie Nord']`): the module joins them with " · " and shortens only the last.
 - SHOULD `list.amount-value` Put money in `value` as an `Amount`, and a date or due note in `meta` with `metaTone` when it is late or near.
 - SHOULD `list.long` Set `Group long` only for lists of 50 rows and more; a short list gains nothing.
+- SHOULD `list.glide` Set `Group glide` where a tap changes the order (a checked task goes to the end), so the eye can follow the row; the rows need stable keys, and it is not for `long` lists.
 - NEVER `list.check-for-option` No `check` for a setting: a checked title is struck through and reads as done. Use `toggle`.
 
 ## Do and don't
@@ -364,6 +365,7 @@ German search terms: Liste, Gruppe, Box, Kasten, Einträge, Zeilen.
 | `long` | `boolean \| 'media'` |  | Hundreds of rows: from the 25th row on a row off screen is skipped until it comes near (content-visibility), its height taken from --ds-row-estimate ('media': --ds-row-estimate-media) until it was drawn. Only for long lists (50 rows and more); a short list gains nothing. |
 | `label` | `string` |  | The list's name for screen readers when no section head names it. |
 | `choice` | `{ value: string \| null; onChange: (value: string) => void; label: string }` |  | The rows are a single choice (a radio group): each `Row option` is a radio with a check at its end; arrow keys move and choose, as in a native radio group. `label` names the group. |
+| `glide` | `boolean` |  | Rows that change their place glide there instead of jumping (a checked task goes to the end, a new one comes in between). Needs stable keys on the rows; not together with `long`. |
 | `className` | `string` |  | Classes on the outer element (its place in a layout), never a look of its own. |
 
 ### Row
@@ -417,10 +419,11 @@ German search terms: Zeile, Eintrag, Listeneintrag, Liste, Buchung, Element, Hä
 
 ## Changes
 
+- v1.54.0: `Group glide`: rows that change their place glide there (a checked task goes to the end).
+- v1.54.0: `Row endAction`: a button of the app's own is no longer covered by the row (a press went nowhere).
 - v1.49.0: `Row`: a figure beside title and subtitle sits on the title's line, with or without a `meta`; it was in the middle without one.
 - v1.49.0: `Row link`: a router's link gets `id`, `onClick`, `aria-current`, `target` and `rel` too.
 - v1.42.0: `Row`: a `value` of words ("Heute", "verbunden") takes the text face (`data-words`), not the brand's numeric one; figures and elements keep the numeric face.
-- v1.38.0: `Row` below 360 px: the title hyphenates (set `lang` on the page) instead of tearing a word, and the subtitle wraps like `subtitleWrap` instead of cutting its parts with an ellipsis.
 
 All releases: https://platform-upstream.github.io/app-foundation/getting-started/changelog.md
 
