@@ -1,5 +1,13 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["local>platform-upstream/workflows"],
-  "ignoreDeps": ["__IMAGE_REPOSITORY__"]
+  "ignoreDeps": ["__IMAGE_REPOSITORY__"],
+  "packageRules": [
+    {
+      "description": "TypeScript 7 is the native compiler without the JavaScript API that site/scripts/lib (import-ts.mjs, props.mjs) and @typescript-eslint/parser (peer <6.1) use. The site stays on 6 until both work with 7 (PR #27 closed, 2026-12-28).",
+      "matchPackageNames": ["typescript"],
+      "matchFileNames": ["site/**"],
+      "allowedVersions": "<6.1"
+    }
+  ]
 }
