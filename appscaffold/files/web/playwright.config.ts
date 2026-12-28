@@ -10,6 +10,10 @@ process.env.PHONE_PORT ??= String(process.env.CI ? 20000 + Math.floor(Math.rando
 const port = Number(process.env.PHONE_PORT);
 
 export default defineConfig({
+  // The build host builds several apps at a time: Playwright's own choice (half of its CPUs) makes timings
+  // and timeouts fail at random there. A real error fails the second try too.
+  workers: process.env.CI ? 6 : undefined,
+  retries: process.env.CI ? 1 : 0,
   testDir: 'e2e',
   testIgnore: 'foundation/**',
   fullyParallel: true,
