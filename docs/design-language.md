@@ -1091,7 +1091,7 @@ cd examples/design-lab
 pnpm install --frozen-lockfile
 pnpm check              # registry check, typecheck, design-check, build
 pnpm dev                # local
-pnpm test:matrix        # Playwright over the device matrix (LAB_PORT, LAB_WORKERS)
+pnpm test:matrix        # the device matrix in shards (ci/matrix.sh; LAB_PORT, LAB_WORKERS, MATRIX_*)
 pnpm build              # static build with a relative base: dist/ runs from any path
 ```
 

@@ -32,7 +32,7 @@ UI mechanics `keyboard` (soft keyboard: field above it, sheets on it; used by `p
 Look-bearing module `design` (handbook 0006, docs/design-language.md): the shared design language; values only in
 `tokens.css` (four levels, every number once), components read tokens only (tests check); reference app and device
 matrix in `examples/design-lab/` (`pnpm check`, `pnpm test:matrix`; `TestDesignLab` fails until `pnpm registry-sync` there).
-`ci/check.sh` runs the lab's `pnpm check`; the matrix is the manual gate before a release of `design`. Run `pnpm test:matrix` alone (no other heavy browser jobs) with `LAB_WORKERS=4`; more workers or parallel load cause audit timeouts. Install the pinned Firefox first (`npx playwright install firefox`) if it is missing. A new rule in
+`ci/check.sh` runs the lab's `pnpm check`; the matrix is the manual gate before a release of `design`. `pnpm test:matrix` is `ci/matrix.sh`: 20 shards that wait for free memory, start again when the kernel killed them and go on where a stopped run ended (settings in its head); what failed runs once more on its own, only a second failure counts. Do not change sources while it runs, it stops then. Install the pinned Firefox first (`npx playwright install firefox`) if it is missing. A new rule in
 `design-check.mjs` gets a case in `testdata/design_check_test.mjs` and must leave the lab clean (a usage rule goes into `USAGE_RULES`: it warns, and fails with `--strict` or a baseline); `design-codemod.mjs` is tested in `testdata/design_test.mjs`. `profile-theme.js` is
 the only writer of `<html>`'s inline `color-scheme`; `profile.css` reads `--ds-*` with its old look as fallback.
 UI mechanics modules (`touch`, `motion`, `phone-audit`) carry behaviour only, never look values (colours, radii,
