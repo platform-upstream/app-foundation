@@ -97,8 +97,8 @@ Pushes to `main` deploy through the shared `ci-deliver` pipeline (registry
 attribution lines. Review with the `review` skill before pushing app and UI changes.
 
 `deploy/` has no templates of its own: `deploy/values.yaml` says everything and platform-charts'
-`app-chart` renders it (vendored in `deploy/charts/`; its README lists the keys). An unknown key fails
-the render with a suggestion; an object the chart has no key for goes into `extraObjects`. Keep the
+`app-chart` renders it (vendored in `deploy/charts/`, new versions come with the platform's nightly
+run `app-chart-bump`; its README lists the keys). An unknown key fails the render with a suggestion; an object the chart has no key for goes into `extraObjects`. Keep the
 `image:` block and `version: 0.0.1` / `appVersion: "0.0.1"`: CI rewrites them.
 
 The chart carries no platform values: the apps-production wrapper `__APP_NAME__-prod` sets the

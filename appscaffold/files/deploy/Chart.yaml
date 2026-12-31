@@ -8,5 +8,5 @@ appVersion: "0.0.1"
 # Renders everything from values.yaml; vendored in charts/ (helm package -d deploy/charts <platform-charts>/charts/app-chart).
 dependencies:
   - name: app-chart
-    version: 0.9.0
+    version: 0.10.0
     repository: file://../../platform-charts/charts/app-chart
