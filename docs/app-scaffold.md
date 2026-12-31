@@ -35,7 +35,8 @@ chart's `cfTeamDomain` is empty and required, set by the deployment wrapper. `-o
   gofmt, vet and tests, distroless static non-root runtime. Modules come from `go mod download`
   (public proxy, checked against `go.sum`); module and build cache mounts end in
   `-${CACHE_SCOPE}` (CI contract).
-- Chart: chart-owned image, RollingUpdate with a native `preStop` sleep (Kubernetes 1.30+), PVC
+- Chart: `deploy/values.yaml` and one fixed template line; platform-charts' `app-chart` (vendored in
+  `deploy/charts/`, bump it here with each release of the chart) renders chart-owned image, RollingUpdate with a native `preStop` sleep (Kubernetes 1.30+), PVC
   with `helm.sh/resource-policy: keep`, read-only root filesystem, UID 65532, readiness on
   `/readyz` (database ping), liveness on `/healthz`, `APP_VERSION`/`APP_COMMIT` from the chart for `/version`, Access values (`cfTeamDomain`, `cfAccessAud`,
   `cfAccessServiceTokens`).

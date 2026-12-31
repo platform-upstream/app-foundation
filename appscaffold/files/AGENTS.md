@@ -16,7 +16,7 @@ for this app. Data is keyed by `identity.From(ctx).ID` and every query filters b
 viewers read only. An adult may act for a kid profile (`X-Act-For: <kid id>`, only ids in
 `Person.ActsFor`); `identity.ActorFrom` is who signed in. Onboarding: directory gets this app in
 `callers` and its namespace in `networkPolicy.callerNamespaces`; the wrapper sets `directory.url`
-and `directory.existingSecret` (key `directory-key`, the same value as directory's
+and `directory.keyRef` (or `existingSecret` with key `directory-key`; the same value as directory's
 `caller-__APP_NAME__-key`). Grant people in the directory UI. The local preview acts as a fixed
 owner `local`.
 
@@ -96,6 +96,11 @@ Pushes to `main` deploy through the shared `ci-deliver` pipeline (registry
 `platform/ci/registry/__APP_NAME__.yaml`); the Dockerfile runs every check. Commits carry no
 attribution lines. Review with the `review` skill before pushing app and UI changes.
 
+`deploy/` has no templates of its own: `deploy/values.yaml` says everything and platform-charts'
+`app-chart` renders it (vendored in `deploy/charts/`; its README lists the keys). An unknown key fails
+the render with a suggestion; an object the chart has no key for goes into `extraObjects`. Keep the
+`image:` block and `version: 0.0.1` / `appVersion: "0.0.1"`: CI rewrites them.
+
 The chart carries no platform values: the apps-production wrapper `__APP_NAME__-prod` sets the
 Access values (the chart refuses to render without them), on this platform:
 
@@ -104,5 +109,5 @@ cfTeamDomain: __ACCESS_TEAM__
 cfAccessAud: <tofu output -json app_auds>
 directory:
   url: http://<directory release>.<namespace>.svc:8080 (Service named after the release)
-  existingSecret: <Secret with directory-key>
+  keyRef: <store path of this app's key> (or existingSecret: <Secret with directory-key>)
 ```

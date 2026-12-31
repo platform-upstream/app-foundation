@@ -1,45 +1,26 @@
-replicaCount: 1
-
+# The whole deployment: platform-charts' app-chart renders every object from these values
+# (deploy/templates/app.yaml is one fixed line). All keys: its README; an unknown key fails the
+# render. CI bakes repository and tag.
 image:
   repository: __IMAGE_REPOSITORY__
   tag: "0.0.1"
-  pullPolicy: IfNotPresent
 
 hostname: __APP_HOST__
-# Cloudflare Access team domain (<team>.cloudflareaccess.com) and the audience of the app's Access
-# application. Both are platform values: set them in the apps-production wrapper, never here.
+# Cloudflare Access: platform values, required, set in the apps-production wrapper, never here.
 cfTeamDomain: ""
-# platform/.opentofu: tofu output -json app_auds
 cfAccessAud: ""
-# Client IDs of Access service tokens accepted besides people, comma-separated (agent-verify).
-cfAccessServiceTokens: ""
+# directory's identity API (people and roles): url and keyRef (or existingSecret) come from the wrapper.
+directory: {url: "", keyRef: ""}
 
-# directory's identity API: who a signed-in person is and their role in this app. Platform values,
-# set them in the apps-production wrapper. The Secret (created by the platform, such as an
-# ExternalSecret) holds this app's key under directory-key; directory lists the app in its
-# `callers` and its namespace in `networkPolicy.callerNamespaces`.
-directory:
-  # http://<directory release>.<namespace>.svc:8080 (Service named after the release)
-  url: ""
-  existingSecret: ""
+env:
+  APP_DB: /data/__APP_NAME__.sqlite
+  APP_ORIGIN: "https://{{ .Values.hostname }}"
 
-ingress:
-  className: traefik
-
-persistence:
-  enabled: true
-  storageClassName: ""
-  size: 1Gi
+persistence: {enabled: true, size: 1Gi}
 
 # Starting values; replace them with measured ones (Console shows the pod's usage).
 resources:
-  requests:
-    cpu: 5m
-    memory: 24Mi
-  limits:
-    cpu: 500m
-    memory: 128Mi
-
-runtime:
-  goMemLimit: 96MiB
-  goMaxProcs: "2"
+  requests: {cpu: 5m, memory: 24Mi}
+  limits: {cpu: 500m, memory: 128Mi}
+runtime: {goMemLimit: 96MiB}
+tmp: {sizeLimit: 32Mi}
