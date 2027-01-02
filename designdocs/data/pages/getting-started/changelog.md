@@ -11,6 +11,14 @@ page lists the releases that changed it under "Changes".
 Releases follow SemVer: a minor release adds and fixes without breaking, a major one breaks and
 says how to move. Apps pin a release in `go.mod` and sync with `go tool frontend-registry sync`.
 
+## v1.57.1
+
+### The phone audit takes about half the time
+
+- Nothing to change; run `go tool frontend-registry sync` after the pin bump.
+- `phone-audit`: `layout-shift` and `sideways-pan` no longer sit out their whole window on a page that has nothing left to do. They end once no request is under way, no timer falls due in the window, no finite animation runs and the page stands still; otherwise they wait as long as before. A shift or a navigation that comes late is found as before.
+- The audit mostly waits, so it gains from more browsers at a time: Finance's 544 checks took 9:42 min with 4 workers and 3:44 with 8, on 3 cores and about 3 GB.
+
 ## v1.57.0
 
 ### SQLite keeps prepared queries

@@ -76,6 +76,50 @@ assert.match(found.find((f) => f.check === 'text-overflow' && f.selector.include
 const skipped = await run('defects.html', phone, {}, { skip: ['small-text', 'layout-shift', 'sideways-pan'] });
 assert.ok(!skipped.some((f) => ['small-text', 'layout-shift', 'sideways-pan'].includes(f.check)), audit.formatFindings(skipped));
 // ignore hides an element and what is inside it.
+// The waits end early only when nothing more can come: a shift that comes late in the window is
+// found whatever brings it, and a page with nothing left to do is done long before its end.
+for (const [name, late] of Object.entries({
+  timer: () => setTimeout(window.pushDown, 1100),
+  'chained timers': () => setTimeout(() => setTimeout(window.pushDown, 500), 500),
+  'slow answer': () => fetch('/slow').then(window.pushDown),
+  'timer after an answer': () => fetch('/slow').then(() => setTimeout(window.pushDown, 400)),
+  interval: () => { let n = 0; const id = setInterval(() => { if (++n === 3) { clearInterval(id); window.pushDown(); } }, 350); },
+  'end of an animation': () => { document.body.animate([{ opacity: 0.9 }, { opacity: 1 }], 900).onfinish = window.pushDown; },
+})) {
+  const lateShift = await run('clean.html', phone, {}, {
+    skip: ['sideways-pan'],
+    refetch: async (page) => {
+      await page.context().route('**/slow', async (route) => { await new Promise((resolve) => setTimeout(resolve, 800)); await route.fulfill({ body: 'ok' }); });
+      await page.evaluate(() => {
+        window.pushDown = () => { const banner = document.createElement('div'); banner.style.height = '120px'; document.body.prepend(banner); };
+      });
+      await page.evaluate(late);
+    },
+  });
+  assert.ok(lateShift.some((f) => f.check === 'layout-shift'), `a shift by ${name}, late in the window: ${audit.formatFindings(lateShift)}`);
+}
+for (const [name, late] of Object.entries({
+  timer: () => addEventListener('touchend', () => setTimeout(() => { location.hash = 'away'; }, 300)),
+  answer: () => addEventListener('touchend', () => fetch('/soon').then(() => { location.hash = 'away'; })),
+  'the last swipe': () => { let n = 0; addEventListener('touchend', () => { if (++n === 6) fetch('/soon').then(() => { location.hash = 'away'; }); }); },
+  transition: () => addEventListener('touchend', () => { document.body.animate([{ opacity: 0.9 }, { opacity: 1 }], 300).onfinish = () => { location.hash = 'away'; }; }),
+})) {
+  const lateSwipe = await run('clean.html', phone, {}, {
+    refetch: async (page) => {
+      await page.context().route('**/soon', async (route) => { await new Promise((resolve) => setTimeout(resolve, 200)); await route.fulfill({ body: 'ok' }); });
+      await page.evaluate(late);
+    },
+  });
+  assert.ok(lateSwipe.some((f) => f.check === 'sideways-pan' && /navigated/.test(f.detail)), `a swipe that navigates by ${name}: ${audit.formatFindings(lateSwipe)}`);
+}
+{
+  const only = (check) => ({ skip: ['cls', 'autofocus', 'nav-on-focus', 'covered-target', 'layout-shift', 'sideways-pan'].filter((c) => c !== check) });
+  const took = async (options) => { const start = Date.now(); await run('clean.html', phone, {}, options); return Date.now() - start; };
+  const base = await took(only(''));
+  const window = await took({ ...only('layout-shift'), refetchWindowMs: 10_000 });
+  assert.ok(window - base < 5000, `a quiet page sat out its refetch window: ${window - base} ms`);
+}
+
 const ignoring = await run('defects.html', phone, {}, { ignore: '#tiny, #fine-print', skip: ['layout-shift', 'sideways-pan'] });
 assert.ok(!ignoring.some((f) => /#tiny|#fine-print/.test(f.selector ?? '')), audit.formatFindings(ignoring));
 

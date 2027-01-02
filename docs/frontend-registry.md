@@ -179,7 +179,8 @@ are a starting point, not a shared theme.
   (the app's own control classes, judged like buttons), `scroller` (default `.app-shell-main`),
   `minTarget`/`minInputFont`/`minText`, `axe: { tags, disableRules } | false`, `refetch` and
   `refetchWindowMs` (default: a `visibilitychange` and a `focus` event, which refetch only stale
-  TanStack queries; serve changed data or invalidate for a real refetch), `maxLayoutShift`,
+  TanStack queries; serve changed data or invalidate for a real refetch; the window ends early once
+  no request, due timer, finite animation or change of the document is left), `maxLayoutShift`,
   `viewports`, `locale`, `reducedMotion: false`. `platformRules` take a platform's own rules
   (`{ name, run(page) → Finding[] }`, or `forbidComputedStyle(name, property, allowed?)`), so a
   platform enforces its look decisions without putting them in the shared code. Apps with their

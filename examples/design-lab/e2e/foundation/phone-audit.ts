@@ -138,7 +138,8 @@ export interface AuditOptions {
    * run the audit with staleTime 0, or pass a refetch that invalidates or serves changed data).
    */
   refetch?: (page: Page) => Promise<void>;
-  /** How long after the refetch layout shifts count (ms, default 1500). */
+  /** How long after the refetch layout shifts count (ms, default 1500); less once no request, timer,
+   *  animation or change of the document is left that could still move something. */
   refetchWindowMs?: number;
   /** The largest summed layout-shift score allowed in that window (default 0.001: none). */
   maxLayoutShift?: number;
@@ -158,11 +159,33 @@ export interface AuditOptions {
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 /**
- * Records layout shifts from the first paint on (`window.__phoneAuditShifts`). Call before
- * page.goto; a no-op where the browser has no Layout Instability API (WebKit, Firefox).
+ * Records layout shifts from the first paint on (`window.__phoneAuditShifts`), and which timers are
+ * still to run (`window.__phoneAuditTimers`, by id when each is due: with them layout-shift and
+ * sideways-pan know that nothing more is coming and need not sit out their whole window). Call before page.goto; the
+ * shifts are a no-op where the browser has no Layout Instability API (WebKit, Firefox).
  */
 export async function installLayoutShiftObserver(page: Page): Promise<void> {
   await page.addInitScript(() => {
+    const due = new Map<number, number>();
+    (window as unknown as { __phoneAuditTimers: Map<number, number> }).__phoneAuditTimers = due;
+    const { setTimeout: set, clearTimeout: clear, setInterval: every, clearInterval: stop } = window;
+    // The document's timeline: a test that fixes the clock (page.clock) stops performance.now()
+    const at = (delay?: number) => Number(document.timeline.currentTime ?? 0) + (Number(delay) || 0);
+    window.setTimeout = ((handler: TimerHandler, delay?: number, ...args: unknown[]) => {
+      if (typeof handler !== 'function') return set.call(window, handler, delay, ...args);
+      const id = set.call(window, () => { due.delete(id); handler(...args); }, delay);
+      due.set(id, at(delay));
+      return id;
+    }) as typeof window.setTimeout;
+    window.setInterval = ((handler: TimerHandler, delay?: number, ...args: unknown[]) => {
+      if (typeof handler !== 'function') return every.call(window, handler, delay, ...args);
+      const id = every.call(window, () => { due.set(id, at(delay)); handler(...args); }, delay);
+      due.set(id, at(delay));
+      return id;
+    }) as typeof window.setInterval;
+    // One list of ids for both, as in the browser: clearTimeout stops an interval too
+    window.clearTimeout = (id) => { due.delete(id as number); clear.call(window, id); };
+    window.clearInterval = (id) => { due.delete(id as number); stop.call(window, id); };
     const store: { supported: boolean; entries: { value: number; sources: string[] }[] } = { supported: false, entries: [] };
     (window as unknown as { __phoneAuditShifts: typeof store }).__phoneAuditShifts = store;
     if (typeof PerformanceObserver === 'undefined' || !PerformanceObserver.supportedEntryTypes?.includes('layout-shift')) return;
@@ -191,7 +214,9 @@ export async function settle(page: Page, { animations = true }: { animations?: b
     await document.fonts?.ready;
     if (waitForAnimations) {
       const finite = document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity);
-      await Promise.race([Promise.allSettled(finite.map((a) => a.finished)), new Promise((resolve) => setTimeout(resolve, 3000))]);
+      let limit: ReturnType<typeof setTimeout> | undefined;
+      await Promise.race([Promise.allSettled(finite.map((a) => a.finished)), new Promise((resolve) => { limit = setTimeout(resolve, 3000); })]);
+      clearTimeout(limit); // left running it would pass for a timer of the page (waitOut)
     }
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   }, animations);
@@ -738,6 +763,49 @@ async function cumulativeShift(page: Page, options: AuditOptions): Promise<Findi
   return [{ check: 'cls', selector: sources.join(', ') || undefined, detail: `layout shifted by ${score.toFixed(3)} from the first paint until the page settled (budget ${budget}; ${entries.length} shift${entries.length === 1 ? '' : 's'}, largest ${largest})` }];
 }
 
+/**
+ * Waits `windowMs`, or less once nothing more can come: no request under way, no timer due before
+ * its end, no finite animation, and the document unchanged for a quarter of a second. Without
+ * installLayoutShiftObserver (no list of the timers) it waits the whole window.
+ */
+async function waitOut(page: Page, windowMs: number, start: () => Promise<void>): Promise<void> {
+  const requests = new Set<unknown>();
+  const sent = (request: unknown) => { requests.add(request); };
+  const done = (request: unknown) => { requests.delete(request); };
+  page.on('request', sent);
+  page.on('requestfinished', done);
+  page.on('requestfailed', done);
+  try {
+    await page.evaluate(() => {
+      const w = window as unknown as { __phoneAuditChanges?: number };
+      if (w.__phoneAuditChanges === undefined) new MutationObserver((list) => { w.__phoneAuditChanges! += list.length; }).observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
+      w.__phoneAuditChanges = 0;
+    });
+    const end = Date.now() + windowMs;
+    await start();
+    let quietSince = Date.now();
+    let changes = -1;
+    while (Date.now() < end) {
+      await page.waitForTimeout(Math.min(50, Math.max(0, end - Date.now())));
+      const now = await page.evaluate((left) => {
+        const w = window as unknown as { __phoneAuditTimers?: Map<number, number>; __phoneAuditChanges?: number };
+        return {
+          changes: w.__phoneAuditChanges ?? -1,
+          coming: !w.__phoneAuditTimers || [...w.__phoneAuditTimers.values()].some((due) => due <= Number(document.timeline.currentTime) + left)
+            || document.getAnimations().some((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity),
+        };
+      }, end - Date.now());
+      if (now.coming || requests.size > 0 || now.changes !== changes) quietSince = Date.now();
+      else if (Date.now() - quietSince >= 250) break;
+      changes = now.changes;
+    }
+  } finally {
+    page.off('request', sent);
+    page.off('requestfinished', done);
+    page.off('requestfailed', done);
+  }
+}
+
 async function layoutShift(page: Page, options: AuditOptions): Promise<Finding[]> {
   const supported = await page.evaluate(() => {
     const store = (window as unknown as { __phoneAuditShifts?: { supported: boolean; entries: unknown[] } }).__phoneAuditShifts;
@@ -751,8 +819,7 @@ async function layoutShift(page: Page, options: AuditOptions): Promise<Finding[]
     document.dispatchEvent(new Event('visibilitychange', { bubbles: true }));
     window.dispatchEvent(new Event('focus'));
   }));
-  await refetch(page);
-  await page.waitForTimeout(options.refetchWindowMs ?? 1500);
+  await waitOut(page, options.refetchWindowMs ?? 1500, () => refetch(page));
   await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
   const entries = await page.evaluate(() => (window as unknown as { __phoneAuditShifts: { entries: { value: number; sources: string[] }[] } }).__phoneAuditShifts.entries.slice());
   const score = entries.reduce((sum, entry) => sum + entry.value, 0);
@@ -781,18 +848,38 @@ async function sidewaysPan(page: Page, options: AuditOptions): Promise<Finding[]
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y }] });
     for (let step = 1; step <= 12; step++) {
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + ((x1 - x0) * step) / 12, y }] });
-      await page.waitForTimeout(16);
     }
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await page.waitForTimeout(400);
   };
+  // 400 ms for what the swipe set off (momentum, snapping, a handler that navigates), less once the
+  // page stands still for six frames with no timer due in that time and no finite animation left. What comes later still
+  // shows after the next swipe; the last one gets the whole time.
+  const rest = (selector: string) => new Promise<void>((resolve) => {
+    const timers = (window as unknown as { __phoneAuditTimers?: Map<number, number> }).__phoneAuditTimers;
+    const end = Number(document.timeline.currentTime) + 400;
+    let last = '';
+    let still = 0;
+    let frames = 0;
+    const look = () => {
+      const now = [location.href, window.scrollX, window.scrollY, window.visualViewport?.offsetLeft, window.visualViewport?.scale, (selector && document.querySelector(selector)?.scrollLeft) || 0].join();
+      const coming = !timers || [...timers.values()].some((due) => due <= end) || document.getAnimations().some((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity);
+      still = now === last && !coming ? still + 1 : 0;
+      last = now;
+      if (still >= 6 || ++frames >= 24) resolve();
+      else requestAnimationFrame(look);
+    };
+    look();
+  });
   const findings: Finding[] = [];
   const before = await state();
   const href = page.url();
   // Swipe across a few rows of the page (upper content, middle, lower), both ways.
-  for (const y of [0.35, 0.6, 0.8].map((f) => Math.round(size.height * f))) {
+  const rows = [0.35, 0.6, 0.8].map((f) => Math.round(size.height * f));
+  for (const y of rows) {
     for (const [from, to] of [[0.85, 0.15], [0.15, 0.85]] as const) {
       await swipe(Math.round(size.width * from), Math.round(size.width * to), y);
+      if (y === rows[2] && from < to) await page.waitForTimeout(400);
+      else await page.evaluate(rest, scroller).catch(() => page.waitForTimeout(400)); // it navigated
       const after = await state();
       const way = from > to ? 'left' : 'right';
       if (after.url !== before.url) {
