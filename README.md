@@ -49,7 +49,8 @@ The initial packages are:
   the three public ones in one call (`Probes`),
   and graceful context-driven shutdown with a bounded deadline.
 - `sqlite`: bounded pure-Go SQLite setup, explicit read-only operation, consistent snapshots, and
-  ordered embedded transactional migrations.
+  ordered embedded transactional migrations. Each connection keeps its latest 128 reading queries
+  prepared (`sqlite/stmtcache.go`).
 - `web`: embedded SPA/static serving with safe fallback and cache rules, public `/pwa/` files, and
   security headers (`Headers`).
 

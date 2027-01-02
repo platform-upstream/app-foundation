@@ -89,6 +89,7 @@ func TestOpenWritesSnapshotsAndKeepsTheNewest(t *testing.T) {
 		}
 	}
 	db.Close()
+	time.Sleep(100 * time.Millisecond) // a snapshot under way still writes into dir
 
 	copyDB, err := OpenReadOnly(context.Background(), filepath.Join(snapshots, names[len(names)-1]), Options{Immutable: true})
 	if err != nil {

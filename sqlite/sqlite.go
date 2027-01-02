@@ -98,10 +98,11 @@ func open(ctx context.Context, path string, options Options, readOnly bool) (*sq
 		}
 	}
 	dsn := pragmaDSN(path, options, readOnly)
-	db, err := sql.Open("sqlite", dsn)
+	connector, err := modernsqlite.NewConnector(dsn)
 	if err != nil {
 		return nil, fmt.Errorf("open SQLite: %w", err)
 	}
+	db := sql.OpenDB(cachingConnector{connector})
 	db.SetMaxOpenConns(options.MaxOpenConns)
 	db.SetMaxIdleConns(options.MaxIdleConns)
 	if err := db.PingContext(ctx); err != nil {

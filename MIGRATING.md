@@ -1,3 +1,16 @@
+# Migrating to v1.57.0
+
+## SQLite keeps prepared queries
+
+Nothing to change; the pin bump is enough.
+
+- `sqlite`: every connection keeps its latest 128 reading queries (`SELECT`, `WITH`) prepared, so a query that comes again
+  skips SQLite's parser and planner. A short query takes about a fifth of the time; the tests of an app with many
+  queries ran a fifth faster. Writes and PRAGMAs are prepared each time as before, a schema change is noticed.
+- `sql.Conn.Raw` now hands out the foundation's connection. It has `NewBackup`, `NewRestore`, `Serialize` and
+  `Deserialize`; other methods of the driver's own connection are not there.
+- SQL that puts values into the text instead of `?` gains nothing: each text is a query of its own.
+
 # Migrating to v1.54.0
 
 ## Sheets: one after another without a flash, and none that changes on its way out
