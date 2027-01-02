@@ -13,7 +13,7 @@ function worker({ query = '', importScripts = () => { throw new Error('404'); },
   const key = (request) => (typeof request === 'string' ? request : request.url);
   const cache = (entries) => ({
     async put(request, response) { await state.put?.(); entries.delete(key(request)); entries.set(key(request), response); },
-    async match(request) { return entries.get(key(request)); },
+    async match(request) { return entries.get(key(request))?.clone(); },
     async keys() { return [...entries.keys()].map((url) => ({ url })); },
     async delete(request) { return entries.delete(key(request)); },
   });
@@ -22,19 +22,25 @@ function worker({ query = '', importScripts = () => { throw new Error('404'); },
     async keys() { return [...stores.keys()]; },
     async delete(name) { return stores.delete(name); },
   };
-  const state = { fetches: [], network: null, imported: [], put: null };
+  const state = { fetches: [], network: null, imported: [], put: null, now: 1e12, navigated: [], windows: [] };
   const self = {
     location: { href: SCOPE + 'sw.js' + query },
     registration: { scope: SCOPE },
     addEventListener: (type, fn) => { (listeners[type] ||= []).push(fn); },
     skipWaiting: async () => {},
-    clients: { claim: async () => {} },
+    clients: {
+      claim: async () => {},
+      matchAll: async () => state.windows,
+      get: async (id) => ({ url: SCOPE + '?from=' + id + '#/today', navigate: async (url) => { state.navigated.push(url); } }),
+    },
   };
   const context = vm.createContext({
     self, caches, URL, Headers, Response, Promise, console,
+    Date: { now: () => state.now },
     location: { origin: ORIGIN },
     importScripts: (name) => { state.imported.push(name); return importScripts(name); },
-    fetch: async (request) => {
+    fetch: async (input) => {
+      const request = typeof input === 'string' ? { url: input } : input;
       state.fetches.push(request.url);
       if (!state.network) throw new TypeError('offline');
       return state.network(request);
@@ -44,11 +50,11 @@ function worker({ query = '', importScripts = () => { throw new Error('404'); },
   const dispatch = (type, event) => { for (const fn of listeners[type] || []) fn(event); return event; };
   return {
     state, stores,
-    async fetch(path, { mode = 'cors', method = 'GET', origin = ORIGIN, settle = true } = {}) {
+    async fetch(path, { mode = 'cors', method = 'GET', origin = ORIGIN, settle = true, windowId = '', reload = false } = {}) {
       let result;
       const waits = [];
-      dispatch('fetch', { request: { url: origin + path, method, mode }, respondWith(p) { result = p; }, waitUntil(p) { waits.push(p); } });
-      if (result === undefined) return undefined;
+      dispatch('fetch', { request: { url: origin + path, method, mode, isReloadNavigation: reload }, clientId: mode === 'navigate' ? '' : windowId, resultingClientId: mode === 'navigate' ? windowId : '', respondWith(p) { result = p; }, waitUntil(p) { waits.push(p); } });
+      if (result === undefined) { await Promise.all(waits); return undefined; }
       const answer = await result;
       if (settle) await Promise.all(waits);
       return answer;
@@ -61,9 +67,9 @@ function worker({ query = '', importScripts = () => { throw new Error('404'); },
   };
 }
 
-function response(body, { cacheControl = '', redirected = false, status = 200 } = {}) {
-  const headers = new Headers(cacheControl ? { 'Cache-Control': cacheControl } : {});
-  const r = { body, status, ok: status >= 200 && status < 300, redirected, headers };
+function response(body, { cacheControl = '', redirected = false, status = 200, contentType = 'text/html; charset=utf-8', type = 'basic' } = {}) {
+  const headers = new Headers({ 'Content-Type': contentType, ...(cacheControl ? { 'Cache-Control': cacheControl } : {}) });
+  const r = { body, status, ok: status >= 200 && status < 300, redirected, headers, type, text: async () => body };
   r.clone = () => r;
   return r;
 }
@@ -103,7 +109,7 @@ const encodedScope = encodeURIComponent(SCOPE);
     assert.equal(await w.fetch(path, options), undefined, `${path} ${JSON.stringify(options)} was handled`);
   }
   assert.equal(w.state.fetches.length, 0);
-  assert.equal(w.stores.size, 0);
+  assert.ok([...w.stores.values()].every((entries) => entries.size === 0));
 }
 
 // Navigations: network first, stored as the one shell entry (even no-store), never private or
@@ -122,12 +128,23 @@ const encodedScope = encodeURIComponent(SCOPE);
   await w.fetch('/notes', { mode: 'navigate' });
   assert.deepEqual(entries(), []);
 
-  w.state.network = () => response('shell', { cacheControl: 'no-store' });
-  assert.equal((await w.fetch('/notes/7', { mode: 'navigate' })).body, 'shell');
-  assert.deepEqual(entries(), [SCOPE]);
+  const shell = '<script type="module" src="/assets/app.js"></script>';
+  w.state.network = () => response(shell, { cacheControl: 'no-store' });
+  assert.equal((await w.fetch('/notes/7', { mode: 'navigate' })).body, shell);
+  assert.deepEqual(entries(), [ORIGIN + '/assets/app.js', SCOPE]);
 
   w.state.network = null;
-  assert.equal((await w.fetch('/other', { mode: 'navigate' })).body, 'shell');
+  assert.equal(await (await w.fetch('/other', { mode: 'navigate' })).text(), shell);
+
+  // Neither a page of its own (a shared link, a report) nor another file type becomes the shell.
+  w.state.network = () => response('shared <link rel="stylesheet" href="/share.css">', { cacheControl: 'no-store' });
+  await w.fetch('/s/Zm9v', { mode: 'navigate' });
+  w.state.network = () => response('report');
+  await w.fetch('/report.html', { mode: 'navigate' });
+  w.state.network = () => response('pdf', { contentType: 'application/pdf' });
+  await w.fetch('/receipt', { mode: 'navigate' });
+  w.state.network = null;
+  assert.equal(await (await w.fetch('/other', { mode: 'navigate' })).text(), shell);
 }
 
 // /assets/: cache first, stored unless no-store or private, bounded to 64 entries besides the shell.
@@ -165,6 +182,124 @@ const encodedScope = encodeURIComponent(SCOPE);
   w.state.put = async () => { throw new Error('QuotaExceededError'); };
   assert.equal((await w.fetch('/assets/big.bin')).status, 200, 'failed write');
   assert.equal((await w.fetch('/', { mode: 'navigate' })).status, 200, 'failed write');
+}
+
+// The start page opens from the cache with the files it names, and is asked for again behind it.
+{
+  const MINUTE = 60_000;
+  const page = (build) => `<head><!-- <script src="/gone.js"></script> --><script src="./theme.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/${build}.css"><link rel="icon" href="/icon.svg">
+    <script type="module" crossorigin src="/assets/${build}.js"></script><script src="https://cdn.example.org/x.js"></script></head>`;
+  const server = (build, options) => (request) => (request.url === SCOPE || request.url.startsWith(SCOPE + '?')
+    ? response(page(build), { cacheControl: 'no-store', ...options }) : response(build + ' ' + request.url, { cacheControl: request.url.includes('/assets/') ? '' : 'no-store' }));
+  const opened = async () => {
+    const w = worker();
+    w.state.network = server('one');
+    await w.fetch('/', { mode: 'navigate', windowId: 'first' });
+    w.state.now += MINUTE;
+    w.state.fetches.length = 0;
+    return w;
+  };
+  const text = async (answer) => (await answer).text();
+
+  // From the cache, without waiting for the network, whatever the query.
+  let w = await opened();
+  w.state.network = () => new Promise(() => {});
+  assert.match(await text(w.fetch('/?demo', { mode: 'navigate', windowId: 'a', settle: false })), /one\.js/);
+
+  // One request for the page; the build check shares it; the page's own files come from the cache with it.
+  w = await opened();
+  w.state.network = server('two');
+  assert.match(await text(w.fetch('/', { mode: 'navigate', windowId: 'a' })), /one\.js/);
+  assert.match((await w.fetch('/')).body, /two\.js/, 'the check for a newer build sees the new one');
+  assert.equal(w.state.fetches.filter((url) => url === SCOPE).length, 1, 'asked twice');
+  assert.equal((await w.fetch('/theme.js', { windowId: 'other' })), undefined, 'another window: network');
+  assert.equal((await w.fetch('/api/x', { windowId: 'a' })), undefined);
+  assert.ok(await w.fetch('/theme.js', { windowId: 'a' }));
+  assert.ok(!w.state.fetches.some((url) => /gone|cdn|icon/.test(url)));
+  // The reload into the new build reaches the network; the next start has the new build complete.
+  assert.match((await w.fetch('/', { mode: 'navigate', windowId: 'a' })).body, /two\.js/);
+  w.state.now += MINUTE;
+  w.state.network = null;
+  assert.match(await text(w.fetch('/', { mode: 'navigate', windowId: 'b' })), /two\.js/);
+  assert.ok((await w.fetch('/assets/two.js')).ok);
+
+  // A network start shares its answer with the build check as well.
+  w = worker();
+  w.state.network = server('one');
+  await w.fetch('/', { mode: 'navigate' });
+  await w.fetch('/');
+  assert.equal(w.state.fetches.filter((url) => url === SCOPE).length, 1);
+  assert.equal(await w.fetch('/'), undefined, 'a later check asks the server');
+
+  // Expired session: the window goes to the network by itself, and nothing can loop.
+  w = await opened();
+  w.state.network = () => response('', { status: 0, type: 'opaqueredirect' });
+  assert.match(await text(w.fetch('/', { mode: 'navigate', windowId: 'a' })), /one\.js/);
+  assert.deepEqual(w.state.navigated, [SCOPE + '?from=a']);
+  assert.equal((await w.fetch('/', { mode: 'navigate', windowId: 'a' })).type, 'opaqueredirect');
+  w.state.now += 10 * MINUTE;
+  assert.equal((await w.fetch('/', { mode: 'navigate', windowId: 'a' })).type, 'opaqueredirect', 'back from a slow sign-in');
+
+  // The application reloads before the background request is back: network, not the cache again.
+  w = await opened();
+  w.state.network = () => new Promise(() => {});
+  await w.fetch('/', { mode: 'navigate', windowId: 'a', settle: false });
+  w.state.network = () => response('', { status: 0, type: 'opaqueredirect' });
+  assert.equal((await w.fetch('/', { mode: 'navigate', windowId: 'a' })).type, 'opaqueredirect');
+
+  // A reload hours later in a browser that does not say so (WebKit): the leaving window is still there.
+  w = await opened();
+  w.state.network = server('two');
+  w.state.windows = [{}];
+  assert.match((await w.fetch('/', { mode: 'navigate', windowId: 'a' })).body, /two\.js/);
+
+  // A reload by the person, where the browser says so.
+  w = await opened();
+  w.state.network = server('two');
+  assert.match((await w.fetch('/', { mode: 'navigate', reload: true })).body, /two\.js/);
+
+  // Signed out: the next start asks the network.
+  w = await opened();
+  assert.equal(await w.fetch('/cdn-cgi/access/logout', { mode: 'navigate' }), undefined);
+  assert.ok(!w.stores.values().next().value.has(SCOPE));
+
+  // Refused or gone: dropped. Server down or restarting: kept. Private from now on: dropped.
+  for (const [status, kept] of [[401, false], [403, false], [404, false], [500, true], [502, true]]) {
+    w = await opened();
+    w.state.network = () => response('no', { status });
+    await w.fetch('/', { mode: 'navigate', windowId: 'a' });
+    assert.equal(w.stores.values().next().value.has(SCOPE), kept, String(status));
+    assert.equal(w.state.navigated.length, kept ? 0 : 1);
+  }
+  w = await opened();
+  w.state.network = server('two', { cacheControl: 'private' });
+  await w.fetch('/', { mode: 'navigate', windowId: 'a' });
+  assert.ok(!w.stores.values().next().value.has(SCOPE));
+
+  // Only the start page: another address asks the network.
+  w = await opened();
+  w.state.network = () => response('from the server');
+  assert.equal((await w.fetch('/notes/7', { mode: 'navigate' })).body, 'from the server');
+
+  // Incomplete: a file is gone, or could not be kept, or the shell is an older worker's.
+  w = await opened();
+  w.stores.values().next().value.delete(`${ORIGIN}/assets/one.js`);
+  w.state.network = server('two');
+  assert.match((await w.fetch('/', { mode: 'navigate' })).body, /two\.js/);
+  w = worker();
+  w.state.network = (request) => (request.url.endsWith('.css') ? response('', { status: 404 }) : server('one')(request));
+  await w.fetch('/', { mode: 'navigate' });
+  w.state.now += MINUTE;
+  w.state.network = server('two');
+  assert.match((await w.fetch('/', { mode: 'navigate' })).body, /two\.js/);
+
+  // Many chunks do not push the shell's own files out.
+  w = await opened();
+  w.state.network = (request) => response(request.url);
+  for (let i = 0; i < 80; i++) await w.fetch(`/assets/chunk-${i}.js`);
+  w.state.network = null;
+  assert.match(await text(w.fetch('/', { mode: 'navigate' })), /one\.js/);
 }
 
 // Activation drops this scope's older caches (earlier versions and names), not other scopes'.

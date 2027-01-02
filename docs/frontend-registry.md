@@ -57,10 +57,16 @@ are a starting point, not a shared theme.
   it, copy the new file over; the app's own worker code (push, notifications, share target, extra
   cache rules) lives in `public/sw-app.js`, which the worker loads with `importScripts` when it
   exists. A fetch listener there that answers a request calls `event.stopImmediatePropagation()`.
-  The worker caches only navigations (one shell entry, network first, the shell only when the
-  network fails) and `/assets/` files (cache first, at most 64); it never handles `/api/`,
-  `/internal/`, `/cdn-cgi/` or `/pwa/`, never stores redirects or `private` responses, and stores
-  `no-store` responses only as the shell (web.Handler serves documents `no-store`).
+  The worker caches the app shell (one entry, with the scripts and styles its head names) and `/assets/`
+  files (cache first, at most 64 besides the shell's own); it never handles `/api/`, `/internal/`,
+  `/cdn-cgi/` or `/pwa/`, never stores redirects or `private` responses, and stores `no-store` responses
+  only as the shell and its files (web.Handler serves documents `no-store`). The start page (`/`, any
+  query) opens from the cache at once and is fetched again in the background; `registerServiceWorker`'s
+  check for a newer build shares that one request. Other addresses are network first, with the shell when
+  the network fails. The cached start page never stands between a person and the sign-in: with a window of
+  the app open, or within 30 seconds of a start from the cache (so on any reload), `/` goes to the network, and a background answer that is a redirect
+  (expired Access session), 401, 403, 404 or 410 drops the shell and sends the window to the network. So
+  what a head script does on load must not rely on a fresh document; mark per-user HTML `private`.
   `registerServiceWorker({ name })` registers `sw.js?name=<app>`, which names the cache. A page that stays open, such as an installed
   app that is resumed rather than relaunched, checks for a newer build on load and whenever it
   becomes visible, and reloads into it. `onUpdate(apply)` hands that decision to the application:

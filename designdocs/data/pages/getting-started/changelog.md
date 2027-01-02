@@ -11,6 +11,19 @@ page lists the releases that changed it under "Changes".
 Releases follow SemVer: a minor release adds and fixes without breaking, a major one breaks and
 says how to move. Apps pin a release in `go.mod` and sync with `go tool frontend-registry sync`.
 
+## v1.58.0
+
+### Apps open at once: the start page comes from the cache
+
+- Copy the new `public/sw.js` (a template file, `sync` leaves it alone). Nothing else to change.
+- The start page (`/`, with any query) opens from the service worker's cache, together with the scripts and styles its `<head>` names, and is fetched again behind it. Measured with Finance on a phone profile: first paint 376 → 216 ms at 60 ms of latency, 580 → 272 ms at 150 ms.
+- A reload, whoever asks for it, always reaches the network: an `onAuthRequired: () => location.reload()` still ends at the sign-in. When the background request meets an expired Cloudflare Access session, the worker drops the shell and sends the window to the sign-in itself.
+- After a release the first start may show the old build for a moment, until `registerServiceWorker` reloads into the new one; its files are in the cache by then.
+- `registerServiceWorker`'s check for a newer build costs no request of its own any more on a start.
+- A release that breaks before `registerServiceWorker` runs stays for one start longer: the fix comes with the second.
+- HTML that differs per person, and pages of your own beside the app (shared links, mail views), must carry `Cache-Control: private` (as before).
+- Signing out (`/cdn-cgi/access/logout`) drops the shell, so the next start begins at the sign-in.
+
 ## v1.57.1
 
 ### The phone audit takes about half the time
